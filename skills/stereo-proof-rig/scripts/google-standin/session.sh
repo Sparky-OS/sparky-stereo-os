@@ -17,9 +17,17 @@ kwriteconfig6 --file kwinrc --group Plugins --key splashlogEnabled true
 kwriteconfig6 --file kscreenlockerrc --group Daemon --key Autolock false
 kwriteconfig6 --file kscreenlockerrc --group Daemon --key Timeout 0
 cp -r "$SKILL/login-splash/splashlog" "$HOME/.local/share/kwin/scripts/"
+# signon-ui's QtWebEngine verifies servers against the person's NSS store, not the system's: the rig's test CA goes there
+mkdir -p "$HOME/.pki/nssdb"
+certutil -N -d "sql:$HOME/.pki/nssdb" --empty-password
+certutil -A -n "rig 299 test CA" -t "C,," -d "sql:$HOME/.pki/nssdb" -i /rig/ca.crt
+# the test entry of Online Accounts' Google provider: the installed one with the rig's test client, nothing else
+if [ "${TEST_PROVIDER:-1}" = 1 ]; then
+	python3 -I /lane/test-provider.py "$HOME/.local/share/accounts/providers" "$CASE/test-provider.diff" || echo "test provider entry: unexpected difference" >> "$CASE/test-provider.diff"
+fi
 # the stand-in Google service (Google's four host names point here through /etc/hosts)
 mkdir -p "$CASE/google"
-python3 -I /lane/fakegoogle.py /rig/server.crt /rig/server.key "$CASE/google" 443 8099 > "$CASE/google/server.log" 2>&1 &
+RIG_CLIENTS=/lane/clients.txt python3 -I /lane/fakegoogle.py /rig/server.crt /rig/server.key "$CASE/google" 443 8099 > "$CASE/google/server.log" 2>&1 &
 GOOGLE=$!
 # the stand-in NetworkManager on a private system bus
 echo "${METERED_AT_START:-unmetered}" > "$XDG_RUNTIME_DIR/metered"
@@ -56,6 +64,9 @@ case "${SECRETS:-}" in
 esac
 mark "secrets owner at login: $(owner org.freedesktop.secrets) $(exe_of "$(owner org.freedesktop.secrets)")"
 mark login
+# reach every program of the login, D-Bus activated ones too (signond starts signon-ui): accessibility for AT-SPI, and
+# QtWebEngine without its sandbox (a container gives it no user namespaces) and without the GPU
+export QT_LINUX_ACCESSIBILITY_ALWAYS_ON=1 QTWEBENGINE_DISABLE_SANDBOX=1 QTWEBENGINE_CHROMIUM_FLAGS="--disable-gpu"
 setsid startplasma-wayland > "$CASE/session.log" 2>&1 & SP=$!
 wait_for '[ -n "$(owner org.kde.StatusNotifierWatcher)" ] && [ -n "$(owner org.kde.plasmashell)" ]' 90 && mark "plasma up" || mark "plasma NOT up"
 sleep 4

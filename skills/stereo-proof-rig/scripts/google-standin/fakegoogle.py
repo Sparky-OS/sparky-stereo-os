@@ -3,13 +3,17 @@
 
 Serves, on one TLS port (the rig maps the four host names to 127.0.0.1 and trusts the rig's own CA):
   accounts.google.com            /o/oauth2/v2/auth (consent granted at once: 302 to the loopback redirect with code and
-                                 state), /.well-known/openid-configuration
+                                 state), /.well-known/openid-configuration; the legacy /o/oauth2/auth and /o/oauth2/token
+                                 that KDE's Online Accounts entry names (no PKCE, the client secret in the body)
   oauth2.googleapis.com          /token (authorization_code with PKCE S256, refresh_token), /revoke
   openidconnect.googleapis.com   /v1/userinfo
   www.googleapis.com             /oauth2/v3/certs, Drive v3 files, changes, generateIds, about, Drive v2 file reads and
                                  conditional PATCH (strong ETags), resumable uploads on /upload/drive/v3 and /upload/drive/v2
 The requests and responses follow Google's public references (Drive API v3 and v2, OAuth 2.0 for installed apps, OpenID
-Connect) and the shapes DriveSync's provider parses (engine/src/providers/google). One synthetic user; nothing is real.
+Connect) and the shapes DriveSync's provider parses (engine/src/providers/google). Two synthetic users (the next
+consent signs in the one /next-user names); every token carries its user, client and scopes, and Drive answers a token
+without https://www.googleapis.com/auth/drive with Google's own insufficient-scope error. Only the registered test
+clients are accepted. Drive v2's file list and about, as LibKGAPI asks them for KIO GDrive, are served too. Nothing is real.
 A plain HTTP admin port (loopback) lets the test driver read the log and the tree, change remote files, make the next
 upload fail with Drive's own storageQuotaExceeded error, and set the access token lifetime.
 Usage: fakegoogle.py CERT KEY STATE_DIR [TLS_PORT [ADMIN_PORT]]
@@ -38,7 +42,20 @@ FOLDER = 'application/vnd.google-apps.folder'
 ROOT = '0AFakeRootFolderIdRig299AAA'
 SUBJECT = '109876543210987654321'
 EMAIL = 'drivesync-rig@example.invalid'
+USERS = {'a': {'sub': SUBJECT, 'email': EMAIL, 'name': 'Rig Person'},
+	'b': {'sub': '208765432109876543210', 'email': 'drivesync-rig-b@example.invalid', 'name': 'Second Rig Person'}}
 AUTH = 'https://accounts.google.com/o/oauth2/v2/auth'
+DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive'
+IDENTITY_SCOPES = {'openid', 'email', 'profile', 'https://www.googleapis.com/auth/userinfo.email',
+	'https://www.googleapis.com/auth/userinfo.profile'}
+# registered test clients: the rig's DriveSync client (public, PKCE) and the test entry of Online Accounts (secret in the body)
+CLIENTS = {}
+for path in (os.environ.get('RIG_CLIENTS') or '').split(':'):
+	if path and os.path.exists(path):
+		for line in open(path):
+			if line.strip() and not line.startswith('#'):
+				cid, secret = (line.strip().split(None, 1) + [''])[:2]
+				CLIENTS[cid] = secret
 
 signing_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
 KID = 'rig299-' + secrets.token_hex(4)
@@ -55,10 +72,11 @@ def jwk():
 	return {'kty': 'RSA', 'alg': 'RS256', 'use': 'sig', 'kid': KID, 'n': b64u(n), 'e': b64u(e)}
 
 
-def id_token(audience, nonce=None):
+def id_token(audience, nonce=None, user=None):
+	user = user or USERS['a']
 	now = int(time.time())
-	claims = {'iss': 'https://accounts.google.com', 'aud': audience, 'azp': audience, 'sub': SUBJECT, 'email': EMAIL,
-		'email_verified': True, 'name': 'Rig Person', 'iat': now, 'exp': now + 3600}
+	claims = {'iss': 'https://accounts.google.com', 'aud': audience, 'azp': audience, 'sub': user['sub'], 'email': user['email'],
+		'email_verified': True, 'name': user['name'], 'iat': now, 'exp': now + 3600}
 	if nonce:
 		claims['nonce'] = nonce
 	head = b64u(json.dumps({'alg': 'RS256', 'kid': KID, 'typ': 'JWT'}).encode())
@@ -86,6 +104,9 @@ class Drive:
 		self.fail_upload = set()
 		self.log = []
 		self.issued = []
+		self.consents = []
+		self.next_user = 'a'
+		self.refused = set()
 
 	def new_id(self):
 		self.counter += 1
@@ -133,6 +154,10 @@ class Drive:
 				out[k] = v3[k]
 		if 'size' in v3:
 			out['fileSize'] = v3['size']
+		# Drive v2: "Short lived download URL for the file. This field is only populated for files with content stored in
+		# Google Drive"; LibKGAPI's FileFetchContentJob (KIO GDrive's get) reads it
+		if f['content'] is not None:
+			out['downloadUrl'] = f"https://www.googleapis.com/drive/v2/files/{f['id']}?alt=media"
 		return out
 
 	def resolve(self, fid):
@@ -142,11 +167,30 @@ class Drive:
 D = Drive()
 
 
+def unwrap(q):
+	"""Drops the parentheses LibKGAPI puts around every clause, leaving those inside quoted values."""
+	out, quoted, i = [], False, 0
+	while i < len(q):
+		c = q[i]
+		if c == '\\' and quoted and i + 1 < len(q):
+			out.append(q[i:i + 2])
+			i += 2
+			continue
+		if c == "'":
+			quoted = not quoted
+		if quoted or c not in '()':
+			out.append(c)
+		i += 1
+	return ''.join(out)
+
+
 def matches(f, q):
 	if not q:
 		return not f['trashed'] and f['id'] != ROOT
-	for clause in q.split(' and '):
+	for clause in unwrap(q).split(' and '):
 		clause = clause.strip()
+		if clause.startswith('title = '):
+			clause = 'name = ' + clause[len('title = '):]
 		if clause.endswith(' in parents'):
 			want = D.resolve(clause[:-len(' in parents')].strip().strip("'").replace("\\'", "'"))
 			if want not in f['parents']:
@@ -157,12 +201,23 @@ def matches(f, q):
 		elif clause.startswith('mimeType = '):
 			if f['mimeType'] != clause[len('mimeType = '):].strip("'"):
 				return False
+		elif clause.startswith('mimeType != '):
+			if f['mimeType'] == clause[len('mimeType != '):].strip("'"):
+				return False
 		elif clause.startswith('trashed = '):
 			if f['trashed'] != (clause[len('trashed = '):].strip() == 'true'):
 				return False
 		else:
 			raise ValueError(f'unsupported q clause {clause!r}')
 	return True
+
+
+def insufficient():
+	"""Google's answer to a token that lacks the scope a request needs (Drive API, userinfo)."""
+	return 403, {'error': {'code': 403, 'message': 'Request had insufficient authentication scopes.',
+		'errors': [{'message': 'Insufficient Permission', 'domain': 'global', 'reason': 'insufficientPermissions'}],
+		'status': 'PERMISSION_DENIED', 'details': [{'@type': 'type.googleapis.com/google.rpc.ErrorInfo',
+		'reason': 'ACCESS_TOKEN_SCOPE_INSUFFICIENT', 'domain': 'googleapis.com'}]}}
 
 
 def google_error(code, reason, message):
@@ -200,11 +255,12 @@ class Handler(http.server.BaseHTTPRequestHandler):
 		return self.rfile.read(n) if n else b''
 
 	def bearer(self):
+		"""The live token's record (user, client, scopes), or None."""
 		value = self.headers.get('Authorization') or ''
 		token = value[7:] if value.startswith('Bearer ') else None
 		with LOCK:
-			expiry = D.access.get(token)
-		return token if expiry and expiry > time.time() else None
+			record = D.access.get(token)
+		return record if record and record['exp'] > time.time() else None
 
 	def do_GET(self):
 		self.route('GET')
@@ -233,20 +289,31 @@ class Handler(http.server.BaseHTTPRequestHandler):
 				if host == 'oauth2.googleapis.com':
 					return self.oauth(method, path)
 				if host == 'openidconnect.googleapis.com' and path == '/v1/userinfo':
-					if not self.bearer():
+					record = self.bearer()
+					if not record:
 						return self.reply(*google_error(401, 'authError', 'Invalid Credentials'))
-					return self.reply(200, {'sub': SUBJECT, 'email': EMAIL, 'email_verified': True, 'name': 'Rig Person'})
+					if not record['scopes'] & IDENTITY_SCOPES:
+						return self.reply(*insufficient())
+					user = USERS[record['user']]
+					return self.reply(200, {'sub': user['sub'], 'email': user['email'], 'email_verified': True, 'name': user['name']})
 				if host == 'www.googleapis.com':
 					if path == '/oauth2/v3/certs':
 						return self.reply(200, {'keys': [jwk()]})
-					if not self.bearer():
+					record = self.bearer()
+					if not record:
 						return self.reply(*google_error(401, 'authError', 'Invalid Credentials'))
+					if DRIVE_SCOPE not in record['scopes']:
+						return self.reply(*insufficient())
+					self.user = USERS[record['user']]
 					return self.drive(method, path, query)
 				return self.reply(404, {'error': 'unknown host ' + host})
 		except ValueError as error:
 			return self.reply(*google_error(400, 'invalid', str(error)))
 
 	def accounts(self, method, path, query):
+		if path == '/o/oauth2/token':
+			# the legacy token endpoint KDE's Online Accounts entry names (TokenPath o/oauth2/token)
+			return self.oauth(method, '/token')
 		if path == '/.well-known/openid-configuration':
 			return self.reply(200, {'issuer': 'https://accounts.google.com', 'authorization_endpoint': AUTH,
 				'token_endpoint': 'https://oauth2.googleapis.com/token',
@@ -254,35 +321,48 @@ class Handler(http.server.BaseHTTPRequestHandler):
 				'revocation_endpoint': 'https://oauth2.googleapis.com/revoke',
 				'jwks_uri': 'https://www.googleapis.com/oauth2/v3/certs', 'response_types_supported': ['code'],
 				'subject_types_supported': ['public'], 'id_token_signing_alg_values_supported': ['RS256']})
-		if path == '/o/oauth2/v2/auth':
+		if path in ('/o/oauth2/v2/auth', '/o/oauth2/auth'):
 			redirect = query.get('redirect_uri', '')
 			host = urllib.parse.urlsplit(redirect).hostname
+			legacy = path == '/o/oauth2/auth'
 			if query.get('response_type') != 'code' or host not in ('127.0.0.1', 'localhost', '::1') \
-					or query.get('code_challenge_method') != 'S256' or 'https://www.googleapis.com/auth/drive' not in query.get('scope', ''):
+					or query.get('client_id') not in CLIENTS \
+					or (not legacy and query.get('code_challenge_method') != 'S256'):
 				return self.reply(400, {'error': 'invalid_request'})
 			code = secrets.token_urlsafe(24)
-			D.codes[code] = {'challenge': query['code_challenge'], 'client': query.get('client_id'), 'redirect': redirect,
-				'nonce': query.get('nonce')}
+			D.codes[code] = {'challenge': query.get('code_challenge'), 'client': query.get('client_id'), 'redirect': redirect,
+				'nonce': query.get('nonce'), 'user': D.next_user, 'scopes': query.get('scope', '').split()}
+			D.consents.append({'t': round(time.time(), 3), 'path': path, 'client_sha256_12': hashlib.sha256(query['client_id'].encode()).hexdigest()[:12],
+				'user': D.next_user, 'scopes': query.get('scope', '').split()})
 			target = redirect + ('&' if '?' in redirect else '?') + urllib.parse.urlencode({'code': code, 'state': query.get('state', ''), 'scope': query.get('scope', '')})
 			return self.reply(302, headers={'Location': target})
 		return self.reply(404, {'error': 'not found'})
 
-	def tokens(self, client, refresh=None, nonce=None, first=False):
+	def tokens(self, client, user, scopes, nonce=None, first=False):
 		access = 'ya29.rig-' + secrets.token_urlsafe(24)
-		D.access[access] = time.time() + D.ttl
-		D.issued.append({'t': round(time.time(), 3), 'grant': 'refresh_token' if refresh is None and not first else 'authorization_code',
-			'access_sha256_12': hashlib.sha256(access.encode()).hexdigest()[:12], 'expires_in': D.ttl})
-		out = {'access_token': access, 'expires_in': D.ttl, 'token_type': 'Bearer',
-			'scope': 'openid https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/userinfo.profile https://www.googleapis.com/auth/drive',
-			'id_token': id_token(client, nonce)}
+		D.access[access] = {'exp': time.time() + D.ttl, 'user': user, 'client': client, 'scopes': set(scopes)}
+		D.issued.append({'t': round(time.time(), 3), 'grant': 'authorization_code' if first else 'refresh_token',
+			'access_sha256_12': hashlib.sha256(access.encode()).hexdigest()[:12], 'expires_in': D.ttl, 'user': user,
+			'client_sha256_12': hashlib.sha256(client.encode()).hexdigest()[:12], 'drive': DRIVE_SCOPE in scopes})
+		out = {'access_token': access, 'expires_in': D.ttl, 'token_type': 'Bearer', 'scope': ' '.join(scopes)}
+		if 'openid' in scopes:
+			out['id_token'] = id_token(client, nonce, USERS[user])
 		if first:
 			refresh = '1//rig-' + secrets.token_urlsafe(24)
-			D.refresh[refresh] = client
+			D.refresh[refresh] = {'client': client, 'user': user, 'scopes': list(scopes)}
 			out['refresh_token'] = refresh
 		return out
 
 	def oauth(self, method, path):
 		form = dict(urllib.parse.parse_qsl(self.body().decode()))
+		# a confidential client sends its secret in the body; one in an Authorization header is read the same way
+		basic = self.headers.get('Authorization') or ''
+		if basic.startswith('Basic '):
+			cid, _, secret = base64.b64decode(basic[6:]).decode().partition(':')
+			form.setdefault('client_id', urllib.parse.unquote(cid))
+			form.setdefault('client_secret', urllib.parse.unquote(secret))
+		if form.get('client_id') not in CLIENTS or (CLIENTS[form['client_id']] and form.get('client_secret') != CLIENTS[form['client_id']]):
+			return self.reply(401, {'error': 'invalid_client', 'error_description': 'The OAuth client was not found.'})
 		if path == '/revoke':
 			D.access.pop(form.get('token'), None)
 			D.refresh.pop(form.get('token'), None)
@@ -293,15 +373,16 @@ class Handler(http.server.BaseHTTPRequestHandler):
 		if grant == 'authorization_code':
 			entry = D.codes.pop(form.get('code', ''), None)
 			verifier = form.get('code_verifier', '')
-			if not entry or b64u(hashlib.sha256(verifier.encode()).digest()) != entry['challenge'] \
-					or entry['redirect'] != form.get('redirect_uri') or entry['client'] != form.get('client_id'):
+			if not entry or entry['redirect'] != form.get('redirect_uri') or entry['client'] != form.get('client_id') \
+					or (entry['challenge'] and b64u(hashlib.sha256(verifier.encode()).digest()) != entry['challenge']):
 				return self.reply(400, {'error': 'invalid_grant'})
-			return self.reply(200, self.tokens(form['client_id'], nonce=entry['nonce'], first=True))
+			return self.reply(200, self.tokens(form['client_id'], entry['user'], entry['scopes'], nonce=entry['nonce'], first=True))
 		if grant == 'refresh_token':
-			client = D.refresh.get(form.get('refresh_token', ''))
-			if not client or client != form.get('client_id'):
-				return self.reply(400, {'error': 'invalid_grant'})
-			return self.reply(200, self.tokens(client))
+			entry = D.refresh.get(form.get('refresh_token', ''))
+			if not entry or entry['client'] != form.get('client_id') or entry['user'] in D.refused:
+				D.issued.append({'t': round(time.time(), 3), 'grant': 'refresh_token', 'refused': True})
+				return self.reply(400, {'error': 'invalid_grant', 'error_description': 'Token has been expired or revoked.'})
+			return self.reply(200, self.tokens(entry['client'], entry['user'], entry['scopes']))
 		return self.reply(400, {'error': 'unsupported_grant_type'})
 
 	def file_or_404(self, fid):
@@ -357,7 +438,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
 		parts = [urllib.parse.unquote(p) for p in path.strip('/').split('/')]
 		if parts[:2] == ['drive', 'v3'] and parts[2:] == ['about']:
 			used = sum(len(f['content'] or b'') for f in D.files.values())
-			return self.reply(200, {'user': {'emailAddress': EMAIL, 'displayName': 'Rig Person', 'me': True},
+			return self.reply(200, {'user': {'emailAddress': self.user['email'], 'displayName': self.user['name'], 'me': True},
 				'storageQuota': {'limit': str(15 * 2**30), 'usage': str(used)}})
 		if parts[:3] == ['drive', 'v3', 'changes']:
 			if parts[3:] == ['startPageToken']:
@@ -412,8 +493,20 @@ class Handler(http.server.BaseHTTPRequestHandler):
 					self.apply_write(f, body, query)
 					D.touch(f)
 					return self.reply(200, D.v3(f))
+		if parts[:3] == ['drive', 'v2', 'about']:
+			used = sum(len(f['content'] or b'') for f in D.files.values())
+			return self.reply(200, {'kind': 'drive#about', 'rootFolderId': ROOT, 'name': self.user['name'],
+				'user': {'kind': 'drive#user', 'displayName': self.user['name'], 'emailAddress': self.user['email'], 'isAuthenticatedUser': True},
+				'quotaBytesTotal': str(15 * 2**30), 'quotaBytesUsed': str(used), 'quotaBytesUsedAggregate': str(used)})
+		if parts[:3] == ['drive', 'v2', 'files'] and len(parts) == 3 and method == 'GET':
+			found = sorted((f for f in D.files.values() if f['id'] != ROOT and matches(f, query.get('q'))), key=lambda f: f['name'])
+			return self.reply(200, {'kind': 'drive#fileList', 'items': [D.v2(f) for f in found]})
 		if parts[:3] == ['drive', 'v2', 'files'] and len(parts) == 4:
 			f = self.file_or_404(parts[3])
+			if method == 'GET' and query.get('alt') == 'media':
+				if f['content'] is None:
+					return self.reply(*google_error(403, 'fileNotDownloadable', 'Only files with binary content can be downloaded.'))
+				return self.reply(200, raw=f['content'], ctype='application/octet-stream')
 			if method == 'GET':
 				return self.reply(200, D.v2(f), headers={'ETag': D.etag(f)})
 			if method == 'PATCH':
@@ -499,6 +592,8 @@ class Admin(http.server.BaseHTTPRequestHandler):
 				return self.reply(D.log)
 			if self.path == '/issued':
 				return self.reply(D.issued)
+			if self.path == '/consents':
+				return self.reply(D.consents)
 			if self.path == '/tree':
 				return self.reply({f['id']: {'name': f['name'], 'parents': f['parents'], 'trashed': f['trashed'],
 					'version': f['version'], 'size': None if f['content'] is None else len(f['content']),
@@ -512,12 +607,22 @@ class Admin(http.server.BaseHTTPRequestHandler):
 			if self.path == '/ttl':
 				D.ttl = int(body['seconds'])
 				return self.reply({'ttl': D.ttl})
+			if self.path == '/next-user':
+				D.next_user = body['user'] if body['user'] in USERS else D.next_user
+				return self.reply({'next_user': D.next_user})
+			if self.path == '/refuse':
+				# Google revoked this user's grant: refresh tokens are refused, live access tokens end
+				D.refused.add(body['user'])
+				for record in D.access.values():
+					if record['user'] == body['user']:
+						record['exp'] = 0
+				return self.reply({'refused': sorted(D.refused)})
 			if self.path == '/fail-upload':
 				D.fail_upload.add(body['name'])
 				return self.reply({'fail_upload': sorted(D.fail_upload)})
 			if self.path == '/expire-access':
 				for token in D.access:
-					D.access[token] = 0
+					D.access[token]['exp'] = 0
 				return self.reply({'expired': len(D.access)})
 			if self.path == '/put':
 				parent = D.resolve(body.get('parent', 'root'))

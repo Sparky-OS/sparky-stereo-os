@@ -27,6 +27,7 @@ For [an anti-cheat ready start](references/anti-cheat-ready-boot.md) (Easy Anti-
 For [an Intel Mac on the bench](references/intel-mac-on-the-bench.md), start with the stick's layout against Apple's firmware, then the devices that need more than the kernel (Broadcom wl for the Wi-Fi chip, with its licence), the read-only readings in order and the traps; nothing in it was run on the machine.
 
 For [Logitech HID++ receivers/devices, UVC cameras and Litra lights](references/logitech-detection.md), use sourced identifiers and an explicit app center offer; the table and tests distinguish metadata, simulated protocol and physical-device proof.
+For [a setup tool's plan and its run](references/setup-plan-and-run.md), check every planned package against a single dispatch table, prove the package transaction and read back the installed service under systemd.
 
 **Check freshness first.**
 Written on 2026-10-07; the kernel configuration and its traps, the carried gamepad fix and the test without firmware added on 2026-11-02.

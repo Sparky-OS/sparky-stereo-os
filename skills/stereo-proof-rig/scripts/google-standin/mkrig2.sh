@@ -16,7 +16,7 @@ docker create --name "$NAME" --ulimit core=1 --platform linux/amd64 --cpus 2 \
 set -e; export DEBIAN_FRONTEND=noninteractive
 sh /run/https-only-apt.sh
 apt-get -y update > /dev/null 2>&1
-apt-get -y --no-install-recommends install at-spi2-core gir1.2-atspi-2.0 curl socat > /tmp/apt.log 2>&1 || { tail -20 /tmp/apt.log; exit 1; }
+apt-get -y --no-install-recommends install at-spi2-core gir1.2-atspi-2.0 curl socat libnss3-tools > /tmp/apt.log 2>&1 || { tail -20 /tmp/apt.log; exit 1; }
 rm -f /etc/apt/sources.list.d/sparky-stereo.sources
 mkdir -p /rig && cd /rig
 openssl req -x509 -newkey rsa:2048 -nodes -keyout ca.key -out ca.crt -days 60 -subj "/CN=DriveSync rig 299 test CA" \

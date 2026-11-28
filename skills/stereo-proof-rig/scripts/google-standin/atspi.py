@@ -6,6 +6,8 @@
   atspi.py wait APP ROLE NAME SECONDS    exit 0 once such a node shows, 1 on timeout
   atspi.py text APP ROLE NAME TEXT       set the text of an editable node
   atspi.py focus APP ROLE NAME           give the node the keyboard focus (then keys through fake input)
+  atspi.py where APP ROLE NAME           print the node's centre in its window's coordinates ("X,Y"), for a pointer click
+  atspi.py extents APP ROLE NAME         print every showing match: window and screen extents, enabled, its top-level
 NAME matches when it equals the node's name or, with a leading ~, when it is contained in it.
 """
 import sys
@@ -90,7 +92,25 @@ def main():
 				return 0
 			time.sleep(0.5)
 		return 1
-	node = find(sys.argv[2], sys.argv[3], sys.argv[4], int(sys.argv[5]) if command in ('press', 'focus') and len(sys.argv) > 5 else 1)
+	if command == 'extents':
+		seen = 0
+		for app in apps(sys.argv[2]):
+			for node, depth in walk(app):
+				if not matches(node, sys.argv[3], sys.argv[4]):
+					continue
+				seen += 1
+				component = node.get_component_iface()
+				w = component.get_extents(Atspi.CoordType.WINDOW)
+				s = component.get_extents(Atspi.CoordType.SCREEN)
+				states = node.get_state_set()
+				top = node
+				while top.get_parent() is not None and top.get_parent().get_role_name() != 'application':
+					top = top.get_parent()
+				print(f'{seen} depth {depth} window {w.x},{w.y} {w.width}x{w.height} screen {s.x},{s.y} '
+					f'enabled {states.contains(Atspi.StateType.ENABLED)} sensitive {states.contains(Atspi.StateType.SENSITIVE)} '
+					f'top {top.get_role_name()} {top.get_name()!r}')
+		return 0 if seen else 1
+	node = find(sys.argv[2], sys.argv[3], sys.argv[4], int(sys.argv[5]) if command in ('press', 'focus', 'where') and len(sys.argv) > 5 else 1)
 	if node is None:
 		print(f'not found: {sys.argv[3]} {sys.argv[4]!r}', file=sys.stderr)
 		return 1
@@ -100,6 +120,10 @@ def main():
 			print('no action', file=sys.stderr)
 			return 1
 		return 0 if iface.do_action(0) else 1
+	if command == 'where':
+		ext = node.get_component_iface().get_extents(Atspi.CoordType.WINDOW)
+		print(f'{ext.x + ext.width // 2},{ext.y + ext.height // 2}')
+		return 0 if ext.width > 0 and ext.height > 0 else 1
 	if command == 'focus':
 		component = node.get_component_iface()
 		return 0 if component is not None and component.grab_focus() else 1

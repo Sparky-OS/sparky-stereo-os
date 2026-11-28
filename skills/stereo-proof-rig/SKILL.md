@@ -99,6 +99,7 @@ An attractive ScreenShot2 pair does not prove which eye buffers a replica consum
 ## A program of an online service, without its account
 
 A program that signs in to a service (DriveSync and Google Drive) is proved in a real Plasma login with no network: the service's host names point at a local stand-in that speaks its protocol, the system store trusts a test authority, a stand-in NetworkManager gives the metered state, KDE Wallet is unlocked as pam_kwallet does, and AT-SPI with KWin's fake input drives the window: [`scripts/google-standin`](scripts/google-standin/README.md).
+The same rig signs in once through System Settings > Online Accounts and signon-ui with a test provider entry (only its client differs from the installed one), then measures the programs that ride on that sign-in (the program, KIO GDrive, KDE PIM).
 
 ## A virtual camera without a camera
 

@@ -74,3 +74,9 @@ The output mode still requests 3D, and the game can no longer deliver the pair.
 Show the translated failure sentence once for that failure while the ordinary board stays usable.
 In the rig, remove the declaration global from the compositor's registry and leave the stereo output mode selected.
 Record the global's absence, compare both eyes to the flat board, and record the status-bar call and the displayed sentence.
+
+**A boolean output-mode signal fails to compile in the generated Qt metaobject.**
+Qt emits `QMetaType::Bool` for the signal argument.
+The X11 headers reached through libstereo-declare define `Bool` as a macro.
+Undefine it after the include, beside the other X11 macro guards.
+Found in the package build's diagnostic pointing to the generated `moc_stereoboard.cpp`.

@@ -8,6 +8,15 @@ Our contribution lies in making stereo 3D and deep colour a property of the open
 Names are given as each project gives them: in its about box, its copyright file or its Debian packaging, and for the people who reviewed our patches, as their public profiles show them.
 Contact details are left out on purpose.
 
+## X3D in the browser
+
+X_ITE: Holger Seelig and contributors, including Andreas Plesch, John Carlson, Simon Place and Glen Whitney.
+The X3D Working Group and the Web3D Consortium maintain the scene format and its encodings.
+
+The X_ITE release carries work by Shachaf Ben-Kiki (libgif), Silicon Graphics, Inc. and Google Inc. (libtess), the ammo.js contributors and Bullet Physics contributors, Jan de Vaan (CharLS), the dicom-parser and OpenJPEG contributors, RII-UTHSCSA (the JPEG Lossless Decoder), Arseny Kapoulkine (meshoptimizer), Morten S. Mikkelsen (MikkTSpace), Kyle Robinson Young and the nurbs contributors, Frederik De Bleser (opentype.js), Kyedo (woff2-encoder), Amit Kumar Gupta (fast-xml-parser), and Mark Kellogg (GaussianSplats3D).
+The release also carries notices for Google (Draco and Material icons), the Khronos Group (glTF Sample Viewer and glTF Interactivity Engine), Mark Callow and the Khronos KTX contributors, and the Droid, PT Sans and Ubuntu font authors and contributors.
+The browser package carries the release's full notice texts.
+
 ## Weather applets and animated image readers
 
 Weather Report: Luís Gabriel Lima, Bohdan Onofriichuk, Friedrich W. H. Kossebau, Petri Damstén, Ismael Asensio.

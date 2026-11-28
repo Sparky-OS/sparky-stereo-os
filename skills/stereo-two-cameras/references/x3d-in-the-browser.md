@@ -118,3 +118,32 @@ Rule (CLAUDE.md, from Daniel's design: a manual enable, no device chooser here, 
 - **A live 3D mode switch is not a flat to stereo transition in the rig:** a `capable` output counts as showing stereo in either mode (`kscreen-doctor output.Virtual-0.mode.4` is `virtual-3D:5`), so the camera hack was in stereo before and after.
 - **Test pages with scripts:** the harness copied only `*.html` into the served folder; a page that loads a `.js` file (a worker) got a 404 and drew nothing (`frames: 0`). Copy the scripts too.
 - **A shared bench image can vanish:** `web3d-477a-bench:1` was gone from the shared daemon on the second day; `w196-bench:k43` runs the same probe.
+
+## A scene file opened in the browser's own viewer
+
+This route starts with a standalone X3D document navigation.
+The browser converts the X3D stream into its own viewer page and keeps the scene bytes in the document's memory.
+The viewer loads the separately pinned X_ITE release and asks its own WebXR button to start the default 3D route.
+The browser's 3D Canvas menu can enable the existing WebGL camera.
+Both paths use the compositor's depth policy.
+Use a genuinely 2D output for the flat control, with no stereo twins advertised.
+
+The XML encoding uses `.x3d` and `model/x3d+xml` ([ISO/IEC 19776-1 §4.4.1](https://www.web3d.org/documents/specifications/19776-1/V3.3/Part01/concepts.html#FileExtensionAndMIMETypes)).
+ClassicVRML uses `.x3dv` and `model/x3d+vrml` in [ISO/IEC 19776-2 §4.4](https://www.web3d.org/documents/specifications/19776-2/V3.3/Part02/concepts.html#FileExtensionAndMIMETypes), with `model/x3d-vrml` as the [IANA registration](https://www.iana.org/assignments/media-types/model/x3d-vrml).
+The JSON draft [§4.5](https://www.web3d.org/documents/specifications/19776-5/V3.3/Part05/concepts.html#FileExtensionAndMIMETypes) names `model/x3d+json`.
+Web3D's [authoring table](https://presentations.web3d.org/2020-x3d-authoring-tools/X3D-Authoring.pdf) uses `.x3dj` for an extension that identifies X3D JSON specifically.
+The browser recognizes that dedicated extension and the X3D-specific media types.
+
+Start by loading the four-box reference scene as an X_ITE author page on the published browser.
+Click X_ITE's XR control using WebDriver pointer actions and keep its actual box, the recorded session views and both eyes from ScreenShot2.
+The same published browser should leave a standalone HTTP `model/x3d+xml` response with no viewer canvas.
+For the successor, serve the identical scene from disk and loopback in the three encodings, exercise the 3D Canvas menu, and compare the captures against the recorded view prediction and the flat control.
+Use a Script fixture with a visible marker and an Inline fixture served from a second loopback port.
+Check that the page tells the person and that the script marker and the secondary server's request count stay at zero.
+
+### Traps
+
+- **The XR button exists and its box is zero pixels.** The npm release's JavaScript fetches `x_ite.css` relative to itself and keeps the browser area hidden until the stylesheet loads. Copy the published CSS alongside the script and assets. The button's rectangle and the stylesheet URL distinguished this from a WebXR support refusal on the published `+stereo3d16+lc1` browser. The corrected AMD run gave +13.53, +0.52, −4.02 and −6.51 px for the four reference boxes in a 1280×1024 view.
+- **A licence file has no matching runtime file.** The history of `LICENSES/CC-BY-NC-4.0.txt` leads to adjacent commits labelling the HDRLabs Footprint Court and Helipad environments as CC-BY-NC-SA-3.0. Their sidecars and images are in the documentation's glTF sample viewer. Compare both the names and the bytes against the npm payload. Keep the documentation samples outside the browser's source component as well as its binary. [Licence-text commit](https://github.com/create3000/x_ite/commit/d11206a253b7b339ee34ac22857d7c310e2ab46e) [Asset notices](https://github.com/create3000/x_ite/commit/d70bcb53ce6d8e4631b3f9c105f6ba553538063e)
+- **An unregistered container UID stops the session before KWin.** `dbus-run-session` needs to find the UID in the container's password database. Add a test-only entry for the bench UID instead of running the browser as root. The bus daemon's startup log identified the UID lookup failure.
+- **A software-only ScreenShot2 request is cancelled.** In the tested KWin bench, supplying no render node selected QPainter. The browser could start, but the compositor cancelled the capture. Use the documented AMD render node for a run that needs compositor eye images, with no access to the running desktop.

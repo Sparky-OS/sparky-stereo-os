@@ -61,3 +61,16 @@ Found by comparing the output with the same window's ordinary 2D route and inspe
 `stereo_depth_limits_supported_wayland()` returns a readiness boolean, and libstereo-declare receives its registry event asynchronously on the main queue.
 Read the protocol version from the registry separately and give the declaration library a bounded wait to become ready before showing the fallback.
 Found by comparing the application's flat state with the registry event and the library's return value.
+
+**A plain 2D screen sees a new status message or extra menu items.**
+The first brief treated a 2D display as a failed stereo request, and the review caught the added notice in the status bar.
+Read the output mode before testing for the declaration interface.
+The normal 2D path uses the published game's view, status bar and menus.
+Hide the stereo actions while the window is on a plain 2D output.
+Compare the whole window at the same game-clock value and open View to compare its popup.
+
+**A stereo output loses the declaration interface.**
+The output mode still requests 3D, and the game can no longer deliver the pair.
+Show the translated failure sentence once for that failure while the ordinary board stays usable.
+In the rig, remove the declaration global from the compositor's registry and leave the stereo output mode selected.
+Record the global's absence, compare both eyes to the flat board, and record the status-bar call and the displayed sentence.

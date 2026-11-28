@@ -134,6 +134,10 @@ As in the general skill, plus:
 - **overlays:** an overlay over the 3D area changes the same pixels in both eyes and none in one eye only;
 - **the 2D control:** stereo off against the distribution's build, 0 differing pixels.
 
+## A stacked board inside a game window
+
+[A 2D game's stacked board at depth](references/stacked-game-board.md) traces the shared drawing routes, the parent transform and the stereo pointer before a board is ported.
+
 ## A 3D area at a fractional scale
 
 The hole and the picture cover the same device pixels at every scale, or the area is flat: never a hole with the wallpaper under it.

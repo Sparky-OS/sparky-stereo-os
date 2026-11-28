@@ -1431,6 +1431,13 @@ Meta, IDEA Research, ZhengPeng, Zhao Xiaoming, Johan Edstedt, Computer Vision an
 
 The GX test scene of the Dolphin proof is our own program built with libogc (zlib licence), by Michael Wiedenbauer (shagkur) and Dave Murphy (WinterMute), with devkitPro's devkitPPC, from the image published by devkitPro.
 
+## The KDE stacked-board study, ORDER 444
+
+- [KMahjongg](https://invent.kde.org/games/kmahjongg/-/blob/v26.08.3/src/main.cpp): Mathias Mueller, Christian Krippendorf, Albert Astals Cid, David Black and Michael Haertjens, with artwork and tile-set credits to Raquel Ravanini, Richard Lohman and Osvaldo Stark, and code cleanup by Benjamin Meyer.
+  The game credits Michael Meeks for the GNOME Mahjongg algorithm its solvable game generation follows.
+- [Libkmahjongg](https://invent.kde.org/games/libkmahjongg/-/tree/v26.04.0/src): Mathias Mueller and Mauricio Piacentini, credited in the tile and background source.
+- [Libkdegames](https://invent.kde.org/games/libkdegames/-/tree/v26.08.3/src): Mauricio Piacentini and Nicolas Hadacek for the game clock source, and Stefan Majewsky for the game renderer and rendered-item source.
+
 ## MIDI and old games, ORDER 735
 
 **Peter Hanappe** and the **FluidSynth contributors** provide FluidSynth.

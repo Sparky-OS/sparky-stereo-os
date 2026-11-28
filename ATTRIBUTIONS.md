@@ -13,8 +13,9 @@ Contact details are left out on purpose.
 X_ITE: Holger Seelig and contributors, including Andreas Plesch, John Carlson, Simon Place and Glen Whitney.
 The X3D Working Group and the Web3D Consortium maintain the scene format and its encodings.
 
-The X_ITE release carries work by Shachaf Ben-Kiki (libgif), Silicon Graphics, Inc. and Google Inc. (libtess), the ammo.js contributors and Bullet Physics contributors, Jan de Vaan (CharLS), the dicom-parser and OpenJPEG contributors, RII-UTHSCSA (the JPEG Lossless Decoder), Arseny Kapoulkine (meshoptimizer), Morten S. Mikkelsen (MikkTSpace), Kyle Robinson Young and the nurbs contributors, Frederik De Bleser (opentype.js), Kyedo (woff2-encoder), Amit Kumar Gupta (fast-xml-parser), and Mark Kellogg (GaussianSplats3D).
+The X_ITE release carries work by Shachaf Ben-Kiki (libgif), Silicon Graphics, Inc. and Google Inc. (libtess), the ammo.js contributors and Bullet Physics contributors, Jan de Vaan (CharLS), David Mzareulyan (apng-js), Chris Hafey (dicom-parser), Eugene Ware (jpeg-js), RII-UTHSCSA (the JPEG Lossless Decoder), Arseny Kapoulkine (meshoptimizer), Morten S. Mikkelsen (MikkTSpace) and Don McCurdy (mikktspace), Kyle Robinson Young and the nurbs contributors, Frederik De Bleser (opentype.js), Kyedo (woff2-encoder), Amit Kumar Gupta (fast-xml-parser), and Mark Kellogg (GaussianSplats3D).
 The release also carries notices for Google (Draco and Material icons), the Khronos Group (glTF Sample Viewer and glTF Interactivity Engine), Mark Callow and the Khronos KTX contributors, and the Droid, PT Sans and Ubuntu font authors and contributors.
+Brandon Jones and Colin MacKenzie IV provide gl-matrix for glTF interactivity. OpenJPEG names Université catholique de Louvain, Benoit Macq, Antonin Descampe, Francois-Olivier Devaux, Herve Drolon and the FreeImage Team, Yannick Verschueren, David Janssens, the Centre National d'Etudes Spatiales and CS Systemes d'Information.
 The browser package carries the release's full notice texts.
 
 ## Weather applets and animated image readers

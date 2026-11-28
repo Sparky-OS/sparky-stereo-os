@@ -176,6 +176,10 @@ Kdenlive's monitors show a 3D clip in 3D by default wherever the compositor take
 
 [Local speech to subtitles in Kdenlive](references/subtitles-from-local-speech.md) traces the two engine entry points, the timeline subtitle import and the edition's Vibe and Partners interfaces.
 
+## Spectacle screen recordings with sound
+
+Use the [Spectacle recording reference](references/spectacle-recording.md) before changing the recording default, carrying KDE's audio changes, or qualifying a recording from Stereo KWin.
+
 ## A film without sound says so
 
 [The sentence, the rule, where each player learns its tracks and tells it, the fixtures and the traps](references/a-film-without-sound.md) (ORDER 579): a film with a picture and no audio track says "This film has no sound." in ten languages, beside a volume control that stays usable. VLC Stereo's own part (+stereo3d21, ORDER 592): where the rule lives, the build's time and disk, the rows that show the sentence in each language at 100 % and 125 %, and the two faults found on the way (its catalogues were never read; a volume key on a silent film ended the player).

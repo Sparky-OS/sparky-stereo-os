@@ -1866,3 +1866,14 @@ The fix and its rig build on these people's work; names are as each project's ow
 - **Qt Connectivity** (The Qt Company and the Qt contributors): the Bluetooth sockets, server and service discovery KDE Connect uses.
 - **QEMU** (Fabrice Bellard and the QEMU contributors): the guests, their serial ports and the restricted user networking of the rig.
 - **Debian**: the Debian Bluetooth Maintainers and Nobuhiro Iwamatsu (bluez), the Debian Qt/KDE Maintainers with Aurélien Couderc, Patrick Franz, Scarlett Moore and Benxi Yang (bluedevil and kdeconnect), whose source packages the edition's builds extend.
+
+## Reading a computer's startup
+
+The **systemd contributors** supply the monotonic phase timestamps, logind session records, journal and full boot plot.
+The **KDE Plasma Workspace**, **Plasma Login Manager**, **KInfoCenter**, **System Settings**, **KCMUtils** and **Kirigami** contributors supply the session readiness records and settings framework.
+The **Qt Quick contributors** supply the greeter frame timing reference.
+The **QEMU contributors** supply the guest and monitor used to read the startup.
+
+**İbrahim Hakkı Ergin** gives the idea of a service-description catalogue through [Pardus Boot Analyzer](https://github.com/06ergin06/pardus-boot-analyzer).
+**Ninso112** supplies another point of comparison through [bootwhy](https://github.com/Ninso112/bootwhy).
+**u/Megame50** explained how the systemd job list can be mistaken for the time a person waits in the r/linux post “systemd-analyze blame doesn't say what you think it does.”

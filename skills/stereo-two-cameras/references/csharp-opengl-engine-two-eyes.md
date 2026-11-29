@@ -64,3 +64,45 @@ Unit tests of the matrices against the closed form turn red under four mutations
 - A game scene and a probe scene both belong in the proof: the probe measures the geometry, the game scene shows that the UI, the post stack and the sky still stand together.
 - The control port makes a scripted tour of the menus cheap; its `screenshot` is the player's own frame, so the half-and-half picture is the one the compositor gets, and ScreenShot2's capture of the output shows what KWin made of it (`stereo 1` for a declared window, `stereo 0` for the 2D control).
 - NVIDIA's OpenGL 3.3 through Xwayland's GLX and Mesa's radeonsi (which gives a 4.6 core context for the 3.3 request) drew the same pixels to two decimals.
+
+## Current Froglet engine and the drawable size
+
+Froglet's default branch at `51e1f1afe29c` (2026-11-29) builds the desktop player again.
+Use a Debian testing amd64 container and the .NET 10 SDK with its published checksum.
+The source-build route is the [.NET VMR](https://github.com/dotnet/dotnet/tree/v10.0.404), which prepares a bootstrap SDK and .NET packages before the source build.
+The [SDK licence](https://github.com/dotnet/dotnet/blob/v10.0.404/LICENSE.TXT) is MIT.
+Build `dotnet build Port/src/CosmicShore.Player -c Release` with the exact live-script roots in `SyncUnitySources.targets`.
+Set `COSMIC_SHORE_NET=off` and run in a private session without a network.
+FMOD is optional to the player as a runtime library.
+With no native library present, the windowed player reports the missing runtime and boots in silence.
+Its [third-party notices](https://github.com/froglet-studio/Cosmic-Shore/blob/51e1f1afe29cd4726643bb2c762a951fb6d11d55/Port/THIRD_PARTY_NOTICES.md) and the content register document separate redistribution questions.
+
+On this branch, use `stereo_depth_x11_get_buffer_limits()` so the selected output sets the limits.
+When the backing eye and its presentation have equal widths, those limits are in the output's pixels.
+Let `C` be the tracked vessel's forward distance, or the camera's convergence if there is no tracked vessel.
+Keep `C` at least twice the positive near clipping distance `N`.
+Let `f` be half the eye width times the projection's horizontal scale and, with Panini active, times the greatest parallax scaling of that pass.
+The interaxial is `min(sunk * C / f, popped / (f * (1/N - 1/C)))`.
+This bounds crossed disparity at the near plane and uncrossed disparity at infinity without changing the user's depth settings.
+The separate scene fixture puts six unlit cubes at measured forward distances to make the projection and its sign observable.
+The HUD is composed by the ordinary screen-space draw in each eye.
+An environment probe that belongs to the shared scene advances once per frame, while the per-eye post passes overwrite their intermediate images before they are read.
+
+- **Symptom** Both rendered halves appear in the left compositor eye and the right eye is black.
+  **Cause** Xwayland delivers a synthetic configure with one eye's logical size, so GLFW's framebuffer size in this route can be one eye wide even when the X drawable is already twice that width.
+  **Fix** Read the X drawable with `XGetGeometry` for the two GL viewports and leave the logical size in use for input and layout.
+  **How found** The engine's screenshot was 960 pixels across and showed both views inside that width.
+  After the change it was 1920 pixels across and ScreenShot2 showed a distinct intact eye in each half.
+- **Symptom** A run requested zink but the player reported llvmpipe.
+  **Cause** Treating the compositor and the client as having the same EGL environment let the NVIDIA-only virtual compositor lose its accelerated render path.
+  **Fix** Select the CDI render node with `KWIN_RENDER_NODES` and start the compositor with the NVIDIA EGL vendor first.
+  Then select Mesa GLX and zink for the player and restrict its Vulkan ICD to the CDI NVIDIA ICD.
+  **How found** Compare the player renderer string and compositor log against a separate `eglinfo` device query.
+- **Symptom** A proof shell tried to set `ulimit -c 1` and failed with `Operation not permitted`.
+  **Cause** Bash expresses the core limit in blocks, so the update attempted to raise Docker's one-byte hard limit.
+  **Fix** Keep Docker's `--ulimit core=1` and read the two byte-valued limits from `/proc/self/limits` inside the session.
+  **How found** The shell failed before it could run a player. The checked limits were both one byte.
+- **Symptom** The desktop always captures the stereo pair even after the test sends the Enable 3D key.
+  **Cause** A raw shortcut check before the engine's input update sees the previous frame. In the proof rig, XTEST also failed to deliver the function key to the declared window.
+  **Fix** Read the key after `GameLoop.Tick` commits the input and use the compositor's fake input seat for the test.
+  **How found** ScreenShot2 and the player capture stayed the same after XTEST. The compositor seat's F10 changed the player's readback width from 1920 to 960 and back to 1920.

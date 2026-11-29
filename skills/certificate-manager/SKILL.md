@@ -5,9 +5,11 @@ name: certificate-manager
 description: >-
   Change Sparky CA, the edition's certificate manager: its verified ICP-Brasil catalogue, the trust-store writes
   (update-ca-certificates, NSS databases, Java keystores, KDE), the Ed521 checks, install and remove, rollback, and
-  tests in an isolated container. Load it when a certificate group gets selected without the person's choice, a trust
-  purpose is mixed with another, a root fails verification against ITI, the package's maintainer scripts or systemd
-  units change, or the catalogue needs a new root.
+  tests in an isolated container; the system's PKCS#11 library chosen from the tokens and readers (the token table,
+  pkcs11-daemon, p11-kit, the Tokens and Smart Cards page, a virtual-reader rig). Load it when a certificate group gets
+  selected without the person's choice, a trust purpose is mixed with another, a root fails verification against ITI,
+  the package's maintainer scripts or units change, the catalogue needs a new root, a token shows "token not recognized" or its maker's
+  library is missing, pkcs11-daemon serves the wrong library, or vicc does not start.
 ---
 
 # Certificate manager contributions
@@ -68,6 +70,14 @@ Say this in the user documentation in plain words.
 
 The KIO certificate manager API is published by a small patch to KIO.
 It ships through our kio6 package and our KIO fork after the KDE CI run is green.
+
+## The system's PKCS#11 library, chosen from the hardware
+
+The library pkcs11-daemon serves and p11-kit reaches is decided by sparky-stereo-hardware from the tokens and readers connected and the libraries installed (row 498); the person chooses on System Settings' Tokens and Smart Cards page, beside Certificates.
+- `sparky-stereo-pkcs11 --list` says what is connected, what is installed and what is decided, and why; it reads cards' answers to reset from PC/SC's status, without connecting.
+- The token table (`tokens.json` of sparky-stereo-hardware) puts ICP-Brasil tokens first, matches the answer to reset under a mask, and names a source for every row; a known token whose maker's closed library is missing is said by name, with who offers it and its size, and nothing else is served in its place.
+- No PIN is asked for, sent or kept: a slot read calls only C_Initialize, C_GetInfo, C_GetSlotList, C_GetSlotInfo, C_GetTokenInfo and C_Finalize.
+[The table's sources and how to add a row, the rule, who reads which module, the virtual-reader rig and the traps](references/pkcs11-library-from-the-hardware.md).
 
 ## Ed521 lessons measured against ITI
 

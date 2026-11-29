@@ -652,7 +652,7 @@ Existing KWin, libkscreen, Qt and FFmpeg credits above also apply.
 
 | Program | Licence | What we changed | Credit |
 |---|---|---|---|
-| [Krita](https://krita.org/) | GPL-3.0-or-later | A 16-bit canvas on Wayland and a stereo canvas | Halla Rempt, Dmitry Kazakov and the Krita developers |
+| [Krita](https://krita.org/) | GPL-3.0-or-later | A 16-bit canvas on Wayland, a stereo canvas and depth layers | Halla Rempt, Dmitry Kazakov and the Krita developers; the depth layers' keys follow the input action model of Ayanami Kaine's temporary straight ruler (Krita merge request 2789) |
 | [ArtCraft](https://github.com/storytold/artcraft) and its Craft apps | MIT OR Apache-2.0 | PhotoCraft and FilmCraft published with 3D; that work and LightCraft's are being moved onto their current versions, and the other apps are being planned (in development) | The ArtCraft Team and the ArtCraft contributors |
 | [Spectacle](https://apps.kde.org/spectacle/) | LGPL-2.0-or-later | Captures of 3D windows saved as JPS and MPO | Boudhayan Gupta, Noah Davis, Marco Martin, David Redondo, Vlad Zahorodnii, Ahmad Samir, Aleix Pol Gonzalez, Ambareesh Balaji |
 | [KImageFormats](https://invent.kde.org/frameworks/kimageformats) | LGPL-2.0-or-later | JPS and MPO plugins | Albert Astals Cid, Alex Merry, Halla Rempt, Brad Hards, Mirco Miranda, Daniel Novomeský and the other authors |

@@ -133,6 +133,10 @@ The table is here, in the skill, so the next lane starts from it; a new term is 
 - **Symptom:** a source needing two plain options (`--build-depends-at-end --edition-entry`) stops on the changelog check although the same two options passed on an unpacked copy.
   **Cause:** `build.sh` takes the plain options as its one seventh argument; given as two arguments, the second is dropped.
   **Fix:** pass them quoted as one argument.
+- **Symptom:** a catalogue-only successor of XScreenSaver builds, and every one of its 256 saver executables differs from the published ones.
+  **Cause:** a rebuild links against today's libraries; gl-stereo's saver receipts bind each saver's executable, so the new package would fail them.
+  **Fix:** do not stage it; its strings wait for the next XScreenSaver build that requalifies gl-stereo's receipts.
+  **How found:** the file comparison's `changed usr/libexec/xscreensaver/...` lines, before staging.
 - **Symptom:** a lane's checker run ends with exit 2 on `.deb` files that have gone.
   **Cause:** the published round's link was moved to the next round during the run.
   **Fix:** the round's resolved folder, named in every command and in the report.

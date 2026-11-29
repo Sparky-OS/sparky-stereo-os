@@ -85,3 +85,11 @@ Use an EFI boot with instrumented firmware and loader for a positive reading.
   **Cause to check.** Emulation can starve rendering and change the order and timing of observations.
   **Fix.** Repeat the same login in KVM and inspect the splash service's completion alongside scanout and input.
   **Found by.** The published Plasma guest reached the panel in KVM and the splash exited successfully. The earlier emulated manual login had reached PAM without a completed desktop in the probe interval.
+- **Symptom.** The journal names a timed-out device and the ordered path omits it.
+  **Cause.** `systemctl show -p After` can quote unit names containing systemd escapes. Splitting on spaces leaves the quotes and adds an extra backslash.
+  **Fix.** Parse the property as a quoted list. Match the exact `UNIT` from PID 1 and the file-system device name from `systemd-escape --path --suffix=device`.
+  **Found by.** The guest had a `JOB_RESULT=timeout` entry and a generated mount ordered before Plasma Login Manager. Comparing the raw property with the device name revealed the quoting.
+- **Symptom.** System Settings is visible and the authorization test uses a remote session.
+  **Cause.** Launching through an SSH process with the Wayland environment can leave the process in the remote session's cgroup.
+  **Fix.** Open the page with the guest's application launcher or KRunner, then click the proposed change before answering the native agent.
+  **Found by.** The cgroup changed from an SSH session scope to the active user's application slice. The native polkit prompt and the observed file diff verified the individual edit.

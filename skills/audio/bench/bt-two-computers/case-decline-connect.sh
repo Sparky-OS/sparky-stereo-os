@@ -28,6 +28,7 @@ echo "default: $(pactl get-default-sink)"'
 }
 "$HERE/start-pair.sh" "$R" "$IMG" "$AIR" || exit 1
 "$HERE/kdeconnect-up.sh" "$R" || exit 1
+echo a >"$R/connector.txt"   # A acts; summary.py shows B, the receiving side, first
 "$HERE/speakers.sh" "$PA" >"$R/speakers-a.txt"
 policy "$PA" '{"answers": [{"match": "KDE Connect on", "button": "Pair", "after": 2}]}'
 policy "$PB" '{"answers": [{"match": "KDE Connect on", "button": "Do Not Pair", "after": 2}]}'

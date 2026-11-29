@@ -16,6 +16,7 @@ R=${1:?run folder}; IMG=${2:?root image}; AIR=${3:?air folder}; HERE=$(cd "$(dir
 PA=${PORT_A:-2291}; PB=${PORT_B:-2292}; ADDR_A=00:AA:01:00:00:42; ADDR_B=00:AA:01:01:00:42; A2DP_SINK=0000110b-0000-1000-8000-00805f9b34fb
 "$HERE/start-pair.sh" "$R" "$IMG" "$AIR" || exit 1
 "$HERE/kdeconnect-up.sh" "$R" || exit 1
+echo a >"$R/connector.txt"   # A acts; summary.py shows B, the receiving side, first
 "$HERE/vm.sh" "$PB" rig 'printf "%s\n" "{\"answers\": [{\"match\": \"PIN\", \"button\": \"Pair\", \"after\": 2}, {\"match\": \"PIN\", \"button\": \"PIN correct\", \"after\": 2}, {\"match\": \"Pairing request from\", \"button\": \"Accept\", \"after\": 2}, {\"match\": \"asks to connect sound\", \"button\": \"Authorize Only\", \"after\": 2}]}" >~/rig/notify-policy.json'
 "$HERE/vm.sh" "$PA" rig 'printf "%s\n" "{\"answers\": [{\"match\": \"PIN\", \"button\": \"Pair\", \"after\": 2}, {\"match\": \"PIN\", \"button\": \"PIN correct\", \"after\": 2}]}" >~/rig/notify-policy.json'
 "$HERE/visible.sh" >/dev/null

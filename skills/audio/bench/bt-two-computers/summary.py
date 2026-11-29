@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """summary.py OUT: what each row of rows.sh showed, one block per row folder, read from the collected files.
 
+Where a case says who acted (connector.txt: a or b), the RECEIVING SIDE comes first: the other computer's collections once
+sound was connected, so the computer whose person did nothing is never read past.
+
 For every collection (LABEL-a, LABEL-b): each notification (application, title, buttons) and each button pressed, the
-default output, the Bluetooth sound nodes with their profile and codec, BlueZ's policy lines (fallback connection,
+default output and input, each Bluetooth card's active profile with its description, the Bluetooth sound nodes with their profile and codec, BlueZ's policy lines (fallback connection,
 the edition's "a computer, no fallback"), and from the HCI trace since boot the connections created, the connections
 completed and the user confirmations asked. Then the short text files a case leaves at its top (calls, lists, readings).
 """
@@ -51,7 +54,15 @@ def collection(folder):
     print(' %s' % folder.name)
     for line in notifications(folder / 'notify.log'):
         print(line)
-    print('  %s' % (first(folder / 'sinks.txt', r'^default:') or 'default: (not read)'))
+    print('  output %s, input %s' % (
+        (first(folder / 'sinks.txt', r'^default:') or 'default: (not read)').split(':', 1)[1].strip(),
+        (first(folder / 'sinks.txt', r'^default input:') or 'default input: (not read)').split(':', 1)[1].strip()))
+    try:
+        for line in (folder / 'cards.txt').read_text(errors='replace').splitlines():
+            if line.strip():
+                print('  card %s' % line.strip())
+    except OSError:
+        pass
     try:
         for line in (folder / 'pwcards.txt').read_text(errors='replace').splitlines():
             if 'Audio/' in line and 'midi' not in line.lower():
@@ -81,6 +92,15 @@ def row(folder):
     if (folder / 'gdb.txt').exists():
         print(' gdb: signals received %d, cores %d' % (count(folder / 'gdb.txt', r'received signal'),
                                                        len(list(folder.glob('*core*')))))
+    # the receiving side first: the computer whose person did not act, in every collection where sound was connected
+    acted = (folder / 'connector.txt').read_text().strip() if (folder / 'connector.txt').exists() else ''
+    if acted in ('a', 'b'):
+        other = 'b' if acted == 'a' else 'a'
+        print(' RECEIVING SIDE: %s (%s pressed or started the sound)' % (other.upper(), acted.upper()))
+        for c in sorted(p for p in folder.iterdir() if p.is_dir() and p.name.endswith('-' + other)
+                        and re.match(r'(connected|sound|linked|after-login|after-link|ended|disconnected)-', p.name)):
+            collection(c)
+        print(' all collections:')
     for c in sorted(p for p in folder.iterdir() if p.is_dir() and re.search(r'-[ab]$|^ten-minutes', p.name)):
         collection(c)
 

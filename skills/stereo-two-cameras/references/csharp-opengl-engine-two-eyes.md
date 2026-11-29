@@ -106,3 +106,7 @@ An environment probe that belongs to the shared scene advances once per frame, w
   **Cause** A raw shortcut check before the engine's input update sees the previous frame. In the proof rig, XTEST also failed to deliver the function key to the declared window.
   **Fix** Read the key after `GameLoop.Tick` commits the input and use the compositor's fake input seat for the test.
   **How found** ScreenShot2 and the player capture stayed the same after XTEST. The compositor seat's F10 changed the player's readback width from 1920 to 960 and back to 1920.
+- **Symptom** A native Wayland launch cannot open the 3D path when the session has no X11 display.
+  **Cause** The manual full side-by-side transport uses an X drawable, so a forced GLFW X11 platform cannot work in a Wayland-only session.
+  **Fix** Try the X connection before selecting the GLFW X11 platform. Leave the original native window path available and report the absent 3D transport once.
+  **How found** Clear DISPLAY in the private 3D session and compare the Crystal model at frame 72 with the native 2D control. The image is identical and the candidate prints one 3D diagnostic.

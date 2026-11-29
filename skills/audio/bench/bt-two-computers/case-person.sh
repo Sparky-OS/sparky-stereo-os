@@ -41,7 +41,8 @@ sleep 15
 # A file over the same link: A shares a file it makes, B's share plugin saves it (in ~/Downloads); both sums are read.
 "$HERE/vm.sh" "$PA" rig 'head -c 65536 /dev/urandom >~/rig/share-test.bin; sha256sum ~/rig/share-test.bin | cut -d" " -f1; for d in $(kdeconnect-cli -a --id-only); do kdeconnect-cli -d "$d" --share ~/rig/share-test.bin; done' >"$R/file-sent.txt" 2>&1
 for _ in $(seq 1 12); do
-	"$HERE/vm.sh" "$PB" rig 'find ~ -name "share-test*.bin" -not -path "$HOME/rig/*" 2>/dev/null | grep -q .' && break
+	# the file exists from the transfer's start: wait for all of it (65536 bytes)
+	"$HERE/vm.sh" "$PB" rig 'find ~ -name "share-test*.bin" -not -path "$HOME/rig/*" -size 65536c 2>/dev/null | grep -q .' && break
 	sleep 5
 done
 "$HERE/vm.sh" "$PB" rig 'f=$(find ~ -name "share-test*.bin" -not -path "$HOME/rig/*" 2>/dev/null | head -1); echo "${f:-not received within 60 s}"; [ -n "$f" ] && sha256sum "$f" | cut -d" " -f1' >"$R/file-received.txt" 2>&1

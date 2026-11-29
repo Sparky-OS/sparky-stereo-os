@@ -207,6 +207,28 @@ The loader refuses an application's request for an extension the runtime does no
 - Both halves must be new. An older server ignores the message without failing, and then the host still names nothing.
 - To test it off the bench, run a Linux build of the client against the server, with no OpenXR runtime installed. Negotiate with the client as the Khronos loader does (`xrNegotiateLoaderRuntimeInterface`). The reason is then "could not be enumerated: XrResult -51".
 
+### An Android OpenXR application's pair on a flat 3D screen: what to look at before measuring
+
+Look at every capture first and say what it shows, then measure. Each trap below was a wrong reading waiting to happen on LÖVR's physics editor (attempt 12, A10, DisplayXR through xrtransport).
+
+- **Symptom:** the application "as shipped" shows a floor, a black sky and only one panel's corner at the bottom left.
+  **Cause:** the application's own layout, not a wrong pose. The editor puts its panels 45° to the left of where the person starts (`mat4(-0.7, y, -0.7, math.pi/6, 0,1,0)`), for a headset wearer who turns. The runtime's start view looks straight ahead from 1.7 m, about ±30° across (its log: `VIEW[0] FINAL: pos=(-0.003,1.700,0.000)`, `FINAL FOV ... L=-0.5204 R=0.5249`).
+  **Fix:** none in the application or the runtime. On a flat 3D screen the person turns with the runtime's own mouse look (DisplayXR: right button and drag), and the case does the same before it measures.
+  **How found:** the runtime's logged pose and field of view, set against the positions in the editor's source.
+- **Symptom:** the plain 2D output's picture "differs" from the left eye in about 9 % of its pixels, with blue where the editor has red.
+  **Cause:** the frame was read in the wrong byte order. Its header says SPA BGRx (8). The printed name `Spa:Enum:VideoFormat:BGRx`, matched with `\w+`, gave "Spa", so no swap was made.
+  **Fix:** decode in the format the frame's own header declares (PipeWire `spa/param/video/raw.h`: 7 RGBx, 8 BGRx, 9 xRGB, 10 xBGR, 11 to 14 with alpha), and refuse any format you cannot read. A faithful plain output then equals the left eye exactly. Pass only within 0.1 % of the left eye's pixels, and nearer the left eye than the right.
+  **How found:** the two channel orders compared against both eyes: 91,065 differing pixels as read, 0 in BGRx order (10,674 against the right eye).
+- **Symptom:** no `xrDestroyInstance` after BACK, and the activity's lifecycle shows nothing until the case's own force-stop.
+  **Cause:** BACK reached the window (`sysui_multi_action ... key_back_press`), but LÖVR leaves BACK unhandled (`os_android.c`: `default: return 0`). Since Android 12, Back on a root launcher activity (ACTION_MAIN with CATEGORY_LAUNCHER) moves its task to the background instead of finishing it, for every app regardless of targetSdkVersion (Android 12 behavior changes, "Root launcher activities are no longer finished on Back press"). The session never ends.
+  **Fix:** end the application the way a person ends it on the desktop: close the runtime's window. A window manager's `WM_DELETE_WINDOW` makes DisplayXR take the session to STOPPING, then EXITING (#999, `comp_vk_native_window_xcb.c`, `oxr_session.c`). LÖVR then calls `xrEndSession`, quits, and destroys its session and instance (`headset_openxr.c`). Keep the check as strict: `xrDestroyInstance result=0` within 15 s.
+  **How found:** the command log against the system log. BACK came at 20:44:28.5, the key was delivered at .640, and nothing more followed until the force-stop at 20:44:44.8, after the 15 s wait.
+- **Symptom:** one feature's shift at the larger limits is far from 2.4 times its shift at the smaller ones (+0.91 against a predicted +0.60), while exchange reverses it exactly.
+  **Cause:** the estimator. A parabola through the three best whole-pixel errors pulls a shift below one pixel toward a whole pixel (+0.25 where the true shift is +0.33).
+  **Fix:** refine by resampling the right eye at fractional shifts (0.01 px, linear interpolation), and measure the vertical shift the same way. Test the estimator on a picture drawn finer and area-sampled, with known shifts in eighths of a pixel.
+  **How found:** three narrower parts of the row all gave a ratio near 3.6. The parabola failed the synthetic eighths; resampling held every row within 0.07 px of the runtime's rule.
+- **The prediction to measure against:** the runtime logs its rig (`plane 1.000 m: ipdFactor 0.10001` at 10/4, `0.24002` at 24/9.5), so x_left − x_right = −(W/1920) × s × (1 − 1/Z), with s the sunk limit. Take each feature's depth Z from the smaller limits and check that it fits the panel's distance from the head. Then predict the larger limits and the exchange (the same value, reversed). Expect no vertical shift.
+
 ### A rebuilt runtime meets its old pins on the bench: "Dedicated server build hash differs"
 
 **Symptom.** The case passes `versions`, `native_control` and `system_discovery`, then stops at `opaque_capabilities` with `A10_XR_FAIL Dedicated server build hash differs`. The fixture replay of the same sealed kit had passed.

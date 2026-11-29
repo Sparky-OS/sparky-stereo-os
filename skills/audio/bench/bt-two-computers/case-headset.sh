@@ -31,12 +31,15 @@ bluetoothctl show | grep -E "Name|Class|Discoverable:|Pairable:"' >"$R/headset-s
 ADDR_C=$("$HERE/vm.sh" "$PC" root 'bluetoothctl show' | sed -n 's/^Controller \([0-9A-F:]*\).*/\1/p')
 "$HERE/vm.sh" "$PA" rig 'printf "%s\n" "{\"answers\": [{\"match\": \"PIN\", \"button\": \"PIN correct\", \"after\": 1}, {\"match\": \"PIN\", \"button\": \"Pair\", \"after\": 1}]}" >~/rig/notify-policy.json'
 echo "$ADDR_C" >"$R/headset-address"
+# SPEAKERS=1: A has an output of its own chosen by its person (speakers.sh), so the rows show who takes the default
+[ -n "${SPEAKERS:-}" ] && "$HERE/speakers.sh" "$PA" >"$R/speakers-a.txt"
 "$HERE/vm.sh" "$PA" root "bluetoothctl --timeout 15 scan on >/dev/null 2>&1; bluetoothctl pair $ADDR_C; bluetoothctl trust $ADDR_C; bluetoothctl connect $ADDR_C" >"$R/headset-pair.txt" 2>&1
 sleep 20
 "$HERE/vm.sh" "$PA" rig 'echo "default: $(pactl get-default-sink)"; pactl list short sinks' >"$R/headset-connected-a.txt" 2>&1
 "$HERE/vm.sh" "$PA" root "journalctl -b --no-pager -o short-iso -u bluetooth | grep -E 'Bonded BREDR|Grace period|no fallback'" >>"$R/headset-connected-a.txt" 2>&1
 "$HERE/vm.sh" "$PA" root "bluetoothctl disconnect $ADDR_C" >/dev/null 2>&1
 sleep 10
+"$HERE/vm.sh" "$PA" rig 'echo "default: $(pactl get-default-sink)"; pactl list short sinks' >"$R/headset-gone-a.txt" 2>&1
 "$HERE/vm.sh" "$PC" root "l2ping -c 3 $ADDR_A" >"$R/headset-l2ping.txt" 2>&1
 sleep 25
 "$HERE/vm.sh" "$PA" rig 'echo "default: $(pactl get-default-sink)"; pactl list short sinks; pactl list cards | grep -E "Name: bluez|Active Profile"' >"$R/headset-back-a.txt" 2>&1

@@ -12,6 +12,9 @@ R=${1:?run folder}; IMG=${2:?root image}; AIR=${3:?air folder}; MODE=${4:-unaske
 PA=${PORT_A:-2291}; PB=${PORT_B:-2292}; ADDR_A=00:AA:01:00:00:42; ADDR_B=00:AA:01:01:00:42
 "$HERE/start-pair.sh" "$R" "$IMG" "$AIR" || exit 1
 "$HERE/kdeconnect-up.sh" "$R" || exit 1
+# SPEAKERS=1: each computer has an output of its own chosen by its person (speakers.sh), so the rows show who takes the
+# default when sound between the two connects
+if [ -n "${SPEAKERS:-}" ]; then "$HERE/speakers.sh" "$PA" >"$R/speakers-a.txt"; "$HERE/speakers.sh" "$PB" >"$R/speakers-b.txt"; fi
 "$HERE/vm.sh" "$PB" rig 'printf "%s\n" "{\"answers\": [{\"match\": \"PIN\", \"button\": \"PIN correct\", \"after\": 2}, {\"match\": \"KDE Connect on\", \"button\": \"Pair\", \"after\": 2}, {\"match\": \"Pairing request from\", \"button\": \"Accept\", \"after\": 2}, {\"match\": \"Access request\", \"button\": \"Trust and Authorize\", \"after\": 2}]}" >~/rig/notify-policy.json'
 "$HERE/vm.sh" "$PA" rig 'printf "%s\n" "{\"answers\": [{\"match\": \"PIN\", \"button\": \"PIN correct\", \"after\": 2}, {\"match\": \"KDE Connect on\", \"button\": \"Pair\", \"after\": 2}]}" >~/rig/notify-policy.json'
 "$HERE/visible.sh" >/dev/null

@@ -20,6 +20,8 @@
 # Each tone has TONE_LIMIT seconds (default 30) to finish; a player still waiting then is ended and its file says so.
 # TONE_FROM=0 leaves out the pressing computer's tone: the emulated controller has one ACL buffer of 192 bytes, and B relaying
 # that tone to a headset at aptX HD starves the headset's signalling until its AVDTP request times out (5 s) and it leaves.
+# TONE_ON=0 leaves out the other computer's own tone too: its Suspend at the tone's end waits behind the audio in the same
+# buffer, times out, and BlueZ aborts the headset's stream. With both at 0 the state after Disconnect is measured alone.
 set -uo pipefail
 R=${1:?run folder}; IMG=$(readlink -f "${2:?root image}"); AIR=$(cd "${3:?air folder}" && pwd); HERE=$(cd "$(dirname "$0")" && pwd)
 PA=${PORT_A:-2291}; PB=${PORT_B:-2292}; PC=${PORT_C:-2293}; ADDR_A=00:AA:01:00:00:42; ADDR_B=00:AA:01:01:00:42
@@ -99,7 +101,7 @@ CALL=(Connect); UNCALL=(Disconnect)
 sleep 25
 "$HERE/collect.sh" "$R" connected
 # the computer that did not press plays to its default output: which output is its player linked to?
-"$HERE/vm.sh" "$PO" rig 'timeout '"${TONE_LIMIT:-30}"' paplay ~/rig/tone.wav || echo "player ended: exit $? (124: still waiting at the limit)" & sleep 2
+[ "${TONE_ON:-1}" = 0 ] || "$HERE/vm.sh" "$PO" rig 'timeout '"${TONE_LIMIT:-30}"' paplay ~/rig/tone.wav || echo "player ended: exit $? (124: still waiting at the limit)" & sleep 2
 idx=$(pactl list short sink-inputs | awk "{print \$2}" | head -1)
 echo "default output: $(pactl get-default-sink)"
 echo "its player plays to: $(pactl list short sinks | awk -v i="$idx" "\$1 == i {print \$2}")"

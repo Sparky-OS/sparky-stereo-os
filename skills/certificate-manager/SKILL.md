@@ -10,7 +10,8 @@ description: >-
   the page's Token software tab. Load it when a certificate group gets
   selected without the person's choice, a trust purpose is mixed with another, a root fails verification against ITI,
   the package's maintainer scripts or units change, the catalogue needs a new root, a token shows "token not recognized" or its maker's
-  library is missing or older than its maker's, pkcs11-daemon serves the wrong library, or vicc does not start.
+  library is missing or older than its maker's, pkcs11-daemon serves the wrong library, vicc does not start, a Kirigami
+  dialog of a System Settings page opens nothing, or a settings page is in no category of System Settings.
 ---
 
 # Certificate manager contributions
@@ -86,6 +87,7 @@ Tokens and Smart Cards has a second tab, Token software (row 498, continuation 2
 - Nothing is downloaded until the person chooses Install; `/usr/libexec/sparky-ca/token-software` (through polkit) fetches it from the address in `data/token-software.json`, checks the reviewed SHA-256 (and the maker's signature where it ships one), shows the maker's licence read from the package, installs it with apt as the maker ships it, and the hardware layer decides the token's library again.
 - A token whose library is missing points to its row; the row leads to PJeOffice Pro's settings, and PJeOffice gets the decided module ([brazil-certificates](../brazil-certificates/SKILL.md#pjeoffice-and-the-tokens-software)).
 [Where the list comes from, how a row's current version is found, the recipe and the traps](references/token-installer-in-sparky-ca.md).
+The tab is seen and driven only in a real Plasma login: a systemd container with logind, polkit and its agent, KWin on a card for ScreenShot2, AT-SPI for each control's place, fake input for every press and key, a rig account's typed password, a stand-in NetworkManager for the metered state ([Seeing and driving the tab](references/token-installer-in-sparky-ca.md#seeing-and-driving-the-tab)); an offscreen load showed none of its four faults.
 
 ## Ed521 lessons measured against ITI
 

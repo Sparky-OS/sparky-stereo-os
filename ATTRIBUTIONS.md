@@ -226,7 +226,7 @@ Our KDE changes live in forks on invent.kde.org, offered back to KDE as one patc
 
 **Credit**: the KDE community; the people of each KDE program are named in the sections below.
 
-**Spanish wording**: the Spanish strings of the edition take the interface terms of KDE's own Spanish catalogues (KScreen, KWin, Dolphin, Gwenview, System Settings) as their glossary; those catalogues are the work of KDE's Spanish translation team, in these files by Eloy Cuadra.
+**Spanish wording**: the Spanish strings of the edition take the interface terms of KDE's own Spanish catalogues (KScreen, KWin, Dolphin, Gwenview, System Settings) as their glossary; those catalogues are the work of KDE's Spanish translation team, in these files by Eloy Cuadra. Rows 507 and 626 (2026-11-29) took System Settings' own name (Preferencias del sistema, from System Settings and the window switcher's settings), the Date & Time, Firewall and KAlgebra words and KScreen's page name from the same team's catalogues, in these files by Eloy Cuadra as well; the glossary is in edition-packaging's page on a language added after the fact.
 
 ### 0.3.1 Desktop search, recovery and file management
 

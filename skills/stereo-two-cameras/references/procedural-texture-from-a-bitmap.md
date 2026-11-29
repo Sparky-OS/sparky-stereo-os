@@ -1826,7 +1826,7 @@ swz-fit --fitter swz-p2p --full PICTURE-2048.ppm --procedures 16 --overlap 0 PIC
 p2p render OUT/qjoined.script DRAWING.ppm 11                                            # 2048 pixels
 sh stereo_werkkzeug/tests/overlap.sh swz-p2p OUT-TEST [BUILD_DIR]                       # the proof, below
 ```
-- `--overlap O` is a part of a tile's longer side (0 to 0.5; 0.125 is 128 pixels of a 1024 tile): the square the fitter reads is the tile with O on every side, resampled by area to 512 (`full=` gets the largest power of two below its side).
+- `--overlap O` is a part of a tile's longer side (0 to 0.5; 0.125 is 128 pixels of a 1024 tile): the square the fitter reads is the tile with O on every side, resampled by area to 512, or for a smaller tile to the largest power of two below its side (the fitter reads only powers of two); `full=` gets the largest power of two below the square's side, and the raw cut stays in the tile's `.full.ppm`.
 - The join writes `Quad` or `Grid` **version 2**, which carries the overlap word; each tile's mean is measured over the tile's own part of its canvas.
 - A tile's procedure is drawn through `grid.tileWindow` (fitter, core, small player; the page's `tileWindow` in `gpu-player.js`): the place of a pixel at the picture's place X is `(s X - s col / cols + O) / (1 + 2 O)`, wrapped by the picture's period around the tile's centre (`common.Canvas` `ts`, `tbx`, `tby`, `tk`, `wp`, `wcx`, `wcy`; the WGSL twin's `cu` and `cv`).
 - A tile fitted with a margin reads no structure (`struct=none`), as a tile laid beside its mirror image does not.
@@ -1866,6 +1866,10 @@ On WebGPU two of the seven surfaces get their photograph before any procedure is
   Cause: the window's place `(s (x - col / cols) + O) / (1 + 2 O)` rounds differently per window (a division by 1.25).
   Fix: take the picture's own place (exact for power-of-two windows), then map it: `(X s + b) / k`; every other canvas keeps 1, 0, 0, 1, which leaves its places bit for bit.
   Found by: `overlap.sh`'s windows check, red on the first wrap.
+- Symptom: with the default overlap every tile of a 512 picture is refused ("the picture must be square, a power of two, at least 512 pixels"), while 2048 pictures fit and `run-all.sh` is green.
+  Cause: the fitter reads only a square whose side is a power of two (`p2p` `makeTarget`); a tile with its margin is not one (128 plus 16 on each side is 160), and only squares above 512 were resampled; `run-all.sh`'s stand-in fitter takes any size.
+  Fix: reduce such a square by area to the largest power of two below its side; a square that already is one is left as it was.
+  Found by: `tests/fit-seeds.sh`, which runs the real fitter on 512 pictures (14 of its checks failed); `run-all.sh` now checks the squares' sides.
 - Symptom: a rust photograph's quarter drew a dark block with straight joints.
   Cause: the square with its margin holds its neighbours' pixels, and the reading of repeats found a 1 by 2 cell there (it explained 80 % of the contrast) that the tile alone does not have.
   Fix: a tile with a margin reads no structure.

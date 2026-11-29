@@ -41,7 +41,7 @@ sleep 15
 # A file over the same link: A shares a file it makes, B's share plugin saves it (in ~/Downloads); both sums are read.
 "$HERE/vm.sh" "$PA" rig 'head -c 65536 /dev/urandom >~/rig/share-test.bin; sha256sum ~/rig/share-test.bin | cut -d" " -f1; for d in $(kdeconnect-cli -a --id-only); do kdeconnect-cli -d "$d" --share ~/rig/share-test.bin; done' >"$R/file-sent.txt" 2>&1
 sleep 25
-"$HERE/vm.sh" "$PB" rig 'f=$(find ~ -name "share-test*.bin" -not -path "*/rig/*" 2>/dev/null | head -1); echo "${f:-not received}"; [ -n "$f" ] && sha256sum "$f" | cut -d" " -f1' >"$R/file-received.txt" 2>&1
+"$HERE/vm.sh" "$PB" rig 'f=$(find ~ -name "share-test*.bin" -not -path "$HOME/rig/*" 2>/dev/null | head -1); echo "${f:-not received}"; [ -n "$f" ] && sha256sum "$f" | cut -d" " -f1' >"$R/file-received.txt" 2>&1
 "$HERE/collect.sh" "$R" linked
 "$HERE/vm.sh" "$PA" root "busctl call org.bluez /org/bluez/hci0/dev_${ADDR_B//:/_} org.bluez.Device1 ConnectProfile s $A2DP_SINK" >"$R/sound-start.txt" 2>&1
 sleep 20

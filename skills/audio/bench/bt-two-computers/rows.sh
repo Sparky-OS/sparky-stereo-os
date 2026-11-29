@@ -4,11 +4,13 @@
 # with the candidate's; the air (start-air.sh AIR_DIR, relay sockets a b c) is started before and stays up.
 # Rows: idle (ten minutes, nobody acts, then B's switch), person (A's person pairs, ping, sound to B, end, new login),
 # accept (an unasked request accepted, if one comes), bonded-speakers (the link after a pairing, each computer with its
-# own chosen output), bonded-person-speakers (the same after a pairing a person started), headset-speakers (a headset stand-in beside A's own output), and with CRASH_IMAGE the switch called
-# with the display name and with a name nothing has (crash-in-container.sh in Docker as uid 1000 under gdb).
+# own chosen output), bonded-person-speakers (the same after a pairing a person started), headset-speakers (a headset
+# stand-in beside A's own output), decline-connect (Do Not Pair, then Bluetooth's own Connect on a paired computer),
+# switch (KDE Connect's switch with both names, bluetoothd running), and with CRASH_IMAGE the switch called with the
+# display name and with a name nothing has (crash-in-container.sh in Docker as uid 1000 under gdb).
 # Needs RIG_KEY. For the crash rows: DOCKER_HOST as the machine wants it; CONTAINER_PREFIX names the containers
 # (default bt2c) and CONTAINER_IDS, when set, is a file each container's full id is appended to before it is removed.
-# Takes about 45 minutes per build.
+# Takes about 55 minutes per build.
 set -uo pipefail
 OUT=${1:?output folder}; IMG=${2:?root image}; AIR=${3:?air folder}; CRASH_IMAGE=${4:-}
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -28,6 +30,8 @@ run bonded-speakers env STAGGER=15 SPEAKERS=1 "$HERE/case-bonded-link.sh"
 # the same after a pairing a person started (the published build has no such way: its row says so)
 run bonded-person-speakers env SPEAKERS=1 BONDED_MODE=person "$HERE/case-bonded-link.sh"
 run headset-speakers env SPEAKERS=1 "$HERE/case-headset.sh"
+run decline-connect "$HERE/case-decline-connect.sh"
+run switch "$HERE/case-switch.sh"
 if [ -n "$CRASH_IMAGE" ]; then
 	for call in Bluetooth Bluetoothh; do
 		echo "== crash-$call $(date -u +%H:%M:%S)"

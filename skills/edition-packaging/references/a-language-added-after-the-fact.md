@@ -127,6 +127,12 @@ The table is here, in the skill, so the next lane starts from it; a new term is 
   **Cause:** the published version was built on KDE Frameworks 6.30; on the round's 6.32 no target it links brings QtQml's include path any more.
   **Fix:** search the program's history for the build fix and carry it as the code half (`CODE_PATCH` of `build.sh`): Nicolas Fella's upstream 264ecfde, "Add missing Qt::Qml link", on Plasma/6.8 and master, and his 69df118b for seven of plasma-desktop's settings pages; a catalogue successor is then also a build on the new Frameworks, and its entry says so.
   **How found:** the first `error:` of `build.log`, the build environment's `libkf6kcmutils-dev 6.32.0-2` against the published changelog's date, then the GitLab API for commits on `kcm/CMakeLists.txt`.
+- **Symptom:** a catalogue rebuild stops at once, "tail: cannot open 't/debian/patches/series'" and "cp: cannot create regular file 't/debian/patches/': Not a directory".
+  **Cause:** the source is `3.0 (quilt)` with no patch of its own yet (plasma-stereo-wallpaper 0.1.1-1+lc1), so there is no series to append to.
+  **Fix:** `build-in-container.sh` makes `debian/patches` and an empty `series` first.
+- **Symptom:** a source needing two plain options (`--build-depends-at-end --edition-entry`) stops on the changelog check although the same two options passed on an unpacked copy.
+  **Cause:** `build.sh` takes the plain options as its one seventh argument; given as two arguments, the second is dropped.
+  **Fix:** pass them quoted as one argument.
 - **Symptom:** a lane's checker run ends with exit 2 on `.deb` files that have gone.
   **Cause:** the published round's link was moved to the next round during the run.
   **Fix:** the round's resolved folder, named in every command and in the report.

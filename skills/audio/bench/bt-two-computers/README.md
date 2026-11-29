@@ -23,6 +23,8 @@ collect.sh RUN LABEL; hci-story.py RUN/LABEL-a/hci.txt            # what each si
 stop-pair.sh RUN; stop-air.sh AIR_DIR
 ```
 
+Every row on one build, one after the other, into one folder with a summary: `rows.sh OUT ROOT_IMG AIR_DIR [CRASH_IMAGE]` (about 45 minutes; `summary.py OUT` reads any folder of runs). Beside it: `case-decline-connect.sh` (a pairing declined with Do Not Pair, then Bluetooth's own Connect on a paired computer) and `case-switch.sh` (KDE Connect's switch with both names, with bluetoothd running).
+
 `vm.sh PORT root|rig 'commands'` runs a script in a guest (as `rig` with its session bus).
 The crash of `setLinkProviderState` is reproduced apart, in a container as uid 1000 under gdb (`crash-in-container.sh`): gdb stops the daemon at the signal, prints the backtrace and writes the core into the container's folder, so no kernel core dump reaches the host.
 
@@ -37,6 +39,10 @@ The crash of `setLinkProviderState` is reproduced apart, in a container as uid 1
 - **One computer advertises no KDE Connect service.** Cause: KDE Connect 26.04.3's `AsyncLinkProvider` connects its request signals when its worker thread starts, after the daemon has already asked it to start; a late thread loses the start (fixed in the edition's kdeconnect +stereo3d4). Fix for the published build in the rig: `kdeconnect-up.sh` restarts kdeconnectd until `bluetoothctl show` lists UUID `185f3df4-3268-4e3f-9fca-d4d5059915bd`, and records each restart. Found by: `gdb -p` on the daemon (no thread blocked; the worker idle) and the source.
 - **A computer stops seeing the other's KDE Connect service after a few failed attempts.** Cause: Qt Bluetooth registers a BlueZ client profile with the same UUID for each outgoing socket, and when it unregisters it the adapter stops advertising that UUID in its inquiry data (8 UUIDs before, 7 after), while the server profile is still registered. Found by: Qt's "Minimal uuid list" lines in the published daemon's log. Not fixed here (BlueZ or Qt); it limits how often the published build repeats its requests in the rig.
 - **The crash reproduction crashes a second daemon, with no backtrace.** Cause: the first call to `org.kde.kdeconnect` D-Bus-activated a daemon from the service file before the one under gdb owned the name. Fix: wait with `NameHasOwner`, which activates nothing.
+
+- **The published build's unasked pairing never completes in the rig: each side's request is closed a second after it appears.** Cause: both daemons start together, so their 30-second discovery rounds fall in the same second and the two unasked connections cross; each side's pairing is cancelled by the other's. Fix: `STAGGER=15` (kdeconnect-up.sh restarts A's daemon 15 s later). Found by: both notify logs, `closed-by-program` one second before the stand-in's press, at the same times on both computers, in two runs.
+- **A Bluetooth sink always becomes the default, in both builds.** Cause: the guests have no sound card, so PipeWire's dummy is the only other output and WirePlumber's ordinary choice takes any real sink. Fix: `speakers.sh` (a null sink chosen as the person's output), `SPEAKERS=1` in the cases. Found by: the candidate's sound row showing the other computer's sink as default although its hook leaves computers out.
+- **After B turns KDE Connect's Bluetooth off, A still lists B.** Cause: A's BlueZ keeps the UUIDs it learned from B's inquiry data, and Qt's minimal discovery reads that cache. Not a fault of the switch (B no longer advertises the UUID and its daemon stays up); a Pair press on the stale entry is told as failed and B sees nothing. Found by: `kdeconnect-cli --list-bluetooth` on A 70 s after the switch, then the Pair press.
 
 ## What the emulator cannot show
 

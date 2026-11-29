@@ -687,6 +687,11 @@ So Werkkzeug4 does not run on Linux today, with or without the four pull request
   Cause. The process scan matched the name inside the test launcher command line, including the container init's arguments.
   Fix. Pass the fitter path through an environment value or a script file, so the launcher's own arguments do not contain the searched name.
   Found by. The same binary passed all 49 checks after moving the literal fitter name out of the launcher command line.
+- Symptom. In the partner-fit suggestion scenario, the click reaches the application and the suggestion still waits.
+  Cause. The Take button sat below the visible part of a short panel while the SDK client was completing its follow-up calls.
+  Fix. Let those calls finish and give the dock enough height to see the Take button. Drive the same compositor click and keep the journal, Undo and final capture checks.
+  Found by. Wayland traces showed the same click failure on the accepted and candidate editor. The diagnostic copy measured the initial button center at y=839 in an 800-pixel compositor. With the taller dock, the center was within the visible button and the test logged its click signal and passed 15 checks.
+
 - Symptom. A four-CPU container still reports 12 Zig compiler workers.
   Cause. The compiler detects host CPU topology independently of the container's CPU quota.
   Fix. Pass `-j4` to the compiler's build commands as well as setting the container's CPU quota.

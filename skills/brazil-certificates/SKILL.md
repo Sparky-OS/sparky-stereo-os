@@ -8,7 +8,8 @@ description: >-
   what OpenSSL, NSS, Java and GnuTLS accept, browsers and NSS databases (certutil, ~/.pki/nssdb), smart-card tokens
   (pcscd, libccid, opensc) and PJeOffice Pro. Load it for a question about a Brazilian government certificate, an e-CPF
   or e-CNPJ token, a site shown as untrusted under an ICP-Brasil root, Ed521 support, PJeOffice Pro that will not start, sign or
-  see the system's certificates, or its tray, settings page and Dolphin action; trust-store changes go to certificate-manager.
+  see the system's certificates or a token, or its tray, settings page and Dolphin action, and for the tokens OAB's lawyers use;
+  trust-store changes and token installers go to certificate-manager.
 ---
 
 # ICP-Brasil certificates on Linux
@@ -47,6 +48,20 @@ v1 and v2 expired; v3, v8 and v9 revoked (ITI's root page); v4 to v7 and v10 to 
 - Firefox and Waterfox keep certificates in each profile's NSS database (`certutil`, or the `Certificates.Install` policy); Chromium in `~/.local/share/pki/nssdb`, with an existing `~/.pki/nssdb` taking priority. Debian's system store is `/usr/local/share/ca-certificates/` plus `update-ca-certificates`.
 - A3 tokens and smart cards: `pcscd`, `libccid` and `opensc`, the PKCS#11 module registered in each NSS database (`modutil`). Proprietary middleware (SafeSign, SafeNet) is fetched on the user's machine, never mirrored; a community OpenSC driver for the G&D StarSign token exists ([starsign-driver](https://github.com/DiegoRibeirodeSouza/starsign-driver), LGPL-2.1).
 - **PJeOffice Pro** (CNJ, built by TRF3; 2.5.16u): a ZIP with its own Java (Azul Zulu 8u382), a self-patching updater writing into its own folder, and no checksum file (CNJ's server keeps the SHA-256 in the object's metadata header `x-amz-meta-sha256`, equal to the file's). The edition's `sparky-pjeoffice` fetches it on the person's machine, checks it against a reviewed hash and integrates it into KDE: [PJeOffice Pro as the edition installs it](references/pjeoffice-installed.md).
+
+## The tokens OAB's certificate uses, 2026-11-29
+
+- **AC OAB** (`acoab.com.br`, run by Certisign) issues the lawyer's A3 e-CPF on the OAB card, on a token, or in the cloud; installation and support are Certisign's, whose own page says the A3 is installed from Windows with Chrome and used afterwards on macOS too.
+- **OAB-DF's drivers page** (`oabdf.org.br/cava_drivers/`, entries of 2023-08-24, read 2026-11-29) lists only Windows and macOS files: SHODO (TRT10's signer, a Java jar), PJeOffice, VIDaaS Connect (Valid's cloud certificate), SafeSign and G+D StarSign CUT ("GD Burti"), DP Hash, SafeNet Authentication Client 9, and the readers SCR 3310, CardMan 3021 and PC USB-TR, whose links go to SafeSign IC 3.0.124 for Windows.
+- **Certisign's media:** StarSign Crypto USB, CUT and CUT S (G+D, SafeSign), eToken Pro, 5100 and 5110 (SafeNet Authentication Client), Shell V3 (Gemalto), iKey; cards under SafeSign or Oberthur's AWP Manager (the Cosmo v7 IAS-ECC card is OpenSC 0.27.1's IAS-ECC driver's too); its readers are CCID, served by libccid without a driver.
+- **On Linux, each in its maker's current version** (Sparky CA's Token software tab): SafeNet Authentication Client 10.9.4723, SafeSign Identity Client 4.7.0.0, DXSafe 2.0.4, WD Tokentool ICP 1.1.2-9; VIDaaS Connect has no Linux build (Windows 1.5.1, macOS 1.4.6). The table, the sources and the traps: [certificate-manager's token installers](../certificate-manager/references/token-installer-in-sparky-ca.md).
+
+## PJeOffice and the token's software
+
+PJeOffice Pro finds token modules through its signer4j library: a built-in list of paths (it names `/usr/lib/libeTPkcs11.so`, `libaetpkss.so.3`, `watchdata/ICP/lib/libwdpkcs_icp.so` and OpenSC's, not Dexon's `/etc/Dexon/DXSafe/libDXSafePKCS11.X64.so`), the person's own `list.a3` in `~/.pjeoffice-pro/pjeoffice-pro.config`, and the environment variable `PKCS11_DRIVER`, a folder holding a file named `pkcs11.so` (all three read in the 2.5.16u jar).
+sparky-pjeoffice 0.1.1's launcher links the token module the hardware layer decided into `~/.local/state/sparky-pjeoffice/token-driver/pkcs11.so` and sets `PKCS11_DRIVER` for the signer, so a token's software installed from Sparky CA reaches PJeOffice without a path set by hand, and a removed one is no longer handed over; the person's file is never written, and p11-kit's proxy is never handed over (its trust module would show the system's certificate store as a token).
+Its settings page shows that library and opens Sparky CA's Token software tab.
+- **Symptom:** a token module set in `PKCS11_DRIVER` is not seen. **Cause:** signer4j resolves the variable as a folder and appends `pkcs11.so`, and drops a path that does not exist. **Fix:** a folder with a link named `pkcs11.so`. **Found by:** signer4j's `EnvironmentStrategy`, `IModuleExtension.defaultModule()` and utils4j's `Environment.resolveTo`, then the class names and strings of the 2.5.16u jar.
 
 ## PJeOffice Pro archive check, 2026-11-18
 

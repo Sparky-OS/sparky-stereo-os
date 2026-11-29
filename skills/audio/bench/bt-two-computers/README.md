@@ -44,6 +44,8 @@ The crash of `setLinkProviderState` is reproduced apart, in a container as uid 1
 - **A Bluetooth sink always becomes the default, in both builds.** Cause: the guests have no sound card, so PipeWire's dummy is the only other output and WirePlumber's ordinary choice takes any real sink. Fix: `speakers.sh` (a null sink chosen as the person's output), `SPEAKERS=1` in the cases. Found by: the candidate's sound row showing the other computer's sink as default although its hook leaves computers out.
 - **After B turns KDE Connect's Bluetooth off, A still lists B.** Cause: A's BlueZ keeps the UUIDs it learned from B's inquiry data, and Qt's minimal discovery reads that cache. Not a fault of the switch (B no longer advertises the UUID and its daemon stays up); a Pair press on the stale entry is told as failed and B sees nothing. Found by: `kdeconnect-cli --list-bluetooth` on A 70 s after the switch, then the Pair press.
 
+- **A shared file's sum differs from the sent one.** Cause: the receiving side creates the file when the transfer starts, so a search that stops at the file's appearance sums part of it. Fix: wait for its full size (`find -size 65536c`). Found by: reading the same file again after "Finished transfer" in B's log.
+
 ## What the emulator cannot show
 
 Radio range, interference and timing; a controller's own firmware and its LE side (the air is BR/EDR only); a real speaker's or headset's own behaviour; Plasma's real notification popups (the stand-in records what the program sends, not what is drawn); throughput (the UART path limits audio streaming, so codecs are read from the negotiated transport, not listened to).

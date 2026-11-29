@@ -10,3 +10,11 @@ Check freshness first: written on 2026-11-18 with QEMU 11.1.2, KVM, the edition'
 
 Traps: [power-idle, a peripheral's battery in Plasma](../../../power-idle/references/peripheral-battery-in-plasma.md) (the NIC is `ens3`, the serial console is not a place to type a proof, `pkill -f` over ssh, `policy-rc.d` in the image).
 `/dev/kvm` needs the user in the `kvm` group; the guest has 6 GB of memory and 4 CPUs by default (`MEM`, `SMP`).
+
+Set `QEMU_ACCEL=tcg` where KVM is unavailable.
+That mode restricts guest networking to the local forwarded SSH port and exposes one VGA-capable virtio output named `guestgpu` for monitor captures.
+It skips the host initrd's resume-device lookup on the scratch disk.
+The guest still runs a real kernel and systemd.
+Report the emulated environment with the measurements.
+After exporting a root, verify the booted guest says `qemu` under `systemd-detect-virt`.
+A root with Docker's `/.dockerenv` makes PID 1 take its container path and omit kernel-phase timestamps.

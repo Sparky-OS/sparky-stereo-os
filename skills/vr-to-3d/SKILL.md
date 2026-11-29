@@ -124,3 +124,4 @@ Angles logged per eye against the expected separation, both eyes captured in pla
 ## A real Android VR application through the guest runtime
 
 Choose an application with its scene, UI and assets available under free licences. Build the unmodified scene for the guest ABI. The [physics editor qualification](references/android-real-application.md) gives the extension inventory, host control and application measurements.
+A Waydroid session that aborts with `malloc(): unaligned tcache chunk detected` after a 25 s `NoReply` has met libdbus's pending-call timeout race: see [the session abort](references/android-real-application.md#the-waydroid-session-aborts-with-malloc-unaligned-tcache-chunk-detected).

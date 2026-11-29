@@ -1239,3 +1239,40 @@ While publish-tree's last steps run, the indexes are already written and only th
 - **A private status needs dpkg's `arch` file beside it.** apt takes the foreign architectures from the status file's folder; without `arch` every i386 package is "not installable".
 - **Read the plan in English** (`LC_ALL=C`): a script that greps `kept back` or `newly installed` finds nothing in another language and reports a clean plan.
 - **A kept-back line is read before it is blamed:** on r1127a NetworkManager was kept back because Debian testing was mid-way through a ppp transition (upgrading it would have removed the SSTP plug-in, not rebuilt yet); `apt-get -s install NAME` on the private state names what would be removed.
+
+## Lessons from the preparation after r1128a (queue row 1001, 29 November 2026)
+
+### Two stages with different builds of one version: one successor from main retires both
+- **Symptom:** two accepted stages each carry `sparky-stereo-hardware 0.1.48+lc1` (and two carry `sparky-stereo-service-defaults 0.1.6+lc1`) with different bytes; each holds its own row's change and not the other's.
+- **Cause:** two lanes built the same next version from the same base on the same day; the merge resolved the recipe as a new version (0.1.49, 0.1.7) that no stage holds.
+- **Fix:** build the new version from build main as a source closure (the recipe's `build.sh`, then `repo/rebuild-script-source.py` on its `.dsc` for genuine buildinfo and changes, then `lean.release check-debs` with `sparky_provenance_init`), and take neither predecessor. Prove the successor carries both: `dpkg-deb` member lists against each predecessor (nothing may leave), every changed text file read line by line for what left (each line explained by the other row's change), both predecessors' recipe commits ancestors of the successor's, and the package's own tests run on all three generations in one rig: a test that fails with the same FAIL lines on every generation is the rig's, one that fails only on the successor is a regression.
+- **How found:** a scan of the inventory for one binary identity with more than one SHA-256 among the generations newer than the published tree.
+
+### Two accepted lines of different versions, the newer lacking the older's feature
+- **Symptom:** the newest accepted KWin (`+stereo3d70`, one row) sorts above another accepted line (`+stereo3d68+recording1`, another row), so "newest wins" would take it, but the other row's Spectacle `Depends: kwin-stereo-recording (>= 1)`, a Provides only the older line has.
+- **Cause:** the second line was built on the published generation while the first moved on; neither carries the other's patch.
+- **Fix:** one successor from main that carries both (here a `prepare-source-71.sh` that takes the hash-bound newer source and adds the older line's patch and Provides as its own recipe does); until it exists the round takes the newer line and holds every package that needs the older one, named. Before starting such a build, read the disk the previous build of that source took (the KWin build took about 33 GB of the root disk).
+- **How found:** `debian/patches/series` of both stages compared, then the dependents' `Depends` read for a Provides.
+
+### An early set for the bench ahead of the round
+When the test machine waits, the packages it must try go first as a folder of their own: the source closures copied by reading (a stage may be taken in part, with the reason), a flat `Packages` index and an unsigned `Release` with the edition's Origin and Label (so the edition's pin applies), `SHA256SUMS`, a `plan.txt`, and a one-line ready file with the time and the hash of `SHA256SUMS`.
+- Simulate the plan in a container of the published edition installed under the edition's dpkg with the i386 set a real machine has (Steam's installer, Wine and wine32), and once more in the machine's own state: the packages it already has held are installed and held, then the holds released as the person releasing them will, then the plan.
+- **Trap:** a base installed without Recommends (case e's default) lacks KDE Connect and bluedevil, so the plan never upgrades them and looks smaller than the machine's. Install what an image install brings (Recommends on) for the packages under test before reading the plan.
+- **Trap:** a lane's live stage changed while it was read (its superseded folder moved back into `stage/` minutes later); a comparison against a path that has vanished reads empty fields and reports every relation as "gained". Copy what you need by reading, check each copy against that stage's `SHA256SUMS` at copy time, and rerun any comparison whose input path no longer exists.
+
+### A Multi-Arch: same library left to Debian, decided by measurement
+A rebuilt source can carry a library whose code is Debian's (BlueZ's `libbluetooth3`: the edition's two patches touch only `plugins/policy.c` and `profiles/audio/a2dp.c`). Publishing it for amd64 only makes the regenerated pins block Debian's i386 build of the name, and an installed i386 copy then splits from amd64. Measure on today's testing with i386 enabled whether Steam's installer, Wine32 and Lutris pull it (`apt-get -s install ... | grep '^Inst NAME'`), check that nothing of the edition depends on it, and either leave the library and its `-dev`, `-dbgsym` and `-lc-hr` to Debian (the stage taken in part, named) or build its i386 twin.
+
+### Measured on the rehearsed plan, not assumed
+- The rehearsal kept back `libgtk-3-0t64`, `libgtk-3-bin` and `gir1.2-gtk-3.0`: the base's Steam set holds `libgtk-3-0t64:i386` at the published version, and the round's GTK 3 had no i386 build. The twin is built from the round's `.dsc` in an i386 image with the amd64 build's `DEB_BUILD_OPTIONS`, `DEB_BUILD_PROFILES` and `SOURCE_DATE_EPOCH` read from its buildinfo, and with the edition's tree as a build source when its buildinfo shows edition packages installed. A plain `i386/debian` image has no `dpkg-dev`: install `dpkg-dev build-essential fakeroot` first.
+- An index-only candidate tree is enough for apt's simulation, but `check-installable.py` reads the tree's own `sparky-stereo-apt` at its index path for the pins: give the tree a `pool` link to the published pool and a link for each pool file at its `Filename`.
+
+### Metas regenerated even when their lists did not change
+- **Symptom:** `sparky-os/lists` has no commit since the last round, yet the regenerated metas differ: the integrations meta gains `Depends: sparky-stereo-vibe`, an optional task gains `Recommends: ollama`, the creator task loses `Recommends: sparky-stereo-obs`.
+- **Cause:** the generator writes only names the archive resolves; a pack whose package first reaches the pool now resolves, and a plugin that left the last round's cohort after its metas were made never reached the archive.
+- **Fix:** regenerate the metas over the round's catalogue every round, compare each relation with the published control, and explain each change: a gained relation is what every image newly installs (say it), a lost one is measured (here a Recommends of a name no archive ever offered: nothing a machine could install is lost).
+
+### Small traps
+- `scoped-inventory.py` imports its sibling modules: run it without `python3 -I`, from the build clone.
+- A stage whose subfolders each keep a `SHA256SUMS` of their `.deb` files only fails `metadata.py` with `not bound by stage SHA256SUMS` for the descriptor and receipts, although they agree with one another and with the build record: report it as a gap of the stage, not of the source closure.
+- `translations-parity.py` on the pool: compare every failing row with the same check on the published package (`--pool PUBLISHED --only NAMES`); a taken package fails the round only where it lacks what the published one had.

@@ -22,3 +22,11 @@ The author’s Linux LÖVR 0.17.1 ran the unchanged editor against the host runt
 If Android's package manager finds the APK but the launcher prints “Error type 3”, compare the normal resolver with the direct-boot match flags and inspect user 0 with `dumpsys activity users`. An ordinary activity may be registered before the user unlocks. If KWin confirms plain mode but ScreenShot2 still reports two eyes, keep that capture as source-eye evidence. Measuring single-eye output requires observing the final output.
 
 The Linux result and the signed Android APK have separate evidence. Through-Waydroid editor disparity, input, HUD, extension refusal and teardown still need a real application run. Generalize an observed gap in the responsible runtime after checking upstream.
+
+## Updating a bench kit after the host changes
+
+A kit stopped at an exact kernel-release comparison before its first application check. The runner had copied its release and module count from the preceding milestone. The failed exit, the empty case stages, the returned before/after snapshots and a current read-only machine inventory identified the cause.
+
+Inventory the kernel-facing artifacts before choosing a pin. A kernel module needs its matching kernel ABI. A user-space runtime using binderfs, LXC and DRM can record the running release and test the interfaces and device identities it actually needs. Take a fresh module-name census under the bench lock. Restore only attributable case additions after the unit stops. Preserve every starting module, including an already resident binder driver without an exit function.
+
+Use one gate evaluator for a read-only preflight and for the full run under the same lock. Print the expected and found values, return a failing exit for unmet requirements and distinguish fields absent from a recorded fixture. Select the live seated user by session properties. Keep the installed Waydroid service in its own network and mount namespaces, check the private network has only loopback, and verify the host service, bridge, dnsmasq and firewall state after teardown.

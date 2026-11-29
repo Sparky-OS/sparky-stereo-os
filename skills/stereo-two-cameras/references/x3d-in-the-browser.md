@@ -122,8 +122,11 @@ Rule (CLAUDE.md, from Daniel's design: a manual enable, no device chooser here, 
 ## A scene file opened in the browser's own viewer
 
 This route starts with a standalone X3D document navigation.
-The browser converts the X3D stream into its own viewer page and keeps the scene bytes in the document's memory.
-The viewer disables scene scripts and secondary URLs, and explains each refusal when the scene requests one.
+The browser feeds the X3D input into its isolated viewer page in small chunks. The viewer releases those chunks as it decodes the scene for X_ITE.
+The viewer loads HTTP and HTTPS resources on the source origin and resolves disk resources under the opened scene's directory.
+A checked background fetch uses the source principal and same-origin mode. The file route resolves the directory and resource through the filesystem before testing containment.
+Scene scripts and resource requests outside that scope are refused and explained. An Inline or ExternProto containing a Script is refused as a unit.
+A clicked Anchor opens a browser link. A fragment-only Anchor binds the named Viewpoint in the Anchor's execution context.
 The parent dooms a recognized X3D document's HTTP cache entry before the response body is written.
 The viewer loads the separately pinned X_ITE release and asks its own WebXR button to start the default 3D route.
 The browser's 3D Canvas menu can enable the existing WebGL camera.
@@ -142,6 +145,8 @@ The published `+stereo3d16+lc1` browser passed both disk and HTTP `model/x3d+xml
 For the successor, serve the identical scene from disk and loopback in the three encodings, exercise the 3D Canvas menu, and compare the captures against the recorded view prediction and the flat control.
 Use a Script fixture with a visible marker and an Inline fixture served from a second loopback port.
 Check that the page tells the person and that the script marker and the secondary server's request count stay at zero.
+Place a patterned PNG beside the scene and compare the two eyes with an embedded copy of that PNG. Put the nearest box in a same-origin Inline and measure its disparity from the captured session views.
+Run clicked Anchors to another scene and to a local Viewpoint, and open a scene independently from disk and HTTP with a size above 32 MiB.
 
 ### Traps
 
@@ -160,3 +165,7 @@ Check that the page tells the person and that the script marker and the secondar
 - **The X3D file opens and the WebXR session goes full screen with no geometry.** On disk, X_ITE received a first frame before the browser's asynchronous flat-depth policy replied. Its WebXR component dereferenced the null viewer pose and stopped scheduling application frames. Check the exception, the SBS declaration and the empty session depth samples together. The browser can leave the built-in viewer's first callbacks queued while it requests the same output limits. Author pages retain their existing callback path.
 - **A rebuilt source package still installs the previous UI.** A resumed `dpkg-buildpackage -nc` honored `debian/debhelper-build-stamp` and left `mach build` and `mach package` out of the invocation. Clear the generated stamp on resume and keep the object directory. Compare the installed source stamp and the viewer module bytes with the branch before running the installed package. The observed package carried the older modules even though its source checksum was current.
 - **Lean Code rejects a changed native input on resume.** Its qualified ledger describes a particular source tree. Restore authored sources and the Cargo checksum manifests before removing that ledger, then apply the new sealed source and requalify it. Keep the compiler object directory. The Cargo adapter has two journals in `.sparky-lc`: restore the projections' checksums first, then the baseline. If the journals were already discarded, recover pristine manifests from the new `.dsc`. The resumed X3D build accepted all 615 recovered manifests and continued to Gecko configuration.
+- **A viewer's safety rule must not hide the scene's own parts.** The predecessor disabled X_ITE's global `LoadUrlObjects` option. A sibling checkerboard was absent in both eyes and the nearest box disappeared when moved into a sibling Inline. Keep the isolated viewer and use a source-principal fetch for resources. The pathname policy for disk uses both real paths and a directory containment test. Use a second origin and an escaping symlink as refusal controls.
+- **A nested Script is missed when inspection only sees strings.** X_ITE's loader hands the scene parser inflated `ArrayBuffer` bytes. Inspect the decoded X3D representation before an included scene is created, and refuse Script loads at the node too. The nested fixture includes a visible near box and a script marker. A correct refusal leaves both absent and shows the script message.
+- **An Anchor changes the viewpoint or opens a new page.** For a fragment-only link, look up the named Viewpoint in the scene that owns the Anchor. Follow other links during the user's activation through the browser. The native file link route uses the original file principal since the isolated viewer's synthetic principal cannot follow that link. The destination's viewpoint can still be pending after the file URL first changes, so the test waits for its bound name. [ISO/IEC 19775-1:2023 §9.4.1](https://www.web3d.org/documents/specifications/19775-1/V4.0/Part01/components/networking.html#Anchor)
+- **A well-formed scene over 32 MiB is refused.** The converter accumulated the whole body before making one Base64 string. Write bounded chunks to the document and remove each chunk as it is decoded. The engine still consumes a string under Gecko's ordinary memory limits. The predecessor's size notice is reproducible with a 34,602,623-byte version of the four-box scene.

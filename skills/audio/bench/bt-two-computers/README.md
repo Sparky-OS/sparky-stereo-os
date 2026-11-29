@@ -23,7 +23,7 @@ collect.sh RUN LABEL; hci-story.py RUN/LABEL-a/hci.txt            # what each si
 stop-pair.sh RUN; stop-air.sh AIR_DIR
 ```
 
-Every row on one build, one after the other, into one folder with a summary: `rows.sh OUT ROOT_IMG AIR_DIR [CRASH_IMAGE]` (about 45 minutes; `summary.py OUT` reads any folder of runs). Beside it: `case-decline-connect.sh` (a pairing declined with Do Not Pair, then Bluetooth's own Connect on a paired computer) and `case-switch.sh` (KDE Connect's switch with both names, with bluetoothd running).
+Every row on one build, one after the other, into one folder with a summary: `rows.sh OUT ROOT_IMG AIR_DIR [CRASH_IMAGE]` (about 70 minutes; OUT at most 70 bytes long, since QEMU's sockets go in each case's folder; `summary.py OUT` reads any folder of runs, and shows the receiving side first wherever sound connects). Among its rows: `case-decline-connect.sh` (a pairing declined with Do Not Pair, then Bluetooth's own Connect on a paired computer; OUTPUTS=own, the default, gives both computers an output and an input nobody chose), `case-connect-roles.sh` (WHO=a or b presses Connect, HEADSET_ON_B=1 with a headset already on B, UNASKED=1 on the published build: both computers' defaults before, while connected and after, each direction's codec, and where a tone from each side plays) and `case-switch.sh` (KDE Connect's switch with both names, with bluetoothd running).
 
 `vm.sh PORT root|rig 'commands'` runs a script in a guest (as `rig` with its session bus).
 The crash of `setLinkProviderState` is reproduced apart, in a container as uid 1000 under gdb (`crash-in-container.sh`): gdb stops the daemon at the signal, prints the backtrace and writes the core into the container's folder, so no kernel core dump reaches the host.
@@ -52,6 +52,8 @@ The crash of `setLinkProviderState` is reproduced apart, in a container as uid 1
 
 - **A case with the headset stand-in never ends after its tones.** Cause: a plain `wait` waits for every job of the case's shell, and the stand-in's QEMU (started with `&`) is one of them. Fix: `case-connect-roles.sh` keeps the tone's job number and waits for that alone; `stop-pair.sh` powers the stand-in off when the run started one (RUNDIR/pid-PORT_C). Found by: the case's child processes, which were only the stand-in's QEMU.
 - **A tone to the headset stand-in never finishes; the computer's sink toward it shows SUSPENDED with the player attached.** Cause: the stand-in had no output of its own, so its PipeWire suspended the incoming stream after a few seconds (its bluetoothd: `Suspend_Cfm`; the computer's: `SINK_STATE_PLAYING -> SINK_STATE_CONNECTED`), and the computer's sink did not start again. A real headset plays what it receives. Fix: `speakers.sh PORT_C own` on the stand-in, and every tone has TONE_LIMIT seconds (default 30), after which the player is ended and its file says "player ended: exit 124". Found by: `pactl list short sink-inputs` and both computers' bluetoothd logs.
+
+- **"guest on port 2291: no QEMU process" after about 60 s, `qemu-a.log`: "UNIX socket path ... is too long, Path must be less than 108 bytes".** Cause: QEMU's serial and monitor sockets live in the run folder, and a deep folder with a long case name (`.../rows-c2b/candidate/bonded-person-speakers/mon-2291.sock`, 112 bytes) passes the limit. Fix: `start-pair.sh` and `boot-guest.sh` refuse such a folder at once and say how long it is; give runs a short folder. Found by: the run's `qemu-a.log`.
 
 ## What the emulator cannot show
 

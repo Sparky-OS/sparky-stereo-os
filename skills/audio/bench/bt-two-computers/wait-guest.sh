@@ -18,7 +18,7 @@ while :; do
 		seen_pid=1
 		kill -0 "$(cat "$R/pid-$P")" 2>/dev/null || { echo "guest on port $P: its QEMU process ended after ${took} s (see $R/qemu-*.log)" >&2; exit 1; }
 	elif [ "$seen_pid" = 1 ] || [ "$took" -gt 60 ]; then
-		echo "guest on port $P: no QEMU process (no $R/pid-$P) after ${took} s" >&2
+		echo "guest on port $P: no QEMU process (no $R/pid-$P) after ${took} s (see $R/qemu-*.log)" >&2
 		exit 1
 	fi
 	[ "$took" -ge "$LIMIT" ] && { echo "guest on port $P did not answer within ${LIMIT} s (GUEST_BOOT_LIMIT)" >&2; exit 1; }

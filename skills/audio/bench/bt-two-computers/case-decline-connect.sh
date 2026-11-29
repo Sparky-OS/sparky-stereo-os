@@ -3,8 +3,9 @@
 # 1. Declined: A's person pairs with B in KDE Connect and B's person presses "Do Not Pair". A is told; nothing comes again
 #    by itself on either side in the next WAIT_DECLINED seconds (default 180). Collected: declined.
 # 2. Bluetooth's own Connect: A's person pairs again and B's person accepts (Pair, then KDE Connect's Accept, sound
-#    "Authorize Only", and "Authorize Only" for bluedevil's generic access request, which Connect also brings for the
-#    hands-free profile); A has an output of its own chosen (speakers.sh). A's person presses Connect for B in Bluetooth
+#    "Authorize Only", and "Authorize Only" for the call profiles' access requests, which Connect also brings);
+#    OUTPUTS=own (default): both computers have an output and an input of their own that nobody chose (speakers.sh own),
+#    OUTPUTS=chosen: only A has an output, chosen as the person's (speakers.sh). A's person presses Connect for B in Bluetooth
 #    settings (Device1.Connect, what bluedevil's Connect calls): the card's active profile with its description (the
 #    codec is in it), every Bluetooth sink profile with its availability, and the default output are read back
 #    (connect-a.txt; collected: connected). Then Disconnect (Device1.Disconnect; collected: disconnected).
@@ -29,7 +30,12 @@ echo "default: $(pactl get-default-sink)"'
 "$HERE/start-pair.sh" "$R" "$IMG" "$AIR" || exit 1
 "$HERE/kdeconnect-up.sh" "$R" || exit 1
 echo a >"$R/connector.txt"   # A acts; summary.py shows B, the receiving side, first
-"$HERE/speakers.sh" "$PA" >"$R/speakers-a.txt"
+if [ "${OUTPUTS:-own}" = chosen ]; then
+	"$HERE/speakers.sh" "$PA" >"$R/speakers-a.txt"
+else
+	"$HERE/speakers.sh" "$PA" own >"$R/own-a.txt" 2>&1
+	"$HERE/speakers.sh" "$PB" own >"$R/own-b.txt" 2>&1
+fi
 policy "$PA" '{"answers": [{"match": "KDE Connect on", "button": "Pair", "after": 2}]}'
 policy "$PB" '{"answers": [{"match": "KDE Connect on", "button": "Do Not Pair", "after": 2}]}'
 "$HERE/visible.sh" >/dev/null
@@ -41,7 +47,7 @@ date -u +%Y-%m-%dT%H:%M:%SZ >"$R/declined-at"
 "$HERE/vm.sh" "$PA" rig "kdeconnect-cli --pair-bluetooth $ADDR_B" >"$R/person-pair-1.txt" 2>&1
 sleep "${WAIT_DECLINED:-180}"
 "$HERE/collect.sh" "$R" declined
-policy "$PB" '{"answers": [{"match": "KDE Connect on", "button": "Pair", "after": 2}, {"match": "Pairing request from", "button": "Accept", "after": 2}, {"match": "asks to connect sound", "button": "Authorize Only", "after": 2}, {"match": "media playback", "button": "Authorize Only", "after": 2}, {"match": "is requesting access", "button": "Authorize Only", "after": 2}]}'
+policy "$PB" '{"answers": [{"match": "KDE Connect on", "button": "Pair", "after": 2}, {"match": "Pairing request from", "button": "Accept", "after": 2}, {"match": "asks to connect sound", "button": "Authorize Only", "after": 2}, {"match": "media playback", "button": "Authorize Only", "after": 2}, {"match": "calls", "button": "Authorize Only", "after": 2}, {"match": "is requesting access", "button": "Authorize Only", "after": 2}]}'
 date -u +%Y-%m-%dT%H:%M:%SZ >"$R/person-pairs-at"
 "$HERE/vm.sh" "$PA" rig "kdeconnect-cli --pair-bluetooth $ADDR_B" >"$R/person-pair-2.txt" 2>&1
 paired=0

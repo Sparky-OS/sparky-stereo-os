@@ -9,6 +9,9 @@ set -euo pipefail
 R=$(mkdir -p "${1:?run folder}" && cd "$1" && pwd); IMG=$(readlink -f "${2:?root image}"); AIR=$(cd "${3:?air folder}" && pwd)
 HERE=$(cd "$(dirname "$0")" && pwd)
 PA=${PORT_A:-2291}; PB=${PORT_B:-2292}; KEY=${RIG_KEY:?ssh key of the rig}
+# QEMU's sockets go in RUNDIR, and a UNIX socket's path is at most 107 bytes (boot-guest.sh refuses a longer one)
+n=$(printf %s "$R/mon-$PA.sock" | wc -c)
+[ "$n" -le 107 ] || { echo "run folder $R is too long for QEMU's sockets ($n bytes with mon-$PA.sock, at most 107)" >&2; exit 2; }
 qemu-img create -q -f qcow2 -b "$IMG" -F raw "$R/a.qcow2"
 qemu-img create -q -f qcow2 -b "$IMG" -F raw "$R/b.qcow2"
 mid() { head -c 16 /dev/urandom | od -An -tx1 | tr -d ' \n'; }

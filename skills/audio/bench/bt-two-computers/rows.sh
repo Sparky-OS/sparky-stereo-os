@@ -13,7 +13,7 @@
 # PUBLISHED=1 for the published build's disk: the roles rows then pair by the unasked request (it has no person's way).
 # Needs RIG_KEY. For the crash rows: DOCKER_HOST as the machine wants it; CONTAINER_PREFIX names the containers
 # (default bt2c) and CONTAINER_IDS, when set, is a file each container's full id is appended to before it is removed.
-# Takes about 70 minutes per build.
+# Takes about 70 minutes per build. OUT is at most 70 bytes long: QEMU's sockets go in each case's folder (start-pair.sh).
 set -uo pipefail
 OUT=${1:?output folder}; IMG=${2:?root image}; AIR=${3:?air folder}; CRASH_IMAGE=${4:-}
 HERE=$(cd "$(dirname "$0")" && pwd)

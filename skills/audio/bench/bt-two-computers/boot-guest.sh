@@ -11,6 +11,10 @@ set -euo pipefail
 D=${1:?disk overlay}; P=${2:?ssh port}; AIR=${3:?the relay socket of this computer (start-air.sh)}
 V=${VMDIR:?folder for sockets and logs}; K=${KERNEL:-$(uname -r)}
 [ -S "$AIR" ] || { echo "no btvirt socket at $AIR" >&2; exit 2; }
+# a UNIX socket's path is at most 107 bytes: QEMU refuses a longer one at start and writes no pid file
+for s in "$V/ser-$P.sock" "$V/mon-$P.sock"; do
+	[ "$(printf %s "$s" | wc -c)" -le 107 ] || { echo "socket path $s is $(printf %s "$s" | wc -c) bytes, at most 107: give the run folder a shorter path" >&2; exit 2; }
+done
 exec qemu-system-x86_64 -enable-kvm -cpu host -smp "${SMP:-2}" -m "${MEM:-3072}" -kernel "/boot/vmlinuz-$K" -initrd "/boot/initrd.img-$K" \
  -append "root=/dev/vda rw console=ttyS0 net.ifnames=0 systemd.show_status=0 quiet ${RIG_APPEND:-}" -drive "file=$D,if=virtio,format=qcow2" \
  -nic "user,restrict=on,hostfwd=tcp:127.0.0.1:$P-:22" -display none \

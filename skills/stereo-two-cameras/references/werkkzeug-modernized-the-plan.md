@@ -407,6 +407,15 @@ What to expect, measured on three real stereo photographs (bark, lichen, sand; e
 Two separate fits know nothing of each other, so do not promise that the pair reads as depth: hand the pair and the photograph's own pair to a person at a 3D screen.
 Daniel's order for what follows (11 November 2026): only if the pair does not read as stereo, one eye is fitted and the other starts from that procedure with the separation added. The project's form allows it (a pair names any two operators); it is built on his word only.
 
+### Tiles fitted with their neighbours' margin (row 508, milestone 4)
+
+`swz-fit --overlap O` (0.125 when not given; 0 fits each tile alone, as before, byte for byte) fits each tile with a margin of its neighbours' own pixels and joins the tiles by `Quad` or `Grid` version 2, which carry the overlap word.
+Every drawing of a tile's procedure goes through `grid.tileWindow` (the fitter's `drawQuad` and `drawGrid`, the core's `render.zig`, the small player), so the window, the wrap at the picture's edge and the exact places are one rule; the page's `gpu-player.js` and `common.wgsl` are its twins.
+A document holds an operator's whole table, so a project saved with a version 1 Grid gains its overlap word (at its starting value, unused by version 1) when saved again.
+The swz-fit sentences are numbered like the others (the tile note with its margin, the refusal of an overlap outside 0 to 0.5) and translated in the nine catalogues.
+The How to Fit dialog does not offer the overlap yet; the window fits with the default.
+Recipe, measurements and traps: [procedures from pixels, the fourteenth round](procedural-texture-from-a-bitmap.md#the-fourteenth-round-what-the-request-still-owed-and-a-tile-that-reads-its-neighbours-row-508-milestone-4).
+
 ### A partner starts the same tool
 
 `fit_picture` takes `"picture": "chosen"` (the picture the person chose in the Fit tool) or `"photograph"` (the project's stereo photograph), an optional name and a reason.

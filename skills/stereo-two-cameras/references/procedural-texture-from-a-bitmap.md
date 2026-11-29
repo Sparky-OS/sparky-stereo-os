@@ -1795,6 +1795,100 @@ Perks: the existing renderer can display retained drawings without changes to it
 A real keyboard down/up plus a scene-only screenshot comparison tests the hold path without counting button-style changes as image evidence.
 A structural translation pass cannot detect that wording means spatially beside instead of concurrently, or that longest describes a physical piece rather than time; those required the complete catalogue reading.
 
+### The fourteenth round: what the request still owed, and a tile that reads its neighbours (row 508, milestone 4)
+
+Daniel's request of 10 November 2026 (pixels in, procedures out, never from text; tiled, the tiles the levels of detail; then stereo procedures from 2D textures and from stereo ones, each eye as the standard 2D) was checked sentence by sentence against what the later rows built before anything new was written.
+
+#### What is built, and where
+
+| The request's line | Where it stands |
+|---|---|
+| From the pixels, automatically | Stereo Werkkzeug's fitter (`fitter/pixels`, `swz-fit`, the Fit tool in the window), since row 514 milestones 7 and 8 |
+| .kkrieger's operators | found back on .kkrieger's own textures (rounds three to five); since Daniel's "modernize and expand" the modern operators of the seventh round, classes of the core |
+| Tiled | `swz-fit --procedures 1, 4, 4x2, 2x4, 16`, joined by `Quad` or `Grid` |
+| The tiles are the levels of detail | every kept step is a rung (`--procedures 1@STEP`, one journalled step each in the window); choosing rungs by power and gaze is the renderer's |
+| A tile's procedure with its neighbours considered for the seams | this round: `swz-fit --overlap` |
+| The image stays the last layer | the five loading steps of the eleventh round, published as Procedural Texture Rendering (twelfth and thirteenth rounds) |
+| Stereo from a stereo texture, once per eye | the Fit tool fits each eye of a stereo photograph the regular way (row 514 milestone 7); nothing is matched between the eyes |
+| Stereo from a 2D texture, the relief as depth | the core's relief kind (row 514 milestone 6); this round: a fitted photograph drawn as a pair at Daniel's approved ranges |
+| Ten languages, a small player | the page in ten languages and the 84,507-byte player (twelfth round); this round: the reasons and piece labels the page wrote in English |
+
+#### A tile fitted with its neighbours' margin
+
+Daniel asked for each tile's procedure "informed by its own high-resolution pixels and its neighbours for the seams"; before this round a tile's fit saw only its own pixels (and its mirror image), and where two tiles meet the seam mixed two procedures neither of which had been fitted there.
+Now each tile is fitted to itself and a margin of its neighbours' own pixels on every side (the picture repeating at its edges), so in the band where two tiles are mixed both procedures were fitted to those very pixels.
+The idea of patches that overlap their neighbours is image quilting's (Alexei A. Efros and William T. Freeman, "Image Quilting for Texture Synthesis and Transfer", SIGGRAPH 2001: a new image made by "stitching together small patches of existing images"); here the patches are procedures.
+
+Recipe:
+```sh
+swz-fit --fitter swz-p2p --full PICTURE-2048.ppm --procedures 4 PICTURE-512.ppm OUT     # --overlap 0.125 is the default
+swz-fit --fitter swz-p2p --full PICTURE-2048.ppm --procedures 16 --overlap 0 PICTURE-512.ppm OUT   # each tile alone, as before
+p2p render OUT/qjoined.script DRAWING.ppm 11                                            # 2048 pixels
+sh stereo_werkkzeug/tests/overlap.sh swz-p2p OUT-TEST [BUILD_DIR]                       # the proof, below
+```
+- `--overlap O` is a part of a tile's longer side (0 to 0.5; 0.125 is 128 pixels of a 1024 tile): the square the fitter reads is the tile with O on every side, resampled by area to 512 (`full=` gets the largest power of two below its side).
+- The join writes `Quad` or `Grid` **version 2**, which carries the overlap word; each tile's mean is measured over the tile's own part of its canvas.
+- A tile's procedure is drawn through `grid.tileWindow` (fitter, core, small player; the page's `tileWindow` in `gpu-player.js`): the place of a pixel at the picture's place X is `(s X - s col / cols + O) / (1 + 2 O)`, wrapped by the picture's period around the tile's centre (`common.Canvas` `ts`, `tbx`, `tby`, `tk`, `wp`, `wcx`, `wcy`; the WGSL twin's `cu` and `cv`).
+- A tile fitted with a margin reads no structure (`struct=none`), as a tile laid beside its mirror image does not.
+- `--overlap 0` writes version 1 exactly as before: on plaster_grey_04 and rust_coarse_01 (four) and rusty_metal_02 and rock_05 (sixteen) the procedure is 18d2502's byte for byte and so is its drawing.
+
+What it gave, by eye on the comparison sheets (picture, each tile alone, with the margin; the whole at a quarter and 1:1 at an inner crossing and at the picture's own corner): the soft straight stripes the seam left where two unrelated noises were averaged are gone at 1:1 on plaster, rust coarse and rock; at the whole view rock's sixteen squares and rust coarse's quarter lines are much harder to see; the rusted metal at sixteen stays a patchwork of tile characters, its crossings a little softer. Beside the eye, the drawing's jump across tile borders beyond the picture's own (95th percentile, strips of 16 pixels): plaster 7.00 to 4.29, rust coarse 6.50 to 4.03, rusted metal 13.40 to 10.20, rock 12.82 to 8.10.
+
+The proof (`tests/overlap.sh`): the join with `overlap=0` is version 1 byte for byte; a Quad drawn through a window moved by a quarter is its whole drawing rolled by a quarter (version 1: 0 of 255, version 2: at most 1; the fitter before the wrap: 51); the sixteen windows of a version 2 Quad put together are its whole drawing byte for byte; the core draws it as the fitter does; `swz-fit` refuses an overlap of 0.7 by its sentence.
+Not yet: the window's How to Fit dialog offers no overlap (the window fits with the default); a version 2 tile's relief as one picture (a Quad must be a procedure's last operator, so a relief above it needs the quarters' heights joined by a second Quad).
+
+#### A fitted 2D texture as a stereo procedure
+
+From a photograph's pixels to a stereo pair, the way Daniel approved for 2D textures (ORDER 473y and 473z): the relief the procedure draws is the depth, mostly sunk, a few pixels in front, the levels set as an artist sets them, the edges cut.
+```sh
+swz-fit --fitter swz-p2p --full PIC-2048.ppm --procedures 1 PIC-512.ppm FIT             # one procedure
+wz place new P.k NAME=FIT/fit.script && wz graph P.k NAME > G.txt                       # its typed graph, last operator L
+# the relief: the procedure's own height (the alpha of the modern operators), then 473z's blur for depth
+printf 'h Swizzle L,L,L 4 4 4 4 0 0 0 1\ndep Blur h 1 0.003 0.003 1\n' >> RELIEF.txt   # (G.txt plus these: draw it, read its darkest and brightest)
+printf 'lit L\nheight dep\ndepth SUNK POP BLACK SURFACE WHITE\nedge cut\n' >> STEREO.txt
+wz stereograph STEREO.txt NAME.pns --png --canvas 1024 && wz pnscheck NAME.pns
+```
+The depth is in pixels of an eye 1920 wide and is scaled to the eye the picture is shown in (its own width here), so a 1024-pixel eye gets the approved range times 1024/1920: plaster 8 behind and 2 in front gave 4.27 and 1.07. The surface is where the height maps linearly to zero between the relief's darkest and brightest points (the lane's reading of "mostly sunk, a few in front").
+Measured per pixel (the left eye moved by k times the predicted parallax against the right eye; `scripts/m4/measure_pair.py` in the lane's record): the best k is 1.00 for plaster, stone floor tiles and brick, and 0, 0.5, 2 and -1 are worse; the bark is the exception (its fitted procedure draws its furrows in colour only, its height spans six grey levels).
+
+#### The edition's browser
+
+Measured with the published Stereo Browser (6.7.5-0+stereo3d16+lc1, Firefox 153.4.0) on a private Stereo KWin, the RTX 3060 through CDI: as shipped there is no `navigator.gpu` and the page draws with its WebAssembly player, every surface from its procedure before its picture; with `dom.webgpu.enabled` and `gfx.webgpu.ignore-blocklist` (queue row 820) the adapter is the RTX (`GPUAdapterInfo.isFallbackAdapter` false, the same limits and times with the Vulkan loader given NVIDIA's driver only); with no card it is llvmpipe, which the browser marks as a fallback adapter.
+
+#### Traps of the fourteenth round
+- Symptom: with an overlap, straight lines along x = 0 and y = 0 of the drawing, nowhere else.
+  Cause: a tile's procedure repeats with period 1 of its own canvas; with an overlap the tile is only the inner part of that period, so a neighbour drawn across the picture's own edge came from the middle of its canvas instead of its margin.
+  Fix: wrap a tile procedure's places by the whole picture's period around the tile's centre (`Canvas.wp`).
+  Found by: the sheet's 1:1 crops at the crossings 1024,0 and 0,1024, not at the inner crossing; then `overlap.sh`'s moved window (51 of 255 without the wrap).
+- Symptom: the sixteen windows of a version 2 Quad put together differ from its whole drawing by a level here and there; version 1 matches byte for byte.
+  Cause: the window's place `(s (x - col / cols) + O) / (1 + 2 O)` rounds differently per window (a division by 1.25).
+  Fix: take the picture's own place (exact for power-of-two windows), then map it: `(X s + b) / k`; every other canvas keeps 1, 0, 0, 1, which leaves its places bit for bit.
+  Found by: `overlap.sh`'s windows check, red on the first wrap.
+- Symptom: a rust photograph's quarter drew a dark block with straight joints.
+  Cause: the square with its margin holds its neighbours' pixels, and the reading of repeats found a 1 by 2 cell there (it explained 80 % of the contrast) that the tile alone does not have.
+  Fix: a tile with a margin reads no structure.
+  Found by: the comparison sheet, then the fit's own notes ("the picture repeats 1 by 2").
+- Symptom: `msgmerge` from gettext 1.0 rewrote every catalogue of the editor (34,000 lines changed for two new sentences).
+  Cause: its line wrapping differs from the tool that made the files.
+  Fix: put the two entries in by hand after their neighbours in the fitter's message order; `po-check.sh` then reads 1,511 translated messages in each of the nine languages.
+- Symptom: the relief of a fitted procedure came out red, and every pixel sank nearly to the limit.
+  Cause: Swizzle takes one input per output channel; an input left unconnected gives its channel the constant, so green and blue were 0 and the brightness read a third of the height.
+  Fix: give the procedure as Swizzle's input three times; read the levels from the relief's own darkest and brightest points.
+- Symptom: every measured parallax of a stereo pair 3 pixels off its prediction.
+  Cause: an eye of 1,018 pixels is no multiple of eight, so the PNG's `sTER` layout pads between the views; half the picture's width is not the eye.
+  Fix: take the eye's width from the relief's width less the cut.
+- Symptom: the page in the edition's browser, run headless, says it has no WebGL 2.
+  Cause: headless, the browser refuses WebGL 2 ("AllowWebgl2:false restricts context creation on this system").
+  Fix: run it on a compositor (a private Stereo KWin), as a person does.
+- Symptom: without a graphics card the page drew "on WebGPU" and said nothing of software; on the RTX its player line read "WebGPU on " with nothing after it.
+  Cause: the page read `GPUAdapter.isFallbackAdapter`, which the WebGPU Candidate Recommendation Draft of 16 November 2026 no longer has (3.6.2.4 puts it in `GPUAdapterInfo`), and the browser names no adapter (3.6.2.4: "the user agent may instead set adapterInfo.vendor to the empty string").
+  Fix: read `info.isFallbackAdapter` (the old place kept for browsers that still have it) and say a software adapter; say that the browser names no adapter.
+  Found by: a probe of every `GPUAdapterInfo` field with and without the card, and a compute pass timed by the GPU (9.5 ms against 1,772 ms).
+- Symptom: in Japanese the page read "（navigator.gpu is missing）" and "（rusted metal、whole at 256）".
+  Cause: reasons and piece labels made in code went into translated sentences as English values; the string check cannot see them.
+  Fix: one translated sentence per reason, and the piece label translated where the panel writes it (the records keep the English label the proof tools read).
+  Found by: the Japanese run's details panel, read in a screenshot.
+
 ### Where the procedures stop (so far)
 
 On .kkrieger's own textures, which are procedures, the reverse now gets the material at a glance for the plain noises, the regular repeats and the walls in a bond, and a recognisable drawing for the wood and the carved ornament; nothing is right close up.
@@ -1811,6 +1905,7 @@ Four procedures per picture (the ninth round) give each quarter its own colours 
 Results laid over each other (the tenth round) answer what one fit cannot hold alone: a straight contour under chipped edges, a pattern over a surface's colours, spots over a marbling, two glyphs in one motif; more tiles help the rusted metal at sixteen and nothing else of the five; no free font draws a poinsettia.
 In a web scene (the eleventh round) the procedures are what a person sees for the first minutes on a slow link: at 14.4 kbit/s the courtyard is drawn from 15 kilobytes of procedures in seconds while its 6.3 megabytes of pictures take an hour; when a picture comes, the blend shows the procedure's marks and the picture's at once wherever they do not sit in the same place (a brick wall's joints), so a fit that puts the marks where the picture has them is what makes the hand-over invisible.
 On a static host (the twelfth round) the same scene needs nothing but files: the link is simulated in the page, the processor's player is 85 kilobytes, and the page reads in ten languages and passes its accessibility checks; what the procedures draw, and where they stop, is unchanged.
+With a margin of its neighbours (the fourteenth round) a tile's procedure is fitted where it is mixed with its neighbours, and the seams that showed as soft straight stripes close at 1:1; a fitted photograph's own relief is depth for a stereo pair where the procedure draws one (brick, stone tiles, plaster), not where it draws its marks in colour only (bark).
 Not built yet: a `Distort` for bent letters, a text read over a material, a font page, rings (as against spirals), a cell of two motifs, a light insert, and readings for the operators no picture of the fifteen took (cracks, drips, stones, hexagons, studs, planks).
 
 ## Where it fails

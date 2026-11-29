@@ -630,6 +630,78 @@ Measured on 11 November 2026 in a Debian testing container, g++ 16.2.0, from `fr
 And no Linux configuration draws: the only ones `makeproject` writes for Linux use the "blank" renderer. The OpenGL 2 configurations say `requires CG` (NVIDIA's Cg toolkit, discontinued in 2012), and `makeproject` leaves out, without a word, any configuration whose toolkit is missing. The OpenGL work of pull request #106 sits inside `#if defined(__APPLE__)`.
 So Werkkzeug4 does not run on Linux today, with or without the four pull requests; its console tools do.
 
+## Every sentence of a tool through one catalogue
+
+- Start with the process entry points and follow every diagnostic to its reader, including refusal nesting, progress labels and words passed as values.
+- Keep the template's catalogue number and its values at the point that makes the sentence. Carry the same record through each process boundary. The panel and a tool with a window format it from the window's catalogue. A locale belongs to the reader, so no rendered sentence enters the saved project.
+- For stand-alone drawing notes, generate the server's lookup table from the same numbered entries and finished PO translations used by the editor. Fail the build if a required language lacks a translation or changes the placeholders. Format the values without rescanning inserted text for placeholders.
+- Inspect the two protocol revisions before adding a caller preference. Both requests already carry `params._meta`. A stand-alone `draw_texture` request can set `sparkylinux.org/noteLanguage` there. Compare the actual `notes` and the numeric `notes_catalogue` in both versions. An attached server reads what the window said in its own language.
+- Run the same proof against the accepted commit and the new commit. Read the displayed sentences and tool replies in all ten languages. Compare note numbers, image checksums and the saved document across languages.
+
+### Fit notes, refusals and step labels
+
+- Have the adapter take the renderer's original template and its values. Preserve that information when a tile or layer adds context, or when a refusal quotes another refusal. Use a catalogue number for an engine-generated label in a value. Keep a graph's operator identifiers and the person's filenames as data.
+- The editor asks for numbered records when it starts `swz-fit`. The adapter asks for numbered diagnostics when it starts its native fitter. Read the plain and numbered sides separately. The attached Fit tool returns the displayed notes beside `notes_catalogue`, and the displayed refusal with `refusal_catalogue` when available.
+- Replay real fits so the producers are exercised. A separate emitter can send every registered record through the adapter and window, including rare conditions. Check the reply against the window and the language table, retain the tool's literal “said” lines, and capture the notes widget at overlapping scroll positions until the last line is visible. Keep the accepted build's window picture as the red control.
+
+- Symptom. The number of translated notes is lower than the number of visible notes.
+  Cause. Some readings came from the fitter's stderr with a plain prefix. Values such as the kept-step label were already English text by the time the adapter read them.
+  Fix. Emit the record at each producer alongside the compatibility line and pass an engine label as a numbered value. Compare both the visible lines and the record sequence.
+  Found by. The real wall fit returned 99 lines, of which 14 initially had no record. The window and the official SDK read the same lines.
+- Symptom. A tool gets a localized envelope with an English renderer refusal inside.
+  Cause. A nested renderer wrote only a formatted error. A copied font-map or font-index error could survive several graphics calls.
+  Fix. Capture the format and its arguments in the renderer. Keep the record when saving a text error. Clear the old record at the start of each render and supply the current error as a numbered value in the outer refusal.
+  Found by. The source audit found four native fitter refusal envelopes that received free text from the renderer.
+- Symptom. `wz messages` has as many unique numbers as rows and fewer unique sentences.
+  Cause. The core and fitter described an unknown Text version with signed and unsigned format strings. Both formats become the same translated template.
+  Fix. Reuse the established catalogue number and preserve the value formatted by the producer. Reject duplicate portable sentences when generating the lookup from the PO files.
+  Found by. The native regression suite counted 978 numbers and 977 distinct sentences. Sorting the English column isolated the shared Text-version refusal.
+
+- Symptom. A prebuilt editor shows the previous wording after its sources and PO files were changed.
+  Cause. KI18n reads the installed MO file from the private run's data directory.
+  Fix. Install the current editor and catalogues into the private stage and use that stage in the capture. For the accepted red control, use the accepted stage and binaries together.
+  Found by. Comparing the installed catalogue path with the compiler's generated catalogue identified two different runs' text.
+
+### Build against the published stereo-layer
+
+- Read the signed publication's amd64 Packages index for `libstereo-layer-dev`, `libstereo-layer1` and `kimageformat6-plugins`. A package must carry both the headers and the reader or writer the editor calls.
+- Install those exact versions with APT in the isolated editor container. Record `apt-cache policy`, `dpkg-query -W` and the CMake package directory. Configure without a source-build prefix and check what `ldd` resolves.
+- Run the editor's photo correction scenario, including the incomplete-MPO refusal, byte comparison of JPEG scan data and both eyes after reopening. Run the earlier scenarios in the same image. A link probe alone only verifies the installed interface.
+- In r1128a, StereoLayer 1.23.4 was found under the system CMake directory and the program linked to `libstereo-layer.so.1`. With KImageFormats `6.32.0-1+stereo3d1+lc1` the running reader advertised both JPS and MPO.
+- With the RTX 3060 authorized for the lane, use Docker's CDI device `nvidia.com/gpu=0` and the render node's supplemental group. The r1128a compositor selected NVIDIA EGL with `/dev/dri/renderD129`. The published-package corrections run passed all 50 checks, including both eyes in the floated panel, identity of the JPEG scan and the incomplete-MPO refusal.
+
+### Traps found while proving a published build
+
+- Symptom. Older numeric versions of the Text library sources are no longer offered in live testing.
+  Cause. The old build directory had already been cleared and testing's source index had advanced.
+  Fix. Use the dated Debian Snapshot Sources index and check the restored descriptors and original tarballs against the accepted build's list of hashes.
+  Found by. APT named the unavailable pinned source versions, and the saved checksums identified the originals after retrieval.
+- Symptom. APT still cannot find the historical zlib source after the snapshot is enabled.
+  Cause. The `.dsc` filename leaves out the version epoch.
+  Fix. Give APT the full version beginning with `1:`.
+  Found by. Debian Snapshot's package metadata lists the epoch as part of the version.
+- Symptom. `kwin_wayland` fails at exec with “Operation not permitted” in a container without added capabilities.
+  Cause. The installed file requests `cap_sys_nice=ep`.
+  Fix. For the software-only test session, use a byte-identical copy whose file capabilities were dropped by the copy. Keep an unprivileged test UID in the container's passwd file for the D-Bus session.
+  Found by. `getcap` named the requested capability, `cmp` checked the copy, and the copied executable opened its private socket and D-Bus service.
+- Symptom. The editor starts, but KWin cancels ScreenShot2 captures in the corrections scenario.
+  Cause. The virtual compositor has no render node and selects QPainter. KWin nested on headless Weston or Xvfb does the same in this build, even when Weston itself renders with llvmpipe.
+  Fix. Use a rig with an authorized render node for compositor capture. Keep the APT build and link proof as evidence of the installed layer interface.
+  Found by. KWin's support information reports QPainter and ScreenShot2 returns “Screenshot got cancelled” on all three routes.
+- Symptom. The Stop test says one or two fitter processes remain, even though the fit stopped and the document did not change.
+  Cause. The process scan matched the name inside the test launcher command line, including the container init's arguments.
+  Fix. Pass the fitter path through an environment value or a script file, so the launcher's own arguments do not contain the searched name.
+  Found by. The same binary passed all 49 checks after moving the literal fitter name out of the launcher command line.
+- Symptom. In the partner-fit suggestion scenario, the click reaches the application and the suggestion still waits.
+  Cause. The Take button sat below the visible part of a short panel while the SDK client was completing its follow-up calls.
+  Fix. Let those calls finish and give the dock enough height to see the Take button. Drive the same compositor click and keep the journal, Undo and final capture checks.
+  Found by. Wayland traces showed the same click failure on the accepted and candidate editor. The diagnostic copy measured the initial button center at y=839 in an 800-pixel compositor. With the taller dock, the center was within the visible button and the test logged its click signal and passed 15 checks.
+
+- Symptom. A four-CPU container still reports 12 Zig compiler workers.
+  Cause. The compiler detects host CPU topology independently of the container's CPU quota.
+  Fix. Pass `-j4` to the compiler's build commands as well as setting the container's CPU quota.
+  Found by. The compiler's startup log names its worker count before and after.
+
 ## Traps found while reconciling
 
 - Symptom: a repository search for "werkkzeug linux" returns nothing, and the plan starts as if nobody had worked on it.

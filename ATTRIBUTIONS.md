@@ -1328,6 +1328,14 @@ The OpenSC Project, pcsc-lite and SoftHSM contributors supply the software-token
 These credits record research and test dependencies; they do not claim the community packages or driver have shipped in the edition.
 
 The bounded virtualsmartcard test fixture builds on Frank Morgner and Dominik Oepen, named in the VirtualSmartcard.py copyright header.
+
+**The system's PKCS#11 library, chosen from the hardware (row 498).**
+- **pkcs11-proxy**, by Stefan Walter (the GNOME Keyring RPC code it is stripped from), NORDUnet A/S (the TLS-PSK transport) and SUNET with its contributors (Leif Johansson's repository), as its Debian copyright file names them; Debian's package by **Thorsten Alteholz**, whose answer on Debian #1152864 set the edition's course (the default is the administrator's to adapt, never a hard dependency on SoftHSM).
+- **The OpenSC Project**, for the card drivers whose answer-to-reset tables (IDPrime, CardOS, ePass2003, OpenPGP, PIV and the others) decide which tokens the free library serves.
+- **Ludovic Rousseau**, for pcsc-lite, the CCID driver (its list of supported readers by USB id) and pcsc-tools' smartcard_list.txt, from which the token table takes its answers to reset and the Brazilian issuers named there.
+- **p11-kit (p11-glue)**, for the module registry the choice reaches; **SoftHSM (OpenDNSSEC)**, the software token used where it is installed.
+- **Serpro**, whose page of drivers for the tokens it uses most in ICP-Brasil names the tokens and the Linux middleware of their makers; **ITI**, for its list of homologated cryptographic modules; the makers named in the table for their facts (Thales/SafeNet, Giesecke+Devrient and A.E.T. Europe, Watchdata, Dexon, Feitian, Yubico, CardContact).
+- **vsmartcard** (Frank Morgner and Dominik Oepen) for the virtual reader the proof plugs cards into, **umockdev** (Martin Pitt and the contributors) for the USB id without a device, and **KDE's KCMUtils and Kirigami** for the Tokens and Smart Cards page.
 The FFmpeg developers supply the signed 5.1.10 source used for the private JavaFX ABI-59 media fixture; its inspected LICENSE.md records LGPL-2.1-or-later for this configuration.
 
 ### PJeOffice Pro on the edition (ORDER 18, milestone 2)

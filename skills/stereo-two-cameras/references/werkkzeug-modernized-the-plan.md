@@ -644,6 +644,7 @@ So Werkkzeug4 does not run on Linux today, with or without the four pull request
 - Install those exact versions with APT in the isolated editor container. Record `apt-cache policy`, `dpkg-query -W` and the CMake package directory. Configure without a source-build prefix and check what `ldd` resolves.
 - Run the editor's photo correction scenario, including the incomplete-MPO refusal, byte comparison of JPEG scan data and both eyes after reopening. Run the earlier scenarios in the same image. A link probe alone only verifies the installed interface.
 - In r1128a, StereoLayer 1.23.4 was found under the system CMake directory and the program linked to `libstereo-layer.so.1`. With KImageFormats `6.32.0-1+stereo3d1+lc1` the running reader advertised both JPS and MPO.
+- With the RTX 3060 authorized for the lane, use Docker's CDI device `nvidia.com/gpu=0` and the render node's supplemental group. The r1128a compositor selected NVIDIA EGL with `/dev/dri/renderD129`. The published-package corrections run passed all 50 checks, including both eyes in the floated panel, identity of the JPEG scan and the incomplete-MPO refusal.
 
 ### Traps found while proving a published build
 
@@ -663,6 +664,10 @@ So Werkkzeug4 does not run on Linux today, with or without the four pull request
   Cause. The virtual compositor has no render node and selects QPainter. KWin nested on headless Weston or Xvfb does the same in this build, even when Weston itself renders with llvmpipe.
   Fix. Use a rig with an authorized render node for compositor capture. Keep the APT build and link proof as evidence of the installed layer interface.
   Found by. KWin's support information reports QPainter and ScreenShot2 returns “Screenshot got cancelled” on all three routes.
+- Symptom. The Stop test says one or two fitter processes remain, even though the fit stopped and the document did not change.
+  Cause. The process scan matched the name inside the test launcher command line, including the container init's arguments.
+  Fix. Pass the fitter path through an environment value or a script file, so the launcher's own arguments do not contain the searched name.
+  Found by. The same binary passed all 49 checks after moving the literal fitter name out of the launcher command line.
 - Symptom. A four-CPU container still reports 12 Zig compiler workers.
   Cause. The compiler detects host CPU topology independently of the container's CPU quota.
   Fix. Pass `-j4` to the compiler's build commands as well as setting the container's CPU quota.

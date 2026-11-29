@@ -412,7 +412,7 @@ Daniel's order for what follows (11 November 2026): only if the pair does not re
 `swz-fit --overlap O` (0.125 when not given; 0 fits each tile alone, as before, byte for byte) fits each tile with a margin of its neighbours' own pixels and joins the tiles by `Quad` or `Grid` version 2, which carry the overlap word.
 Every drawing of a tile's procedure goes through `grid.tileWindow` (the fitter's `drawQuad` and `drawGrid`, the core's `render.zig`, the small player), so the window, the wrap at the picture's edge and the exact places are one rule; the page's `gpu-player.js` and `common.wgsl` are its twins.
 A document holds an operator's whole table, so a project saved with a version 1 Grid gains its overlap word (at its starting value, unused by version 1) when saved again.
-The swz-fit sentences are numbered like the others (the tile note with its margin, the refusal of an overlap outside 0 to 0.5) and translated in the nine catalogues.
+The new sentences are numbered like the others (swz-fit's tile note with its margin and its refusal of an overlap outside 0 to 0.5; the operators' refusal of a version 2 Quad or Grid without its overlap word, on `fit_messages.templates`) and translated in the nine catalogues.
 The How to Fit dialog does not offer the overlap yet; the window fits with the default.
 Recipe, measurements and traps: [procedures from pixels, the fourteenth round](procedural-texture-from-a-bitmap.md#the-fourteenth-round-what-the-request-still-owed-and-a-tile-that-reads-its-neighbours-row-508-milestone-4).
 

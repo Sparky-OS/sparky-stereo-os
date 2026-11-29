@@ -1836,6 +1836,7 @@ What it gave, by eye on the comparison sheets (picture, each tile alone, with th
 
 The proof (`tests/overlap.sh`): the join with `overlap=0` is version 1 byte for byte; a Quad drawn through a window moved by a quarter is its whole drawing rolled by a quarter (version 1: 0 of 255, version 2: at most 1; the fitter before the wrap: 51); the sixteen windows of a version 2 Quad put together are its whole drawing byte for byte; the core draws it as the fitter does; `swz-fit` refuses an overlap of 0.7 by its sentence.
 Not yet: the window's How to Fit dialog offers no overlap (the window fits with the default); a version 2 tile's relief as one picture (a Quad must be a procedure's last operator, so a relief above it needs the quarters' heights joined by a second Quad).
+The page draws it the same: in the edition's browser on the RTX 3060 its WebAssembly player draws a version 2 Quad, a version 2 Grid of sixteen and a version 1 Quad, whole and through moved windows, byte for byte as `p2p render`, and its WebGPU player within one level of 255 on every pixel (`scripts/m4/twin/` in the lane's record, `twin_run.py`); the page as published refuses version 2 in its WebAssembly player by its own sentence and, called directly, its WebGPU code draws it 8.6 to 15.6 levels off on average. The player with the tile window is 105,159 bytes (the twelfth round's: 84,507; the fitter as WebAssembly: 22,441,972).
 
 #### A fitted 2D texture as a stereo procedure
 
@@ -1854,6 +1855,7 @@ Measured per pixel (the left eye moved by k times the predicted parallax against
 #### The edition's browser
 
 Measured with the published Stereo Browser (6.7.5-0+stereo3d16+lc1, Firefox 153.4.0) on a private Stereo KWin, the RTX 3060 through CDI: as shipped there is no `navigator.gpu` and the page draws with its WebAssembly player, every surface from its procedure before its picture; with `dom.webgpu.enabled` and `gfx.webgpu.ignore-blocklist` (queue row 820) the adapter is the RTX (`GPUAdapterInfo.isFallbackAdapter` false, the same limits and times with the Vulkan loader given NVIDIA's driver only); with no card it is llvmpipe, which the browser marks as a fallback adapter.
+On WebGPU two of the seven surfaces get their photograph before any procedure is drawn (the first GPU drawing comes about 7.5 s after the start, against 1.6 s for the WebAssembly player, at a machine load of 35 to 45), with the page as published as well; the WebAssembly player draws all seven first. Without a card llvmpipe drew three to five of seven first, depending on the load.
 
 #### Traps of the fourteenth round
 - Symptom: with an overlap, straight lines along x = 0 and y = 0 of the drawing, nowhere else.
@@ -1888,6 +1890,10 @@ Measured with the published Stereo Browser (6.7.5-0+stereo3d16+lc1, Firefox 153.
   Cause: reasons and piece labels made in code went into translated sentences as English values; the string check cannot see them.
   Fix: one translated sentence per reason, and the piece label translated where the panel writes it (the records keep the English label the proof tools read).
   Found by: the Japanese run's details panel, read in a screenshot.
+- Symptom: a new check in an operator (`c.refuse` in `fitter/pixels/ops`) passes every test, yet its sentence is English in every language.
+  Cause: an operator's refusal is a numbered sentence only when its template is on `fit_messages.templates`; `wz messages` lists nothing else, so the catalogue check stays green.
+  Fix: put the template on that list (one template for several operators, the operator's name its `{s}`, as "{s} version {d} is not known"), then `core-catalogue.tsv` from `wz messages`, `tools/gen-coremessages.py`, the template and the nine catalogues by hand, and `po-check.sh`.
+  Found by: reading how the core packs an operator's refusal (`keepRefusal`, `msg.pack`) before calling the catalogue whole.
 
 ### Where the procedures stop (so far)
 

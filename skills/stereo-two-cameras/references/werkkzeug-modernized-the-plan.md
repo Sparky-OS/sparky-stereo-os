@@ -630,6 +630,40 @@ Measured on 11 November 2026 in a Debian testing container, g++ 16.2.0, from `fr
 And no Linux configuration draws: the only ones `makeproject` writes for Linux use the "blank" renderer. The OpenGL 2 configurations say `requires CG` (NVIDIA's Cg toolkit, discontinued in 2012), and `makeproject` leaves out, without a word, any configuration whose toolkit is missing. The OpenGL work of pull request #106 sits inside `#if defined(__APPLE__)`.
 So Werkkzeug4 does not run on Linux today, with or without the four pull requests; its console tools do.
 
+## Every sentence of a tool through one catalogue
+
+- Start with the process entry points and follow every diagnostic to its reader, including refusal nesting, progress labels and words passed as values.
+- Keep the template's catalogue number and its values at the point that makes the sentence. Carry the same record through each process boundary. The panel and a tool with a window format it from the window's catalogue. A locale belongs to the reader, so no rendered sentence enters the saved project.
+- For stand-alone drawing notes, generate the server's lookup table from the same numbered entries and finished PO translations used by the editor. Fail the build if a required language lacks a translation or changes the placeholders. Format the values without rescanning inserted text for placeholders.
+- Inspect the two protocol revisions before adding a caller preference. Both requests already carry `params._meta`. A stand-alone `draw_texture` request can set `sparkylinux.org/noteLanguage` there. Compare the actual `notes` and the numeric `notes_catalogue` in both versions. An attached server reads what the window said in its own language.
+- Run the same proof against the accepted commit and the new commit. Read the displayed sentences and tool replies in all ten languages. Compare note numbers, image checksums and the saved document across languages.
+
+### Build against the published stereo-layer
+
+- Read the signed publication's amd64 Packages index for `libstereo-layer-dev`, `libstereo-layer1` and `kimageformat6-plugins`. A package must carry both the headers and the reader or writer the editor calls.
+- Install those exact versions with APT in the isolated editor container. Record `apt-cache policy`, `dpkg-query -W` and the CMake package directory. Configure without a source-build prefix and check what `ldd` resolves.
+- Run the editor's photo correction scenario, including the incomplete-MPO refusal, byte comparison of JPEG scan data and both eyes after reopening. Run the earlier scenarios in the same image. A link probe alone only verifies the installed interface.
+- In r1128a, StereoLayer 1.23.4 was found under the system CMake directory and the program linked to `libstereo-layer.so.1`. With KImageFormats `6.32.0-1+stereo3d1+lc1` the running reader advertised both JPS and MPO.
+
+### Traps found while proving a published build
+
+- Symptom. Older numeric versions of the Text library sources are no longer offered in live testing.
+  Cause. The old build directory had already been cleared and testing's source index had advanced.
+  Fix. Use the dated Debian Snapshot Sources index and check the restored descriptors and original tarballs against the accepted build's list of hashes.
+  Found by. APT named the unavailable pinned source versions, and the saved checksums identified the originals after retrieval.
+- Symptom. APT still cannot find the historical zlib source after the snapshot is enabled.
+  Cause. The `.dsc` filename leaves out the version epoch.
+  Fix. Give APT the full version beginning with `1:`.
+  Found by. Debian Snapshot's package metadata lists the epoch as part of the version.
+- Symptom. `kwin_wayland` fails at exec with “Operation not permitted” in a container without added capabilities.
+  Cause. The installed file requests `cap_sys_nice=ep`.
+  Fix. For the software-only test session, use a byte-identical copy whose file capabilities were dropped by the copy. Keep an unprivileged test UID in the container's passwd file for the D-Bus session.
+  Found by. `getcap` named the requested capability, `cmp` checked the copy, and the copied executable opened its private socket and D-Bus service.
+- Symptom. A four-CPU container still reports 12 Zig compiler workers.
+  Cause. The compiler detects host CPU topology independently of the container's CPU quota.
+  Fix. Pass `-j4` to the compiler's build commands as well as setting the container's CPU quota.
+  Found by. The compiler's startup log names its worker count before and after.
+
 ## Traps found while reconciling
 
 - Symptom: a repository search for "werkkzeug linux" returns nothing, and the plan starts as if nobody had worked on it.

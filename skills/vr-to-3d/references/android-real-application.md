@@ -207,6 +207,20 @@ The loader refuses an application's request for an extension the runtime does no
 - Both halves must be new. An older server ignores the message without failing, and then the host still names nothing.
 - To test it off the bench, run a Linux build of the client against the server, with no OpenXR runtime installed. Negotiate with the client as the Khronos loader does (`xrNegotiateLoaderRuntimeInterface`). The reason is then "could not be enumerated: XrResult -51".
 
+### A rebuilt runtime meets its old pins on the bench: "Dedicated server build hash differs"
+
+**Symptom.** The case passes `versions`, `native_control` and `system_discovery`, then stops at `opaque_capabilities` with `A10_XR_FAIL Dedicated server build hash differs`. The fixture replay of the same sealed kit had passed.
+
+**Cause.** The stage compares the kit's xrtransport server, each client APK, the library inside it and the library Android runs with the pins in `xr/assets/sources/dedicated-allocation.json`. The pins say which build was proved to allocate every shared image as dedicated memory. A kit rebuilt the server and both clients from a new commit (the not-offered notice) and put them in, but kept the earlier build's pins. The fixture stops at Android's boot marker, so it never reached the stage.
+
+**Fix.**
+- Pins follow the build, written by a recipe from the files in the kit, never typed. `recipes/dedicated-contract.py write KIT SRC COMMIT` hashes the server, each APK and the library inside it, and names one commit for server and clients.
+- Before the proof is carried to a new build, check that it covers that build. Extract the allocation code with the kit's own `extract-allocation-paths.py` at the new commit and compare its hash with the proof's. The notice commit left it unchanged, so the earlier proof still covers that build. Otherwise, prove it again.
+- Tie each piece to the commit by code only that commit added (the server's `Guest runtime: {}`, the clients' `not offered to applications: `). Refuse a piece that also carries a later commit's code, so an older commit cannot be pinned by mistake.
+- Run the stage's own comparison, for every ABI, in the seal step and in the fixture replay of the sealed archive. A kit whose pins do not follow its build can then no longer be sealed.
+
+**How it was found.** The stage's reason in `xr-stages.json` and `xrtransport.log`, then `xr/dedicated-contract.py` read against the asset sums. Attempt 11's own reading of the library Android ran (`android-runtime-sha256.txt`) equalled the library inside the rebuilt APK. So only the pins were stale, not the image.
+
 ### A 2D output's own picture: KWin's screencast, not ScreenShot2
 
 On a plain output ScreenShot2 still answers both eyes of a declared source. The output's own composited picture is one frame of KWin's `zkde_screencast` output stream, read through PipeWire with memory-mapped buffers (the kit's `bin/flat-output-frame`).

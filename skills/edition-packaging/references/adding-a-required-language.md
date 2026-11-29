@@ -1,6 +1,7 @@
 # Adding a required language to the whole edition
 
 **For** anyone who has to add one language to every string the edition ships (German in ORDER 290, Spanish in ORDER 507): what to scan, where the language lists hide, and the traps that stopped a generator or a test.
+When the language is in the tree and the packages still lack it, read [a language added after the fact](a-language-added-after-the-fact.md).
 
 ## Recipe
 

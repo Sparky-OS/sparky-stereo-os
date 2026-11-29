@@ -37,7 +37,7 @@ if [ -n "$CRASH_IMAGE" ]; then
 		echo "== crash-$call $(date -u +%H:%M:%S)"
 		W=$OUT/crash-$call; mkdir -p "$W"   # the container's uid 1000 writes here: run as that uid
 		N=${CONTAINER_PREFIX:-bt2c}-rows-crash-$call-$$
-		docker create --name "$N" --ulimit core=1 --network none --user 1000:1000 --cap-add SYS_PTRACE -e "CALL_NAME=$call" \
+		docker create --name "$N" --ulimit core=1 --network none --user 1000:1000 -e "CALL_NAME=$call" \
 			-v "$W":/work -v "$HERE/crash-in-container.sh":/run/crash.sh:ro "$CRASH_IMAGE" bash /run/crash.sh >/dev/null
 		[ -n "${CONTAINER_IDS:-}" ] && docker inspect -f '{{.Id}}' "$N" >>"$CONTAINER_IDS"
 		timeout 300 docker start -a "$N" >"$W/container.out" 2>&1

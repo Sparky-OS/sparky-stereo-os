@@ -3,7 +3,8 @@
 # 1. Declined: A's person pairs with B in KDE Connect and B's person presses "Do Not Pair". A is told; nothing comes again
 #    by itself on either side in the next WAIT_DECLINED seconds (default 180). Collected: declined.
 # 2. Bluetooth's own Connect: A's person pairs again and B's person accepts (Pair, then KDE Connect's Accept, sound
-#    "Authorize Only"); A has an output of its own chosen (speakers.sh). A's person presses Connect for B in Bluetooth
+#    "Authorize Only", and "Authorize Only" for bluedevil's generic access request, which Connect also brings for the
+#    hands-free profile); A has an output of its own chosen (speakers.sh). A's person presses Connect for B in Bluetooth
 #    settings (Device1.Connect, what bluedevil's Connect calls): the card's active profile with its description (the
 #    codec is in it), every Bluetooth sink profile with its availability, and the default output are read back
 #    (connect-a.txt; collected: connected). Then Disconnect (Device1.Disconnect; collected: disconnected).
@@ -39,7 +40,7 @@ date -u +%Y-%m-%dT%H:%M:%SZ >"$R/declined-at"
 "$HERE/vm.sh" "$PA" rig "kdeconnect-cli --pair-bluetooth $ADDR_B" >"$R/person-pair-1.txt" 2>&1
 sleep "${WAIT_DECLINED:-180}"
 "$HERE/collect.sh" "$R" declined
-policy "$PB" '{"answers": [{"match": "KDE Connect on", "button": "Pair", "after": 2}, {"match": "Pairing request from", "button": "Accept", "after": 2}, {"match": "asks to connect sound", "button": "Authorize Only", "after": 2}, {"match": "media playback", "button": "Authorize Only", "after": 2}]}'
+policy "$PB" '{"answers": [{"match": "KDE Connect on", "button": "Pair", "after": 2}, {"match": "Pairing request from", "button": "Accept", "after": 2}, {"match": "asks to connect sound", "button": "Authorize Only", "after": 2}, {"match": "media playback", "button": "Authorize Only", "after": 2}, {"match": "is requesting access", "button": "Authorize Only", "after": 2}]}'
 date -u +%Y-%m-%dT%H:%M:%SZ >"$R/person-pairs-at"
 "$HERE/vm.sh" "$PA" rig "kdeconnect-cli --pair-bluetooth $ADDR_B" >"$R/person-pair-2.txt" 2>&1
 paired=0

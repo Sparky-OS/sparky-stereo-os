@@ -120,3 +120,7 @@ Its milestone 3 section has the change on upstream's main of 24 November (a fabr
 ## Proof
 
 Angles logged per eye against the expected separation, both eyes captured in play, the HUD and crosshair identical in both eyes, settings restored after exit, and a run on the real display at the very end.
+
+## A real Android VR application through the guest runtime
+
+Choose an application with its scene, UI and assets available under free licences. Build the unmodified scene for the guest ABI. The [physics editor qualification](references/android-real-application.md) gives the extension inventory, host control and application measurements.

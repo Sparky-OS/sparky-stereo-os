@@ -178,3 +178,35 @@ Measure with the whole-pixel shift that lays the right eye's region over the lef
 **What follows.** A check for the guest side must accept the loader's wording ("no support found"). The host is told only if the runtime itself announces, when it is enumerated, which extensions it does not offer and why, and sends that to the server; the server then logs it. Upstream xrtransport has no such announcement (its issues #6 and #12 cover client-side extension checking and the built-in timer extensions).
 
 **Actions and teardown need the application's own loop.** LÖVR's error loop reads no action and does not quit on BACK. So a bench's trigger press shows no `trigger_down` transition and no `xrDestroyInstance` appears, even though the runtime reports the current interaction profile (`/interaction_profiles/microsoft/motion_controller` on both hands).
+
+### A bench case that runs launches back to back meets the laptop's 88 °C stop
+
+**Symptom.** A case stops with "Disk or temperature gate stopped the case", and nothing in the results says which reading did it.
+
+**Cause.** The A10's processor and GPU share one die. Two editor starts within 4 s, on a machine already at 74 °C, took the k10temp reading from 74.2 to 88.6 °C in 5 s. Between launches, readings fell back to 59 to 62 °C within 10 to 20 s.
+
+**Fix.**
+- Keep the 88 °C stop, and make it name its reading: write the sensor, its value, the limit and the time to `limits-stop.json` and into the stop's own line.
+- Before every launch, wait as at the start: three readings below 62 °C, five seconds apart, bounded, and recorded per launch.
+- Give the case's unit a time bound that holds those waits: kit 10's grew from 720 s to 2,820 s.
+- Lowering or removing the temperature limit is not the fix.
+
+### The first frame an application submits is black
+
+An application's first frames may be empty while it starts. Kit 9 captured the editor at the host's first `xrEndFrame`, and both eyes were 0. Wait for frames (60 or more), then check that each eye has content (at least 1 % of pixels brighter than 8). Only then call the row captured; a pair that stays black is a failure.
+
+### Telling the host what the runtime does not offer (xrtransport)
+
+The loader refuses an application's request for an extension the runtime does not offer, before the runtime is called. So the runtime has to say, once, what it does not offer:
+- After collecting its list, the client names each extension it could offer but does not: the transport's compiled extensions, its built-in timer and Android extensions, and the modules' extensions.
+- Each carries its reason: the host runtime could not be enumerated, the host runtime does not report it, or this runtime build does not offer it.
+- The client logs the list and sends it in a client notice message, `XRTP_MSG_CLIENT_NOTICE` (160), which the server logs as `Guest runtime: …`.
+- Both halves must be new. An older server ignores the message without failing, and then the host still names nothing.
+- To test it off the bench, run a Linux build of the client against the server, with no OpenXR runtime installed. Negotiate with the client as the Khronos loader does (`xrNegotiateLoaderRuntimeInterface`). The reason is then "could not be enumerated: XrResult -51".
+
+### A 2D output's own picture: KWin's screencast, not ScreenShot2
+
+On a plain output ScreenShot2 still answers both eyes of a declared source. The output's own composited picture is one frame of KWin's `zkde_screencast` output stream, read through PipeWire with memory-mapped buffers (the kit's `bin/flat-output-frame`).
+- The interface is restricted. A client gets it only through a desktop file's `X-KDE-Wayland-Interfaces`, or in a private session started with `KWIN_WAYLAND_NO_PERMISSION_CHECKS=1`, as the bench's private KWin is. Without either, the client is told the interface is not offered.
+- The stream needs OpenGL compositing. A container with no render node composites with QPainter, and KWin answers "Unsupported compositing type", so the frame's own proof needs a render node.
+- In a container, copy `kwin_wayland` without its file capability (`cp -L`), or exec is refused with "Operation not permitted".

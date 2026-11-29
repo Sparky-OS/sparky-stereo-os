@@ -125,3 +125,4 @@ Angles logged per eye against the expected separation, both eyes captured in pla
 
 Choose an application with its scene, UI and assets available under free licences. Build the unmodified scene for the guest ABI. The [physics editor qualification](references/android-real-application.md) gives the extension inventory, host control and application measurements.
 A Waydroid session that aborts with `malloc(): unaligned tcache chunk detected` after a 25 s `NoReply` has met libdbus's pending-call timeout race: see [the session abort](references/android-real-application.md#the-waydroid-session-aborts-with-malloc-unaligned-tcache-chunk-detected).
+An `am` or logcat call that times out about a minute into an OpenXR application's run is usually waiting on a container Waydroid froze after Android's user-activity timeout: see [the frozen container](references/android-real-application.md#a-framework-command-times-out-on-a-slow-machine-the-container-was-frozen).

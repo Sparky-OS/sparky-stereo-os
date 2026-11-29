@@ -71,3 +71,27 @@ The call that timed out on the bench was `get_object('org.freedesktop.Notificati
 5. memcheck saw nothing of the race: valgrind runs one thread at a time, so the dispatch never met the free. Under memcheck the reproducer finished clean, while natively it aborted every time. Use gdb with poisoned freed memory for a race like this one, and memcheck for a deterministic use after free.
 
 **Evidence a kit keeps for a recurrence.** The session's stderr with faulthandler enabled for all threads. The build-id of every binary faulthandler names, read from the files after the session ends. The session's thread names, sampled from `/proc/PID/task/*/comm`, which needs no ptrace access. The session's userland versions, read from the host's package database before the private root hides it. Reading `/proc/PID/maps` of a session that made itself non-dumpable needs `CAP_SYS_PTRACE`; record the refusal rather than skipping it.
+
+### A framework command "times out" on a slow machine: the container was frozen
+
+**Symptom.** Midway through an application stage on a slow laptop, `am force-stop` run through `lxc-attach` times out after its 20 s limit, three times. Before the application started, every `am`, `cmd` and `content` call had answered in 0.3 to 4 s. The application's logcat file is empty, and the stage reports only the force-stop timeout.
+
+**Cause.** Nothing was slow: the Android container was frozen. Android's PowerManagerService in Waydroid's build ("Power: Add proper suspender", Erfan Abdi, 2021) asks Waydroid's hardware service to suspend once three things hold. The user-activity timeout has expired (`def_screen_off_timeout`, 60 s in AOSP's SettingsProvider defaults). No Waydroid window is open (`waydroid.open_windows` 0). `persist.waydroid.suspend` is true, its default on kernels 4.9 and newer. Waydroid's container manager then runs `lxc-freeze`, and every later command into the container waits until its limit. An OpenXR application receives its input through the host's runtime, not through Android, so Android sees no user activity and suspends 60 s after the unlock. A short case, such as milestone 3's hello_xr cases, finished in 37 s and never met it.
+
+The empty logcat and the force-stop message were the kit's own faults. The timed-out dump had replaced the last complete one with nothing. A cleanup step in a `finally` block that timed out replaced the stage's first exception, the logcat timeout at the moment of the freeze.
+
+**Fix.** Do not raise the command limits. They were 5 to 60 times the measured times, and no limit is enough for a frozen container. For the bench:
+- Set `persist.waydroid.suspend=false` in the private Waydroid configuration's `[properties]`, and check it with `getprop` after boot. Waydroid applies `[properties]` at `waydroid upgrade -o`.
+- When a command into the container passes its limit, ask `lxc-info -sH` for the state and name `FROZEN` as such.
+- Write an incomplete logcat dump beside the last complete one, never over it.
+- Keep a stage's first failure and list cleanup failures next to it; skip cleanup inside a frozen container.
+
+For a person's machine this is a finding, not a bench detail: an OpenXR session in Waydroid does not keep Android awake. Something must hold the device awake while a session runs, the guest runtime or the integration around it.
+
+**How the cause was found.**
+- `android-commands.jsonl` gives every call's start and end. The calls before the application took under 0.5 s; the first slow event was a logcat dump at 12:46:54, not an `am` call.
+- The host's kernel journal went silent at that second: even a refusal that repeated every second stopped. The host runner kept its schedule.
+- `lxc-state-final.txt` said `FROZEN`. Waydroid's own log said `waydroidhardware: Received transaction: 3`, then `lxc-freeze`, at 12:46:54.
+- The image's PowerManagerService source and SettingsProvider defaults gave the condition and the 60 s; the boot-time properties showed `waydroid.open_windows` 0 and no `persist.waydroid.suspend`.
+
+**Fixed limits on a slow bench, in general.** Before raising a limit, put every command's measured time beside its limit. Check that the target was running when the limit was passed. Read the target's own log for the moment the slow event began. A limit is changed only from a measurement that needs it, and the table of limits, origins and measured times stays with the kit's evidence.

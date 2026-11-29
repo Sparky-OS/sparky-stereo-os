@@ -1,7 +1,7 @@
 # A token's installer in sparky-ca
 
 Daniel, 2026-11-29, after the read-only probe of his SafeNet eToken 5110 (Java Card) answered "no library": "we need to provide installation to not only this token, at least to the ones supported by OAB and in the most current version, not the one hosted on the website when it's older"; then, on the form: "provide a per token installer tab inside sparky-ca, instead of inside aptus, link it to pjeoffice".
-Built in row 498 (continuation 2): Sparky CA 2.0.8 (the Token software tab and its helper), sparky-stereo-hardware 0.1.49 (the table follows the makers' current packages; a missing library points to its installer), sparky-pjeoffice 0.1.1 (the signer gets the decided token module).
+Built in row 498 (continuation 2): Sparky CA 2.0.8 (the Token software tab and its helper), sparky-stereo-hardware 0.1.50 (the table follows the makers' current packages; a missing library points to its installer), sparky-pjeoffice 0.1.1 (the signer gets the decided token module).
 
 ## Working recipe
 

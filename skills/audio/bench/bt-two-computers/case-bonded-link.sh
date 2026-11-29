@@ -5,10 +5,11 @@
 # kdeconnect-cli --pair-bluetooth, both people confirm the Bluetooth PIN and B's person accepts KDE Connect's request), the
 # link is dropped, then kdeconnectd starts again on A as at a new login (after-login, 90 s later); if nothing came back by
 # itself, A sends an L2CAP ping to B, which stands for any link to the bonded computer (after-link, 30 s later).
+# BONDED_MODE=person is the same as the fourth argument "person".
 # Each collection shows what sound device exists on each side, which is the default, the cards' profiles and codecs, and
 # bluetoothd's own account of its policy (debug log).
 set -uo pipefail
-R=${1:?run folder}; IMG=${2:?root image}; AIR=${3:?air folder}; MODE=${4:-unasked}; HERE=$(cd "$(dirname "$0")" && pwd)
+R=${1:?run folder}; IMG=${2:?root image}; AIR=${3:?air folder}; MODE=${4:-${BONDED_MODE:-unasked}}; HERE=$(cd "$(dirname "$0")" && pwd)
 PA=${PORT_A:-2291}; PB=${PORT_B:-2292}; ADDR_A=00:AA:01:00:00:42; ADDR_B=00:AA:01:01:00:42
 "$HERE/start-pair.sh" "$R" "$IMG" "$AIR" || exit 1
 "$HERE/kdeconnect-up.sh" "$R" || exit 1

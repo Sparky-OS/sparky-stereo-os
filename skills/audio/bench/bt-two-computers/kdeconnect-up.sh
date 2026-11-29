@@ -4,9 +4,14 @@
 # AsyncLinkProvider can lose its start request when its worker thread starts late (the daemon starts the provider before the
 # thread has connected to it), and then nothing listens or discovers; restart kdeconnectd (at most three times) and record
 # each restart in RUNDIR/kdeconnect-restarts.txt, so a row says whether the published daemon needed it.
+# STAGGER=SECONDS: then restart A's kdeconnectd that many seconds later. Both daemons start together, so their 30-second
+# discovery rounds fall in the same second, and the published build's two unasked connections cross: each side's pairing
+# request is closed by the other's attempt and no pairing completes (seen twice in the rig; two real computers are not in
+# step). 15 puts the rounds half a period apart.
 set -uo pipefail
 R=${1:?run folder}; HERE=$(cd "$(dirname "$0")" && pwd)
-for p in "${PORT_A:-2291}" "${PORT_B:-2292}"; do
+up() {
+	local p=$1 try up _
 	for try in 0 1 2 3; do
 		up=0
 		for _ in $(seq 1 15); do
@@ -17,5 +22,13 @@ for p in "${PORT_A:-2291}" "${PORT_B:-2292}"; do
 		[ "$try" = 3 ] && { echo "port $p: not registered after 3 restarts" >>"$R/kdeconnect-restarts.txt"; exit 1; }
 		"$HERE/vm.sh" "$p" root 'systemctl --user -M rig@ restart rig-kdeconnectd'
 	done
-done
+}
+up "${PORT_A:-2291}"
+up "${PORT_B:-2292}"
+if [ -n "${STAGGER:-}" ]; then
+	sleep "$STAGGER"
+	"$HERE/vm.sh" "${PORT_A:-2291}" root 'systemctl --user -M rig@ restart rig-kdeconnectd'
+	echo "port ${PORT_A:-2291}: restarted ${STAGGER} s after the other, to put the two discovery rounds out of step" >>"$R/kdeconnect-restarts.txt"
+	up "${PORT_A:-2291}"
+fi
 cat "$R/kdeconnect-restarts.txt"

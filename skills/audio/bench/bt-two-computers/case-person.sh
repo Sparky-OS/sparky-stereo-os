@@ -4,7 +4,8 @@
 #    stand-ins answer as the two people would: both confirm the Bluetooth PIN ("Pair"), B's person accepts KDE Connect's
 #    pairing request ("Accept"). Collected: requested (each side's requests, their words and buttons).
 # 2. The KDE Connect link over Bluetooth: A pings B (kdeconnect-cli --ping); B's notification shows it. No sound device
-#    exists or is default on either side. Collected: linked.
+#    exists or is default on either side. A also shares a 64 KiB file and B's copy is summed (file-sent, file-received).
+#    Collected: linked.
 # 3. A's person starts sound to B: Device1.ConnectProfile with A2DP Sink (what Bluetooth's Connect for that profile does);
 #    B's person allows it if asked. The card's active profile and codec are read back (pactl, pw-dump), and the default
 #    output on each side. Collected: sound.
@@ -37,6 +38,10 @@ done
 [ "$paired" = 1 ] || { echo "no KDE Connect pairing"; exit 1; }
 "$HERE/vm.sh" "$PA" rig 'kdeconnect-cli -a; for d in $(kdeconnect-cli -a --id-only); do kdeconnect-cli -d "$d" --ping-msg "ping over Bluetooth from sparkybook"; done' >"$R/ping.txt" 2>&1
 sleep 15
+# A file over the same link: A shares a file it makes, B's share plugin saves it (in ~/Downloads); both sums are read.
+"$HERE/vm.sh" "$PA" rig 'head -c 65536 /dev/urandom >~/rig/share-test.bin; sha256sum ~/rig/share-test.bin | cut -d" " -f1; for d in $(kdeconnect-cli -a --id-only); do kdeconnect-cli -d "$d" --share ~/rig/share-test.bin; done' >"$R/file-sent.txt" 2>&1
+sleep 25
+"$HERE/vm.sh" "$PB" rig 'f=$(find ~ -name "share-test*.bin" -not -path "*/rig/*" 2>/dev/null | head -1); echo "${f:-not received}"; [ -n "$f" ] && sha256sum "$f" | cut -d" " -f1' >"$R/file-received.txt" 2>&1
 "$HERE/collect.sh" "$R" linked
 "$HERE/vm.sh" "$PA" root "busctl call org.bluez /org/bluez/hci0/dev_${ADDR_B//:/_} org.bluez.Device1 ConnectProfile s $A2DP_SINK" >"$R/sound-start.txt" 2>&1
 sleep 20

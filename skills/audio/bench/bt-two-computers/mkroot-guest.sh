@@ -92,7 +92,7 @@ ExecStart=/usr/bin/kded6
 [Install]
 WantedBy=default.target
 EOF
-KDECONNECTD=$(dpkg -L kdeconnect | grep -m1 '/kdeconnectd$')
+KDECONNECTD=$(dpkg -L kdeconnect | awk '/\/kdeconnectd$/ && !seen { print; seen = 1 }')
 cat >$U/rig-kdeconnectd.service <<EOF
 [Unit]
 Description=rig kdeconnectd

@@ -7,7 +7,7 @@
 set -uo pipefail
 export HOME=/work/home QT_QPA_PLATFORM=offscreen XDG_RUNTIME_DIR=/work/run LANG=C.UTF-8
 mkdir -p "$HOME" "$XDG_RUNTIME_DIR"; chmod 700 "$XDG_RUNTIME_DIR"
-D=$(dpkg -L kdeconnect | grep -m1 '/kdeconnectd$')
+D=$(dpkg -L kdeconnect | awk '/\/kdeconnectd$/ && !seen { print; seen = 1 }')
 NAME=${CALL_NAME:-Bluetooth}
 dbus-run-session -- bash -c '
 gdb -batch -ex "set pagination off" -ex "handle SIGPIPE nostop noprint" -ex run -ex "info signals SIGSEGV" \

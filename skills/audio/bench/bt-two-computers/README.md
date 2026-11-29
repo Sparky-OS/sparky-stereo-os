@@ -45,6 +45,7 @@ The crash of `setLinkProviderState` is reproduced apart, in a container as uid 1
 - **After B turns KDE Connect's Bluetooth off, A still lists B.** Cause: A's BlueZ keeps the UUIDs it learned from B's inquiry data, and Qt's minimal discovery reads that cache. Not a fault of the switch (B no longer advertises the UUID and its daemon stays up); a Pair press on the stale entry is told as failed and B sees nothing. Found by: `kdeconnect-cli --list-bluetooth` on A 70 s after the switch, then the Pair press.
 
 - **A shared file's sum differs from the sent one.** Cause: the receiving side creates the file when the transfer starts, so a search that stops at the file's appearance sums part of it. Fix: wait for its full size (`find -size 65536c`). Found by: reading the same file again after "Finished transfer" in B's log.
+- **The disk step ends with "disk failed (141)" on a loaded machine, with nothing else printed.** Cause: `dpkg -L kdeconnect | grep -m1 ...` under `set -o pipefail`: `grep -m1` leaves at its first match, `dpkg -L` is then killed by the closed pipe (128 + 13), and whether it has finished writing by then depends on the machine's load. Fix: a filter that reads all of its input (`awk '/\/kdeconnectd$/ && !seen { print; seen = 1 }'`). Found by: the review's rerun at load 33 failed in its first minute where the lane's runs had passed; 141 is SIGPIPE, and the line was the only early-leaving pipe in the guest script.
 
 ## What the emulator cannot show
 

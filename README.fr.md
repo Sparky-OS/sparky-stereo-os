@@ -7,7 +7,7 @@ Il est conçu pour tous les types d'écrans 3D : téléviseurs et projecteurs 3D
 Sur un écran 2D ordinaire, le même bureau fonctionne sans aucun changement.
 Sparky Stereo OS, l'édition de Daniel Ramos de SparkyLinux (par Paweł « pavroo » Pijanowski), est un système Linux doté d'un nouveau bureau KDE Plasma stéréo.
 
-**Plus léger pour votre machine et pour la planète :** chaque paquet est livré sans les commentaires et les notes que les programmes ne lisent jamais, donc le même travail demande moins de calcul, moins d'énergie et moins d'usure.
+**Plus léger pour votre machine et pour la planète :** chaque paquet est livré sans les commentaires et les notes que les programmes ne lisent jamais, donc le même travail lit moins sur le disque : moins d'entrées/sorties, moins d'énergie et moins d'usure.
 [Mesuré](docs/lean-code-packages.md#why-it-matters) sur un portable de 2016 : préparer un programme pour le compilateur demande 2 à 4 % de travail en moins qu’avec les mêmes fichiers dont les commentaires n’ont pas été retirés, et rien n’est perdu.
 
 <a href="docs/edition-in-detail.fr.md#seen-in-3d"><img src="docs/screenshots/translucent-stereo-desktop-anaglyph.jpg" width="99%" alt="Le bureau stéréo en 3D avec des fenêtres translucides : le menu Réglages de Dolphin et sa liste de jeux de couleurs en avant, les fenêtres en verre derrière, qui reculent, le moniteur système et le fond d'écran au plus profond (anaglyphe rouge-cyan)"></a>

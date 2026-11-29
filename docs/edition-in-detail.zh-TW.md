@@ -9,7 +9,7 @@
 3D 電視可以用，配上便宜紅青眼鏡的一般螢幕也可以，現在連裝在平價觀看器中的相容 Android 手機也行：[一個透過 USB 可用的立體桌面](https://github.com/Sparky-OS/flat-headset/blob/main/docs/usb-desktop-2026-10-19.md)，已在較舊的硬體上測試過。
 Sparky Stereo OS 是 Daniel Ramos 的 SparkyLinux 版本（SparkyLinux 由 Paweł "pavroo" Pijanowski 製作），是一套搭載全新立體 KDE Plasma 桌面的 Linux 系統。
 
-**對你的電腦和地球都更輕：**每個套件都去掉了程式從不讀取的註解和說明，因此同樣的工作需要更少的處理、更少的能源和更少的磨損。
+**對你的電腦和地球都更輕：**每個套件都去掉了程式從不讀取的註解和說明，因此同樣的工作從磁碟讀取得更少：更少的輸入輸出（I/O）、更少的能源和更少的磨損。
 [實測](lean-code-packages.md#why-it-matters)：讀取 C++ 標頭檔的工作量比 Debian 少 2% 到 4%，且沒有任何損失。
 
 **閱讀架構：**[附圖解的指南與倉庫地圖](architectural-synthesis.md)，外加[全尺寸資訊圖表與文字版本](architecture-infographic.md)，改編並核對自 Daniel 的 Gemini / NotebookLM 研究。

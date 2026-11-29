@@ -7,7 +7,7 @@
 在普通的 2D 显示器上，同一个桌面无需任何改动即可使用。
 Sparky Stereo OS 是 Daniel Ramos 的 SparkyLinux 发行版（SparkyLinux 由 Paweł "pavroo" Pijanowski 制作），是一个带有全新 Stereo KDE Plasma 桌面的 Linux 系统。
 
-**对你的电脑和地球都更轻：**每个软件包都去掉了程序从不读取的注释和说明，因此同样的工作需要更少的处理、更少的能耗和更少的磨损。
+**对你的电脑和地球都更轻：**每个软件包都去掉了程序从不读取的注释和说明，因此同样的工作从磁盘读取得更少：更少的输入输出（I/O）、更少的能耗和更少的磨损。
 [实测](docs/lean-code-packages.md#why-it-matters)（一台 2016 年的笔记本电脑）：为编译器准备程序的工作量比使用未去除注释的相同文件少 2% 到 4%，且没有任何损失。
 
 <a href="docs/edition-in-detail.zh-CN.md#seen-in-3d"><img src="docs/screenshots/translucent-stereo-desktop-anaglyph.jpg" width="99%" alt="3D 立体桌面，带半透明窗口：Dolphin 的设置菜单和配色方案列表在前面，后面的玻璃窗口一层层退开，系统监视器和壁纸最深（红青立体图）"></a>

@@ -7,7 +7,7 @@
 일반 2D 모니터에서는 같은 데스크톱이 아무 변경 없이 그대로 작동합니다.
 Sparky Stereo OS는 Daniel Ramos의 SparkyLinux 에디션(Paweł "pavroo" Pijanowski 제작)으로, 새로운 Stereo KDE Plasma 데스크톱을 갖춘 Linux 시스템입니다.
 
-**컴퓨터에도 지구에도 가볍게:** 모든 패키지는 프로그램이 읽지 않는 주석과 메모를 빼고 제공되므로, 같은 작업에 처리, 전력, 기기 마모가 더 적게 듭니다.
+**컴퓨터에도 지구에도 가볍게:** 모든 패키지는 프로그램이 읽지 않는 주석과 메모를 빼고 제공되므로, 같은 작업을 할 때 디스크에서 읽는 양이 줄어듭니다. 입출력(I/O), 전력, 기기 마모가 더 적게 듭니다.
 [측정 결과](docs/lean-code-packages.md#why-it-matters)(2016년 노트북): 컴파일러를 위해 프로그램을 준비하는 작업이 주석을 지우지 않은 같은 파일보다 2~4% 적으며, 잃는 것은 없습니다.
 
 <a href="docs/edition-in-detail.ko.md#seen-in-3d"><img src="docs/screenshots/translucent-stereo-desktop-anaglyph.jpg" width="99%" alt="반투명 창이 있는 3D 스테레오 데스크톱: Dolphin의 설정 메뉴와 색 구성표 목록이 앞에 있고, 유리 창들이 뒤로 한 단계씩 물러서며, 시스템 모니터와 배경화면이 가장 깊은 곳에 있습니다 (적청 애너글리프)"></a>

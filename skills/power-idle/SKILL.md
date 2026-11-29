@@ -3,14 +3,13 @@ metadata:
   requires-packages: powerdevil
 name: power-idle
 description: >-
-  KDE power, locking, idle, lid, CEC, swap and hibernate policy in the edition: powerdevilrc and kscreenlockerrc
+  KDE power, locking, idle, lid, CEC, swap and hibernate policy: powerdevilrc and kscreenlockerrc
   defaults, HoldProfile and powerprofilesctl, CEC ownership, text consoles and system power, the Cushion Swap file on
-  disk (zram and zswap never ours), resume= and RESUME_OFFSET for hibernation, a failed hibernation read from that
-  attempt, a peripheral's battery in Plasma's list (UPower, uhid, PowerDevil's notice). Load it when the screen locks or sleeps against the person's setting, the lid
+  disk (zram and zswap never ours), resume= and RESUME_OFFSET for hibernation, a failed hibernation's cause, a peripheral's battery in Plasma's list (UPower, uhid, PowerDevil's notice). Load it when the screen locks or sleeps against the person's setting, the lid
   closes and the TV goes dark, hibernate fails to resume, a zram package removes another package, the zram gate refuses a
   unit, the Memory page needs a swap indicator, a power profile is held by a program, Hibernate fails and the Problems
-  page only says the service failed, a headset or mouse is missing from Power & Battery or the Info Centre's Energy page,
-  CoreCtrl asks for a password at login, or the power profile and CoreCtrl or LACT write one governor or card level.
+  page only says it failed, a headset or mouse is missing from Power & Battery or the Info Centre's Energy page,
+  CoreCtrl asks for a password at login, the power profile and CoreCtrl or LACT write one governor or card level, or power profiles show unsupported.
 ---
 
 # Power and idle in KDE
@@ -114,6 +113,12 @@ Test the child's actual profile, argument boundaries, failure status, signals an
 The recipe (reading CoreCtrl's profile stack, telling LACT's change from the person's on the bus), the measured writes (red, green and released, by process), the polkit seat rule for tests and the traps (a `--block-action` saved as the person's "off", an ordering cycle that deletes a boot job, a unit's PrivateTmp hiding a person's folder, a monitor that must never send, tuned's instance API, bpftrace's attach time): [references/a-tool-that-holds-a-setting.md](references/a-tool-that-holds-a-setting.md).
 
 A power service that reports a failure when the provider is stopping, or names a removed program, follows [A unit that asks another service at boot](references/a-unit-that-asks-another-service-at-boot.md).
+
+## A desktop that follows a service which restarts
+
+After power-profiles-daemon restarts under a running session, the Power and Battery widget could say "Power profiles are not supported on your device." for good while PowerDevil offered three profiles (PowerDevil 6.7.4; fixed in the edition's `4:6.7.4-1+stereo3d5`).
+The rules: a client follows the service's bus name and reads it again (never a cached answer), a consumer keeps its D-Bus signal connections, an answer older than a change signal never replaces it (QtDBus can deliver it later), per-instance tokens die with the instance, and a tool that restarts the service restarts it only when its running command line must change, once per settled change, never for its own restart.
+The rules with their sources, the rig that reads a widget's text through AT-SPI with a recorded processor under power-profiles-daemon, the pause that makes the race certain, the measurements and the traps: [references/a-desktop-that-follows-a-service-which-restarts.md](references/a-desktop-that-follows-a-service-which-restarts.md).
 
 ## Memory and swap
 

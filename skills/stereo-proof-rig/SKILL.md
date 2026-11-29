@@ -261,4 +261,6 @@ The same login with `DESKTOP_PROBE=/rig-scripts/translucency-probe/probe.sh` cap
 
 [A session's start order](references/session-start-order.md) shows how to replay a login in the real order (KWin with the person's saved screen order and focus settings, plasmashell with its desktop windows, then an autostart program before any pointer motion), how to log activations and the active output from KWin's first moment, and the trap where the first Plasma desktop window takes the active output from the main screen, so new windows and password prompts open on the wrong screen after a login.
 
+[A widget's text read through AT-SPI after a system service restarts](../power-idle/references/a-desktop-that-follows-a-service-which-restarts.md#the-rig-that-shows-a-widgets-text) (systemd as PID 1, a recorded processor under power-profiles-daemon, a pause in plasmashell that makes a race certain) is the rig for a widget that must follow a daemon.
+
 [A panel applet's pop-up over the panel](references/panel-applet-popup.md) opens the volume applet's pop-up by fake input in a real plasmashell with PipeWire's null sink inside the container, pins it, and measures its disparity, its border from the output's edges and its overlap with the panel in both eyes against a pop-up-only reference made with opacity.

@@ -638,6 +638,25 @@ So Werkkzeug4 does not run on Linux today, with or without the four pull request
 - Inspect the two protocol revisions before adding a caller preference. Both requests already carry `params._meta`. A stand-alone `draw_texture` request can set `sparkylinux.org/noteLanguage` there. Compare the actual `notes` and the numeric `notes_catalogue` in both versions. An attached server reads what the window said in its own language.
 - Run the same proof against the accepted commit and the new commit. Read the displayed sentences and tool replies in all ten languages. Compare note numbers, image checksums and the saved document across languages.
 
+### Fit notes, refusals and step labels
+
+- Have the adapter take the renderer's original template and its values. Preserve that information when a tile or layer adds context, or when a refusal quotes another refusal. Use a catalogue number for an engine-generated label in a value. Keep a graph's operator identifiers and the person's filenames as data.
+- The editor asks for numbered records when it starts `swz-fit`. The adapter asks for numbered diagnostics when it starts its native fitter. Read the plain and numbered sides separately. The attached Fit tool returns the displayed notes beside `notes_catalogue`, and the displayed refusal with `refusal_catalogue` when available.
+- Replay real fits so the producers are exercised. A separate emitter can send every registered record through the adapter and window, including rare conditions. Check the reply against the window and the language table, retain the tool's literal “said” lines, and capture the notes widget at overlapping scroll positions until the last line is visible. Keep the accepted build's window picture as the red control.
+
+- Symptom. The number of translated notes is lower than the number of visible notes.
+  Cause. Some readings came from the fitter's stderr with a plain prefix. Values such as the kept-step label were already English text by the time the adapter read them.
+  Fix. Emit the record at each producer alongside the compatibility line and pass an engine label as a numbered value. Compare both the visible lines and the record sequence.
+  Found by. The real wall fit returned 99 lines, of which 14 initially had no record. The window and the official SDK read the same lines.
+- Symptom. A tool gets a localized envelope with an English renderer refusal inside.
+  Cause. A nested renderer wrote only a formatted error. A copied font-map or font-index error could survive several graphics calls.
+  Fix. Capture the format and its arguments in the renderer. Keep the record when saving a text error. Clear the old record at the start of each render and supply the current error as a numbered value in the outer refusal.
+  Found by. The source audit found four native fitter refusal envelopes that received free text from the renderer.
+- Symptom. A prebuilt editor shows the previous wording after its sources and PO files were changed.
+  Cause. KI18n reads the installed MO file from the private run's data directory.
+  Fix. Install the current editor and catalogues into the private stage and use that stage in the capture. For the accepted red control, use the accepted stage and binaries together.
+  Found by. Comparing the installed catalogue path with the compiler's generated catalogue identified two different runs' text.
+
 ### Build against the published stereo-layer
 
 - Read the signed publication's amd64 Packages index for `libstereo-layer-dev`, `libstereo-layer1` and `kimageformat6-plugins`. A package must carry both the headers and the reader or writer the editor calls.

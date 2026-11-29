@@ -1311,6 +1311,22 @@ The carried printing-metas source credits **Didier Raboud** in its copyright and
 The revived apt-xapian-index source credits **Enrico Zini**, **Matteo Zandi**, **Daniel Brumbaugh Keeney** and **Daniel Gröber** in its copyright; its changelog records **Ilu**, **Olly Betts** and **Alexandre Detiste** for reintroduction, Xapian compatibility and maintenance.
 **Santiago Vila** supplied the test-discovery patch in Debian bug 1145121; **Daniel Campos Ramos** completed the checked fixture/assertion updates carried by the edition.
 
+## Token software for ICP-Brasil tokens (row 498)
+
+The Token software tab of Sparky CA installs each token's software from its maker on the person's word; nothing of theirs is copied into the edition.
+
+| Who (from their own records) | What the work uses |
+| --- | --- |
+| Thales (Thales DIS CPL USA, Inc., as its licence names it) | SafeNet Authentication Client for Linux, its package, signature and licence |
+| A.E.T. Europe B.V. (the package's maintainer) and Giesecke+Devrient Mobile Security, its Brazilian company's SafeSign page | SafeSign Identity Client (SafeSign IC Standard) for Linux |
+| Dexon Tecnologias Digitais LTDA (the package's maintainer) | DXSafe Middleware and its published folder of every version |
+| Watchdata Technologies Co., Ltd. (the package's maintainer) | WD Tokentool ICP for Linux |
+| DigiCert and Sectigo | The public SafeNet Authentication Client downloads the edition's list points to |
+| Serpro, Certisign (AC OAB), OAB-DF and Valid Certificadora | Their token driver pages, read as the sources of the list |
+| Leonardo de Lima Oliveira | [signer4j](https://github.com/l3onardo-oliv3ira/signer4j) (MIT), whose token lookup in PJeOffice Pro was read to link the two |
+| Diego Ribeiro | [OpenSC pull request #3764](https://github.com/OpenSC/OpenSC/pull/3764) and [starsign-driver](https://github.com/DiegoRibeirodeSouza/starsign-driver), a free driver for the G+D StarSign CUT S, examined as a path beside SafeSign |
+| TRT10 | SHODO, the signer OAB-DF lists |
+
 ## PJeOffice integration research
 
 [CNJ and the TRF3-coordinated PJeOffice team](https://pjeoffice.trf3.jus.br/pjeoffice-pro/docs/userguide.html) maintain the official signer examined for this integration.

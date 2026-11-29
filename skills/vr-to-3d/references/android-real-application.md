@@ -145,3 +145,36 @@ endif()
 4. Clear that one record with `sparky-stereo-problems clear --boot sparky-stereo-problems UNIT.service`. The record's key is the unit's full name with `.service`; a clear of the bare name exits 0 and removes nothing.
 5. Check both, and touch no other unit or problem.
 Test it against the real engine in a container, with an unrelated record beside it.
+
+### The captures show LÖVR's error screen, not the application
+
+**Symptom.** The application reaches the runtime, both eyes are captured and every frame row counts, but the left eye shows text on a dark ground: `lib/ui.lua:228: module 'bit' not found`, then a stack ending in `boot.lua`.
+
+**Cause.** The APK was built with plain Lua 5.1 (`-DLOVR_USE_LUAJIT=OFF`). The physics editor's UI library (immortalx74's lovr-ui) needs `bit`, which LuaJIT has built in and plain Lua 5.1 lacks. LÖVR's default and its author's own builds use LuaJIT; a host-native control with the author's AppImage never shows this.
+
+**Fix.** Build with LÖVR's default, `-DLOVR_USE_LUAJIT=ON`, and fetch `deps/luajit`. LuaJIT is then linked into `liblovr.so` and there is no `liblua.so` to package. Off the bench, under the image's own bionic, a program that opens the libraries and calls `require 'bit'` and `bit.band` prints `LuaJIT 2.1.0-beta3 x64` and exits 0. The same program against the plain-Lua library fails with "module 'bit' not found".
+
+**How found.** Look at a capture before measuring it: open the left eye of `app-baseline.pns`.
+
+### LÖVR's error text as a witness of the runtime's depth rule
+
+LÖVR's `lovr.errhand` draws its message in the headset pass at world z = −10 m (`pass:text(message, x, y, -10, .35, ...)` in `etc/boot.lua`). In the start view that is a frontal plane at Z = 10 m.
+
+With the runtime's line `Depth limits: sunk S px ... plane 1.000 m`, the predicted shift on an eye W pixels wide is x_left − x_right = −(W/1920) × S × (1 − 1/Z). Measured on the A10 (W = 1280):
+- At 10/4: −6.0 px on three lines, against −6.0 predicted.
+- At 24/9.5: 2.4 times that, −14.3 to −14.5 px.
+- With the eyes exchanged by the observe layer: +14.3 to +14.5 px.
+
+Measure with the whole-pixel shift that lays the right eye's region over the left eye's, refined by a parabola through the three best costs (`xr/measure-shift.py`). The error one pixel beside must be far above the best (here 14 to 21 against 0.0 to 0.8 at a whole-pixel shift).
+
+### A withheld extension is refused by the loader, before the runtime is called
+
+**Symptom.** In the negative where the guest runtime does not offer an extension the application requires:
+- the application's log has `LoaderInstance::CreateInstance, no support found for requested extension: NAME` (tag `OpenXR-Loader`, repeated by LÖVR's own log), then `Failed to create instance (-9)`, which is XR_ERROR_EXTENSION_NOT_PRESENT;
+- the host's server log has only `Client connected` and, at the force-stop, `Connection closed due to IO error: read: End of file`.
+
+**Cause.** The Khronos loader checks the requested extensions against the ones the runtime enumerated, and fails `xrCreateInstance` without calling the runtime. The runtime never learns what was asked, so nothing reaches the host.
+
+**What follows.** A check for the guest side must accept the loader's wording ("no support found"). The host is told only if the runtime itself announces, when it is enumerated, which extensions it does not offer and why, and sends that to the server; the server then logs it. Upstream xrtransport has no such announcement (its issues #6 and #12 cover client-side extension checking and the built-in timer extensions).
+
+**Actions and teardown need the application's own loop.** LÖVR's error loop reads no action and does not quit on BACK. So a bench's trigger press shows no `trigger_down` transition and no `xrDestroyInstance` appears, even though the runtime reports the current interaction profile (`/interaction_profiles/microsoft/motion_controller` on both hands).

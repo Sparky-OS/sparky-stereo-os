@@ -11,6 +11,8 @@ Check freshness first: written on 2026-11-18 with QEMU 11.1.2, KVM, the edition'
 Traps: [power-idle, a peripheral's battery in Plasma](../../../power-idle/references/peripheral-battery-in-plasma.md) (the NIC is `ens3`, the serial console is not a place to type a proof, `pkill -f` over ssh, `policy-rc.d` in the image).
 `/dev/kvm` needs the user in the `kvm` group; the guest has 6 GB of memory and 4 CPUs by default (`MEM`, `SMP`).
 
+For a compositor proof under KVM, pass the authorized `--device /dev/kvm` and the numeric kvm group to a container with `--network none`. Set `QEMU_ISOLATED_RUN=1` and `QEMU_ACCEL=kvm`. The launcher restricts QEMU user networking, creates one output called `guestgpu`, adds a virtual tablet, skips the scratch guest's resume lookup and exposes a QMP socket beside the serial log. The SSH port stays on the container loopback. Relay it with an SSH ProxyCommand inside that container when needed. Check `query-kvm` for `present` and `enabled`, and run `systemd-detect-virt` in the guest.
+
 Set `QEMU_ACCEL=tcg` where KVM is unavailable.
 That mode restricts guest networking to the local forwarded SSH port and exposes one VGA-capable virtio output named `guestgpu` for monitor captures.
 It skips the host initrd's resume-device lookup on the scratch disk.

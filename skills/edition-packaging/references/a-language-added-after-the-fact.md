@@ -123,6 +123,10 @@ The table is here, in the skill, so the next lane starts from it; a new term is 
 - **Symptom:** installing a compiler's build dependencies stops, "Packages were downgraded and -y was used without --allow-downgrades" (dpkg, dpkg-dev).
   **Cause:** the edition's 1001 pin selects its own dpkg, older than the image's, once `dpkg-dev` is named on the install line.
   **Fix:** name only what the image lacks.
+- **Symptom:** a catalogue-only successor stops compiling code nobody changed: plasma-discover 6.7.4's `kcm/updates.cpp`, "fatal error: qqml.h: No such file or directory".
+  **Cause:** the published version was built on KDE Frameworks 6.30; on the round's 6.32 no target it links brings QtQml's include path any more.
+  **Fix:** search the program's history for the build fix and carry it as the code half (`CODE_PATCH` of `build.sh`): Nicolas Fella's upstream 264ecfde, "Add missing Qt::Qml link", on Plasma/6.8 and master; a catalogue successor is then also a build on the new Frameworks, and its entry says so.
+  **How found:** the first `error:` of `build.log`, the build environment's `libkf6kcmutils-dev 6.32.0-2` against the published changelog's date, then the GitLab API for commits on `kcm/CMakeLists.txt`.
 - **Symptom:** a lane's checker run ends with exit 2 on `.deb` files that have gone.
   **Cause:** the published round's link was moved to the next round during the run.
   **Fix:** the round's resolved folder, named in every command and in the report.

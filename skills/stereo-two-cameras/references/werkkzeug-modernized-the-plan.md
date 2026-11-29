@@ -652,6 +652,11 @@ So Werkkzeug4 does not run on Linux today, with or without the four pull request
   Cause. A nested renderer wrote only a formatted error. A copied font-map or font-index error could survive several graphics calls.
   Fix. Capture the format and its arguments in the renderer. Keep the record when saving a text error. Clear the old record at the start of each render and supply the current error as a numbered value in the outer refusal.
   Found by. The source audit found four native fitter refusal envelopes that received free text from the renderer.
+- Symptom. `wz messages` has as many unique numbers as rows and fewer unique sentences.
+  Cause. The core and fitter described an unknown Text version with signed and unsigned format strings. Both formats become the same translated template.
+  Fix. Reuse the established catalogue number and preserve the value formatted by the producer. Reject duplicate portable sentences when generating the lookup from the PO files.
+  Found by. The native regression suite counted 978 numbers and 977 distinct sentences. Sorting the English column isolated the shared Text-version refusal.
+
 - Symptom. A prebuilt editor shows the previous wording after its sources and PO files were changed.
   Cause. KI18n reads the installed MO file from the private run's data directory.
   Fix. Install the current editor and catalogues into the private stage and use that stage in the capture. For the accepted red control, use the accepted stage and binaries together.

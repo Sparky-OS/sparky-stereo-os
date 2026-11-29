@@ -6,11 +6,14 @@
 # accept (an unasked request accepted, if one comes), bonded-speakers (the link after a pairing, each computer with its
 # own chosen output), bonded-person-speakers (the same after a pairing a person started), headset-speakers (a headset
 # stand-in beside A's own output), decline-connect (Do Not Pair, then Bluetooth's own Connect on a paired computer),
-# switch (KDE Connect's switch with both names, bluetoothd running), and with CRASH_IMAGE the switch called with the
-# display name and with a name nothing has (crash-in-container.sh in Docker as uid 1000 under gdb).
+# switch (KDE Connect's switch with both names, bluetoothd running), roles-a, roles-b and roles-a-headset-b (what each
+# computer gets when A's or B's person presses Connect, both with an output and an input of their own nobody chose; the
+# last with a headset already on B), and with CRASH_IMAGE the switch called with the display name and with a name nothing
+# has (crash-in-container.sh in Docker as uid 1000 under gdb).
+# PUBLISHED=1 for the published build's disk: the roles rows then pair by the unasked request (it has no person's way).
 # Needs RIG_KEY. For the crash rows: DOCKER_HOST as the machine wants it; CONTAINER_PREFIX names the containers
 # (default bt2c) and CONTAINER_IDS, when set, is a file each container's full id is appended to before it is removed.
-# Takes about 55 minutes per build.
+# Takes about 70 minutes per build.
 set -uo pipefail
 OUT=${1:?output folder}; IMG=${2:?root image}; AIR=${3:?air folder}; CRASH_IMAGE=${4:-}
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -32,6 +35,10 @@ run bonded-person-speakers env SPEAKERS=1 BONDED_MODE=person "$HERE/case-bonded-
 run headset-speakers env SPEAKERS=1 "$HERE/case-headset.sh"
 run decline-connect "$HERE/case-decline-connect.sh"
 run switch "$HERE/case-switch.sh"
+roles=(); [ -n "${PUBLISHED:-}" ] && roles=(UNASKED=1)
+run roles-a env "${roles[@]}" WHO=a "$HERE/case-connect-roles.sh"
+run roles-b env "${roles[@]}" WHO=b "$HERE/case-connect-roles.sh"
+run roles-a-headset-b env "${roles[@]}" WHO=a HEADSET_ON_B=1 "$HERE/case-connect-roles.sh"
 if [ -n "$CRASH_IMAGE" ]; then
 	for call in Bluetooth Bluetoothh; do
 		echo "== crash-$call $(date -u +%H:%M:%S)"

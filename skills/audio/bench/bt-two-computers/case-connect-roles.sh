@@ -4,13 +4,16 @@
 # chose (speakers.sh own: "Speakers" 1009 and "Microphone" 2009, as a fresh machine's analog card).
 #   WHO=a (default) or b: whose person presses Connect (Device1.Connect, what bluedevil's Connect calls).
 #   HEADSET_ON_B=1: a headset stand-in (class 0x240404, guest C on relay socket c) is paired and connected to B first, as B's
-#     person would; it takes B's sound, as a new headset does.
+#     person would; it takes B's sound, as a new headset does. The stand-in gets an output of its own (speakers.sh own), as
+#     a real headset plays what it receives: without one its PipeWire suspends the incoming stream after a few seconds
+#     and B's player then waits on a suspended sink for ever.
 #   UNASKED=1: the published build's pairing, the unasked request accepted by both stand-ins (it has no person's way); without
 #     it A's person pairs in KDE Connect (kdeconnect-cli --pair-bluetooth) and B's person accepts.
 # WirePlumber logs at level I on both, so its own choices are in each collection's session.log. Collected (collect.sh):
 # before, connected, disconnected. While connected: the computer that did not press plays a tone to its default output
 # (tone-on-OTHER.txt: the output its player is linked to), and the pressing computer plays a tone to the other computer
 # (tone-to-OTHER.txt: on the other computer, what receives it and where it is rendered). connector.txt names who pressed.
+# Each tone has TONE_LIMIT seconds (default 30) to finish; a player still waiting then is ended and its file says so.
 set -uo pipefail
 R=${1:?run folder}; IMG=$(readlink -f "${2:?root image}"); AIR=$(cd "${3:?air folder}" && pwd); HERE=$(cd "$(dirname "$0")" && pwd)
 PA=${PORT_A:-2291}; PB=${PORT_B:-2292}; PC=${PORT_C:-2293}; ADDR_A=00:AA:01:00:00:42; ADDR_B=00:AA:01:01:00:42
@@ -54,6 +57,7 @@ systemctl --user -M rig@ restart wireplumber
 sleep 3
 bluetoothctl pairable on >/dev/null; bluetoothctl discoverable-timeout 0 >/dev/null; bluetoothctl discoverable on >/dev/null
 bluetoothctl show | grep -E "Name|Class|Discoverable:|Pairable:"' >"$R/headset-setup.txt" 2>&1
+	"$HERE/speakers.sh" "$PC" own >>"$R/headset-setup.txt" 2>&1
 	ADDR_C=$("$HERE/vm.sh" "$PC" root 'bluetoothctl show' | sed -n 's/^Controller \([0-9A-F:]*\).*/\1/p')
 	echo "$ADDR_C" >"$R/headset-address"
 	"$HERE/vm.sh" "$PB" root "bluetoothctl --timeout 15 scan on >/dev/null 2>&1; bluetoothctl pair $ADDR_C; bluetoothctl trust $ADDR_C; bluetoothctl connect $ADDR_C" >"$R/headset-pair.txt" 2>&1
@@ -87,14 +91,15 @@ date -u +%Y-%m-%dT%H:%M:%SZ >"$R/connect-at"
 sleep 25
 "$HERE/collect.sh" "$R" connected
 # the computer that did not press plays to its default output: which output is its player linked to?
-"$HERE/vm.sh" "$PO" rig 'paplay ~/rig/tone.wav & sleep 2
+"$HERE/vm.sh" "$PO" rig 'timeout '"${TONE_LIMIT:-30}"' paplay ~/rig/tone.wav || echo "player ended: exit $? (124: still waiting at the limit)" & sleep 2
 idx=$(pactl list short sink-inputs | awk "{print \$2}" | head -1)
 echo "default output: $(pactl get-default-sink)"
 echo "its player plays to: $(pactl list short sinks | awk -v i="$idx" "\$1 == i {print \$2}")"
 pw-link -l | grep -A3 -i "paplay\|pulse" | head -12
 wait' >"$R/tone-on-$OTHER.txt" 2>&1
 # the pressing computer plays to the other computer: what does the other computer do with it?
-"$HERE/vm.sh" "$PW" rig 'out=$(pactl list short sinks | awk "/bluez_output/ {print \$2}" | head -1); echo "plays to: $out"; paplay -d "$out" ~/rig/tone.wav & sleep 6; wait' >"$R/tone-from-$WHO.txt" 2>&1 &
+"$HERE/vm.sh" "$PW" rig 'out=$(pactl list short sinks | awk "/bluez_output/ {print \$2}" | head -1); echo "plays to: $out"; timeout '"${TONE_LIMIT:-30}"' paplay -d "$out" ~/rig/tone.wav || echo "player ended: exit $? (124: still waiting at the limit)" & sleep 6; wait' >"$R/tone-from-$WHO.txt" 2>&1 &
+tone_job=$!
 sleep 4
 "$HERE/vm.sh" "$PO" rig 'echo "default output: $(pactl get-default-sink)"; echo "default input: $(pactl get-default-source)"
 echo "== nodes from the other computer"; pw-dump 2>/dev/null | python3 -c "
@@ -105,7 +110,7 @@ for o in json.load(sys.stdin):
         print(p.get(\"node.name\"), p.get(\"media.class\"), p.get(\"api.bluez5.profile\"), p.get(\"api.bluez5.codec\"), (o.get(\"info\") or {}).get(\"state\"))
 "
 echo "== links"; pw-link -l' >"$R/tone-to-$OTHER.txt" 2>&1
-wait
+wait "$tone_job"   # only the tone: the headset stand-in's QEMU is a job of this shell too
 "$HERE/vm.sh" "$PW" root "busctl call org.bluez $DEV_O org.bluez.Device1 Disconnect; echo \"exit \$?\"" >"$R/disconnect.txt" 2>&1
 sleep 10
 "$HERE/collect.sh" "$R" disconnected

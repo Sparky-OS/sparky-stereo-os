@@ -80,7 +80,7 @@ def row(folder):
         print(' %s: %s' % (f.name, ' / '.join(text)[:600]))
     if (folder / 'gdb.txt').exists():
         print(' gdb: signals received %d, cores %d' % (count(folder / 'gdb.txt', r'received signal'),
-                                                       len(list(folder.glob('core*')))))
+                                                       len(list(folder.glob('*core*')))))
     for c in sorted(p for p in folder.iterdir() if p.is_dir() and re.search(r'-[ab]$|^ten-minutes', p.name)):
         collection(c)
 

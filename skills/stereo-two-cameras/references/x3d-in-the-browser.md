@@ -123,6 +123,8 @@ Rule (CLAUDE.md, from Daniel's design: a manual enable, no device chooser here, 
 
 This route starts with a standalone X3D document navigation.
 The browser converts the X3D stream into its own viewer page and keeps the scene bytes in the document's memory.
+The viewer disables scene scripts and secondary URLs, and explains each refusal when the scene requests one.
+The parent dooms a recognized X3D document's HTTP cache entry before the response body is written.
 The viewer loads the separately pinned X_ITE release and asks its own WebXR button to start the default 3D route.
 The browser's 3D Canvas menu can enable the existing WebGL camera.
 Both paths use the compositor's depth policy.
@@ -136,7 +138,7 @@ The browser recognizes that dedicated extension and the X3D-specific media types
 
 Start by loading the four-box reference scene as an X_ITE author page on the published browser.
 Click X_ITE's XR control using WebDriver pointer actions and keep its actual box, the recorded session views and both eyes from ScreenShot2.
-The same published browser should leave a standalone HTTP `model/x3d+xml` response with no viewer canvas.
+The published `+stereo3d16+lc1` browser passed both disk and HTTP `model/x3d+xml` to the external helper. `MOZ_LOG=URILoader:4` located the dispatch even when the tab stayed at `about:blank`.
 For the successor, serve the identical scene from disk and loopback in the three encodings, exercise the 3D Canvas menu, and compare the captures against the recorded view prediction and the flat control.
 Use a Script fixture with a visible marker and an Inline fixture served from a second loopback port.
 Check that the page tells the person and that the script marker and the secondary server's request count stay at zero.
@@ -147,3 +149,7 @@ Check that the page tells the person and that the script marker and the secondar
 - **A licence file has no matching runtime file.** The history of `LICENSES/CC-BY-NC-4.0.txt` leads to adjacent commits labelling the HDRLabs Footprint Court and Helipad environments as CC-BY-NC-SA-3.0. Their sidecars and images are in the documentation's glTF sample viewer. Compare both the names and the bytes against the npm payload. Keep the documentation samples outside the browser's source component as well as its binary. [Licence-text commit](https://github.com/create3000/x_ite/commit/d11206a253b7b339ee34ac22857d7c310e2ab46e) [Asset notices](https://github.com/create3000/x_ite/commit/d70bcb53ce6d8e4631b3f9c105f6ba553538063e)
 - **An unregistered container UID stops the session before KWin.** `dbus-run-session` needs to find the UID in the container's password database. Add a test-only entry for the bench UID instead of running the browser as root. The bus daemon's startup log identified the UID lookup failure.
 - **A software-only ScreenShot2 request is cancelled.** In the tested KWin bench, supplying no render node selected QPainter. The browser could start, but the compositor cancelled the capture. Use the documented AMD render node for a run that needs compositor eye images, with no access to the running desktop.
+
+- **The engine tooltips are in the wrong language.** X_ITE 16.7.1 includes translations for the WebXR and sound controls in English, German and French. The viewer wrapper applies the browser's Fluent labels to the engine's `xr-button` and `no-sound-button` parts while preserving the release files. The upstream dictionary and its assignments in `X3DWebXRContext.js` and `X3DSoundContext.js` located the untranslated strings.
+- **A cacheable scene leaves bytes behind.** For a top-level document, Gecko asks the registered converter for its output type in the parent before installing the normal HTTP cache listener. Use that call to doom the scene's cache entry. The isolated HTTP channel probe checked that a cache token existed before conversion, that the stream completed successfully and that the disk entry was gone.
+- **The Lean Code solver says `libxext6` is unavailable.** The r1127a policy package pins the edition's version. An archive view with r1123a's edition indexes and only a partial set of r1127a siblings cannot supply that closure. Keep the authenticated external indexes and replace the edition indexes with r1127a's signed InRelease and Packages. The solver passed on the published browser with the resulting view.

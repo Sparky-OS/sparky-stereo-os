@@ -12,6 +12,8 @@ set -uo pipefail
 R=${1:?run folder}; IMG=${2:?root image}; AIR=${3:?air folder}; MODE=${4:-${BONDED_MODE:-unasked}}; HERE=$(cd "$(dirname "$0")" && pwd)
 PA=${PORT_A:-2291}; PB=${PORT_B:-2292}; ADDR_A=00:AA:01:00:00:42; ADDR_B=00:AA:01:01:00:42
 "$HERE/start-pair.sh" "$R" "$IMG" "$AIR" || exit 1
+echo a >"$R/connector.txt"   # A starts the link (its daemon at a new login, its L2CAP ping, its person in BONDED_MODE=person); summary.py shows B,
+# the receiving side, first
 "$HERE/kdeconnect-up.sh" "$R" || exit 1
 # SPEAKERS=1: each computer has an output of its own chosen by its person (speakers.sh), so the rows show who takes the
 # default when sound between the two connects

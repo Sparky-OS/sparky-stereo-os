@@ -11,6 +11,7 @@ set -uo pipefail
 R=${1:?run folder}; IMG=${2:?root image}; AIR=${3:?air folder}; HERE=$(cd "$(dirname "$0")" && pwd)
 PA=${PORT_A:-2291}; PB=${PORT_B:-2292}
 "$HERE/start-pair.sh" "$R" "$IMG" "$AIR" || exit 1
+echo a >"$R/connector.txt"   # A's daemon starts the request (the published build's unasked request); summary.py shows B, the receiving side, first
 "$HERE/kdeconnect-up.sh" "$R" || exit 1
 "$HERE/vm.sh" "$PB" rig 'printf "%s\n" "{\"answers\": [{\"match\": \"PIN\", \"button\": \"PIN correct\", \"after\": 2}, {\"match\": \"Access request\", \"button\": \"Trust and Authorize\", \"after\": 2}, {\"match\": \"KDE Connect\", \"button\": \"Pair\", \"after\": 2}]}" >~/rig/notify-policy.json'
 "$HERE/vm.sh" "$PA" rig 'printf "%s\n" "{\"answers\": [{\"match\": \"PIN\", \"button\": \"PIN correct\", \"after\": 2}, {\"match\": \"KDE Connect\", \"button\": \"Pair\", \"after\": 2}]}" >~/rig/notify-policy.json'

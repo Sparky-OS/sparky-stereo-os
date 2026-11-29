@@ -71,7 +71,7 @@ mkdir -p /var/lib/systemd/linger; touch /var/lib/systemd/linger/rig
 U=/home/rig/.config/systemd/user; mkdir -p $U/default.target.wants /home/rig/rig
 install -m 755 /vm/notify-standin.py /usr/local/bin/notify-standin
 printf '{"answers": []}\n' >/home/rig/rig/notify-policy.json
-ENVS='Environment=QT_QPA_PLATFORM=offscreen XDG_CURRENT_DESKTOP=KDE KDE_FULL_SESSION=true KDE_SESSION_VERSION=6 "QT_LOGGING_RULES=kdeconnect.*.debug=true;bluedevil.*.debug=true;qt.bluetooth*.debug=true"'
+ENVS='Environment=QT_QPA_PLATFORM=offscreen XDG_CURRENT_DESKTOP=KDE KDE_FULL_SESSION=true KDE_SESSION_VERSION=6 "QT_LOGGING_RULES=kdeconnect.*=true;bluedevil.*=true;qt.bluetooth*.debug=true"'
 cat >$U/rig-notify.service <<EOF
 [Unit]
 Description=rig notification stand-in

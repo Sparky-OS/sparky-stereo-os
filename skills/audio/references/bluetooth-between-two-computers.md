@@ -33,3 +33,11 @@ Each link of the chain, with where it is decided:
 ## Reading a pairing's story
 
 `btmon -w` from boot in each computer, then `hci-story.py` on `btmon -r`: connections, authentication, IO capabilities, user confirmation, link keys and encryption, one line each. bluetoothd with `-d` logs the policy plugin's decisions (`Bonded BREDR ACL connected`, `Grace period expired`, and the edition's `a computer, no fallback profile connection`).
+
+## Traps of the fix itself (symptom, cause, fix, how found)
+
+- **The list of devices nearby is empty after the first round.** Cause: `QBluetoothServiceDiscoveryAgent` keeps what it found across `start()` calls and does not report a known service again (`isDuplicatedService()`, Qt 6.11.2), so a list pruned to what each round reported dropped the device in round two. Fix: `clear()` before each round (it refuses while a search runs and also empties the UUID filter, which is set again). Found by: the candidate's journal showing `serviceDiscovered` once and the D-Bus list empty, then Qt's `start()` and `clear()`.
+- **A log line that never appears.** `qCInfo` on `kdeconnect.core` is hidden by the category's default level, and a `QT_LOGGING_RULES` entry `kdeconnect.*.debug=true` enables debug only; `kdeconnect.*=true` shows both.
+- **The access request for sound names a UUID nobody expects.** BlueZ authorizes an incoming A2DP connection with the Advanced Audio Distribution UUID (0x110D, `profiles/audio/a2dp.c`), not the Audio Sink or Source role, and AVRCP with 0x110E.
+- **bluedevil cannot tell which side started a pairing.** Both computers get `RequestConfirmation`; the text therefore says "if someone started this pairing, here or on NAME, and both show the PIN".
+- **A recipe refuses Debian's rules file:** `debian/rules:71: Existing override_dh_builddeb: preserve and integrate its behavior explicitly` (bluez). Debian's override ran `dh_builddeb ${skip_packages}`, empty outside Ubuntu i386; the recipe's `prepare.py` removes it after checking that (`sparky-os/packages/bluez/prepare.py` in the build tree).

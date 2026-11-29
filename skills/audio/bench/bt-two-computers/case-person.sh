@@ -9,6 +9,7 @@
 #    B's person allows it if asked. The card's active profile and codec are read back (pactl, pw-dump), and the default
 #    output on each side. Collected: sound.
 # 4. A's person ends it (Device1.DisconnectProfile). Collected: ended.
+# 5. The link drops and A logs in again (see step 5 below). Collected: after-login.
 set -uo pipefail
 R=${1:?run folder}; IMG=${2:?root image}; AIR=${3:?air folder}; HERE=$(cd "$(dirname "$0")" && pwd)
 PA=${PORT_A:-2291}; PB=${PORT_B:-2292}; ADDR_A=00:AA:01:00:00:42; ADDR_B=00:AA:01:01:00:42; A2DP_SINK=0000110b-0000-1000-8000-00805f9b34fb
@@ -44,4 +45,13 @@ sleep 20
 "$HERE/vm.sh" "$PA" root "busctl call org.bluez /org/bluez/hci0/dev_${ADDR_B//:/_} org.bluez.Device1 DisconnectProfile s $A2DP_SINK" >"$R/sound-end.txt" 2>&1
 sleep 10
 "$HERE/collect.sh" "$R" ended
+# 5. The link drops and A logs in again: KDE Connect reconnects by itself to the device paired in KDE Connect and bonded,
+#    with no request on either side, and no sound connects (BlueZ's fallback skips a computer). Collected: after-login.
+"$HERE/vm.sh" "$PA" root "bluetoothctl disconnect $ADDR_B" >/dev/null 2>&1
+sleep 10
+"$HERE/vm.sh" "$PA" root 'systemctl --user -M rig@ restart rig-kdeconnectd'
+date -u +%Y-%m-%dT%H:%M:%SZ >"$R/login-at"
+sleep 90
+"$HERE/vm.sh" "$PA" rig 'kdeconnect-cli -a' >"$R/after-login-available.txt" 2>&1
+"$HERE/collect.sh" "$R" after-login
 echo "done"

@@ -659,6 +659,10 @@ So Werkkzeug4 does not run on Linux today, with or without the four pull request
   Cause. The installed file requests `cap_sys_nice=ep`.
   Fix. For the software-only test session, use a byte-identical copy whose file capabilities were dropped by the copy. Keep an unprivileged test UID in the container's passwd file for the D-Bus session.
   Found by. `getcap` named the requested capability, `cmp` checked the copy, and the copied executable opened its private socket and D-Bus service.
+- Symptom. The editor starts, but KWin cancels ScreenShot2 captures in the corrections scenario.
+  Cause. The virtual compositor has no render node and selects QPainter. KWin nested on headless Weston or Xvfb does the same in this build, even when Weston itself renders with llvmpipe.
+  Fix. Use a rig with an authorized render node for compositor capture. Keep the APT build and link proof as evidence of the installed layer interface.
+  Found by. KWin's support information reports QPainter and ScreenShot2 returns “Screenshot got cancelled” on all three routes.
 - Symptom. A four-CPU container still reports 12 Zig compiler workers.
   Cause. The compiler detects host CPU topology independently of the container's CPU quota.
   Fix. Pass `-j4` to the compiler's build commands as well as setting the container's CPU quota.

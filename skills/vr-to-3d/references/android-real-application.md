@@ -37,15 +37,15 @@ A dual-GPU laptop passed its other preflight gates, but an indiscriminate hwmon 
 
 Match the CPU by its hwmon driver and device, and match the participating GPU to the render node’s PCI device. Use the same reader at admission, during cooldown and during the case. Record a suspended device as “suspended, no reading”. An active participating GPU that cannot supply a reading must fail explicitly. The unused GPU can be observed through its runtime-PM state and accounting throughout the run without opening its temperature input. Give observed wakes a timestamp or sample interval, and distinguish activity inferred from a counter between polls. Replay the old and new readers with the sleeping sensor returning EBUSY and count opens of that sensor.
 
-The A10 Android bench admits a case below 62 °C and stops it at 88 °C. The 62 °C value came from the bench’s existing cool-start policy. The sensor selection fix preserves both limits. [Linux amdgpu sensor interfaces](https://docs.kernel.org/gpu/amdgpu/thermal.html) · [Linux runtime PM states](https://docs.kernel.org/power/runtime_pm.html)
+The sensor selection fix is independent of the bench's temperature rule, which is the machine's own limit, not a number of ours: see "A bench's temperature limit is the machine's, not ours" below. [Linux amdgpu sensor interfaces](https://docs.kernel.org/gpu/amdgpu/thermal.html) · [Linux runtime PM states](https://docs.kernel.org/power/runtime_pm.html)
 
 ### Preflight hashes heat the processor above the case start limit
 
 Two preflights finished their checksums and dependency checks, then failed their single temperature sample at 78.875 °C and 75.875 °C. Thirteen seconds after the second run the CPU read 57.875 °C and the participating GPU read 57 °C. The full runner exited on the single sample before reaching its cooldown.
 
-Finish verification and record its receipts before the final admission row. Use the same bounded cooldown there and before each case. On this bench, poll every five seconds and require three consecutive samples with every participating channel below 62 °C. Any sample at or above the limit restarts the count. Give a read-only preflight two minutes and the full runner thirty minutes. Log elapsed time, readings and the count on each poll. Report a timeout or a required sensor error. Reuse the verified inputs through case launch. Retain the separate 88 °C in-case stop.
+Finish verification and record its receipts before the final admission row. Use the same bounded wait there and before each case: readings five seconds apart until they stop falling, at most 120 s, then go on (see the section on the machine's limit below). Log elapsed time and readings on each poll. Report a required sensor error. Reuse the verified inputs through case launch.
 
-Replay the hot sample and the timed recovery against the shipped entry paths. Include a brief dip followed by a hot sample, an equality boundary, a permanently hot sensor and an unreadable sensor. Keep replay time separate from bench time.
+Replay the readings against the shipped entry paths. Include a machine that never reads below an old fixed mark, a steady fall that reaches the bound, a reading at the limit less the margin, a sensor with no limit and an unreadable sensor. Keep replay time separate from bench time.
 
 ### A preflight import test passes but its installed entry point crashes
 
@@ -179,17 +179,20 @@ Measure with the whole-pixel shift that lays the right eye's region over the lef
 
 **Actions and teardown need the application's own loop.** LÖVR's error loop reads no action and does not quit on BACK. So a bench's trigger press shows no `trigger_down` transition and no `xrDestroyInstance` appears, even though the runtime reports the current interaction profile (`/interaction_profiles/microsoft/motion_controller` on both hands).
 
-### A bench case that runs launches back to back meets the laptop's 88 °C stop
+### A bench's temperature limit is the machine's, not ours
 
-**Symptom.** A case stops with "Disk or temperature gate stopped the case", and nothing in the results says which reading did it.
+**Symptom.** A kit passes its preflight, then stands at its start gate ("Waiting for three readings below 62 C") for forty minutes on an idle machine. An earlier run was stopped at 88.6 °C. Neither number came from the machine.
 
-**Cause.** The A10's processor and GPU share one die. Two editor starts within 4 s, on a machine already at 74 °C, took the k10temp reading from 74.2 to 88.6 °C in 5 s. Between launches, readings fell back to 59 to 62 °C within 10 to 20 s.
+**Cause.** The A10 is a European laptop working in Brazil. On a hot afternoon it idles at 59 to 76 °C (load 0.05), against 47 to 51 °C that morning. Daniel, 2026-11-29: "it's a european model working in Brazil, partner, this is \"normal\" operations in a hot day like today, it even has a new cooler and good thermal paste, but it's design was not thought on tropical contries for sure (small heatsink) ... no matter thermal trottle, it will only take more time". A fixed 62 °C start and a fixed 88 °C stop were the bench's own numbers. Heat only makes a run slower, and the machine protects itself: the kernel shows each sensor's own critical limit as `tempN_crit`. On this processor family, k10temp's `temp1_crit` is the temperature at which the processor throttles itself (its HTC), 100 °C on the A10.
 
 **Fix.**
-- Keep the 88 °C stop, and make it name its reading: write the sensor, its value, the limit and the time to `limits-stop.json` and into the stop's own line.
-- Before every launch, wait as at the start: three readings below 62 °C, five seconds apart, bounded, and recorded per launch.
-- Give the case's unit a time bound that holds those waits: kit 10's grew from 720 s to 2,820 s.
-- Lowering or removing the temperature limit is not the fix.
+- No temperature of ours starts, holds or stops a run. Each wait (the start, and before every launch) takes readings five seconds apart until they stop falling, then goes on. "Stopped falling" means three readings in a row, none more than 1 °C below the lowest reading before it. A wait never lasts more than 120 s. Comparing each reading only with the one just before it never settles on this machine's idle noise (68, 59, 72, 63 °C), so every wait would run its full 120 s.
+- The only stop is the machine's own limit: each sensor's `tempN_crit`, read from hwmon at run time, less a margin of 5 °C (95 °C on the A10). Never hard-code the limit. A sensor whose kernel shows no limit is recorded and listed as unguarded. amdgpu hides `temp1_crit` on APUs of the Carrizo family and newer (`drivers/gpu/drm/amd/pm/amdgpu_pm.c`), so the A10's own graphics has none. If no participating sensor has a limit, stop and say so: the guard cannot do its job. A stop names its sensor, value, limit and time in `limits-stop.json`.
+- Heat is a recorded condition of each result, never a failure. Keep every reading and each launch's starting temperature. After the case, list every reading at or above a mark (88 °C here) by the launch it was taken in. A result that is a timing or a frame rate says "taken hot" with those numbers. Correctness results (the pair, measured disparities, refusals, actions, reuse, teardown) say they are unaffected.
+- Say what the machine exposes about throttling. `thermal_throttle` counters exist only on Intel (`drivers/thermal/intel/therm_throt.c`). Record cpufreq's `cpuinfo_max_freq`, `scaling_cur_freq` and `cpuinfo_avg_freq` (the hardware's own average, where the kernel offers it) with each temperature. A low ratio at idle is the governor, not heat.
+- Size the unit's time bound from the waits' own bound: kit 11 fell from 2,820 s to 1,440 s (about 650 s of case bounds, six launches after at most 120 s each, a 70 s margin).
+
+**How it was found.** Kit 10 at the A10's start gate on 2026-11-29, then Daniel's word. A test fed the afternoon's readings, attempt 9's 88.6 °C and a reading at the limit less 5 °C fails all 14 checks on kit 10's code and passes them on kit 11's. The kernel's `k10temp.c`, `amdgpu_pm.c`, `cpufreq.c` and `Documentation/hwmon/sysfs-interface.rst` settled which sensors show a limit.
 
 ### The first frame an application submits is black
 

@@ -114,6 +114,10 @@ The [reproducible sources reference](references/reproducible-sources.md) has the
 3. For a unit or a rule: `systemd-analyze verify` and `udevadm verify` accept it.
 4. For C and C++ headers: build something against them; the objects match the ones built against the authored headers (outside debug information, where a removed inline comment moves column numbers).
 
+## Measuring energy
+
+[Measuring what Lean Code saves in energy](references/measuring-energy.md) covers AMD processors without RAPL, the three meter controls, the two file states and their proof, and what makes an annual estimate defensible.
+
 ## What it gives, measured (beta 2, October 2026)
 
 - The ISO: 10.09 MiB smaller, after paying for dpkg-stereo and its records; 20,363 files projected, 287 MB of them becoming 238 MB.

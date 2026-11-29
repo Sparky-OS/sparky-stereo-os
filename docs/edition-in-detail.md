@@ -9,7 +9,7 @@
 A 3D TV works, so does any ordinary monitor with cheap red-cyan glasses, and now a compatible Android phone in an inexpensive viewer: a [usable stereo desktop over USB](https://github.com/Sparky-OS/flat-headset/blob/main/docs/usb-desktop-2026-10-19.md), tested on older hardware.
 Sparky Stereo OS, Daniel Ramos's edition of SparkyLinux (by Paweł "pavroo" Pijanowski), is a Linux system with a new Stereo KDE Plasma desktop.
 
-**Lighter on your machine and on the planet:** every package ships without the comments and notes that programs never read, so the same work takes less processing, less energy and less wear.
+**Lighter on your machine and on the planet:** every package ships without the comments and notes that programs never read, so the same work reads less from the disk: less I/O, less energy and less wear.
 [Measured](lean-code-packages.md#why-it-matters): reading the C++ headers takes 2 to 4% less work than on Debian, with nothing lost.
 
 **Read the architecture:** [illustrated guide and repository map](architectural-synthesis.md), with a [full-size infographic and text version](architecture-infographic.md), adapted and checked from Daniel's Gemini / NotebookLM research.

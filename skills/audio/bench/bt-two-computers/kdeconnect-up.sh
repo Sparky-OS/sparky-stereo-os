@@ -14,9 +14,12 @@ up() {
 	local p=$1 try up _
 	for try in 0 1 2 3; do
 		up=0
-		for _ in $(seq 1 15); do
+		# up to KDECONNECT_UP_LIMIT seconds (default 120) for the service before a restart: on a loaded host the daemon's
+		# start takes longer than the 30 s once allowed, and a restart then only starts the wait again
+		local t0=$(date +%s)
+		while [ $(( $(date +%s) - t0 )) -lt "${KDECONNECT_UP_LIMIT:-120}" ]; do
 			"$HERE/vm.sh" "$p" root 'bluetoothctl show | grep -q 185f3df4' && { up=1; break; }
-			sleep 2
+			sleep 3
 		done
 		[ "$up" = 1 ] && { echo "port $p: KDE Connect's Bluetooth service registered (restarts: $try)" >>"$R/kdeconnect-restarts.txt"; break; }
 		[ "$try" = 3 ] && { echo "port $p: not registered after 3 restarts" >>"$R/kdeconnect-restarts.txt"; exit 1; }

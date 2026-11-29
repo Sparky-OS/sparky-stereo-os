@@ -17,13 +17,9 @@ VMDIR=$R RIG_APPEND="rig.name=sparkybook rig.chassis=laptop systemd.machine_id=$
 sleep 1
 VMDIR=$R RIG_APPEND="rig.name=station rig.chassis=desktop systemd.machine_id=$(mid)" \
 	nohup "$HERE/boot-guest.sh" "$R/b.qcow2" "$PB" "$AIR/b.sock" >"$R/qemu-b.log" 2>&1 &
-O=(-i "$KEY" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=5 -o LogLevel=ERROR -o BatchMode=yes)
+: "$KEY"
 for p in "$PA" "$PB"; do
-	for _ in $(seq 1 90); do
-		ssh "${O[@]}" -p "$p" root@127.0.0.1 true 2>/dev/null && break
-		sleep 2
-	done
-	ssh "${O[@]}" -p "$p" root@127.0.0.1 true || { echo "guest on port $p did not answer" >&2; exit 1; }
+	"$HERE/wait-guest.sh" "$R" "$p" >>"$R/boot-wait.txt" || { cat "$R/boot-wait.txt" >&2; exit 1; }
 done
 date -u +%Y-%m-%dT%H:%M:%SZ >"$R/started"
 echo "both computers up: A port $PA, B port $PB"

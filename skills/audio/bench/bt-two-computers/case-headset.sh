@@ -15,7 +15,7 @@ PA=${PORT_A:-2291}; PC=${PORT_C:-2293}; ADDR_A=00:AA:01:00:00:42
 qemu-img create -q -f qcow2 -b "$IMG" -F raw "$R/c.qcow2"
 VMDIR=$R RIG_APPEND="rig.name=headset-standin rig.chassis=vm systemd.machine_id=$(head -c 16 /dev/urandom | od -An -tx1 | tr -d ' \n')" \
 	nohup "$HERE/boot-guest.sh" "$R/c.qcow2" "$PC" "$AIR/c.sock" >"$R/qemu-c.log" 2>&1 &
-for _ in $(seq 1 90); do "$HERE/vm.sh" "$PC" root true 2>/dev/null && break; sleep 2; done
+"$HERE/wait-guest.sh" "$R" "$PC" >>"$R/boot-wait.txt" || exit 1
 "$HERE/vm.sh" "$PC" root '
 systemctl --user -M rig@ stop rig-kdeconnectd
 printf "%s\n" "{\"answers\": [{\"match\": \"PIN\", \"button\": \"PIN correct\", \"after\": 1}, {\"match\": \"PIN\", \"button\": \"Pair\", \"after\": 1}, {\"match\": \"Access request\", \"button\": \"Trust and Authorize\", \"after\": 1}]}" >/home/rig/rig/notify-policy.json

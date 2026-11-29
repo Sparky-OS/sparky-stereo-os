@@ -1,7 +1,9 @@
 #!/bin/bash
 # collect.sh RUNDIR LABEL: copy from both computers what a row reads into RUNDIR/LABEL-{a,b}/:
 # notify.log (every notification and button press), kdeconnectd.log and session.log (the user journal), bluetoothd.log,
-# devices.txt (bluetoothctl's devices, paired and trusted, with each one's info), sinks.txt (pactl's sinks and the default),
+# devices.txt (bluetoothctl's devices, paired and trusted, with each one's info), sinks.txt (pactl's sinks and sources and the
+# default output and input), links.txt (pw-link -l: what plays into what), cards.txt (each Bluetooth card's active profile
+# with its description, where the codec is named),
 # pwcards.txt (the Bluetooth cards and their active profile and codec), hci.txt (btmon -r of the trace), linkproviders.txt.
 # Needs RIG_KEY; PORT_A and PORT_B as in start-pair.sh.
 set -uo pipefail
@@ -15,7 +17,9 @@ for side in a b; do
 	"$HERE/vm.sh" "$p" root 'journalctl -b --no-pager -o short-iso _UID=1001' >"$out/session.log"
 	"$HERE/vm.sh" "$p" root 'journalctl -b --no-pager -o short-iso -u bluetooth' >"$out/bluetoothd.log"
 	"$HERE/vm.sh" "$p" root 'bluetoothctl show; echo; for d in $(bluetoothctl devices | cut -d" " -f2); do bluetoothctl info "$d"; echo; done' >"$out/devices.txt"
-	"$HERE/vm.sh" "$p" rig 'echo "default: $(pactl get-default-sink)"; pactl list short sinks; echo; pactl list short sources' >"$out/sinks.txt" 2>&1
+	"$HERE/vm.sh" "$p" rig 'echo "default: $(pactl get-default-sink)"; echo "default input: $(pactl get-default-source)"; pactl list short sinks; echo; pactl list short sources' >"$out/sinks.txt" 2>&1
+	"$HERE/vm.sh" "$p" rig 'pw-link -l 2>&1' >"$out/links.txt" 2>&1
+	"$HERE/vm.sh" "$p" rig 'c=$(pactl list cards); printf "%s\n" "$c" | awk "/^Card #/{card=\"\"} /Name: bluez_card/{card=\$2} card && /Active Profile:/{print card, \$0}"; for a in $(printf "%s\n" "$c" | sed -n "s/^[[:space:]]*Active Profile: //p"); do printf "%s\n" "$c" | grep -E "^[[:space:]]+${a}: " | head -1; done' >"$out/cards.txt" 2>&1
 	"$HERE/vm.sh" "$p" rig 'pw-dump 2>/dev/null | python3 -c "
 import json, sys
 for o in json.load(sys.stdin):

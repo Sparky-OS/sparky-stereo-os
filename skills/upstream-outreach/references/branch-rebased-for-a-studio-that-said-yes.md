@@ -1,6 +1,6 @@
 # A branch rebased for a studio that said yes: their rules, their checks on our fork, the pull request
 
-Written on 2026-11-29 by row 494 milestone 3 (Froglet's Cosmic Shore, its own C# engine Amoebius under `Port/`, a stereo pair for Stereo KWin), after a Froglet developer answered "go ahead and open the order494 branch as a PR against bleeding edge and I'll get it reviewed".
+Written on 2026-11-29 by row 494 milestone 3 (Froglet's Cosmic Shore, its own C# engine Amoebius under `Port/`, a stereo pair for Stereo KWin), after the studio asked for the branch as a pull request against its development branch.
 Load it with [upstream-outreach](../SKILL.md) when a project has asked for a branch of ours as a pull request, the branch is days behind a default branch that moves fast, and the project has its own agent instructions, CI and pull-request form.
 The engine side of the same work (the camera pair, the proof) is in [stereo-two-cameras, a C# OpenGL engine](../../stereo-two-cameras/references/csharp-opengl-engine-two-eyes.md).
 

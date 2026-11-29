@@ -95,3 +95,53 @@ For a person's machine this is a finding, not a bench detail: an OpenXR session 
 - The image's PowerManagerService source and SettingsProvider defaults gave the condition and the 60 s; the boot-time properties showed `waydroid.open_windows` 0 and no `persist.waydroid.suspend`.
 
 **Fixed limits on a slow bench, in general.** Before raising a limit, put every command's measured time beside its limit. Check that the target was running when the limit was passed. Read the target's own log for the moment the slow event began. A limit is changed only from a measurement that needs it, and the table of limits, origins and measured times stays with the kit's evidence.
+
+### A Lua application aborts at start with `FORTIFY: strchr: prevented read past end of buffer`
+
+**Symptom.** A LÖVR application built with plain Lua 5.1 (`-DLOVR_USE_LUAJIT=OFF`) for Android dies about a second after every start, before any OpenXR or Vulkan call. Its tombstone reads `Abort message: 'FORTIFY: strchr: prevented read past end of buffer'`, with `liblua.so (propagatemark)` under `__strchr_chk`, reached from `luaL_openlibs` in `liblovr.so (main)`. The same build runs on Linux.
+
+**Cause.** The fault is in the application's build, not in the image or the runtime.
+- In Lua 5.1, `svalue(o)` is `getstr(&...->tsv)`, a pointer one byte past the string's `TString` header (`lobject.h:94-95, 210`).
+- The NDK's CMake toolchain adds `-D_FORTIFY_SOURCE=2` (r25c `build/cmake/flags.cmake:63`). At that level bionic's `strchr` checks `__builtin_object_size(p, 1)`, the size of the struct member the pointer came through, which clang folds to 0.
+- So `lgc.c:167-168`, the `strchr` on a weak table's `__mode` string, calls `__strchr_chk(s, c, 0)` and aborts at its first byte. In the binary this shows as `xor %edx,%edx` before both calls.
+- Lua's own base library creates such a table: `newproxy`'s `{__mode = "kv"}` (`lbaselib.c:632`). The collector reaches it while `luaL_openlibs` runs, so every start aborts. LÖVR's default LuaJIT build never reaches this code.
+
+**Fix.** Build only the Lua target, only on Android, at level 1, as Mudlet's maintainers measured and fixed it (Mudlet/Mudlet#12914):
+```cmake
+if(ANDROID)
+  target_compile_options(lua PRIVATE "SHELL:-U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=1")
+endif()
+```
+- Level 1 measures the whole allocation, which bionic cannot know for a Lua string, so only the two size-0 checks drop. The 21 real fortified calls on fixed buffers stay: 23 call sites before, 21 after.
+- `SHELL:` keeps the pair after the toolchain's flag. A compile definition would come before it and lose, and plain options could be de-duplicated.
+- Disabling FORTIFY for the whole target (Hypdroid's choice) also drops the real checks. Changing `getstr()` edits Lua's sources.
+- Verify by reading the call sites: `propagatemark` must call plain `strchr`.
+
+**How the cause was found.**
+- The tombstone in the editor's logcat named the abort and the frames.
+- `objdump` of the shipped `liblua.so` showed the size 0.
+- The recipe's unpatched rebuild of the `lua` target matched the shipped library section by section (`.text`, `.rodata`, `.data`, `.dynsym`, `.dynstr`), so the build, not a stray input, carries the fault.
+- Off the bench, `/apex/com.android.runtime` was copied out of the kit's ext4 `system.img` with `debugfs -R "rdump ..."` (no mount) and imported as a Docker image. A twenty-line program calling `luaL_newstate`, `luaL_openlibs` and a full collection then ran under the image's own `linker64` and bionic (`--init --ulimit core=1`, no added capability). The shipped library aborted with the message (exit 134); the fixed one exited 0. The host's crash list stayed empty.
+
+### A crash at start restarts forever inside Waydroid, and floods the host's crash handling
+
+**Symptom.** The application's process dies again and again, about twice a second, for as long as the bench waits. The events buffer has an `am_proc_died` for every death but no `am_crash`, and each death is followed by `Start proc ... for top-activity`. The host's `coredumpctl list` fills with `/system/bin/app_process64` of an Android uid (`COREFILE none`), and each entry starts a `drkonqi-coredump-processor@` unit that ends "Service reached runtime time limit" and stays failed.
+
+**Cause, as far as it is known.** The activity manager never receives a crash report, so `AppErrors`' crash policy ("crashed too many times", finishing the activity) never acts. It just relaunches the top activity on every death.
+- crash_dump's notification to `/data/system/ndebugsocket` left no line on either side: no "unable to connect to activity manager", no NativeCrashListener line. Why the report is lost is not yet established.
+- `NativeTombstoneManager` refuses every tombstone: "invalid selinux label (lxc-... (enforce))". That is the AppArmor profile showing through where Android expects an SELinux context.
+- Each death reaches the host because the case unit runs with `LimitCORE=0`. With `core_pattern` piped to systemd-coredump, only a limit of exactly 1 stops the kernel's pipe (stereo-proof-rig's trap).
+
+**What a bench does.** Stop at the application's first tombstone and quote it. Match crash_dump's `F DEBUG ... pid: N, ... >>> PACKAGE <<<` header, then its `signal`, `Abort message:` and `#NN pc` lines: on this image `Fatal signal` never reaches the logcat. Then force-stop the application, and leave the negatives that need the runtime as NOT_RUN with that reason. Report the host's crash handling (DrKonqi's units, the coredump list) before and after the case without resetting or clearing it: that is the edition's, not the bench's.
+
+### A bench run leaves its own failed unit and kept problem behind
+
+**Symptom.** After a failed case the host lists the bench's transient unit (`waydroid-478m3-a10-PID-ROW.service`) as failed, even though it was started with `systemd-run --collect`. The edition's problems engine keeps "a system service failed" for it.
+
+**Fix.**
+1. After the case, copy the unit's `systemctl show` into the results.
+2. Wait, with a bound, for the engine's `OnFailure` handler (`sparky-stereo-problems-failed@%N.service`, which runs `sparky-stereo-problems service-failed %i`) to keep its record.
+3. Reset that one unit with `systemctl reset-failed UNIT`.
+4. Clear that one record with `sparky-stereo-problems clear --boot sparky-stereo-problems UNIT.service`. The record's key is the unit's full name with `.service`; a clear of the bare name exits 0 and removes nothing.
+5. Check both, and touch no other unit or problem.
+Test it against the real engine in a container, with an unrelated record beside it.

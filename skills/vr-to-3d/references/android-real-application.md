@@ -38,3 +38,11 @@ A dual-GPU laptop passed its other preflight gates, but an indiscriminate hwmon 
 Match the CPU by its hwmon driver and device, and match the participating GPU to the render node’s PCI device. Use the same reader at admission, during cooldown and during the case. Record a suspended device as “suspended, no reading”. An active participating GPU that cannot supply a reading must fail explicitly. The unused GPU can be observed through its runtime-PM state and accounting throughout the run without opening its temperature input. Give observed wakes a timestamp or sample interval, and distinguish activity inferred from a counter between polls. Replay the old and new readers with the sleeping sensor returning EBUSY and count opens of that sensor.
 
 The A10 Android bench admits a case below 62 °C and stops it at 88 °C. The 62 °C value came from the bench’s existing cool-start policy. The sensor selection fix preserves both limits. [Linux amdgpu sensor interfaces](https://docs.kernel.org/gpu/amdgpu/thermal.html) · [Linux runtime PM states](https://docs.kernel.org/power/runtime_pm.html)
+
+### Preflight hashes heat the processor above the case start limit
+
+Two preflights finished their checksums and dependency checks, then failed their single temperature sample at 78.875 °C and 75.875 °C. Thirteen seconds after the second run the CPU read 57.875 °C and the participating GPU read 57 °C. The full runner exited on the single sample before reaching its cooldown.
+
+Finish verification and record its receipts before the final admission row. Use the same bounded cooldown there and before each case. On this bench, poll every five seconds and require three consecutive samples with every participating channel below 62 °C. Any sample at or above the limit restarts the count. Give a read-only preflight two minutes and the full runner thirty minutes. Log elapsed time, readings and the count on each poll. Report a timeout or a required sensor error. Reuse the verified inputs through case launch. Retain the separate 88 °C in-case stop.
+
+Replay the hot sample and the timed recovery against the shipped entry paths. Include a brief dip followed by a hot sample, an equality boundary, a permanently hot sensor and an unreadable sensor. Keep replay time separate from bench time.

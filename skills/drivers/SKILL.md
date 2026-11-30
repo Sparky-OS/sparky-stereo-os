@@ -6,9 +6,9 @@ description: >-
   Kernel/display drivers for stereo and deep colour: HDMI 3D modes declared by EDID
   (amdgpu, NVIDIA, nouveau, VC4), USB-C 3D glasses, kernel config, DKMS (NVIDIA, ZFS, MOK), wheel udev rules, HDMI-CEC, VRAM, Intel Macs, kernel patches. Load it when a 3D mode is missing, the TV never switches to 3D, a DKMS build fails on a new kernel,
   dkms says openssl not found, modprobe says Key was rejected by service, ConditionFirstBoot never fires, nouveau
-  reports firmware unavailable, amdgpu hangs with a page fault, ring timeout and a device coredump or repeats an IP
+  reports firmware unavailable, amdgpu hangs with a page fault and ring timeout or repeats an IP
   block soft reset, virtio-gpu stereo oopses, USB camera YUYV fails, a
-  Broadcom Wi-Fi card (BCM4360, wl) has no driver, cfg80211 rejects regulatory.db, or early boot reports a duplicate pcspkr, IMA hash failure or unsupported VMX. Also for OpenLogi and PREEMPT_RT benchmarks.
+  Broadcom Wi-Fi card (wl) has no driver, a Wi-Fi card scans but its authentication times out, cfg80211 rejects regulatory.db, or early boot reports a duplicate pcspkr, IMA hash failure or unsupported VMX. Also OpenLogi, PREEMPT_RT benchmarks.
 ---
 
 # Drivers: 3D modes and deep colour in the kernel
@@ -21,6 +21,7 @@ description: >-
 
 For [a USB camera that delivers nothing in one format](references/usb-camera-one-format.md), start with descriptors, probe values, usbmon and payload arithmetic; then test the actual decoder in KUnit before a person's camera comparison.
 For [a closed Wi-Fi driver from the ISO](references/closed-wifi-driver-from-the-iso.md) (Broadcom's `wl`: the licence shown from the package file, the disk's driver pool, DKMS on the edition's kernel with signing, each step verified and each failure kept), start with the recipe and the table of failures; for a card a free driver drives too (`b43` on a BCM4331), its swap and way back, the NetworkManager settings that follow the card under either driver (matched on its permanent addresses, never on a driver) and their proof with simulated radios in a guest, the saved profiles after a rename and the applet's speed 0, read its later sections.
+For [a Wi-Fi card that receives but is not answered](references/wifi-card-receives-but-is-not-answered.md) (scans and data work, frames sent before a connection go unanswered: authentication timeouts, an access point's replies never acknowledged), start with its recipe: what the machine already says (per-band attempts and the gap between tries from the kernel's own lines, per-chain signal, transmit status), the upstream search, candidate driver modules and firmware tried without a kernel build or a reboot, the air seen from a second machine, and the guest with simulated radios.
 For [a wireless regulatory database the kernel rejects](references/wireless-regulatory-database.md), check both signatures, the domain in force over nl80211 and the published kernel module's trust anchors, then prove the kernel and package fixes in an isolated guest.
 For [the first start and hardware that is not there](references/first-start-and-absent-hardware.md) (Secure Boot decided from the firmware's own state, a signing step that builds nothing where nothing needs a signature, NVIDIA's driver only where its card is, an apt plan judged by every kind of line (a purge that installs an i386 copy is refused), a known machine's firmware table and masked event as table entries, and the guests and fixtures that prove each without the machine), start with its table of firmware states.
 For [kernel messages after GRUB](references/first-kernel-messages.md), compare the running boot with the published kernel, module aliases and defaults before changing anything.

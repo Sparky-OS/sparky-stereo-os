@@ -219,6 +219,8 @@ The wallet session package does this since 0.2.9 (queue row 1031).
    In a password login wait for the PAM instance instead: a D-Bus activated `ksecretd` would race it, and the PAM instance only wins the name by replacing it (KWallet 6.32 `src/runtime/ksecretd/main.cpp` lines 293-296, bug 509680).
 6. Make the unit `Type=exec`.
    A `Type=oneshot` unit has no start timeout by default, so a waiting oneshot holds a start job for as long as the person takes, and for a oneshot SIGTERM is not a clean exit, so a logout would leave it failed ([systemd.service(5)](https://www.freedesktop.org/software/systemd/man/latest/systemd.service.html), `TimeoutStartSec=` and `SuccessExitStatus=`).
+   A target also gets `After=` on every unit it wants ([systemd.target(5)](https://www.freedesktop.org/software/systemd/man/latest/systemd.target.html), default dependencies), so a oneshot in `graphical-session.target.wants` holds that target, and with it XDG autostart, session restoration and the problems notifier, until it ends.
+7. Load PyGObject only when a window must be waited for; a login whose stores PAM opened then does no more than before.
 
 Where the signals come from, read in the sources Debian ships:
 
@@ -255,6 +257,11 @@ Where the signals come from, read in the sources Debian ships:
   **Cause:** the record of the earlier attempt stays until the carry ends.
   **Fix:** clear the step's own record when the window appears: the window is the question now; a refusal keeps the notice and a real failure is kept again.
   **Found by:** reading the new code path against the state of a machine that had run the round's 0.2.8, then replaying that path in the rig (0.2.8 fails, 0.2.9 installed on the same machine, next automatic login).
+
+- **Symptom:** after a password login, the person's autostart programs and the restored session appear seconds after the panel; the user journal shows `Reached target graphical-session.target` only with `Finished sparky-wallet-carry.service`.
+  **Cause:** the carry was `Type=oneshot` in `graphical-session.target.wants`, and a target is ordered after what it wants, so XDG autostart, session restoration, the startup sound and the problems notifier waited for the carry: 4.6 s in a password login with items to carry, the whole 25 s in an automatic one.
+  **Fix:** `Type=exec`; measured in three alternating pairs, the target is reached at 2.64 to 2.74 s instead of 7.02 to 7.22 s after the session starts, and the shell starts at the same moment with both (2.13 to 2.34 s).
+  **Found by:** timing pairs read from systemd's own journal lines against logind's `New session`, after a polling probe of the splash had shown the new version 0.1 to 0.4 s later: the splash now overlaps the autostart work it used to precede.
 
 To reproduce it, boot a QEMU guest (KVM, no network, a root console on a serial socket and QMP for keys and screenshots) from a root built in a container from `debian:testing` and the edition's signed tree, as in [Local-server rig for a continuation](#local-server-rig-for-a-continuation).
 Seed an account with one password login, save items in GNOME Keyring, then set SDDM's `[Autologin]` and boot again.

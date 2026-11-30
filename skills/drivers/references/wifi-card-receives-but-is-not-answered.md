@@ -202,6 +202,23 @@ On 5 GHz this card's beacons were heard loud while every frame that is part of a
   Take the offsets from the build's own headers (`tools/offsets.c`) and refuse the probe on another kernel. The address masker must know the array form (`{0x2,0x0,...}`; x8 prints without padding) as well as the colon form. The reader then says, per attempt, whether the station entry the frame left on named the attempt's access point, the card or another address. It never prints the address itself.
 - **A register page proved by its controls can show the other alias is dead.** On the station (2026-11-30), with both control words proved first and last, the host alias 0x7c050000 read all zero and the connac2 bus page 0x18050000 held data. Use the connac2 addresses on connac2.
 
+## When a test set gives "the same failure", and the turnaround as the next place (row 1019, continuation 8)
+
+- **What "the same failure" excludes.** The test set that moved management frames from ALTX0 to AC03 acted: every authentication's w0 read 0x0600003e. The joins failed exactly as before, and the station record named the right peer when each frame left. So neither the hardware queue nor a stale peer entry decides. A test set whose acting is shown in the trace and whose result is unchanged is a clean exclusion: write it down with the evidence of acting, then move to the next place.
+- **Protection is read from two fields before it is suspected.**
+  - The descriptor's RTS bit is w2 bit 9 (`MT_TXD2_RTS`); the status record's RTS timeout is TXS0 bit 17, beside the ACK timeout at bit 16.
+  - On the station: 0 of 7,778 descriptors with RTS, 0 of 1,259 status records with an RTS timeout, 1,153 ACK timeouts.
+  - The threshold mt7921 sets at start is 2347 bytes (`mt7921/init.c:80`).
+  - A registered acknowledgement's response rate is in TXS1 bits 19:16: CCK 1 frames were answered at CCK 1, HE data at legacy OFDM 6 to 24.
+- **The turnaround timing may never be set for the band in use.**
+  - mt792x writes SIFS, the slot and the CCK and OFDM acknowledgement timeouts only in `mt792x_mac_set_timeing()` (`mt792x_mac.c:35-75`), with SIFS taken from `phy->mt76->chandef`.
+  - That function is called by `mt7921_set_channel()`, which runs only on `IEEE80211_CONF_CHANGE_CHANNEL`, and mac80211 does not send that to a driver with channel contexts (mt7921 has them, `mt7921/main.c:1602-1604`). It is also called by the coverage-class setter (`mt792x_core.c:736-749`).
+  - Read the registers on the running card (TMAC CDTR, ODTR and ICR0 at 0x820e4090, 0x820e4094 and 0x820e40a4, through the fixed map) before blaming the radio. `iw phy PHY set coverage N` makes the driver write them without a restart.
+- **What the firmware is told about the BSS, and when.**
+  - Until 1b97dd17 ("mt76: mt7921: fix sta_state incorrect implementation", Sean Wang, 2021-06-12), mt7921 enabled its BSS record at station add, before the authentication. Since then it does so only at association (`mt7921/main.c:868-875`, v7.3.4).
+  - mt7925 sends it before the station record ("should update bss info before STA add", `mt7925/main.c:1180`), with an interframe-space TLV mt7921's BSS record does not have.
+  - So on mt7921 every pre-association frame leaves with no enabled BSS record. A one-change set that puts it back at station add is the test.
+
 ## The state of knowledge, MT7922 (Lite-On 11ad:3804) under Linux 7.3.4, row 1019 (2026-11-30)
 
 - **The symptom.**
@@ -221,8 +238,12 @@ On 5 GHz this card's beacons were heard loud while every frame that is part of a
   - the long-term driver (6.18.65's mt76);
   - the address (no randomisation, the permanent address in use).
 - **Calibration.** Under Linux the firmware fills the same CONN_INFRA SYSRAM span Windows caches: every block non-zero, values differing (a different firmware build and moment). "Linux never calibrates" is not supported there. The firmware-memory part of the Windows cache has no host path.
+- **Excluded since (continuation 8):**
+  - the hardware queue: c13 acted, same failure;
+  - a stale peer entry: the record named the right peer;
+  - RTS protection: never used, never timed out.
 - **Open.**
-  - Whether the queue or the pre-association station record decides (the diagnostic set c13, and the records' content, settle it).
+  - The turnaround: the timing registers (read them) and the BSS record before the first frame (set c14).
   - What the second laptop receives: it has no counters, its kernel lacks ath10k's debugfs.
   - Why the 5 GHz beacons' airtime is a fifth of the expected.
 - **Not tried:** a passthrough to another kernel's driver in a guest (built and proved without the card), and a listener in the house.

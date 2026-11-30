@@ -82,3 +82,5 @@ Each was tested on the machine and put back:
 - On connac2 chips (MT7920, MT7921, MT7922) every non-data frame takes the fixed-rate path (`mt76_connac_mac.c:459-461`) at the lowest basic rate (`:305-365`); until MediaTek's fix (mainline e9fd0a209ff7, linux-7.3.y 11b56b4461 in v7.3.6) its `spe_idx` stayed 0 (`:611-617`), which is one transmit path (WF0) for authentication, association, an access point's replies and beacons, while data uses both.
 - mt7921 joins inside a firmware remain-on-channel (`mt7921_mgd_prepare_tx()`, `mt7921/main.c:1430-1443`); until Mark Anthony Agarro's fix (mainline 6f591a4bb5, 7.3.y 5a16c3533c) it ended right after association, where the 4-way handshake starts.
 - `set_antenna` exists on mt7921 but accepts only 0x1 or 0x3 (`mt7921/main.c:1124-1128`): the second path alone cannot be chosen.
+
+The hotspot built on these findings (the highest channel no other network covers, measured at each start; the card's power saving off only while it serves) is [a hotspot that comes up where devices can join it](hotspot-that-comes-up-where-devices-can-join.md) (row 1016).

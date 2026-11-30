@@ -267,6 +267,25 @@ On 5 GHz this card's beacons were heard loud while every frame that is part of a
 
   An rfkill block of Bluetooth therefore switches the chip's Bluetooth function off. The vendor's Windows side adds a Bluetooth filter driver with its own coexistence settings.
 
+## An exchange the status record cannot show: the RTS the chip adds by itself (row 1019, continuation 10)
+
+- **How an unanswered request to send looks from the host.** If the chip protects a unicast frame with an RTS that nobody answers, the frame never reaches the air. From the host this shows as:
+  - every one of its tries ends alike, with a missing acknowledgement in the status record (not an RTS timeout);
+  - the peer's software sees nothing from the card while it hears the card's broadcast frames (beacons, scan probe requests);
+  - a frame the chip happens not to protect goes through at its first transmission.
+
+  On the station: 21 of 24 acknowledged legacy frames got through at their first transmission, and 382 failed all 15.
+- **A listener's report on the same chip** (Devin Wittmayer, mt76-next "wifi: mt76: connac: honour more of radiotap for injected frames", 2026-11-28, MT7922 over PCIe, captured on the air):
+  - on an MT7922 the chip protects unicast frames with an RTS to the empty peer address of the interface's station entry, which nobody answers;
+  - "Changing the RTS threshold, raising the RTS packet threshold to 0xff, or turning protection off for the monitor's BSS all left the RTS in place";
+  - his patch sets `MT_TXD2_MULTICAST` (descriptor word 2, bit 10) so that such a frame is sent "the way group addressed frames are: once, without RTS protection".
+- **What tells a connac2 firmware about protection** (v7.3.4):
+  - `MCU_EXT_CMD(PROTECT_CTRL)` 0x3e. With protection index 1 it carries the RTS length threshold (mt7921 sends 0x92b, 2347 bytes, at start: `mt7921/init.c:80`) and a packet threshold fixed at 2 (`mt76_connac_mcu_set_rts_thresh`). With index 2 it carries the protection modes (HT mixed-mode, green-field, 40 MHz, ERP per BSSID): mt7615 sends that from the BSS's HT operation mode and `use_cts_prot` (`mt7615/mcu.c:2568-2613`, `main.c:600-602`), and mt7915 sends a BSS protection TLV (`mt7915/mcu.c:4000`).
+  - **mt7921 never sends a protection setting**, so the firmware decides protection alone.
+- **The one-change test is his bit on management frames.** Set `MT_TXD2_MULTICAST` for every unicast management frame (`mt76_connac2_mac_write_txwi_80211`). The chip then sends it once without RTS and without waiting for an acknowledgement.
+  - The sign in the trace: an authentication's w2 reads 0x8000240b instead of 0x8000200b.
+  - The result is read from the peer: its software counting the card's authentications, its answers, the joins. Not from the card's status record, which no longer waits for an acknowledgement.
+
 ## The state of knowledge, MT7922 (Lite-On 11ad:3804) under Linux 7.3.4, row 1019 (2026-11-30)
 
 - **The symptom.**
@@ -301,6 +320,8 @@ On 5 GHz this card's beacons were heard loud while every frame that is part of a
   - the edition's kernel and the firmware's age: the card fails the same under Debian stable 6.12 with firmware 20241106 and Debian unstable 7.3.6 with 20260724, in a guest;
   - transmit power: legacy rows equal or above HE rows.
 - **Per frame:** a fixed-rate legacy frame gets through at its first transmission or not at all (21 of 24 acknowledged at the first).
+- **Excluded on 2026-11-30 (continuation 10):** the transmit path. With the antenna mask 0x1 or 0x2 alone the same failure.
+- **Open:** an RTS the chip adds by itself before unicast frames and nobody answers. Mt7921 never tells the firmware about protection; a listener on another MT7922 saw such RTS frames; set c15 tests it.
   - What the second laptop receives: it has no counters, its kernel lacks ath10k's debugfs.
   - Why the 5 GHz beacons' airtime is a fifth of the expected.
 - **Not tried:** a passthrough to another kernel's driver in a guest (built and proved without the card), and a listener in the house.

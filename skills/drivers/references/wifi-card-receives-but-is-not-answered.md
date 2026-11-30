@@ -178,6 +178,55 @@ On 5 GHz this card's beacons were heard loud while every frame that is part of a
 
   Either not every beacon left, or the counter counts less than the air holds. A second listener counting beacons per second settles which.
 
+## Which hardware queue a frame took, a test set that changes it, and what the firmware was told (row 1019, continuation 7)
+
+- **The queue is in the descriptor's first word.** On connac2, `MT_TXD0_Q_IDX` is bits 31:25 (`mt76_connac2_mac.h:50`). The values (`:25-32`):
+  - 0x00-0x03: the AC queues of WMM set 0. `mt76_connac_lmac_mapping()` maps BK, BE, VI and VO to AC00-AC03, so a management frame at TID 7 shows as AC03.
+  - 0x10: `ALTX0`, which the firmware sends at once, without its power-save buffering (as Felix Fietkau's mt76 commits put it).
+  - 0x11: `BMC0`. 0x12: `BCN0`. 0x13: `PSMP0`.
+
+  An authentication of 30 bytes reads w0 = 0x2000003e on ALTX0 and 0x0600003e on AC03 (0x3e = 62 bytes with the 32-byte descriptor). mt76 picks the queue in `mt76/tx.c:680-688` when the driver sets `MT_DRV_HW_MGMT_TXQ`. mt7921 sets it at `mt7921/pci.c:265`, and nothing else in v7.3.4 reads the flag.
+- **A diagnostic module set is a test, and its acting is shown twice.**
+  - In the binary: the one change is the driver-flags word of mt7921e's `drv_ops`, the first u32 of the local symbol `drv_ops.N` in `.rodata`. It reads 0x31 in the control build and 0x21 in the test build (`readelf -sW` for the symbol, `readelf -x` for its section).
+  - In the trace on the card: the authentication's w0 carries AC03 (0x0600003e) where the shipped driver writes ALTX0 (0x2000003e).
+  - Outcomes:
+    - frames acknowledged and joins working on the other queue: the queue decides;
+    - the same failure on the other queue: it does not, and the next place is what the firmware knows of the peer;
+    - a new failure: the queue matters but the test cannot say how. Load the shipped modules back.
+  - Build it from the tree the shipped modules came from, with only that change, never stacked on other candidates.
+- **The records the driver sends about the peer, with their content.** Dynamic probes on the record functions read their arguments through BTF member chains, and the addresses as six-byte arrays (`peer=+0(info->sta):x8[6]`):
+  - the station record: `mt76_connac_mcu_sta_cmd`; mt7921 passes the `ieee80211_sta` itself, whose `addr` is at offset 0;
+  - the device record: `mt76_connac_mcu_uni_add_dev`, own address `bss_conf->addr` at offset 28;
+  - the BSS record: `mt76_connac_mcu_uni_add_bss`, `vif->bss_conf.bssid`, a pointer.
+
+  Take the offsets from the build's own headers (`tools/offsets.c`) and refuse the probe on another kernel. The address masker must know the array form (`{0x2,0x0,...}`; x8 prints without padding) as well as the colon form. The reader then says, per attempt, whether the station entry the frame left on named the attempt's access point, the card or another address. It never prints the address itself.
+- **A register page proved by its controls can show the other alias is dead.** On the station (2026-11-30), with both control words proved first and last, the host alias 0x7c050000 read all zero and the connac2 bus page 0x18050000 held data. Use the connac2 addresses on connac2.
+
+## The state of knowledge, MT7922 (Lite-On 11ad:3804) under Linux 7.3.4, row 1019 (2026-11-30)
+
+- **The symptom.**
+  - The card hears every network and carries data once associated with the home router on 2.4 GHz.
+  - Its authentications to the router's 5 GHz side go unanswered.
+  - As access point it is found by beacons on 2.4 GHz and its replies are never acknowledged.
+  - Toward a second laptop nothing unicast works on either band, in either role.
+  - Under Windows the same card served that laptop.
+- **What every record agrees on.** No frame the card queues on ALTX0 is ever reported acknowledged (0 of 269, 16 traces); AC-queue frames are (79). The home router's 2.4 GHz side answers ALTX0 authentications without the card ever registering their acknowledgement.
+- **The same band and the same rate to two peers:** the same descriptor, word for word, and the same 14 driver commands.
+- **Ruled out by measurement:**
+  - one transmit path for management frames (MediaTek's spe_idx fix loaded: no change);
+  - the CLC power tables;
+  - two firmware builds;
+  - the 2.4 GHz channel;
+  - Bluetooth;
+  - the long-term driver (6.18.65's mt76);
+  - the address (no randomisation, the permanent address in use).
+- **Calibration.** Under Linux the firmware fills the same CONN_INFRA SYSRAM span Windows caches: every block non-zero, values differing (a different firmware build and moment). "Linux never calibrates" is not supported there. The firmware-memory part of the Windows cache has no host path.
+- **Open.**
+  - Whether the queue or the pre-association station record decides (the diagnostic set c13, and the records' content, settle it).
+  - What the second laptop receives: it has no counters, its kernel lacks ath10k's debugfs.
+  - Why the 5 GHz beacons' airtime is a fifth of the expected.
+- **Not tried:** a passthrough to another kernel's driver in a guest (built and proved without the card), and a listener in the house.
+
 ## Traps, with how each was found
 
 - **Symptom: `/sys/module/cfg80211/parameters/ieee80211_regdom` says one country, the radio uses another.** Cause: it is the module's parameter (the hint given at load), not a domain in force. Fix: read the domains over nl80211 (`NL80211_CMD_GET_REG` dump): the global one and each radio's. Found by: the nl80211 dump showing the card's own domain beside a global `00` (2026-11-29).
@@ -227,6 +276,10 @@ On 5 GHz this card's beacons were heard loud while every frame that is part of a
 - **Symptom: a register read through debugfs returns zeros for a whole 64 KB page, three times.** Cause: not settled. The path was never shown to reach the page: the address may not be decoded in that bus space, or the domain may be asleep. Fix: a control word read through the same path first and last, the run refused as "path not proved" when it reads wrong. Found by: the main session's control over the whole page returning zeros too.
 - **Symptom: a test of a stand-in debugfs passes with any code, or hangs.** Cause: a plain file answers one value for every address, and a FIFO served by a thread can be reopened while the reader still holds it. Fix: run the tool's `main()` in the test's process with a stand-in `open()` that answers per address. No hook in the tool is needed.
 - **Symptom: the second machine's baseline says "as found" after a throwaway access point, yet `lsmod` shows new modules.** Cause: NetworkManager's shared mode loads about 14 netfilter modules for its NAT and leaves them loaded; the baseline compared only Wi-Fi and NetworkManager state. Fix: say so beside the baseline, and list `lsmod` before and after when modules matter. Found by: the other lane's read of the A10.
+
+- **Symptom: a lock is held, and /proc/locks names a process that no longer exists.** Cause: /proc/locks gives the process that took the lock, and with `flock(1)` that is the short-lived `flock` command; the lock stays with the open file its parent keeps. Fix: try that process first, then name the oldest other process that has the lock file open (`find /proc/[0-9]*/fd -maxdepth 1 -lname FILE`, one process, 0.1 s), leaving out the asking script and its own children. Found by: a test that held a lock from its own shell and read "not listed".
+- **Symptom: a comparison of a vendor file's memory image covers 368 of 1,912 bytes and calls it complete.** Cause: each section of the file is followed by a 5-byte trailer, so a walker that expects the next section right after the data stops after the first. Fix: step over the trailer, and print the bytes covered against the span expected. Found by: the comparison's own "offsets 0x4c-0x797" against the 0x4c-0x7c3 the structure reader lists.
+- **Symptom: a second machine's ath10k radio has no counters to read (`/sys/kernel/debug/ieee80211/phy0` empty).** Cause: the edition's kernel, built from Debian's configuration, has `CONFIG_ATH10K_DEBUGFS`, `CONFIG_ATH10K_DEBUG`, `CONFIG_ATH10K_TRACING` and `CONFIG_CFG80211_DEBUGFS` off and `CONFIG_MAC80211_DEBUG_MENU` off. Fix: read what nl80211 gives without them: the survey's busy, receive and transmit time per channel, and the access point software's own lines. Found by: the main session's read of the A10, 2026-11-30.
 
 ## Perks of the part
 

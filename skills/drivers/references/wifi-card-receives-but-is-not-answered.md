@@ -219,6 +219,30 @@ On 5 GHz this card's beacons were heard loud while every frame that is part of a
   - mt7925 sends it before the station record ("should update bss info before STA add", `mt7925/main.c:1180`), with an interframe-space TLV mt7921's BSS record does not have.
   - So on mt7921 every pre-association frame leaves with no enabled BSS record. A one-change set that puts it back at station add is the test.
 
+- **Split the acknowledgements by rate before anything else.**
+  - On the station, after association on the AC queues: HE-SU data under rate control came back acknowledged 87 of 99 times. Legacy fixed-rate frames: CCK 1 Mb/s 21 of 319, OFDM 6 Mb/s 0 of 323 (the kit's `ack-table.py`).
+  - The responses to HE frames are themselves legacy OFDM (TXS1 RESP_RATE), so the receiver works in the turnaround after a multi-stream frame. What fails is the single-stream legacy frame, which on connac2 leaves on the fixed-rate path.
+  - Power and timing did not separate the groups once the rate is known.
+- **What a connac2 driver tells the firmware about the front end: almost nothing.**
+  - `WF_RF_PIN_CTRL` (`MCU_EXT_CMD` 0xbd, event 0x9a) is the radio-kill pin: initialised at start and polled for rfkill (`mt7921/main.c:263`, `:1543`), and only when the chip capabilities say so.
+  - Of the efuse, mt7921 reads only the HW-type byte at 0x55b for its CLC choice (`mt7921/mcu.c:430`). `MT_EE_WIFI_CONF` (0x07c) is defined and never read.
+  - `EFUSE_BUFFER_MODE` with `EE_MODE_EFUSE` and `EE_FORMAT_WHOLE` (`mt7921/mcu.c:947-960`) leaves the whole front-end configuration to the firmware's own reading of its efuse.
+  - The siblings read front-end fields themselves: mt7615 its external-PA flag (`mt7615_ext_pa_enabled`), mt7915 its TSSI and path bits of `MT_EE_WIFI_CONF`.
+- **The interframe-space TLV of the BSS record** (`UNI_BSS_INFO_IFS_TIME`, tag 23):
+  - It has slot, SIFS, RIFS and EIFS fields, each with a valid flag.
+  - mt7925 fills only the slot (`mt7925/mcu.c:3177-3189`). mt7996 fills all four with SIFS 10 µs on every band (EIFS 78 on 2.4 GHz, 84 on 5 GHz).
+  - mt792x writes 16 µs into the TMAC register for 5 GHz, so the TLV's field and the register do not count SIFS the same way.
+  - No connac2 driver sends tag 23, and the MT7922 firmware's image is encrypted, so whether it takes the TLV is unknown. On mt7921 the BSS record that would carry it leaves only at association, so the TLV alone cannot act before authentication.
+- **The vendor's Windows driver for the same question** (names only, no values; the INF sets none of these, so they run at the driver's defaults):
+  - calibration: `CalibrationOption`, `FullCalibrationOffloadEnable`, `EnablePowerOnCalEnhancement`, `EfuseBufferModeCal`;
+  - software antenna diversity: `SwAntDvstToggle`, `SwAntDvstStatPeriodThr`, `SwAntDvstTputThr`;
+  - `FccAntGain`, `RtsThresh`, `BGProtection`;
+  - channel switching done by the firmware: `ChannelSwitchOffloadToFW`, `SwitchChannelOffloadEnable`;
+  - `DynamicTxEnhanceSwitching`, `StreamMode`.
+
+  The INF sets `ShortSlot` to 1. The module of row 1019 (14c3:7922, subsystem 11ad:3804, Lite-On) installs the INF's default MT7922 section, with no module-specific mode. The INF names nine `mtkwl*.dat` files with no description; they carry no readable strings.
+- **A listener's report on the same chip** (linux-wireless, 2026-11-28, Devin Wittmayer's mt76-next series on injected frames): on an MT7922 "when the chip protects unicast frames, the RTS goes to the empty peer address of the interface's station entry", and "on a protected channel" it sends that RTS before an injected unicast frame that wants an ack. The chip can add protection on its own. A status record with no RTS timeout does not prove no RTS left the card; only a listener does.
+
 ## The state of knowledge, MT7922 (Lite-On 11ad:3804) under Linux 7.3.4, row 1019 (2026-11-30)
 
 - **The symptom.**
@@ -242,8 +266,14 @@ On 5 GHz this card's beacons were heard loud while every frame that is part of a
   - the hardware queue: c13 acted, same failure;
   - a stale peer entry: the record named the right peer;
   - RTS protection: never used, never timed out.
+- **Excluded on 2026-11-30 (continuation 8):**
+  - the BSS record before the first frame: set c14 acted, same failure;
+  - the driver's turnaround timing: its writes do not land on the MT7922, and the coverage class changed nothing.
 - **Open.**
-  - The turnaround: the timing registers (read them) and the BSS record before the first frame (set c14).
+  - Why legacy single-stream frames fail while HE frames are acknowledged (88% against 3%): the transmit path legacy frames take (WF0 alone is a kit step; chain 1 reads 13 dB lower on 5 GHz).
+  - Protection the chip adds by itself (seen by a listener on another MT7922).
+  - What the Windows driver hands the firmware: the calibration cache, calibration options, software antenna diversity, and the firmware build it runs.
+  - Whether the failure follows the card or this kernel: the card passed to a guest with Debian's own kernels.
   - What the second laptop receives: it has no counters, its kernel lacks ath10k's debugfs.
   - Why the 5 GHz beacons' airtime is a fifth of the expected.
 - **Not tried:** a passthrough to another kernel's driver in a guest (built and proved without the card), and a listener in the house.
@@ -301,6 +331,8 @@ On 5 GHz this card's beacons were heard loud while every frame that is part of a
 - **Symptom: a lock is held, and /proc/locks names a process that no longer exists.** Cause: /proc/locks gives the process that took the lock, and with `flock(1)` that is the short-lived `flock` command; the lock stays with the open file its parent keeps. Fix: try that process first, then name the oldest other process that has the lock file open (`find /proc/[0-9]*/fd -maxdepth 1 -lname FILE`, one process, 0.1 s), leaving out the asking script and its own children. Found by: a test that held a lock from its own shell and read "not listed".
 - **Symptom: a comparison of a vendor file's memory image covers 368 of 1,912 bytes and calls it complete.** Cause: each section of the file is followed by a 5-byte trailer, so a walker that expects the next section right after the data stops after the first. Fix: step over the trailer, and print the bytes covered against the span expected. Found by: the comparison's own "offsets 0x4c-0x797" against the 0x4c-0x7c3 the structure reader lists.
 - **Symptom: a second machine's ath10k radio has no counters to read (`/sys/kernel/debug/ieee80211/phy0` empty).** Cause: the edition's kernel, built from Debian's configuration, has `CONFIG_ATH10K_DEBUGFS`, `CONFIG_ATH10K_DEBUG`, `CONFIG_ATH10K_TRACING` and `CONFIG_CFG80211_DEBUGFS` off and `CONFIG_MAC80211_DEBUG_MENU` off. Fix: read what nl80211 gives without them: the survey's busy, receive and transmit time per channel, and the access point software's own lines. Found by: the main session's read of the A10, 2026-11-30.
+
+- **Symptom: registers the driver writes read zero before and after the write, while their neighbours in the same window read live values.** Cause: on the MT7922 the TMAC timing registers mt792x writes (CDTR, ODTR, ICR0, TRCR0 at 0x820e4090-0x820e40a4) do not hold what is written: the chip keeps its interframe timing elsewhere, under the firmware. The write itself runs unconditionally once the interface is up, through the same fixed map as the read. Fix: none on the driver's side. Read a register back before using it as a lever (the kit's timing-read.py); a write that does not read back is no lever. Found by: the main session setting the coverage class over nl80211 (which calls the write) and reading the four registers before and after.
 
 ## Perks of the part
 

@@ -20,6 +20,24 @@ Every file a program reads is smaller, so the same machine does the same work wi
 The saving compounds where the same files are read again and again: builds, package checks, and AI agents that read the same headers, settings and scripts at every step.
 Nothing is lost: the complete human-authored source stays available beside the machine form.
 
+**Read less, measured** on the same laptop, switching one installation between its Lean Code files and the original files (37,587 files) and back, five paired runs:
+
+| Work | Not read with Lean Code, each time |
+|---|---|
+| Reading every installed file once (a package check; a backup or a virus scan reads the same files) | 67.6 MB and 1,230 read calls |
+| A small C and C++ build with many system headers | 614 KB |
+| A system script run to its end | about 19 KB |
+| A program opened (Dolphin, Konsole, System Settings) | about 11 KB |
+| A start of the computer to the desktop | about 1 MB (estimated from one start, not a paired measurement) |
+
+**Over a year** the small amounts add up. Two approximations, with the counts we assumed so anyone can put in their own:
+
+| | Regular use | Heavy use (a developer's or an AI agent's workstation) |
+|---|---|---|
+| Assumed each day | 1 start, 40 programs opened, 150 scripts run; every file read once a week | 2 starts, 150 programs, 2,000 scripts, 200 small builds; every file read once a day |
+| Not read in a year | about 5 GB and 190,000 read calls | about 85 GB and 2.1 million read calls |
+| Of which | full reads 3.5 GB, scripts 1.1 GB, starts 0.4 GB, programs 0.2 GB | builds 45 GB, full reads 25 GB, scripts 14 GB, starts 0.7 GB, programs 0.6 GB |
+
 **Measured** on the 2016 A10 laptop (AMD A10-9600P, GCC 16.2.0-3, five interleaved rounds, medians against Debian's own libstdc++ headers, 864 files):
 
 | Task | Lean Code headers (comment-only lines removed) |

@@ -1904,6 +1904,12 @@ On WebGPU two of the seven surfaces get their photograph before any procedure is
   Fix: put the template on that list (one template for several operators, the operator's name its `{s}`, as "{s} version {d} is not known"), then `core-catalogue.tsv` from `wz messages`, `tools/gen-coremessages.py`, the template and the nine catalogues by hand, and `po-check.sh`.
   Found by: reading how the core packs an operator's refusal (`keepRefusal`, `msg.pack`) before calling the catalogue whole.
 
+### The fifteenth round: a fitted texture's relief by its kind (row 1022)
+
+Daniel looked at the fourteenth round's pairs and said what bark and a brick wall must be: bark's dark parts are its fissures, sunk, each wall as its shading shows it, its knots popped and the rest at the screen; the brick popped, its edge rounded over into a mortar u whose bottom alone sinks, the mortar light grey, never white.
+The recipe, the two new operators (`Carve`, `Swirl`), the readings, the checks and the traps are on their own page: [a fitted texture's relief by its kind](fitted-texture-relief-by-kind.md).
+One correction to the fourteenth round's recipe above: draw the pair with `--eye-width 1920`, or the approved ranges are scaled by the picture's own width (that round's pairs carried 5.3 pixels for 10).
+
 ### Where the procedures stop (so far)
 
 On .kkrieger's own textures, which are procedures, the reverse now gets the material at a glance for the plain noises, the regular repeats and the walls in a bond, and a recognisable drawing for the wood and the carved ornament; nothing is right close up.

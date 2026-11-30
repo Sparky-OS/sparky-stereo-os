@@ -1161,6 +1161,18 @@ HDMI®, HDMI® High-Definition Multimedia Interface and the HDMI® Logo are trad
 - **tabler-icons** 3.51.0 (MIT; Paweł Kuna), **bootstrap-icons** 1.13.2 (MIT; The Bootstrap Authors) and **Material Design Icons** 5 (the Pictogrammers Icon Group; the icons Apache 2.0, the font build MIT, Austin Andrews; as Debian packages it, Julian Gilbey): the fonts three procedures of the "procedures from pixels" page call glyphs from, in the test machine since milestone 10 so that those procedures are drawn by both programs.
 - **plutovg's rasteriser without a long jump** (milestone 10): the copy Stereo Werkkzeug's build makes of `plutovg-ft-raster.c` (Samuel Ugochukwu, MIT; FreeType's grey rasteriser as plutovg carries it) keeps a band's overflow as a flag, after FreeType's own `ftgrays.c` (David Turner, Robert Wilhelm and Werner Lemberg), which sends cells that do not fit to a last cell "used as dumpster and limit".
 
+## A fitted texture's relief by its kind (row 1022, 30 November 2026)
+
+Stereo Werkkzeug's fitter gives bark and a brick wall the relief Daniel Campos Ramos described for each (the person says the kind; skill `stereo-two-cameras`, `references/fitted-texture-relief-by-kind.md`). It builds on:
+
+- **Michael S. Langer and Steven W. Zucker**, "Shape-from-shading on a cloudy day" (Journal of the Optical Society of America A 11(2), 467-478, 1994): under diffuse light a point's brightness follows how much of the sky it sees, so on an evenly lit surface the dark of a hollow is its depth. The bark's cut takes that principle (Daniel: "the dark parts on the photocraft are sunk"); the paper's own recovery of depth from a visibility field is not used.
+- **Nobuyuki Otsu**, "A Threshold Selection Method from Gray-Level Histograms" (1979), again: the fissures as the dark side of the threshold on a place's darkness against its neighbourhood, and the neighbourhood itself as the one whose darkness the threshold separates best (Otsu's eta).
+- **Josef Bigun and Gösta Granlund** (1987) and **Michael Kass and Andrew Witkin** (1987), again: the structure tensor, here reading where a bark's lines turn round a knot.
+- **Farbrausch**: werkkzeug3's `Twirl` (the twirled letters of .kkrieger) is the idea behind `Swirl`, which turns a picture about a place of the whole picture instead; no code of it is copied.
+- **Rows 473y and 473z** (the edition's earlier stereo textures, which Daniel preferred for the brick): the share of a brick over which their relief rises from the joint to the face (0.164) is the width of the brick's rounded edge.
+- **Poly Haven** ([polyhaven.com](https://polyhaven.com), CC0): Bark Brown 01 (Rob Tuytel), the second bark photograph, lit from one side, besides Bark Brown 02 and Red Brick 03 (Rob Tuytel), as Poly Haven's own records name the author.
+- **Robbie Sproule** ([Bark 1](https://commons.wikimedia.org/wiki/File:Bark_1_(5735218947).jpg), CC BY 2.0), again: its left eye was measured beside the barks (how a fissure's two walls differ under daylight); it is not shipped.
+
 ## Convertibles and small dense panels (ORDER 567, 2026-11-14)
 
 The first scale of a built-in panel, the on-screen keyboard of a computer with a tablet mode and the panels that hide in tablet mode build on other people's work, named from each project's own records:

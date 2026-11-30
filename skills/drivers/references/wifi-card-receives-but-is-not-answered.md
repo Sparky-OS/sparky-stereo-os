@@ -119,6 +119,30 @@ On 5 GHz this card's beacons were heard loud while every frame that is part of a
 - **Whether the card's efuse is written, without an unsigned module:** v7.3.4 reads one efuse block while the firmware starts (`mt7921_load_clc()` for the hardware type) and ignores the answer's valid flag (fixed in openwrt/mt76 1152058a, Felix Fietkau, 2026-10-28: "For an unwritten efuse block, mt7921_load_clc() thus selects the CLC records by an undefined hardware type"). A probe at `mt7921_mcu_parse_response()`'s entry filtered on the command 0x101ed (`MCU_EXT_QUERY(EFUSE_ACCESS)`) reads the payload after the 36-byte `struct mt76_connac2_mcu_rxd`: address, valid flag and the block's 16 bytes (`struct mt7921_mcu_eeprom_info`, `mt7921/mcu.h:41-45`). Record a reload of mt7921e alone (`rmmod mt7921e; modprobe mt7921e`: its helper modules, and the probes on them, stay).
 - **Proof without the card:** a medium of your own on hwsim's netlink can drop one kind of frame from one radio (beacons and probe responses, authentication, association responses, EAPOL); each stops the peer at a known step, and dropping the card's or the access point's authentication separates "not on the air" from "not heard back" for the mirror.
 
+## A vendor driver's runtime data file and the adapter's registry, read as witnesses (row 1019, continuation 5)
+
+- **What can be said from structure alone.**
+  - Measure the size, the non-zero bytes and the entropy: about 4.3 bits per byte is structured, near 8 is encrypted or compressed.
+  - Find the runs and the repeats. Look for a layout that explains the whole file: here a header, then sections of a count byte, that many 16-byte {u32 address, u32 length} entries, a u32 total equal to the sum, and that much data.
+  - Prove the layout by its own arithmetic (every total equals its lengths, the last section ends at the file's end), then check whether addresses read twice hold the same bytes. If they do, the file is one consistent image.
+  - Place every address. mt76's register maps name the pages (`mt7921/pci.c` fixed map; `mt7925/pci.c:219`: 0x7c050000 is CONN_INFRA SYSRAM). The RAM code's region table gives the firmware's load addresses (the region list mt76 parses for loading).
+  - A region whose feature set has bit 0 (`FW_FEATURE_SET_ENCRYPT`) is encrypted, so the file cannot be compared with the image's initial bytes.
+  - The driver's own strings beside the file's name say what it is for. Here: write and read a "fact cal" file, a register read and write through the firmware, a "fact cal set" command, and "pre-cal" actions. That makes it a calibration cache.
+- **The limits.**
+  - Which field is which, and what the driver does with a value, are not in the file. A shape that matches a known calibration (per-group records, two halves per record, values changing smoothly) is a reading, not a proof.
+  - Such a file carries the card's own address: blank it before printing anything, and never copy the file or its bytes into a commit, a skill or a report.
+- **What the family does on the host and mt7921 does not** (v7.3.4):
+  - mt7615 enables the firmware's calibration cache at start (`MCU_EXT_CMD(CAL_CACHE)`, `mt7615/mcu.c:1509-1520`, `:1730`) and hands it RX DC offset and TX DPD data (`RXDCOC_CAL`, `TXDPD_CAL`, `:2354`, `:2475`).
+  - mt7915 hands it group pre-calibration ("Rx DCOC, RSSI DCOC, Tx TSSI DCOC, Tx LPFG, Tx FDIQ, Tx DCIQ, Rx FDIQ, Rx FIIQ, ADCDCOC") and per-channel DPD from flash (`GROUP_PRE_CAL_INFO`, `DPD_PRE_CAL_INFO`, `mt7915/mcu.c:2979-3035`, `:3126-3170`).
+  - mt7921 sends none of them.
+- **Reading the same memory under Linux without a restart.** mt7921's debugfs `regidx`/`regval` read CONN_INFRA addresses through the L1 remap window (`mt7921/pci.c:136-139`, `mt7921/mt7921.h:227-237`). The firmware's own memory has no host path in mt7921 (`Access currently unsupported address`). Reading it needs a firmware register-read command, which connac defines (`MCU_CE_CMD_REG_READ` 0xc0, `MCU_UNI_CMD_REG_ACCESS` 0x0d, used by `mt7925/mcu.c:118-122`) and mt7921 never sends.
+- **The adapter's registry from a mounted Windows disk, without Windows:**
+  - The class key `Class\{4d36e972-...}\NNNN` of the SYSTEM hive (the current control set) holds the driver's version and install section.
+  - It holds only the settings the INF or the user set: a name absent there runs at the driver's built-in default, which no file states.
+  - It holds a few runtime records the driver writes back (here `LastBand` and `LastChannel`: the band and channel of the last connection).
+  - The `Enum\PCI\...` key holds identifiers to mask (the address, the instance).
+  - It does not hold calibration data, the driver's defaults, or anything about the radio's state beyond those runtime records.
+
 ## Traps, with how each was found
 
 - **Symptom: `/sys/module/cfg80211/parameters/ieee80211_regdom` says one country, the radio uses another.** Cause: it is the module's parameter (the hint given at load), not a domain in force. Fix: read the domains over nl80211 (`NL80211_CMD_GET_REG` dump): the global one and each radio's. Found by: the nl80211 dump showing the card's own domain beside a global `00` (2026-11-29).
@@ -160,6 +184,9 @@ On 5 GHz this card's beacons were heard loud while every frame that is part of a
 - **Symptom: in the guest the second join of a run stops at "key exchange done, no address".** Cause: the peer's profile waited for DHCP from NetworkManager's shared mode on the access point's side, which a join a few seconds after the last did not get within 30 s under load; nothing about the radio. Fix: the peer's `--ip none` (default): connected once the key exchange is done; `--ip dhcp` keeps the address step as an option.
 
 - **Symptom: `flock: cannot open lock file /var/tmp/a10-bench.lock: Permission denied` for root.** Cause: `flock FILE` opens with O_CREAT, and with `fs.protected_regular` at 1 or 2 the kernel refuses even root an O_CREAT open of another user's file in a world-writable sticky folder such as /var/tmp (the station runs 2). A lock file made by one user's job then locks every root job out. Fix: open an existing lock file without O_CREAT (`exec 9<FILE; flock -w S 9`), create it only when it is missing. Found by: the guest proof with the station's value (`sysctl -w fs.protected_regular=2`; the guest boots with 0, where it never shows); the proof's own checks fell into it first.
+
+- **Symptom: a Windows driver's MT7922 firmware placed in /lib/firmware gives "Message 00020001 (seq N) timeout" again and again under mt7921e.** Cause: the Windows build of the RAM code does not answer Linux's first unified command (0x00020001, `MCU_UNI_CMD(DEV_INFO_UPDATE)`). Fix: none; that build cannot be tried under mt7921e. Found by: the main session's load of the Windows firmware pair (2026-11-30), and the same symptom in a linux-wireless report of 2025-10-04 on a Vivobook with the ASUS Windows package's files.
+- **Symptom: records read out of a vendor file look misaligned by one byte (their flags read zero).** Cause: an array's base address fell at an odd file offset; counting records from the file's own runs of non-zero bytes put the boundary one byte late. Fix: convert each address to its file offset through the section's own address table before cutting records. Found by: a layout check that read every record's flag as 0 until the offsets were taken from the table.
 
 ## Perks of the part
 

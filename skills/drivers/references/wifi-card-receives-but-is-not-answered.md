@@ -143,6 +143,41 @@ On 5 GHz this card's beacons were heard loud while every frame that is part of a
   - The `Enum\PCI\...` key holds identifiers to mask (the address, the instance).
   - It does not hold calibration data, the driver's defaults, or anything about the radio's state beyond those runtime records.
 
+## Reading a join from both ends, and reads that prove their own path (row 1019, continuation 6)
+
+- **Compare a frame that got through with one that did not, on one band at one rate, before anything else.** Lay the two side by side:
+  - the transmit descriptor word by word (every field of `mt76_connac2_mac.h:50-128`);
+  - the status record (`:141-174`) and the firmware's TX_DONE event;
+  - every command the driver sent between the join's start (`rdev_auth`) and the first frame: station record, channel request and grant.
+
+  Name each field that differs and what it tells the firmware. The kit's `compare-frames.py` does this from two traces.
+- **Measured on the station (2026-11-30).**
+  - An authentication answered by the home router and one ignored by a laptop (the A10), both at 2412 MHz and CCK 1 Mb/s, were the same descriptor and the same 14 commands with the same values.
+  - Across 16 traces, no frame the card queued on the `ALTX0` hardware queue was ever reported acknowledged: 269 ACK timeouts, 0 acknowledged, on both bands, to every peer, as client and as access point. ALTX0 carries authentication, association requests, probe responses, authentication replies and deauthentications.
+  - Frames on the AC queues, after association, were acknowledged 79 times, among them fixed-rate CCK 1 Mb/s action frames to the same router.
+  - The home router on 2.4 GHz answered authentications whose own status still said "not acknowledged" when the answer came (tx_cnt 12, then flushed by the ROC's end). So that link worked without the card ever hearing an acknowledgement of its management frames.
+  - The frames the firmware builds itself (scan probe requests, beacons through `BCN0`) reached the laptop at -37 to -42 dBm.
+- **Where the driver decides the queue** (v7.3.4):
+  - `mt76/tx.c:680-688`: with `MT_DRV_HW_MGMT_TXQ` (`mt7921/pci.c:265`), a management frame goes to `MT_TXQ_PSD` before the station has rates, or when it is not bufferable, a deauthentication or disassociation, or off-channel;
+  - `mt76_connac_mac.c:539-541` writes that queue as `MT_LMAC_ALTX0`;
+  - the beacon goes through `BCN0` with the global wcid (`mt7921/mcu.c:1261-1316`).
+
+  openwrt/mt76 up to 2026-11-27 has no fix for frames on ALTX0 going unacknowledged. 8096810d keeps an access point's Null frame on its AC queue (mt7996's power-save buffering); 0898393e and 1383b554 move more frames onto ALTX.
+- **A retry gap is a witness only where the status latency is known.** An acknowledged try waits `IEEE80211_AUTH_TIMEOUT_SHORT` (100 ms) after its status, so a gap under 90 ms is always "not acknowledged". A longer gap means "acknowledged" only when an unacknowledged try reports fast. The card does on 5 GHz (10 to 11 ms). At 1 Mb/s on 2.4 GHz it does not: 15 transmissions with binary exponential backoff took 41 to 104 ms, once 477 ms. Read such a gap as unclear, and settle it with the transmitter's own status record when you have one.
+- **A read that returns only zeros proves nothing until its path is proved.** Read a control word through the same path in every run, one whose value is known and non-zero, and refuse the run when it reads wrong. For mt7921's debugfs `regidx`/`regval` and its L1 window, two candidates:
+  - `MT_HW_CHIPID` 0x70010200, which the driver itself reads at probe through the window (`mt7921/pci.c:410-415`);
+  - CONN_INFRA's WFSYS reset register, 0x18000140 on connac2 (`mt792x_dma.c:603-613`): bits 0 and 4 set while the card runs.
+
+  Place the address first. 0x7c05004c matches no fixed-map entry (`mt7921/pci.c:68-145`) and falls into the L1 range 0x7c000000-0x7c3fffff. The connac2 driver addresses CONN_INFRA as 0x18xxxxxx; 0x7c0xxxxx is the alias mt7925 and the host-side fixed map use.
+- **A beacon's airtime from the radio's own counter.** mt76 adds the MIB transmit time (`MT_MIB_SDR36`, microseconds, `mt792x_mac.c:232-247`) to the channel's state, and the survey's `time_tx` is that in milliseconds (`mac80211.c:1201`).
+  - Expected for 900 s of beacons at 102.4 ms: 8,789 beacons.
+  - 2.4 GHz: 8,789 × 2.85 ms is about 25 s, for a 332-byte beacon at 1 Mb/s with a long preamble.
+  - 5 GHz: 8,789 × 0.49 ms is about 4.3 s, for a 348-byte beacon at 6 Mb/s.
+  - Size the beacon from the card's own probe responses, the same elements without the TIM.
+  - Measured: 14.3 s on channel 1, and 0.69 to 0.92 s per 900 s on 5 GHz.
+
+  Either not every beacon left, or the counter counts less than the air holds. A second listener counting beacons per second settles which.
+
 ## Traps, with how each was found
 
 - **Symptom: `/sys/module/cfg80211/parameters/ieee80211_regdom` says one country, the radio uses another.** Cause: it is the module's parameter (the hint given at load), not a domain in force. Fix: read the domains over nl80211 (`NL80211_CMD_GET_REG` dump): the global one and each radio's. Found by: the nl80211 dump showing the card's own domain beside a global `00` (2026-11-29).
@@ -187,6 +222,11 @@ On 5 GHz this card's beacons were heard loud while every frame that is part of a
 
 - **Symptom: a Windows driver's MT7922 firmware placed in /lib/firmware gives "Message 00020001 (seq N) timeout" again and again under mt7921e.** Cause: the Windows build of the RAM code does not answer Linux's first unified command (0x00020001, `MCU_UNI_CMD(DEV_INFO_UPDATE)`). Fix: none; that build cannot be tried under mt7921e. Found by: the main session's load of the Windows firmware pair (2026-11-30), and the same symptom in a linux-wireless report of 2025-10-04 on a Vivobook with the ASUS Windows package's files.
 - **Symptom: records read out of a vendor file look misaligned by one byte (their flags read zero).** Cause: an array's base address fell at an odd file offset; counting records from the file's own runs of non-zero bytes put the boundary one byte late. Fix: convert each address to its file offset through the section's own address table before cutting records. Found by: a layout check that read every record's flag as 0 until the offsets were taken from the table.
+
+- **Symptom: a peer's retry gaps say "acknowledged, no answer" while the transmitter's own status says every try timed out.** Cause: the gap rule assumed an unacknowledged try reports at once; at 1 Mb/s on 2.4 GHz the status took up to about 100 ms, as long as the 100 ms wait after an acknowledged try. Fix: read gaps of 90 to 600 ms off 5 GHz, or with no frequency known, as unclear (`peer_steps.py --freq`, `count_joins.py --freq`). Found by: the card's trace beside its own kernel lines on channel 1, where every try with a ~95 ms gap carried `ACK_TIMEOUT` and tx_cnt 15.
+- **Symptom: a register read through debugfs returns zeros for a whole 64 KB page, three times.** Cause: not settled. The path was never shown to reach the page: the address may not be decoded in that bus space, or the domain may be asleep. Fix: a control word read through the same path first and last, the run refused as "path not proved" when it reads wrong. Found by: the main session's control over the whole page returning zeros too.
+- **Symptom: a test of a stand-in debugfs passes with any code, or hangs.** Cause: a plain file answers one value for every address, and a FIFO served by a thread can be reopened while the reader still holds it. Fix: run the tool's `main()` in the test's process with a stand-in `open()` that answers per address. No hook in the tool is needed.
+- **Symptom: the second machine's baseline says "as found" after a throwaway access point, yet `lsmod` shows new modules.** Cause: NetworkManager's shared mode loads about 14 netfilter modules for its NAT and leaves them loaded; the baseline compared only Wi-Fi and NetworkManager state. Fix: say so beside the baseline, and list `lsmod` before and after when modules matter. Found by: the other lane's read of the A10.
 
 ## Perks of the part
 

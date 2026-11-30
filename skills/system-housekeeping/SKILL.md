@@ -163,6 +163,7 @@ A reviewer's lesson from its first use (ORDER 617c): build outputs of delivered 
 The engine that keeps what failed lets the person dismiss a problem, and the Problems page of System Settings lists the current and the dismissed ones.
 [Dismiss, Bring back and the page](references/problems-dismiss.md) says what each scope does (a failed service of this boot stays dismissed when it fails the same way after a reboot), the one store the notifier and the page share, and the traps met.
 [A problem that says its cause](references/problems-cause-not-retry.md) is the recipe for a failure whose cause stays: its own message, no blind "Repair starts it again", an `ExecStopPost=` for a unit that ends well, and fixtures from real journals.
+Its section [A remedy the person can finish](references/problems-cause-not-retry.md#a-remedy-the-person-can-finish-row-1024-2026-11-30) gives the two kinds of remedy (a repair the machine runs, a place in the person's session with its own button), how a package registers each, the rule that no problem is kept with a button that cannot clear it, and the audit recipe; load it when a Repair "did not work" and the problem stays.
 [A library that tells the person](references/problems-from-a-library.md) is the recipe for a shared library inside any program (Mesa's GLX): the keys `stereo-pair:PROGRAM` and `zink-without-dri3` of `libglx-mesa0`, the engine opened at run time, its command for a 32-bit program, and the catalogs in a `Multi-Arch: same` package.
 
 ## Lessons from the lanes, October to November 2026

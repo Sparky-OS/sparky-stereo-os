@@ -196,6 +196,88 @@ In addition to WebDAV through GVfs, test the installed VLC libsecret keystore an
   **Fix:** on the disposable Xorg greeter, focus the password field and use the greeter's own Xauthority with `xdotool` reading the protected fixture file. Use the real login and PAM stack for the measurement.
   **Found by:** the journal contained password authentication failures for the synthetic user despite the displayed field. The focused delivery using the same fixture allowed PAM to start the session.
 
+## A step that needs the person's answer waits for it
+
+An automatic login gives PAM no password.
+`pam_kwallet5` logs `open_session called without kwallet5_key` and starts no KDE Wallet ([kwallet-pam 6.7.4 `pam_kwallet.c`](https://invent.kde.org/plasma/kwallet-pam/-/blob/v6.7.4/pam_kwallet.c#L570)), and GNOME Keyring's `login` collection stays locked.
+A step that must read the old store and write KDE Wallet therefore needs two answers from the person, each in that store's own window.
+Waiting for them is not a failure; nothing is kept and no unit fails while a window waits.
+The wallet session package does this since 0.2.9 (queue row 1031).
+
+1. Ask each locked store through the Secret Service: `Unlock(collections)` returns a prompt object, and `Prompt('')` on it shows the store's own window: "Unlock Login Keyring" for GNOME Keyring, "KDE Wallet Service" for KDE Wallet.
+   Ask the store you read first; when the person refuses it, the second question is never asked.
+2. Wait in a GLib main loop (python3-dbus `DBusGMainLoop` with python3-gi) for `org.freedesktop.Secret.Prompt.Completed(dismissed, result)`, which the store sends to the caller only, for `org.freedesktop.Secret.Service.CollectionChanged`, and for `NameOwnerChanged` of the store's bus name.
+   The [Secret Service specification](https://specifications.freedesktop.org/secret-service/latest/prompts.html) says the service emits `Completed` once the user has provided what the prompt asked, and either the user or the client can dismiss it.
+   There is no time limit and no poll: the unit's `CPUUsageNSec` did not move while a window waited 60 s.
+3. End the wait on SIGTERM, SIGHUP and SIGINT with `GLibUnix.signal_add` (PyGObject 3.58 warns that `GLib.unix_signal_add` is deprecated), and remove those sources after the wait, so a signal during the work itself keeps its default meaning.
+4. When a store was not opened (the window refused or closed, the store gone from the bus, the session ended), exit 0 and keep one `notice` in the problems engine, its own severity for a state that is not a failure, with an action that runs the step again.
+   Hold the stop signals while the notice is written, or a logout kills the engine first (trap below).
+   While a window waits nothing is kept: clear the step's own earlier record when the window appears.
+   The next login asks again, and the step's own success clears the notice.
+   Real failures (a wrong owner, a read-back that differs, a save not observed) stay `degraded` with Retry.
+5. In an automatic login start KDE Wallet with `StartServiceByName("org.kde.secretservicecompat")`, kwallet6's own activation file.
+   In a password login wait for the PAM instance instead: a D-Bus activated `ksecretd` would race it, and the PAM instance only wins the name by replacing it (KWallet 6.32 `src/runtime/ksecretd/main.cpp` lines 293-296, bug 509680).
+6. Make the unit `Type=exec`.
+   A `Type=oneshot` unit has no start timeout by default, so a waiting oneshot holds a start job for as long as the person takes, and for a oneshot SIGTERM is not a clean exit, so a logout would leave it failed ([systemd.service(5)](https://www.freedesktop.org/software/systemd/man/latest/systemd.service.html), `TimeoutStartSec=` and `SuccessExitStatus=`).
+   A target also gets `After=` on every unit it wants ([systemd.target(5)](https://www.freedesktop.org/software/systemd/man/latest/systemd.target.html), default dependencies), so a oneshot in `graphical-session.target.wants` holds that target, and with it XDG autostart, session restoration and the problems notifier, until it ends.
+7. Load PyGObject only when a window must be waited for; a login whose stores PAM opened then does no more than before.
+
+Where the signals come from, read in the sources Debian ships:
+
+- KWallet 6.32, `src/runtime/ksecretd/kwalletfreedesktopprompt.cpp`: `Completed` with `dismissed` false after the wallet opens (lines 113-128); `Dismiss()` sends it with `dismissed` true (lines 38-56), called when the open returns a negative handle, that is when the person cancels or closes the window (lines 100-101).
+  `kwalletfreedesktopservice.cpp`: `promptUnlockCollection` emits `CollectionChanged` (lines 453-460, 850-852).
+  The PAM path (`ksecretd.cpp`, `pamOpen`, line 1010) opens the collection without that signal, so read `Locked` before waiting.
+  KDE's own `kwalletd6` client follows a collection the same way: `CollectionChanged`, then its `Locked` property (`src/runtime/kwalletd/secretserviceclient.cpp` lines 382-407).
+  The password window runs a nested event loop (`ksecretd.cpp` line 367), so `ksecretd` keeps answering D-Bus while it waits.
+- GNOME Keyring 51.1: `daemon/dbus/gkd-secret-unlock.c` lines 166-173 (`Completed` to the caller), `daemon/dbus/gkd-secret-objects.c` line 1484 (`CollectionChanged` when a collection's lock changes).
+
+- **Symptom:** every automatic login leaves `sparky-wallet-carry.service` failed and keeps "KDE Wallet could not accept the saved values. Your current store is still in use. Try again."; the journal says `Sparky Wallet carry failed: wallet-did-not-register-after-login` 25 s after the unit started, while KDE's password window, opened by a KDE program, still waits.
+  **Cause:** the carry waited a fixed 25 s for a KDE Wallet that PAM never starts in an automatic login.
+  **Fix:** start KDE Wallet by its activation file and wait for the stores' own signals, as above.
+  **Found by:** a test laptop with automatic login, then a QEMU guest with SDDM's automatic login where `org.kde.secretservicecompat` had no owner at all until a KDE program asked.
+  The accepted replay had not shown it: its automatic-login row had nothing to carry, and every carry row signed in with a password, so PAM had already opened both stores.
+- **Symptom:** once KDE Wallet opened, the carry failed with `collection-locked`.
+  **Cause:** GNOME Keyring's `login` collection is locked in an automatic login too, and the carry reads it first.
+  **Fix:** ask GNOME Keyring's own window the same way, before KDE Wallet's.
+  **Found by:** reading `Locked` on every collection of `org.freedesktop.secrets` in the automatic login: `login` true, `session` false.
+- **Symptom:** after both windows were answered the carry stopped with `source-changed-during-probe` and rolled back.
+  **Cause:** GNOME Keyring rewrites `login.keyring` (same size, new bytes, at the second of the unlock): its prompt stores the unlock options on the collection (`pkcs11/wrap-layer/gkm-wrap-prompt.c`, `set_unlock_options_on_object`).
+  **Fix:** fingerprint the old files once the store is open; the check still proves that the step never changes them, and the record matches what the next login reads.
+  **Found by:** the keyring folder's digests and `ls --time-style=+%T.%N` before and after the unlock.
+- **Symptom:** the step's own journal line is missing after a logout, although its notice was kept.
+  **Cause:** Python block-buffers stdout on a journal stream, and the stream ended with the user manager.
+  **Fix:** `print(..., flush=True)` for the line said while waiting.
+  **Found by:** the problems engine's own journal line for the notice, at the same second, with nothing from the process.
+
+- **Symptom:** at a logout the step ends cleanly, but its notice is missing from the person's store.
+  **Cause:** systemd's stop signals the unit's whole control group, so the problems engine the step had just started was killed before it wrote; GNOME Keyring had left the bus 9 ms earlier, which ended the wait.
+  **Fix:** hold SIGTERM, SIGHUP and SIGINT while the notice is written; an ignored signal is inherited across `exec`, so the engine finishes too, and the unit stops right after.
+  **Found by:** the step's own line `waits for the person to open GNOME Keyring: store-left-the-session` 9 ms before systemd's `Stopping`, and no record in `~/.local/state/sparky-stereo-problems`.
+- **Symptom:** on a machine upgraded from a version whose carry had failed, that failure ("Try again.") stays listed while the new carry's window waits.
+  **Cause:** the record of the earlier attempt stays until the carry ends.
+  **Fix:** clear the step's own record when the window appears: the window is the question now; a refusal keeps the notice and a real failure is kept again.
+  **Found by:** reading the new code path against the state of a machine that had run the round's 0.2.8, then replaying that path in the rig (0.2.8 fails, 0.2.9 installed on the same machine, next automatic login).
+
+- **Symptom:** after a password login, the person's autostart programs and the restored session appear seconds after the panel; the user journal shows `Reached target graphical-session.target` only with `Finished sparky-wallet-carry.service`.
+  **Cause:** the carry was `Type=oneshot` in `graphical-session.target.wants`, and a target is ordered after what it wants, so XDG autostart, session restoration, the startup sound and the problems notifier waited for the carry: 4.6 s in a password login with items to carry, the whole 25 s in an automatic one.
+  **Fix:** `Type=exec`; measured in three alternating pairs, the target is reached at 2.64 to 2.74 s instead of 7.02 to 7.22 s after the session starts, and the shell starts at the same moment with both (2.13 to 2.34 s).
+  **Found by:** timing pairs read from systemd's own journal lines against logind's `New session`, after a polling probe of the splash had shown the new version 0.1 to 0.4 s later: the splash now overlaps the autostart work it used to precede.
+
+To reproduce it, boot a QEMU guest (KVM, no network, a root console on a serial socket and QMP for keys and screenshots) from a root built in a container from `debian:testing` and the edition's signed tree, as in [Local-server rig for a continuation](#local-server-rig-for-a-continuation).
+Seed an account with one password login, save items in GNOME Keyring, then set SDDM's `[Autologin]` and boot again.
+Install the package under test from a second, read-only disk before that boot, as a round would.
+
+- **Symptom (rig):** the seed's items land in KDE Wallet, not GNOME Keyring.
+  **Cause:** in a Plasma 6.7 login with KF 6.32, `ksecretd` owns `org.freedesktop.secrets` from the first login, so a fresh account has nothing in GNOME Keyring.
+  **Fix:** for the seed login only, set `kwalletrc [org.freedesktop.secrets] apiEnabled=false` (the Secret Service switch of KDE's Wallet page), save the items, then delete the key.
+  **Found by:** reading which process holds `org.freedesktop.secrets` after the seed's first save.
+- **Symptom (rig):** SDDM runs, no greeter appears, and its journal says `Failed to start display server process`.
+  **Cause:** SDDM's default greeter needs Xorg.
+  **Fix:** install `xserver-xorg-core`, `xserver-xorg-input-libinput` and `xauth` in the guest root.
+- **Symptom (build):** the recipe's `build-in-container.sh` fails its wiring test with `fatal: not a git repository: …/.git/worktrees/…`.
+  **Cause:** a git worktree's `.git` is a pointer to the main clone, which the build container does not mount.
+  **Fix:** build from a plain clone of the branch.
+
 ## Check static activation and each login route
 
 Use the edition's signed package set in a two-core QEMU guest. An installed systemd user `environment.d` file can put an activation directory before `/usr/share/dbus-1/services`. D-Bus reads the ordered data directories from the daemon's initial environment. Runtime and personal service directories still precede the vendor directory. Compare `systemctl --user list-dependencies --after dbus.socket` and `systemctl --user show dbus.socket -p Wants -p Before -p After` inside the actual login. Repeat the activation with an ordinary `secret-tool store` and `lookup`. Record the executable, client status and time for each request. The [systemd environment.d manual](https://www.freedesktop.org/software/systemd/man/latest/environment.d.html) and [D-Bus 1.16.4 source](https://dbus.freedesktop.org/doc/api/html/dbus-sysdeps-util-unix_8c_source.html) describe the configuration readers.

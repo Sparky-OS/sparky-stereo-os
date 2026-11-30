@@ -6,9 +6,9 @@ description: >-
   Kernel/display drivers for stereo and deep colour: HDMI 3D modes declared by EDID
   (amdgpu, NVIDIA, nouveau, VC4), USB-C 3D glasses, kernel config, DKMS (NVIDIA, ZFS, MOK), wheel udev rules, HDMI-CEC, VRAM, Intel Macs, kernel patches. Load it when a 3D mode is missing, the TV never switches to 3D, a DKMS build fails on a new kernel,
   dkms says openssl not found, modprobe says Key was rejected by service, ConditionFirstBoot never fires, nouveau
-  reports firmware unavailable, amdgpu hangs with a page fault, ring timeout and a device coredump or repeats an IP
+  reports firmware unavailable, amdgpu hangs with a page fault and ring timeout or repeats an IP
   block soft reset, virtio-gpu stereo oopses, USB camera YUYV fails, a
-  Broadcom Wi-Fi card (BCM4360, wl) has no driver, a Wi-Fi card scans but its authentication times out, cfg80211 rejects regulatory.db, or early boot reports a duplicate pcspkr, IMA hash failure or unsupported VMX. Also for OpenLogi and PREEMPT_RT benchmarks.
+  Broadcom Wi-Fi card (wl) has no driver, a Wi-Fi card scans but its authentication times out, cfg80211 rejects regulatory.db, or early boot reports a duplicate pcspkr, IMA hash failure or unsupported VMX. Also OpenLogi, PREEMPT_RT benchmarks.
 ---
 
 # Drivers: 3D modes and deep colour in the kernel

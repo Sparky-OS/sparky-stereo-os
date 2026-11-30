@@ -489,6 +489,8 @@ The edition's DisplayXR package (ORDER 58, [Sparky-OS/displayxr-packaging](https
 
 ### 2.1 The Linux kernel
 
+**Wireless regulatory database (row 1018).** The Debian kernel team carries Ben Hutchings's certificate patch with Romain Perier's certificate update. Ben Hutchings and Romain Perier maintain Debian's wireless-regdb packaging. Seth Forshee and Chen-Yu Tsai maintained upstream wireless-regdb and supplied the two upstream signing certificates. Johannes Berg is named for cfg80211 and nl80211 in Linux MAINTAINERS. The guest radio and association tests use Jouni Malinen's mac80211_hwsim, hostapd and wpa_supplicant.
+
 **Source**: [kernel.org](https://www.kernel.org/) **License**: GPL-2.0 **What we changed**: amdgpu lists and signals the HDMI® 3D modes a display's EDID declares and times frame packing; full side by side handled in the DRM core, i915, nouveau and amdgpu; nouveau gains 16 bits per colour on Turing and newer; a fix for rumble-less gamepads in hid-betopff; VKMS, the virtual display driver, sets HDMI® 3D modes and composes and writes back the frame of both eyes, on Louis Chauvet's configfs series.
 **Credit**: Linus Torvalds and the kernel's developers; the DRM maintainers Dave Airlie and Simona Vetter; Damien Lespiau, whose 2013 change let Intel's i915 offer HDMI® stereo modes; Alastair Bridgewater, whose 2017 series gave nouveau HDMI® 3D output ([0f18d2765ab1](https://github.com/torvalds/linux/commit/0f18d2765ab1)), with Ilia Mirkin's review on the list; the nouveau maintainers Lyude Paul and Danilo Krummrich; Mohamed Ahmed, whose nouveau display series (HDMI® deep colour, IMP mode validation, GB20x display) our kernel carries; AMD's display team; Jim Cromie, whose nouveau fix our kernel carries; Zhenhao Wan, whose nouveau `GETPARAM_GRAPH_UNITS` fix our kernel carried with it in October 2026; Tomasz Pakuła, whose EV_BTN input series ([RFC, January 2026](https://lwn.net/Articles/1052809/)) our kernel carries from build 17; Rodrigo Siqueira and Haneen Mohammed, who created VKMS; Louis Chauvet and José Expósito, whose VKMS configfs work our stereo tests build on; Thomas Wood, for IGT's kms_3d; Adam Jackson and Hans Verkuil, for edid-decode.
 
@@ -1855,6 +1857,18 @@ The static activation comparison uses the systemd contributors' environment.d us
 
 The wallet prompt capture uses the work of Stefan Weil, Ray Smith, Zdenko Podobny and the Tesseract contributors to read the dialog. Pillow supplies the image preparation built on Fredrik Lundh, Jeffrey “Alex” Clark and the Pillow contributors’ work. [Tesseract](https://github.com/tesseract-ocr/tesseract#about), [Pillow](https://pillow.readthedocs.io/en/stable/about.html).
 
+The Android VR physics editor was written by Josip (jmiskovic) with his phywire library, immortalx74's lovr-ui and Paul Kulchenko's Serpent. The panel font comes from DejaVu and Bitstream Vera. Bjorn Swenson and the LÖVR contributors supply the engine. Its source preserves the licences and authors of Lua (PUC-Rio and Lua.org), the Open Dynamics Engine (Russell L. Smith and contributors), libccd (Daniel Fiser), msdfgen (Viktor Chlumský), stb (Sean Barrett and contributors), jsmn (Serge A. Zaitsev), simplex noise (Stefan Gustavson), and the embedded fonts and shaders. Khronos and its contributors provide glslang, Vulkan headers, the OpenXR loader, Android broker and hello_xr. The Android NDK and LLVM provide the C++ runtime. [Physics editor and dependencies](https://github.com/jmiskovic/lovr-phyedit), [LÖVR source and dependency records](https://github.com/bjornbytes/lovr/tree/v0.17.1), [DejaVu licence](https://dejavu-fonts.github.io/License.html).
+
+Andrew Sumsion and the xrtransport contributors provide the guest and server. The host control uses the work of Monado, DisplayXR, KDE KWin, Mesa and Waydroid contributors. The Android XR Bridge and OVRPort contributors documented alternative Android compatibility paths. [xrtransport](https://github.com/xrtransport/xrtransport), [Waydroid](https://github.com/waydroid/waydroid), [Android XR Bridge](https://github.com/Android-XR-Bridge/AXRB), [OVRPort](https://github.com/Android-XR-Bridge/OVRPort).
+
+The Waydroid session abort was traced through the D-Bus reference library and its main-loop integration, maintained by Simon McVittie, David King and the freedesktop.org D-Bus contributors. Dharma's 2015 report (freedesktop.org bug 90610, now dbus issue 128) describes the same pending-call timeout race. The session code is Erfan Abdi's and the Waydroid contributors'; dbus-python, which vendors dbus-gmain, and PyGObject are their contributors'; libgbinder is Slava Monich's (Jolla). The evidence came from CPython's faulthandler, glibc's malloc checks, gdb and valgrind, all their contributors' work, with Debian's debug symbol archive. [dbus issue 128](https://gitlab.freedesktop.org/dbus/dbus/-/work_items/128), [dbus-python](https://gitlab.freedesktop.org/dbus/dbus-python), [libgbinder](https://github.com/mer-hybris/libgbinder).
+
+The frozen container behind a "slow" framework command was read from Erfan Abdi's Waydroid suspender in Android's power manager ("Power: Add proper suspender", 2021-09-12), from the AOSP and LineageOS power manager and settings defaults it builds on, and from Waydroid's container manager and hardware service, all the work of the Waydroid, LineageOS and Android Open Source Project contributors, with LXC's freezer by the LXC contributors. [Waydroid](https://github.com/waydroid/waydroid), [LXC](https://github.com/lxc/lxc).
+
+The physics editor's start-up abort was fixed with the technique Vadim Peretokin (vadi2) measured and proposed for Mudlet's bundled Lua 5.1 on Android: build the Lua target at `-U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=1`, which removes only the two size-0 checks in the collector and keeps every real one. rhakka303 met the same abort in Hypdroid's Lua. Lua is PUC-Rio's (Roberto Ierusalimschy, Luiz Henrique de Figueiredo and Waldemar Celes); bionic's FORTIFY and the NDK are the Android Open Source Project's; the image was read with e2fsprogs' debugfs (Theodore Ts'o and contributors). [Mudlet/Mudlet#12914](https://github.com/Mudlet/Mudlet/pull/12914), [Mudlet/android#6](https://github.com/Mudlet/android/pull/6), [Hypdroid#37](https://github.com/rhakka303/Hypdroid/pull/37).
+
+Since kit 9 the editor runs on LuaJIT, LÖVR's default Lua, by Mike Pall and the LuaJIT contributors (MIT), carried as LÖVR's deps/luajit; its error screen, which LÖVR draws at a fixed distance, served as the witness of the runtime's depth rule. [LuaJIT](https://luajit.org/).
+
 ## Bluetooth between two computers: pairing by a person, sound by choice (queue row 990)
 
 The fix and its rig build on these people's work; names are as each project's own records give them.
@@ -1866,3 +1880,14 @@ The fix and its rig build on these people's work; names are as each project's ow
 - **Qt Connectivity** (The Qt Company and the Qt contributors): the Bluetooth sockets, server and service discovery KDE Connect uses.
 - **QEMU** (Fabrice Bellard and the QEMU contributors): the guests, their serial ports and the restricted user networking of the rig.
 - **Debian**: the Debian Bluetooth Maintainers and Nobuhiro Iwamatsu (bluez), the Debian Qt/KDE Maintainers with Aurélien Couderc, Patrick Franz, Scarlett Moore and Benxi Yang (bluedevil and kdeconnect), whose source packages the edition's builds extend.
+
+## Reading a computer's startup
+
+The **systemd contributors** supply the monotonic phase timestamps, logind session records, journal and full boot plot.
+The **KDE Plasma Workspace**, **Plasma Login Manager**, **KInfoCenter**, **System Settings**, **KCMUtils** and **Kirigami** contributors supply the session readiness records and settings framework.
+The **Qt Quick contributors** supply the greeter frame timing reference.
+The **QEMU contributors** supply the guest and monitor used to read the startup.
+
+**İbrahim Hakkı Ergin** gives the idea of a service-description catalogue through [Pardus Boot Analyzer](https://github.com/06ergin06/pardus-boot-analyzer).
+**Ninso112** supplies another point of comparison through [bootwhy](https://github.com/Ninso112/bootwhy).
+**u/Megame50** explained how the systemd job list can be mistaken for the time a person waits in the r/linux post “systemd-analyze blame doesn't say what you think it does.”

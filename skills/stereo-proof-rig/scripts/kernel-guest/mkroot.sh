@@ -22,7 +22,7 @@ systemctl mask systemd-firstboot.service getty@tty1.service >/dev/null 2>&1 || t
 passwd -d root >/dev/null
 # the image
 R=/vm/rootfs; mkdir -p $R
-tar -C / --one-file-system --exclude=./vm --exclude=./hostmods --exclude=./proc --exclude=./sys --exclude=./dev --exclude=./run/host-ca.crt --exclude=./run/https-only-apt.sh -cf - . | tar -C $R -xpf -
+tar -C / --one-file-system --exclude=./.dockerenv --exclude=./vm --exclude=./hostmods --exclude=./proc --exclude=./sys --exclude=./dev --exclude=./run/host-ca.crt --exclude=./run/https-only-apt.sh -cf - . | tar -C $R -xpf -
 mkdir -p $R/proc $R/sys $R/dev $R/run $R/tmp
 mke2fs -q -t ext4 -d $R -L gr108vm /vm/root.img 6G
 echo image-done

@@ -12,7 +12,7 @@ It is the recipe Stereo Werkkzeug's fitter follows when the person says what a p
 ## Recipe
 
 ```sh
-swz-fit --fitter swz-p2p --full PIC-2048.ppm --kind bark PIC-512.ppm FIT    # or --kind brick; one procedure only
+swz-fit --fitter swz-p2p --full PIC-2048.ppm --kind bark PIC-512.ppm FIT    # or --kind brick; --procedures 4|16 or --layers too
 # its last lines: "procedure 0 0 0 1 FIT/fit.rNN.script" and "relief 0 128 255" (the three levels)
 wz place new P.k NAME=FIT/fit.rNN.script && wz graph P.k NAME > G.txt          # last operator L
 printf 'h Swizzle L,L,L 4 4 4 4 0 0 0 1\nlit L\nheight h\ndepth SUNK POP 0 128 255\nedge cut\n' >> G.txt
@@ -22,7 +22,7 @@ wz stereograph G.txt NAME.pns --png --canvas 1024 --eye-width 1920 && wz pnschec
 - The colour the fit finds is kept; only the height (the alpha the modern operators carry) is the kind's. Both kinds put the surface at height 0.5, the deepest point at 0 and the highest at 1, so the levels are always 0, 128 and 255.
 - `--eye-width 1920`: the ranges are Daniel's for an eye 1920 wide (bark 10 behind and 3 in front, brick 10 and 0 as approved). Without it `wz stereograph` scales them by the picture's own width (a 1024 eye got 5.3 pixels for 10), which is the rescaling by an element's size that [one separation, one place](../../native-linux/references/one-separation-one-place.md) forbids.
 - No `Blur` on the height: the walls' shapes are the point now (the 473z blur rounded every wall by three pixels).
-- In the window: How to Fit, "The picture shows": Not said, Bark, A brick wall. It is enabled for one procedure only (tiles or results laid over each other turn it back to Not said); a partner's `fit_picture` cannot choose it: only the person says what the picture shows. The same window's "Neighbours' margin (part of a tile)" is `swz-fit --overlap` (0.125 as the fitter starts; open when the picture is tiled).
+- In the window: How to Fit, "The picture shows": Not said, Bark, A brick wall. It stays open for tiles and for results laid over each other (what `swz-fit` cannot draw, a brick wall in tiles that are not square or whose bricks do not divide, it refuses with its sentence, and the tool shows it); a partner's `fit_picture` cannot choose it: only the person says what the picture shows. The same window's "Neighbours' margin (part of a tile)" is `swz-fit --overlap` (0.125 as the fitter starts; open when the picture is tiled).
 
 ## Bark: fissures carved, knots swirled
 
@@ -31,7 +31,12 @@ Two operators of the fitter's own set, added after the tree's own five so no cla
 - `Carve` (version 1): the height becomes a level less a depth times the cut; the cut is how much darker a place is than the mean of its neighbourhood (a box of `around` each way), in a straight line from `hi` (no cut) to `lo` (the whole depth). So a fissure sinks as deep as it is dark, and each of its walls has the slope of the shading on that side. The colour is untouched.
 - `Swirl` (version 1): the picture turned about a centre of the whole picture, by `turn` at the centre and nothing at the rim, colour and height together, and the height raised by `rise` in a smooth dome. werkkzeug3's `Twirl` turns about a place of the picture it is drawn on; `Swirl` turns about a place of the whole picture, so a tile shows the knot where the whole does.
 
-Neither has a WGSL twin yet (every other modern operator has one beside its Zig file, carried from the fitter's earlier home, [procedural-texture-fit](procedural-texture-fit/), whose web page draws through them): Stereo Werkkzeug's core and fitter draw them, a WebGPU page cannot. That earlier copy has neither operator nor the kinds: the fitter's home is Stereo Werkkzeug now.
+Both have WGSL twins beside their Zig files (`carve.wgsl`, `swirl.wgsl`, row 1022's second continuation), so a WebGPU page draws a kind's relief:
+
+- `carve.wgsl` draws the box in two passes as Wear's twin does (pass 0 sums the darkness's source along each row over the radius into a scratch buffer, pass 1 sums those down the column, divides by the box and cuts the height); the sums are whole numbers held in floats, where the native code divides exact 64-bit sums. The page's player gives Carve Wear's two passes and scratch buffer.
+- `swirl.wgsl` finds the nearest repeat of the centre with Zig's rounding (`sign(x) * floor(abs(x) + 0.5)`: halves away from zero, where WGSL's `round` takes them to even: "When e lies halfway between integers k and k + 1, the result is k when k is even, and k + 1 when k is odd", WGSL §17.5.52, W3C Candidate Recommendation Draft of 28 November 2026), turns by the shared polynomial sine and reads the place between pixels as the native sample does (bilinear, the canvas's edge repeated); its margin in the page's player is `swirl.zig`'s, step for step in single precision.
+- Compared as row 508's milestone 4 compared the tree's other twins: six pieces (bark_brown_02's kind procedure whole and through a window on a knot, a strong Swirl, a Carve reading a second input, each whole and moved) drawn at 512 by the page's two players in the edition's browser on the RTX 3060, against `p2p render` of the same pieces: the WebAssembly player byte for byte on all six, WebGPU within one level of 255 on all six. The red, the page as milestone 4 left it: both players refuse every piece with a sentence (the WebAssembly player's names the operators it draws; WebGPU's called Carve "a werkkzeug3 operator", now "not one of the modern operators this player draws").
+- That earlier copy of the fitter, [procedural-texture-fit](procedural-texture-fit/), has neither operator nor the kinds: the fitter's home is Stereo Werkkzeug now.
 
 What the fitter reads, each from the photograph's own pixels:
 
@@ -48,6 +53,35 @@ The principle under "dark is sunk" for an evenly lit bark is Langer and Zucker's
 - The mortar's own colours read on the lit half of the joint's core (its lighter half), not on the whole joint.
 - The relief from a `Tiles` of its own: the fitted layout's words, version 3, hollow 1 (the u, its rim at height 0.5), and the bevel 0.164 of a piece: the share over which the earlier brick (rows 473y and 473z, the one Daniel preferred) rises from its joint to its face, measured as the median of 738 crossings of its relief at 1024 (42 pixels of a pitch of 256). It is laid into the height under the colour by a `Ramp` of black (which passes the height) and a `Layer` (colour added: nothing; height mixed: all).
 - Levels 0, 128, 255: the valley's bottom at the sunk limit, the rim at the screen, the face at the popped limit. The approved brick range is 10 behind and 0 in front, which gives the face no room: then the levels 0, 255, 255 put the face at the screen and the whole step behind it. Both pictures go to Daniel; neither is chosen for him.
+
+## A kind in tiles and in layers
+
+Row 1022's second continuation, so the tiles stay the levels of detail with a kind said:
+
+- `swz-fit --kind` with `--procedures 4|16` and with `--layers`: every procedure (each tile, each layer) draws its kind's relief from its own pixels by the same readings, and the join mixes the heights across a seam as it mixes the colour (`quad.zig`, `grid.zig`: the height linearly for mix, keep and smooth; cut mixes nothing).
+- A Quad joins every tile's whole procedure, the one before the tile's own Tints (`.whole.script`): the kind's operators are laid over it too, the same operators from the same readings.
+- A brick wall's tiles keep the whole picture's layout of bricks: the whole picture is fitted first and every tile takes its layout (`struct=WHOLE,COLS,ROWS,COL,ROW`, milestone 2e's), so the joints and the relief run on across the tiles. That takes square tiles (4 or 16), no margin (`--overlap 0`, the default for a brick wall in tiles; another margin is refused with its sentence) and bricks that divide into the tiles: red_brick_03 is 5 by 14 bricks, which divide by neither 2 nor 4, and is refused with its sentence.
+- The pair: a Quad, a Grid or a Stack stays its procedure's last operator, so the height is drawn as a second one of the same kind and words over its inputs' heights (each a Swizzle of the input's alpha into all four channels), the seam set to mix and a cut kept a cut (`height_graph.py` in the lane's record); `lit` is the procedure, `height` that second one. Checked against the fitter's own height of the joined procedure (`p2p render SCRIPT OUT 10 height=H.pgm`): within one level of 255 everywhere, equal at 94 percent of the pixels. swz-fit does not write that second join yet, so the editor's Stereo page, which names its height by an operator, has no joined height to offer for a tiled fit: that is the next step.
+- The border (`border.py`): the relief's steps between neighbouring pixels across a tile's border (the picture's own edge included) against those inside the tiles, as parallax for an eye 1920 wide. bark_brown_02 at 10 and 3: four tiles, the smooth seam, largest across 5.70 px against 10.00 inside (99.9th 5.08 against 8.59); sixteen tiles 8.98 against 10.00; one procedure under four tiles (`--layers 1,4`) 5.78 against 9.92. The red, the same four tiles joined by `--seam cut`: 10.80 across, 99.9th 10.73, the mean step 3.02 against 0.68 inside. A brick wall, drawn as a test picture (the procedure the fitter found for red_brick_03 with its `Tiles` set to 8 by 24 bricks, `brick_synth8x24`, since the photograph's 5 by 14 bricks divide into no tiles and its repeats are too small to read): four tiles 0.55 px across against 8.12 inside (ratio 0.07), sixteen tiles 0.62 against 8.05 (0.08); looked at in both eyes, the joints run on across every border and the relief has no step there; the tiles' colour differs a little in tone from tile to tile, as the colour of any tiled fit does.
+
+## The scene tester's first WebGPU drawing (row 508's open point, measured)
+
+On WebGPU two of the scene tester's seven surfaces get their photograph before any procedure is drawn (row 508's milestone 4). Measured again in the edition's browser on the RTX 3060 (`marionette_run.py`, `first_draw.py`, the network at dsl15): the first procedure drawing 3.6 to 4.2 seconds after the page's start, five of seven surfaces from their procedure first, the same as milestone 4's page.
+
+- Where the time goes: the GPU's own passes take milliseconds (the longest 4 ms by its timestamps), but each surface's drawing takes 1 to 7 seconds of the page's time (brick wall 2.9 s, metal plate 5.8 s, bark 7.0 s), so the time is spent waiting on pipeline compilation and on each operator's round trip, and the surfaces wait in turn; terracotta's photograph arrives at 12.4 s while the GPU is still on the surfaces before it.
+- Tried and not kept: every pipeline started at once as soon as the device exists (`createComputePipelineAsync` side by side, `common.wgsl` fetched once): 3.5 and 3.7 s against 4.2 and 3.6 s without it, five of seven in every run; no measured difference, so not shipped.
+- What would reach seven of seven: the first whole drawings by the WebAssembly worker while WebGPU compiles, then WebGPU for the full-size tiles. That is two players at once where the page says one route, so it is the page's design to decide, not done here.
+
+## Two builds of the core: what differs (reproducibility)
+
+The core built three times from the same commit (98c5d76), each with a new, empty Zig cache: twice in one folder, once in a folder of another name of the same length (`scripts/repro.sh`, `scripts/compare_builds.py` in the lane's record; cgm-zig, ReleaseSafe, four build workers):
+
+- Every program the build makes is the same, byte for byte, once stripped (`strip -o`): wz, swz-fit, swz-mcp, swz-draw and the tests, in the same folder and in the other one. Every section a program loads (`.text`, `.rodata`, `.data`, `.eh_frame` and the rest) is the same, and so is `.symtab` itself.
+- What differs is the debug data and the symbol names: in wz 243,592 bytes of `.debug_info`, `.debug_str`, `.debug_pubnames`, `.debug_pubtypes` and `.strtab`, each section the same size; in the other programs 2 to 4 bytes of `.debug_line`, which holds the cache folder's path.
+- The names: the compiler numbers each anonymous declaration (`__anon_N`, `__struct_N`) by its place in its intern pool. Up to 26,908 the numbers agree; from 26,968 on, one build has each one higher (2,414 names) or two higher (599): it interned one more value partway through. Where a number crosses a digit, a string grows by one byte, which is why wz's file size differed by 8 bytes once. This is the 211,071 bytes found in part 1.
+- The static libraries differ in their members' names as well: each member is named by its path in the Zig cache, and the object of a Zig compilation unit lies in a temporary folder named at random for every build (`local/tmp/073c4197986efc7b/libswz_front_zcu.o`, then `local/tmp/ec8efe726c629fcc/...`).
+- The cause is the compiler's parallel work. wz built four more times with everything else equal (one folder, one cache folder's name, the cache emptied each time; `scripts/repro-threads.sh`): with four workers, as every build here, the two differ in the same sections; with one worker and one intern partition (cgm-zig's `-j1 --intern-partitions=1`) the two are the same byte for byte, debug data included, and took as long (284 and 309 s, against 309 and 290 s with four). Stripped, all five builds of wz are one file: the program does not depend on the number of workers, only its debug data and names do.
+- So, as built (four workers), the build is not reproducible as Debian's policy defines it ("bit-for-bit identical binary packages", Debian Policy 4.15): a package's stripped programs would agree, its debug symbols would not, and the static libraries' member names carry the cache's path and a random folder. Zig's own documentation calls ReleaseSafe a "Reproducible build"; cgm-zig's partitioned intern pool is where it stops being one. Not changed here: the compiler is cgm-zig's, and the place to fix it is its numbering of anonymous declarations (one worker is the measured way round it today).
 
 ## How each was checked
 
@@ -121,6 +155,65 @@ The principle under "dark is sunk" for an evenly lit bark is Langer and Zucker's
 - Symptom: a relief called two-level looked like a ramp in the measurement.
   Cause: milestone 4 blurred its height (0.003 of the picture) before the pair; the two levels reach the pair as one straight V.
   Fix: measure the height the pair is drawn from (`height` in its stereo graph), not the operator before it.
+- Symptom: a kind fitted in four tiles drew a relief without fissures or knots, grey streaks only; sixteen tiles drew it.
+  Cause: a Quad joins every tile's `.whole.script`, the tile's procedure before its own Tints, which was written before the kind's relief was laid; a Grid joins `.script`, which has it.
+  Fix: the kind's operators are laid over the whole procedure too, the same ones from the same readings.
+  Found by: the four tiles' relief beside the sixteen's on one sheet.
+- Symptom: `wz` refuses a Swizzle above a tiled procedure ("lays whole procedures ... it is a procedure's last operator").
+  Cause: a Quad, a Grid or a Stack stays its procedure's last operator.
+  Fix: the height as a second one of the same kind and words over its inputs' heights (`height_graph.py`).
+- Symptom: the red, four tiles joined by a cut, measured exactly as the green.
+  Cause: the height's Quad was set to mix whatever the colour's seam; a cut mixes nothing, the height neither.
+  Fix: a cut stays a cut.
+  Found by: two different joins giving the same numbers to the last digit.
+- Symptom: a brick wall fitted in four tiles has no bricks, only red noise.
+  Cause: tiles are fitted with `struct=none` (a tile with its margin once read a false repeat and drew a dark block).
+  Fix: a brick wall's tiles take the whole picture's layout (`struct=WHOLE`), without a margin.
+- Symptom: the tiles of a 5 by 14 brick wall are refused ("5 by 14 pieces do not divide by the tile's scale 2").
+  Cause: a tile draws whole bricks; two and a half bricks across cannot be a Tiles of its own.
+  Fix: `swz-fit` says it before fitting the tiles, with what to ask; such a wall stays one procedure.
+- Symptom: a tile in the second row of a 24-row wall is refused ("phase down -11.8 is outside -4..4").
+  Cause: the tile's phase was the whole's less its place, a whole number of the tile's own repeats.
+  Fix: the phase is kept within one repeat of the tile's bricks, the same drawing.
+  Found by: the first wall with more than eight rows per tile (a drawn test picture of 8 by 24 bricks).
+- Symptom: one tile of sixteen is refused: "a Ramp has too few pixels to read its colours from (262144 drawn, 0 in the picture)".
+  Cause: the second material was asked by the whole picture's reading, but covers no pixel of that tile (and one pixel of another).
+  Fix: a second material covering fewer pixels than a Ramp reads its colours from (16) is not drawn; its note says its share of the pixels.
+  Found by: the sixteen tiles of the drawn brick, twice (0 pixels, then 1).
+- Symptom: tiles of bark find knots where the photograph has none (sixteen tiles: 21, of which about five are the photograph's four).
+  Cause: a tile's knots are the peaks above its own top hundredth of turning, which every tile has.
+  Not fixed here (the knots wait for Daniel's eye): read them once on the whole picture and draw each tile's share, as a brick wall's layout is.
+- Symptom: the whole picture's fit of a repeated brick wall (10 by 28 bricks) reads no layout of bricks.
+  Cause: bricks 18 pixels tall at the fit's 512 are below what the reading finds.
+  Fix: none here; a wall to be tiled needs bricks the reading sees and counts that divide.
+- Symptom: the editor's proof in eight languages says "exit 0" for each, and every proof folder is empty.
+  Cause: the rig's container command, in single quotes, named its inner script by a variable (`/scripts/$INNER`) that is set outside the container only, so the shell inside ran nothing, and the rig printed its line without looking for the proof's count.
+  Fix: the name expanded outside the quotes (`'... sh /scripts/'"$INNER"`), and a run whose proof wrote no "checks passed" line is said and counted as failed.
+  Found by: the summary's lines had an exit code and no count.
+- Symptom: the scenario stereo-none fails three of six checks ("this desktop offers no stereo protocol"; the preview says nothing; the window shows black).
+  Cause: it is the control for a desktop without the stereo protocol, and the rig gave it Stereo KWin.
+  Fix: Weston on a headless output for that scenario, as row 514's runner gave it (`weston --backend=headless --socket=sub`): six of six.
+  Found by: row 514's runner names the parent compositor per scenario (`WM_RIG_PARENT=weston-direct scenario stereo-none`).
+- Symptom: the scenarios desktop and examples fail on the type of werkkzeug3's project files, the icon and the desktop entry ("the type is known to the desktop": 0 of 23 files).
+  Cause: they check what the package installs, and the rig ran the build tree, where no MIME type, icon or desktop entry is installed.
+  Fix: the editor installed into a stage (`DESTDIR=STAGE cmake --install BUILD`, then `update-mime-database STAGE/usr/share/mime`) and the stage first in the proof's `XDG_DATA_DIRS`: 12 of 12 and 23 of 23.
+  Found by: the failing checks name the installed SVG and the installed desktop entry.
+- Symptom: two builds of the core in folders of other names differ in `.rodata` (36 bytes of `wz`) even with the folder's name masked.
+  Cause: the mask (`bbbbbbbbbbbb` to `aaaaaaaaaaaa`) also rewrote a run of the letter b in a data table; nothing in `.rodata` differs.
+  Fix: a mask anchored on the path (`repro/bbbbbbbbbbbb` to `repro/aaaaaaaaaaaa`).
+  Found by: the differing bytes printed with their neighbours: a table of letters, not a path.
+- Symptom: rewriting a branch's history into clean commits stops at the catalogue check ("not the template's entries").
+  Cause: four catalogues were taken back from the base while the template stayed the new one.
+  Fix: take the whole catalogue folder from the base (`git checkout BASE -- editor/po`), make the one change, check, and stage only the four files.
+  Found by: the check's own sentence.
+- Symptom: two builds of the same commit, same folder, fresh caches, differ (wz by 243,592 bytes; part 1 saw 211,071 with a shared cache).
+  Cause: cgm-zig's four workers and partitioned intern pool number anonymous declarations (`__anon_N`, `__struct_N`) in an order that changes from run to run; the names go into the symbol table and the debug data. The programs' code and data do not change.
+  Fix: one worker and one intern partition (`-j1 --intern-partitions=1`) gives the same bytes; not changed in the build, the compiler's numbering is the place.
+  Found by: the differing symbol names compared pair by pair (each number one or two higher from 26,968 on), then four builds with everything else equal, two on four workers, two on one.
+- Symptom: a build with a wrapper that adds `-j1` stops: "--intern-partitions=2 leaves 0 allocating lanes for 4 workers; this compilation would hang".
+  Cause: build.sh gives one step its own `-j4` after the wrapper's flags, and the last one wins.
+  Fix: the wrapper drops every `-j` it is given before adding its own.
+  Found by: the compiler's own sentence, which names the workers it was given.
 
 ## Perks
 

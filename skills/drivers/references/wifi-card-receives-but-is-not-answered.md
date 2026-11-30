@@ -243,6 +243,30 @@ On 5 GHz this card's beacons were heard loud while every frame that is part of a
   The INF sets `ShortSlot` to 1. The module of row 1019 (14c3:7922, subsystem 11ad:3804, Lite-On) installs the INF's default MT7922 section, with no module-specific mode. The INF names nine `mtkwl*.dat` files with no description; they carry no readable strings.
 - **A listener's report on the same chip** (linux-wireless, 2026-11-28, Devin Wittmayer's mt76-next series on injected frames): on an MT7922 "when the chip protects unicast frames, the RTS goes to the empty peer address of the interface's station entry", and "on a protected channel" it sends that RTS before an injected unicast frame that wants an ack. The chip can add protection on its own. A status record with no RTS timeout does not prove no RTS left the card; only a listener does.
 
+## One's own kernel or the card, a per-frame model, and what decides a fixed-rate frame (row 1019, continuation 9)
+
+- **Hand the card to a guest with the distribution's own kernels to tell one's build from the card.**
+  - On the station the MT7922 went to a KVM guest (the kit's pass-card.sh and return-card.sh) under Debian stable (6.12.117, firmware 20241106) and Debian unstable (7.3.6, firmware 20260724). It failed the same way under both, and came back to its own driver and connection cleanly each time.
+  - Under 7.3.6 the second machine did send three association requests, so some authentication replies reached it, yet nothing connected. Under 6.12 it never found the network.
+  - Not the edition's kernel, and not the firmware's age: 20241106 is nine days older than the build Windows runs.
+  - Trap on the real card: the guest's regulatory state marks 5 GHz channels no-IR, so the access point there is refused. Test 2.4 GHz in the guest, or give the guest the station's country first.
+- **Test "a small chance per transmission" against the firmware's transmission counts.**
+  - A frame is sent up to 15 times. If each transmission got through with a small independent chance, most acknowledged frames would have needed several transmissions.
+  - The firmware's TX_DONE count says otherwise for legacy frames: 21 of 24 acknowledged CCK 1 Mb/s frames got through at their first transmission, and 382 others failed all 15. HE frames recover on retries (26 of 59 at the first).
+  - So a fixed-rate legacy frame either gets through at once or not at all. The outcome belongs to the frame, not to the transmission. The kit's `ack-table.py` prints this per rate.
+- **What decides how a fixed-rate legacy frame is emitted, on connac2** (v7.3.4):
+  - Power: the per-rate tables the driver uploads (debugfs `txpower_sku`). On the station the applied legacy rows equal or exceed the HT and HE rows: channel 1 CCK and OFDM 37 half-dB against HE 36; channel 44 all 30; channel 149 OFDM 43 against HT 41. The status record reports the same power.
+  - Rate and preamble: the lowest basic rate, `mt76_connac2_mac_tx_rate_val()`; CCK 1 Mb/s is always long preamble.
+  - Bandwidth: `MT_TXD6_FIXED_BW` with BW 0, 20 MHz on the primary channel.
+  - Path: `spe_idx` is left 0 on connac2 (MediaTek's later fix sets it; a test with it changed nothing). The status record's antenna field reads 0 for every frame, HE included, so it names nothing.
+  - Two descriptor bits: `MT_TXD2_FIXED_RATE` (bit 30) is set nowhere in mt76, only `MT_TXD2_FIX_RATE` (bit 31). `MT_TXD2_HTC_VLD` is set for every fixed-rate frame so that the hardware adds no HT Control field (2022).
+  - No field differs between a beacon (heard by peers) and a unicast management frame (not heard) except the queue, the station entry, the address and the acknowledgement request. The queue and the station entry are already excluded by test sets.
+- **What the host's Bluetooth side tells a MediaTek combo chip** (btmtk, v7.3.4):
+  - the patch download, `WMT FUNC_CTRL` 1 at setup and 0 at shutdown (`btmtk_usb_shutdown`, run when the device closes, `hci_sync.c:5530-5536`), a reset, a semaphore and endpoint registers;
+  - no coexistence command.
+
+  An rfkill block of Bluetooth therefore switches the chip's Bluetooth function off. The vendor's Windows side adds a Bluetooth filter driver with its own coexistence settings.
+
 ## The state of knowledge, MT7922 (Lite-On 11ad:3804) under Linux 7.3.4, row 1019 (2026-11-30)
 
 - **The symptom.**
@@ -273,7 +297,10 @@ On 5 GHz this card's beacons were heard loud while every frame that is part of a
   - Why legacy single-stream frames fail while HE frames are acknowledged (88% against 3%): the transmit path legacy frames take (WF0 alone is a kit step; chain 1 reads 13 dB lower on 5 GHz).
   - Protection the chip adds by itself (seen by a listener on another MT7922).
   - What the Windows driver hands the firmware: the calibration cache, calibration options, software antenna diversity, and the firmware build it runs.
-  - Whether the failure follows the card or this kernel: the card passed to a guest with Debian's own kernels.
+- **Excluded on 2026-11-30 (continuation 9):**
+  - the edition's kernel and the firmware's age: the card fails the same under Debian stable 6.12 with firmware 20241106 and Debian unstable 7.3.6 with 20260724, in a guest;
+  - transmit power: legacy rows equal or above HE rows.
+- **Per frame:** a fixed-rate legacy frame gets through at its first transmission or not at all (21 of 24 acknowledged at the first).
   - What the second laptop receives: it has no counters, its kernel lacks ath10k's debugfs.
   - Why the 5 GHz beacons' airtime is a fifth of the expected.
 - **Not tried:** a passthrough to another kernel's driver in a guest (built and proved without the card), and a listener in the house.

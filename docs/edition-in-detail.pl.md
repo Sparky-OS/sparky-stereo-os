@@ -9,7 +9,7 @@
 Sprawdzi się telewizor 3D, zwykły monitor z tanimi okularami czerwono-cyjanowymi, a teraz także zgodny telefon z systemem Android w niedrogich goglach: [pulpit stereoskopowy, z którego można korzystać przez USB](https://github.com/Sparky-OS/flat-headset/blob/main/docs/usb-desktop-2026-10-19.md), przetestowany na starszym sprzęcie.
 Sparky Stereo OS, edycja SparkyLinux autorstwa Daniela Ramosa (twórcą SparkyLinux jest Paweł "pavroo" Pijanowski), to system Linux z nowym pulpitem Stereo KDE Plasma.
 
-**Lżejszy dla Twojego komputera i dla planety:** każdy pakiet trafia do Ciebie bez komentarzy i notatek, których programy nigdy nie czytają, więc ta sama praca wymaga mniej obliczeń, mniej energii i mniej zużycia sprzętu.
+**Lżejszy dla Twojego komputera i dla planety:** każdy pakiet trafia do Ciebie bez komentarzy i notatek, których programy nigdy nie czytają, więc ta sama praca czyta mniej z dysku: mniej operacji wejścia/wyjścia, mniej energii i mniej zużycia sprzętu.
 [Zmierzone](lean-code-packages.md#why-it-matters): odczyt nagłówków C++ wymaga o 2 do 4% mniej pracy niż w Debianie, bez żadnej straty.
 
 **Poznaj architekturę:** [ilustrowany przewodnik i mapa repozytorium](architectural-synthesis.md), z [infografiką w pełnym rozmiarze i wersją tekstową](architecture-infographic.md), opracowane i sprawdzone na podstawie badań Daniela z Gemini / NotebookLM.

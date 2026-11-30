@@ -8,6 +8,16 @@ Our contribution lies in making stereo 3D and deep colour a property of the open
 Names are given as each project gives them: in its about box, its copyright file or its Debian packaging, and for the people who reviewed our patches, as their public profiles show them.
 Contact details are left out on purpose.
 
+## X3D in the browser
+
+X_ITE: Holger Seelig and contributors, including Andreas Plesch, John Carlson, Simon Place and Glen Whitney.
+The X3D Working Group and the Web3D Consortium maintain the scene format and its encodings.
+
+The X_ITE release carries work by Shachaf Ben-Kiki (libgif), Silicon Graphics, Inc. and Google Inc. (libtess), the ammo.js contributors and Bullet Physics contributors, Jan de Vaan (CharLS), David Mzareulyan (apng-js), Chris Hafey (dicom-parser), Eugene Ware (jpeg-js), RII-UTHSCSA (the JPEG Lossless Decoder), Arseny Kapoulkine (meshoptimizer), Morten S. Mikkelsen (MikkTSpace) and Don McCurdy (mikktspace), Kyle Robinson Young and the nurbs contributors, Frederik De Bleser (opentype.js), Kyedo (woff2-encoder), Amit Kumar Gupta (fast-xml-parser), and Mark Kellogg (GaussianSplats3D).
+The release also carries notices for Google (Draco and Material icons), the Khronos Group (glTF Sample Viewer and glTF Interactivity Engine), Mark Callow and the Khronos KTX contributors, and the Droid, PT Sans and Ubuntu font authors and contributors.
+Brandon Jones and Colin MacKenzie IV provide gl-matrix for glTF interactivity. OpenJPEG names Université catholique de Louvain, Benoit Macq, Antonin Descampe, Francois-Olivier Devaux, Herve Drolon and the FreeImage Team, Yannick Verschueren, David Janssens, the Centre National d'Etudes Spatiales and CS Systemes d'Information.
+The browser package carries the release's full notice texts.
+
 ## Weather applets and animated image readers
 
 Weather Report: Luís Gabriel Lima, Bohdan Onofriichuk, Friedrich W. H. Kossebau, Petri Damstén, Ismael Asensio.
@@ -226,7 +236,7 @@ Our KDE changes live in forks on invent.kde.org, offered back to KDE as one patc
 
 **Credit**: the KDE community; the people of each KDE program are named in the sections below.
 
-**Spanish wording**: the Spanish strings of the edition take the interface terms of KDE's own Spanish catalogues (KScreen, KWin, Dolphin, Gwenview, System Settings) as their glossary; those catalogues are the work of KDE's Spanish translation team, in these files by Eloy Cuadra.
+**Spanish wording**: the Spanish strings of the edition take the interface terms of KDE's own Spanish catalogues (KScreen, KWin, Dolphin, Gwenview, System Settings) as their glossary; those catalogues are the work of KDE's Spanish translation team, in these files by Eloy Cuadra. Rows 507 and 626 (2026-11-29) took System Settings' own name (Preferencias del sistema, from System Settings and the window switcher's settings), the Date & Time, Firewall and KAlgebra words and KScreen's page name from the same team's catalogues, in these files by Eloy Cuadra as well; the glossary is in edition-packaging's page on a language added after the fact. plasma-discover's catalogue successor carries Nicolas Fella's upstream commit 264ecfde ("Add missing Qt::Qml link", KDE Discover, 2026-09-07) so it builds on KDE Frameworks 6.32, and plasma-desktop's his 69df118b ("Add missing Qt::Qml link", Plasma Desktop, 2026-09-07).
 
 ### 0.3.1 Desktop search, recovery and file management
 
@@ -478,6 +488,8 @@ The edition's DisplayXR package (ORDER 58, [Sparky-OS/displayxr-packaging](https
 - The edition's libxext 2:1.3.4-1+stereo3d1, which carries the fix, is Debian's packaging of libXext 1.3.4 by the Debian X Strike Force (its 2:1.3.4-1 upload by Sven Joachim and Timo Aaltonen), with Helmut Grohne's `noudeb` build profile from Debian bug 1024924; the fix's upstream form was built and tested with libXext's own CI job on freedesktop.org's ci-templates.
 
 ### 2.1 The Linux kernel
+
+**Wireless regulatory database (row 1018).** The Debian kernel team carries Ben Hutchings's certificate patch with Romain Perier's certificate update. Ben Hutchings and Romain Perier maintain Debian's wireless-regdb packaging. Seth Forshee and Chen-Yu Tsai maintained upstream wireless-regdb and supplied the two upstream signing certificates. Johannes Berg is named for cfg80211 and nl80211 in Linux MAINTAINERS. The guest radio and association tests use Jouni Malinen's mac80211_hwsim, hostapd and wpa_supplicant.
 
 **Source**: [kernel.org](https://www.kernel.org/) **License**: GPL-2.0 **What we changed**: amdgpu lists and signals the HDMI® 3D modes a display's EDID declares and times frame packing; full side by side handled in the DRM core, i915, nouveau and amdgpu; nouveau gains 16 bits per colour on Turing and newer; a fix for rumble-less gamepads in hid-betopff; VKMS, the virtual display driver, sets HDMI® 3D modes and composes and writes back the frame of both eyes, on Louis Chauvet's configfs series.
 **Credit**: Linus Torvalds and the kernel's developers; the DRM maintainers Dave Airlie and Simona Vetter; Damien Lespiau, whose 2013 change let Intel's i915 offer HDMI® stereo modes; Alastair Bridgewater, whose 2017 series gave nouveau HDMI® 3D output ([0f18d2765ab1](https://github.com/torvalds/linux/commit/0f18d2765ab1)), with Ilia Mirkin's review on the list; the nouveau maintainers Lyude Paul and Danilo Krummrich; Mohamed Ahmed, whose nouveau display series (HDMI® deep colour, IMP mode validation, GB20x display) our kernel carries; AMD's display team; Jim Cromie, whose nouveau fix our kernel carries; Zhenhao Wan, whose nouveau `GETPARAM_GRAPH_UNITS` fix our kernel carried with it in October 2026; Tomasz Pakuła, whose EV_BTN input series ([RFC, January 2026](https://lwn.net/Articles/1052809/)) our kernel carries from build 17; Rodrigo Siqueira and Haneen Mohammed, who created VKMS; Louis Chauvet and José Expósito, whose VKMS configfs work our stereo tests build on; Thomas Wood, for IGT's kms_3d; Adam Jackson and Hans Verkuil, for edid-decode.
@@ -1301,6 +1313,22 @@ The carried printing-metas source credits **Didier Raboud** in its copyright and
 The revived apt-xapian-index source credits **Enrico Zini**, **Matteo Zandi**, **Daniel Brumbaugh Keeney** and **Daniel Gröber** in its copyright; its changelog records **Ilu**, **Olly Betts** and **Alexandre Detiste** for reintroduction, Xapian compatibility and maintenance.
 **Santiago Vila** supplied the test-discovery patch in Debian bug 1145121; **Daniel Campos Ramos** completed the checked fixture/assertion updates carried by the edition.
 
+## Token software for ICP-Brasil tokens (row 498)
+
+The Token software tab of Sparky CA installs each token's software from its maker on the person's word; nothing of theirs is copied into the edition.
+
+| Who (from their own records) | What the work uses |
+| --- | --- |
+| Thales (Thales DIS CPL USA, Inc., as its licence names it) | SafeNet Authentication Client for Linux, its package, signature and licence |
+| A.E.T. Europe B.V. (the package's maintainer) and Giesecke+Devrient Mobile Security, its Brazilian company's SafeSign page | SafeSign Identity Client (SafeSign IC Standard) for Linux |
+| Dexon Tecnologias Digitais LTDA (the package's maintainer) | DXSafe Middleware and its published folder of every version |
+| Watchdata Technologies Co., Ltd. (the package's maintainer) | WD Tokentool ICP for Linux |
+| DigiCert and Sectigo | The public SafeNet Authentication Client downloads the edition's list points to |
+| Serpro, Certisign (AC OAB), OAB-DF and Valid Certificadora | Their token driver pages, read as the sources of the list |
+| Leonardo de Lima Oliveira | [signer4j](https://github.com/l3onardo-oliv3ira/signer4j) (MIT), whose token lookup in PJeOffice Pro was read to link the two |
+| Diego Ribeiro | [OpenSC pull request #3764](https://github.com/OpenSC/OpenSC/pull/3764) and [starsign-driver](https://github.com/DiegoRibeirodeSouza/starsign-driver), a free driver for the G+D StarSign CUT S, examined as a path beside SafeSign |
+| TRT10 | SHODO, the signer OAB-DF lists |
+
 ## PJeOffice integration research
 
 [CNJ and the TRF3-coordinated PJeOffice team](https://pjeoffice.trf3.jus.br/pjeoffice-pro/docs/userguide.html) maintain the official signer examined for this integration.
@@ -1328,6 +1356,14 @@ The OpenSC Project, pcsc-lite and SoftHSM contributors supply the software-token
 These credits record research and test dependencies; they do not claim the community packages or driver have shipped in the edition.
 
 The bounded virtualsmartcard test fixture builds on Frank Morgner and Dominik Oepen, named in the VirtualSmartcard.py copyright header.
+
+**The system's PKCS#11 library, chosen from the hardware (row 498).**
+- **pkcs11-proxy**, by Stefan Walter (the GNOME Keyring RPC code it is stripped from), NORDUnet A/S (the TLS-PSK transport) and SUNET with its contributors (Leif Johansson's repository), as its Debian copyright file names them; Debian's package by **Thorsten Alteholz**, whose answer on Debian #1152864 set the edition's course (the default is the administrator's to adapt, never a hard dependency on SoftHSM).
+- **The OpenSC Project**, for the card drivers whose answer-to-reset tables (IDPrime, CardOS, ePass2003, OpenPGP, PIV and the others) decide which tokens the free library serves.
+- **Ludovic Rousseau**, for pcsc-lite, the CCID driver (its list of supported readers by USB id) and pcsc-tools' smartcard_list.txt, from which the token table takes its answers to reset and the Brazilian issuers named there.
+- **p11-kit (p11-glue)**, for the module registry the choice reaches; **SoftHSM (OpenDNSSEC)**, the software token used where it is installed.
+- **Serpro**, whose page of drivers for the tokens it uses most in ICP-Brasil names the tokens and the Linux middleware of their makers; **ITI**, for its list of homologated cryptographic modules; the makers named in the table for their facts (Thales/SafeNet, Giesecke+Devrient and A.E.T. Europe, Watchdata, Dexon, Feitian, Yubico, CardContact).
+- **vsmartcard** (Frank Morgner and Dominik Oepen) for the virtual reader the proof plugs cards into, **umockdev** (Martin Pitt and the contributors) for the USB id without a device, and **KDE's KCMUtils and Kirigami** for the Tokens and Smart Cards page.
 The FFmpeg developers supply the signed 5.1.10 source used for the private JavaFX ABI-59 media fixture; its inspected LICENSE.md records LGPL-2.1-or-later for this configuration.
 
 ### PJeOffice Pro on the edition (ORDER 18, milestone 2)
@@ -1832,3 +1868,26 @@ The frozen container behind a "slow" framework command was read from Erfan Abdi'
 The physics editor's start-up abort was fixed with the technique Vadim Peretokin (vadi2) measured and proposed for Mudlet's bundled Lua 5.1 on Android: build the Lua target at `-U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=1`, which removes only the two size-0 checks in the collector and keeps every real one. rhakka303 met the same abort in Hypdroid's Lua. Lua is PUC-Rio's (Roberto Ierusalimschy, Luiz Henrique de Figueiredo and Waldemar Celes); bionic's FORTIFY and the NDK are the Android Open Source Project's; the image was read with e2fsprogs' debugfs (Theodore Ts'o and contributors). [Mudlet/Mudlet#12914](https://github.com/Mudlet/Mudlet/pull/12914), [Mudlet/android#6](https://github.com/Mudlet/android/pull/6), [Hypdroid#37](https://github.com/rhakka303/Hypdroid/pull/37).
 
 Since kit 9 the editor runs on LuaJIT, LÖVR's default Lua, by Mike Pall and the LuaJIT contributors (MIT), carried as LÖVR's deps/luajit; its error screen, which LÖVR draws at a fixed distance, served as the witness of the runtime's depth rule. [LuaJIT](https://luajit.org/).
+
+## Bluetooth between two computers: pairing by a person, sound by choice (queue row 990)
+
+The fix and its rig build on these people's work; names are as each project's own records give them.
+
+- **KDE Connect** ([invent.kde.org/network/kdeconnect-kde](https://invent.kde.org/network/kdeconnect-kde), GPL-2.0-only or GPL-3.0-only): Albert Vaca Cintora and the KDE Connect contributors. Its Bluetooth backend is Saikrishna Arcot's link provider (2016), Matthijs Tijink's connection multiplexer (2018, 2019) and Rob Emery's asynchronous provider (2025). Carried as upstream's own commits: Rob Emery's [395e03080](https://invent.kde.org/network/kdeconnect-kde/-/commit/395e030807583dbd955f01118fea33314f12605c) (disable stops the provider) and [1254d1695](https://invent.kde.org/network/kdeconnect-kde/-/commit/1254d16959a74ecf318aeab5da305992a81d791f) (a provider by its display name), and Albert Vaca Cintora's [81ef7629e](https://invent.kde.org/network/kdeconnect-kde/-/commit/81ef7629eaafcf4fce54b967bf9b0c1d10101c6e) (security flags on outgoing connections, backported). The reporters of [KDE bug 525160](https://bugs.kde.org/show_bug.cgi?id=525160) traced the RFCOMM server's security level through Qt and the kernel.
+- **bluedevil** ([invent.kde.org/plasma/bluedevil](https://invent.kde.org/plasma/bluedevil), GPL-2.0-or-later): Alejandro Fiestas Olivares, Eduardo Robles Elvira, UFO Coders and David Rosca wrote the agent whose requests now say who asks and what accepting grants.
+- **BlueZ** ([bluez.org](https://www.bluez.org), GPL-2.0-or-later): Marcel Holtmann, Luiz Augusto von Dentz, Intel Corporation and the BlueZ contributors; Chengyi Zhao wrote the policy fallback ([f3f03d7](https://git.kernel.org/pub/scm/bluetooth/bluez.git/commit/?id=f3f03d728542f76599385cf82348ba4f87264dcc)) the edition narrows for computers. BlueZ's emulator (`btvirt`, `btdev`, Marcel Holtmann and Intel Corporation) is the rig's air.
+- **PipeWire and WirePlumber** (MIT): Wim Taymans, George Kiagiadakis, Collabora and their contributors wrote the Bluetooth monitor, the codec order and `device.profile.priority.rules` (find-preferred-profile.lua) the edition's profile order for computers uses.
+- **Qt Connectivity** (The Qt Company and the Qt contributors): the Bluetooth sockets, server and service discovery KDE Connect uses.
+- **QEMU** (Fabrice Bellard and the QEMU contributors): the guests, their serial ports and the restricted user networking of the rig.
+- **Debian**: the Debian Bluetooth Maintainers and Nobuhiro Iwamatsu (bluez), the Debian Qt/KDE Maintainers with Aurélien Couderc, Patrick Franz, Scarlett Moore and Benxi Yang (bluedevil and kdeconnect), whose source packages the edition's builds extend.
+
+## Reading a computer's startup
+
+The **systemd contributors** supply the monotonic phase timestamps, logind session records, journal and full boot plot.
+The **KDE Plasma Workspace**, **Plasma Login Manager**, **KInfoCenter**, **System Settings**, **KCMUtils** and **Kirigami** contributors supply the session readiness records and settings framework.
+The **Qt Quick contributors** supply the greeter frame timing reference.
+The **QEMU contributors** supply the guest and monitor used to read the startup.
+
+**İbrahim Hakkı Ergin** gives the idea of a service-description catalogue through [Pardus Boot Analyzer](https://github.com/06ergin06/pardus-boot-analyzer).
+**Ninso112** supplies another point of comparison through [bootwhy](https://github.com/Ninso112/bootwhy).
+**u/Megame50** explained how the systemd job list can be mistaken for the time a person waits in the r/linux post “systemd-analyze blame doesn't say what you think it does.”

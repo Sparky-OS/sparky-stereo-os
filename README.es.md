@@ -2,12 +2,12 @@
 
 🇨🇦 [English](README.md) · 🇧🇷 [Português](README.pt-BR.md) · 🇵🇱 [Polski](README.pl.md) · 🇫🇷 [Français](README.fr.md) · 🇩🇪 [Deutsch](README.de.md) · 🇲🇽 [Español](README.es.md) · 🇯🇵 [日本語](README.ja.md) · 🇰🇷 [한국어](README.ko.md) · 🇨🇳 [简体中文](README.zh-CN.md) · 🇭🇰 [繁體中文](README.zh-TW.md)
 
-**Crear y explorar en 3D en la pantalla que ya tiene: pintar, editar fotos y vídeo, estudiar moléculas y globos terráqueos, y después ver películas y jugar.**
-Está hecho para todo tipo de pantalla 3D: televisores y proyectores 3D, cascos de realidad virtual, pantallas 3D sin gafas y cualquier monitor con gafas rojo-cian.
+**Cree y explore en 3D con la pantalla que ya tiene: pintar, editar fotos y vídeo, estudiar moléculas y globos terráqueos, y después ver películas y jugar.**
+Está hecho para todo tipo de pantalla 3D: televisores y proyectores 3D, cascos de realidad virtual, pantallas 3D sin gafas y cualquier monitor, usando gafas rojo-cian.
 En un monitor 2D común, el mismo escritorio funciona sin ningún cambio.
 Sparky Stereo OS, la edición de Daniel Ramos de SparkyLinux (de Paweł "pavroo" Pijanowski), es un sistema Linux con un nuevo escritorio Stereo KDE Plasma.
 
-**Más ligero para su equipo y para el planeta:** cada paquete llega sin los comentarios y las notas que los programas nunca leen, de modo que el mismo trabajo requiere menos procesamiento, menos energía y menos desgaste.
+**Más ligero para su equipo y para el planeta:** cada paquete llega sin los comentarios y las notas que los programas nunca leen, de modo que el mismo trabajo lee menos del disco: menos E/S, menos energía y menos desgaste.
 [Medido](docs/lean-code-packages.md#why-it-matters) en un portátil de 2016: preparar un programa para el compilador requiere entre un 2 y un 4 % menos de trabajo que con los mismos archivos sin quitarles los comentarios, y no se pierde nada.
 
 <a href="docs/edition-in-detail.md#seen-in-3d"><img src="docs/screenshots/translucent-stereo-desktop-anaglyph.jpg" width="99%" alt="El escritorio estéreo en 3D con ventanas translúcidas: delante, el menú Preferencias de Dolphin con su lista de esquemas de color; detrás, las ventanas de cristal que retroceden una tras otra, y al fondo el monitor del sistema y el fondo de pantalla (anaglifo rojo-cian)"></a>
@@ -21,7 +21,7 @@ Sparky Stereo OS, la edición de Daniel Ramos de SparkyLinux (de Paweł "pavroo"
 **Siguiente paso: pruébelo en su PC con Windows desde una memoria USB, sin instalar nada:** [una página, diez pasos](docs/guides/try-on-windows.es.md).
 <br>Pida la descarga y cuéntenos qué equipo 3D tiene, en su idioma: [🇨🇦](https://github.com/Sparky-OS/sparky-stereo-os/issues/26) [🇧🇷](https://github.com/Sparky-OS/sparky-stereo-os/issues/25) [🇵🇱](https://github.com/Sparky-OS/sparky-stereo-os/issues/27) [🇫🇷](https://github.com/Sparky-OS/sparky-stereo-os/issues/80) [🇩🇪](https://github.com/Sparky-OS/sparky-stereo-os/issues/153) [🇲🇽](https://github.com/Sparky-OS/sparky-stereo-os/issues/351) [🇯🇵](https://github.com/Sparky-OS/sparky-stereo-os/issues/81) [🇰🇷](https://github.com/Sparky-OS/sparky-stereo-os/issues/83) [🇨🇳](https://github.com/Sparky-OS/sparky-stereo-os/issues/84) [🇭🇰](https://github.com/Sparky-OS/sparky-stereo-os/issues/85)
 
-- <a id="science-and-engineering"></a>**[Ciencia e ingeniería](docs/edition-in-detail.md#science-and-engineering):** el globo de Marble, las gráficas de KAlgebra y las moléculas de Kalzium en 3D; los modelos 3D y las placas de circuito están en desarrollo. El escaneo 3D está previsto: un vídeo de una pieza, de un sitio o de un espécimen se convierte en un modelo 3D.
+- <a id="science-and-engineering"></a>**[Ciencia e ingeniería](docs/edition-in-detail.md#science-and-engineering):** el globo de Marble, las gráficas de KAlgebra y las moléculas de Kalzium en 3D; los modelos 3D y las placas de circuito están en desarrollo. Escaneo 3D: un vídeo de una pieza, de un sitio o de un espécimen se convierte en un modelo 3D.
 - <a id="create"></a>**[Crear](docs/edition-in-detail.md#create):** pintar en 3D y en color profundo (16 bits por color en lugar de 8), y editar fotos y vídeo en 3D. Escanee un objeto o un lugar: un vídeo se convierte en un modelo 3D que puede recorrer.
 - <a id="watch-and-play"></a>**[Ver y jugar](docs/edition-in-detail.md#watch-and-play):** películas, fotos y juegos en 3D, en una ventana o a pantalla completa.
 - <a id="vr-is-also-a-stereo-monitor"></a>**[La realidad virtual también es un monitor estéreo](docs/edition-in-detail.md#vr-is-also-a-stereo-monitor):** un casco, o un teléfono en un visor, es también una pantalla 3D para este escritorio.

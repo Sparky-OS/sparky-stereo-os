@@ -75,6 +75,10 @@ Daniel, 2026-10-30: "all kernel purges must locate all that kernel parts and reg
 - **Proof:** after a theme change and `update-initramfs -u`, `lsinitramfs` of every kept kernel's boot image lists the theme.
 - **The stereo boot splash** (Plymouth with `plymouth.stereo=`, ORDER 639): how the main screen's choice reaches it at the start and at a restart, which renderer converts the two eyes and which shows one, the rule that a screen not converted shows one eye and never the pair, the mode it sets against the EDID, a QEMU rig with a panel and a 3D television, and the traps: [references/stereo-boot-splash.md](references/stereo-boot-splash.md).
 
+## Reading a boot: what a person waits for
+
+The systemd clock phases, greeter and Plasma readiness events, the distinction between job time and the wait a person experiences, and the kernel guest recipe are in [Reading a boot](references/reading-a-boot.md).
+
 ## Logs and crash dumps
 
 - **The journal is the one system log.** No rsyslog copy beside it: that copy was about 480 MB of plain text on one machine. It keeps errors and worse, capped in size and age.

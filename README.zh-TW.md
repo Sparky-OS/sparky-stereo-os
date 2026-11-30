@@ -7,7 +7,7 @@
 在一般的 2D 螢幕上，同一個桌面無需任何改動即可使用。
 Sparky Stereo OS 是 Daniel Ramos 的 SparkyLinux 版本（SparkyLinux 由 Paweł "pavroo" Pijanowski 製作），是一套搭載全新立體 KDE Plasma 桌面的 Linux 系統。
 
-**對你的電腦和地球都更輕：**每個套件都去掉了程式從不讀取的註解和說明，因此同樣的工作需要更少的處理、更少的能源和更少的磨損。
+**對你的電腦和地球都更輕：**每個套件都去掉了程式從不讀取的註解和說明，因此同樣的工作從磁碟讀取得更少：更少的輸入輸出（I/O）、更少的能源和更少的磨損。
 [實測](docs/lean-code-packages.md#why-it-matters)（一台 2016 年的筆記型電腦）：為編譯器準備程式的工作量比使用未去除註解的相同檔案少 2% 到 4%，且沒有任何損失。
 
 <a href="docs/edition-in-detail.zh-TW.md#seen-in-3d"><img src="docs/screenshots/translucent-stereo-desktop-anaglyph.jpg" width="99%" alt="帶有半透明視窗的 3D 立體桌面：Dolphin 的「設定」選單與配色方案列表在最前面，玻璃視窗在後方層層退後，系統監控程式與桌布在最深處（紅青立體圖）"></a>
@@ -21,7 +21,7 @@ Sparky Stereo OS 是 Daniel Ramos 的 SparkyLinux 版本（SparkyLinux 由 Pawe�
 **下一步：在你的 Windows 電腦上用 USB 隨身碟試用，無需安裝任何東西：**[一頁，十個步驟（英文）](docs/guides/try-on-windows.en.md)
 <br>索取下載連結，並用你的語言告訴我們你的 3D 裝備： [🇨🇦](https://github.com/Sparky-OS/sparky-stereo-os/issues/26) [🇧🇷](https://github.com/Sparky-OS/sparky-stereo-os/issues/25) [🇵🇱](https://github.com/Sparky-OS/sparky-stereo-os/issues/27) [🇫🇷](https://github.com/Sparky-OS/sparky-stereo-os/issues/80) [🇩🇪](https://github.com/Sparky-OS/sparky-stereo-os/issues/153) [🇲🇽](https://github.com/Sparky-OS/sparky-stereo-os/issues/351) [🇯🇵](https://github.com/Sparky-OS/sparky-stereo-os/issues/81) [🇰🇷](https://github.com/Sparky-OS/sparky-stereo-os/issues/83) [🇨🇳](https://github.com/Sparky-OS/sparky-stereo-os/issues/84) [🇭🇰](https://github.com/Sparky-OS/sparky-stereo-os/issues/85)
 
-- <a id="science-and-engineering"></a>**[科學與工程](docs/edition-in-detail.zh-TW.md#science-and-engineering)：**Marble 的地球儀、KAlgebra 的函數圖、Kalzium 的分子，都是 3D；3D 模型與電路板正在進行中。掃描已在計畫中：把拍攝零件、現場或標本的影片變成 3D 模型。
+- <a id="science-and-engineering"></a>**[科學與工程](docs/edition-in-detail.zh-TW.md#science-and-engineering)：**Marble 的地球儀、KAlgebra 的函數圖、Kalzium 的分子，都是 3D；3D 模型與電路板正在進行中。掃描：把拍攝零件、現場或標本的影片變成 3D 模型。
 - <a id="create"></a>**[創作](docs/edition-in-detail.zh-TW.md#create)：**以 3D 與高色深繪畫（每種顏色 16 位元，而不是 8 位元），並編輯 3D 照片與影片。掃描物體或場所：把拍攝它的影片變成可以在其中走動的 3D 模型。
 - <a id="watch-and-play"></a>**[觀看與遊玩](docs/edition-in-detail.zh-TW.md#watch-and-play)：**3D 電影、照片與遊戲，可在視窗中或全螢幕觀看。
 - <a id="vr-is-also-a-stereo-monitor"></a>**[VR 也是一種立體螢幕](docs/edition-in-detail.zh-TW.md#vr-is-also-a-stereo-monitor):** 頭戴顯示器，或裝在觀看器中的手機，同樣是這個桌面的 3D 螢幕。

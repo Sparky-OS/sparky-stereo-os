@@ -16,7 +16,7 @@ Measure actual reads, CPU time, elapsed time and memory for the operation concer
 
 ## Why it matters
 
-Every file a program reads is smaller, so the same machine does the same work with less processing, less energy and less wear, for every person using it, every day.
+Every file a program reads is smaller, so the same machine does the same work with less I/O, less energy and less wear, for every person using it, every day.
 The saving compounds where the same files are read again and again: builds, package checks, and AI agents that read the same headers, settings and scripts at every step.
 Nothing is lost: the complete human-authored source stays available beside the machine form.
 

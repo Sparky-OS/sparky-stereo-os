@@ -110,3 +110,20 @@ An environment probe that belongs to the shared scene advances once per frame, w
   **Cause** The manual full side-by-side transport uses an X drawable, so a forced GLFW X11 platform cannot work in a Wayland-only session.
   **Fix** Try the X connection before selecting the GLFW X11 platform. Leave the original native window path available and report the absent 3D transport once.
   **How found** Clear DISPLAY in the private 3D session and compare the Crystal model at frame 72 with the native 2D control. The image is identical and the candidate prints one 3D diagnostic.
+
+## Rebased onto Froglet's head of 2026-11-29
+
+The branch went onto `bleeding-edge` at `00c10767e` (169 commits past `51e1f1afe29c`) for the pull request Froglet asked for; the pull-request side is in [upstream-outreach, a branch rebased for a studio that said yes](../../upstream-outreach/references/branch-rebased-for-a-studio-that-said-yes.md).
+The stereo design did not change, and milestone 2's 75 proof values came back equal, value for value.
+
+- **What upstream changed under the branch:** one commit, the player's video clips (`8926fa6f9`), gave the post pass a `KeepAlpha` flag: a camera with post-processing off keeps its alpha in the composite, and the window's own camera sets it false.
+  `Render3D` runs once per eye and builds the post settings each time, so both eyes take the flag with no change of ours; the only conflict was the two new fields side by side in `PostSettings`, resolved with theirs first.
+  When a later upstream commit adds per-frame state to that path, check that it is built per eye or shared on purpose before calling the rebase clean.
+- **Symptom:** in a container without added capabilities, `kwin_wayland` does not start: `sh: 1: kwin_wayland: Operation not permitted`.
+  **Cause:** the packaged binary carries the file capability `cap_sys_nice` (`security.capability` = `0100000200008000...`), and an exec whose file capability is not in the bounding set fails with EPERM; the earlier rig passed `--cap-add SYS_NICE`.
+  **Fix:** as root at the container's start, `cp /usr/bin/kwin_wayland /usr/local/bin/kwin_wayland` (cp keeps no extended attributes), then drop to the test user; KWin only warns that it cannot take real-time priority, and the captures are the same.
+  **How found:** the shell's message, then `os.getxattr` on the binary, then a virtual session from the copy.
+- **Symptom:** a documentation hunk of ours split their paragraph (a new section between two lines of the sound paragraph).
+  **Cause:** the insertion point was chosen by line, not by reading the rendered section.
+  **Fix:** the section moved below the paragraph, in the commit that added it, wrapped as their paragraphs are.
+  **How found:** reading every hunk of the branch in its context during the rebase.

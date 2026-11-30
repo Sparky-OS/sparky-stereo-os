@@ -7,7 +7,7 @@ It is made for every kind of 3D screen: 3D TVs and projectors, VR headsets, glas
 On a plain 2D monitor the same desktop works without any change.
 Sparky Stereo OS, Daniel Ramos's edition of SparkyLinux (by Paweł "pavroo" Pijanowski), is a Linux system with a new Stereo KDE Plasma desktop.
 
-**Lighter on your machine and on the planet:** every package ships without the comments and notes that programs never read, so the same work takes less processing, less energy and less wear.
+**Lighter on your machine and on the planet:** every package ships without the comments and notes that programs never read, so the same work reads less from the disk: less I/O, less energy and less wear.
 [Measured](docs/lean-code-packages.md#why-it-matters) on a 2016 laptop: preparing a program for the compiler takes 2 to 4% less work than with the same files unstripped, and nothing is lost.
 
 <a href="docs/edition-in-detail.md#seen-in-3d"><img src="docs/screenshots/translucent-stereo-desktop-anaglyph.jpg" width="99%" alt="The Stereo Desktop in 3D with translucent windows: Dolphin's Settings menu and its colour-scheme list in front, the glass windows behind stepping back, the system monitor and the wallpaper deepest (red-cyan anaglyph)"></a>
@@ -21,7 +21,7 @@ Sparky Stereo OS, Daniel Ramos's edition of SparkyLinux (by Paweł "pavroo" Pija
 **Next step: try it on your Windows PC from a USB stick, without installing anything:** [one page, ten steps](docs/guides/try-on-windows.en.md).
 <br>Ask for the download and tell us about your 3D gear, in your language: [🇨🇦](https://github.com/Sparky-OS/sparky-stereo-os/issues/26) [🇧🇷](https://github.com/Sparky-OS/sparky-stereo-os/issues/25) [🇵🇱](https://github.com/Sparky-OS/sparky-stereo-os/issues/27) [🇫🇷](https://github.com/Sparky-OS/sparky-stereo-os/issues/80) [🇩🇪](https://github.com/Sparky-OS/sparky-stereo-os/issues/153) [🇲🇽](https://github.com/Sparky-OS/sparky-stereo-os/issues/351) [🇯🇵](https://github.com/Sparky-OS/sparky-stereo-os/issues/81) [🇰🇷](https://github.com/Sparky-OS/sparky-stereo-os/issues/83) [🇨🇳](https://github.com/Sparky-OS/sparky-stereo-os/issues/84) [🇭🇰](https://github.com/Sparky-OS/sparky-stereo-os/issues/85)
 
-- <a id="science-and-engineering"></a>**[Science and engineering](docs/edition-in-detail.md#science-and-engineering):** Marble's globe, KAlgebra's plots and Kalzium's molecules in 3D; 3D models and circuit boards are in progress. Scanning is planned: a video of a part, a site or a specimen becomes a 3D model.
+- <a id="science-and-engineering"></a>**[Science and engineering](docs/edition-in-detail.md#science-and-engineering):** Marble's globe, KAlgebra's plots and Kalzium's molecules in 3D; 3D models and circuit boards are in progress. Scanning: a video of a part, a site or a specimen becomes a 3D model.
 - <a id="create"></a>**[Create](docs/edition-in-detail.md#create):** paint in 3D and in deep colour (16 bits per colour instead of 8), and edit 3D photos and video. Scan an object or a place: a video of it becomes a 3D model you can walk around.
 - <a id="watch-and-play"></a>**[Watch and play](docs/edition-in-detail.md#watch-and-play):** 3D films, photos and games, in a window or full screen.
 - <a id="vr-is-also-a-stereo-monitor"></a>**[VR is also a stereo monitor](docs/edition-in-detail.md#vr-is-also-a-stereo-monitor):** a headset, or a phone in a viewer, is a 3D screen for this desktop too.

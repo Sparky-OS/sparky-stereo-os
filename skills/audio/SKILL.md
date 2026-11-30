@@ -8,8 +8,9 @@ description: >-
   passthrough (AC-3, DTS, bitstream over HDMI), virtual surround filter chains, RNNoise, MIDI and emulators, and the
   sound defaults package (rates from the devices, resampler quality, dither). Load it when a stream is missing from the
   Sound page, a loopback or virtual sink disappears, the rate is stuck at 48000, passthrough fails, VLC's PipeWire
-  output plays silence until a seek, a game or emulator has no MIDI, a player or the sound system resamples, or apt
-  keeps PipeWire back after Debian moved it (the AAC Bluetooth codec's exact libspa pin).
+  output plays silence until a seek, a game or emulator has no MIDI, a player or the sound system resamples, apt
+  keeps PipeWire back after Debian moved it (the AAC Bluetooth codec's exact libspa pin), or two computers ask each
+  other for a Bluetooth pairing nobody started and one becomes the other's speaker.
 ---
 
 # Audio on Sparky Stereo OS
@@ -94,6 +95,12 @@ A headset microphone needs a SCO link, which is separate from A2DP.
 When voice fails, find the refusing layer before changing a codec or a profile: the controller's buffers, the kernel's decision, the connect, the USB alternate settings, then the profile.
 The commands, the two-machine test (a disposable gateway VM with the adapter, a real headset-side machine, a known tone as its microphone) and the traps are in [references/bluetooth-voice-dongles.md](references/bluetooth-voice-dongles.md); `bench/tone-check.py` and `bench/pwctl.py` are the checker and the card helper.
 For the CSR clone whose SCO the kernel disables (0a12:0001, LMP subversion 0x2312), the same page has the kernel series that gives it a voice setting and its proof without the device: KUnit on `hci_cc_read_buffer_size()` and a virtual USB clone in a VM.
+
+## Bluetooth between two computers
+
+Two computers near each other must never ask each other for a pairing by themselves, and a pairing between them starts no sound (Daniel, 2026-11-28: "a user must initiate it, ok auto discovery, but not auto pairing!"; "permission is granted, but not actionated").
+Four places decide it: KDE Connect's Bluetooth link (connects only to a device paired in KDE Connect and bonded, or when a person pairs), bluedevil's agent (says who asks and what accepting grants), BlueZ's policy fallback (no automatic sound to a computer) and the edition's new-output hook (a computer never becomes the default by itself); sound a person starts between computers takes SBC-XQ first.
+[The chain, each change and its traps](references/bluetooth-between-two-computers.md); the rig of two emulated computers is [bench/bt-two-computers](bench/bt-two-computers/README.md).
 
 ## Standards
 

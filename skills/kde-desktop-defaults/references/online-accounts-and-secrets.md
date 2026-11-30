@@ -211,6 +211,8 @@ The wallet session package does this since 0.2.9 (queue row 1031).
    There is no time limit and no poll: the unit's `CPUUsageNSec` did not move while a window waited 60 s.
 3. End the wait on SIGTERM, SIGHUP and SIGINT with `GLibUnix.signal_add` (PyGObject 3.58 warns that `GLib.unix_signal_add` is deprecated), and remove those sources after the wait, so a signal during the work itself keeps its default meaning.
 4. When a store was not opened (the window refused or closed, the store gone from the bus, the session ended), exit 0 and keep one `notice` in the problems engine, its own severity for a state that is not a failure, with an action that runs the step again.
+   Hold the stop signals while the notice is written, or a logout kills the engine first (trap below).
+   While a window waits nothing is kept: clear the step's own earlier record when the window appears.
    The next login asks again, and the step's own success clears the notice.
    Real failures (a wrong owner, a read-back that differs, a save not observed) stay `degraded` with Retry.
 5. In an automatic login start KDE Wallet with `StartServiceByName("org.kde.secretservicecompat")`, kwallet6's own activation file.
@@ -244,6 +246,15 @@ Where the signals come from, read in the sources Debian ships:
   **Cause:** Python block-buffers stdout on a journal stream, and the stream ended with the user manager.
   **Fix:** `print(..., flush=True)` for the line said while waiting.
   **Found by:** the problems engine's own journal line for the notice, at the same second, with nothing from the process.
+
+- **Symptom:** at a logout the step ends cleanly, but its notice is missing from the person's store.
+  **Cause:** systemd's stop signals the unit's whole control group, so the problems engine the step had just started was killed before it wrote; GNOME Keyring had left the bus 9 ms earlier, which ended the wait.
+  **Fix:** hold SIGTERM, SIGHUP and SIGINT while the notice is written; an ignored signal is inherited across `exec`, so the engine finishes too, and the unit stops right after.
+  **Found by:** the step's own line `waits for the person to open GNOME Keyring: store-left-the-session` 9 ms before systemd's `Stopping`, and no record in `~/.local/state/sparky-stereo-problems`.
+- **Symptom:** on a machine upgraded from a version whose carry had failed, that failure ("Try again.") stays listed while the new carry's window waits.
+  **Cause:** the record of the earlier attempt stays until the carry ends.
+  **Fix:** clear the step's own record when the window appears: the window is the question now; a refusal keeps the notice and a real failure is kept again.
+  **Found by:** reading the new code path against the state of a machine that had run the round's 0.2.8, then replaying that path in the rig (0.2.8 fails, 0.2.9 installed on the same machine, next automatic login).
 
 To reproduce it, boot a QEMU guest (KVM, no network, a root console on a serial socket and QMP for keys and screenshots) from a root built in a container from `debian:testing` and the edition's signed tree, as in [Local-server rig for a continuation](#local-server-rig-for-a-continuation).
 Seed an account with one password login, save items in GNOME Keyring, then set SDDM's `[Autologin]` and boot again.

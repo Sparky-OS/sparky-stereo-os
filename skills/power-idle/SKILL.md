@@ -170,6 +170,18 @@ The engine reads a failed `systemd-hibernate`, `systemd-suspend-then-hibernate` 
 A headset's (or any peripheral's) battery in Power & Battery, the Energy page and PowerDevil's low-battery notice: who reads what, the routes measured (the kernel's own driver, a uhid device made by a root service), where a user-space device can enter and each trap: [references/peripheral-battery-in-plasma.md](references/peripheral-battery-in-plasma.md).
 The kinds with their source lines, the fixture method (`systemd-journal-remote`), the real virtio-fs run and the traps are in [references/failed-hibernation.md](references/failed-hibernation.md); how any package says a cause instead of "Repair starts it again" is in [system-housekeeping](../system-housekeeping/references/problems-cause-not-retry.md).
 
+## Hibernation unavailable: the person's three opt-outs (row 1024, 2026-11-30)
+
+`sparky-stereo-power-profiles`' boot check (`/usr/libexec/sparky-stereo/hibernate-check --check`) keeps the notice "Hibernation is unavailable or its availability could not be checked" when logind's `CanHibernate` is not `yes` or `challenge`, unless the person chose not to hibernate. Their choice is never a fault, and their files are only read. The three opt-outs it knows:
+
+1. `noresume` on the kernel command line (`/proc/cmdline`).
+2. `HIBERNATE=off` or `CUSHION_SWAP=off` in `/etc/default/cushion-swap`.
+3. `AllowHibernation=no` in systemd's own sleep settings, from a file that is not an edition package's own bytes (a file of no package, another package's, or one the person changed). A setting the edition shipped never counts as the person's.
+
+Read the settings as systemd merges them, never one path: `systemd-analyze cat-config --tldr systemd/sleep.conf` prints the main file (the first found of `/etc/systemd/`, `/run/systemd/`, `/usr/local/lib/systemd/`, `/usr/lib/systemd/`) and then every `sleep.conf.d` drop-in in systemd's order, each after a `# PATH` line, without comments. systemd-sleep.conf(5), "Configuration Directories and Precedence": drop-ins "override the main configuration file", they are "sorted by their filename in lexicographic order, regardless of in which of the subdirectories they reside", and "the entry in the file sorted last takes precedence". So the last `AllowHibernation=` line decides, and its `# PATH` says whose it is (`dpkg-query -S PATH`, then the package's Maintainer and its recorded md5sum or conffile hash). The same manual: `AllowHibernation=no` "implies AllowSuspendThenHibernate=no and AllowHybridSleep=no", and logind then answers `CanHibernate` "no".
+A reader that fails stops the check with its error (kept as the check's own failure, `hibernate-check`), never a guess. The other causes stay notices: no swap area big enough (with Cushion Swap's repair where `/sys/power/state` offers `disk`), firmware without `disk`, a capability query that failed.
+Proof: `tests/hibernate.py` of the recipe (fixture output of the reader and of dpkg-query; the person's file, a later drop-in that allows it again, a file of the edition's own, the same file changed by the person, a reader that fails), red on 20261126.2, and a systemd container where the real reader and the real logind answer for a sleep.conf that forbids every sleep.
+
 ## When a user preference appears ignored (2026-10-19)
 
 Record which machine, session and power state were involved, then read the effective user/system values.

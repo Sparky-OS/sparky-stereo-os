@@ -316,7 +316,34 @@ On 5 GHz this card's beacons were heard loud while every frame that is part of a
   - linux-firmware carries default eeprom files for mt7915, mt7916, mt7981, mt7986 and mt799x, none for MT7921 or MT7922. No MT7922 map was found public.
 - **The records as the firmware gets them.** A probe on `mt76_mcu_skb_send_and_get_msg` reads the station and BSS records' TLVs (PHY type, basic and legacy rates, PHY mode, non-HT basic PHY, channel, band). Its filter, on each message's first TLV tag, keeps keys and beacon content out (see the trap below).
 
+## It works on a clean channel: two watchers, a channel map, and retry spacing read as a test (row 1019, continuation 12)
+
+- **The instrument that found the pattern: two independent watchers.**
+  - A phone over adb, without root: its scan list and its supplicant's log, nothing else.
+  - A second machine: its own scan, its NetworkManager.
+  - The card runs a throwaway open access point on one channel at a time. Wait 12 s to settle, then read each watcher four times, each read after a forced rescan. Note the age of the phone's entries, because an entry older than the run is not a sighting.
+  - Two watchers that agree rule out one receiver's quirks; one that sees a channel the other cannot scan actively (a passive scan of 5180 MHz) is read as that watcher's limit.
+- **The channel map: beacon visibility against the networks already on each channel.** The MT7922's beacons were seen:
+  - on channels it had to itself: 149 and 157 always; 6, 3 and 9 mostly;
+  - almost never where other networks transmit: 1, 11, 13, 40 and 44;
+  - also not inside another network's wide channel: 36 and 48 lie in the home router's 80 MHz block.
+  - Joins follow the same map. As access point the card was joined 3 of 3 on 149 and on 157 with the shipped driver, every reply acknowledged at its first transmission. On 1, 36 and 44 it was joined 0 of 30. So the frames themselves are fine; they are lost on a shared channel.
+- **"First transmission or never", read as a test of contention.**
+  - Measured units: the status record's TX_DELAY counts 32 µs units, and the TX_DONE event's delay is in µs (their ratio is 32.0 in every group). TX_DONE's delay equals the host's own timing less about 4 ms of event latency.
+  - On the management queue (ALTX0), a failed authentication's 15 tries take 8.7 ms at OFDM 6 on 5 GHz, in a narrow band (p10 8.4, p90 about 10) across every run. Fifteen bare tries take 1.8 ms; with VO contention (CW 3-7), 2.8 ms; with DCF doubling (15-1023), 48 ms. So there is backoff, about 0.4 ms per try, fixed rather than doubling, and almost no deferral.
+  - On an AC queue (set c13) the same tries took 127 ms and failed the same: spreading the retries did not get one through. That points at carrier sense, whether the chip counts the other networks' frames as busy, rather than at the retry spacing.
+- **What tells this firmware how to share a channel.**
+  - Contention parameters: mt7921 sends SET_EDCA_PARMS on BSS_CHANGED_QOS. mac80211 notifies that at interface open (DCF values for a station) and at association; mt7921 substitutes cw_min 5 and cw_max 10 for a zero.
+  - Slot time and interframe spaces: only through `mt792x_mac_set_timeing`, whose registers read zero on this chip. mt7925 sends a BSS IFS TLV (slot time); mt7921 never does.
+  - Energy detect: no connac driver in mt76 sends an energy-detect or CCA threshold command. MediaTek's Windows driver for this card carries `EDCCAEnable` and `EDCCADebug` settings, and its INF sets `ShortSlot` 1.
+- **A read-only view of the chip's side of the channel:** `channel-view.py`. Each second it gives the card's survey (busy, rx with other networks, own-BSS rx, tx) and the driver's counters. It also reads three MIB words the driver never reads (primary CCA busy at 0x820ed048, and two of mt7915's names as leads), with the control word first and last.
+
 ## The state of knowledge, MT7922 (Lite-On 11ad:3804) under Linux 7.3.4, row 1019 (2026-11-30)
+
+- **Since continuation 12, the result everything else is read against.** The card's frames are fine on a channel it has to itself (149 and 157: seen, answered, acknowledged at the first try, by a phone and a laptop). They are lost on a channel other networks use, its own home router's channels included. So every earlier "excluded" below excludes a cause of the loss on a shared channel, not a broken transmitter.
+- **Open:** whether the chip counts the other networks' frames as busy (carrier sense, energy detect) and defers to them. channel-view.py on 149 against 44 and 11 answers it; the sets follow from its answer.
+- **Not open any more:** the client role against the home router. It is retired: the home network is not to be connected on Wi-Fi.
+
 
 - **The symptom.**
   - The card hears every network and carries data once associated with the home router on 2.4 GHz.
@@ -426,6 +453,11 @@ On 5 GHz this card's beacons were heard loud while every frame that is part of a
 - **Symptom: a probe meant to read the firmware's records could write a Wi-Fi key into a trace file.** Cause: `mt76_connac_mcu_add_key` sends its key TLV with the same unified STA_REC_UPDATE command as the station record, and a BSS command carries beacon content. Fix: filter the probe on each message's first TLV tag (the basic TLV for a station record, basic or RLM for a BSS record), and rewrite every captured message into its decoded fields before anything is written. Found by: reading every sender of the command while designing the probe, before it ever ran.
 - **Symptom: a debugfs file meant to be root's alone is readable by everyone.** Cause: `debugfs_create_devm_seqfile` creates its file 0444. Fix: `DEFINE_SHOW_ATTRIBUTE` and `debugfs_create_file(..., 0400, ...)`. Found by: reading the helper while writing the file's comment.
 - **Symptom: a dump's second address survives the blanking step.** Cause: the step took the address prefix from a row key that does not exist (rows are keyed 0, 16, 32 ...), so it blanked only 0x004. Fix: take the prefix from row 0's bytes 4-6, and test the blanking on a made page with a second address. Found by: that test, after the real reference had been written once; it was rewritten.
+
+- **Symptom: a frame's status record says it took 270 to 2,700 of something.** Cause: the TX_DELAY field (TXS2 bits 15:0) counts 32 µs units, while the TX_DONE event's delay counts µs; no mt76 source names either unit. Fix: read TX_DONE's delay for time, or multiply TX_DELAY by 32. Found by: their ratio, 32.0 in every group of frames, and TX_DONE's delay matching the host's own timing.
+- **Symptom: a test run's "way back" keeps a machine on a network it should not be on.** Cause: the kit brought back whatever connection was up before a run. On 2026-11-30 the station's card kept rejoining the home network between steps, and its failed joins sat in the access point runs' traces. Fix: the Wi-Fi baseline is disconnected; no script brings a connection back, and a connection up after a run is reported as NOT as found. Found by: Daniel; the traces of the clean-channel run showed the station's own association requests.
+- **Symptom: a guest scenario's probe count fails after a probe is added.** Cause: the count was written as a number in two scenarios, and one was never updated (22 after the 23rd and 24th probes). Fix: change every count when a probe is added (`grep -n 'probe definitions\|record held all' guest/proof.sh`). Found by: chan-green's three failures, the only ones in that run.
+- **Symptom: a measurement pinned to one access point of a dual-band network joins the other band in the guest.** Cause: NetworkManager in the guest ignored the BSSID pin and took the 5 GHz entry for the 2.4 GHz joins. Fix: count each join by its own frequency (the kit does) and do not read the guest's per-band totals as a pin's result. Found by: measure-green, twice, after a change that did not touch the joins.
 
 ## Perks of the part
 

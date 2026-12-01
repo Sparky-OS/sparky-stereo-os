@@ -156,7 +156,7 @@ Seen in a real Plasma session of the round's set (the four sources installed tog
 
 **The first upgrade from 0.1.4.** A hotspot 0.1.4 started is a volatile profile, so the upgrade that brings 0.1.5 and the edition's network-manager together cannot bring it back: dpkg configures network-manager (its restart) before the engine, which needs it; 0.1.5's dispatcher script and program are already unpacked then, so the drop is told at once ("... it cannot come back by itself, because NetworkManager no longer has its settings. Turn the hotspot on again."), and from the next start on a restart brings it back (guest case `transition`).
 
-**On a real computer** (as root, with a hotspot up and a phone joined): `bash tests/sparky-stereo-hotspot/station-step.sh restart IF` restarts NetworkManager as its upgrade does and prints, before and after, the access point's channel, the life, what `status` says, the kept sentences and the return's journal; it reads no password.
+**On a real computer** (as root, with a hotspot up and a phone joined): `bash tests/sparky-stereo-hotspot/station-step.sh restart IF` restarts NetworkManager as its upgrade does and prints, before and after, the access point's channel, the life, what `status` says, the kept sentences and the return's journal; it reads no password. The same step has `sleep IF [SECONDS]` (a suspend through logind, the computer woken by its own clock after SECONDS, 60 by default) and `crash IF` (NetworkManager killed, systemd restarting it), each with the same report before and after.
 
 ## After a suspend, and after NetworkManager crashed
 

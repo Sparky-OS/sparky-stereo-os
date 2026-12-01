@@ -1929,6 +1929,14 @@ On a static host (the twelfth round) the same scene needs nothing but files: the
 With a margin of its neighbours (the fourteenth round) a tile's procedure is fitted where it is mixed with its neighbours, and the seams that showed as soft straight stripes close at 1:1; a fitted photograph's own relief is depth for a stereo pair where the procedure draws one (brick, stone tiles, plaster), not where it draws its marks in colour only (bark).
 Not built yet: a `Distort` for bent letters, a text read over a material, a font page, rings (as against spirals), a cell of two motifs, a light insert, and readings for the operators no picture of the fifteen took (cracks, drips, stones, hexagons, studs, planks).
 
+### Row 1022's third continuation: the tone between tiles, the doubling, the first drawing
+
+Measured and, where it could be, fixed (the details, numbers and traps in [a fitted texture's relief by its kind](fitted-texture-relief-by-kind.md)):
+
+- The tone between tiles is born in each tile's own procedure, not in the join. A brick wall's tiles drew the same pieces in every tile (the bands): fixed by Tiles version 5, every piece by its place in the whole layout. Plaster's quarters keep the photograph's means but each tile's noise paints blobs half its own size (its first octave at two cells a tile); rusted metal's tiles' means themselves are off by up to 4 L*. Both are each tile's colour fit: leaving the tile-sized tone to the join, or a join that lays the photograph's tile means, is a rule about tone Daniel has not given (stopped there; `bands=7`, the person's other choice, measured beside the default as the nearest result, and not a fix).
+- The 32-tile doubling is laid out (a Grid with its means out of its words, 32 inputs, 8 columns) and not built.
+- The scene tester's first WebGPU drawing: the first whole pictures by the WebAssembly worker while WebGPU prepares, 7 of 7 surfaces before their photographs, kept.
+
 ## Where it fails
 
 - Photographic and scanned detail: nothing small predicts it.

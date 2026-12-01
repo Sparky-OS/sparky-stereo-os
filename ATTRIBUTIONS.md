@@ -1177,6 +1177,19 @@ Stereo Werkkzeug's fitter gives bark and a brick wall the relief Daniel Campos R
 - **Row 1022's third continuation** (a fit's relief as an operator of its own, Tiles version 5, the tone between tiles, the first WebGPU drawing): the tone measured on Poly Haven's Plaster Grey 04 and Rusty Metal 02 (Rob Tuytel, CC0) and on milestone 4's own fits of them (row 508); the editor's fixture `fitted-bark4.script` is the fit of Poly Haven's Bark Brown 02 (Rob Tuytel, CC0); the first whole pictures drawn by the page's WebAssembly player, milestone 4's, while its WebGPU player prepares; the scene tester and its browser runner are row 508 milestone 4's, used as they were.
 - **Row 1022's fourth continuation** (the tone between tiles as the person's two choices, thirty-two tiles, the five GPU pixels): the tone measured on Poly Haven's Plaster Grey 04, Rusty Metal 02, Red Brick 03 and Bark Brown 02 (Rob Tuytel, CC0); the noise's lattice hash is Chris Wellons's lowbias32 (public domain), as before; the remainder's rules quoted from the Khronos SPIR-V specification (`OpSRem`) and the OpenGL Shading Language 4.60 specification (`%`); the twin harness and the browser runner are row 508 milestone 4's, used as they were.
 
+## Stereo Werkkzeug as an edition package (row 1012, 1 December 2026)
+
+The package `stereo-werkkzeug` (skill `edition-packaging`, `references/a-zig-core-and-a-qt-editor.md`) is Stereo Werkkzeug as rows 514, 508 and 1022 made it, and builds on:
+
+- **Farbrausch and .theprodukkt** ([fr_public](https://github.com/farbrausch/fr_public), BSD 2-clause): werkkzeug3's and Werkkzeug4's operators, tables and project format, by Dierk Ohlerich, Fabian Giesen, Thomas Mahlke, Christoph Muetze, Tammo Hinrichs and Bastian Zuehlke (with 49Games GmbH for Altona), as `altona_wz4/LICENSE.txt` and `werkkzeug3/LICENSE.txt` name them; the .kkrieger project file the package's tests read is theirs under CC BY 3.0 (`werkkzeug3/data/LICENSE`).
+- **Fabian "ryg" Giesen**: OpenKTG (2007, public domain), the colour matrix of the ColorMatrix operator.
+- **wangxin** (wxthss82): the thirty bitmap operators of fr_public pull request #108, carried unchanged under the tree's BSD licence.
+- **Rich Felker and the musl contributors** (MIT; with Sun Microsystems' and Arm Limited's notices in its files): musl 1.2.6's maths, compiled into every program.
+- The font libraries compiled into the core and the fitter, each taken from Debian forky's own source package: **FreeType** 2.14.3 (David Turner, Robert Wilhelm and Werner Lemberg; the FreeType licence), **HarfBuzz** 14.4.0 (Behdad Esfahbod and the HarfBuzz contributors; "Old MIT"), **SheenBidi** 3.0.0 (Muhammad Tayyab Akram; Apache 2.0), **plutovg** 1.3.3 and **plutosvg** 0.0.8 (Samuel Ugochukwu; MIT), **libpng** 1.6.59 (the PNG Reference Library Authors, Glenn Randers-Pehrson and Cosmin Truta; libpng 2.0), **zlib** 1.3.2 (Jean-loup Gailly and Mark Adler) and **Brotli** 1.2.0 (the Brotli authors; MIT); and **Debian's maintainers** of those eight source packages, whose patches the unpacked sources carry.
+- **Debian**: `debhelper`, `dpkg-source` and the source format with upstream components, which hold the eight libraries beside the program's own tarball.
+- **Rows 514, 508 and 1022** of the edition: the core, the editor, the partners' server and their proofs (514), the fitter and its modern operators (508), the relief by kind, the tiles and the tone choices (1022); row 1016's build guest (`tools/recipe-in-guest`), which this row runs the dh route in.
+- **Poly Haven** ([polyhaven.com](https://polyhaven.com), CC0): Red Brick 03 by Rob Tuytel, the picture fitted in the installed proof.
+
 ## Convertibles and small dense panels (ORDER 567, 2026-11-14)
 
 The first scale of a built-in panel, the on-screen keyboard of a computer with a tablet mode and the panels that hide in tablet mode build on other people's work, named from each project's own records:

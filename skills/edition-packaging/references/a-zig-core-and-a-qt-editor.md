@@ -15,6 +15,16 @@ The recipe is `sparky-os/packages/stereo-werkkzeug/` in the build tree; the prog
 8. **One binary package.** The editor starts the drawing process, the fitter's adapter and the fitter as programs of their own (`/usr/libexec/stereowerkkzeug`), and the partners' server attaches to the editor's socket, so for a person they are one program.
 9. **The menu entry and AppStream in ten languages** live in the program's tree (`GenericName[xx]`, `Comment[xx]`, `<summary xml:lang>`, `<description><p xml:lang>`); the apt `Description` stays English like every package of the edition, since the repository publishes no translation index yet; Discover and the app center read the AppStream text.
 
+## The installed proof, as run
+
+1. **A local repository the app center accepts.** A flat folder of the staged packages with `Packages` and a `Release` whose `Origin` is `Sparky Stereo OS` (`apt-ftparchive -o APT::FTPArchive::Release::Origin="Sparky Stereo OS" release .`, written to another file first so the Release does not list itself), as `deb [trusted=yes] file:/local ./`: the app center's entry action refuses a candidate whose origin is not the edition's, as it should.
+2. **One container per language** of the published set's Plasma rig, on the GPU through CDI: `apt-get -s install` (its `Inst` and `Remv` lines kept), the install, then the person's session (skill `stereo-proof-rig`: KWin through `kwin_wayland_wrapper`, `XDG_MENU_PREFIX=plasma-`, one panel with the Application Menu, fake input).
+3. **As a person:** the Application Menu, Graphics, the program; Edit > Fit a Picture… with a picture (Poly Haven's Red Brick 03), How to Fit… and the kind, Fit the Picture; View > Show the Picture On > A Sphere; the 3D menu; an AI partner's first connection with the installed `swz-mcp --attach` (a read call answers; the person's question shows with nothing chosen); the project saved in the home folder and read back with `wz roundtrip`; `apt-get purge`, then every path of `dpkg -L` checked gone. Each step captured and looked at.
+4. **Other languages:** the start from the menu and the How to Fit dialog in pt_BR and ja_JP (the Noto CJK fonts are in the rig).
+5. **The app center's own window:** another container with only the app center installed (with Sparky's `core` and `tiamat` suites and Debian's `non-free`), a system bus, polkitd and a rule that answers yes for the person; the menu's Stereo APTus (pkexec), the section, the card with apt's sizes, Install, the card's new state, the program from the menu, Uninstall.
+
+What it measured (row 1012): five packages installed, none removed; a 512 × 512 brick photograph fitted in about 10 s; the app center's window took about 8 minutes to open on this machine, again after each install (its status pass reads every package's install-time download declaration, one processor busy).
+
 ## Traps, symptom first
 
 - **Symptom:** the editor's build stops at `No rule to make target '/stable/viewporter/viewporter.xml'`.
@@ -33,3 +43,13 @@ The recipe is `sparky-os/packages/stereo-werkkzeug/` in the build tree; the prog
   Fix: use the home `useradd --create-home` made.
 - **Symptom:** `zig build-exe` without `-target` builds for the build machine's processor.
   Cause and fix: [packages for the processor's level](cpu-level-packages.md); this tree names `-target x86_64-linux-gnu` and `x86_64-linux-musl` on every build line, which gives the baseline processor; `repo/cpu-baseline.py` checks the programs.
+- **Symptom:** the build stops in `override_dh_auto_test` with `usage: capi_test KKRIEGER.k [OUT.k]`.
+  Cause: the C interface's tests take the project the tree's own runner gives them.
+  Fix: call them as `tests/run-all.sh` does (`capi_test werkkzeug3/data/kkrieger.k OUT.k`, `wz roundtrip OUT.k`, `front_test werkkzeug3/data/kkrieger.k`), and run the test lines once against a core left by an earlier build before spending another build.
+- **Symptom:** `appstreamcli validate --pedantic` (and `validate-tree`, which Lintian runs) stops at `app-categories-missing` although the desktop entry has `Categories=Graphics`.
+  Cause: appstream 1.2.3 does not take the categories from the desktop entry here.
+  Fix: `<categories><category>Graphics</category></categories>` in the metainfo too.
+- **Symptom:** Lintian: `source-contains-prebuilt-windows-binary`, `inconsistent-appstream-metadata-license`, `incomplete-creative-commons-license`.
+  Cause: `altona_wz4/wz4` carries Werkkzeug4's Windows programs and libraries; the metainfo declares `metadata_license` CC0-1.0 while `Files: *` said BSD; a Creative Commons paragraph held only the notice.
+  Fix: `make-orig.sh` removes the five prebuilt files by name and stops when any prebuilt file is left; a `Files:` paragraph for the metainfo under CC0-1.0; both Creative Commons paragraphs carry the legal code from base-files' `/usr/share/common-licenses`.
+- **What Lintian still says, and why it stays:** `embedded-library` (FreeType, zlib) and `statically-linked-binary` (the fitter's adapter) are the design of rows 514 and 508 (the same bytes from glibc, musl and WebAssembly); `build-depends-on-build-essential-package-without-using-version gcc` comes from Lean Code's source preparation, which adds its own tools to every lc1 source; `hardening-no-pie` and dh_strip's "Could not find the BuildID" are the Zig programs, built without `-fPIE` and `--build-id`; no manual pages yet.

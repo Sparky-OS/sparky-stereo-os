@@ -8,7 +8,7 @@ AI partners can work on the same project with you, in the way you choose.
 
 ## Install it
 
-1. Open **Stereo APTus** from the Application Menu (System).
+1. Open **Stereo APTus** from the Application Menu (System). It asks for your password, then reads what every package source offers before its window opens, which can take some minutes.
 2. In **Stereo players, editors and tools**, find **Stereo Werkkzeug**. The card says what will be downloaded and how much room it takes before you install.
 3. Click **Install**.
 

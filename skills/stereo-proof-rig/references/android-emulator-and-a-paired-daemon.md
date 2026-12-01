@@ -22,6 +22,16 @@ KDE Connect's LAN protocol: a device that receives another's UDP identity on por
 So the computer names the phone's container as a custom device (`org.kde.kdeconnect.daemon.setCustomDevices` over D-Bus: it then sends its identity there), the emulator's console redirects UDP 1716 into the phone (`adb emu redir add udp:1716:1716`), and in the phone's container `socat` relays `127.0.0.1:1716` (the phone's `10.0.2.2:1716`) to the computer's container.
 Two daemons in one network namespace cannot work: both need port 1716, and the computer would open TCP to itself.
 
+## Two real daemons in a QEMU guest, without the emulator
+
+When the phone's side is not the subject (the computer's plugin over a real link, pairing, an unpaired device), the phone can be a second real KDE Connect daemon: kdeconnectcore's `Daemon` with its LAN link provider (the core kdeconnectd runs) in a small test program, the asker (`tests/sparky-stereo-hotspot/kdc-asker` in the build tree), with a test plugin that declares what the phone app's plugin declares, so the computer loads its own plugin for it and the answers reach the test.
+- A desktop daemon cannot stand in by itself: KDE Connect offers no way to send an arbitrary packet (no D-Bus method, no `kdeconnect-cli` option), and plugins are loaded only for paired, reachable devices (`Device::reloadPlugins`), so the unpaired request is sent by the program through `Device::sendPacket`, whose pairing check is a `Q_ASSERT` (off in a release build, so the request really goes over the link and the computer's core must drop it).
+- The asker loads only its own plugin: `QCoreApplication::setLibraryPaths({ASKER_PLUGINS})` before the daemon, because `KPluginMetaData::findPlugins("kdeconnect")` reads every library path, the system's included.
+- Built inside a copy of KDE Connect's tree as `tests/hotspotasker` (one `add_subdirectory` added to the copy), with Qt's assertions off (`RelWithDebInfo`); it runs with its own `libkdeconnectcore` by `LD_LIBRARY_PATH` beside the packaged daemon.
+- Where: the Plasma guest (the computer's daemon is the person's own, started by the session, so pkexec meets an active session as on a desktop); the phone's daemon in the `phone` network namespace with its own `XDG_CONFIG_HOME` (its own identity and certificate) and `dbus-run-session`; the network both are on is a veth pair (`lan0` 192.168.77.1, `lan1` 192.168.77.2), and the asker names the computer as a custom device (as the app's "Add device by IP") so discovery does not depend on which interface a broadcast leaves by. No Docker network is involved (house rules).
+- Pairing is the person's act on the computer: the asker asks (`--mode pair`), the computer's notification is accepted as a person does.
+- Steps: `kit/guest/two-daemons.sh link | pair | start | stop | unpaired | log`.
+
 ## Pairing by a person's act
 
 The person pairs (memory kde-connect-pairing-user-initiated): the computer asks (`kdeconnect-cli -d ID --pair`), and on the phone the notification's Accept is tapped as a person taps it (the notification shade expanded with `cmd statusbar expand-notifications`, its nodes read with `uiautomator dump`, `input tap` on the node's centre). No trust store is written by a test. Before pairing, the phone's plugin is not loaded and the computer receives nothing: that is the unpaired case, measured on the same link.

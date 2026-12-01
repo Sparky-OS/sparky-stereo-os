@@ -1190,6 +1190,13 @@ The package `stereo-werkkzeug` (skill `edition-packaging`, `references/a-zig-cor
 - **Rows 514, 508 and 1022** of the edition: the core, the editor, the partners' server and their proofs (514), the fitter and its modern operators (508), the relief by kind, the tiles and the tone choices (1022); row 1016's build guest (`tools/recipe-in-guest`), which this row runs the dh route in.
 - **Poly Haven** ([polyhaven.com](https://polyhaven.com), CC0): Red Brick 03 by Rob Tuytel, the picture fitted in the installed proof.
 
+Its continuation (stereo-werkkzeug 0.9-2: the preview's picture inside its room, `wz` and `swz-mcp` saying how they are used, the guide in the ten languages) also builds on:
+
+- **The KDE translation teams**, whose words for the desktop's own menus, actions and buttons the nine guides take as the published set's catalogues have them (`kxmlgui6`, `kconfig6_qt`, `kwidgetsaddons6_qt`, Plasma's Application Menu and menu folders); the `kxmlgui6` catalogues name as their last translators Łukasz Wojniłowicz (Polish), Marcus Gama (Brazilian Portuguese), Xavier Besnard (French), Alexander Becker (German), Eloy Cuadra (Spanish), Mint (Japanese), Shinjo Park (Korean) and Kisaragi Hiu (Traditional Chinese), and the Simplified Chinese team.
+- **Paweł "pavroo" Pijanowski and SparkyLinux's translators**: the app center's page languages, among them the Argentine and Spain Spanish files, which the edition's sentences now fall back from to Spanish.
+- **Qt** (The Qt Company and the Qt Project): the layout documentation (`QWidget::minimumSizeHint`, "Layout Management", height for width) behind the fix of the preview's room.
+- **GNU gettext** and **groff**: the catalogues' tools and the check of the three manual pages.
+
 ## Convertibles and small dense panels (ORDER 567, 2026-11-14)
 
 The first scale of a built-in panel, the on-screen keyboard of a computer with a tablet mode and the panels that hide in tablet mode build on other people's work, named from each project's own records:

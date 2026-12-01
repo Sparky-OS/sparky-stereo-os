@@ -169,7 +169,7 @@ Okular's page view and Qt's print preview put the desk one step behind the windo
 
 ## Lessons from the lanes, October to November 2026
 
-[Lessons from the lanes](references/lessons-2026-11.md) keeps what the lanes of 25 October to 11 November 2026 learned on this part: the recipes that worked, each trap with its symptom, its cause, its fix and how the cause was found, the perks and the measured facts (21 entries; the last eight are a 3D area in a scroll area in a dock, from Stereo Werkkzeug's preview).
+[Lessons from the lanes](references/lessons-2026-11.md) keeps what the lanes of 25 October to 11 November 2026 learned on this part: the recipes that worked, each trap with its symptom, its cause, its fix and how the cause was found, the perks and the measured facts (22 entries; the last nine are a 3D area in a scroll area in a dock, from Stereo Werkkzeug's preview, the last of them a 3D area that covers its neighbours).
 Read the traps before a change to this part, and add the next lesson there as you work ([ai-partners, skills as you go](../ai-partners/SKILL.md#skills-as-you-go)).
 
 For a shared native child next to an egui editing window, read [the Craft window recipe](references/egui-craft-window.md).

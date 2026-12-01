@@ -1937,6 +1937,15 @@ Measured and, where it could be, fixed (the details, numbers and traps in [a fit
 - The 32-tile doubling is laid out (a Grid with its means out of its words, 32 inputs, 8 columns) and not built.
 - The scene tester's first WebGPU drawing: the first whole pictures by the WebAssembly worker while WebGPU prepares, 7 of 7 surfaces before their photographs, kept.
 
+### Row 1022's fourth continuation: the tone between tiles as the person's choices, thirty-two tiles, the five pixels
+
+Built and measured (the numbers, sheets' readings and traps in [a fitted texture's relief by its kind](fitted-texture-relief-by-kind.md)):
+
+- The tone between tiles is two choices of the person, alone or together, today's fit kept: a tile's tone at its own size and above drawn by the join as one field (`--tile-tone join`: each tile's noise starts at 4 cells or more), and each tile's mean colour from the photograph (`--join-tone photograph`: a Quad or Grid of version 3). The photograph's means are the default, chosen by eye from the sheets of plaster, rusted metal in 16 and 32 tiles, a photographed brick wall and bark (no relief changes with them); the join's tone stays the person's choice, since it evens plaster and rusted metal and turns bark's long furrows into pits; `--join-tone tiles` is the fit as it was, byte for byte. Left for a next piece: a finer field read from the photograph, for its tone finer than a tile.
+- Thirty-two tiles (`--procedures 32`, eight by four or four by eight): a Grid of version 3 of 71 words, 32 inputs, the limits raised in the fitter, the core, the packed graph and the page, and the shaders' uniform of 72 words.
+- The five GPU pixels of the version 5 tile: the remainder of a negative 32-bit integer on the RTX 3060 in the edition's browser; the twin's wrap takes no remainder of a negative number now, and the tile is within one level.
+- A fit is reproducible: two fits at one tree write the same scripts byte for byte.
+
 ## Where it fails
 
 - Photographic and scanned detail: nothing small predicts it.

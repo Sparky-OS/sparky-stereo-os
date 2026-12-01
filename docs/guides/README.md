@@ -10,6 +10,6 @@ Sparky Stereo OS 9 "Mashtabba" beta 1, from the same tested image, written for d
 
 For one program:
 
-- [Stereo Werkkzeug: procedural textures, with AI partners](stereo-werkkzeug.en.md): install it, fit a picture, see its relief in 3D, save it, and let an AI partner work with you.
+- [Stereo Werkkzeug: procedural textures, with AI partners](stereo-werkkzeug.en.md): install it, fit a picture, see its relief in 3D, save it, and let an AI partner work with you ([Polski](stereo-werkkzeug.pl.md), [Português](stereo-werkkzeug.pt-BR.md), [Français](stereo-werkkzeug.fr.md), [Deutsch](stereo-werkkzeug.de.md), [Español](stereo-werkkzeug.es.md), [日本語](stereo-werkkzeug.ja.md), [한국어](stereo-werkkzeug.ko.md), [简体中文](stereo-werkkzeug.zh-CN.md), [繁體中文](stereo-werkkzeug.zh-TW.md)).
 
 The download link goes to beta testers: ask for it in the beta tester thread in your language ([English](https://github.com/Sparky-OS/sparky-stereo-os/issues/26), [Português](https://github.com/Sparky-OS/sparky-stereo-os/issues/25), [Deutsch](https://github.com/Sparky-OS/sparky-stereo-os/issues/153), [Español](https://github.com/Sparky-OS/sparky-stereo-os/issues/351)).

@@ -1,5 +1,7 @@
 # Stereo Werkkzeug: procedural textures, with AI partners
 
+[English](stereo-werkkzeug.en.md) · [Polski](stereo-werkkzeug.pl.md) · [Português (Brasil)](stereo-werkkzeug.pt-BR.md) · [Français](stereo-werkkzeug.fr.md) · [Deutsch](stereo-werkkzeug.de.md) · [Español](stereo-werkkzeug.es.md) · [日本語](stereo-werkkzeug.ja.md) · [한국어](stereo-werkkzeug.ko.md) · [简体中文](stereo-werkkzeug.zh-CN.md) · [繁體中文](stereo-werkkzeug.zh-TW.md)
+
 **Short version:** install Stereo Werkkzeug from Stereo APTus, start it from the Application Menu under Graphics, and either build a texture from operators or let the program find the operators for a picture you choose; then see the texture's relief on a sphere, in 3D on a 3D screen.
 
 Stereo Werkkzeug is Sparky Stereo OS's texture editor, built on werkkzeug3, the tool Farbrausch made their demos and .kkrieger with.
@@ -71,6 +73,8 @@ The first time, the program asks **How should AI partners work on your projects?
 - **Ask each time:** you are asked about each change, and the partner waits for your answer.
 
 Your choice is kept, and you can change it at any time in **Settings > Configure Stereo Werkkzeug…**, page **AI Partners**.
+
+`wz --help` and `swz-mcp --help` say how the program's commands are used, in your language; `man wz` has the manual (in English).
 
 ## Remove it
 

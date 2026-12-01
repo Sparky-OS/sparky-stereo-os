@@ -1264,6 +1264,41 @@ So Werkkzeug4 does not run on Linux today, with or without the four pull request
   Fix: read both streams.
   Found by: running the one command by hand.
 
+## The packed graph's generations (row 1012)
+
+The packed graph (STG2, `src/stg.zig`) numbers an operator by its place in one table: the stereo texture module's 28 operators, then the modern ones (the fitter's, the core's own, the fitter's later ones), pull request #108's thirty, and Text version 2 last; each operator packs the values of its table row.
+That table changed in one week: Carve and Swirl came in after the core's own operators (451d3ae), so every operator of pull request #108 and Text version 2 moved two numbers up, and versions added values (a tile's margin, 38c6fa9: Quad 7 to 8, Grid 21 to 22; Tiles version 5, d7b01b3: 28 to 32; Quad and Grid version 3, 0ceb0ca: 13 and 71).
+STG2 had no version of its own, so a graph packed before a change was refused with a sentence about the wrong operator, or read as other operators.
+
+**Recipe.**
+
+1. Every table is a generation (`stg.gens`: how many modern operators it numbered and how many values Tiles, Quad and Grid packed); every other row packs as today, and an older packing is the start of today's, because a version adds its words at the end.
+   Read the tables from the older builds themselves: `wz classes` prints each class with its packing; diff the outputs of two builds.
+2. A graph that holds an operator past the module's table says its generation: flag 8 of the header and one byte after the 19-byte header. A graph of the module's own operators packs to the bytes it always did (the browser's module reads it, and every generation reads it alike).
+3. Reading: a flagged graph is read by its generation's table; a generation after this build's is refused with a sentence naming both. An unflagged graph is read by every generation; when they all read the same graph (the same operators, inputs, strings and the values each version uses), that is the graph. When they disagree, a reading that holds a decimal which is not a number is set aside first (no typed text can say one); if two readings still differ, or none reads the bytes, the graph is refused with a sentence that says to open it with the program that wrote it and save its typed text.
+4. Typed text written by an earlier build carries its own table's count of values (a version 1 Grid of 22 values from d7b01b3): it is read when the count is an older generation's and holds every word the version uses.
+5. A comptime hash of today's table (names, packings, inputs) in `stg.zig` stops the build when the table changes, until the change has its generation and the hash follows it.
+6. The proof, `tests/stg-generations`: seven typed graphs (Grid versions 1 and 2, Tiles 4, Quad 1, Checker, Julia beside Checker, Text version 2, a module-only graph), packed, read back and drawn by the builds of 18d2502, d7b01b3 and 0ceb0ca (`make.sh`), and `check.sh WZ`, which reads every file back to its maker's own graph and picture; `tests/run-all.sh` runs it. 0ceb0ca fails 11 of its checks, the change passes 46.
+
+**Traps.**
+
+- Symptom: a packed graph from row 514's accepted build is refused with "operator #0 (Carve): takes 255 input(s), the graph gives 0".
+  Cause: Carve and Swirl came in after the core's own operators, so the numbers after them moved; number 45 was Checker there and is Carve now.
+  Fix: read by generation (above).
+  Found by: `wz classes` of the two builds side by side.
+- Symptom: a graph of Julia beside Checker, packed by 18d2502, reads under today's numbers without a refusal from the packed form, and fails only when printed as text ("operator 2 (Cell): value 10 is not a finite number").
+  Cause: Checker's and Julia's bytes happened to parse as other operators under the shifted numbers: an unversioned format can be read wrong, not only refused.
+  Fix: an unflagged graph must read the same under every generation that reads it; a reading with a decimal that is not a number is set aside before deciding.
+  Found by: the red run printed which graph the newer build had read.
+- Symptom: the typed text that d7b01b3 printed for its own packed graph is refused today: "Grid: 22 values, the operator takes 71".
+  Cause: an earlier build prints its own table's count of values, which is neither today's count nor the version's own count (21 for a version 1 Grid).
+  Fix: typed text accepts any older generation's count that holds the version's words.
+  Found by: the check compares what the newer build reads with what the maker reads back, through both forms.
+- Symptom: `po/update-pot.sh` run with gettext 1.0 rewrites thirty thousand lines of the catalogues for three new sentences.
+  Cause: gettext 1.0's xgettext deprecates `--sort-output` and orders the template differently from the one the catalogues were made with.
+  Fix: add new entries at their sorted places by a script and check with `msgfmt -c --statistics` (1569 translated in each of the nine); merge the whole template only when the order may change.
+  Found by: `git diff --stat` after the merge, and its first hunk, which moved entries without changing them.
+
 ## What the parts are good for
 
 - The `.ops` blocks are a table a program can read: generate the parameter panel and the partner's operator list from them, so the editor, the server and the documentation cannot drift apart.

@@ -139,6 +139,13 @@ An interrupted step is not a result, and a finished result is checked before it 
 Measure a local sample under the preparation CPU limit and state the hardware scaling assumption and uncertainty; a forecast is not a measurement on the small machine.
 Keep final compilers from whole builds even when the repeated subject must be smaller to fit the time budget.
 See [a long unattended measurement on a laptop](../../test-bench/references/unattended-laptop.md) for the runner controls and their qualification.
+Every `debian/rules` target runs through the package builder, `dpkg-buildpackage --rules-target=TARGET`, and a subject with its own bootstrap flags passes them through `--rules-file` (`stage1_rules.py`).
+The step names no C compiler: Debian's rules, the edition's rustc recipe and dpkg-buildpackage name none, and bootstrap's own choice is the package's.
+
+**The rule for any kit that runs a package's build outside the package builder:** give the build the builder's environment, never one of your own.
+Call the rules targets through `dpkg-buildpackage --rules-target`: it sets `DEB_BUILD_OPTIONS`, `SOURCE_DATE_EPOCH`, the dpkg-architecture variables and the root-command variables, checks the build dependencies first, and exports no compiler and no compiler flags (dpkg-buildpackage(1), "Compiler flags are no longer exported", since dpkg 1.16.1; only `--jobs-force` puts `-j` into `MAKEFLAGS`).
+Do not add `CC`, `CXX`, `AR`, `RANLIB` or a linker to make a build "explicit": in a cross-capable build such as rustc's, a compiler named in the environment reaches every target.
+Make the dry run take the same route: its small forms are small source packages built by the same step, whose build makes the checks the real build makes.
 
 - Symptom: C's bootstrap fails in syn's punctuation/delimiter macro invocations although ordinary token equality passed.
   Cause: `syn` 2.0.118 matches documentation attributes in `define_punctuation_structs!`, `define_punctuation!` and `define_delimiters!`.
@@ -171,6 +178,26 @@ The completed preparation qualification built C's first full compiler stage, sta
   Cause: generic consumer discovery reads its first-line Rust #![attribute] as a shebang.
   Fix for the experiment: select the unchanged Rust lexer explicitly for the already manifest-bound .rs input, then use the existing content resolver. Do not change the shipped adapter implicitly.
   Found by: an actual C std panic at lean line 1144; the explicit Rust selection resolves it to authored line 1168. The small fixture includes the same first-line syntax.
+- Symptom: on the laptop the first whole build stops, after the host's whole stage-2 build, in bootstrap's call for the WebAssembly standard library (`override_dh_auto_build-indep`, `--target wasm32-unknown-unknown,wasm32-wasip1,wasm32-wasip2 library/std`):
+  `thread 'main' panicked at src/bootstrap/src/core/sanity.rs:333:17:`
+  `Clang is required to build C code for Wasm targets, got `cc` instead`
+  `this is because compiler-builtins is configured to build C source. Either ensure Clang is used, or adjust this configuration.`
+  Cause: the kit's build step exported `CC=cc` (with `CXX`, `AR`, `RANLIB` and the host's linker variable) and ran `make -f debian/rules build`.
+  Bootstrap takes a target's C compiler from `bootstrap.toml`'s `target.<triple>.cc`, then `CC_<triple>`, then `CC`, then the cc crate's default (`src/bootstrap/src/utils/cc_detect.rs`); Debian's `config.toml.in` names none for the wasm targets, so `CC` reached them.
+  Without it the cc crate (1.2.62, the one bootstrap is built with) names `clang` for wasm32, `cc` for the host and the bpf targets.
+  The check accepts `clang` by its name, and nothing needs it to exist: bootstrap skips the C compiler's presence on wasm32 ("We don't use a C compiler on wasm32"), and with `optimized-compiler-builtins` set to Debian's prebuilt `libclang_rt.builtins-wasm32.a`, compiler-builtins links that archive and compiles no C.
+  The only C compiled for a wasm target is Debian's wit-bindgen objects, by `clang-22` named in `debian/scripts/build-wit-bindgen.sh`.
+  Fix: no compiler in the step's environment (the step stops and names one it is given) and every rules target through dpkg-buildpackage, as the edition's recipe builds the package.
+  Not a fix: the `nowasm` profile, or naming a clang yourself; both change what the package builds.
+  Found by: the three logs from the laptop, then the step's environment line read against `debian/rules`, `debian/config.toml.in`, the recipe's `build-in-container.sh`, `cc_detect.rs` and the cc crate's `get_base_compiler`.
+  Reproduced on the real authored tree in 95 s by creating `debian/dh_auto_build.stamp` just before the build (`probe_indep.py`): that rules target has no prerequisites and its recipe makes no file, so make skips only the host's stage-2 compile.
+  Create it after the configure step, whose `debian/config.toml` target removes every `debian/*.stamp`.
+  Bootstrap's verbose lines `CC_wasm32-unknown-unknown = "cc"` (red) and `= "clang"` (green) show the choice; the corrected step went on to "Building stage1 compiler artifacts".
+- Symptom: the kit's small dry run is green while the bench stops in its first whole build.
+  Cause: the fixture replaced the build step: with `RL541_FIXTURE` set, the step's first line handed over to the fixture, which compiled a forwarding compiler directly, so neither the step's environment nor its `make` call reached anything that chooses a compiler.
+  Fix: the fixture's forms are small Debian sources built by the same step through the same route; their `debian/rules build` makes bootstrap's wasm compiler choice with the cc crate bootstrap is built with, taken from the sealed authored source by its `src/bootstrap/Cargo.lock`, and fails with bootstrap's own message.
+  On the first kit's step it stops in seconds with "Clang is required to build C code for Wasm targets, got `cc` instead"; on the corrected one all six build steps pass.
+  Found by: reading `build_step.py`, whose fixture branch returned before the environment and the build command.
 
 ## Measured on a two-app workspace (rustc 1.99.1, release build, four CPUs, a busy machine)
 

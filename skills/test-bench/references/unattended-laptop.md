@@ -40,6 +40,14 @@ Rootful Podman and perf capabilities apply only inside that kit's isolated store
 
 The laptop kit's complete small container run exercised every step and kill/pause/resume path; its unit and actual-container fault controls are separate evidence. No laptop performance claim follows from that dry run.
 
+- Symptom: the dry run is green, and the laptop stops hours into the first long step.
+  Cause: the dry run's small subject did not take the long step's route: the step handed the fixture over before its own environment and build command, so the fault in them (a compiler named for every target) never ran.
+  Fix: the small subject goes through the same step, environment and command (a package's build through its package builder), and its build repeats the real build's checks; a control shows it red on the old step and green on the corrected one.
+  Found by: the laptop's logs and the step's source; recipe and trap in [the Rust adapter](../../lean-code/references/rust-adapter.md#the-compiler-itself-measured-on-a-small-machine).
+- Symptom: `perf: Operation not permitted`, or `No permission to enable instructions:u event`, in a preparation container.
+  Cause: the image's perf carries file capabilities that a container without `CAP_PERFMON` cannot be granted, and Debian's `perf_event_paranoid` is 3.
+  Fix: where a preparation container may not have the kit's capabilities, run the build steps with plain process accounting (the Rust kit's `plain_step.py`; no number it leaves is a measurement) and leave the collector run to a machine that grants them.
+  Found by: running the image's perf as the container's user with and without its file capabilities.
 - Symptom: Podman refuses resume after a person reboots, although kit receipts remain.
   Cause: a persistent custom runroot/tmpdir retains an alive file with the prior host boot ID.
   Fix: record the host boot ID and, after a changed boot, retire only the kit’s runroot and engine temporary directory before engine initialization; keep its graph/image store and accepted results. Reject symlinked volatile roots.

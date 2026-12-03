@@ -1,0 +1,15 @@
+#!/bin/bash
+# cases-lights-states.sh: the Lights entry in each state a person can meet, one fresh login each (queue row 602). Green: the entry
+# installed (LIGHTS=1) and OpenRGB started by the edition's autostart with its SDK server (SESSION_SCRIPT=openrgb-session-server).
+# The entry sits second from the right of the tray (x 1740 on the 1920x1080 output), whatever else is there.
+set -u
+RC=$(dirname "$0")/run-case.sh
+D="move:960,540 key:28 wait:2"
+L=1740,1048
+for lang in en pt; do
+	LL=$([ $lang = en ] && echo en_US.UTF-8 || echo pt_BR.UTF-8)
+	bash "$RC" green-$lang-ready OPENRGB=session LIGHTS=1 SESSION_SCRIPT=openrgb-session-server LOGIN_LANG=$LL "STEPS=wait:4 $D until-sdk:30 wait:5 shot:login sdk:sdk click:$L wait:2 shot:popup"
+	bash "$RC" green-$lang-not-running OPENRGB=none LIGHTS=1 LOGIN_LANG=$LL "STEPS=wait:8 shot:login click:$L wait:2 shot:popup proc:proc"
+done
+bash "$RC" green-en-no-server OPENRGB=session LIGHTS=1 LOGIN_LANG=en_US.UTF-8 "STEPS=wait:4 $D wait:6 shot:login sdk:sdk click:$L wait:2 shot:popup"
+bash "$RC" green-en-absent OPENRGB=absent LIGHTS=1 LOGIN_LANG=en_US.UTF-8 "STEPS=wait:8 shot:login sni:sni"

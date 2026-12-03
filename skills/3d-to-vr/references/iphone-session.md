@@ -4,7 +4,8 @@
 Check freshness first: prepared 2026-11-21 for Intel macOS, Xcode 26.3 and an iPhone on iOS 16.7.
 The three native builds and the session helper's complete unsigned path are green on Intel in [run 44854555442](https://github.com/Sparky-OS/flat-headset/actions/runs/44854555442), checked 2026-11-21.
 Its three downloaded packages pass checksum, identifier, unsigned arm64 and iOS 16.0 checks; signing and installation still await the real Mac and phone.
-Nothing here claims a phone run.
+The first signed installation and the first Catch on a real iPhone are measured: see [the first signing](iphone-mac-signing.md) and [the first Catch](#the-first-catch-on-a-real-iphone-three-faults-and-how-each-was-read) below.
+Pairing persistence over a renewal, lens alignment through a viewer and the hardware-decode prompt are not measured yet.
 Before any Apple-account sign-in, including the Xcode download page, read [what goes to Apple and what stays on the Mac](iphone-mac-signing.md#before-entering-an-apple-account); the person types those credentials only into Apple's own page or application.
 The former Linux sign-in route is retained only in the [anisette audit](iphone-auth.md); its third-party identity-service question is why this procedure uses the Mac.
 
@@ -183,6 +184,37 @@ The three installed-app entries prove installation only, not pairing, reception 
 4. Tap **Use in Flat Headset**, then confirm **Use this viewer** in the receiver. **Import viewer QR link** remains the second way to import a full profile URL.
 5. In **Computers**, tap **Catch** for the paired PC. Success means the changing desktop arrives over RDP and is aligned through the actual viewer, with each eye at its own pixels. The generated start picture and an enabled button do not prove reception.
 6. Disconnect, reconnect once, then leave the app once. The session/output should be removed on disconnect or backgrounding; the next Catch uses the confirmed profile. Never silently re-pair a changed certificate or invent another optical coefficient.
+
+## The first Catch on a real iPhone: three faults and how each was read
+
+Measured 2026-12-03 with an iPhone 8 Plus on iOS 16.7, KRdp on FreeRDP 3.33.1 and the receiver's FreeRDP pinned at 3.28.0.
+The receiver's tests had all passed: none of them connects to a server, and the decoder test's sample filled its surface exactly.
+Each fault gave the person a different sight, so the sight tells where to look.
+
+| What the person saw | Cause | Fix |
+| --- | --- | --- |
+| "The desktop connection failed." right after **Catch** | A FreeRDP client writes its multitransport block whenever the server supports extended client data, with `MultitransportFlags` at its default (UDP FEC-R); `SupportMultitransport` does not gate the block. The receiver had no message channel, the server sent its Initiate Multitransport Request anyway, and the client left | `FreeRDP_MultitransportFlags` 0 (flat-headset `1a2b171b`) |
+| The PC accepts the connection and shows the extra monitor, then the connection drops with no picture | KRdp measures the link on the message channel as soon as the dynamic channel is ready (an RTT Measure Request, then bandwidth measures) for every client, whether or not the client offered network auto-detect. The client gets data on a channel it never joined, `freerdp_channels_data` returns FALSE (`ReceiveChannelData returned 0`) and the session ends | Keep `FreeRDP_NetworkAutoDetect` and `FreeRDP_SupportHeartbeatPdu` on, as the Android receiver does by running FreeRDP's defaults. FreeRDP's client then turns device redirection on, loads `rdpdr` and adds `rdpsnd` with its `fake` backend, so the core builds both channels; nothing is redirected (`12ddd431`) |
+| Connected and stable, the phone stays on "waiting for the image" | FreeRDP 3.28.0 drops a decoded H.264 frame smaller than its surface, and rounds the surface up to a multiple of 16: a 1920x1080 desktop has a 1920x1088 surface. The only trace is `avc420_decompress failure: -1, ignoring update` for every frame | Upstream's own commit [f6380daa9183](https://github.com/FreeRDP/FreeRDP/commit/f6380daa9183ca5850ca14955d5bdf963e757cd9) by Armin Novak, in FreeRDP 3.29.0, carried unchanged as the core's patch 0002 (`a9fb3b2f`) |
+
+With the three in place the desktop showed: 223 video frames in the first minute and no decode failure.
+
+### How each was read
+
+- **The PC's side:** give the session bus `WLOG_LEVEL=TRACE` (`dbus-update-activation-environment --systemd WLOG_LEVEL=TRACE`), stop the idle `krdpserver --panel-service` so the next one starts with it, and read `journalctl --user _COMM=krdpserver`. Put the level back to `INFO` afterwards.
+- **The phone's side, without Xcode's window:** `ios-deploy --no-wifi --bundle APP --noinstall --noninteractive --debug --envs "WLOG_LEVEL=DEBUG"` over USB from an SSH session held open; it restarts the app and prints FreeRDP's log. Never over Wi-Fi: the debugger's connection then competes with the session under test.
+- **A decode step that fails without a line:** the two size checks in `libavcodec_decompress` end in a bare `goto fail`. A temporary `WLog_Print` with the frame's and the surface's sizes, in the test source only, named the cause in one run; it was taken out again.
+
+### Traps
+
+- **The log names the client's blocks wrongly.** Symptom: the trace shows "CS_MONITOR_EX [0xc00a]" and "CS_MONITOR [0xc006]" from a client that sent no monitor block. Cause: FreeRDP 3.33.1's `gcc_block_type_string` prints 0xc00a (multitransport) and 0xc006 (message channel) under the monitor blocks' names. Fix: read the number. Found by comparing the number with [MS-RDPBCGR] 2.2.1.3.
+- **The service's lines arrive late and out of order.** Symptom: the journal of an attempt ends before the failure. Cause: the panel service's output is buffered. Fix: read a later window and sort by the bracketed time inside each line.
+- **The sound channel is asked for as soon as the device channel is.** Symptom: with `rdpdr` built and link measurement on, the app fails before dialling with "Failed to load channel rdpsnd" and `ERRCONNECT_PRE_CONNECT_FAILED`. Cause: `freerdp_client_load_addins` adds `rdpsnd` with `sys:fake` whenever device redirection is on and no sound channel is listed. Fix: build `RDPSND` too. Found in client/common/cmdline.c.
+- **The device channel is loaded, not listed.** Symptom: a check for `rdpdr` with `freerdp_static_channel_collection_find` fails although the channel works. Cause: the loader loads it directly and lists only `rdpsnd`. Fix: check `FreeRDP_DeviceRedirection` after loading and `rdpsnd` in the collection.
+- **A fault in a pinned release may be a day old upstream.** The frame-size check entered FreeRDP on 2026-06-11 and left on 2026-07-07, one day after the pinned 3.28.0. Before a hunt in pinned code, read upstream's log of that file since the pin ([search upstream first](../../search-upstream-first/SKILL.md)).
+- **A receiver on a new platform starts from the working one's settings.** The Android receiver builds every FreeRDP client channel but two and sets none of these options; the iPhone receiver had started from a minimal list and met all three faults. Its tests now decode a frame into a taller surface; a session against a real server with a 1080 line desktop is still owed.
+
+Not yet on the iPhone: the receiver does not listen to the headset video channel, so KRdp reports "Headset video: H.264 fallback".
 
 ## Weekly renewal
 

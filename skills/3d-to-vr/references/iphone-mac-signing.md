@@ -87,6 +87,22 @@ Apple demonstrates signing over SSH after logging out of the GUI, so GUI login i
 No Apple source found guarantees that the whole Xcode account/provisioning and USB installation chain works with nobody logged in on this exact macOS/Xcode/phone combination.
 For the first session keep the person logged in, the Mac awake and the phone unlocked; observe one SSH install and then the later renewal before claiming unattended operation.
 
+### Measured at a first signing (2026-12-03: MacBookPro16,2, macOS 26.7.3, Xcode 26.3, a free Personal Team, iPhone 8 Plus on iOS 16.7.12)
+
+The account had just been added in Xcode, no signing certificate existed yet, and the person was logged in at the Mac's screen.
+
+- **Over SSH the first signed build stops in its first minute.** Xcode's own log has, for every target, `No signing certificate "iOS Development" found: No "iOS Development" signing certificate matching team ID ... with a private key was found` and `User interaction is not allowed`, and for the app `No profiles for 'org.sparkyos.kdeconnect' were found`. A logged-in screen session did not make the SSH context able to create the certificate or ask for the key. `security show-keychain-info` on the login keychain from the same SSH session answers `User interaction is not allowed`.
+- **The same command inside the logged-in session works.** Put the helper's line in a file ending in `.command` in the work folder, make it executable, and from SSH run `open -a Terminal FILE.command`: a Terminal window opens on the Mac's screen and the helper runs there. In that run Xcode made the Apple Development certificate and the three seven-day profiles by itself and the helper installed the three apps over USB (exit 0). Whatever the keychain asks, it asks the person on that screen.
+- **So the first row of the table above is not enough for a first signing:** start the helper in the Mac's own session, not in the SSH session. Whether a later renewal can run over SSH once the certificate exists and `codesign` was allowed is not measured yet.
+
+Traps met on the way, each with how it was found:
+
+- **Symptom:** `STOP: KDE Connect did not build. Check automatic signing ...` and nothing else. **Cause:** the helper does not record signing output. **Where the reason is:** Xcode's own log in the session folder, `SUFFIX/Logs/Build/*.xcactivitylog` (gzip): `gunzip -c FILE | strings | grep "error: "`. Mask identifiers before copying a line anywhere.
+- **Symptom:** a watch for the phone never fires although it is connected and trusted. **Cause:** on macOS 26 `system_profiler SPUSBDataType` prints nothing; the USB list is `SPUSBHostDataType`. **Better:** ask the tool the helper uses, `ios-deploy -c -t 3`.
+- **Symptom:** `defaults read com.apple.dt.Xcode IDEProvisioningTeams` is empty with an account present. **Cause:** Xcode 26.3 keeps the teams under `IDEProvisioningTeamByIdentifier`. Print only the ID and its kind: `defaults read com.apple.dt.Xcode IDEProvisioningTeamByIdentifier | grep -E "teamID|teamType"`.
+- **Symptom:** `first-session.sh: Permission denied` (exit 126). **Cause:** helper sources copied without their mode. **Fix:** start it with `bash first-session.sh`.
+- **Each run builds the two dependencies again** (about 25 minutes on this Mac) before it reaches signing, also after a signing failure: settle the session's context before the first try.
+
 ## Before the session: who does what
 
 Read this table with the person before any account is entered.

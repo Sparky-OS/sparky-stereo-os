@@ -3,6 +3,7 @@
 # autostart entries run, OpenRGB's among them), then the case's STEPS, one word each, in order (queue row 602):
 #   wait:S  shot:NAME  sni:NAME  windows:NAME  sdk:NAME  proc:NAME  click:X,Y  rclick:X,Y  mclick:X,Y  move:X,Y  key:CODES
 #   kill:openrgb  run:openrgb-server|openrgb-plain|lact-gui|coolercontrol|corectrl  until-sdk:S  until-gone:S
+#   mo:NAME (the Lights entry's catalogue plasmashell has mapped: the language it really took)
 #   sniact:ID  snimenu:ID:LABEL (a label without spaces; _ stands for a space)
 # Env: CASE, RIG, LOGIN_LANG, STEPS, FIXTURE (OpenRGB.json and profiles/ for the person), SDK (the SDK instrument).
 set -uo pipefail
@@ -48,6 +49,7 @@ for step in $STEPS; do
 		windows:*) python3 "$RIG/../kwin_windows.py" "$CASE/session.log" > "$CASE/$arg.json" 2>> "$CASE/windows-errors.txt" ;;
 		sdk:*) python3 "$SDK" state > "$CASE/$arg.json" 2> "$CASE/$arg.err" || echo '{"reachable": false}' > "$CASE/$arg.json" ;;
 		proc:*) ps -eo pid,user,comm,args > "$CASE/$arg.txt" ;;
+		mo:*) for p in $(mypids plasmashell); do grep -o '/[^ ]*sparky\.stereo\.lights\.mo' /proc/$p/maps; done | sort -u > "$CASE/$arg.txt" ;;
 		click:*) "$FI" m:$arg s:400 b:272 s:1500 >> "$CASE/fakeinput.txt" 2>&1 ;;
 		rclick:*) "$FI" m:$arg s:400 b:273 s:1500 >> "$CASE/fakeinput.txt" 2>&1 ;;
 		mclick:*) "$FI" m:$arg s:400 b:274 s:1500 >> "$CASE/fakeinput.txt" 2>&1 ;;

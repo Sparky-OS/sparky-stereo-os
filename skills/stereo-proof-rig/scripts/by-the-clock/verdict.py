@@ -77,6 +77,8 @@ for case in ("green-en-ready", "green-pt-ready"):
     check(case + ": OpenRGB's server answers, two devices", d is not None and len(d["controllers"]) == 2)
 check("green-en-no-server: the server does not answer", load("green-en-no-server", "sdk.json") == {"reachable": False})
 check("green-en-absent: no StatusNotifierItem and no OpenRGB", items("green-en-absent", "sni.json") == [])
+d = sdk("green-en-no-lights", "sdk")
+check("green-en-no-lights: OpenRGB's server answers with no devices and no profiles", d is not None and d["controllers"] == [] and d["profiles"] == [])
 a = "act-en"
 check("act-en: at the start every LED is black, no profile active", black(sdk(a, "s1-open")) and sdk(a, "s1-open")["active"] == "")
 check("act-en: profile Red chosen: red, Red active", lights(sdk(a, "s2-red"), "ff0000") and sdk(a, "s2-red")["active"] == "Red")
@@ -89,20 +91,27 @@ check("act-en: Start OpenRGB in the pop-up: the server answers", sdk(a, "s9-star
 check("act-en: switch on after the restart: Blue again", lights(sdk(a, "s10-on-again"), "0000ff") and sdk(a, "s10-on-again")["active"] == "Blue")
 procs = openrgb_procs(a, "p11.txt")
 check("act-en: Open OpenRGB: a second openrgb without --server", len(procs) == 2 and any(p.rstrip().endswith("/usr/bin/openrgb") for p in procs), " | ".join(p.strip() for p in procs))
+def entry_loaded(mo):
+    # the mo: step's lines: plasmashell:PID, then what that plasmashell mapped of the entry (its two libraries, its catalogue)
+    return any(m.startswith("plasmashell:") for m in mo) and any(m.endswith("/org.sparky.stereo.lights.so") for m in mo) \
+        and any(m.endswith("/libsparkystereolightsqml.so") for m in mo)
+
+
 mo = (load(a, "mo.txt") or "").split()
-check("act-en: the entry took no Portuguese catalogue", bool(mo) and not any("/pt_BR/" in m for m in mo), " ".join(mo))
+check("act-en: the entry is loaded and took no Portuguese catalogue", entry_loaded(mo) and not any("/pt_BR/" in m for m in mo), " ".join(os.path.basename(m) for m in mo))
 b = "act-pt"
 check("act-pt: profile Red chosen: red, Red active", lights(sdk(b, "s2-red"), "ff0000") and sdk(b, "s2-red")["active"] == "Red")
 check("act-pt: switch off: black", black(sdk(b, "s3-off")))
 mo = (load(b, "mo.txt") or "").split()
-check("act-pt: the entry took its pt_BR catalogue", any("/pt_BR/" in m for m in mo), " ".join(mo))
+check("act-pt: the entry is loaded and took its pt_BR catalogue", entry_loaded(mo) and any(m.endswith("/pt_BR/LC_MESSAGES/plasma_applet_org.sparky.stereo.lights.mo") for m in mo), " ".join(mo))
 for case in os.listdir(CASES):
     log = os.path.join(CASES, case, "session.log")
     if os.path.exists(log) and re.search(r"(TypeError|ReferenceError).*sparky/stereo/lights", open(log, errors="replace").read()):
         check(case + ": no QML error from the entry", False)
 for status, label, detail in results:
     print("%s  %s%s" % (status, label, ("  [" + detail + "]") if detail else ""))
-for look in ("act-en/a2-red.png", "act-pt/a2-red.png", "green-en-not-running/popup.png", "green-pt-not-running/popup.png", "green-en-no-server/popup.png", "green-en-absent/login.png"):
+for look in ("act-en/a2-red.png", "act-pt/a2-red.png", "green-en-not-running/popup.png", "green-pt-not-running/popup.png", "green-en-no-server/popup.png", "green-en-absent/login.png",
+             "green-en-no-lights/hidden.png", "green-en-no-lights/popup.png"):
     print("LOOK  " + os.path.join(CASES, look))
 failed = sum(1 for r in results if r[0] == "FAIL")
 print("%d expectations, %d failed" % (len(results), failed))

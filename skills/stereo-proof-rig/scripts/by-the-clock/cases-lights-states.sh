@@ -13,3 +13,6 @@ for lang in en pt; do
 done
 bash "$RC" green-en-no-server OPENRGB=session LIGHTS=1 LOGIN_LANG=en_US.UTF-8 "STEPS=wait:4 $D wait:6 shot:login sdk:sdk click:1740,1048 wait:2 shot:popup"
 bash "$RC" green-en-absent OPENRGB=absent LIGHTS=1 LOGIN_LANG=en_US.UTF-8 "STEPS=wait:8 shot:login sni:sni"
+# No lights found: the entry is passive, so it waits under the tray's arrow (x 1768 once it has left the row), "Lights" at 1730,685
+bash "$RC" green-en-no-lights OPENRGB=session LIGHTS=1 NO_DEVICES=1 SESSION_SCRIPT=openrgb-session-server LOGIN_LANG=en_US.UTF-8 \
+	"STEPS=wait:4 $D until-sdk:20 wait:3 shot:login sdk:sdk click:1768,1048 wait:2 shot:hidden click:1730,685 wait:2 shot:popup"

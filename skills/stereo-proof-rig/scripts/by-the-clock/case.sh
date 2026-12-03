@@ -5,7 +5,8 @@
 #      LIGHTS_ROOT (a DESTDIR install of the Lights entry, copied over / when set), OPENRGB (session: the hardware layer's mark is
 #      present, so its autostart starts OpenRGB; none: no mark; absent: OpenRGB not on the computer), SESSION_SCRIPT (an
 #      openrgb-session to put in place of the published one), LACT (1: lactd as root on upstream's recorded RX 5500 XT),
-#      FIXTURE (a folder with OpenRGB.json and profiles/ for the person), RENDER_GID (the group of the render node).
+#      FIXTURE (a folder with OpenRGB.json and profiles/ for the person), NO_DEVICES (1: no fixture, OpenRGB finds no lights),
+#      RENDER_GID (the group of the render node).
 set -uo pipefail
 : "${CASE:?}" "${RIG:?}"
 mkdir -p "$CASE"
@@ -29,7 +30,7 @@ if [ "${LACT:-0}" = 1 ]; then
 fi
 chown -R person:person "$CASE"
 runuser -u person -- env CASE="$CASE" RIG="$RIG" LOGIN_LANG="${LOGIN_LANG:-en_US.UTF-8}" STEPS="${STEPS:-}" FIXTURE="${FIXTURE:-}" \
-	SDK="${SDK:-}" bash "$RIG/session.sh"
+	NO_DEVICES="${NO_DEVICES:-}" SDK="${SDK:-}" bash "$RIG/session.sh"
 status=$?
 ps -eo pid,user,comm,args > "$CASE/processes-end.txt"
 chown -R "$(stat -c %u "$CASE/..")":"$(stat -c %g "$CASE/..")" "$CASE"

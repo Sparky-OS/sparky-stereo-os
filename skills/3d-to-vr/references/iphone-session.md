@@ -216,6 +216,17 @@ With the three in place the desktop showed: 223 video frames in the first minute
 
 Not yet on the iPhone: the receiver does not listen to the headset video channel, so KRdp reports "Headset video: H.264 fallback".
 
+## A blank tile on the home screen: the program has no icon
+
+Seen on the first real phone: Cardboard and Flat Headset installed and worked, and each showed a blank white tile where KDE Connect showed its icon.
+
+- **Cause.** Neither Xcode project had an asset catalogue or named an icon, so the built `Info.plist` had no `CFBundleIcons`. Nothing fails for it: the build, the signature, the install and the program are all fine.
+- **How it was read.** `ls` of the built `.app` showed no `AppIcon*.png` and no `Assets.car`; `PlistBuddy -c "Print :CFBundleIcons"` on its `Info.plist` printed that the entry does not exist.
+- **Fix.** `Resources/Assets.xcassets/AppIcon.appiconset` with one opaque 1024 by 1024 picture and a `Contents.json` of one image (`"idiom": "universal"`, `"platform": "ios"`, `"size": "1024x1024"`); the catalogue as a `folder.assetcatalog` file reference in the project's resources phase; `ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon`. Xcode then makes the sizes and writes `CFBundleIcons` itself, also when the project keeps its own `Info.plist` (Apple, [Configuring your app icon using an asset catalog](https://developer.apple.com/documentation/xcode/configuring-your-app-icon): Xcode "can auto-generate all icon variations from a single 1024×1024 pixel image").
+- **One picture for both phones.** Flat Headset's iPhone icon is drawn from the Android launcher drawing by `ios/Tools/make_app_icon.py` (an Android vector drawable written out as SVG, the middle 72 of its 108 units, rendered by `rsvg-convert`, made opaque); `--check` fails when the committed picture is no longer that drawing. Cardboard's is our own SVG in the same family, never Google's mark.
+- **The check that keeps it.** Each program's `package_manifest.py` refuses an app whose `Info.plist` names no icon or whose named icon file is missing; the tests' fixtures show both cases failing.
+- **Before the signed session.** An unsigned `xcodebuild` over SSH on the Mac needs no keychain and takes a minute for these two programs: build the working tree there and read the `.app` before committing and pinning.
+
 ## Weekly renewal
 
 With the same Mac user, account, Team ID and source pins, connect/unlock/trust the phone and unlock the signing keychain yourself if it has locked.

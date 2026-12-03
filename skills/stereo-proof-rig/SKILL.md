@@ -266,6 +266,8 @@ The same login with `DESKTOP_PROBE=/rig-scripts/translucency-probe/probe.sh` cap
 
 [A widget's text read through AT-SPI after a system service restarts](../power-idle/references/a-desktop-that-follows-a-service-which-restarts.md#the-rig-that-shows-a-widgets-text) (systemd as PID 1, a recorded processor under power-profiles-daemon, a pause in plasmashell that makes a race certain) is the rig for a widget that must follow a daemon.
 
+[A program by the clock](../kde-desktop-defaults/references/a-program-by-the-clock.md#proof-without-a-device) logs in to the published set's Plasma in a container (`scripts/by-the-clock`: the image, one case per login, the tray's StatusNotifierItems read from D-Bus with `sni.py`, OpenRGB with its debug devices, LACT on upstream's recorded card, fake input on the tray and its pop-up), red without the entry and green with it.
+
 [A panel applet's pop-up over the panel](references/panel-applet-popup.md) opens the volume applet's pop-up by fake input in a real plasmashell with PipeWire's null sink inside the container, pins it, and measures its disparity, its border from the output's edges and its overlap with the panel in both eyes against a pop-up-only reference made with opacity.
 
 [A real Plasma session in a QEMU guest, driven as a person](references/plasma-session-in-a-guest.md) is for what a container cannot give: a kernel module (simulated Wi-Fi radios), NetworkManager owning real devices, polkit answering for a logind session on a seat (SDDM's autologin), and the person's own desktop; QMP's `screendump` and its USB tablet are the eyes and hands, a command channel runs the lane's scripts as root; first used for the network applet's hotspot.

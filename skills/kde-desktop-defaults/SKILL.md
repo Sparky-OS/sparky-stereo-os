@@ -80,6 +80,7 @@ The Qt side: [the default camera in Qt programs](../contrib-qt/references/defaul
 [Where each setting lives, which programs follow, a virtual camera in the rig, and the traps with their symptoms](references/camera-page.md).
 Only settings are saved, a governing control is applied before the value it governs, and a camera nobody set starts at its best mode (0.1.3): [which V4L2 controls are settings, flag by flag with the clause, the apply order, the best mode and where each program takes its mode from](references/camera-controls.md).
 A device's command-line tool (a headset's HeadsetControl) joined to System Settings, the system tray and a user service, with its proof in a Plasma login: [the recipe and the traps](references/device-tool-in-kde.md).
+A program that owns its devices (the lights by OpenRGB, a graphics card by LACT, fans by CoolerControl) reached from the system tray by talking only to that program, with each state said when it is absent, not running or out of reach: [a program by the clock](references/a-program-by-the-clock.md) (what each of these programs shows and offers today, the Lights entry's recipe, its proof against OpenRGB's own server and the traps).
 
 ## The Screensavers page
 

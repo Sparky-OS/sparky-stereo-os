@@ -148,6 +148,17 @@ The audit below was done on 2026-11-13; it is not a proof of a Resolve installat
   **Cause:** in APTus the call that would show it is commented out; the terminal's last line is what a person sees.
   **Fix:** put the entry's messages in the terminal, and keep the page's text right as well.
   **How found:** reading `handler` and following the windows in the run.
+- **Symptom:** the entry installs, the menu entry starts the program, and the command in `/usr/bin` starts nothing and exits 0.
+  **Cause:** the command was a link to the vendor's start script, and that script finds its files beside the name it was started by (`dirname "${BASH_SOURCE[0]}"`), so through the link it looks for its Java in `/usr/bin`.
+  **Fix:** a two-line script in `/usr/bin` that runs the vendor's script by its real path (`exec /opt/NAME/NAME.sh "$@"`); remove an older link first, since writing through a link whose target is gone creates the target.
+  **How found:** the walk started the program twice, as two ordinary users: once by the menu entry (`gtk-launch`) and once by the command; only the second failed, with `chmod: cannot access './jre/bin/java'` (PJeOffice Pro, row 709).
+  Start every way the entry offers, as a user who is not root, and count the program's processes: an exit status of 0 says nothing here.
+- **Symptom:** a click meant for the entry's Remove button opens another program's page.
+  **Cause:** after an install or a reinstall the tool goes back to the list, and the same screen position is another program's tile there.
+  **Fix:** before each click read the window's title (`xdotool getwindowname`: "Install Package", "Remove or Reinstall Package", the list's name) and stop when it is not the page the step expects.
+  **How found:** the capture after the click showed PDF Arranger's page; nothing had been installed, since no second click followed.
+- **Symptom:** every refusal run downloads the vendor's large file again.
+  **Fix:** fetch it once, verify it against the pinned size and checksum, and let a stand-in `wget` in front of the tool's `PATH` copy it in the runs whose subject is not the download (a changed file, a failed dependency install); the green runs keep the real download, and the report says which runs used the stand-in.
 
 ## What this recipe does not prove
 

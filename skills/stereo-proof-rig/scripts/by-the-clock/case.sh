@@ -19,6 +19,8 @@
 #      "all_controllers" true. Its requests and states in CASE/effect-device.jsonl. OPENRGB_PORT: OpenRGB's server on that port
 #      (--server-port, through the start script's SPARKY_OPENRGB) and the instrument with it, for a stand-in on the usual one.
 #      FX_PORT: the stand-in's port for the fx: steps (default 6743; 6742 when the entry talks to it directly).
+#      BEFORE2, BEFORE3: a command run as root before that login (e.g. touching the file effect-device.py's
+#      --answer-settings-when waits for), its output in CASE/loginN/before.txt.
 set -uo pipefail
 : "${CASE:?}" "${RIG:?}"
 mkdir -p "$CASE"
@@ -77,6 +79,8 @@ n=2
 for more in "${STEPS2:-}" "${STEPS3:-}"; do
 	[ -n "$more" ] || break
 	mkdir -p "$CASE/login$n"; chown person:person "$CASE/login$n"
+	before=BEFORE$n
+	if [ -n "${!before:-}" ]; then bash -c "${!before}" >> "$CASE/login$n/before.txt" 2>&1; echo "before login $n: ${!before}" >> "$CASE/piece.txt"; fi
 	early=EARLY$n
 	runuser -u person -- env CASE="$CASE/login$n" RIG="$RIG" LOGIN_LANG="${LOGIN_LANG:-en_US.UTF-8}" STEPS="$more" KEEP_HOME=1 \
 		SDK="${SDK:-}" SDK_PORT="${OPENRGB_PORT:-}" FX_PORT="${FX_PORT:-6743}" EARLY="${!early:-}" bash "$RIG/session.sh" || status=$?

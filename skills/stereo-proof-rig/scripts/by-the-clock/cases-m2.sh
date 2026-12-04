@@ -27,6 +27,10 @@
 # preset-noread: the same account, with a stand-in on OpenRGB's usual port that passes everything on to OpenRGB (its server on
 # 6744) except settings requests, which it never answers (effect-device.py --forward): the first run's read gets no answer,
 # which the pop-up says; then a profile chosen in the entry's menu is kept as the last act and nothing is written to OpenRGB.
+# preset-noread-next: the same first login with nothing chosen, then a second login where the stand-in passes settings
+# requests on (BEFORE2 touches the file its --answer-settings-when waits for): the read owed from the first login is made,
+# and the account starts on "As OpenRGB's own setting says", OpenRGB's Blue untouched (0.2.1 before the fix marked the
+# account read, unread, at the second login, because its own RestoredFor of the first login looked like 0.2.0's).
 # preset-off-profile: the last act turned the lights off, and OpenRGB's own setting loads Blue at its start (the person set it
 # so in OpenRGB's window since): OpenRGB's profile stays, the entry turns nothing off and writes nothing.
 # effect (continuation 3, the review's method "a real saved profile read beside the rig's fixtures"): lights that run an effect,
@@ -227,6 +231,10 @@ preset)
 		"STEPS=wait:4 $D until-sdk:30 wait:14 sdk:sdk1 cfg:c1 settings:s1 sdkload:Red wait:6 sdk:sdk1b cfg:c1b settings:s1b"
 	FIXTURE=$FIXTURE_PRESET_BLUE rc "preset-noread$T" "${G[@]}" OPENRGB=session OPENRGB_PORT=6744 EFFECT="--port 6742 --forward 6744" \
 		LOGIN_LANG=en_US.UTF-8 "STEPS=wait:4 $D until-sdk:30 wait:14 sdk:sdk1 cfg:c1 settings:s1 locate:lights at-click:lights wait:3 shot:popup1 key:$ESC wait:1 $U sdk:sdk1b cfg:c1b settings:s1b"
+	FIXTURE=$FIXTURE_PRESET_BLUE rc "preset-noread-next$T" "${G[@]}" OPENRGB=session OPENRGB_PORT=6744 \
+		EFFECT="--port 6742 --forward 6744 --answer-settings-when /tmp/rig-answer-settings" BEFORE2="touch /tmp/rig-answer-settings" \
+		LOGIN_LANG=en_US.UTF-8 "STEPS=wait:4 $D until-sdk:30 wait:14 sdk:sdk1 cfg:c1 settings:s1" \
+		"STEPS2=wait:4 $D until-sdk:30 wait:14 sdk:sdk2 cfg:c2 settings:s2 locate:lights at-click:lights wait:3 shot:popup2"
 	FIXTURE=$FIXTURE_PRESET_BLUE rc "preset-off-profile$T" "${G[@]}" OPENRGB=session LOGIN_LANG=en_US.UTF-8 \
 		PRECONFIG="sparkystereolightsrc:OpenRGB:LastAct:off;sparkystereolightsrc:OpenRGB:FirstRunRead:true" \
 		"STEPS=wait:4 $D until-sdk:30 wait:14 sdk:sdk1 cfg:c1 settings:s1"

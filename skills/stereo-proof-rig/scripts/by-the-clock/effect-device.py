@@ -2,6 +2,7 @@
 # SPDX-FileCopyrightText: 2026 Daniel Ramos (Capitain Jack)
 # SPDX-License-Identifier: GPL-2.0-or-later
 """effect-device.py [--port 6743] [--devices strip,fan,ram,logo] [--start DEV=MODE[:RRGGBB],...] [--log FILE] [--forward PORT]
+                 [--answer-settings-when PATH]
 
 Lights that run effects, for the rig of queue row 602: a small OpenRGB SDK server (protocol 4) that serves devices whose modes
 are what OpenRGB's own drivers declare, so that the real OpenRGB of the login joins it as a client (OpenRGB.json "Client"
@@ -23,10 +24,12 @@ The state lives as long as this process, across logins, as a real device keeps i
 started with --server-port PORT) and its answers back, except a client's settings requests (250 get, 252 modify, 254 save),
 which are logged and never answered. On OpenRGB's usual port this stands for a server that does not let a client read or
 change its settings, in front of the real OpenRGB with the fixture's lights and profiles (the Lights entry's "could not be
-read" case, and an act after it).
+read" case, and an act after it). --answer-settings-when PATH: settings requests are passed on too once PATH exists (a later
+login of the same case, where OpenRGB's server answers them: the read owed from the first login is made then).
 Every request is logged with the device's state after it. Layout: OpenRGB 1.0, RGBController::GetDeviceDescriptionData and
 NetworkServer.cpp; mode flags and colour modes from RGBController/RGBControllerInterface.h."""
 import json
+import os
 import socket
 import struct
 import sys
@@ -134,8 +137,8 @@ def packets(conn):
 
 
 class Server:
-    def __init__(self, port, devices, log, forward=0):
-        self.port, self.devices, self.log, self.forward = port, devices, log, forward
+    def __init__(self, port, devices, log, forward=0, answer_when=""):
+        self.port, self.devices, self.log, self.forward, self.answer_when = port, devices, log, forward, answer_when
         self.lock = threading.Lock()
 
     def note(self, what, d=None):
@@ -241,8 +244,10 @@ class Server:
                     name = body.split(b"\0")[0].decode(errors="replace")
                     self.note("client " + name)
                 if pid in (250, 252, 254):
-                    self.note("held settings request %d from %s" % (pid, name))
-                    continue
+                    if not (self.answer_when and os.path.exists(self.answer_when)):
+                        self.note("held settings request %d from %s" % (pid, name))
+                        continue
+                    self.note("passed settings request %d from %s" % (pid, name))
                 up.sendall(raw)
         finally:
             up.close()
@@ -258,7 +263,7 @@ class Server:
 
 def main():
     args = sys.argv[1:]
-    port, kinds, start, log, forward = 6743, ["strip", "fan"], {}, "/tmp/effect-device.jsonl", 0
+    port, kinds, start, log, forward, answer_when = 6743, ["strip", "fan"], {}, "/tmp/effect-device.jsonl", 0, ""
     while args:
         if args[0] == "--port":
             port = int(args[1])
@@ -272,6 +277,8 @@ def main():
             log = args[1]
         elif args[0] == "--forward":
             forward = int(args[1])
+        elif args[0] == "--answer-settings-when":
+            answer_when = args[1]
         else:
             sys.exit(__doc__)
         args = args[2:]
@@ -289,7 +296,7 @@ def main():
                     d["colors"] = [c] * d["leds"]
                 elif m["color_mode"] == COLORS_MODE_SPECIFIC:
                     m["colors"] = [c] * len(m["colors"])
-    Server(port, devices, log, forward).serve()
+    Server(port, devices, log, forward, answer_when).serve()
 
 
 if __name__ == "__main__":

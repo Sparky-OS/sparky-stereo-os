@@ -11,6 +11,10 @@ NAME=${1:?case name}; shift
 : "${IMAGE:?}" "${OUT:?}" "${CONTAINER_IDS:?}"
 RIG=$(cd "$(dirname "$0")" && pwd)
 mkdir -p "$OUT/$NAME"; rm -rf "${OUT:?}/${NAME:?}"/*
+# the case runs a copy of the rig's scripts taken now: bash reads a script as it runs, so a script saved again during a case
+# would break it (measured: a case that ended in "arg: unbound variable" after its measurement)
+SNAP=$(mktemp -d "$OUT/.rig-$NAME.XXXXXX"); trap 'rm -rf "$SNAP"' EXIT
+cp -a "$RIG/.." "$SNAP/scripts"
 envs=(-e CASE=/out/"$NAME" -e RIG=/rig/by-the-clock -e SDK=/sdk/openrgb-sdk.py -e FIXTURE=/fixture -e RENDER_GID="$(stat -c %g /dev/dri/renderD128)")
 for kv in "$@"; do
 	case "$kv" in
@@ -21,7 +25,7 @@ for kv in "$@"; do
 done
 c=tray602-case-$NAME
 docker create --name "$c" --ulimit core=1 --cpus 4 --network none --device /dev/dri/renderD128 \
-	--mount "type=bind,src=$RIG/..,dst=/rig,readonly" --mount "type=bind,src=$OUT,dst=/out" \
+	--mount "type=bind,src=$SNAP/scripts,dst=/rig,readonly" --mount "type=bind,src=$OUT,dst=/out" \
 	--mount "type=bind,src=${LIGHTS_DIR:?},dst=/lights,readonly" --mount "type=bind,src=${FIXTURE:?},dst=/fixture,readonly" \
 	--mount "type=bind,src=${SDK_DIR:?},dst=/sdk,readonly" --mount "type=bind,src=${LACT_SNAPSHOT:?},dst=/lact-snapshot,readonly" \
 	--mount "type=bind,src=${SESSION_SCRIPT_DIR:?},dst=/session-script,readonly" \

@@ -1635,6 +1635,19 @@ zlib: **Jean-loup Gailly**, **Mark Adler**.
 zsign: **zhlynn**.
 CardboardXR: **brenpoly**.
 
+## iPhone headset video channel (row 1057)
+
+The iPhone receiver takes KRdp's headset video channel `org.sparky.Headset.Video1` on the work of:
+
+- **FreeRDP**: the generic dynamic channel plugin (`generic_dynvc.c`, **David Fort**) and the graphics pipeline client whose `CapsConfirm` hook the receiver uses (`rdpgfx_main.c`: **Marc-André Moreau**, **Martin Haimberger**, **Armin Novak**, **Thincast Technologies**); **Armin Novak**'s commit f6380daa9183, credited above, is what lets the rig show a 1080-line desktop at all.
+- **KRdp**: KDE's RDP server (**Aleix Pol Gonzalez**, **Arjen Hiemstra** and the KRdp contributors) on the KPipeWire contributors' encoders, with the edition's headset channel by **Daniel Campos Ramos** (krdp commit 4565b8d, 2026-10-14, written with GPT-6 through Codex).
+- **KDE Connect** and **KDE Connect iOS**, whose pairing and identity the session runs on (credited above), and **Fabian Druschke**'s KDE Connect remote desktop work.
+- **Google** and the **Cardboard contributors**, for the lens meshes the picture goes through.
+- The **Android arm** of Flat Headset, whose channel behaviour the iPhone mirrors (its `HeadsetVideo.kt`, `HeadsetFailure.kt` and FreeRDP patch 0012), and its four strings in ten languages, which the iPhone takes unchanged ("Use HEVC (H.264 is the default)", "HEVC could not be used", "Use H.264" and the missing-offer notice): written and translated by **Daniel Campos Ramos** with GPT-6 through Codex (flat-headset commits bf7fdda7 and d82b9fcb).
+- **CardboardXR**'s author **brenpoly** (credited above).
+- **FFmpeg**: the HEVC decoder (**Guillaume Martres**, **Mickael Raulet**, **Gildas Cocherel**, **Wassim Hamidouche** and the FFmpeg developers), the VideoToolbox hwaccel (**Sebastien Zwickert** and the FFmpeg developers) and swscale (**Michael Niedermayer** and the FFmpeg developers).
+- **Apple**'s documentation pages "VTDecompressionSessionDecodeFrame", "AVVideoCodecType" and "Encoding video for low-latency conferencing".
+
 ## iPhone workflow validation
 
 actionlint: **rhysd**.

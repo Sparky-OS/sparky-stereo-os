@@ -219,16 +219,15 @@ Not yet on the iPhone: the receiver does not listen to the headset video channel
 ## When a connection fails: the reason on the phone, and its log
 
 Until flat-headset `a68cc849` every failure showed the same sentence, "The desktop connection failed.", and the only trace was FreeRDP's output under a debugger on a Mac.
-Three of the faults above cost a day each for that reason.
 Since build 3 the phone says which kind of failure it was and keeps a log the person can open.
 
 | Reason | FreeRDP's last error | What the person is told |
 | --- | --- | --- |
 | Unreachable | `ERRCONNECT_CONNECT_FAILED`, `ERRCONNECT_DNS_ERROR`, `ERRCONNECT_DNS_NAME_NOT_FOUND` | The phone could not open the connection to the computer's desktop service: check the firewall and that both are on the same network |
-| Security | `ERRCONNECT_TLS_CONNECT_FAILED`, `ERRCONNECT_SECURITY_NEGO_CONNECT_FAILED` | The secure connection was refused |
-| Timeout | `ERRCONNECT_ACTIVATION_TIMEOUT` | The computer accepted the connection and sent no desktop in time |
-| Size | the display channel refused the panel's size | The computer refused the size of this screen |
-| Closed | `ERRCONNECT_CONNECT_TRANSPORT_FAILED`, any `ERRINFO_*`, or an end after the desktop was showing | The computer closed the connection |
+| Security | `ERRCONNECT_TLS_CONNECT_FAILED`, `ERRCONNECT_SECURITY_NEGO_CONNECT_FAILED` | The secure connection could not be set up |
+| Timeout | `ERRCONNECT_ACTIVATION_TIMEOUT` | The computer did not start the desktop in time: try Catch again |
+| Size | none: the display channel refused the panel's size | The computer offered a desktop of a different size than this phone's screen |
+| Closed | `ERRCONNECT_CONNECT_TRANSPORT_FAILED`, any `ERRINFO_*`, or an end after the desktop was showing | The computer closed it |
 
 - **The name in brackets.** The message ends with FreeRDP's own name for the error (`freerdp_get_last_error_name`), for example `[ERRCONNECT_CONNECT_FAILED]`. It is the word to search for in FreeRDP's source and the one to ask the person to read out.
 - **The log.** `flat-headset.log` in the app's Documents folder, shown in the Files app under On My iPhone, Flat Headset (`UIFileSharingEnabled` and `LSSupportsOpeningDocumentsInPlace` in `Info.plist`; `package_manifest.py` refuses an app without them). It holds the app's start line, each status change, each session's start and end with its reason, and FreeRDP's own WARN and ERROR lines. At 256 KiB it is kept once as `flat-headset.previous.log` and a new one starts; both are kept out of the phone's backup.

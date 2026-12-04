@@ -1728,6 +1728,16 @@ Sources: OBS Studio 33.0.1's AUTHORS and source headers, obs-websocket 5.7.6's s
 - **deb-multimedia**: Christian Marillat packages the obs-studio and libobs-dev the module is built against.
 - **JackDesBwa**: his MIT-licensed Lua filters for side by side in OBS (`obs_filter_sbs2a.lua`, `obs_filter_sbsadjust.lua`) were read; they are not carried, since one makes an output format (anaglyph) and the other moves the views, which changes depth, and the edition leaves both to Stereo KWin. His vertical alignment of a side-by-side source is the idea behind the input correction proposed for the module's next milestone.
 
+## OBS Studio follows deb-multimedia's 33.0.3 (queue row 1062, 2026-12-04)
+
+Sources: OBS Studio's git history from 33.0.1 to 33.0.3 and its default branch, deb-multimedia's obs-studio-dmo 1:33.0.3-dmo2 packaging and changelog, the libdatachannel and droidcam-obs packages' own records. Names only; these projects do not endorse the edition.
+
+- **OBS Studio** (the OBS Project and its contributors, GPL-2.0-or-later): the 33.0.2 and 33.0.3 releases the edition's fourteen patches now sit on, by name for the commits the rebase met: **Richard Stanway** (29a4329d84c7, "libobs,frontend: Load vertex and index buffers before drawing", whose lines in the preview move patch 0009's hunks by one to three lines), **Warchamp7** (b41987707ecb, "libobs: Fix duplicated group names", in `obs-scene.c`, which patch 0008 also changes, and the 33.0.2 and 33.0.3 version commits), **prgmitchell** (c532c140bc43, "frontend: Fix blank projectors on startup", in `OBSProjector.cpp`, which patch 0009 also changes).
+- **deb-multimedia**: **Christian Marillat** packages obs-studio-dmo 1:33.0.3-dmo2 ("Build with libdatachannel0.25") and libdatachannel-dmo 1:0.25.0-dmo1, the source and the library the edition's build takes whole, and kept libdatachannel0.24 1:0.24.8-dmo1, the library the published build needed, in his signed index until the transition.
+- **libdatachannel** (MPL-2.0): **Paul-Louis Ageneau** and its contributors; OBS's WebRTC (WHIP) output links it.
+- **droidcam-obs**: **Dev47Apps**' OBS plugin, carried unchanged at 2.5.1-1+lc1; its symbols were checked against the new libobs.
+- **Queue row 61obs**, the earlier lane that made OBS the edition's (the fourteen patches, the pack and the proof rig); its scripts are rerun for this row's proofs.
+
 ## Partners: the local engine (ORDER 70, 2026-11-21)
 
 The edition's partners, the engines its programs' AI features use, build on these projects, named from their own records. Names only; these projects do not endorse the edition.

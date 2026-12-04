@@ -21,7 +21,7 @@ import os, re, subprocess, sys, tempfile
 
 
 def git(*args, env=None, check=True):
-    return subprocess.run(['git', *args], capture_output=True, text=True, env=env, check=check)
+    return subprocess.run(['git', *args], capture_output=True, text=True, errors='surrogateescape', env=env, check=check)
 
 
 def pick(lst, state, log):
@@ -48,7 +48,7 @@ def pick(lst, state, log):
 
 
 def changed_lines(ref):
-    text = open(ref, encoding='utf-8', errors='replace').read() if os.path.isfile(ref) else \
+    text = open(ref, encoding='utf-8', errors='surrogateescape').read() if os.path.isfile(ref) else \
         git('show', '--format=', '--no-color', ref).stdout
     i = text.find('diff --git')
     text = text[i:] if i >= 0 else text

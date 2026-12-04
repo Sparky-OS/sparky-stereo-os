@@ -34,6 +34,53 @@ Redo the recipe on the new main, prove the source is the same, rebuild, and reru
 | a patched tree from `dpkg-source -x` of an `+lc1` source has the fix | patches are applied on extraction (use `--skip-patches` for the pristine tree) | extract once, copy for the red tree |
 | the build of another lane's recipe checkout changes under a running build | the build mounts the clone live | use `git worktree add --detach` for any other commit while a build runs |
 
+## A carried Debian source following Debian's new version
+
+Learned on PipeWire, Debian's 1.6.9-2 to 1.6.12-1 with our two patches (queue row 935, 2026-12-04).
+The fork follows Debian testing's version: Debian's packaging kept, the small series on top, the version `DEBIAN+stereo3dN+lc1`, and the i386 twins and the packages pinned to it (here the AAC codec, skill `audio`, references/aac-codec.md) moved in the same round.
+
+1. **Reconcile first.** List what the published pool, the newest accepted stage and the round in preparation hold of the source and of everything pinned to it, and say for each piece whether it shipped, was superseded or is still held.
+2. **Read before editing.** Debian's changelog from the old version to the new one, and `diff -r` of the two `debian/` folders: new packages (1.6.11-1 moved five plugins into `libpipewire-0.3-modules-extra` and `libspa-0.2-modules-extra`, only Suggested), the rules lines the recipe edits by exact text, the patch series. Then upstream's commits between the two tags on every file a patch touches, and upstream's default branch, merge requests and issues for each patch's subject (skill `search-upstream-first`).
+3. **"Applies" proves nothing.** Both patches applied to 1.6.12 with offsets, while upstream had rewritten the code under 0001 (the GStreamer adapter's format conversion: caps normalized first, a list split into one format per entry, a choice of sizes into one structure per size, ranges with their preferred value and step). Read each hunk against the new code, regenerate the patch on the new tree, keep upstream's new test running beside ours, and add rows for the new shapes (here four rows in `tests/multiview-format.c`). Red on Debian's tree, green on ours, upstream's cases green on both.
+4. **One recipe commit for both architectures.** The source date comes from the last commit touching the recipe folder (`build-provenance.sh`), so amd64 and i386 must come from the same commit: change nothing in the folder between the two builds, or build amd64 again.
+5. **The i386 twins from the amd64 build's `+lc1` .dsc**: `dpkg-buildpackage -B` in the i386 image, every binary of the `-B` build (tools and debug symbols too, as a-rebuilt-library-installed-in-both-architectures.md says), then `check-twins.py`. The Lean Code gate needs no siblings there when Debian's i386 packages carry no exact dependency on an Architecture: all package.
+6. **Compare file by file** with Debian's build of the same version (amd64, all and i386, contents too) and paths with the earlier stage. Expect only the Lean Code marker folders, projected units, rules and headers with their HR companions, the copyright stanza of the toolkit and rebuilt binaries; anything else is a finding.
+7. **Live Debian is the verdict**: plans for a fresh install and for upgrades from the published edition with each Debian version installed, without and with Steam's and Wine's i386 sets, every `Inst`, `Remv` and kept-back line read, with the minute of the index.
+
+### Traps from the PipeWire rebase
+
+- **Symptom:** the first build stops after the build dependencies with `[Errno 2] No such file or directory: 'dch'` from `lean.debian_prepare`.
+  **Cause:** the build container installed `build-dep` only; the prepare step writes its changelog entry with `dch` and then adds Lean Code's own build dependencies (`node-acorn`, `nodejs`, `perl`, `python3-yaml`) after `build-dep` has run.
+  **Fix:** install `devscripts` and those four before `build-dep`. **How found:** the last lines of the build log.
+- **Symptom:** pipewire-doc's tutorial pages have empty code fragments and its example and header pages show code without comments; 81 pages differ from Debian's build of the same version.
+  **Cause:** the build-input projection (`lean.source_tree project`, before `dh_auto_configure`) removes comments, and Doxygen's `\snippet` takes its `[title]` and `[code]` markers from comments; it then shows the projected files as the examples' and headers' pages. The build log says `block marked with [title] for \snippet{doc} should appear twice ... found it 0 times`. The staged 1.6.9-2 build had it too.
+  **Fix:** LEAN-CODE-POLICY.md counts comments read by a generator as a tool's contract: the recipe passes Doxygen's inputs (examples, documented headers) to `lean.debian_prepare --preserve-source PATTERN REASON` (skill `lean-code`, native-source-consumers.md). **How found:** the file-by-file comparison's content column, then `grep -c 'pw_init</a>(&amp;argc' page_tutorial1.html` (Debian 1, ours 0), then the doxygen warnings and the `execute_before_dh_auto_configure` line of the `+lc1` rules.
+  **A second round of the same cause:** Doxygen also reads the `.c` files of its `INPUT` and names each definition by line ("Definition core.c:410" against Debian's 409 or 410). After the first fix 47 pages still differed, all 564 differing lines references into nine projected `src/pipewire/*.c` files; the recipe keeps exactly those nine as written (one `--preserve-source` each), as GLib's trap 13 does. Sort the differing lines of the comparison by the file they name before choosing patterns.
+  **Check after the fix:** some of these warnings are upstream's own, so a count of zero is the wrong target. Take each distinct (marker, file) pair from the log and count the marker in upstream's file: in PipeWire 1.6.12, 39 pairs had their marker twice upstream (ours had removed them) and 40 had none (upstream's `examples.dox` asks for a `[title]` or `[doc]` block the example does not carry; Debian's build prints those too). After the fix only the 40 remain.
+- **Symptom:** a background build reports exit 0 while its log shows a failure.
+  **Cause:** the outer shell's last command was an `echo`. **Fix:** write `exit $?` into the outer log and read that line.
+- **Symptom:** `build-from-dsc.sh DSC i386 IMAGE` cannot be used in a lane.
+  **Cause:** it names its container without the lane's prefix, uses `--rm` (no full ID recorded), `-v` mounts, no `--pull=never`, reads the workstation's build.conf and gives the Lean Code gate nothing for a `+lc1` source.
+  **Fix:** the recipe's own `build-i386.sh` (network-manager's form): the lane's container name and ID file, `--mount`, the gate's archive folder, Debian's i386 build of the same version as the predecessor.
+- **Symptom:** the plan's first step, `apt-get install sparky-stereo-apt` from the tree as a `file:` source, stops with `Depends: sparky-apt but it is not installable`.
+  **Cause:** `sparky-stereo-apt` depends on SparkyLinux's own `sparky-apt`, which only SparkyLinux's repository carries (`repo.sparkylinux.org`, suites `core` and `tiamat`, key `sparky-repo.asc`); an installed edition has that source, a bare `debian:testing` container does not.
+  **Fix:** the plan container copies the public key to `/etc/apt/trusted.gpg.d/sparky-repo.asc` (copied, not mounted: `sparky-keyring` installs that path) and adds the source before installing `sparky-stereo-apt`; once `sparky-apt` brings its own source the container's copy goes. That repository has no dated snapshot, so a plan "from an earlier Debian" still reads SparkyLinux's live index: say so beside the minutes. **How found:** `apt-package.log`, then app-center-entry-for-a-shipped-program.md's trap of the same name.
+- **Symptom:** the installed-edition base (`apt-get install sparky-stereo`) stops with `firmware-ipw2x00 agree question could not be asked` and dpkg exit 1, after 8 GB were downloaded.
+  **Cause:** the firmware licences are debconf questions; a noninteractive install cannot answer them.
+  **Fix:** give the answers the edition's image build gives (`sparky-os/iso-build/rootfs.sh`: `firmware-ipw2x00 firmware-ipw2x00/license/accepted boolean true`, the same for `firmware-ivtv`, and the US keyboard) through `debconf-set-selections` before the install. **How found:** the lines before `dpkg: error processing archive` in the install log.
+- **Symptom:** a second plan downloads all 8 GB again although the first one's packages sat in the shared cache folder mounted at `/var/cache/apt/archives`.
+  **Cause:** `debian:testing` ships `/etc/apt/apt.conf.d/docker-clean`, which deletes `/var/cache/apt/archives/*.deb` after every dpkg run and every `apt-get update`.
+  **Fix:** remove that file first in every container that mounts the cache. **How found:** the second run's `Need to get 7887 MB/9967 MB` with 3496 files in the cache folder.
+- **Symptom:** after editing a plan script, the run already using it would misbehave.
+  **Cause:** bash reads a running script from the file by byte offset; inserting lines above the current command shifts what it reads next.
+  **Fix:** never edit a script a running container executes: write the change to a new file and swap it in when the run ends (here the edit was taken back at once, byte for byte, before the running command returned).
+- **Symptom:** a plan "from Debian's earlier version" on `snapshot.debian.org` crawls at 5 KiB/s for the 3,945 packages of the installed edition.
+  **Cause:** not known; measured: 5 KiB/s for the container's run of thousands of files, against 0.6 MB/s (6 MB/s when already cached at its front) for one file fetched alone the same minute.
+  **Fix:** run the live-Debian plans first so the shared cache (above) holds every package whose version did not change; the dated plan then fetches only the ones that did.
+- **Symptom:** a program's `Depends: gstreamer1.0-pipewire (>= 1.6.9-2+stereo3d1)` is satisfied by Debian's newer `1.6.12-1`.
+  **Cause:** a `>=` on our version is also met by any later Debian version; only the edition's pin (`o=Sparky Stereo OS` at 1001) or make-only-ours keeps Debian's out.
+  **Fix:** read the plan's `Inst` line for the package and its version, never the Depends alone.
+
 ## A rebuilt package moved to a new upstream release
 
 Learned on Xwayland 24.1.13 to 24.1.15 (ORDER 562, November 2026).

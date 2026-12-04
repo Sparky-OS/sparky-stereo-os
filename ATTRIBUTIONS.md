@@ -1933,3 +1933,13 @@ The **QEMU contributors** supply the guest and monitor used to read the startup.
 **İbrahim Hakkı Ergin** gives the idea of a service-description catalogue through [Pardus Boot Analyzer](https://github.com/06ergin06/pardus-boot-analyzer).
 **Ninso112** supplies another point of comparison through [bootwhy](https://github.com/Ninso112/bootwhy).
 **u/Megame50** explained how the systemd job list can be mistaken for the time a person waits in the r/linux post “systemd-analyze blame doesn't say what you think it does.”
+
+## The edition's PipeWire on Debian's 1.6.12-1, with the AAC codec and Kamoso following it (queue row 935)
+
+Names are as each project's own records give them.
+
+- **PipeWire** ([pipewire.org](https://pipewire.org), MIT): Wim Taymans and the PipeWire contributors wrote the GStreamer adapter (`src/gst/gstpipewireformat.c`) our multiview patch extends, the installed JACK examples our second patch keeps on their PipeWire library, the Bluetooth monitor and codec loader, and the AAC plugin the edition builds. The 1.6 branch's commits under our patch were read and kept: Wim Taymans's resolution bounds ([e98f04b9](https://gitlab.freedesktop.org/pipewire/pipewire/-/commit/e98f04b9), from 5744224b on main) and Viorel Cernateanu's format conversion and enumeration work with its new test `test-gstpipewireformat.c` (f7623429, 90ddb7e6, 04f0d3ff, e5789049 on the 1.6 branch; 18244c97, 44d824ef and c5cf6fad on main). Read on main and not in 1.6.12: Sergey Ilinykh's unrestricted resolution values (80762c43), Michael Olbrich's parsed JPEG and H.264 caps (4ce8f2ff), and the AAC work by Nils Schimmelmann (a separate FDK backend, a FAAC/FAAD backend, a one-block clamp in the encoder, MPEG-4 AAC LC preferred) and Alexandr (the adaptive bitrate kept within the negotiated one).
+- **Debian**: the Utopia Maintenance Team with Jeremy Bicha and Dylan Aïssi package PipeWire; Dylan Aïssi signed every upload from 1.6.9-2 to 1.6.12-1 (the `-extra` packages of 1.6.11-1, 1.6.12's CVE fix), and Agathe Porte imported and rebased the upstream fix for CVE-2026-14330 that 1.6.9-2 and 1.6.12-1 carry.
+- **FDK AAC**: the Fraunhofer FDK AAC Codec Library for Android, Copyright Fraunhofer-Gesellschaft zur Förderung der angewandten Forschung e.V.; packaged for deb-multimedia as fdk-aac by Christian Marillat, whose `libfdk-aac2` the codec links.
+- **Kamoso** ([invent.kde.org/multimedia/kamoso](https://invent.kde.org/multimedia/kamoso)): Aleix Pol and Álex Fiestas, as the release's AUTHORS names them, with the Kamoso contributors; its published camera is what the adapter patch carries.
+- **Doxygen** (Dimitri van Heesch and the Doxygen contributors): the snippets and source pages of pipewire-doc, whose inputs the recipe now keeps as written.

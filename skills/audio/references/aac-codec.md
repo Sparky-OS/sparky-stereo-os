@@ -1,7 +1,7 @@
 # The AAC Bluetooth codec: our plugin beside Debian's PipeWire, its exact pin, and its rebuild when Debian moves
 
 **Check freshness first.**
-Written on 2026-11-26 (queue row 944) on Debian's PipeWire 1.6.11-2 and the edition's `pipewire-bluez5-codec-aac 1.6.11-2+aac2+lc1`.
+Written on 2026-11-26 (queue row 944) on Debian's PipeWire 1.6.11-2 and the edition's `pipewire-bluez5-codec-aac 1.6.11-2+aac2+lc1`; extended on 2026-12-04 (queue row 935) for the edition's own PipeWire, `1.6.12-1+stereo3d1+lc1`, and the codec built for it, `1.6.12-1+stereo3d1+aac2+lc1`.
 Read `spa/plugins/bluez5/media-codecs.h` of the PipeWire you build against before trusting a version number here.
 
 Daniel, 2026-10-02: "Debian PipeWire lacks AAC (fdk non-free)"; his JBL TUNE510BT offers SBC and AAC.
@@ -31,6 +31,17 @@ The recipe is `sparky-os/packages/pipewire-bluez5-codec-aac` in the build reposi
 5. **Check the plugin with Debian's PipeWire.** `tests/aac-codec/run.sh OUT NEW.deb [PUBLISHED.deb]` (build repository), no Bluetooth device: apt installs the codec beside Debian's library, PipeWire's own Bluetooth monitor loads it, a 1 kHz tone survives the codec's encode and decode, and the decoder refuses a buffer smaller than a frame; the predecessor's rows are printed beside.
 6. **Into the round** as a successor (take rows, the pool, case e on live Debian with the dated view beside it); edition-packaging's publication-round.md has the round's side.
 
+## When the edition carries its own PipeWire
+
+Since row 935 the edition builds PipeWire itself (`sparky-os/packages/pipewire-stereo-61`: Debian's source, two patches, `DEBIAN+stereo3d1+lc1`), so the codec is pinned to that build, not to Debian's.
+The day Debian moves PipeWire the order is: our PipeWire rebased first (edition-packaging, rebasing-a-staged-recipe.md, "A carried Debian source following Debian's new version"), then the codec built against it, both in one round, with the i386 twins of PipeWire.
+
+- **The recipe's defaults name what ships.** `build.sh` with no argument reads `UPSTREAM_VERSION` and `LC_VERSION` from the PipeWire recipe's `versions.sh`, so the plugin is `1.6.12-1+stereo3d1+aac2+lc1`, Depends `libspa-0.2-bluetooth (= 1.6.12-1+stereo3d1+lc1)`, and sorts above `1.6.12-1+aac2+lc1` (`stereo` sorts after `aac`). For Debian's PipeWire name both versions (`build.sh 1.6.12 1.6.12-1`).
+- **The source comes from the PipeWire build.** Debian's archive has no `1.6.12-1+stereo3d1+lc1`, so `PIPEWIRE_DIR` names the PipeWire build's output or its stage folder: the recipe copies the `.dsc` and the files it names, checks them with `dscverify --no-sig-check` (checksums against the `.dsc`), and builds only the plugin from it. Without `PIPEWIRE_DIR` the edition's own version stops with a message, never a fetch of a source Debian does not have.
+- **The gate needs the siblings.** The plugin does not link libspa, but its exact Depends names our `libspa-0.2-bluetooth`, which no archive in the gate's `sources.json` carries; the recipe lists `PIPEWIRE_DIR`'s amd64 and all packages (no `-dbgsym`) in `SPARKY_LC_SIBLINGS_FILE`, and the gate solves the Depends with them.
+- **The check runs beside the same PipeWire.** `PIPEWIRE_DIR=... tests/aac-codec/run.sh OUT NEW.deb [PREDECESSOR.deb]` installs that PipeWire from a local index (its versions sort above Debian's), takes the codec header from its `.dsc`, and requires the installed libspa to be that version.
+- **Nothing of Debian's Bluetooth set is lost.** The same run checks PipeWire's own SBC and SBC-XQ (`codec-check codec sbc|sbc_xq`, plugin `libspa-codec-bluez5-sbc`): the monitor's `loaded media codec sbc_xq ...` line and the 1 kHz tone through encode and decode; both count in the verdict (Daniel, 2026-11-26: "not regression to debian no aac and no a2dp and no SBC-XQ").
+
 ## What the checks show (2026-11-26)
 
 `tests/aac-codec/run.sh` on Debian testing's index of 20:15 UTC (PipeWire 1.6.11-2, deb-multimedia's `libfdk-aac2 1:3.0.0-dmo1`), no Bluetooth device, the checks offline:
@@ -43,6 +54,22 @@ The recipe is `sparky-os/packages/pipewire-bluez5-codec-aac` in the build reposi
 | one frame (4096 bytes) decoded into 3000 bytes with a guard after it | accepted, wrote 4096 bytes: 1096 guard bytes changed | refused (-22), 0 guard bytes changed |
 
 So the binary refusal of the old plugin comes only from its Depends (the interface did not change), and the decoder row is upstream's fix measured.
+
+### On the edition's own PipeWire (2026-12-04, row 935)
+
+`PIPEWIRE_DIR=STAGE/pipewire tests/aac-codec/run.sh OUT NEW.deb PREDECESSOR.deb` on Debian testing's index of 08:15:32 UTC (deb-multimedia's `libfdk-aac2 1:3.0.0-dmo1`), our `1.6.12-1+stereo3d1+lc1` installed from the stage, exit 0:
+
+| | predecessor 1.6.12-1+aac2+lc1 (round r1204a, built for Debian's 1.6.12-1) | 1.6.12-1+stereo3d1+aac2+lc1 |
+|---|---|---|
+| apt beside libspa-0.2-bluetooth 1.6.12-1+stereo3d1+lc1 | refused: `Depends: libspa-0.2-bluetooth (= 1.6.12-1) but 1.6.12-1+stereo3d1+lc1 is to be installed` | installed |
+| the Bluetooth monitor | `loaded media codec aac ... endpoint:aac`, interface 16 | the same, and `aac_eld` |
+| the 1 kHz tone (70 packets, 5367 bytes) | share 1.0000, RMS 0.3534 (0.3536 expected) | the same |
+| one frame into 3000 bytes | refused (-22), 0 guard bytes changed | the same |
+| PipeWire's SBC | | monitor loads `sbc`; 562 packets, 79804 bytes; share 1.0000, RMS 0.3537 |
+| PipeWire's SBC-XQ | | monitor loads `sbc_xq` (endpoint `sbc`); 562 packets, 101722 bytes; share 1.0000, RMS 0.3537 |
+
+Beside the predecessor, `readelf -d` and `nm -D --defined-only` of the two plugins are the same (NEEDED `libfdk-aac.so.2`, `libc.so.6`; four exports) and the file lists are the same: only the version and the pinned PipeWire differ.
+
 The monitor runs without a system bus: `load_media_codecs` runs before `spa_dbus_get_connection` in `bluez5-dbus.c`, so the codec lines are logged (`PIPEWIRE_DEBUG=spa.bluez5.codecs:4`) before the monitor stops; without our package the line reads `Bluetooth codec plugin api.codec.bluez5.media.aac not available`.
 
 ## Traps (symptom, cause, fix, how found)
@@ -62,12 +89,16 @@ The monitor runs without a system bus: `load_media_codecs` runs before `spa_dbus
 - **The record says `recipeDirty: true` although the recipe folder is committed.** Cause: the provenance helper reads `git status -- sparky-os`, and any uncommitted file anywhere under `sparky-os` counts; `SPARKY_PROVENANCE_REQUIRED=1` stops only on a missing fact, not on a dirty tree. Fix: commit (or move out) every change under `sparky-os` before the build.
 - **The codec check prints its results, then exits 139; gdb shows a jump to address 0 with no frames.** Cause: PipeWire builds with `-DSPA_AUDIO_MAX_CHANNELS=128u` (its `meson.build`), and the plugin's `validate_config` runs `spa_zero(*info)` on a `struct spa_audio_info` of that size; a caller compiled with SPA's default of 64 channels has a smaller struct on its stack, which the plugin overruns by 256 bytes. Fix: compile anything that calls the codec with PipeWire's own value (`tests/aac-codec/run.sh` reads it from `meson.build`). Found by: the gdb backtrace, then the compiler line in the build log.
 - **The stage has no build record.** Cause: the recipe copied `*.deb`, `*.buildinfo` and `*.changes` out of the container, not the `*.sparky-build.json` that `lean.release check-debs` writes beside them. Fix: copy it with them (the published 1.6.9-2+aac2+lc1 left no record in any stage). Found by: the closure list of the round's acceptance rule.
+- **The SBC-XQ row of the check exits 139; gdb shows a jump to address 0 from `open_codec`, while the SBC row passes.**
+  Cause: upstream's `a2dp_codec_sbc_xq` has `.fill_caps = NULL`: it shares SBC's endpoint ("Codecs with fill_caps == NULL share endpoint with another codec, and don't have their own endpoint", `bluez5-dbus.c`, `endpoint_should_be_registered`), and the check called every codec's own `fill_caps`. AAC-ELD is the same case beside AAC.
+  Fix: `codec-check.c` takes such a codec's caps from the codec of the same plugin that owns the endpoint (`endpoint_owner`), as a remote device would offer them, and prints `caps: from sbc, the codec that owns the endpoint sbc_xq shares`. Found by: the gdb backtrace the run writes (`sbc_xq-codec.gdb.txt`), then `grep -n fill_caps spa/plugins/bluez5/*.c`.
 - **`${VAR:?the link gate's folder}` makes bash stop with "unexpected EOF while looking for matching `''"`.** An apostrophe inside a double-quoted `${...:?word}` opens a quote for bash's parser (another recipe's message has two, so it parses). Write the message without one.
 
 ## Upstream
 
 - 1.6.11 carries Wim Taymans' "bluez5: avoid heap overflow in AAC decoder" (35b4d051d48e on the 1.6 branch, cherry-picked from 136fc59765f4): "aacDecoder_DecodeFrame expects the number of destination INT_PCM samples, not bytes. Since INT_PCM is int16_t (2 bytes), passing dst_size in bytes tells the decoder the buffer is 2x larger than reality." The edition's 1.6.9 plugin carries the old call; rebuilding on 1.6.11 brings the fix.
-- Upstream tagged 1.6.12 on 2026-11-26; Debian had not packaged it that day. When it reaches testing the same rebuild is due.
+- Upstream tagged 1.6.12 on 2026-11-26; Debian uploaded 1.6.12-1 to unstable on 2026-11-30 and it migrated to testing on 2026-12-03 at 04:39 UTC (the tracker's news). `spa/plugins/bluez5` is identical between 1.6.11 and 1.6.12 (`diff -r` of the two tarballs) and `SPA_VERSION_BLUEZ5_CODEC_MEDIA` stays 16, so the 1.6.12 plugin is the 1.6.11 code rebuilt; the one change to `a2dp-codec-aac.c` since 1.6.9 is the heap-overflow fix above, in 1.6.11.
+- Upstream's main has more AAC work that no 1.6 release carries yet (searched 2026-12-04): Nils Schimmelmann split the FDK code from the codec glue, added FAAC/FAAD as a second backend, clamped `src_size` to one block in `encode_aac` and prefers MPEG-4 AAC LC over MPEG-2 AAC; Alexandr keeps the adaptive bitrate within the negotiated one (9b7c9ef01a8a). When a release brings them, the rebuild carries them; read them then against the edition's FDK (deb-multimedia's `libfdk-aac2`).
 
 ## Not proven
 

@@ -144,11 +144,11 @@ Why it works, and where it does not (measured with the real successor packages i
 | What the person does | The entry |
 | --- | --- |
 | `apt full-upgrade`, `apt-get dist-upgrade`, `apt upgrade` with the program installed | arrives: apt installs a Recommends that the installed version did not have |
-| `apt install openrgb`, `apt install lact` (or Stereo APTus, which installs Recommends) | arrives with the program |
-| The entry removed, then the next upgrade | stays removed: the installed version already recommended it, so apt does not bring it again |
+| `apt install openrgb`, `apt install lact`, or Stereo APTus' install (`aptus-package-install`: `apt-get install` or `nala install`, Recommends included) | arrives with the program (LACT also brings `clinfo`, its own Recommends) |
+| The entry removed, then the next upgrade | stays removed: the installed version already recommended it, so apt does not bring it again; `sparky-stereo-lights-common` stays installed and automatic until `apt autoremove` |
 | Neither program installed, any upgrade | no entry |
 | `apt-get upgrade` | the program is kept back (a new package is needed), so neither the program nor the entry moves until a full upgrade |
-| `--no-install-recommends` (SparkyLinux's Upgrade tool, `sparky-aptus-upgrade` 0.3.35, passes it) | **no entry**: a gap, reported, not closed by this row |
+| `--no-install-recommends`, which SparkyLinux's Upgrade tool (`sparky-aptus-upgrade` 0.3.35) and Stereo APTus' Upgrade and Full Upgrade (`aptus-tools`, with `apt-get` or `nala`) pass | **no entry**: a gap, reported, not closed by this row; it holds back every Recommends new in an upgrade, not only these |
 
 Hardware Setup still plans OpenRGB and LACT for found lights and an AMD card (`detect.py`), and the Lights entry is still on every image (`lists/image.list`): both now bring the entry through the same relation.
 
@@ -231,6 +231,7 @@ Then read every changed branch for reachability and give it a case: a server old
 - **Symptom:** a stand-in that answers "protocol 6" but serves protocol 4 data makes the entry find no lights and move under the tray's arrow. **Cause:** the entry rightly refuses a block in the other version's layout. **Fix:** stand in front of the real OpenRGB and pass its answers on (`--forward`), changing only what the case is about. **Found by:** the first no-answer case's picture, the tray's grid instead of the pop-up.
 - **Symptom:** in a case with `SDK_PORT` set, the instrument still talks to the usual port. **Cause:** the session's steps run in a second script (`inner.sh`, written with a quoted here-document), which does not inherit a bash array of the first. **Fix:** build the array inside `inner.sh` from the exported variable. **Found by:** the stand-in's log, which named the instrument as a client it should never have seen.
 - **Symptom:** the guest build stops with "cannot read archive magic", and the published pool has an empty folder owned by root where a kernel package should be. **Cause:** a bind mount of a path that does not exist makes Docker create that path as a folder. **Fix:** `buildguest-build.sh` refuses a package path that is not a file before starting the container; remove the folder (it was empty). **Found by:** `ls -la` of the path in the pool.
+- **Symptom:** a successor package built and staged with every closure file in place, and its build record says `"recipeDirty": true`. **Cause:** it was built from a commit of a clone in which other work was still uncommitted; the record takes the tree's state, not the commit's, and a round refuses such a record (`tools/publication-reconcile/metadata.py`). **Fix:** commit the other work first (or build from a separate worktree) and build again; read every record's `recipeCommit` and `recipeDirty` before staging. **Found by:** reading the four build records before writing the stage's `.keep`.
 - **Symptom:** `QTest::newRow` does not compile with a `QByteArray` row name. **Fix:** `QTest::addRow("%s", name.constData())`.
 ## Credits
 

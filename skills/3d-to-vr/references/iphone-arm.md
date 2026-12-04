@@ -133,6 +133,61 @@ Cardboard's iOS/CoreMotion sensor adapter and the tracked design carry over; a R
    **Fix:** surface the actual decoder and failure state; validate the negotiated pixel format and CVPixelBuffer-to-Metal path before making a hardware claim.
    **Found by:** FreeRDP 3.28.0 `libfreerdp/codec/CMakeLists.txt` and `h264_ffmpeg.c`; device verification pending.
 
+## The headset video channel on the iPhone (row 1057)
+
+Checked 2026-12-04 on Linux against KRdp 6.7.4+stereo3d12 in the receiver's rig (`ios/Tests/Rig` of Sparky-OS/flat-headset, branch order762i); no phone and no Mac yet.
+KRdp offers HEVC Main on the paired RDP session's dynamic channel `org.sparky.Headset.Video1` (the client registers it as `headsetvideo`).
+Every message starts with nine little-endian 32-bit words: 1, kind, width, height, refresh in millihertz, sequence, flags, payload bytes, 2.
+Kinds: 1 offer, 2 ready (flags 1), 3 one access unit (flag 1 key frame), 4 acknowledged, 5 stop; payload at most 8 MiB; KRdp keeps at most two frames unacknowledged and gives up after 5 s without the ready or the first acknowledgement, then 1 s.
+H.264 on the graphics pipeline stays the default; HEVC is the person's choice, as on the Android arm.
+
+Recipe, as the receiver does it (`ios/Session/HeadsetVideo.cpp`, `HevcDecoder.cpp`, `RdpSession.cpp`):
+
+1. Register the channel on every session, also with H.264 chosen: FreeRDP's generic plugin (`freerdp_generic_DVCPluginEntry`, `freerdp_register_addin_provider`, `freerdp_client_add_dynamic_channel`), its `OnClose` freeing the callback. With H.264 chosen the offer is declined at once with kind 5 and KRdp keeps H.264.
+2. With HEVC chosen, answer the offer (same size as the panel, a sane rate) with the ready only after the graphics pipeline confirmed its capabilities: set `CapsConfirm` of the `RdpgfxClientContext` from a `ChannelConnected` subscriber (gdi leaves that hook empty) and send the ready from there.
+3. Decode with FFmpeg's `hevc` decoder and its VideoToolbox hwaccel; `get_format` returns `AV_PIX_FMT_VIDEOTOOLBOX` or `AV_PIX_FMT_NONE`, so there is no software decoding behind the person's back (FFmpeg's `avcodec.h`: when a hardware format fails "the callback may be called again immediately"). Slice threads and `AV_CODEC_FLAG_LOW_DELAY` give one picture per access unit; a held picture (`EAGAIN`) is a failure with its reason.
+4. Copy with `av_hwframe_transfer_data`, convert with swscale to BGRA by the stream's own matrix and range, publish to the presentation, and acknowledge only after the presentation took the picture (bounded: 2 s for the first, 0.5 s after).
+5. Any failure sends kind 5, ends the session and tells the person "HEVC could not be used:" and the reason; after going back the Computers screen offers "Use H.264". No offer within 5 s: the notice is drawn once in each eye's half while H.264 shows, and a late offer is declined.
+6. Prove it on Linux: `headset-video-test` drives the same class with a recorded stream (`ios/Tests/headset-video.rec`, 11 messages from the rig) through FFmpeg's software decoder, which exists only in host builds (`FH_HEVC_SOFTWARE_FOR_TESTS`); the rig runs the whole session against KRdp.
+
+Traps:
+
+1. **Symptom:** KRdp logs "Headset video: live HEVC Main", sends no frame ("counters: sent 0"), only `h264_vaapi` encodes, and after 5 s it falls back and stops the stream.
+   **Cause:** the ready arrived before the graphics pipeline's capabilities; KRdp chooses its encoder when those arrive and set H.264 over the HEVC it had just started (`VideoStream`'s caps handler calls `setActiveEncodingMode(H264)` after `hevcRequested(true)`).
+   **Fix:** the receiver sends the ready after `CapsConfirm`. By its source (not measured), the Android arm answers at once after MediaCodec starts, so it depends on which arrives first; a KRdp fix that keeps HEVC in the caps handler is proposed, not built.
+   **Found by:** the rig's server log ("live HEVC" before "Received caps") and the receiver's log; rerun red with `FH_RIG_READY_AT_OFFER=1`.
+2. **Symptom:** the receiver's log shows FreeRDP's "ChannelId 2 not found" and HEVC never starts.
+   **Cause:** a client that never registered the channel; KRdp writes on it anyway and waits 5 s before falling back.
+   **Fix:** register the channel on every session and decline with kind 5; KRdp should read `WTSVirtualChannelOpenStatus` before writing.
+   **Found by:** the rig's red row with the earlier driver, and FreeRDP's own log text.
+3. **Symptom:** a 1080-line desktop shows no picture: every H.264 frame is dropped ("avc420_decompress failure: -1, ignoring update").
+   **Cause:** FreeRDP 3.28.0 compares the decoded frame with the surface, whose size is rounded up to a multiple of 16 (1080 lines become 1088).
+   **Fix:** carry Armin Novak's commit f6380daa9183 ("[codec,h264] allow h264 frames smaller than surface", released in 3.29.0), the core's patch 0002.
+   **Found by:** the rig, red without the patch and green with it.
+4. **Symptom:** swscale prints "deprecated pixel format used" for every frame and makes a new context each time.
+   **Cause:** FFmpeg hands full-range HEVC as `yuvj420p`, which `sws_getCachedContext` never matches.
+   **Fix:** name it `yuv420p` with an explicit full range, and set the colour details only when the context or the colour changes.
+   **Found by:** the recorded-stream test's output, one warning pair per frame.
+5. **Symptom:** the HEVC picture's dark tones are lighter than the same desktop over H.264 (the rig's background 20, 24, 28 arrives as 26, 29, 35 over HEVC and 19, 23, 26 over H.264).
+   **Cause:** already in KRdp's HEVC stream: Debian's own libavcodec decodes its background to Y 29, U 131, V 126, marked full range and BT.709; where it is lifted (KWin's capture for that stream or KPipeWire's VA-API conversion) is not traced.
+   **Fix:** none yet; the receiver follows the stream's own colour description, and the test pins it.
+   **Found by:** the rig's `backgroundRGB` beside both codecs and an independent decode of the recording.
+6. **Symptom:** every 720-line link passed "both eyes equal" with the same number, 577 to 596, for the whole row.
+   **Cause:** on those links the picture's window is the link's own eye (1280×720 on `sbs-720`); the rig read the blocks at the panel eye's 960×1080 geometry scaled, which is background. On the two half links KRdp also squeezes each 1280×720 eye to 640×720 (`sbs-half-720`) or 1280×360 (`tb-half-720`), so the blocks move by that factor too.
+   **Fix:** read in the eye's own pixels, scaled by the half link's squeeze, and require the number to change from picture to picture (the half rows read unsqueezed gave equal eyes but only 15 and 66 numbers).
+   **Found by:** `FH_RIG_DUMP_FRAME`, one received picture written out, and KRdp's own crop line (`w:2560 h:720 -> w:1280 h:720`) for the half links.
+
+### On a real iPhone (2026-12-04)
+
+Measured with signed build 4 on an iPhone 8 Plus (iOS 16.7.12) against KRdp `6.7.4-1+stereo3d12` encoding by VA-API on an AMD card, one Catch with each codec:
+
+- **H.264 chosen:** the phone's log says `headset video: H.264 chosen (the default)` and, after the connection, `headset video: HEVC offer declined: H.264 is the person's choice`; KRdp says `Headset video: H.264 fallback` (its word for the graphics pipeline's H.264, not a failure).
+- **HEVC chosen:** `headset video: HEVC Main 1920x1080 at 60000 mHz, decoded by VideoToolbox`, the first frame decoded and presented in 34 ms and later ones in 15 to 29 ms; KRdp says `Headset video: live HEVC Main QSize(1920, 1080) 60000`.
+- **Reading a live session without disturbing it:** `ios-deploy --no-wifi --bundle_id BUNDLE --download=/Documents --to DIR` over USB copies the app's log and does not restart the app; the debugger route (`--debug`) restarts it.
+- **A person's Stop logs errors:** FreeRDP prints `EndPaint call failed`, `ChannelId 1 not found` and `ERRCONNECT_CONNECT_CANCELLED` on the phone and `WTSVirtualChannelRead failed` on the server while the session is taken down; the app's own line `desktop connection ended: stopped` is the one that says what happened.
+
+Not measured: the rate under a moving picture, battery and heat, and the picture through a viewer's lenses.
+
 ## Primary source anchors
 
 - [FreeRDP 3.28.0 iOS build instructions](https://github.com/FreeRDP/FreeRDP/blob/5370fb26fbf034ecd11d3026b6ad639b5fff493f/docs/README.ios): Xcode 26+, iOS 15+, CMake and dependencies; core Apache-2.0, legacy iOS files have MPL-2.0 notices.
@@ -140,3 +195,5 @@ Cardboard's iOS/CoreMotion sensor adapter and the tracked design carry over; a R
 - [KDE Connect iOS](https://invent.kde.org/network/kdeconnect-ios/-/tree/a303639652c1cf486bd6fb61335970723c2085a7): GPLv3 with its documented App Store enforcement exception; pairing backend, plugins and lifecycle.
 - [xtool](https://github.com/xtool-org/xtool/tree/5318ebc7c0540f8e4c39d436c80604fa155d7a09): MIT, account authentication then integrated provisioning/signing/install.
 - [Developer Mode](https://developer.apple.com/documentation/xcode/enabling-developer-mode-on-a-device), [computer trust](https://support.apple.com/109054), [developer trust](https://help.apple.com/xcode/mac/current/en.lproj/dev96a12fb84.html).
+- FFmpeg 8.1 `libavcodec/avcodec.h`, the `get_format` contract (a hardware format that fails to initialise, `AV_PIX_FMT_NONE`), and `libavcodec/videotoolbox.c` (Sebastien Zwickert and the FFmpeg developers); Apple's Video Toolbox reference, "VTDecompressionSessionDecodeFrame".
+- FreeRDP 3.28.0 `channels/client/generic_dynvc.c` (David Fort) and `include/freerdp/client/rdpgfx.h` (`CapsConfirm`).

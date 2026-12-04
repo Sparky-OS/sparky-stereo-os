@@ -113,6 +113,11 @@ Plan for it:
 When a CVE in the kernel is the reason for a build, the order is: prove the gap in the published source, find the fix in the form stable carries it (and what stable took after the base release that names a CVE), sort the fixes by what they need, write one series group in stable's form, apply it strictly and compile what it touches, then build all three flavours and prove them.
 The recipe, with build 17's measurements and its traps, is in [a security build of the edition's kernel](references/kernel-security-build.md).
 
+### The next release candidate, on a branch of its own
+
+The series is kept on the newest mainline release candidate on a branch that is never merged into a stable build, so the release day starts from a series that applies: one commit per series file on the stable base, cherry-picked in order onto the rc, each conflict resolved by its upstream's own form first and proved by its changed lines, then exported (a file kept when it gives the same tree, written again otherwise) and checked against Debian experimental's configuration.
+The recipe, the traps (lore's bot wall, a pipe hiding an exit status, a shallow history hiding a deletion, 7.4's Rust-only binder) and what moved between 7.3 and 7.4 are in [the next release candidate](references/kernel-next-rc-branch.md); `scripts/series-port.py` does the in-order picking, the changed-line comparison and the export.
+
 ## Proof for this kind of work
 
 - The connector's mode list before and after, from `stereo-kms-probe` or the compositor (KScreen labels 3D modes "(3D …)").

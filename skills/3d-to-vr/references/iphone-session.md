@@ -214,7 +214,44 @@ With the three in place the desktop showed: 223 video frames in the first minute
 - **A fault in a pinned release may be a day old upstream.** The frame-size check entered FreeRDP on 2026-06-11 and left on 2026-07-07, one day after the pinned 3.28.0. Before a hunt in pinned code, read upstream's log of that file since the pin ([search upstream first](../../search-upstream-first/SKILL.md)).
 - **A receiver on a new platform starts from the working one's settings.** The Android receiver builds every FreeRDP client channel but two and sets none of these options; the iPhone receiver had started from a minimal list and met all three faults. Its tests now decode a frame into a taller surface; a session against a real server with a 1080 line desktop is still owed.
 
-Not yet on the iPhone: the receiver does not listen to the headset video channel, so KRdp reports "Headset video: H.264 fallback".
+Since build 4 the receiver takes the headset video channel: [the headset video channel on the iPhone](iphone-arm.md#the-headset-video-channel-on-the-iphone-row-1057). With H.264 chosen KRdp still reports "Headset video: H.264 fallback", which is its word for the graphics pipeline's H.264.
+
+## When a connection fails: the reason on the phone, and its log
+
+Until flat-headset `a68cc849` every failure showed the same sentence, "The desktop connection failed.", and the only trace was FreeRDP's output under a debugger on a Mac.
+Since build 3 the phone says which kind of failure it was and keeps a log the person can open.
+
+| Reason | FreeRDP's last error | What the person is told |
+| --- | --- | --- |
+| Unreachable | `ERRCONNECT_CONNECT_FAILED`, `ERRCONNECT_DNS_ERROR`, `ERRCONNECT_DNS_NAME_NOT_FOUND` | The phone could not open the connection to the computer's desktop service: check the firewall and that both are on the same network |
+| Security | `ERRCONNECT_TLS_CONNECT_FAILED`, `ERRCONNECT_SECURITY_NEGO_CONNECT_FAILED` | The secure connection could not be set up |
+| Timeout | `ERRCONNECT_ACTIVATION_TIMEOUT` | The computer did not start the desktop in time: try Catch again |
+| Size | none: the display channel refused the panel's size | The computer offered a desktop of a different size than this phone's screen |
+| Closed | `ERRCONNECT_CONNECT_TRANSPORT_FAILED`, any `ERRINFO_*`, or an end after the desktop was showing | The computer closed it |
+
+- **The name in brackets.** The message ends with FreeRDP's own name for the error (`freerdp_get_last_error_name`), for example `[ERRCONNECT_CONNECT_FAILED]`. It is the word to search for in FreeRDP's source and the one to ask the person to read out.
+- **The log.** `flat-headset.log` in the app's Documents folder, shown in the Files app under On My iPhone, Flat Headset (`UIFileSharingEnabled` and `LSSupportsOpeningDocumentsInPlace` in `Info.plist`; `package_manifest.py` refuses an app without them). It holds the app's start line, each status change, each session's start and end with its reason, and FreeRDP's own WARN and ERROR lines. At 256 KiB it is kept once as `flat-headset.previous.log` and a new one starts; both are kept out of the phone's backup.
+- **What is in it.** The app writes no password and no pairing key. FreeRDP's own lines can name the computer's local address and port, so a log a person sends is read privately and never pasted into a public issue.
+- **FreeRDP's lines without a debugger.** WLog's callback appender (`WLog_SetLogAppenderType(root, WLOG_APPENDER_CALLBACK)`, then `WLog_ConfigureAppender(appender, "callbacks", &callbacks)`; FreeRDP's `docs/wlog.md`) hands every message to the program. The receiver installs it once and keeps WARN and above, or every level when `WLOG_LEVEL` is set.
+- **The message points to the log only while it is kept.** When the file cannot be written the sentence about the log is left out, so the phone never sends a person to a file that is not there.
+
+### Real failures without a server
+
+The session test (`ios/Tests/SessionTest.cpp`, Linux only) makes two real FreeRDP failures on the loopback address:
+
+- a port nothing listens on gives Unreachable and `ERRCONNECT_CONNECT_FAILED`;
+- a socket that accepts and closes every connection gives Closed and `ERRCONNECT_CONNECT_TRANSPORT_FAILED`.
+
+Red: with the line that records the reason replaced by a bare "failed", the test stops at its first reason assertion.
+A table test covers every error code of the table above, since most of them need a real server to produce.
+
+### Traps
+
+- **FreeRDP dials once for each security protocol it may still try.** Symptom: the test's service accepted one connection and closed it, and the test hung for 30 s at "state is Failed". Cause: after a transport failure FreeRDP negotiates again with the next protocol, and the second connection waited on a socket nobody accepted. Fix: the service closes every connection until the test shuts the listening socket down. Found by the second `connect` in the test's own log.
+- **The session test does not run in the hosted macOS build.** It is `if(NOT APPLE)` in `ios/Core/CMakeLists.txt`, so a green hosted build says nothing about it: run `build_core.sh host` on Linux, where ctest runs all six tests.
+- **The Objective-C sources are syntax-checked on Linux against test doubles.** A Foundation or UIKit call the doubles do not declare fails that check though Xcode would build it. Add the declaration to `ios/Tests/ObjCStubs` or use a path function (`NSSearchPathForDirectoriesInDomains`) the doubles already have.
+- **`nm` on the release program shows no symbol of the log.** The release build is stripped; search for the log's line text with `strings` instead.
+- **Raise the build number with it.** The message and the Files entry are things the home screen and the person see: `CFBundleVersion` went from 2 to 3 in the same commit.
 
 ## A blank tile on the home screen: the program has no icon
 

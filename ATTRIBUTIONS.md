@@ -1648,6 +1648,18 @@ The iPhone receiver takes KRdp's headset video channel `org.sparky.Headset.Video
 - **FFmpeg**: the HEVC decoder (**Guillaume Martres**, **Mickael Raulet**, **Gildas Cocherel**, **Wassim Hamidouche** and the FFmpeg developers), the VideoToolbox hwaccel (**Sebastien Zwickert** and the FFmpeg developers) and swscale (**Michael Niedermayer** and the FFmpeg developers).
 - **Apple**'s documentation pages "VTDecompressionSessionDecodeFrame", "AVVideoCodecType" and "Encoding video for low-latency conferencing".
 
+## iStereoVR on the iPhone (row 762i, part 2)
+
+The iPhone's tracked mode, iStereoVR, and the row 1077 to 1079 changes of the same app rest on the work of:
+
+- **FreeRDP**: the generic dynamic channel plugin (`generic_dynvc.c`, **David Fort**) that carries the pose channel, and the client core credited above (**Marc-André Moreau**, **Armin Novak**, **Martin Fleisz**, **Thincast Technologies** and the FreeRDP contributors).
+- **KRdp**: KDE's RDP server (**Aleix Pol Gonzalez**, **Arjen Hiemstra** and the KRdp contributors), with the edition's panel service, pose consumer and tracking session (`src/stereotracking`) by **Daniel Campos Ramos** (krdp-order762b, written with GPT-6.1 and GPT-6 through Codex, 2026-11-07 to 2026-11-22).
+- **KDE Connect** (its virtual monitor plugin, **Aleix Pol i Gonzalez** and the KDE Connect authors, with **Fabian Druschke**'s remote desktop work) and **KDE Connect iOS** (credited above), whose pairing the tracked session uses and whose connect packet the rig follows.
+- **Google** and the **Cardboard contributors**: the lens meshes, and the Cardboard SDK's iOS sensor code, which names the clock Core Motion's timestamps use.
+- The **Android arm** of Flat Headset and StereoDroidVR: the pose channel `Sparky.StereoDroid.Pose.1`, its envelope, units, coordinates and lifecycle, the status band drawn in both eyes, the separate tracked launcher, and the 18 status sentences in nine languages, which the iPhone takes unchanged (Spanish written for the iPhone): by **Daniel Campos Ramos** with GPT-6.1 through Codex (flat-headset commits c23e2c71, 1dc0a82c, 35ff5e67, 69d8dafc, 9eb7e783 and a627bbe5, 2026-11-07) and Codex (a4fcba08 and 23b8d6b5, 2026-11-20).
+- **CardboardXR**'s author **brenpoly** (credited above).
+- **Apple**'s documentation pages "Getting processed device-motion data", "CMAttitude", "CMQuaternion", "CMAttitudeReferenceFrame", "CMLogItem", "CMMagneticFieldCalibrationAccuracy", "startDeviceMotionUpdates(using:to:withHandler:)", "Add Home Screen quick actions", "UIApplicationShortcutItem", "application(_:willFinishLaunchingWithOptions:)", "Managing your app's life cycle", "applicationDidEnterBackground(_:)", "beginBackgroundTask(withName:expirationHandler:)", "UIInterfaceOrientation.landscapeLeft", "VTIsHardwareDecodeSupported(_:)" and "GCControllerHomeButtonSetting"; and Android's "Display.getRotation" page, for the mounting.
+
 ## iPhone workflow validation
 
 actionlint: **rhysd**.

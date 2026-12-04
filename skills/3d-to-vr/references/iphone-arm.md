@@ -95,8 +95,8 @@ The paste field remains the second route; no pairing secret or session grant tra
 [Shared keychain access](https://developer.apple.com/documentation/security/sharing-access-to-keychain-items-among-a-collection-of-apps) requires matching access groups and signing entitlements; common authorship alone does not grant it.
 
 Flat Headset stays a static screen with no tracking.
-iStereoVR later adds time-stamped head pose in a dynamic virtual channel belonging to the same authenticated RDP session, consumed by the PC's VR integration, plus the tracked presentation needed for games and spatial video.
-Cardboard's iOS/CoreMotion sensor adapter and the tracked design carry over; a README mentioning ALVR or PhoneVR is not evidence of an implemented RDP pose channel.
+iStereoVR is the same program's second mode, reached by its own Home Screen quick action and link: it adds time-stamped head pose in a dynamic virtual channel of the same authenticated RDP session, consumed by the PC's VR integration ([the tracked mode on the iPhone](#the-tracked-mode-istereovr-on-the-iphone-row-762i-part-2) below).
+A README mentioning ALVR or PhoneVR is not evidence of an implemented RDP pose channel.
 
 ## Traps
 
@@ -139,7 +139,7 @@ Checked 2026-12-04 on Linux against KRdp 6.7.4+stereo3d12 in the receiver's rig 
 KRdp offers HEVC Main on the paired RDP session's dynamic channel `org.sparky.Headset.Video1` (the client registers it as `headsetvideo`).
 Every message starts with nine little-endian 32-bit words: 1, kind, width, height, refresh in millihertz, sequence, flags, payload bytes, 2.
 Kinds: 1 offer, 2 ready (flags 1), 3 one access unit (flag 1 key frame), 4 acknowledged, 5 stop; payload at most 8 MiB; KRdp keeps at most two frames unacknowledged and gives up after 5 s without the ready or the first acknowledgement, then 1 s.
-H.264 on the graphics pipeline stays the default; HEVC is the person's choice, as on the Android arm.
+The person's codec entries are Automatic (the default since row 1077, below), "Use HEVC" and "Use H.264"; the Android arm has H.264 as its default.
 
 Recipe, as the receiver does it (`ios/Session/HeadsetVideo.cpp`, `HevcDecoder.cpp`, `RdpSession.cpp`):
 
@@ -147,7 +147,8 @@ Recipe, as the receiver does it (`ios/Session/HeadsetVideo.cpp`, `HevcDecoder.cp
 2. With HEVC chosen, answer the offer (same size as the panel, a sane rate) with the ready only after the graphics pipeline confirmed its capabilities: set `CapsConfirm` of the `RdpgfxClientContext` from a `ChannelConnected` subscriber (gdi leaves that hook empty) and send the ready from there.
 3. Decode with FFmpeg's `hevc` decoder and its VideoToolbox hwaccel; `get_format` returns `AV_PIX_FMT_VIDEOTOOLBOX` or `AV_PIX_FMT_NONE`, so there is no software decoding behind the person's back (FFmpeg's `avcodec.h`: when a hardware format fails "the callback may be called again immediately"). Slice threads and `AV_CODEC_FLAG_LOW_DELAY` give one picture per access unit; a held picture (`EAGAIN`) is a failure with its reason.
 4. Copy with `av_hwframe_transfer_data`, convert with swscale to BGRA by the stream's own matrix and range, publish to the presentation, and acknowledge only after the presentation took the picture (bounded: 2 s for the first, 0.5 s after).
-5. Any failure sends kind 5, ends the session and tells the person "HEVC could not be used:" and the reason; after going back the Computers screen offers "Use H.264". No offer within 5 s: the notice is drawn once in each eye's half while H.264 shows, and a late offer is declined.
+5. With "Use HEVC" chosen, any failure sends kind 5, ends the session and tells the person "HEVC could not be used:" and the reason; after going back the Computers screen offers "Use H.264". No offer within 5 s: the notice is drawn once in each eye's half while H.264 shows, and a late offer is declined.
+   Under Automatic the same failure sends kind 5 and keeps the session on H.264, and the person is told once, in both eyes (row 1077, below).
 6. Prove it on Linux: `headset-video-test` drives the same class with a recorded stream (`ios/Tests/headset-video.rec`, 11 messages from the rig) through FFmpeg's software decoder, which exists only in host builds (`FH_HEVC_SOFTWARE_FOR_TESTS`); the rig runs the whole session against KRdp.
 
 Traps:
@@ -188,6 +189,99 @@ Measured with signed build 4 on an iPhone 8 Plus (iOS 16.7.12) against KRdp `6.7
 
 Not measured: the rate under a moving picture, battery and heat, and the picture through a viewer's lenses.
 
+## The tracked mode: iStereoVR on the iPhone (row 762i, part 2)
+
+Checked 2026-12-04 on Linux only (receiver host build, the rig against KRdp's panel service, Objective-C++ syntax against authored stand-ins); no phone, no Mac, no signed build yet.
+One program, two modes: Flat Headset and iStereoVR share one app, one pairing and one RDP session; iStereoVR is reached by its own quick action and link, and adds the pose channel of the Android arm (`Sparky.StereoDroid.Pose.1`) to that same session.
+Code: `ios/Session/Motion.hpp`, `Pose.cpp`, `PoseLink.cpp`, `ios/Sources/MotionSensor.mm`, `Launch.hpp`, `Main.mm`, `Computers.mm`, `Desktop.mm`, `EyeLayout.hpp`, `CatchSettings.cpp` of Sparky-OS/flat-headset, branch order762i-vr.
+
+### The sensor and the mapping
+
+1. Core Motion's fused attitude (`CMMotionManager`, `startDeviceMotionUpdates(using:to:withHandler:)` on an `NSOperationQueue` that runs one at a time); the sources offered are the frames in `availableAttitudeReferenceFrames()`, at 100 Hz (`deviceMotionUpdateInterval` 0.01; KRdp selected 60 Hz in the rig).
+2. The contract's two sources (our mapping, Apple's pages give no Android numbers): 15, the game rotation vector, from `xArbitraryZVertical`; 11, the rotation vector (world X east, Y north), from `xMagneticNorthZVertical`, turned a quarter turn about Z so magnetic north lands on +Y.
+3. The wire quaternion is the attitude read device to reference, xyzw, normalised; device x to the right of the screen, y to its top, z out of it, world Z up.
+   Apple's pages do not say in which direction `CMAttitude` turns, so every session checks the reading with the same sample's `gravity`: turned into the world, gravity must point down Z. The result is a log line (every 600 readings), never a choice made at run time.
+4. Timestamps: `CMLogItem.timestamp` is seconds since the device booted; the channel carries nanoseconds of `CLOCK_UPTIME_RAW` (`clock_gettime_nsec_np`), the clock Google's Cardboard SDK names for it.
+5. Accuracy: Android's -1 to 3. Core Motion gives an accuracy only for the calibrated magnetic field (`CMMagneticFieldCalibrationAccuracy`, -1 to 2), so the magnetometer source sends it one step up and the arbitrary frame sends -1 (our reading of "no status from the source").
+6. Mounting: the window scene's `interfaceOrientation`; `landscapeLeft` ("the Home button on the left side") is Android's `ROTATION_270` (3), otherwise `ROTATION_90` (1).
+
+Signed-axis fixtures (`ios/Tests/PoseTest.cpp`, part 6): at rest looking at the horizon, device x down, y east, z south, attitude (0.5, 0.5, -0.5, 0.5) with gravity +x goes on the wire unchanged in the arbitrary frame; gravity turned into the world agrees within 1e-9 degrees device to reference and disagrees by 90 degrees the other way; identity in the magnetic frame becomes (0, 0, 0.7071, 0.7071); 12.5 s becomes 12,500,000,000 ns.
+`ios/Tests/head-motion.rec` (made by `make_head_motion.py`) stands in for the sensor in the tests and the rig.
+
+### The channel client
+
+1. Register the plugin `com.freerdp.channels.stereopose` (addin `stereopose`) with FreeRDP 3.28.0's `freerdp_generic_DVCPluginEntry` only in iStereoVR's session; the flat mode never offers it.
+2. The first channel instance is taken, a second is ignored without harming the first; HELLO, SELECT, POSE, CLOCK_REQUEST, CLOCK_RESPONSE and STATUS in the 32-byte `SDP1` envelope, as the Android arm sends them; no field added.
+3. KRdp needs eight clock exchanges before it uses poses; a pose older than 100 ms pauses tracking, 250 ms makes it unavailable.
+4. No pose channel within 5 s of the desktop connecting: the person is told "PC pose receiver unavailable" (the computer's KRdp lacks the receiver).
+5. Recentring is the band's tap (below); KRdp starts a new origin.
+
+Proof on Linux: `pose-test` (the contract's own bytes), `pose-loopback-test` (the same client against KRdp's `src/stereotracking`, with `-DFH_KRDP_SOURCE`), and the rig's tracked row:
+
+```sh
+export FH_RIG_TRACKED=1 FH_RIG_MOTION=ios/Tests/head-motion.rec FH_RIG_RENDER_NODE=/dev/dri/renderD128
+FH_RIG_KRDP=KRDP_BUILD bash ios/Tests/Rig/run.sh tracked native automatic 30
+python3 ios/Tests/Rig/check.py ROWS/tracked tracked-pose     # picture as in a flat row, and >= 20 poses/s, error <= 0.5 degrees
+```
+
+The row runs `krdpserver --panel-service`; `rig-acquire` asks it for the panel (`acquireApproved`, transport `kdeconnect`) as the computer's KDE Connect plugin does and holds the lease.
+Green on 2026-12-04 against the KRdp of krdp-order762b: 1,151 pictures at 38.6 per second with both eyes equal, 54 poses per second, largest orientation error 0.0038 degrees, the recentre carried; red (exit 1) with the receiver's pose client cut: the picture still arrives, no pose, and after 5 s the phone says "PC pose receiver unavailable".
+
+### Entry: link and quick action
+
+- `flatheadset://vr` opens iStereoVR; `flatheadset://catch` keeps opening the Computers screen; any other link routes nowhere (the viewer-profile import stays as it was).
+- The quick action is a static `UIApplicationShortcutItems` entry: type `org.sparkyos.flatheadset.istereovr`, title "iStereoVR", symbol `eyeglasses` (our pick; the Android arm has its own icon, a headset with an arrow).
+- On a cold start by a quick action, `application(_:didFinishLaunchingWithOptions:)` returns NO, as Apple's pages "Add Home Screen quick actions" and "application(_:willFinishLaunchingWithOptions:)" describe, so `performActionFor` does not run a second time.
+- Either route is held until the Computers screen has appeared, then shown once; on return it is shown at once; the latest request wins (`LaunchRouter`, tested by `launch-routing`, red when the hold is cut).
+- `Tools/package_manifest.py` refuses an IPA without the quick action or the `flatheadset` scheme.
+
+### What the person is told
+
+The band is drawn in both eyes at the same place (bottom of each eye), three lines: the state, the source and its rate, "Tap here to recenter". The Android arm's 18 sentences, in ten languages (Spanish written by this lane; the Android arm has none):
+
+| State or reason | Sentence (English) |
+|---|---|
+| Pending, Active, Paused, Unavailable or Error, Stopped | Head tracking pending / active / paused / unavailable / stopped |
+| No sensor; unsupported version; permission denied | Selected fused sensor unavailable; Pose version unsupported; Head tracking permission denied |
+| Tracker unavailable (no channel within 5 s) | PC pose receiver unavailable |
+| Timing unavailable; invalid message | Pose timing unavailable; Invalid pose message |
+| Stale input, paused / unavailable | Head tracking frozen / Head tracking lost |
+| Calibration required or sensor restarted | Face forward and recenter |
+| Peer disconnected | PC disconnected |
+| Source line | Game rotation vector · N Hz / Compass heading · N Hz |
+
+### Everything drawn over the picture (row 1078)
+
+Every 2D element for the person in the viewer is drawn once in each eye's half at the same place (`EyeLayout.hpp`, `inBothEyes`): the session status, the decoder question, the codec notice and the pose band.
+No Stop is drawn: the person leaves with the iPhone's Home button. Apple documents no way for an app to read that button (the only "Home button" API found is GameController's setting for game controllers), so the press is the app moving to the background: `applicationDidEnterBackground`, then `beginBackgroundTask(withName:expirationHandler:)` while the session stops cleanly and the log says so; on return the person is on the Computers screen with Catch.
+Control Center and alerts (`willResignActive`) only pause the presentation. Controls worked by hand with the phone out of the viewer (the decoder choice's two buttons while its question is up, Go back after the session ended) are ordinary full-width buttons on the phone's screen, not drawn per eye.
+
+### The codec default (row 1077)
+
+Automatic, "Use HEVC" and "Use H.264"; Automatic is stored as `codec` = `automatic`, and the older `hevc` key keeps its meaning when `codec` is absent.
+Under Automatic: HEVC when the computer offers it and VideoToolbox opens it; no offer within 5 s, or a decoder that fails, keeps the session on H.264 and the person is told once, in both eyes. No software HEVC on the phone under any entry.
+`headset-video-test` holds the three cases, each red when its behaviour is cut.
+
+### The viewer fit, changed between Catches (row 1079)
+
+`Documents/.catch-settings.json` (the dot keeps it out of the Files app's listing), read at every Catch, never a person's option:
+
+```json
+{"fit": {"k1": 0.13, "k2": 0, "pictureWidth": 1, "pictureHeight": 1}, "testPicture": false, "recordMotion": false}
+```
+
+Absent members keep the built-in values (scale 1 + k1·r² + k2·r⁴, the whole picture in each eye: today's mapping exactly). A faulty file (not JSON, an unknown member, a wrong type, a value not finite, a picture size not above zero) refuses the Catch and says why. `testPicture` draws a grid and circles in both eyes; `recordMotion` writes the sensor's readings to `Documents/motion-DATE.rec`. Every Catch logs the viewer, the fit, where it came from and the test picture.
+A smaller `pictureHeight` shows the whole picture in a shorter part of each eye; a larger one crops it.
+
+### Traps
+
+1. **Symptom:** the pose test hangs for minutes. **Cause:** the session's listener asked the pose client for its facts while the client held its own lock to call that listener. **Fix:** the listener reads a lock-free copy of the selection (`Client::selection()`). **Found by:** the threads' states in `/proc` (all in a futex wait), then the two lock sites in `Pose.cpp`.
+2. **Symptom:** in the rig KRdp ends the session right after "Video stream initialized" with no reason, and the phone logs `ERRINFO_RPC_INITIATED_DISCONNECT`. **Cause:** no render node, so KWin composites with QPainter and answers the screencast request "Unsupported compositing type"; KRdp's session controller closes the connection on that error without a log line. **Fix:** `run.sh` now refuses to start without `FH_RIG_RENDER_NODE`. **Found by:** `WAYLAND_DEBUG=client` on the server (the `failed` event's text); skill vr-to-3d already had it (`plasma-mobile-catcher.md`), which a search of the skills first would have found.
+3. **Symptom:** the tracked row measures the image's installed KRdp although `FH_RIG_KRDP` names another. **Cause:** a D-Bus call to `org.kde.krdp.PanelSessions` before the row's own server owns the name makes D-Bus start the installed `krdpserver` from its service file. **Fix:** wait for the name in `qdbus6`'s list, which activates nothing. **Found by:** dbus-daemon's "Activating service" line in the container log.
+4. **Symptom:** "the computer sent an invalid session" against KRdp +stereo3d12. **Cause:** the rig sent KRdp's confirmed panel, which that KRdp does not return; the computer's KDE Connect plugin sends the panel the phone asked for. **Fix:** the rig echoes the request's panel, as `virtualmonitorplugin.cpp` (`sendConnectionInfo`) does. **Found by:** the reply's members beside the plugin's source.
+5. **Symptom:** a red "against the installed KRdp" passes. **Cause:** KRdp 6.7.4-1+stereo3d12 in the rig image already carries the panel service's pose path. **Fix:** the red is the receiver with its pose client cut. **Found by:** the row's own pose counters.
+6. **Symptom:** the tracked row's picture is black, four pictures in 30 s. **Cause:** the placement script looked for the flat rows' panel name; the tracked panel's identity is the phone's hash. **Fix:** place the picture on the output that appears after KWin started. **Found by:** `backgroundRGB` 0, 0, 0 and one frame number.
+
 ## Primary source anchors
 
 - [FreeRDP 3.28.0 iOS build instructions](https://github.com/FreeRDP/FreeRDP/blob/5370fb26fbf034ecd11d3026b6ad639b5fff493f/docs/README.ios): Xcode 26+, iOS 15+, CMake and dependencies; core Apache-2.0, legacy iOS files have MPL-2.0 notices.
@@ -197,3 +291,4 @@ Not measured: the rate under a moving picture, battery and heat, and the picture
 - [Developer Mode](https://developer.apple.com/documentation/xcode/enabling-developer-mode-on-a-device), [computer trust](https://support.apple.com/109054), [developer trust](https://help.apple.com/xcode/mac/current/en.lproj/dev96a12fb84.html).
 - FFmpeg 8.1 `libavcodec/avcodec.h`, the `get_format` contract (a hardware format that fails to initialise, `AV_PIX_FMT_NONE`), and `libavcodec/videotoolbox.c` (Sebastien Zwickert and the FFmpeg developers); Apple's Video Toolbox reference, "VTDecompressionSessionDecodeFrame".
 - FreeRDP 3.28.0 `channels/client/generic_dynvc.c` (David Fort) and `include/freerdp/client/rdpgfx.h` (`CapsConfirm`).
+- Apple: "Getting processed device-motion data", "CMAttitude", "CMQuaternion", "CMAttitudeReferenceFrame", "CMLogItem" (`timestamp`), "CMMagneticFieldCalibrationAccuracy", "startDeviceMotionUpdates(using:to:withHandler:)", "Add Home Screen quick actions", "UIApplicationShortcutItem", "Managing your app's life cycle", "applicationDidEnterBackground(_:)", "beginBackgroundTask(withName:expirationHandler:)", "UIInterfaceOrientation.landscapeLeft", "VTIsHardwareDecodeSupported(_:)", "GCControllerHomeButtonSetting"; Android: `Display.getRotation`.

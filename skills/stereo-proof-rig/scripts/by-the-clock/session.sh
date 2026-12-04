@@ -13,6 +13,11 @@
 #   watch:SECONDS (in the background, every controller notice OpenRGB sends, into watch.txt: an act on the lights shows even
 #   where OpenRGB reads them as black)
 #   sdkset:RRGGBB  sdkload:PROFILE  sdksave:PROFILE  settings:NAME (OpenRGB's ProfileManager settings, read through its server)
+#   sdkmode:DEVICE:MODE[:RRGGBB] (through OpenRGB's server, the device in that mode, its own colours set when given: what
+#   choosing a mode in OpenRGB's window does; "_" for a space in the name)  sdklightsoff (what OpenRGB's own "Lights Off" does)
+#   fx:NAME (the made-up devices' own state, asked on effect-device.py's port: what the lights show, apart from OpenRGB)
+#   sdkrecord:NAME (OpenRGB's raw replies, controller data at protocol 6 and 4 and the profile list, into CASE/NAME: test fixtures)
+#   keepcfg:NAME (the person's OpenRGB folder as it is now, profiles included: how a fixture's profiles are made by OpenRGB)
 #   cfg:NAME (the entries' settings file as it is now)  kwrite:FILE:GROUP:KEY:VALUE  until-state:S (the entry's file has LastState)
 #   lact:NAME (LACT's devices, stats and profiles, read through its socket by an independent client)
 #   locate:ICON (where templates/ICON.png is on the panel now: a screenshot, locate.py, CASE/at-ICON.txt; the tray orders its
@@ -22,7 +27,9 @@
 # Env: CASE, RIG, LOGIN_LANG, STEPS, FIXTURE (OpenRGB.json and profiles/ for the person), SDK (the SDK instrument),
 #      NO_DEVICES=1 (an empty OpenRGB.json in place of the fixture: OpenRGB finds no lights), KEEP_HOME=1 (a later login of the
 #      same account: its home as the last session left it), PRECONFIG (FILE:GROUP:KEY:VALUE;... written before the login).
-#      EARLY (set:RRGGBB,watch:SECONDS: done as soon as OpenRGB's server lists its devices, before the session is ready).
+#      EARLY (set:RRGGBB,watch:SECONDS: done as soon as OpenRGB's server lists its devices, before the session is ready),
+#      SDK_PORT (the port of OpenRGB's own server for the instrument, when a stand-in sits on its usual one: case.sh OPENRGB_PORT).
+#      FX_PORT (effect-device.py's port for fx:, default 6743).
 set -uo pipefail
 export HOME=/home/person
 [ "${KEEP_HOME:-}" = 1 ] || find "$HOME" -mindepth 1 -delete 2>/dev/null
@@ -60,6 +67,8 @@ export PATH=$XDG_RUNTIME_DIR/shim:$PATH KWIN_SCREENSHOT_NO_PERMISSION_CHECKS=1 K
 export XDG_MENU_PREFIX=plasma- QT_LOGGING_RULES="kf.kio*=false"
 cat > "$XDG_RUNTIME_DIR/inner.sh" <<'IN'
 set -u
+# the instrument's port (SDK_PORT, from the environment: an array is not inherited by this script)
+SDKP=(); [ -z "${SDK_PORT:-}" ] || SDKP=(--port "$SDK_PORT")
 FI=$XDG_RUNTIME_DIR/fi/fakeinput
 echo "login $(date +%s.%N)" > "$CASE/marks.txt"
 setsid startplasma-wayland > "$CASE/session.log" 2>&1 & sp=$!
@@ -67,13 +76,13 @@ if [ -n "${EARLY:-}" ]; then
 	# as soon as OpenRGB's server lists its devices, long before the session is ready for the steps (the entry acts by then):
 	# set:RRGGBB and watch:SECONDS, comma-separated, in order, as the steps of the same names
 	(
-		for i in $(seq 480); do python3 "$SDK" state 2>/dev/null | grep -q '"leds"' && break; sleep 0.25; done
+		for i in $(seq 480); do python3 "$SDK" "${SDKP[@]}" state 2>/dev/null | grep -q '"leds"' && break; sleep 0.25; done
 		echo "early-sdk $(date +%s.%N)" >> "$CASE/marks.txt"
 		IFS=, read -r -a early <<< "$EARLY"
 		for e in "${early[@]}"; do
 			case "$e" in
-			set:*) python3 "$SDK" set "${e#set:}" >> "$CASE/sdk-acts.txt" 2>&1; echo "early-set $(date +%s.%N)" >> "$CASE/marks.txt" ;;
-			watch:*) python3 "$SDK" watch "${e#watch:}" > "$CASE/watch.txt" 2>&1 ;;
+			set:*) python3 "$SDK" "${SDKP[@]}" set "${e#set:}" >> "$CASE/sdk-acts.txt" 2>&1; echo "early-set $(date +%s.%N)" >> "$CASE/marks.txt" ;;
+			watch:*) python3 "$SDK" "${SDKP[@]}" watch "${e#watch:}" > "$CASE/watch.txt" 2>&1 ;;
 			esac
 		done
 	) &
@@ -91,7 +100,7 @@ for step in $STEPS; do
 		shot:*) python3 "$RIG/../login-splash/shot.py" Virtual-0 "$CASE/$arg.png" >> "$CASE/shots.jsonl" 2>> "$CASE/shot-errors.txt" ;;
 		sni:*) python3 "$RIG/sni.py" list > "$CASE/$arg.json" 2>> "$CASE/sni-errors.txt" ;;
 		windows:*) python3 "$RIG/../kwin_windows.py" "$CASE/session.log" > "$CASE/$arg.json" 2>> "$CASE/windows-errors.txt" ;;
-		sdk:*) python3 "$SDK" state > "$CASE/$arg.json" 2> "$CASE/$arg.err" || echo '{"reachable": false}' > "$CASE/$arg.json" ;;
+		sdk:*) python3 "$SDK" "${SDKP[@]}" state > "$CASE/$arg.json" 2> "$CASE/$arg.err" || echo '{"reachable": false}' > "$CASE/$arg.json" ;;
 		proc:*) ps -eo pid,user,comm,args > "$CASE/$arg.txt" ;;
 		mo:*) for p in $(mypids plasmashell); do echo "plasmashell:$p"; grep -o -e '/[^ ]*sparky\.stereo\.lights\.mo' -e '/[^ ]*org\.sparky\.stereo\.lights\.so' -e '/[^ ]*libsparkystereolightsqml\.so' /proc/$p/maps | sort -u; done > "$CASE/$arg.txt" ;;
 		click:*) "$FI" m:$arg s:400 b:272 s:1500 >> "$CASE/fakeinput.txt" 2>&1 ;;
@@ -106,17 +115,22 @@ for step in $STEPS; do
 		run:lact-gui) setsid lact gui > "$CASE/lact-gui.log" 2>&1 & ;;
 		run:coolercontrol) setsid coolercontrol > "$CASE/coolercontrol.log" 2>&1 & ;;
 		run:corectrl) setsid corectrl > "$CASE/corectrl.log" 2>&1 & ;;
-		until-sdk:*) for i in $(seq $((arg * 2))); do python3 "$SDK" state 2>/dev/null | grep -q '"leds"' && break; sleep 0.5; done ;;
+		until-sdk:*) for i in $(seq $((arg * 2))); do python3 "$SDK" "${SDKP[@]}" state 2>/dev/null | grep -q '"leds"' && break; sleep 0.5; done ;;
 		until-gone:*) for i in $(seq $((arg * 2))); do [ -z "$(mypids openrgb)" ] && break; sleep 0.5; done ;;
 		sniact:*) python3 "$RIG/sni.py" activate "$arg" >> "$CASE/sni-actions.txt" 2>&1; sleep 2 ;;
 		snimenu:*) id=${arg%%:*}; label=${arg#*:}; python3 "$RIG/sni.py" menu "$id" "${label//_/ }" >> "$CASE/sni-actions.txt" 2>&1; sleep 2 ;;
 		measure:*) p=$(mypids plasmashell | head -1); python3 "$RIG/idle.py" snap "$p" "$CASE/measure-0.json"; sleep "$arg"; python3 "$RIG/idle.py" snap "$p" "$CASE/measure-1.json" ;;
-		animate:*) setsid python3 "$SDK" animate "${arg%%:*}" "${arg#*:}" > "$CASE/animate.txt" 2>&1 & ;;
-		watch:*) setsid python3 "$SDK" watch "$arg" > "$CASE/watch.txt" 2>&1 & ;;
-		sdkset:*) python3 "$SDK" set "$arg" >> "$CASE/sdk-acts.txt" 2>&1 ;;
-		sdkload:*) python3 "$SDK" load "$arg" >> "$CASE/sdk-acts.txt" 2>&1 ;;
-		sdksave:*) python3 "$SDK" save "$arg" >> "$CASE/sdk-acts.txt" 2>&1 ;;
-		settings:*) python3 "$SDK" settings > "$CASE/$arg.json" 2> "$CASE/$arg.err" ;;
+		animate:*) setsid python3 "$SDK" "${SDKP[@]}" animate "${arg%%:*}" "${arg#*:}" > "$CASE/animate.txt" 2>&1 & ;;
+		watch:*) setsid python3 "$SDK" "${SDKP[@]}" watch "$arg" > "$CASE/watch.txt" 2>&1 & ;;
+		sdkset:*) python3 "$SDK" "${SDKP[@]}" set "$arg" >> "$CASE/sdk-acts.txt" 2>&1 ;;
+		sdkload:*) python3 "$SDK" "${SDKP[@]}" load "$arg" >> "$CASE/sdk-acts.txt" 2>&1 ;;
+		sdksave:*) python3 "$SDK" "${SDKP[@]}" save "$arg" >> "$CASE/sdk-acts.txt" 2>&1 ;;
+		sdkmode:*) IFS=: read -r dev mode color <<< "$arg"; python3 "$SDK" "${SDKP[@]}" mode "$dev" "$mode" ${color:+"$color"} >> "$CASE/sdk-acts.txt" 2>&1 ;;
+		sdklightsoff) python3 "$SDK" "${SDKP[@]}" lightsoff >> "$CASE/sdk-acts.txt" 2>&1 ;;
+		sdkrecord:*) python3 "$SDK" "${SDKP[@]}" record "$CASE/$arg" >> "$CASE/sdk-acts.txt" 2>&1 ;;
+		fx:*) python3 "$SDK" --port "${FX_PORT:-6743}" devices > "$CASE/$arg.json" 2> "$CASE/$arg.err" || echo '{"reachable": false}' > "$CASE/$arg.json" ;;
+		keepcfg:*) cp -a "$HOME/.config/OpenRGB" "$CASE/$arg" ;;
+		settings:*) python3 "$SDK" "${SDKP[@]}" settings > "$CASE/$arg.json" 2> "$CASE/$arg.err" ;;
 		cfg:*) cp "$HOME/.config/sparkystereolightsrc" "$CASE/$arg.rc" 2>/dev/null || echo "(no file)" > "$CASE/$arg.rc" ;;
 		kwrite:*) IFS=: read -r file group key value <<< "$arg"; kwriteconfig6 --file "$file" --group "$group" --key "$key" "$value" ;;
 		until-state:*) for i in $(seq $((arg * 2))); do grep -q '^LastState=' "$HOME/.config/sparkystereolightsrc" 2>/dev/null && break; sleep 0.5; done ;;

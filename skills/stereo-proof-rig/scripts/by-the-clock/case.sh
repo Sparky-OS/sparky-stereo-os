@@ -13,11 +13,26 @@
 #      trace in CASE/strace.txt; STEPS2, STEPS3: a second and third login of the same account (its home kept), in CASE/login2
 #      and CASE/login3; PRECONFIG: settings written before the first login (see session.sh); EARLY, EARLY2, EARLY3: what is
 #      done in that login as soon as OpenRGB's server lists its devices (see session.sh).
+#      EFFECT: lights that run effects (effect-device.py's options, e.g. "--devices strip,fan"): the made-up SDK server starts
+#      before the first login and lives through every login of the case, as a device keeps its mode while OpenRGB restarts; the
+#      fixture's OpenRGB.json joins it as a client ("Client" "clients": 127.0.0.1 port 6743) and serves it on with "Server"
+#      "all_controllers" true. Its requests and states in CASE/effect-device.jsonl. OPENRGB_PORT: OpenRGB's server on that port
+#      (--server-port, through the start script's SPARKY_OPENRGB) and the instrument with it, for a stand-in on the usual one.
+#      FX_PORT: the stand-in's port for the fx: steps (default 6743; 6742 when the entry talks to it directly).
 set -uo pipefail
 : "${CASE:?}" "${RIG:?}"
 mkdir -p "$CASE"
 if [ -n "${LIGHTS_ROOT:-}" ]; then cp -a "$LIGHTS_ROOT"/usr/. /usr/; echo "lights entry installed from $LIGHTS_ROOT" > "$CASE/piece.txt"; fi
 if [ -n "${SESSION_SCRIPT:-}" ]; then install -m 755 "$SESSION_SCRIPT" /usr/lib/sparky-stereo-hardware/openrgb-session; echo "openrgb-session from $SESSION_SCRIPT" >> "$CASE/piece.txt"; fi
+if [ -n "${OPENRGB_PORT:-}" ]; then
+	# OpenRGB's server on another port, with a stand-in on its usual one (EFFECT="--port 6742 --forward PORT"): the start
+	# script's own SPARKY_OPENRGB, set for the session in Plasma's environment folder; the process is still /usr/bin/openrgb
+	mkdir -p /usr/local/lib/rig /etc/xdg/plasma-workspace/env
+	printf '#!/bin/sh\nexec /usr/bin/openrgb --server-port %s "$@"\n' "$OPENRGB_PORT" > /usr/local/lib/rig/openrgb
+	chmod 755 /usr/local/lib/rig/openrgb
+	echo 'export SPARKY_OPENRGB=/usr/local/lib/rig/openrgb' > /etc/xdg/plasma-workspace/env/zz-rig-openrgb.sh
+	echo "OpenRGB's server on port $OPENRGB_PORT" >> "$CASE/piece.txt"
+fi
 case "${OPENRGB:-session}" in
 	session) mkdir -p /var/lib/sparky-stereo-hardware; : > /var/lib/sparky-stereo-hardware/openrgb-session ;;
 	absent) mv /usr/bin/openrgb /usr/bin/openrgb.not-installed ;;
@@ -50,8 +65,13 @@ if [ "${LACT:-0}" = 1 ] || [ "${LACT:-0}" = 2 ]; then
 	done
 fi
 chown -R person:person "$CASE"
+if [ -n "${EFFECT:-}" ]; then
+	# shellcheck disable=SC2086 # EFFECT is a list of options
+	runuser -u person -- setsid python3 -B "$RIG/effect-device.py" $EFFECT --log "$CASE/effect-device.jsonl" > "$CASE/effect-device.log" 2>&1 &
+	for i in $(seq 50); do grep -q listening "$CASE/effect-device.jsonl" 2>/dev/null && break; sleep 0.1; done
+fi
 runuser -u person -- env CASE="$CASE" RIG="$RIG" LOGIN_LANG="${LOGIN_LANG:-en_US.UTF-8}" STEPS="${STEPS:-}" FIXTURE="${FIXTURE:-}" \
-	NO_DEVICES="${NO_DEVICES:-}" SDK="${SDK:-}" PRECONFIG="${PRECONFIG:-}" EARLY="${EARLY:-}" bash "$RIG/session.sh"
+	NO_DEVICES="${NO_DEVICES:-}" SDK="${SDK:-}" SDK_PORT="${OPENRGB_PORT:-}" FX_PORT="${FX_PORT:-6743}" PRECONFIG="${PRECONFIG:-}" EARLY="${EARLY:-}" bash "$RIG/session.sh"
 status=$?
 n=2
 for more in "${STEPS2:-}" "${STEPS3:-}"; do
@@ -59,7 +79,7 @@ for more in "${STEPS2:-}" "${STEPS3:-}"; do
 	mkdir -p "$CASE/login$n"; chown person:person "$CASE/login$n"
 	early=EARLY$n
 	runuser -u person -- env CASE="$CASE/login$n" RIG="$RIG" LOGIN_LANG="${LOGIN_LANG:-en_US.UTF-8}" STEPS="$more" KEEP_HOME=1 \
-		SDK="${SDK:-}" EARLY="${!early:-}" bash "$RIG/session.sh" || status=$?
+		SDK="${SDK:-}" SDK_PORT="${OPENRGB_PORT:-}" FX_PORT="${FX_PORT:-6743}" EARLY="${!early:-}" bash "$RIG/session.sh" || status=$?
 	n=$((n + 1))
 done
 ps -eo pid,user,comm,args > "$CASE/processes-end.txt"

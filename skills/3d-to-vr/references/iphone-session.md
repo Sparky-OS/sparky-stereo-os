@@ -214,7 +214,7 @@ With the three in place the desktop showed: 223 video frames in the first minute
 - **A fault in a pinned release may be a day old upstream.** The frame-size check entered FreeRDP on 2026-06-11 and left on 2026-07-07, one day after the pinned 3.28.0. Before a hunt in pinned code, read upstream's log of that file since the pin ([search upstream first](../../search-upstream-first/SKILL.md)).
 - **A receiver on a new platform starts from the working one's settings.** The Android receiver builds every FreeRDP client channel but two and sets none of these options; the iPhone receiver had started from a minimal list and met all three faults. Its tests now decode a frame into a taller surface; a session against a real server with a 1080 line desktop is still owed.
 
-Not yet on the iPhone: the receiver does not listen to the headset video channel, so KRdp reports "Headset video: H.264 fallback".
+Since build 4 the receiver takes the headset video channel: [the headset video channel on the iPhone](iphone-arm.md#the-headset-video-channel-on-the-iphone-row-1057). With H.264 chosen KRdp still reports "Headset video: H.264 fallback", which is its word for the graphics pipeline's H.264.
 
 ## When a connection fails: the reason on the phone, and its log
 

@@ -177,6 +177,17 @@ Traps:
    **Fix:** read in the eye's own pixels, scaled by the half link's squeeze, and require the number to change from picture to picture (the half rows read unsqueezed gave equal eyes but only 15 and 66 numbers).
    **Found by:** `FH_RIG_DUMP_FRAME`, one received picture written out, and KRdp's own crop line (`w:2560 h:720 -> w:1280 h:720`) for the half links.
 
+### On a real iPhone (2026-12-04)
+
+Measured with signed build 4 on an iPhone 8 Plus (iOS 16.7.12) against KRdp `6.7.4-1+stereo3d12` encoding by VA-API on an AMD card, one Catch with each codec:
+
+- **H.264 chosen:** the phone's log says `headset video: H.264 chosen (the default)` and, after the connection, `headset video: HEVC offer declined: H.264 is the person's choice`; KRdp says `Headset video: H.264 fallback` (its word for the graphics pipeline's H.264, not a failure).
+- **HEVC chosen:** `headset video: HEVC Main 1920x1080 at 60000 mHz, decoded by VideoToolbox`, the first frame decoded and presented in 34 ms and later ones in 15 to 29 ms; KRdp says `Headset video: live HEVC Main QSize(1920, 1080) 60000`.
+- **Reading a live session without disturbing it:** `ios-deploy --no-wifi --bundle_id BUNDLE --download=/Documents --to DIR` over USB copies the app's log and does not restart the app; the debugger route (`--debug`) restarts it.
+- **A person's Stop logs errors:** FreeRDP prints `EndPaint call failed`, `ChannelId 1 not found` and `ERRCONNECT_CONNECT_CANCELLED` on the phone and `WTSVirtualChannelRead failed` on the server while the session is taken down; the app's own line `desktop connection ended: stopped` is the one that says what happened.
+
+Not measured: the rate under a moving picture, battery and heat, and the picture through a viewer's lenses.
+
 ## Primary source anchors
 
 - [FreeRDP 3.28.0 iOS build instructions](https://github.com/FreeRDP/FreeRDP/blob/5370fb26fbf034ecd11d3026b6ad639b5fff493f/docs/README.ios): Xcode 26+, iOS 15+, CMake and dependencies; core Apache-2.0, legacy iOS files have MPL-2.0 notices.

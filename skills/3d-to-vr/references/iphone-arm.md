@@ -155,7 +155,7 @@ Traps:
 
 1. **Symptom:** KRdp logs "Headset video: live HEVC Main", sends no frame ("counters: sent 0"), only `h264_vaapi` encodes, and after 5 s it falls back and stops the stream.
    **Cause:** the ready arrived before the graphics pipeline's capabilities; KRdp chooses its encoder when those arrive and set H.264 over the HEVC it had just started (`VideoStream`'s caps handler calls `setActiveEncodingMode(H264)` after `hevcRequested(true)`).
-   **Fix:** the receiver sends the ready after `CapsConfirm`. By its source (not measured), the Android arm answers at once after MediaCodec starts, so it depends on which arrives first; a KRdp fix that keeps HEVC in the caps handler is proposed, not built.
+   **Fix:** the receiver sends the ready after `CapsConfirm`. By its source (not measured), the Android arm answers at once after MediaCodec starts, so it depends on which arrives first; KRdp's own fix (the caps handler keeps a live HEVC) is built and proved red and green in [the headset stream's quality](headset-stream-quality.md), trap 2.
    **Found by:** the rig's server log ("live HEVC" before "Received caps") and the receiver's log; rerun red with `FH_RIG_READY_AT_OFFER=1`.
 2. **Symptom:** the receiver's log shows FreeRDP's "ChannelId 2 not found" and HEVC never starts.
    **Cause:** a client that never registered the channel; KRdp writes on it anyway and waits 5 s before falling back.
@@ -170,8 +170,8 @@ Traps:
    **Fix:** name it `yuv420p` with an explicit full range, and set the colour details only when the context or the colour changes.
    **Found by:** the recorded-stream test's output, one warning pair per frame.
 5. **Symptom:** the HEVC picture's dark tones are lighter than the same desktop over H.264 (the rig's background 20, 24, 28 arrives as 26, 29, 35 over HEVC and 19, 23, 26 over H.264).
-   **Cause:** already in KRdp's HEVC stream: Debian's own libavcodec decodes its background to Y 29, U 131, V 126, marked full range and BT.709; where it is lifted (KWin's capture for that stream or KPipeWire's VA-API conversion) is not traced.
-   **Fix:** none yet; the receiver follows the stream's own colour description, and the test pins it.
+   **Cause:** already in KRdp's HEVC stream: Debian's own libavcodec decodes its background to Y 29, U 131, V 126, marked full range and BT.709; traced to KPipeWire's VA-API conversion, which asked Mesa for the BT.709 transfer ([the headset stream's quality](headset-stream-quality.md), trap 1).
+   **Fix:** on the computer (KPipeWire); the receiver follows the stream's own colour description, and the test pins it.
    **Found by:** the rig's `backgroundRGB` beside both codecs and an independent decode of the recording.
 6. **Symptom:** every 720-line link passed "both eyes equal" with the same number, 577 to 596, for the whole row.
    **Cause:** on those links the picture's window is the link's own eye (1280×720 on `sbs-720`); the rig read the blocks at the panel eye's 960×1080 geometry scaled, which is background. On the two half links KRdp also squeezes each 1280×720 eye to 640×720 (`sbs-half-720`) or 1280×360 (`tb-half-720`), so the blocks move by that factor too.

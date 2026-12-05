@@ -25,6 +25,8 @@ The [historical account/anisette audit](references/iphone-auth.md) and [function
 
 For the stream's quality against the person's numbers (at least 60 Hz and at most 10 % artifacts, or 30 Hz with no drop and 5 %), use [the headset stream's quality](references/headset-stream-quality.md): the artifact measure on the pictures the receiver decoded, the rate from the acknowledgements, and the sender's traps (lifted dark tones over HEVC, HEVC lost when the receiver answers early, one frame in three dropped at 60 Hz, a bit rate that never adapts).
 
+For the desktop's own windows in a tracked 3D room drawn by the compositor (windows as textures with one view per eye, the head from the phone's pose records, a pointer that aims a ray and clicks into a window), use [desktop windows in a tracked 3D scene](references/tracked-view-of-desktop-windows.md): the scene, the pose record replayed in a rig, the proofs against closed-form predictions, the window-stream route measured beside it, and the traps.
+
 For reverse camera/sensor work, start with the [RDP sensor and emulator preflight](references/rdp-sensors-preflight.md).
 It distinguishes the embedding's build overrides from upstream defaults and checks the actual SDK, container and JDK before an endpoint test.
 

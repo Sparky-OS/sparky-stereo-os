@@ -2001,3 +2001,17 @@ Names are as each project's own records give them.
 - **FDK AAC**: the Fraunhofer FDK AAC Codec Library for Android, Copyright Fraunhofer-Gesellschaft zur Förderung der angewandten Forschung e.V.; packaged for deb-multimedia as fdk-aac by Christian Marillat, whose `libfdk-aac2` the codec links.
 - **Kamoso** ([invent.kde.org/multimedia/kamoso](https://invent.kde.org/multimedia/kamoso)): Aleix Pol and Álex Fiestas, as the release's AUTHORS names them, with the Kamoso contributors; its published camera is what the adapter patch carries.
 - **Doxygen** (Dimitri van Heesch and the Doxygen contributors): the snippets and source pages of pipewire-doc, whose inputs the recipe now keeps as written.
+
+## Desktop windows in a tracked 3D scene (row 1092, milestone 1)
+
+The first build of a tracked room that shows the desktop's own windows rests on the work of these projects; names are as each project's own records give them.
+
+- **KWin** (KDE): the window thumbnail that draws a window into a texture, by **Martin Gräßlin**, **David Edmundson** and **Vlad Zahorodnii**; the Qt Quick scene effects, by **Vlad Zahorodnii**; the Wayland seat through which the pointer reaches a window, by **Martin Gräßlin**, **David Edmundson** and **Vlad Zahorodnii**; and every KWin contributor.
+- **kdeplasma-addons** (KDE): the Qt Quick 3D Desktop Cube, by **Vlad Zahorodnii**, the path such a scene follows.
+- **KWin's "VR Mode" draft** (merge request 8671), by **Stanislav Aleksandrov**: windows as textured surfaces imported from their own buffers, and a ray's point turned into pointer events through an input device of KWin's.
+- **xrdesktop** (Collabora Ltd.: **Lubosz Sarnecki**, **Christoph Haag**, with **Manas Chaudhary** and **Remco Kranenburg**), its **KWin effect** and **wxrd** (Collabora Ltd. and Status Research & Development GmbH).
+- **Stardust XR**, by **Nova King**; **Safespaces**, by **Bjorn Stahl**; **Simula**, by SimulaVR; **WayVR** (formerly wlx-overlay-s), by **galister** and **oo8dev**.
+- **Monado**, by Collabora, Ltd. and the Monado contributors; **DisplayXR**, by The DisplayXR Project and **David Fattal**.
+- **The OpenXR Specification**, by the Khronos Group.
+- **CardboardXR**, by **brenpoly**.
+- **Qt Quick 3D**, by The Qt Company and the Qt contributors: the cameras, the picking and the textures drawn from Qt Quick items.

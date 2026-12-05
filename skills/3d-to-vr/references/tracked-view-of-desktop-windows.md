@@ -129,11 +129,29 @@ When the pose stops, the problems engine keeps one key (`ssp_keep`, key `pose-st
 - Probe windows (a Qt window that logs focus, typed text, menus opened and the entry chosen), started as KRunner would find a program (a `.desktop` file).
 - The rig skill's fake input with the `mr:DX,DY` step: a relative motion, as a mouse gives it, which is what the limiter receives.
 - Every red is an environment switch read by the home in the rig (`VRH_EXCLUSIVE`, `VRH_ALL_SCREENS`, `VRH_NO_BIND`, `VRH_NO_LASER`, `VRH_NO_TRANSIENTS`, `VRH_NO_FRONT`, `VRH_NO_TOGGLE`, `VRH_NO_PROBLEMS`), or the published libkwin: one piece missing per red.
+  A set switch is never silent: the home names each one that is set once in KWin's log when it loads ("the rig's switch NAME=VALUE is set: ..."), refuses any other name, and the package's README lists them; every row checks that KWin's log names exactly the switches the row set.
 - Each proof records which libkwin, screencast plugin and QML plugin KWin mapped (`/proc/PID/maps`) and KWin's own OpenGL renderer string (`supportInformation`), so a row says what it ran.
 
 ## The installed-package proof
 
 The rig's `installed` variant runs the same proofs on an image made from the published round plus the stage, after `apt-get install` of KWin and the home. It mounts no build of KWin or the home, only the rig's own clients. It writes no `[Plugins]` line, so the home must start by its own `EnabledByDefault`. The libraries KWin mapped must all be `/usr` paths.
+
+What it took (measured 2026-12-05 with KWin 6.7.4 +stereo3d71 and the home 0.2.0):
+
+1. KWin's binaries are built from the staged source by its recipe, and the source comes out byte for byte as staged.
+   The home's package is then built in an image where the staged KWin packages are installed from a flat apt source whose `Release` says the edition's `Origin`, so the edition's pins rank it as they rank the published tree.
+   Only the installed headers are used: the home builds with no KWin source tree.
+2. The home's build needed one package kwin-dev does not bring: libdrm-dev, since KWin's CMake package finds Libdrm.
+   The edition-packaging skill's [CMake development dependencies](../../edition-packaging/references/cmake-development-dependencies.md) has the case.
+3. The image is Debian testing by digest, the published round and the offered packages, then `apt-get install --no-install-recommends kwin-wayland plasma-stereo-vr-home`, as a person types it.
+   What the home needs must come by `Depends`.
+   Read apt's `Inst` lines: KWin's four packages and the home come from the offered source, the problems engine from the published round, and there is no `Remv`.
+4. The rig's runtime (a Plasma session, PipeWire, Mesa, the proof's Python) is simulated first and must install nothing of KWin's own packages or the home.
+5. The red is the home alone beside the published KWin, one revision older.
+   apt refuses it (exit 100, "libkwin6 (>= ...) but none of the choices are installable"), so the home never meets a KWin it cannot run on.
+6. In each row, KWin runs a copy of `/usr/bin/kwin_wayland`, equal by hash, because a copy carries no file capability, which a container cannot grant.
+   The check reads `/proc/PID/maps` and `environ`: every file mapped as code is under `/usr`, the home's QML plugin and libkwin are among them, and no `LD_LIBRARY_PATH`, `LD_PRELOAD`, `QT_PLUGIN_PATH` or QML import path is set.
+7. Presence (with the panel that has no pose source untouched), input (focus follows the mouse, and click to focus), KRunner and the toggle passed on AMD and NVIDIA with the installed packages: 52 checks on each card.
 
 ## The other route: windows as an OpenXR program's layers
 
@@ -169,6 +187,13 @@ An OpenXR program on the runtime can take each window as a PipeWire stream (the 
 - **Symptom:** an aim at a probe's menu bar misses it by about 100 px (108.40 px at 36.2 degrees). **Cause:** the free laser stops at the cone's edge (30 degrees). **Fix:** place the rig's probes inside the cone. **How found:** the aim the proof asked for was outside the cone.
 - **Symptom:** KWin's integration tests do not build in the rig. **Cause:** KWin built with EIS needs libei's development files for its tests. **Fix:** `libei-dev` at the version of the installed `libei1`.
 - **Symptom:** testQuickStereo does not build once KWin's tests are built ("stereo-policy.h: No such file or directory"). **Cause:** the test compiled its own copy of `scene/stereodepth.cpp`, which needs libstereo-policy's header and a meta-object libkwin does not export. **Fix:** test libkwin's exported `StereoDepth` (+71's vrhome-0007).
+- **Symptom:** the installed-files check fails on `/memfd:JITCode:QtQml (deleted)`, and on NVIDIA also on `/memfd:/.glXXXXXX (deleted)`.
+  **Cause:** QML's JIT and NVIDIA's driver write code into anonymous memory files, whose names start with a slash in `/proc/PID/maps`.
+  **Fix:** list `/memfd:` mappings apart, since they are no file on disk.
+  **How found:** the only path outside `/usr` was the memfd.
+- **Symptom:** the installed image stops with "the rig's runtime would change KWin or the home" while KWin is untouched.
+  **Cause:** the guard matched `kwin` as a prefix, and the runtime installs `kwin-style-breeze`, which is Breeze's package.
+  **Fix:** match KWin's binary packages by their exact names.
 - **Symptom:** a comparison of captures across layer steps fails a step that draws cleanly. **Cause:** each step moves every edge by its own parallax, and moves the laser's end. **Fix:** judge by the largest region that differs; a window showing through another is one region of thousands of pixels.
 
 ## Not proven here
@@ -178,5 +203,4 @@ An OpenXR program on the runtime can take each window as a PipeWire stream (the 
 - The field of view of a real viewer: the phone parses its lens profile, and its panel reply carries only the profile's id and the panel's size, so the headset's 90 degrees is a rig number.
 - The layer step where the depth test orders the stack: a window texture without alpha, which no probe in the rig gives.
 - The panel's launcher pop-up in the room; KRunner's was measured.
-- The installed-package proof for row 1092: its KWin binaries were not built.
 - A VR game started from the room: the pose socket has one owner, so the room and a game's runtime cannot both hold it.

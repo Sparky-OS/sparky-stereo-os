@@ -1663,6 +1663,20 @@ The iPhone's tracked mode, iStereoVR, and the row 1077 to 1079 changes of the sa
 - **CardboardXR**'s author **brenpoly** (credited above).
 - **Apple**'s documentation pages "Getting processed device-motion data", "CMAttitude", "CMQuaternion", "CMAttitudeReferenceFrame", "CMLogItem", "CMMagneticFieldCalibrationAccuracy", "startDeviceMotionUpdates(using:to:withHandler:)", "Add Home Screen quick actions", "UIApplicationShortcutItem", "application(_:willFinishLaunchingWithOptions:)", "Managing your app's life cycle", "applicationDidEnterBackground(_:)", "beginBackgroundTask(withName:expirationHandler:)", "UIInterfaceOrientation.landscapeLeft", "VTIsHardwareDecodeSupported(_:)" and "GCControllerHomeButtonSetting"; and Android's "Display.getRotation" page, for the mounting.
 
+## The headset stream's quality (row 1034, milestone 1)
+
+Measuring the stream that KRdp sends a phone headset against Daniel's numbers, and the two faults on its path (rows 1070 and 1072), rest on the work of:
+
+- **KPipeWire** (KDE): the encoders and the producer, by **Aleix Pol Gonzalez**, **Marco Martin** and **Arjen Hiemstra** as the files' own lines name them; the colour standard that fixes the lifted dark tones is **pStrikeZ 73**'s commit c1ae0bdd ("VAAPI: give scale_vaapi an explicit output colour standard"), carried with its author; the frame-rate limit studied is Arjen Hiemstra's ("Produce: Discard frames if they are arriving faster than max framerate"). Read in the upstream search: **Noah Davis**, **David Edmundson**, **Harald Sitter**, **Nick Haghiri**, **Zhongli Wu**, **Shouvik Kar**, **Khudoberdi Abdujalilov**, **Vlad Petric** and **Oliver Beard**.
+- **KRdp** (KDE): **Aleix Pol Gonzalez**, **Arjen Hiemstra** and the KRdp contributors, with the edition's headset channel and panel bit rate by **Daniel Campos Ramos**. Read in the upstream search: **Nick Haghiri** (adaptive quality and the measured bandwidth), **Jie Liu** (the bandwidth measurement), **Yury MonZon** (suspended acknowledgements), **David Edmundson**, **Zhongli Wu** and **Shouvik Kar**. The change that keeps HEVC when the capabilities arrive late was proposed by the row 762i lane (Claude Opus 5.5) and completed here.
+- **KWin** (KDE): the virtual outputs and their modes read in the edition's KWin; read upstream: **David Edmundson** ("screencast: Resizable Virtual Monitors"), **Vlad Zahorodnii** (custom modes), **Zhongli Wu** (the scale of virtual outputs), **Oleksii Odarchuk** and **Conn O'Griofa** (open merge requests on virtual outputs and screencast timing).
+- **FreeRDP**: the graphics pipeline client's frame acknowledgement (`rdpgfx_main.c`: **Marc-André Moreau**, **Martin Haimberger**, **Armin Novak**, **Thincast Technologies**) and the client core of the receiver's rig.
+- **FFmpeg**: `scale_vaapi` and its colour options, the VA-API encoders, the HEVC decoder and `ffprobe`, by the FFmpeg developers; **x265** (MulticoreWare and the x265 developers), with which the accepted measure's table was made.
+- **Mesa**: the VA frontend's gamma and primaries conversion (Mesa 25.3) and radeonsi's VA-API encoder, by the Mesa developers.
+- **Microsoft**'s open specification "[MS-RDPEGFX]: Remote Desktop Protocol: Graphics Pipeline Extension" (v19.0), for the frame acknowledgement and its queue depth; **ITU-T** Recommendation P.910, for the spatial information of each test content.
+- **NumPy** (the NumPy developers) and **Pillow** (Jeffrey A. Clark and the Pillow contributors, on Fredrik Lundh's PIL), with which the measure reads the pictures.
+- The four test contents: the edition's own desktop screenshot; "Hopetoun falls" by **Diliff** (Wikimedia Commons, CC BY-SA 3.0); "Tears of Steel" by the **Blender Foundation** (Wikimedia Commons, CC BY 3.0); "Xonotic gameplay" by **OliwierJaszczyszyn** (Wikimedia Commons, GPL), a picture of **Xonotic** by the Xonotic developers.
+
 ## iPhone workflow validation
 
 actionlint: **rhysd**.

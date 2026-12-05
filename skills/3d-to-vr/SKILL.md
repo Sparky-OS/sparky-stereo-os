@@ -23,6 +23,8 @@ For the native iPhone port, read [the historical Linux build/signing audit](refe
 For the three-app phone session, use [the Mac setup, SSH, signing, renewal and observation page](references/iphone-session.md), with [the Xcode signing/keychain and iOS 16 installer facts](references/iphone-mac-signing.md); do not start until the reviewed unsigned builds and session helper are green.
 The [historical account/anisette audit](references/iphone-auth.md) and [function icons and shared-pairing costs](references/iphone-functions.md) retain the earlier findings.
 
+For the stream's quality against the person's numbers (at least 60 Hz and at most 10 % artifacts, or 30 Hz with no drop and 5 %), use [the headset stream's quality](references/headset-stream-quality.md): the artifact measure on the pictures the receiver decoded, the rate from the acknowledgements, and the sender's traps (lifted dark tones over HEVC, HEVC lost when the receiver answers early, one frame in three dropped at 60 Hz, a bit rate that never adapts).
+
 For reverse camera/sensor work, start with the [RDP sensor and emulator preflight](references/rdp-sensors-preflight.md).
 It distinguishes the embedding's build overrides from upstream defaults and checks the actual SDK, container and JDK before an endpoint test.
 

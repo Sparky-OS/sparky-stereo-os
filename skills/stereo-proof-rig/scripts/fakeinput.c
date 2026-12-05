@@ -4,6 +4,8 @@
  * KWIN_WAYLAND_NO_PERMISSION_CHECKS=1 to take it without asking).  Each argument is one step:
  *   k:29+35     press the evdev keys in order, then release them in reverse (here Ctrl+H)
  *   m:X,Y       move the pointer to X,Y (absolute, logical pixels)
+ *   mr:DX,DY    move the pointer by DX,DY, as a mouse does (relative motion: what aims a compositor's own pointer
+ *               device, such as Plasma Stereo VR Home's laser, which takes the mouse's motion and not its place; row 1092)
  *   b:272       press and release a pointer button (272 = BTN_LEFT)
  *   s:MS        wait MS milliseconds
  *   d:272       a double click: press, release, 90 ms, press, release (272 = BTN_LEFT)
@@ -105,6 +107,14 @@ static int step(struct wl_display *display, const char *a)
 			wl_display_flush(display);
 			wait_ms(30);
 		}
+	} else if (strncmp(a, "mr:", 3) == 0) {
+		double dx = 0, dy = 0;
+		int used = 0;
+		if (sscanf(a + 3, "%lf,%lf%n", &dx, &dy, &used) != 2 || a[3 + used] != '\0') {
+			fprintf(stderr, "fakeinput: malformed step %s\n", a);
+			return 2;
+		}
+		org_kde_kwin_fake_input_pointer_motion(fake, wl_fixed_from_double(dx), wl_fixed_from_double(dy));
 	} else if (strncmp(a, "m:", 2) == 0) {
 		double x = 0, y = 0;
 		int used = 0;

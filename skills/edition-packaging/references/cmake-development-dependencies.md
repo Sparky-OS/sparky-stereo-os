@@ -94,3 +94,27 @@ These siblings share one CMake export and provide pkg-config files, not standalo
 Do not invent find_dependency calls for them or make their targets optional.
 For an actual external CMake package dependency, [CMakeFindDependencyMacro](https://cmake.org/cmake/help/latest/module/CMakeFindDependencyMacro.html) provides dependency discovery and propagates failure to the caller.
 The [CMake importing and exporting guide](https://cmake.org/cmake/help/latest/guide/importing-exporting/index.html) describes the exported locations and usage requirements a consumer needs.
+
+## The kwin-dev case
+
+Found on 2026-12-05 when a KWin effect package was built against the installed kwin-dev of KWin 6.7.4 (the edition's +stereo3d71; Debian's 4:6.7.4-2 has the same Depends).
+KWinConfig.cmake runs `find_dependency` for ECM, Qt6Core, Qt6Gui, Qt6Quick, KF6Config, KF6CoreAddons, KF6WindowSystem, Wayland (Server), epoxy, Libdrm and Vulkan.
+Its targets link Qt6::DBus, Qt6::Quick, Qt6::Widgets, Wayland::Server, KF6::ConfigCore, KF6::CoreAddons, KF6::WindowSystem, epoxy::epoxy, Libdrm::Libdrm and Vulkan::Vulkan.
+The consumer that finds only KWin (`find_package(KWin REQUIRED)`, `target_link_libraries(... KWin::kwin)`), with kwin-dev, cmake, g++ and make installed:
+
+1. Fails at `find_dependency(ECM)`: kwin-dev does not depend on extra-cmake-modules.
+2. With extra-cmake-modules and libdrm-dev added: "The link interface of target "KWin::kwin" contains: Qt6::Widgets but the target was not found".
+   The template never finds Qt6Widgets or Qt6DBus, which qt6-base-dev installs.
+3. With both packages, and `find_dependency(Qt6Widgets ...)` and `find_dependency(Qt6DBus ...)` added to the installed config, it configures, builds and runs.
+
+So the fix has two owners: kwin-dev's Depends (extra-cmake-modules, libdrm-dev), and upstream's KWinConfig.cmake.in (the two Qt components).
+Unlike the stereo-layer siblings, these are external CMake packages with their own configs, so `find_dependency` is the right call.
+Upstream added the same kind of line for Wayland::Server, epoxy, Libdrm and Vulkan, one at a time, by Vlad Zahorodnii, Joshua Goins, Devin Lin and Antonio Rojas (the history of KWinConfig.cmake.in, read on 2026-12-05; none for the two Qt components, and no merge request).
+Two things hide the gaps: a consumer that finds Qt6 Widgets and DBus itself, as most KDE programs do, and a build image that already has libdrm-dev for another reason.
+Only the consumer that finds nothing but KWin shows them.
+
+- **Symptom:** the consumer configures and builds, then exits 139.
+  **Cause:** the libkwin function it called reads KWin's global options, which exist only inside a KWin process.
+  **Fix:** take the function's address instead of calling it; the loader still resolves the symbol from the installed library.
+- **Symptom:** the owning package cannot change, because its source is staged by hash.
+  **Fix:** the consumer names the missing package in its own Build-Depends, with the reason in its changelog, and the owning package's fix goes into its next successor.

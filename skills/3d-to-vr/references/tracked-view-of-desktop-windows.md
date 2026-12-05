@@ -1,16 +1,16 @@
 # Desktop windows in a tracked 3D scene
 
 A tracked view of the desktop shows the compositor's own windows as surfaces in a 3D room drawn with two cameras, turns the room with the head pose of a phone or headset, and lets a pointer reach the windows.
-This page is the technique as built and measured inside Stereo KWin: the scene, the pose stream replayed in a rig, the proofs with their closed-form predictions, the second route measured against it, and the traps met on the way.
+This page is the technique as built and measured inside Stereo KWin, first as a sketch (an effect over every output, clicks written to the seat) and then as Plasma Stereo VR Home, the edition's effect: the scene, the pose stream replayed in a rig, the effect on chosen outputs, the ray as the compositor's own pointer, transients and the launcher in the room, the two hands, the proofs with their closed-form predictions, the second route measured against it, and the traps met on the way.
 
 ## The scene inside the compositor
 
-1. **A Qt Quick scene effect, one delegate per output.** `SceneEffect { stereo: true }` (Stereo KWin's opt-in) gives a delegate twice the output's width on an output with two eyes (a headset panel, a 3D mode), and one width elsewhere. The effect covers every output and takes the keyboard and the pointer while it is shown.
+1. **A Qt Quick scene effect, one delegate per output.** `SceneEffect { stereo: true }` (Stereo KWin's opt-in) gives a delegate twice the output's width on an output with two eyes (a headset panel, a 3D mode), and one width elsewhere. As KWin ships it, the effect covers every output and takes the keyboard and the pointer while it is shown; the next section binds it to chosen outputs and leaves input to the desktop.
 2. **One 3D scene per eye.** A `Repeater` of two `View3D`s, each with its own copy of the room, side by side, left eye first. Two copies, not one scene seen twice, because each eye's copy samples that eye's picture of a window that declares two views (step 4).
 3. **Two parallel cameras, never toed in.** Each eye has a `FrustumCamera` at `±e/2` from the head along its x axis, with an off-axis frustum whose axes meet the view's edges at the zero-parallax plane `D`. With the horizontal field `fov`, the plane's width is `W = 2 D tan(fov/2)`; with the camera's offset `x` and near plane `n`, the frustum is `left = n(-W/2 - x)/D`, `right = n(W/2 - x)/D`, `top = n W/(2 aspect D)`, `bottom = -top`. The eye separation comes from the person's own depth limit for that output, never from a number of ours: `e = s W` with `s` the output's sunk limit (as the compositor gives it, display factor included) divided by the 1920-pixel reference width; on an output with one view, `e = 0`. A point at distance `Z` then has the disparity `p(Z) = s (1 - D/Z)` of the view's width, the same rule the OpenXR runtime's flat-screen rig uses.
-4. **Windows as textures, one view per eye.** A model's material takes `Texture { sourceItem: WindowThumbnail { client: window } }`. Size the thumbnail to the window's **frame** (decoration included, shadow not): the thumbnail scales the frame to fit its box and paints the visible rectangle (shadow included) around it, so at the frame's own size the frame fills the texture 1:1 and the shadow falls outside. For a window whose surface declares two views (`SurfaceItem::stereoContent()` not none), set the thumbnail's `eye` to the left or right view for that eye's copy; a flat window keeps `Flat`, one shared source for both eyes. Without the `eye` property the thumbnail draws outside the output's eye passes, and a declared surface gives its left view: both eyes see the left view.
+4. **Windows as textures, one view per eye.** A model's material takes `Texture { sourceItem: WindowThumbnail { client: window } }`. The texture Qt Quick 3D samples is the window's **visible** rectangle (`Window::visibleGeometry()`: decoration and shadow), whatever size the thumbnail item has; map the surface's texture coordinates over the frame's part of it, `((frame.x - visible.x)/visible.w, (frame.y - visible.y)/visible.h, frame.w/visible.w, frame.h/visible.h)`, and update it on `frameGeometryChanged` and `shadowChanged` (trap below). For a window whose surface declares two views (`SurfaceItem::stereoContent()` not none), set the thumbnail's `eye` to the left or right view for that eye's copy; a flat window keeps `Flat`, one shared source for both eyes. Without the `eye` property the thumbnail draws outside the output's eye passes, and a declared surface gives its left view: both eyes see the left view.
 5. **The head.** On an output with tracking, the head's rotation is the pose stream's orientation (next section); on any other output, the arrow keys turn it (15 degrees a step in the rig). The keyboard reaches only one of the effect's views (the one whose window has the active focus item, else the active screen's), so keep the key-driven head as one state of the effect that every view without tracking reads.
-6. **The pointer as a laser.** The pointer's place on the output aims a ray inside a cone around the head's forward direction (the output's centre is straight ahead). `View3D.rayPick(origin, direction)` gives the model hit and its scene position; `model.mapPositionFromScene()` gives the hit in the model's own units (`#Rectangle` spans -50 to 50), so the hit is the fraction `u = x/100 + 1/2`, `v = 1/2 - y/100` across the window's frame. In C++: the global point is the frame's top left plus `(u w, v h)`; a point outside the client geometry (the decoration) is said once and not sent; inside, the seat gets `setTimestamp`, `notifyPointerEnter(surface, global, bufferGeometry().topLeft())` or `notifyPointerMotion(global)`, `notifyPointerButton(button, state)` and `notifyPointerFrame()`. This goes around KWin's own pointer focus; the upstream-shaped route is an input device of KWin's own with a hovered-window finder, as KWin's VR Mode draft does it.
+6. **The pointer as a laser (the sketch's route; the home's is in "The ray as the compositor's own pointer").** The pointer's place on the output aims a ray inside a cone around the head's forward direction (the output's centre is straight ahead). `View3D.rayPick(origin, direction)` gives the model hit and its scene position; `model.mapPositionFromScene()` gives the hit in the model's own units (`#Rectangle` spans -50 to 50), so the hit is the fraction `u = x/100 + 1/2`, `v = 1/2 - y/100` across the window's frame. In C++: the global point is the frame's top left plus `(u w, v h)`; a point outside the client geometry (the decoration) is said once and not sent; inside, the seat gets `setTimestamp`, `notifyPointerEnter(surface, global, bufferGeometry().topLeft())` or `notifyPointerMotion(global)`, `notifyPointerButton(button, state)` and `notifyPointerFrame()`. This goes around KWin's own pointer focus; the upstream-shaped route is an input device of KWin's own with a hovered-window finder, as KWin's VR Mode draft does it.
 7. **Nothing over the view when the pose stops.** The head holds its last orientation and the compositor's log says so ("no pose for more than 100 ms; the head holds its last orientation", then "tracking" when poses come back).
 
 ## The pose record replayed in a rig
@@ -40,7 +40,118 @@ Every proof has a red run without the piece it proves and a green run with it; o
 - **Without tracking.** On the monitor, two Left arrows turn the head 30 degrees: the same geometry prediction with `e = 0`; a click at the monitor's centre reaches `wev` at the window's centre. Red (keys off): the frame does not move.
 - **Pose stopping.** Pause the generator for 0.6 s: the log says the head holds, then says "tracking" again.
 
+The home's proofs (rig parts `presence`, `input`, `krunner`, `toggle`, `layers`), each green on AMD and NVIDIA with a 1920-wide monitor, and the red that fails it:
+
+- **Presence.** Before the pose source registers, the phone's panel shows the desktop. From the register record the panel shows the home, while the monitor's capture is unchanged and the Flat Headset panel is untouched. At the unregister record the panel shows the desktop again, the same as before.
+  - With every output drawn (`VRH_ALL_SCREENS`), the monitor and the Flat Headset panel change.
+  - Without the binding (`VRH_NO_BIND`), the panel never shows the home.
+  - On the published libkwin, the effect does not load (`screens` does not exist).
+- **The pose stopping.** The problem is kept in the person's language and cleared when poses return; nothing is drawn over the view. Red: `VRH_NO_PROBLEMS`.
+- **Input**, with the focus policy set both ways. The laser's pointer meets the closed form within 0.001 px. Typing reaches the focused probe, which logs the text. With focus following the mouse, focus comes without a click; with click to focus, the laser alone takes no focus and a click does. A menu and its sub-menu open at their own place, each on a nearer cylinder than its window, and a click on the sub-menu's entry is in the probe's log. A move by the title bar is 150 px for 150 predicted.
+  - With the exclusive effect (`VRH_EXCLUSIVE`), typing, the menus and the move fail.
+  - Without the laser (`VRH_NO_LASER`), everything after the aim fails.
+  - With the transients left out (`VRH_NO_TRANSIENTS`), the menu checks fail.
+- **KRunner.** Opened with the view turned 30 degrees, it is drawn at the view's direction; the program it starts gets its screen at its desktop place. Red: `VRH_NO_FRONT`.
+- **The two hands**, with the predictions above. Red: `VRH_NO_TOGGLE` (the hand's shortcut does nothing).
+
 Measured in this rig on AMD and NVIDIA: pose to picture median about 25 ms (capture to arrival 0.1 ms, arrival to drawn about 9.5 ms, drawn to presented about 16 ms on the virtual output's 60 Hz clock; a real panel's presentation differs).
+
+## Plasma Stereo VR Home: a scene effect on chosen outputs
+
+KWin +stereo3d71 gives `QuickSceneEffect` two properties:
+
+- `screens`, a list of `LogicalOutput`: until it is set the effect draws on every output, as before. Setting it makes views for outputs that join and removes the views of outputs that leave, while the effect runs. An output that leaves the system leaves the list (`screensChanged`).
+- `exclusive`, true by default, as before. False draws without grabbing the keyboard, without intercepting the mouse and without becoming the active fullscreen effect. The desktop keeps its keyboard focus, its shortcuts and its other effects; the effect takes only its own KGlobalAccel actions.
+
+Both are methods, signals and properties only, with no new data member, so an effect built against +70 (kdeplasma-addons' Cube) loads unchanged. Test: `testQuickScreens`, six functions; on +70 three fail and "every output by default" passes as the control.
+
+The home draws on:
+
+- the panel of a phone in VR mode, from its pose source's register record to its unregister record. The record's output id is the first 16 bytes of SHA-256 of the panel's identity (the virtual output's name after `Virtual-`);
+- an untracked output between two presses of its KGlobalAccel action (Meta+Ctrl+H), as the Cube starts.
+
+A panel with no registered pose source (the Flat Headset test panel) is never drawn on. "Straight ahead" is the centre of the first output, in KWin's output order, that the home does not draw on (else the first output): the desktop point a person faces.
+
+## The ray as the compositor's own pointer
+
+The home adds a KWin `InputDevice` (`InputRedirection::addInputDevice`) and emits `pointerMotionAbsolute(global)` at the ray's hit, so KWin's own pointer moves there. Everything that follows a pointer in KWin then follows the laser, with nothing written to the seat:
+
+- the focus policy;
+- buttons and the wheel to the hovered surface;
+- a popup's grab;
+- a move by the title bar.
+
+Merge request 8671 (Stanislav Aleksandrov), carried in +71, supplies the two hooks:
+
+- `PointerInputRedirection::setHoveredWindowFinder` returns the window the ray meets, which need not be the window under that desktop point.
+- `setPositionLimiter` is asked on every motion. The laser's own motion passes. The person's mouse arrives there as a relative motion, which aims the laser or turns the body (the two hands below), and the limiter keeps the pointer at the ray's hit.
+
+Both are given empty functions when the home stops, and KWin's own behaviour returns. Test: `testPointerHooks`, four functions; on +70 it does not build.
+
+The windows stand on cylinders around the head's vertical axis at the head's height (160 cm), at `R = 200 - δ·rank` cm by stacking order. The ray from the head meets them from the top of the stack down. A hit's yaw `ψ` and elevation give the desktop point `x = anchorX - (ψ - anchorYaw) K`, `y = anchorY - (tan θ - anchorTangent) K`, with `K = 1000` px a radian, so a window keeps its desktop place and size. A miss goes to the desktop point straight along the ray, on the desktop's own cylinder, and the beam is drawn to that cylinder.
+
+## Transients and the launcher in the room
+
+A window's menus, sub-menus, tooltips and dialogs (`transientFor`, `isPopupWindow`) take their window's anchor and stand at their own desktop place, one rank in front. A menu opens where it opens on the desktop, on its window's screen.
+
+The step `δ` was measured, not derived (rig part `layers`, both cards). The stack draws in its order at every step from -0.5 to 2 cm, in both arrangements:
+
+- a large window over a small one, where a draw by distance alone would let the small one win a tie;
+- a small menu over its window.
+
+So the order comes from drawing order, not from depth. The home uses 0.005 cm: ten times what a 24-bit depth buffer resolves at 200 cm (`z²(f - n)/(f n 2²⁴)` with near 5 cm and far 5000 cm: 0.00048 cm), so a patch the depth test orders (a window texture without alpha) keeps the stack too. No depth rule follows from it.
+
+The launcher stands in front of the person. KRunner (a layer-shell window of resource class `krunner`) and an applet's pop-up (`isAppletPopup`) are anchored at the view's direction when they appear (`anchorYaw` the view's yaw, `anchorTangent` the tangent of its pitch) and keep that place until they close. A program started from them is an ordinary window and gets its screen at its desktop place.
+
+## Two hands
+
+A KGlobalAccel action (Meta+Ctrl+Alt+H) switches between two hands.
+
+- **The free laser** is the start state. The mouse aims the laser inside a cone around the view (30 degrees each side by default; the effect's setting `LaserCone`) at 0.05 degrees a pixel, and the head looks around freely. The aim stops at the cone's edge.
+- **The fixed hand** stays on the view's centre, and the mouse turns the torso at 0.1 degrees a pixel. On an output without tracking, this is how a person looks around.
+
+Meta+Ctrl+Alt+arrows turn the view 15 degrees a step, and Meta+Ctrl+Alt+Home turns it back to the desktop.
+
+Predictions, with yaw and pitch positive to the left and up, on the 1920-wide monitor with the field `φ` (the effect's setting `MonitorFieldOfView`, 60 degrees by default):
+
+- **Free laser.** The mouse `(-200, 100)` gives the aim `(10, -5)` degrees and the pointer `(960 - rad(10)·1000, 540 - tan(-5°)·1000) = (785.47, 627.49)`. A window's edge stays at column `1920 (1/2 - tan(ψ_edge - ψ_view)/(2 tan(φ/2)))`, with `ψ_edge = (anchorX - x)/K` and `ψ_view` 0.
+- **Fixed hand.** The mouse `(-300, 0)` turns the torso 30 degrees. The pointer is the view centre's desktop point `(960 - rad(30)·1000, 540) = (436.4, 540)`, and the edge follows the same formula with `ψ_view` 30 degrees.
+
+Measured on AMD and NVIDIA: both pointers exact, and the edges at 519 and 1410 against 517.7 and 1408.7.
+
+## The pose stopping, told
+
+When the pose stops, the problems engine keeps one key (`ssp_keep`, key `pose-stopped`, a sentence naming the output and why: nothing arrived for more than a second, or the phone says it is not tracking). The key is in ten languages through the package's catalogue. It is cleared when poses return. The view holds its last direction, and nothing is drawn over it.
+
+## The rig for the home
+
+- A real Plasma session in the container: `kactivitymanagerd`, then `plasmashell`, after `dbus-update-activation-environment` passes the session's Wayland socket and XDG folders to D-Bus-activated services (trap below).
+- Probe windows (a Qt window that logs focus, typed text, menus opened and the entry chosen), started as KRunner would find a program (a `.desktop` file).
+- The rig skill's fake input with the `mr:DX,DY` step: a relative motion, as a mouse gives it, which is what the limiter receives.
+- Every red is an environment switch read by the home in the rig (`VRH_EXCLUSIVE`, `VRH_ALL_SCREENS`, `VRH_NO_BIND`, `VRH_NO_LASER`, `VRH_NO_TRANSIENTS`, `VRH_NO_FRONT`, `VRH_NO_TOGGLE`, `VRH_NO_PROBLEMS`), or the published libkwin: one piece missing per red.
+  A set switch is never silent: the home names each one that is set once in KWin's log when it loads ("the rig's switch NAME=VALUE is set: ..."), refuses any other name, and the package's README lists them; every row checks that KWin's log names exactly the switches the row set.
+- Each proof records which libkwin, screencast plugin and QML plugin KWin mapped (`/proc/PID/maps`) and KWin's own OpenGL renderer string (`supportInformation`), so a row says what it ran.
+
+## The installed-package proof
+
+The rig's `installed` variant runs the same proofs on an image made from the published round plus the stage, after `apt-get install` of KWin and the home. It mounts no build of KWin or the home, only the rig's own clients. It writes no `[Plugins]` line, so the home must start by its own `EnabledByDefault`. The libraries KWin mapped must all be `/usr` paths.
+
+What it took (measured 2026-12-05 with KWin 6.7.4 +stereo3d71 and the home 0.2.0):
+
+1. KWin's binaries are built from the staged source by its recipe, and the source comes out byte for byte as staged.
+   The home's package is then built in an image where the staged KWin packages are installed from a flat apt source whose `Release` says the edition's `Origin`, so the edition's pins rank it as they rank the published tree.
+   Only the installed headers are used: the home builds with no KWin source tree.
+2. The home's build needed one package kwin-dev does not bring: libdrm-dev, since KWin's CMake package finds Libdrm.
+   The edition-packaging skill's [CMake development dependencies](../../edition-packaging/references/cmake-development-dependencies.md) has the case.
+3. The image is Debian testing by digest, the published round and the offered packages, then `apt-get install --no-install-recommends kwin-wayland plasma-stereo-vr-home`, as a person types it.
+   What the home needs must come by `Depends`.
+   Read apt's `Inst` lines: KWin's four packages and the home come from the offered source, the problems engine from the published round, and there is no `Remv`.
+4. The rig's runtime (a Plasma session, PipeWire, Mesa, the proof's Python) is simulated first and must install nothing of KWin's own packages or the home.
+5. The red is the home alone beside the published KWin, one revision older.
+   apt refuses it (exit 100, "libkwin6 (>= ...) but none of the choices are installable"), so the home never meets a KWin it cannot run on.
+6. In each row, KWin runs a copy of `/usr/bin/kwin_wayland`, equal by hash, because a copy carries no file capability, which a container cannot grant.
+   The check reads `/proc/PID/maps` and `environ`: every file mapped as code is under `/usr`, the home's QML plugin and libkwin are among them, and no `LD_LIBRARY_PATH`, `LD_PRELOAD`, `QT_PLUGIN_PATH` or QML import path is set.
+7. Presence (with the panel that has no pose source untouched), input (focus follows the mouse, and click to focus), KRunner and the toggle passed on AMD and NVIDIA with the installed packages: 52 checks on each card.
 
 ## The other route: windows as an OpenXR program's layers
 
@@ -68,6 +179,28 @@ An OpenXR program on the runtime can take each window as a PipeWire stream (the 
 - **Symptom:** a 1920-wide monitor's capture is 3840 wide. **Cause:** ScreenShot2 hands this rig's monitor over as a pair (the virtual outputs offer 3D modes). **Fix:** check the two halves are equal for a one-view output and measure one half.
 - **Symptom:** a red run fails two proofs for one missing piece. **Cause:** with the pose stream off, the head never turns to the declared window, so its views cannot be measured either. **Fix:** one red run per piece.
 
+- **Symptom:** every window is drawn narrower than its closed form, by the same ratio in both hands (0.82 of its angle), its centre right, while the pointer's closed forms pass. **Cause:** Qt Quick 3D samples the thumbnail's whole texture, which is the window's visible rectangle with its shadow, whatever size the thumbnail item has. **Fix:** texture coordinates over the frame's part of the visible rectangle (step 4). **How found:** the two edge predictions failed by one ratio, and that ratio was the frame's width over the visible width.
+- **Symptom:** a check that the monitor still shows the desktop passes while the home is drawn on it. **Cause:** the check looked for the room's sky colour, and the monitor's view looked at a wall. **Fix:** compare the capture with the one taken before the home started. **How found:** the every-output red failed only on the Flat Headset panel, and the monitor's capture showed a screen in the room.
+- **Symptom:** the sky's share of a capture is 0 while the room is plainly there. **Cause:** the scene's clear colour `#202428` is captured as (26, 29, 31). **Fix:** take the colour from a capture of the room, once.
+- **Symptom:** the phone's panel is not made, or KWin runs the installed screencast plugin with the libkwin under test. **Cause:** KWin loads the first plugin of an id along `QT_PLUGIN_PATH`. **Fix:** put the build's own plugin folder first, and read `/proc/PID/maps` to see what was loaded.
+- **Symptom:** plasmashell starts without its activities, or `kactivitymanagerd` is started on no display. **Cause:** D-Bus starts the service by activation, with the environment D-Bus had before the Wayland socket existed. **Fix:** `dbus-update-activation-environment WAYLAND_DISPLAY QT_QPA_PLATFORM XDG_...` once the compositor is up.
+- **Symptom:** an aim at a probe's menu bar misses it by about 100 px (108.40 px at 36.2 degrees). **Cause:** the free laser stops at the cone's edge (30 degrees). **Fix:** place the rig's probes inside the cone. **How found:** the aim the proof asked for was outside the cone.
+- **Symptom:** KWin's integration tests do not build in the rig. **Cause:** KWin built with EIS needs libei's development files for its tests. **Fix:** `libei-dev` at the version of the installed `libei1`.
+- **Symptom:** testQuickStereo does not build once KWin's tests are built ("stereo-policy.h: No such file or directory"). **Cause:** the test compiled its own copy of `scene/stereodepth.cpp`, which needs libstereo-policy's header and a meta-object libkwin does not export. **Fix:** test libkwin's exported `StereoDepth` (+71's vrhome-0007).
+- **Symptom:** the installed-files check fails on `/memfd:JITCode:QtQml (deleted)`, and on NVIDIA also on `/memfd:/.glXXXXXX (deleted)`.
+  **Cause:** QML's JIT and NVIDIA's driver write code into anonymous memory files, whose names start with a slash in `/proc/PID/maps`.
+  **Fix:** list `/memfd:` mappings apart, since they are no file on disk.
+  **How found:** the only path outside `/usr` was the memfd.
+- **Symptom:** the installed image stops with "the rig's runtime would change KWin or the home" while KWin is untouched.
+  **Cause:** the guard matched `kwin` as a prefix, and the runtime installs `kwin-style-breeze`, which is Breeze's package.
+  **Fix:** match KWin's binary packages by their exact names.
+- **Symptom:** a comparison of captures across layer steps fails a step that draws cleanly. **Cause:** each step moves every edge by its own parallax, and moves the laser's end. **Fix:** judge by the largest region that differs; a window showing through another is one region of thousands of pixels.
+
 ## Not proven here
 
-A real phone or headset with its lenses; the pose stream from the real pose consumer; a real panel's presentation time; a click through the compositor's own input device instead of the seat; the room on one output only (the effect takes every output and the keyboard); a VR game started from the room (the pose socket has one owner, so the room and a game's runtime cannot both hold it).
+- A real phone or headset with its lenses, and the pose stream from the real pose consumer.
+- A real panel's presentation time.
+- The field of view of a real viewer: the phone parses its lens profile, and its panel reply carries only the profile's id and the panel's size, so the headset's 90 degrees is a rig number.
+- The layer step where the depth test orders the stack: a window texture without alpha, which no probe in the rig gives.
+- The panel's launcher pop-up in the room; KRunner's was measured.
+- A VR game started from the room: the pose socket has one owner, so the room and a game's runtime cannot both hold it.

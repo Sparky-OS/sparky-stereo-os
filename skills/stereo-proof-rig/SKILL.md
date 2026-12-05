@@ -118,6 +118,11 @@ The rows and the traps are in [the Camera page](../kde-desktop-defaults/referenc
 It prints one JSON line with the alignment it found (expect 0, 0), the summary and every picture.
 The recipe, the four contents with their licences and the traps (a colour shift counts as artifacts; keep pictures only after the session stops): [headset-stream-quality.md](../3d-to-vr/references/headset-stream-quality.md).
 
+## A phone headset's head poses, counted where the VR runtime would listen
+
+`scripts/headset-pose-listener.py LOG SECONDS` stands where the VR runtime listens for a tracked phone's poses (`$XDG_RUNTIME_DIR/stereodroidvr/pose`), refuses to replace a live listener, and writes one line a second: poses, validity, orientation, origin, uncertainty and the arrival time after the computer's capture stamp.
+Use it to measure the phone and the sender without a runtime; it is never a route to a view. When and why: [iphone-arm.md](../3d-to-vr/references/iphone-arm.md), trap 11.
+
 ## Test material that a script can read
 
 - **Video:** two coloured sources, the left view red with "LEFT" and the right view blue with "RIGHT", both stamped with the same frame number, packed side by side or top and bottom, either eye first; marked with the frame packing SEI (x264's `--frame-packing`, also a clip whose SEI comes only on keyframes) or Matroska's `StereoMode`; plus a plain 2D clip and an undeclared 32:9 clip.

@@ -96,3 +96,5 @@ As in the general skill: a known scene, both eyes captured, the left eye's view 
 
 [Lessons from the lanes](references/lessons-2026-11.md) keeps what the lanes of 25 October to 6 November 2026 learned on this part: the recipes that worked, each trap with its symptom, its cause, its fix and how the cause was found, the perks and the measured facts (10 entries).
 Read the traps before a change to this part, and add the next lesson there as you work ([ai-partners, skills as you go](../ai-partners/SKILL.md#skills-as-you-go)).
+
+[Moving the edition's Wine to a new Wine release](references/moving-wine-to-a-new-release.md) keeps what row 609 measured moving from Wine 10.0 to Debian's 11.0 (December 2026): what changed for our work (new WoW64, the `wine64` loader, the EGL default), the patch order and each patch's fate, loaders and prefixes, the i386 twin and its link gate, the proof order, the measured time and disk of each build, and each trap with its symptom, cause, fix and how it was found.

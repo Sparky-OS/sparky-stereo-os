@@ -2018,3 +2018,13 @@ The first build of a tracked room that shows the desktop's own windows rests on 
 - **The OpenXR Specification**, by the Khronos Group.
 - **CardboardXR**, by **brenpoly**.
 - **Qt Quick 3D**, by The Qt Company and the Qt contributors: the cameras, the picking and the textures drawn from Qt Quick items.
+
+## The edition's Wine on Debian's 11.0 (queue row 609)
+
+- **Wine** ([winehq.org](https://www.winehq.org), LGPL-2.1-or-later): Alexandre Julliard and the Wine developers, whom Wine 11.0's release notes credit through its [AUTHORS](https://gitlab.winehq.org/wine/wine/-/raw/wine-11.0/AUTHORS) file; their 11.0 completes the new WoW64 mode, gives the X11 driver its client surfaces and the EGL backend, and gives the evdev backend its gamepad layout, which our ported patches build on.
+- **Debian**: the Debian Wine Party, with its uploaders Michael Gilbert and Stephen Kitt, packages Wine; Boyuan Yang made the uploads from 10.0~repack-12.1 to 11.0~repack-1, which carry what our 10.0 packaging had added (the prefix-aware loader choice, the public `wineserver`, the temporary directory fix) and are the base of our 11.0. Michael Gilbert wrote Debian's temporary directory patch that the 12.2 fix completes.
+- **Tomasz Pakuła**: the idea of Wine merge request 9853 (the kernel's EV_BTN event in winebus), which our input patch follows, beside his EV_BTN kernel series.
+- **The X Record extension** (Record Extension Protocol Specification, X Consortium Standard): Martha Zimet (Network Computing Devices), edited by Stephen Gildea (X Consortium); its rule that several intercepted requests may come in one reply is what the row's wire recorder had missed.
+- **Xlib, C Language X Interface** (X Consortium Standard, X11R7.7): James Gettys and Robert W. Scheifler, with Chuck Adams, Vania Joloboff, Hideki Hiura, Bill McMahon, Ron Newman, Al Tabayoyon, Glenn Widener and Shigeru Yamada, as its title page names them; its `XFlush` clause is why the destroy of a declared child is flushed at once.
+- **The Vulkan specification** (The Khronos Group, Vulkan 1.3): its rule that a present may fail when the native surface and the presented image no longer have the same size explained the frame the port lost after a resize.
+- **The Composite extension** (Composite Extension protocol, version 0.4, xorgproto): Keith Packard and Deron Johnson; its rule that only one client may redirect a window with Manual updates explained the Access error between Wine's offscreen redirection and KWin's redirection of a declared child.

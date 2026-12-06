@@ -10,7 +10,7 @@
 #      both: the two together),
 #      LIMIT (seconds; the container is stopped after it, default 1800), WAIT, REC, KSD, SHIFT (session.sh), NAME_PREFIX,
 #      CONTAINER_IDS (file the container's full ID is added to), STAGE_DEBS (folder of .deb files installed first, as root,
-#      with dpkg; for a row on staged packages).
+#      with dpkg; for a row on staged packages), PRELOAD and CENSUS (decoder-row.sh).
 set -uo pipefail
 IMG=${1:?image}; SAMPLES=$(cd "${2:?samples}" && pwd); PROBE=$(cd "${3:?probe dir}" && pwd); OUT=${4:?out}; STEP=${5:?step}; LIST=${6:-}
 mkdir -p "$OUT"; OUT=$(cd "$OUT" && pwd)
@@ -44,6 +44,7 @@ timeout --kill-after=20 "${LIMIT:-1800}" docker run --rm --cidfile "$OUT/cid-$ST
 	--shm-size 1g "${user[@]}" "${caps[@]}" "${gpu[@]}" "${stage[@]}" "${listm[@]}" \
 	-e "WAIT=${WAIT:-8}" -e "REC=${REC:-5}" -e "KSD=${KSD:-}" -e "SHIFT=${SHIFT:-}" -e "PRIVACY_ASKED=${PRIVACY_ASKED:-1}" \
 	-e "ROW_FILE=${ROW_FILE:-}" -e "COPY_BACK=${COPY_BACK:-}" -e "VLC_HW=${VLC_HW:-}" -e "PLAYERS_GPU=${PLAYERS_GPU:-}" -e "DESKTOP_CARD=${DESKTOP_CARD:-}" -e "ROW_LANG=${ROW_LANG:-}" -e "OPEN_WITH=${OPEN_WITH:-}" -e "START_AT=${START_AT:-4}" -e "MEASURE=${MEASURE:-20}" \
+	-e "PRELOAD=${PRELOAD:-}" -e "CENSUS=${CENSUS:-}" \
 	--tmpfs /run/row:rw,size=1g,mode=1777 \
 	--mount "type=bind,src=$SAMPLES,dst=/samples,readonly" --mount "type=bind,src=$PROBE,dst=/probe,readonly" \
 	--mount "type=bind,src=$HERE,dst=/media-types,readonly" --mount "type=bind,src=$TOOLS,dst=/tools,readonly" \

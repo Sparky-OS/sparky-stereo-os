@@ -174,3 +174,8 @@ The recipes are in [a program joins the shared per-file choice](joining-the-per-
 - Symptom: the edition's KImageFormats reads a Spectacle MPO of the gallery (`translucent-stereo-desktop.mpo`) with no `Stereo3DLayout` key, while it marks a proof-pair MPO as a pair.
   Cause, as far as measured: the Spectacle file's first frame is MP type "Baseline MP Primary Image" and its second "Disparity"; proof-pair's are both "Disparity". Not fixed here; which of the two forms the reader should accept is for the stereo-pictures work.
   Found by: the same `QImageReader` program on both files.
+
+## Row 642 (2026-12-06): stereo pictures by double click on a fresh image
+
+- Measured: MPO, JPS and PNS open in Gwenview by double click (sparky-stereo-look's list) and show a pair on a 3D output: the right eye's quadrants 6 px left of the left eye's for a 24 px sample in a quarter-size view, against 0 px for a plain JPEG in the same session (the control). Thumbnails come from kio-extras' imagethumbnail. Recipe and scripts: [media-file-types.md](../../kde-desktop-defaults/references/media-file-types.md).
+- Not proven: a stereo HEIC (a phone's spatial photo); no writer on the image and no sample with a stated licence.

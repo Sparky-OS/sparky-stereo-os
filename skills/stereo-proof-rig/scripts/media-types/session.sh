@@ -7,9 +7,13 @@
 # its decoder, and closes what started. One JSON line per file in OUT/rows.jsonl.
 # Env: WAIT (seconds before the capture, default 8), REC (seconds of sound, default 5), TOOLS (stereo-proof-rig scripts),
 #      HERE (this folder), KSD (kscreen-doctor arguments for the output, e.g. a 3D twin mode), SHIFT (stereo rows),
-#      SESSION_ENV (1 = source /etc/xdg/plasma-workspace/env/*.sh, the session's own environment, as a login does).
+#      SESSION_ENV (1 = source /etc/xdg/plasma-workspace/env/*.sh, the session's own environment, as a login does),
+#      OPEN_WITH (a program to open each file with, as Open With does, instead of the default: elisa, vlc-stereo).
 set -u
 LIST=${1:?list}; OUT=${2:?out}
+# every file of a timed row goes to the container's memory filesystem while it runs (run.sh mounts /run/row; a disk write
+# can stall for up to a second at the journal's commit) and is copied to OUT at the end
+FINAL=$OUT; [ -d /run/row ] && [ -w /run/row ] && OUT=/run/row/session
 HERE=${HERE:-$(cd "$(dirname "$0")" && pwd)}; TOOLS=${TOOLS:-$HERE/..}
 mkdir -p "$OUT/caps" "$OUT/rec" "$OUT/logs"
 export HOME=$OUT/home XDG_RUNTIME_DIR=/tmp/rt-$$ LANG=C.UTF-8
@@ -54,7 +58,8 @@ print('output.%s.mode.%s' % (o['name'], m[0]['id']) if m else '')")
 		vlclines=0; [ -f "$OUT/logs/vlc.log" ] && vlclines=$(wc -l < "$OUT/logs/vlc.log")
 		parecord -d rig-null.monitor --file-format=wav --format=s16le --rate=48000 --channels=2 "$OUT/rec/$id.wav" 2>/dev/null & rp=$!
 		t0=$(date +%s.%N)
-		kioclient exec "$file" > "$OUT/logs/open-$id.log" 2>&1 & op=$!
+		if [ -n "${OPEN_WITH:-}" ]; then "$OPEN_WITH" "$file" > "$OUT/logs/open-$id.log" 2>&1 & op=$!
+		else kioclient exec "$file" > "$OUT/logs/open-$id.log" 2>&1 & op=$!; fi
 		sleep "${WAIT:-8}"
 		python3 "$TOOLS/capture.py" "$OUT/caps/$id.png" > "$OUT/caps/$id.json" 2>> "$OUT/logs/capture.log"
 		python3 "$TOOLS/kwin_windows.py" "$OUT/logs/kwin.log" > "$OUT/caps/$id-windows.json" 2>> "$OUT/logs/capture.log"
@@ -87,6 +92,7 @@ PY
 	kill $kp $pp $wp $pw 2>/dev/null; sleep 1
 }
 export -f main
-export LIST OUT HERE TOOLS
+export LIST OUT HERE TOOLS OPEN_WITH
 dbus-run-session -- bash -c main
 rm -rf "$XDG_RUNTIME_DIR"
+if [ "$OUT" != "$FINAL" ]; then rm -rf "$OUT/home/.cache"; mkdir -p "$FINAL"; cp -a "$OUT/." "$FINAL/"; fi

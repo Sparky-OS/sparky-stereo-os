@@ -60,6 +60,8 @@ A trap gives its symptom, its cause, its fix and how the cause was found; a reci
   The test image carried `cap_sys_nice=ep`; removing that file capability in the disposable image allowed an unprivileged compositor to start, with identical executable bytes.
   A passwd entry for the test UID is also required by the private session bus.
   The subsequent no-render-node capture was cancelled; the authorized render-node control succeeded, confirming the existing render-node trap above rather than a client regression (lane craft-apps-232, 2026-11-10).
+- Symptom: `login-splash/mkrig.sh` stops at the pinned `dist-upgrade` with `E: Packages were downgraded and -y was used without --allow-downgrades` (`1 downgraded`). Cause: Debian testing moved past an edition build that the pin 1001 keeps (dpkg 1.23.12 against the edition's 1.23.11+stereo3d3 on 2026-12-06), so the pinned upgrade is a downgrade, which is the published set the rig must hold. Fix: `--allow-downgrades` on that one `dist-upgrade` (in the script since row 635); the image then holds what a person's apt chooses. Found by: apt's own summary line in the step's log, `dist-upgrade.txt` (row 635).
+  Both `mkrig.sh` and `run-case.sh` also run their containers with `--pull=never` since then, so an image missing from the machine stops the row instead of being fetched (a lane rule, no failure seen).
 
 ## Perks of the part
 

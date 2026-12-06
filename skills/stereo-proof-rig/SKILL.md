@@ -112,6 +112,12 @@ A page, a player or a portal that lists cameras is proved with no real camera an
 
 The rows and the traps are in [the Camera page](../kde-desktop-defaults/references/camera-page.md#traps-symptom-cause-fix-how-found).
 
+## A video wallpaper in a real login, and a 2D output's own picture
+
+`scripts/video-wallpaper/` proves a stereo clip as the desktop's and the lock screen's wallpaper, one fresh login per row on top of `scripts/login-splash/`: `setup.sh` (the lock screen's wallpaper before login; `PW=1` starts a PipeWire and a WirePlumber of the container's own before KWin), `probe.sh` (the desktop's wallpaper through plasmashell's scripting, a plain window in front, the lock, a capture of each), `rows.sh` (red, two Background depths, 2D, the 2D control), `measure.py` (the clip's frame and offset in each captured eye, by normalised cross-correlation over every frame, and on the two halves so a scaled picture shows), `window_depth.py`, `summarize.py`, `seam.py` and `seam_raw.py` (a loop's seam on decoded frames and on the author's own frames), `to-pns.py` (a capture kept as a marked `.pns`, read back chunk by chunk).
+On a 2D output ScreenShot2 still answers the source views of stereo content; the output's own picture is one frame of KWin's screencast of it: `flat-output-frame.c` (built by `build-flat-output-frame.sh`, `SCREENCAST=1` in the probe).
+The rows and the measured results: [shipping wallpaper content](../kde-desktop-defaults/references/wallpaper-content.md#the-proof-installed).
+
 ## Artifacts of a stream, measured on the pictures the receiver decoded
 
 `scripts/headset-stream-measure.py ROW CONTENT.png PAN` applies the accepted artifact measure (16×16 blocks, BT.709 luma, a block counts above 10 steps of 255, the share of blocks; `share6` and `share16` beside it) to the pictures a headset rig row kept (`taken-T-frame-L-R.ppm`, `FH_RIG_DUMP_EVERY`), each against its source rebuilt from the frame number the receiver read: the content moved left by PAN pixels a frame, with the rig picture's number blocks over it.

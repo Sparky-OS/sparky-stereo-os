@@ -9,7 +9,7 @@ description: >-
   /etc/xdg, first scale on built-in panels, tablet mode, Fcitx 5, KDE Welcome and account defaults. Load it
   when a default needs a decision, a shortcut clashes, a firmware restart action is absent or refused, System
   Monitor shows every GPU as one pie, a lock screen shows only its wallpaper, a video wallpaper keeps the old
-  clip, an applet reports zero without an error, a notebook starts at the wrong scale, two Welcome windows
+  clip, wallpaper or video content must ship in a package, an applet reports zero without an error, a notebook starts at the wrong scale, two Welcome windows
   open, a webcam needs a page, colour vision or contrast needs checking, or a KDE patch needs CI.
 ---
 
@@ -88,6 +88,12 @@ System Settings has a Screensavers page (`sparky-stereo-screensavers`, in Appear
 The layout is the one of KDE's retired Screen Saver module (kde-workspace 4.11).
 Every text the page colours itself stands at 4.5:1 or more in any colour scheme: a dim text keeps the scheme's colour where that can be read and is moved towards the normal text by the smallest step where it cannot.
 [Where each value lives, how a saver is hosted as a preview in a settings page (a helper on a private display, the pair as a declared surface above the System Settings window, the person's depth limits at the size shown), how a page links to another, how to add a saver to the list, how every text of a page is measured on a capture (the page's text report, the control, the looks, the states, the red side), and the traps (a dim text on a new page, a preview the scroll bar cuts in a real KDE session, a click before the window is there, a row that depends on the frame caught, fixed sleeps, a meta apt cannot plan)](references/screensaver-settings-page.md).
+
+## Wallpaper content shipped with the edition
+
+The edition's first video wallpapers, Jeromy Streets's 3D loops (particles and waves, full side by side, CC0-1.0), come as `sparky-stereo-video-wallpapers` in `/usr/share/wallpapers/stereo-wallpapers/`: found by the video wallpaper plugin, ignored by Plasma's Image wallpaper and by Stereo Variety (both take still pictures only), and selected by nobody: no default changes.
+The package is made from the author's release by pinned sums, the clips and the scripts that render them byte for byte, its provenance kept in the Matroska tags and in `debian/copyright`; the clips are never in a repository.
+[Where each reader finds wallpapers, the recipe, what Lean Code does with large media, the image lists, the proof with both eyes on the desktop and the lock screen at two Background depths, a window in front, the 2D output's own picture, and the traps](references/wallpaper-content.md).
 
 ## System Monitor's Overview fits the computer
 

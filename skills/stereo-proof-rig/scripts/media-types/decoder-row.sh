@@ -1,0 +1,77 @@
+#!/bin/bash
+# SPDX-License-Identifier: MIT
+# decoder-row.sh FILE OUT: one fresh KDE session in the rig (the person, uid 1000) that opens FILE the way a double
+# click in Dolphin does (KIO's OpenUrlJob through kioclient exec, with the session's /etc/xdg/plasma-workspace/env
+# sourced as a login does), then says which decoder the player used and what it cost:
+#   environ.txt   the GPU and decoding variables in the player's own environment (/proc/PID/environ), which is what
+#                 KIO's launch (sparky-stereo-gpu-env --app) gave it
+#   load.json     the player's processor time (utime+stime of every thread) and the whole container's (cgroup
+#                 cpu.stat) between START_AT and START_AT+MEASURE seconds, as percent of one core
+#   vlc-decoder.txt  VLC's own lines about its decoder; late.txt the count of pictures VLC dropped as too late
+#   cap.png, windows.json, sound.json  the screen at START_AT+2 s, KWin's windows, the null sink's level
+# Every file is written to a memory filesystem while the row runs (/run/row, a --tmpfs of the container: a disk write
+# can stall for up to a second at the journal's commit) and copied to OUT at the end.
+# Env: START_AT (default 4), MEASURE (default 20), COPY_BACK (true|false: the person's [Decoding] CopyBack in
+#      ~/.config/sparky-stereo-graphicsrc, as the Graphics page writes it; unset: nothing written), VLC_HW (the
+#      [avcodec] avcodec-hw value in VLC Stereo's vlcrc; unset: VLC's own default, any), PLAYERS_GPU (the Graphics
+#      page's [Render] Players, an id of sparky-stereo-gpu-env --list), TOOLS, HERE.
+set -u
+FILE=${1:?file}; OUT=${2:?out}
+HERE=${HERE:-$(cd "$(dirname "$0")" && pwd)}; TOOLS=${TOOLS:-$HERE/..}
+R=/run/row; mkdir -p "$R/logs" "$OUT"
+export HOME=$R/home XDG_RUNTIME_DIR=/tmp/rt-$$ LANG=C.UTF-8
+mkdir -p "$HOME/.config/vlc-stereo" "$XDG_RUNTIME_DIR"; chmod 700 "$XDG_RUNTIME_DIR"
+export XDG_CURRENT_DESKTOP=KDE KDE_FULL_SESSION=true KDE_SESSION_VERSION=6 XDG_SESSION_TYPE=wayland XDG_MENU_PREFIX=plasma-
+export KWIN_SCREENSHOT_NO_PERMISSION_CHECKS=1 KWIN_WAYLAND_NO_PERMISSION_CHECKS=1
+export QT_LOGGING_RULES="kwin_scripting.debug=true;js.debug=true"
+export PIPEWIRE_RUNTIME_DIR=$XDG_RUNTIME_DIR PULSE_RUNTIME_PATH=$XDG_RUNTIME_DIR/pulse
+set +u; for f in /etc/xdg/plasma-workspace/env/*.sh; do [ -r "$f" ] && . "$f"; done; set -u
+printf '[core]\nfile-logging=1\nlogfile=%s/logs/vlc.log\nlog-verbose=2\n[qt]\nqt-privacy-ask=0\n' "$R" > "$HOME/.config/vlc-stereo/vlcrc"
+[ -n "${VLC_HW:-}" ] && printf '[avcodec]\navcodec-hw=%s\n' "$VLC_HW" >> "$HOME/.config/vlc-stereo/vlcrc"
+[ -n "${COPY_BACK:-}" ] && printf '[Decoding]\nCopyBack=%s\n' "$COPY_BACK" >> "$HOME/.config/sparky-stereo-graphicsrc"
+# the rig sees the host's /sys (every card) but only the card it was given in /dev: Automatic would name a card the
+# player cannot open, so a row names the container's card as the person's choice for players, as on a one-card machine
+[ -n "${PLAYERS_GPU:-}" ] && printf '[Render]\nPlayers=%s\n' "$PLAYERS_GPU" >> "$HOME/.config/sparky-stereo-graphicsrc"
+main() {
+	pipewire > "$R/logs/pipewire.log" 2>&1 &
+	sleep 1.5; wireplumber > "$R/logs/wireplumber.log" 2>&1 & pipewire-pulse > "$R/logs/pulse.log" 2>&1 & sleep 1.5
+	pw-cli create-node adapter '{ factory.name=support.null-audio-sink node.name=rig-null media.class=Audio/Sink object.linger=true audio.position=[FL FR] }' > "$R/logs/sink.log" 2>&1
+	sleep 1; pactl set-default-sink rig-null 2>> "$R/logs/sink.log"
+	kwin_wayland --virtual --xwayland --socket=w --width 1920 --height 1080 > "$R/logs/kwin.log" 2>&1 &
+	for i in $(seq 1 160); do test -S "$XDG_RUNTIME_DIR/w" && break; sleep .25; done
+	sleep 2; export WAYLAND_DISPLAY=w DISPLAY=:0
+	kbuildsycoca6 > "$R/logs/sycoca.log" 2>&1
+	parecord -d rig-null.monitor --file-format=wav --format=s16le --rate=48000 --channels=2 "$R/rec.wav" 2>/dev/null & rp=$!
+	t0=$(date +%s.%N)
+	kioclient exec "$FILE" > "$R/logs/open.log" 2>&1 &
+	pid=""
+	for i in $(seq 1 40); do pid=$(ps -e -o pid=,comm= | awk '$2 == "vlc" || $2 == "vlc-stereo" {print $1; exit}'); [ -n "$pid" ] && break; sleep .25; done
+	ps -e -o pid=,comm=,args= > "$R/ps.txt"
+	[ -n "$pid" ] && tr '\0' '\n' < "/proc/$pid/environ" | grep -E '^(DRI_PRIME|__NV|__GLX|__EGL|MESA|LIBVA|NVD_|VDPAU|MEDIA_GPU|VK_|CUDA|LIBGL|SPARKY)' | sort > "$R/environ.txt"
+	sample() { # the player's ticks, the container's microseconds
+		local p=0; [ -n "$pid" ] && [ -r "/proc/$pid/stat" ] && p=$(awk '{print $14 + $15}' "/proc/$pid/stat")
+		echo "$p $(awk '$1 == "usage_usec" {print $2}' /sys/fs/cgroup/cpu.stat)"
+	}
+	python3 -c "import time; time.sleep(max(0, ${START_AT:-4} - (time.time() - $t0)))"; a=$(sample); ta=$(date +%s.%N)
+	sleep 2; python3 "$TOOLS/capture.py" "$R/cap.png" > "$R/cap.json" 2>> "$R/logs/capture.log"
+	python3 "$TOOLS/kwin_windows.py" "$R/logs/kwin.log" > "$R/windows.json" 2>> "$R/logs/capture.log"
+	python3 -c "import time; time.sleep(max(0, ${MEASURE:-20} - (time.time() - $ta)))"; b=$(sample); tb=$(date +%s.%N)
+	python3 - "$a" "$b" "$ta" "$tb" "$(getconf CLK_TCK)" "$(nproc)" "${pid:-}" > "$R/load.json" <<'PY'
+import json, sys
+a, b = [list(map(float, x.split())) for x in sys.argv[1:3]]
+secs = float(sys.argv[4]) - float(sys.argv[3]); tck = float(sys.argv[5])
+print(json.dumps({"seconds": round(secs, 2), "player_pid": sys.argv[7] or None,
+                  "player_core_percent": round((b[0] - a[0]) / tck / secs * 100, 1),
+                  "container_core_percent": round((b[1] - a[1]) / 1e6 / secs * 100, 1), "cpus": int(sys.argv[6])}))
+PY
+	kill -INT $rp 2>/dev/null; wait $rp 2>/dev/null
+	[ -n "$pid" ] && kill -TERM "$pid" 2>/dev/null; sleep 1.5; [ -n "$pid" ] && kill -KILL "$pid" 2>/dev/null
+	kill $(jobs -p) 2>/dev/null; sleep 1
+}
+export -f main
+export FILE R HERE TOOLS START_AT MEASURE
+dbus-run-session -- bash -c main
+grep -i -E 'avcodec warning|hw decoder|copy-back|software decoding|Default decoder GPU|media-gpu-route|trying format|using .*(decoder|converter|vout|video output)|vaapi|vdpau|nvdec|cuda|precision|cannot be reused|failed to' "$R/logs/vlc.log" 2>/dev/null | head -60 > "$R/vlc-decoder.txt"
+grep -c -i 'too late' "$R/logs/vlc.log" > "$R/late.txt" 2>/dev/null
+python3 "$HERE/patterns.py" level "$R/rec.wav" > "$R/sound.json" 2>/dev/null || echo '{"rms_dbfs": null}' > "$R/sound.json"
+rm -rf "$R/home/.cache"; cp -a "$R/." "$OUT/"; rm -rf "$XDG_RUNTIME_DIR"

@@ -89,7 +89,7 @@ Their spatial information (ITU-T P.910, the standard deviation of the Sobel grad
    **Found by:** the receiver's log time against the row's end.
 7. **Symptom:** a GPU watch reports a device coredump after every row.
    **Cause:** `/sys/class/devcoredump/disabled` is the class's own switch; a dump is a `devcd*` entry. Without the kernel log (unreadable to a user), read the row's own logs for "lost context", "guilty" and ring timeouts as well.
-8. **Symptom (2026-12-06, continuation 8, too):** after any change to `ios/Core/CMakeLists.txt` the GCC core rebuilds FreeRDP and stops in winpr: `utils.h:33: expected identifier or '(' before 'WCHAR'` (GCC 16.2.0-5 with `-std=gnu2x` refuses a standard attribute after a GNU one). The clang core builds; the iPhone app builds with Apple's clang. Not searched upstream yet.
+8. **Symptom (2026-12-06, continuation 8, too):** after any change to `ios/Core/CMakeLists.txt` the GCC core rebuilds FreeRDP and stops in winpr: `utils.h:33: expected identifier or '(' before 'WCHAR'` (GCC 16.2.0-5 with `-std=gnu2x` refuses a standard attribute after a GNU one). The clang core builds; the iPhone app builds with Apple's clang. Upstream's fix is carried since continuation 9 (trap 28).
    **Symptom:** the receiver's core and `rig-session` build with clang 21 but GCC 16 stops: `-Werror=misleading-indentation` on a statement after `if (...) break;` or `return;` on the same line, then `std::atomic_load` on a `shared_ptr` deprecated, then winpr's headers refused.
    **Cause:** two lines that read as guarded; GCC 16 compiles a newer standard than C++17 by default; the GCC core shared the clang core's install prefix, whose winpr headers came first.
    **Fix:** split the lines; name C++17 exactly on `rig-session`; give the GCC core its own prefix with only OpenSSL and FFmpeg.
@@ -140,6 +140,31 @@ Their spatial information (ITU-T P.910, the standard deviation of the Sobel grad
    **Cause:** the Lean projection (`tools/project-native.py`) keeps records of the tree it projected in the stage's `lean-evidence`; a changed source no longer matches them. And a patch made against the prepared FreeRDP tree has the projection's context (comments stripped), not the authored one.
    **Fix:** a fresh `lean-evidence` for each changed tree; make a FreeRDP patch against the series applied for real to the pristine `freerdp-source` (`git apply --check` of the whole series fails at a second patch on one file even when the series applies). How found: the script's own message, then `git apply` of 0001 to 0023 and the new patch alone.
 
+22. **Symptom:** an incremental rebuild of a KWin tree after a header change stops at `scene/stereodepth.cpp: fatal error: stereo-policy.h: No such file or directory`, though the same tree built the day before.
+   **Cause:** the change to `CMakeLists.txt` made ninja rerun CMake, and in that rerun `pkg_check_modules(StereoPolicy IMPORTED_TARGET ...)` came back with an empty `StereoPolicy_CFLAGS_I`, so the imported target lost `/usr/include/stereo-policy` (the cache still names it in `StereoPolicy_INCLUDE_DIRS`).
+   **Fix (a development tree only):** configure once with `-DCMAKE_CXX_FLAGS="-isystem /usr/include/stereo-policy"`; that rebuilds every object, so build only the targets a change needs (`kwin_wayland screencast` and the test binaries) instead of all 109 integration tests. The package build configures from scratch and never meets it.
+   **Found by:** the failing compile line had no `stereo-policy` include while `pkg-config --cflags stereo-policy` in the same image printed it.
+23. **Symptom:** with automatic mode following the replicated screen's size, 13 rows of `testNativePanelMirror` fail ("mirrored eye 0 picture 0,211 to 1169,868"), every Full height, Zoom and pointer row among them.
+   **Cause:** those views show part of the replica at the panel's own size per eye; a panel whose eye becomes the replica's size shows the whole replica, so the person's view choice would stop doing anything.
+   **Fix:** automatic mode takes the replica's size only in the Fit view; the mirror test measures the views at the panel's own size by giving the mode as a person does.
+   **Found by:** the published +72 tree passes the same 46 rows (`tests72-nvidia`), the new tree fails exactly the mirror rows.
+24. **Symptom:** the "USB-C 3D glasses" switch in Display Settings never reaches KWin.
+   **Cause:** KWin +stereo3d72 advertised `kde_output_management_v2` at 28 while `set_stereo_glasses` is since 29, and libkscreen sends a request only when the configuration's version has it.
+   **Fix:** KWin +stereo3d73 advertises 30 (the transmission size's version), which makes 29 reachable too.
+   **Found by:** reading `s_version` in `outputmanagement_v2.cpp` while adding version 30; the patch that added glasses bumped the device's version and not the management global's.
+25. **Symptom:** a phone's screen set to the plain mode comes back in the split-eye mode at the next connection.
+   **Cause:** two: a change set that gives `currentMode` without `desiredMode` keeps the old desired mode, which is what the store saves (a protocol `set_mode` gives both); and a saved mode compared with `==` misses the mode whose `Preferred` mark differs.
+   **Fix:** the store finds the saved mode by size, refresh and kind (split-eye or plain), whatever its preferred mark; tests give both modes as `set_mode` does.
+   **Found by:** `automaticModeAndTheSavedMode` failing at the reconnect with the automatic flag already false.
+26. **Symptom:** KScreen builds without the new control and says nothing: `config-stereo.h` has `HAVE_KSCREEN_TRANSMISSION_SIZE 0`.
+   **Cause:** the `check_cxx_source_compiles` stood after `cmake_pop_check_state()`, without `CMAKE_REQUIRED_LIBRARIES KF6::Screen`: "KScreen/Output: No such file or directory" in `CMakeFiles/CMakeConfigureLog.yaml`.
+   **Fix:** the check inside the push and pop block, and the package's `debian/rules` greps `HAVE_KSCREEN_TRANSMISSION_SIZE 1` so a build without it fails.
+27. **Symptom (design, found before building):** KWin cannot tell an app's canvas (exactly this size) from a bound (anything up to it) in the stream's negotiation.
+   **Cause:** KPipeWire's size request is the default of a range from 1x1 to the largest; PipeWire's `spa_pod_filter_prop` takes the consumer's default whenever it is inside both ranges, and compares rectangles by area (`spa_pod_compare_value`), so KWin's own default never wins against a request and a range's maximum is no per-dimension bound.
+   **Fix:** the bound is what the consumer declared when it made the screen (the panel pixels of `stream_virtual_output_with_properties`), KWin's default is the transmission size within it, and KRdp asks a size only for an app that takes one size.
+   **Found by:** reading `spa/pod/filter.h` and `compare.h` and KPipeWire's `buildFormat`.
+28. **Symptom:** a GCC 16 build of the receiver's core stops in winpr (trap 8). **Fix:** FreeRDP's own 5f89037488aa ("[c23] fix gcc compatibility issues", Armin Novak, master since 2026-08-31, in no release up to 3.31.0), carried as `ios/Core/patches/0003`. **Found by:** FreeRDP's history of `winpr/include/winpr/platform.h`: master defines `WINPR_LOCAL` as `[[gnu::visibility("hidden")]]` under C23.
+
 ## Today's stream against the numbers (2026-12-06, 1920×1080 at 60 Hz, 30 s a row, packages installed by apt)
 
 The rig image with KWin 4:6.7.4-2+stereo3d72, KRdp 6.7.4-1+stereo3d16 and KPipeWire 6.7.4-1+stereo3d13 installed by apt from the stage (row 1034), against the same image with the published +stereo3d70, +15 and +11; a quiet station (load 1.7 to 5).
@@ -152,12 +177,32 @@ The rig image with KWin 4:6.7.4-2+stereo3d72, KRdp 6.7.4-1+stereo3d16 and KPipeW
 - Artifacts (measured 2026-12-05 on the stack before the KWin fix; not measured again on the installed packages), colour fixed, panning 4 pixels a frame (median / worst of 15 pictures): desktop 0.07 / 0.22 %, film 0 / 2.5 %, game 0.7 / 12.5 %, photograph 9 / 77 %. Over H.264: desktop 0.05 / 0.07 %, film 0 / 0 %, game 0.6 / 1.4 %, photograph 33 / 83 %.
 - So the rate tier holds on the installed packages (60 a second, nothing dropped in a row without trap 14's pause); the artifact tier does not for the photograph, whose worst pictures pass 10 % (trap 9).
 
-## The packages (state on 2026-12-06, continuation 8)
+## The packages (row 1034, continuation 9)
 
-Built in the lane and proved in rows, not packaged: KRdp `order1034-picture-sizes` (the size request, `anySize`, the stop's reason), KPipeWire `order1034-size-request` (upstream 2706ba68 and 72b3776a on the shared CUDA device), KWin's screencast change for +stereo3d73 (a patch on +stereo3d72's tree), the apps on flat-headset `order1034`. Not built: plasma-wayland-protocols +stereo3d15, KWin +stereo3d73's mode list and transmission size, libkscreen +stereo3d13, kscreen +stereo3d17, the sources as closures (row 1034's next step). KPipeWire +stereo3d14 is staged and goes into a round only with them.
+Built as source closures, in this order, each on the newest generation of its source:
+
+| Source | Version | On | Carries |
+| --- | --- | --- | --- |
+| plasma-wayland-protocols | 1.21.0-1+stereo3d15+lc1 | the published +14 | `kde_output_device_v2` 32 (capabilities `transmission_size` 0x800000, `automatic_mode` 0x1000000; events `transmission_size` with the size chosen, 0 0 automatic, the panel and the size sent, and `automatic_mode`) and `kde_output_configuration_v2` 30 (`set_transmission_size`, `set_automatic_mode`), numbered after upstream's highest (v1.23.0 and master: 26 and 22) and the edition's own (31 and 29) |
+| kwin | 4:6.7.4-2+stereo3d73+lc1 | the staged +72 | the protocol copies; a split-eye panel's mode list; automatic mode; the transmission size kept per device; the stream at that size (continuation 7's canvas, each eye fitted by one factor); the told sentence (LOCAL8, LOCAL9, ten languages) |
+| libkscreen | 4:6.7.4-1+stereo3d13+lc1 | the published +12 | `Output::transmissionSize`, `transmissionBound`, `transmissionSent`, `automaticMode` through the serializer and the backend launcher; `kscreen-doctor output.NAME.transmissionSize.WxH` or `.automatic`, `output.NAME.automaticMode.enable` or `.disable` |
+| kscreen | 4:6.7.4-1+stereo3d17+lc1 | the published +16 | "Automatic" first in the resolution list of a screen with automatic mode; "Transmission resolution" beside it |
+| kpipewire | 6.7.4-1+stereo3d15 | the staged +14 | the shared CUDA device; upstream 2706ba68 (David Edmundson) and 72b3776a (Zhongli Wu): the size request |
+| krdp | 6.7.4-1+stereo3d17 | the staged +16 | pictures of their own size on the headset channel, the stop's reason, the canvas asked for an app that takes one size and nothing asked for an app that takes any size |
+
+KPipeWire +14 and +15, KRdp +17, KWin +73 and the `order1034` apps go into a round together: an older app keeps its picture only with KWin +73's canvas, and KRdp +17 Breaks kwin-common << +73.
+
+**The mode list of a phone's or headset's split-eye screen:** each desktop size twice, as a split-eye mode (two eyes of that size side by side, the mode twice as wide) and as a plain one (a 2D desktop of that size shown to both eyes): the panel's own size per eye (one desktop pixel on one panel pixel), 1280x720, and the desktop size of each of the computer's own screens when the phone's screen is made (enabled, not networked, not a placeholder); the plain mode of the panel's whole size stays as it was, marked preferred. All at the panel's refresh, none wider than 16384. For a 1920x1080 panel on a computer with a 2560x1440 screen: 1920x1080 split (current), 1920x1080 plain, 960x1080 plain, 2560x720 split, 1280x720 plain, 5120x1440 split, 2560x1440 plain, 3840x1080 split.
+
+**Automatic mode** is a state of the screen's configuration, on until the person gives a mode (`set_mode`, which ends it; a configuration with both fails): the panel's own size per eye while the screen shows its own desktop, the replicated screen's desktop size while it replicates one in the Fit view. In the Full height and Zoom views the panel keeps its own size, since those views show part of the replica at the panel's size (trap 23). A mode the person chose comes back at the next connection with the rest of that device's settings.
+
+**The transmission size** is the size of the whole picture sent, both eyes: the person's (never above the panel, which is the size KRdp declared when it made the screen: the panel on the native link, 2560x720 on the 720 links), or automatically the picture's own size scaled down by one factor to fit the panel (a plain mode of the panel's size sends 1920x540 for a 1920x1080 panel). KWin offers it as the stream's default size; a consumer that asks a size of its own keeps it (KRdp asks the panel's size as the canvas for an app that takes one size, and asks nothing for an app that takes any size, trap 27). A chosen size that is not what is sent is told through sparky-stereo-problems in ten languages and cleared when it is sent again; the size sent is the output device's `sent_width` and `sent_height`.
+
+**One separation at two sizes, measured:** a declared pair whose bar stands 24 pixels apart in the two eyes (KWin's `testPanelTransmissionSize`, the stream read back through PipeWire on the NVIDIA card): 24 sent pixels at 2400x1080 and 12 at 1200x540, 24 desktop pixels both times. The transmission size resizes the picture once and changes nothing a client is told about depth.
 
 ## The virtual screen, the store and what the person is told (state on 2026-12-06)
 
+- **Since continuation 9** the list, automatic mode and the transmission size are as "The packages" says; what follows is the state before it.
 - **Modes, as Display Settings shows them** (`kscreen-doctor -o` inside a rig row, KWin +stereo3d72, libkscreen +stereo3d12): KWin's `BackendOutput::initializeVirtualOutput` gives a phone's virtual screen exactly two modes, both the panel's size: `1:1920x1080@60.00*(3D-SBS)(virtual-3D:1)`, the split-eye one and current, with a desktop half the width (geometry 960x1080, `viewSizeForMode`), and `2:1920x1080@60.00!`, the plain one, marked preferred. No custom mode, no mode named automatic. Its scale is 1: the first scale is the one the panel descriptor carries (`PanelDescriptor::scale`, 0.25 to 16; both phone apps send 1.0), whatever the mode.
 - **What the phones send:** the Android app (`PanelDescriptor.kt`) version 1 or 2 (`linkFormat`), the panel's width and height, refresh, scale 1.0, millimetres from the display's density, `splitEye` true; the iPhone app (`SessionControl.cpp`) the same with millimetres 0. Neither sends the notch, so the native size per eye is today the panel's long side divided by 2 by the short side.
 - **A mode change during a session:** with KPipeWire +stereo3d13 the stream does not follow and nothing is told; with +stereo3d14 the encoder follows, and with KRdp +stereo3d17 and the `order1034` apps the picture follows (section "A new picture size within a session"); an older app's session ends (trap 18).

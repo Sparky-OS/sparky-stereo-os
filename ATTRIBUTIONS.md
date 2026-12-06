@@ -1678,6 +1678,17 @@ The stream that never leaves above the phone's panel, and the iPhone arm's H.264
 - **PipeWire**: the SPA format negotiation (`spa_pod_filter_prop`, filter.h), whose rule that the filter's default wins inside the producer's range makes a consumer's request work, by the PipeWire developers (**Wim Taymans** and the PipeWire contributors).
 - **FreeRDP**: the client core's GDI and graphics pipeline (`gdi_resize`, the reset that calls the client's `DesktopResize`), credited above (**Marc-André Moreau**, **Armin Novak** and the FreeRDP contributors).
 
+## The packages of a phone's screen sent at its own size (row 1034, continuation 9)
+
+The mode list, automatic mode, the transmission size on the screen's page and the stream at that size rest on the work of:
+
+- **plasma-wayland-protocols**: the output device and output management protocols of the KDE Plasma Wayland Protocols contributors, whose version numbers the edition's additions follow.
+- **KWin**: the output configuration store, the virtual backends and the output device protocol (**Xaver Hugl**, **Vlad Zahorodnii**, **David Edmundson**, **Roman Gilg** and the KWin contributors), and the screencast plugin credited above.
+- **libkscreen** and **KScreen**: **Daniel Vrátil**, **Sebastian Kügler**, **Alejandro Fiestas Olivares**, **Aleix Pol Gonzalez**, **David Redondo**, **Xaver Hugl** and the KScreen contributors; KScreen's translators, whose words for "Resolution", "Automatic" and the page's own name the new sentences reuse in nine languages.
+- **KPipeWire** and **KRdp**: the commits credited above, packaged.
+- **PipeWire**: `spa_pod_filter_prop` and `spa_pod_compare_value` (filter.h, compare.h), read to see why a consumer's request is a default and not a bound (**Wim Taymans** and the PipeWire contributors).
+- **FreeRDP**: **Armin Novak**'s 5f89037488aa ("[c23] fix gcc compatibility issues"), carried unchanged in the iPhone arm's core so the host core builds with GCC 16.
+
 ## iStereoVR on the iPhone (row 762i, part 2)
 
 The iPhone's tracked mode, iStereoVR, and the row 1077 to 1079 changes of the same app rest on the work of:

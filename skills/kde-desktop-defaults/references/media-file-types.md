@@ -146,4 +146,8 @@ Published 20261129: 23 of 57 fail; 20261206.1: all pass.
 21. **VLC's VDPAU module decodes on NVIDIA whatever card VLC draws on.** Symptom: drawing on the AMD card with `avcodec-hw=vdpau`, the player maps `libvdpau_nvidia.so`, holds `/dev/nvidia0`, and copies the pictures back through `vdpau_chroma`, with nothing said.
     Cause: libvdpau on Xwayland has no DRI2 answer and loads NVIDIA's driver.
     Fix: patch 0047 takes VLC's VDPAU module in the automatic choice only where libmedia-gpu-route names an NVIDIA GPU's decoder for the film (the players' card, or another card said); in a Wayland window it is a copy-back path, so it follows the Graphics page's "Copy decoded video back".
+22. **A film decoded on the players' own card still opens the other card (open, found in review on 2026-12-06).** Symptom: with VLC Stereo +stereo3d24, the desktop and the players on the AMD card and an H.264 film decoded there (`drm-engine-dec` on the AMD card), `gpu-fds.txt` also lists `/dev/nvidiactl`, `/dev/nvidia0` and `/dev/dri/renderD129`; the same row on +stereo3d23 lists only `/dev/dri/renderD128`.
+    Why it matters: on a notebook whose second card sleeps, opening its device wakes it at every film, for a film it will not decode.
+    Cause: not found yet; the new questions to the route library and the VDPAU test of patch 0047 are the leads.
+    How found: the same row run on both builds and their `gpu-fds.txt` put side by side, not the decoder's log (which says nothing of it).
 

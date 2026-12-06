@@ -113,6 +113,10 @@ Upstream added the same kind of line for Wayland::Server, epoxy, Libdrm and Vulk
 Two things hide the gaps: a consumer that finds Qt6 Widgets and DBus itself, as most KDE programs do, and a build image that already has libdrm-dev for another reason.
 Only the consumer that finds nothing but KWin shows them.
 
+Fixed in KWin 4:6.7.4-2+stereo3d72+lc1 (row 1097): kwin-dev Depends `extra-cmake-modules (>= 6.26.0~)` and `libdrm-dev (>= 2.4.118~)` (both were already Build-Depends, so the floors are the build's own), and the patch `r1097-0001` adds the two `find_dependency` lines to KWinConfig.cmake.in.
+Proved with the same consumer in a fresh debian:testing container with the published round pinned and only cmake, g++, make and KWin's four binaries named: +71 exits 1 at `find_dependency(ECM)`, +72 configures (exit 0).
+What remains, not a failure: ECM's FindWayland warns "Could not find wayland.xml" because pkg-config is not installed, so a consumer that generates Wayland protocol code needs pkgconf of its own.
+
 - **Symptom:** the consumer configures and builds, then exits 139.
   **Cause:** the libkwin function it called reads KWin's global options, which exist only inside a KWin process.
   **Fix:** take the function's address instead of calling it; the loader still resolves the symbol from the installed library.

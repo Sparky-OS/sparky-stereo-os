@@ -39,6 +39,8 @@ The general [`sparky-stereo`](../sparky-stereo/SKILL.md) skill comes first. [`up
 | A report, no fix | Write the fix, prove it red and green, and offer it on that report through [`upstream-outreach`](../upstream-outreach/SKILL.md). |
 | Nothing | Write the fix, prove it red and green, then report it upstream through [`upstream-outreach`](../upstream-outreach/SKILL.md). |
 
+   Before carrying one merged commit, list the commits on the same files between our base and it (`git log --oneline <base>..<commit> -- <its files>`) and read each: the fix may rest on an earlier one. KWin's 3fad2bbc (a deadline for screencast frames) carried alone made the headset stream worse, because frames then went out before the output presented and kept its old timestamp; its ancestor cf504925 (timestamps taken at capture) was the missing half ([`3d-to-vr`](../3d-to-vr/references/headset-stream-quality.md), trap 13).
+
 7. **At the next rebase,** drop the carried commit when the new base contains it.
 
 ## A driver fault: the vendor's whole stack, before the hunt and again after it

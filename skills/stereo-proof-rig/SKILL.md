@@ -132,6 +132,7 @@ Traps: a hole is rare (one row in twenty on 2026-12-06), so take the clocks in e
 ## A script inside a running row
 
 `FH_RIG_AT_SCRIPT=PATH` (with `FH_RIG_AT=SECONDS`, default 10) runs a host script inside the row's container that many seconds after the receiver started, with the row folder as its argument and the row's KWin, D-Bus session and PipeWire: Display Settings' command-line tool against the phone's virtual screen (`kscreen-doctor -o`; the rig image needs `libkscreen-bin`), or a mode change during a session (`kscreen-doctor output.Virtual-NAME.mode.N`). Bound each call (`timeout`) and log its exit code and its time, so the stream's logs can be read against it.
+`scripts/rig-mode-change-report.py ROW [MAX_GAP_MS]` then reads whether the picture followed a size change: the encoder's input sizes and gaps (FFmpeg's VA-API `Input frame` lines in `server.log`), the receiver's gaps, KPipeWire's rebuild lines (`kpipewire*.debug=true` in `FH_RIG_LOG_RULES`) and the script's steps; exit 0 when the encoder took more than one size with no gap over the limit (250 ms). A receiver that refuses the new size ends the row early with its reason in `check.json`'s `codecFailure`: the encoder followed, the phone did not ([headset-stream-quality.md](../3d-to-vr/references/headset-stream-quality.md), trap 16).
 
 ## A phone headset's head poses, counted where the VR runtime would listen
 

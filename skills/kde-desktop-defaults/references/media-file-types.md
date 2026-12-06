@@ -76,6 +76,11 @@ Published 20261129: 23 of 57 fail; 20261206.1: all pass.
 - **Copy-back on by default** (Daniel, 2026-12-06): a 3840x2160 HEVC Main 10 film on the RTX 3060 with no record, the player's processor in percent of one core over 20 s: software with the sentence 92.4 (+stereo3d23, library 0.2.3), NVDEC copy-back 44.8 (+stereo3d24, 0.2.4), the switch turned off 93.5 with the sentence; a 1920x1080 one 41.0 against 19.4; on the AMD card VLC's own VA-API module is unchanged (7.5 and 7.9). The NVIDIA decode engine read 0 % before each row.
 - **The sentence on the picture** in Spanish, Brazilian Portuguese and Japanese (`ROW_LANG`): libmedia-gpu-route's Spanish had been in the source since 2026-11-10 without a build, so the published 0.2.3 said it in English; 0.2.4 ships it.
 
+## What continuation 3 found (rows of 2026-12-06 21:35 to 21:57 UTC)
+
+- **The other card left asleep:** see trap 22; libmedia-gpu-route 0.2.5 with VLC Stereo +stereo3d24 unchanged.
+- **AV1:** a 1920x1080 AV1 film in VLC Stereo +stereo3d23 and +stereo3d24 is decoded by dav1d in software on both cards, nothing said; VLC 3.0.24's hardware-only AV1 decoder exists but is built for Windows only, and its VA-API module knows no AV1 profile (lessons of skill stereo-video). The RTX 3060 decodes AV1 (NVDEC); the Renoir card does not.
+
 ## Traps
 
 1. **Every capture is "Cancelled" in a container without a render node.** Symptom: `ScreenShot2.Error.Cancelled` on every row.

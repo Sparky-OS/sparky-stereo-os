@@ -118,6 +118,21 @@ The rows and the traps are in [the Camera page](../kde-desktop-defaults/referenc
 It prints one JSON line with the alignment it found (expect 0, 0), the summary and every picture.
 The recipe, the four contents with their licences and the traps (a colour shift counts as artifacts; keep pictures only after the session stops): [headset-stream-quality.md](../3d-to-vr/references/headset-stream-quality.md).
 
+## A pause in a rig: the rig, or the whole computer?
+
+A hole in a row (a picture that stops painting for half a second or a second, then goes on) is first located, never explained by guess. Three clocks say who stopped:
+- **The second clock** (`FH_RIG_CLOCK=1` of the flat-headset rig's `run.sh`): `rig-clock` (the rig's fixture, `ios/Tests/Rig/fixture/Clock.cpp`) wakes every 10 ms on `CLOCK_MONOTONIC` in the row's own container and logs each wake to `clock.log`.
+- **The host clock:** the same program started on the host, outside every container, for the row's length (`rig-clock host-clock.log 10 &`, stopped after the row, the log moved into the row folder). It costs about 0.12 processor-seconds a row.
+- **KWin's own frame log** (`FH_RIG_KWIN_PERF=1`, KWin's `KWIN_LOG_PERFORMANCE_DATA`): one line per presented frame of each output, in the row folder, in monotonic nanoseconds.
+
+`scripts/rig-pause-report.py OFFSET_NS ROW...` (OFFSET_NS: `CLOCK_REALTIME` minus `CLOCK_MONOTONIC` on the host, the same clock inside the containers) gives each hole's UTC start and length, the longest gap of each clock across it and KWin's presented frames inside it. Only the picture stopped: a program's fault. The picture and KWin, the clocks running: the compositor. The container's clock too, the host's running: the container (its quota, `cpu.stat`). The host's clock too: the whole computer stopped, and a person's desktop with it; that goes to the computer's owner with the UTC time, and the kernel's log at that second is read by someone allowed to read it.
+`scripts/rig-stall-probe.py OUT SECONDS [AT:COMMAND ...]` then asks whether every processor stops: one `rig-clock` pinned to each processor (`RIG_CLOCK` names the program, `RIG_CLOCK_MS` its period, `GAP_MS` the gap that counts), each read-only command run at its second; it prints every pause where at least two processors stopped at once, and per command the longest pause after it.
+Traps: a hole is rare (one row in twenty on 2026-12-06), so take the clocks in every row of a series, not after a hole; the picture's Wayland trace (`FH_RIG_PICTURE_DEBUG=1`) slows its painting and no traced row showed a hole, so take the trace in rows of its own; Mesa's `wl_display.sync` callbacks are not frame callbacks (count only the ids made by `wl_surface.frame`). What it found on the station: [headset-stream-quality.md](../3d-to-vr/references/headset-stream-quality.md), trap 14.
+
+## A script inside a running row
+
+`FH_RIG_AT_SCRIPT=PATH` (with `FH_RIG_AT=SECONDS`, default 10) runs a host script inside the row's container that many seconds after the receiver started, with the row folder as its argument and the row's KWin, D-Bus session and PipeWire: Display Settings' command-line tool against the phone's virtual screen (`kscreen-doctor -o`; the rig image needs `libkscreen-bin`), or a mode change during a session (`kscreen-doctor output.Virtual-NAME.mode.N`). Bound each call (`timeout`) and log its exit code and its time, so the stream's logs can be read against it.
+
 ## A phone headset's head poses, counted where the VR runtime would listen
 
 `scripts/headset-pose-listener.py LOG SECONDS` stands where the VR runtime listens for a tracked phone's poses (`$XDG_RUNTIME_DIR/stereodroidvr/pose`), refuses to replace a live listener, and writes one line a second: poses, validity, orientation, origin, uncertainty and the arrival time after the computer's capture stamp.

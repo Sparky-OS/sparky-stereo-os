@@ -66,12 +66,14 @@ Debian's patch tagging guidelines, [DEP-3](https://dep-team.pages.debian.net/dep
 ```
 Description: <upstream's subject line>
 Origin: upstream, <commit URL>
-Author: <name and address as upstream's commit records them>
+Author: <the name upstream's commit records>
 Applied-Upstream: <the version that contains it, or the branch and commit>
 Last-Update: <YYYY-MM-DD>
 ```
 
 Name the author and the commit in the recipe's credits and in the edition's ATTRIBUTIONS, with the name as upstream's records give it.
+The header carries the author's name without an address: the commit's URL in `Origin:` is the record, and the publish check refuses another person's address in our files, a carried patch's first line included.
+Read the publish check's exit code itself; piped through `tail` it shows two lines and the pipe's success.
 
 ## Where the rule came from
 

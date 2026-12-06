@@ -89,6 +89,13 @@ The tested setup booted an API 28/x86_64 AOSP image with emulator 37.3.8, KVM an
 Camera-service enumeration reported two virtual cameras.
 These results establish setup and enumeration only; no camera capture or RDP delivery follows from them.
 
+## Unit tests with no network (row 1034, the main session's run of 2026-12-06)
+
+The app's `:testDebugUnitTest` runs offline from a prepared place: a Gradle home, the Kotlin lexer cache, a home folder with Robolectric's jars and a stage with FreeRDP's pinned archive and the project's task history (row 1034 ran 100 tests in 15 classes, 0 failures).
+
+- **Symptom:** offline, eight test classes fail at class set-up with "Failed to fetch maven artifact org.robolectric:android-all-instrumented". **Cause:** Robolectric keeps its Android jars in the home folder's `~/.m2` (`-Duser.home`), not in Gradle's cache, and that home had none from an online run. **Fix:** keep the home folder of one online run with the Gradle home and pass it again.
+- **Symptom:** in a new stage Gradle fetches FreeRDP's archive again although the file is there. **Cause:** `prepareFreeRdp` is up to date only with the project's `.gradle` task history, and that history holds absolute paths. **Fix:** carry the stage's `.gradle` folder and mount the stage at the same path the history was made at.
+
 ## Composite build compatibility
 
 Record the Android Gradle plugin version of the app and every substituted/composite build.

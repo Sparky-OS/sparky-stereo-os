@@ -1669,6 +1669,15 @@ The headset channel's new picture sizes, in KRdp, the iPhone arm, the Android ap
 - **The Android Open Source Project**'s reference pages for `MediaCodec` (its states: `stop()` back to Uninitialized, `configure()` again; `INFO_OUTPUT_FORMAT_CHANGED`) and `MediaCodecInfo.VideoCapabilities` (`areSizeAndRateSupported`, `getSupportedWidths`).
 - **Apple**'s VideoToolbox documentation (`VTDecompressionSessionCanAcceptFormatDescription` and the decompression session's workflow), which the iPhone arm's decoder reopen at a new size follows.
 
+## The stream at the panel's size (row 1034, continuation 7)
+
+The stream that never leaves above the phone's panel, and the iPhone arm's H.264 fit, rest on the work of:
+
+- **KWin**: the screencast plugin (**Aleix Pol Gonzalez**, **Vlad Zahorodnii**, **Red Hat Inc**, from its copyright lines), and **David Edmundson**'s merge request !7932 ("screencast: Resizable Virtual Monitors"), whose stream side (the negotiated size read in `onStreamParamChanged`, a size range in `buildFormat`) is the model of our canvas; its output resize is not carried.
+- **KPipeWire**: **David Edmundson**'s 2706ba68 ("Support size requests") and **Zhongli Wu**'s 72b3776a ("Apply a requested size set before starting"), carried as they are, on the KPipeWire contributors' streams (**Aleix Pol Gonzalez**, **Red Hat Inc**).
+- **PipeWire**: the SPA format negotiation (`spa_pod_filter_prop`, filter.h), whose rule that the filter's default wins inside the producer's range makes a consumer's request work, by the PipeWire developers (**Wim Taymans** and the PipeWire contributors).
+- **FreeRDP**: the client core's GDI and graphics pipeline (`gdi_resize`, the reset that calls the client's `DesktopResize`), credited above (**Marc-André Moreau**, **Armin Novak** and the FreeRDP contributors).
+
 ## iStereoVR on the iPhone (row 762i, part 2)
 
 The iPhone's tracked mode, iStereoVR, and the row 1077 to 1079 changes of the same app rest on the work of:

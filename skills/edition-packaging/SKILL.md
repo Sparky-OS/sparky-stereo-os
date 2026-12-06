@@ -295,3 +295,5 @@ Read the traps before a change to this part, and add the next lesson there as yo
 HDMI®, HDMI® High-Definition Multimedia Interface and the HDMI® Logo are trademarks or registered trademarks of HDMI Licensing Administrator, Inc.
 
 [Debian Frameworks transitions](references/frameworks-transition.md) gives the whole-set measurement and successor recipe, with five source-preparation traps.
+
+[Studying a new upstream series before a rebase](references/studying-a-new-upstream-series.md): the sources to read, the per-patch map of our series on the new tag and the development line ([`scripts/patch-map.py`](scripts/patch-map.py)), protocol number collisions ([`scripts/protocol-versions.py`](scripts/protocol-versions.py)), removals measured, the order of the move, and the traps.

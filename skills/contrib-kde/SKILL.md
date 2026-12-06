@@ -6,7 +6,7 @@ description: >-
   commit for invent, KDE's tests and CI, the KDE Community Code of Conduct and Community Working Group, This Week in
   Plasma. Load it with upstream-outreach before a KWin, Plasma, Frameworks or KDE application change, when invent
   refuses a push that touches po/, when a .desktop or .notifyrc file needs translated keys, or when a merge request was
-  closed while the maintainer landed a fix of his own.
+  closed while the maintainer landed a fix of his own, or to read KDE's release schedule and release records.
 ---
 
 # Contributing to KDE
@@ -58,6 +58,18 @@ The code of conduct section was added on 2026-11-02 from [kde.org/code-of-conduc
 - [`kdeplasma-addons` issue 17](https://invent.kde.org/plasma/kdeplasma-addons/-/work_items/17) has a maintainer comment from 2026-10-13 that "copy-pasting text from LLMs is strongly discouraged in KDE".
 - Krita's README, checked on 2026-10-24, contains an AI moratorium.
 - This Week in Plasma takes merged changes only and enters through a commit to an open merge request in `websites/blogs-kde-org` carrying the label `This Week in Plasma`, credited as "(Name, repo MR #n)".
+
+## Reading KDE's schedule and release records
+Read on 2026-12-06 for a study of Plasma 6.8 and 6.9; the recipe for the study itself is in [edition-packaging, studying a new upstream series](../edition-packaging/references/studying-a-new-upstream-series.md).
+- The dates are on `community.kde.org/Schedules/Plasma_6` (see the page's "last edited" line): soft freeze (the .80 tag, e.g. 6.8.80), beta (.90), the .0 tarball and its release a few days later, every bugfix release, and a line saying which release is the last of a series.
+  The page names the LTS line separately (6.6 at the time).
+  A release not yet on the page is not scheduled; on 2026-12-06 no 6.10 was named and the line after 6.9 was "(as yet unscheduled) Plasma 7".
+- Until the soft freeze there is no `Plasma/6.N` branch: the next release is `master`; the stable branch splits from master at the beta (`git merge-base vX.Y.0 master` shows where).
+- The `.0` announcement on `kde.org/announcements/plasma/6/` lists what a person gets; every bugfix release has its own page with the full changelog.
+- This Week in Plasma on `blogs.kde.org` lists merged work for the next release, each item with its person and merge request ("Name, repo MR #n"); it is the quickest map from a feature to its commit.
+- The tarball list on `download.kde.org/stable/plasma/VERSION/` is the authority on which sources a release has: compare two releases' lists to see what left and what joined (6.8 dropped kgamma, kwin-x11 and wacomtablet and added kup).
+- Each repository's top `CMakeLists.txt` at the tag gives the minimum Qt, Frameworks, Wayland and Plasma versions (`PROJECT_DEP_VERSION` for the other Plasma sources).
+- Debian's packaging of a new release appears first on salsa (`qt-kde-team/kde/NAME`, branch `debian/experimental`, tags like `debian/4%6.8.3-1`) and in madison for the experimental suite; `sources.debian.org` sits behind a proof-of-work page for scripts.
 
 ## AI policy
 - KDE has no adopted project-wide AI policy as of these records; module policies differ, including KWin's and Krita's bans.

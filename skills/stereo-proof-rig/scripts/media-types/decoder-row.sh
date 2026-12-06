@@ -16,7 +16,9 @@
 #      [avcodec] avcodec-hw value in VLC Stereo's vlcrc; unset: VLC's own default, any), PLAYERS_GPU (the Graphics
 #      page's [Render] Players, an id of sparky-stereo-gpu-env --list), DESKTOP_CARD (amd: KWin on the AMD card when the
 #      container has both, kwin-card.txt says which), ROW_LANG (the session's LANG, default C.UTF-8), TOOLS, HERE.
-# gpu-fds.txt and gpu-libs.txt say on which card the player draws and decodes (see below).
+# gpu-fds.txt and gpu-libs.txt say on which card the player draws and decodes (see below); gpu-fds-time.tsv says
+# when the player first held each GPU device file (seconds after the double click, descriptor, device), so a card
+# opened only for a moment (a device list, a capability probe) shows even when it is closed again before the end.
 set -u
 FILE=${1:?file}; OUT=${2:?out}
 HERE=${HERE:-$(cd "$(dirname "$0")" && pwd)}; TOOLS=${TOOLS:-$HERE/..}
@@ -53,6 +55,23 @@ main() {
 	pid=""
 	for i in $(seq 1 40); do pid=$(ps -e -o pid=,comm= | awk '$2 == "vlc" || $2 == "vlc-stereo" {print $1; exit}'); [ -n "$pid" ] && break; sleep .25; done
 	ps -e -o pid=,comm=,args= > "$R/ps.txt"
+	# every (descriptor, device) pair the player holds, written once when first seen, every 0.2 s until the end of the
+	# measured span; a device opened and closed between two looks is missed (strace -e trace=openat answers that)
+	watch_fds() {
+		local seen=" " fd t k
+		while [ -d "/proc/$pid" ]; do
+			for fd in /proc/$pid/fd/*; do
+				t=$(readlink "$fd" 2>/dev/null) || continue
+				case $t in /dev/dri/*|/dev/nvidia*) ;; *) continue ;; esac
+				k="${fd##*/}=$t"
+				case $seen in *" $k "*) continue ;; esac
+				seen="$seen$k "
+				printf '%s\t%s\t%s\n' "$(awk -v a="$t0" -v b="$(date +%s.%N)" 'BEGIN { printf "%.2f", b - a }')" "${fd##*/}" "$t"
+			done
+			sleep 0.2
+		done
+	}
+	wp=""; [ -n "$pid" ] && { watch_fds > "$R/gpu-fds-time.tsv" & wp=$!; }
 	[ -n "$pid" ] && tr '\0' '\n' < "/proc/$pid/environ" | grep -E '^(DRI_PRIME|__NV|__GLX|__EGL|MESA|LIBVA|NVD_|VDPAU|MEDIA_GPU|VK_|CUDA|LIBGL|SPARKY)' | sort > "$R/environ.txt"
 	sample() { # the player's ticks, the container's microseconds
 		local p=0; [ -n "$pid" ] && [ -r "/proc/$pid/stat" ] && p=$(awk '{print $14 + $15}' "/proc/$pid/stat")
@@ -62,6 +81,7 @@ main() {
 	sleep 2; python3 "$TOOLS/capture.py" "$R/cap.png" > "$R/cap.json" 2>> "$R/logs/capture.log"
 	python3 "$TOOLS/kwin_windows.py" "$R/logs/kwin.log" > "$R/windows.json" 2>> "$R/logs/capture.log"
 	python3 -c "import time; time.sleep(max(0, ${MEASURE:-20} - (time.time() - $ta)))"; b=$(sample); tb=$(date +%s.%N)
+	[ -n "$wp" ] && kill "$wp" 2>/dev/null
 	# on which card the player works: each GPU file it holds with the kernel's fdinfo (drm-pdev names the card,
 	# drm-engine-* the nanoseconds each engine ran for this file: dec/vcn is the video decoder), and the decoder
 	# drivers it mapped (radeonsi or nvidia VA-API, libvdpau_nvidia, NVIDIA's libnvcuvid for NVDEC)

@@ -83,6 +83,15 @@ Only settings are saved, a governing control is applied before the value it gove
 A device's command-line tool (a headset's HeadsetControl) joined to System Settings, the system tray and a user service, with its proof in a Plasma login: [the recipe and the traps](references/device-tool-in-kde.md).
 A program that owns its devices (the lights by OpenRGB, a graphics card by LACT, fans by CoolerControl) reached from the system tray by talking only to that program, with each state said when it is absent, not running or out of reach: [a program by the clock](references/a-program-by-the-clock.md) (what each of these programs shows and offers today, the Lights entry's recipe, its proof against OpenRGB's own server and the traps).
 
+## A phone's or headset's screen in Display Settings (row 1034)
+
+What the page offers for a screen sent to a phone or headset (KScreen 4:6.7.4-1+stereo3d17 with libkscreen +13 and KWin +73; run in the rig in English, Brazilian Portuguese and Japanese):
+- **Resolution:** "Automatic" first and chosen by default, then the desktop sizes (the panel's own per eye, 1280 × 720 per eye and the computer's own screens' sizes); the refresh rate list tells a split-eye mode ("3D side by side") from the plain one of the same size. Any size the person chooses ends Automatic.
+- **Transmission resolution:** "Automatic (W × H)" with the size sent, then the panel's size at 1, 3/4, 2/3, 1/2 and 1/3, each with its size per eye; never above the panel. Applying it asks "Keep display configuration?" like a mode change, and reverts after 15 s without Keep.
+- Neither appears for the computer's own screens or for a Cast screen (networked, one picture).
+- The same settings from a terminal: `kscreen-doctor output.NAME.transmissionSize.WxH` or `.automatic`, `output.NAME.automaticMode.enable`.
+- How the page is run and set in a rig: skill `stereo-proof-rig`, "A System Settings page in a row"; the rows and traps: [headset-stream-quality.md](../3d-to-vr/references/headset-stream-quality.md).
+
 ## The Screensavers page
 
 System Settings has a Screensavers page (`sparky-stereo-screensavers`, in Appearance beside Wallpaper): the list of every screensaver the edition ships, the stereo catalogue's and XScreenSaver's 2D ones, a small live preview of the selected one, a full-screen preview, which savers the show rotates through and its times; Display & Monitor, Power Management, Screen Locking and Wallpaper each have a button to it, and the "Stereo Screensavers" launcher opens it.

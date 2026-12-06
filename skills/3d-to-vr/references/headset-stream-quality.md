@@ -163,7 +163,8 @@ Their spatial information (ITU-T P.910, the standard deviation of the Sobel grad
    **Cause:** KPipeWire's size request is the default of a range from 1x1 to the largest; PipeWire's `spa_pod_filter_prop` takes the consumer's default whenever it is inside both ranges, and compares rectangles by area (`spa_pod_compare_value`), so KWin's own default never wins against a request and a range's maximum is no per-dimension bound.
    **Fix:** the bound is what the consumer declared when it made the screen (the panel pixels of `stream_virtual_output_with_properties`), KWin's default is the transmission size within it, and KRdp asks a size only for an app that takes one size.
    **Found by:** reading `spa/pod/filter.h` and `compare.h` and KPipeWire's `buildFormat`.
-28. **Symptom:** a GCC 16 build of the receiver's core stops in winpr (trap 8). **Fix:** FreeRDP's own 5f89037488aa ("[c23] fix gcc compatibility issues", Armin Novak, master since 2026-08-31, in no release up to 3.31.0), carried as `ios/Core/patches/0003`. **Found by:** FreeRDP's history of `winpr/include/winpr/platform.h`: master defines `WINPR_LOCAL` as `[[gnu::visibility("hidden")]]` under C23.
+28. **Symptom:** a new app's row never takes the transmission size: KRdp logs "Stream size: 1920x1080, asked as the canvas (the app takes exactly this size)" while the channel says "the phone takes pictures of any size". **Cause:** the rig writes its own panel descriptor, without the apps' `"anySize": true`. **Fix:** `FH_RIG_ANY_SIZE=1` (rig `row.sh`); unset, the rig stands in for an older app. **Found by:** the row's `panel.json` against the server log.
+29. **Symptom:** a GCC 16 build of the receiver's core stops in winpr (trap 8). **Fix:** FreeRDP's own 5f89037488aa ("[c23] fix gcc compatibility issues", Armin Novak, master since 2026-08-31, in no release up to 3.31.0), carried as `ios/Core/patches/0003`. **Found by:** FreeRDP's history of `winpr/include/winpr/platform.h`: master defines `WINPR_LOCAL` as `[[gnu::visibility("hidden")]]` under C23.
 
 ## Today's stream against the numbers (2026-12-06, 1920×1080 at 60 Hz, 30 s a row, packages installed by apt)
 
@@ -197,6 +198,22 @@ KPipeWire +14 and +15, KRdp +17, KWin +73 and the `order1034` apps go into a rou
 **Automatic mode** is a state of the screen's configuration, on until the person gives a mode (`set_mode`, which ends it; a configuration with both fails): the panel's own size per eye while the screen shows its own desktop, the replicated screen's desktop size while it replicates one in the Fit view. In the Full height and Zoom views the panel keeps its own size, since those views show part of the replica at the panel's size (trap 23). A mode the person chose comes back at the next connection with the rest of that device's settings.
 
 **The transmission size** is the size of the whole picture sent, both eyes: the person's (never above the panel, which is the size KRdp declared when it made the screen: the panel on the native link, 2560x720 on the 720 links), or automatically the picture's own size scaled down by one factor to fit the panel (a plain mode of the panel's size sends 1920x540 for a 1920x1080 panel). KWin offers it as the stream's default size; a consumer that asks a size of its own keeps it (KRdp asks the panel's size as the canvas for an app that takes one size, and asks nothing for an app that takes any size, trap 27). A chosen size that is not what is sent is told through sparky-stereo-problems in ten languages and cleared when it is sent again; the size sent is the output device's `sent_width` and `sent_height`.
+
+**Rows on the installed packages (2026-12-06, 30 s each, row files in memory; image = the rig at the published round plus the six successors installed by apt, 22 `Inst`, no `Remv`, `dpkg --audit` empty):**
+
+| Row | Card | Result |
+| --- | --- | --- |
+| published, `transmissionSize.960x540` | NVIDIA | kscreen-doctor: "Unable to parse arguments"; two modes; the stream stays 1920x1080 |
+| published, plain mode | NVIDIA | 38.4 pictures a second; the encoder stays 1920x1080, the plain mode's two desktops squeezed into it |
+| new app, HEVC, 960x540 chosen then Automatic | NVIDIA | encoder and receiver 1920x1080, 960x540, 1920x1080; no receiver gap over 100 ms; 59.9 a second; `sent 960x540` on the output |
+| new app, H.264, the same | NVIDIA | the same sizes; gaps of 211 and 280 ms at the two changes (the graphics pipeline's reset); 53.5 a second |
+| new app, HEVC and H.264, plain mode in automatic | NVIDIA | 1920x1080, 1920x540 (two 1920x1080 desktops fitted into the panel), 1920x1080; HEVC no gap, H.264 224 and 280 ms |
+| new app, HEVC, plain mode in automatic | AMD, single | the same sizes, no gap, 60.0 a second |
+| older app, HEVC and H.264, plain mode | NVIDIA | the canvas 1920x1080 kept; no gap; 59.9 and 54.7 a second; every picture read |
+| older app, 960x540 chosen | NVIDIA | the canvas 1920x1080 kept, 60.0 a second; KWin: "is sent at QSize(1920, 1080) and not at the chosen QSize(960, 540)"; the person's store holds `LOCAL9` with the screen's name, 960x540 and 1920x1080, gone once Automatic is chosen |
+| new app, 2560x720 split-eye mode (each eye fitted by 0.75) | NVIDIA | sent 1920x540; at the seam the left eye's inner columns carry its own grey edge, the right eye's its own red band, no pixel nearer the other eye's colour |
+
+The rig reads no frame numbers in a plain-mode phase on HEVC in automatic (`check.py`'s frozen rule fails there, 13 s), as in continuation 7's 485 of 1776: its reader places the numbers for KWin's fit and not for the receiver's second fit of a smaller picture; the receiver's frames and gaps are the measure there.
 
 **One separation at two sizes, measured:** a declared pair whose bar stands 24 pixels apart in the two eyes (KWin's `testPanelTransmissionSize`, the stream read back through PipeWire on the NVIDIA card): 24 sent pixels at 2400x1080 and 12 at 1200x540, 24 desktop pixels both times. The transmission size resizes the picture once and changes nothing a client is told about depth.
 

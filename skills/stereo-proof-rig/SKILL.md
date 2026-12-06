@@ -90,6 +90,11 @@ For a declared scene that looks flat on a real 3D output, read three things in o
 The last committed buffer decides the layer: halves that differ there and not on the output name the compositor; equal halves there name the program, its toolkit or Mesa, and the plain two-layer Vulkan client `vk2layer` tells Mesa from the toolkit.
 The recipe, the tools (`tools/vkms-stereo-bench/realoutput`) and the traps: [real-output-readback.md](references/real-output-readback.md).
 
+## Every media file type on a fresh image (open, thumbnail, sound, decoder)
+
+`scripts/media-types/` builds a rig image installed the way the ISO build installs a fresh image (`mkimage.sh`, resumable with `START_AT=base`), a probe built against that image's KDE Frameworks (`build-probe.sh`: the type, the double-click program, Open With, Dolphin's thumbnail, the Information panel's metadata, Qt's readers and writers), the samples (`make-samples.sh`, `patterns.py`), and the rows (`run.sh ... session`: `kioclient exec` as a double click, a capture with the reference found by hue, the tone recorded from a null sink): [media-file-types.md](../kde-desktop-defaults/references/media-file-types.md).
+Rows need a render node (`CARD=nvidia` and the render group) and `--cap-add SYS_NICE` for kwin_wayland.
+
 ## A 2D source copied onto a 3D target
 
 Reconcile the ordinary 2D source against a 3D mode, an anaglyph twin, the native phone panel and the existing 3D-source copy control.

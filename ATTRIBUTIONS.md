@@ -690,6 +690,10 @@ Existing KWin, libkscreen, Qt and FFmpeg credits above also apply.
 **References for pictures**: [StereoPhoto Maker](https://stereo.jpn.org/eng/stphmkr/) by **Masuji Suto**, the stereo photographers' standard editor for more than twenty years, is the reference our MPO and JPS handling answers to, and its author has our offer of a native Linux build.
 [libheif](https://github.com/strukturag/libheif), by **Dirk Farin**, **Joachim Bauch** and the struktur AG contributors, names HEIF's stereo pair group, the base of the planned reading of phones' spatial photos.
 
+**Readers and thumbnailers every fresh image relies on, unchanged by us (queue row 642, measured file by file):** [libheif](https://github.com/strukturag/libheif) with [libde265](https://github.com/strukturag/libde265) (struktur AG) for HEIC and HEIF; [dav1d](https://code.videolan.org/videolan/dav1d) (VideoLAN and the dav1d authors) and the Alliance for Open Media's libaom for AVIF; [libjxl](https://github.com/libjxl/libjxl) (the JPEG XL Project) for JPEG XL; [LibRaw](https://www.libraw.org/) (LibRaw LLC) and [libkdcraw](https://invent.kde.org/graphics/libkdcraw) (Gilles Caulier and the KDE developers) for camera raw files and their thumbnails in [kdegraphics-thumbnailers](https://invent.kde.org/graphics/kdegraphics-thumbnailers); [glycin](https://gitlab.gnome.org/GNOME/glycin) (Sophie Herold), whose freedesktop thumbnailers KIO runs for HEIF, JPEG XL, QOI, DDS and other pictures; [ffmpegthumbnailer](https://github.com/dirkvdb/ffmpegthumbnailer) (Dirk Vanden Boer) for film and cover-art thumbnails; [GStreamer](https://gstreamer.freedesktop.org/) and its plugins.
+
+**Sample files of the media matrix (queue row 642), fetched once and never committed:** camera raw files from [raw.pixls.us](https://raw.pixls.us/), each released by its uploader under CC0 ("I hereby release it under the cc0 license into the public domain"); HEIF sequences from [heic2any](https://github.com/alexcorvi/heic2any) by **Alex Corvi** (MIT); the example HEIC and AVIF of libheif (struktur AG, the repository's licence).
+
 ---
 
 ## 6. System, sound and play

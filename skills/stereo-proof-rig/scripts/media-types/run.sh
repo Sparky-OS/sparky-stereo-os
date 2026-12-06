@@ -4,6 +4,7 @@
 #   STEP inventory   inventory.sh into OUT/inventory
 #   STEP probe       media-probe over every file of LIST (paths inside the container, /samples/...) into OUT/probe.jsonl
 #   STEP session     session.sh over LIST into OUT/session (Stereo KWin --virtual, PipeWire with a null sink)
+#   STEP decoder     decoder-row.sh over ROW_FILE into OUT/row (a memory filesystem while it runs, then copied)
 #   STEP shell       a command given in CMD
 # Env: CARD (none: Mesa's software renderer; nvidia: CDI nvidia.com/gpu=0; amd: /dev/dri/renderD128 with RENDER_GID),
 #      LIMIT (seconds; the container is stopped after it, default 1800), WAIT, REC, KSD, SHIFT (session.sh), NAME_PREFIX,
@@ -30,6 +31,7 @@ case $STEP in
 	inventory) cmd='bash /media-types/inventory.sh /out/inventory' ;;
 	probe) cmd='mkdir -p /out/thumbs; export HOME=/out/probe-home XDG_CURRENT_DESKTOP=KDE KDE_FULL_SESSION=true KDE_SESSION_VERSION=6 XDG_MENU_PREFIX=plasma- QT_QPA_PLATFORM=offscreen; mkdir -p $HOME; kbuildsycoca6 > /out/probe-sycoca.log 2>&1; THUMBDIR=/out/thumbs xargs -d "\n" -a /list /probe/media-probe > /out/probe.jsonl 2> /out/probe.err' ;;
 	session) cmd='WAIT=${WAIT:-8} REC=${REC:-5} TOOLS=/tools HERE=/media-types bash /media-types/session.sh /list /out/session' ;;
+	decoder) cmd='TOOLS=/tools HERE=/media-types bash /media-types/decoder-row.sh "$ROW_FILE" /out/row' ;;
 	shell) cmd=${CMD:?command} ;;
 esac
 listm=(); [ -n "$LIST" ] && listm=(--mount "type=bind,src=$(cd "$(dirname "$LIST")" && pwd)/$(basename "$LIST"),dst=/list,readonly")
@@ -38,6 +40,8 @@ started=$(date -u +%FT%TZ)
 timeout --kill-after=20 "${LIMIT:-1800}" docker run --rm --cidfile "$OUT/cid-$STEP" --name "$NAME" --pull=never --ulimit core=1 --platform linux/amd64 --cpus 4 --network none \
 	--shm-size 1g "${user[@]}" "${caps[@]}" "${gpu[@]}" "${stage[@]}" "${listm[@]}" \
 	-e "WAIT=${WAIT:-8}" -e "REC=${REC:-5}" -e "KSD=${KSD:-}" -e "SHIFT=${SHIFT:-}" -e "PRIVACY_ASKED=${PRIVACY_ASKED:-1}" \
+	-e "ROW_FILE=${ROW_FILE:-}" -e "COPY_BACK=${COPY_BACK:-}" -e "VLC_HW=${VLC_HW:-}" -e "PLAYERS_GPU=${PLAYERS_GPU:-}" -e "OPEN_WITH=${OPEN_WITH:-}" -e "START_AT=${START_AT:-4}" -e "MEASURE=${MEASURE:-20}" \
+	--tmpfs /run/row:rw,size=1g,mode=1777 \
 	--mount "type=bind,src=$SAMPLES,dst=/samples,readonly" --mount "type=bind,src=$PROBE,dst=/probe,readonly" \
 	--mount "type=bind,src=$HERE,dst=/media-types,readonly" --mount "type=bind,src=$TOOLS,dst=/tools,readonly" \
 	--mount "type=bind,src=$SKILLS,dst=/skills,readonly" --mount "type=bind,src=$OUT,dst=/out" \

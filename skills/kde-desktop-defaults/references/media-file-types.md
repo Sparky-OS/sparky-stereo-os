@@ -24,6 +24,10 @@ All scripts are in [stereo-proof-rig/scripts/media-types](../../stereo-proof-rig
    `patterns.py find` looks for the quadrants by hue, `patterns.py level` gives the RMS and the strongest frequency of the loudest second.
    VLC Stereo's own log names the decoder of each film.
 6. **The table.** `summarize.py rows.jsonl probe.jsonl matrix.tsv`.
+7. **A player's decoder and its cost.** `run.sh IMAGE SAMPLES PROBE OUT decoder` with `ROW_FILE=/samples/FILM` runs [`decoder-row.sh`](../../stereo-proof-rig/scripts/media-types/decoder-row.sh): one fresh session per row, the film opened by `kioclient exec` with the session's `/etc/xdg/plasma-workspace/env` sourced (KIO's launch then asks `sparky-stereo-gpu-env --app`, as a double click does), the player's own environment read from `/proc/PID/environ`, its processor time and the container's between 4 and 24 s, VLC's decoder lines, the pictures VLC dropped as too late, a capture and the sound.
+   `PLAYERS_GPU` names the container's card as the person's choice for players (trap 13), `COPY_BACK=true` is the Graphics page's "Copy decoded video back", `VLC_HW` the person's `avcodec-hw`.
+   Every file of the row is written to the container's memory filesystem (`/run/row`, a `--tmpfs` of `run.sh`) and copied at the end; `session.sh` does the same.
+8. **A program chosen by hand.** `OPEN_WITH=elisa` (or `vlc-stereo`) on `run.sh ... session` opens each file with that program, as Open With does, instead of the default.
 
 ## What brings each type (published set of 2026-12-04)
 
@@ -42,7 +46,12 @@ All scripts are in [stereo-proof-rig/scripts/media-types](../../stereo-proof-rig
 
 Two mimeapps lists exist on a fresh image: `/etc/xdg/kde-mimeapps.list` (sparky-stereo-look: VLC Stereo for films, Gwenview for MPO, JPS and PNS, the model viewer for 3D models) and `/usr/share/applications/kde-mimeapps.list` (plasma-desktop).
 Every other type takes the first program of `mimeinfo.cache` by KService's own order, which is why a fresh image opens some pictures in GIMP, ImageMagick's `display`, Okular or PDF Arranger and some sounds in Elisa, mpv or Sparky Player.
-Film defaults are decided (Daniel, 2026-10-24: 2D in VLC Stereo, 3D and 360/180 in Bino); picture and sound defaults have no recorded design, so a lane lists them and proposes, never changes them.
+Film defaults are decided (Daniel, 2026-10-24: 2D in VLC Stereo, 3D and 360/180 in Bino).
+Pictures and sound have the main session's defaults of 2026-12-06 (a person changes either in File Associations or with Open With): still pictures in Gwenview for every type its readers show, raw photos included; a sound file in a program with a window that plays it, Elisa where it plays the type, VLC Stereo for the rest.
+
+**The picture defaults as built (sparky-stereo-look 20261206.1):** `picture-defaults/readers.txt` in the look's recipe is what `QImageReader::supportedMimeTypes()` answers on a fresh image (`media-probe --readers`), turned into the MIME database's own names by `make.py --canonical R aliases types subclasses` (the image's `/usr/share/mime` files); `make.py` writes 57 types into `/etc/xdg/kde-mimeapps.list` between its markers, each in `[Default Applications]` and in `[Added Associations]` (Gwenview's desktop file lists only 29 types); `build.sh` stops when the file is not what the list gives.
+The test, [`tests/picture-defaults/check.py`](https://github.com/Sparky-OS/sparky-stereo-os-build/tree/main/sparky-os/packages/sparky-stereo-look/tests/picture-defaults), takes the image's readers, `media-probe --defaults application/x-krita application/x-iff application/x-navi-animation`, the image's `aliases`, `types`, `subclasses` and installed `kde-mimeapps.list`: it fails when a picture type opens elsewhere, when the image's readers take a type the list lacks, and when a sound or film type reaches Gwenview through a parent the list names.
+Published 20261129: 23 of 57 fail; 20261206.1: all pass.
 
 ## What the matrix found (published set of 2026-12-04, NVIDIA rows 17:24 to 17:54 UTC)
 
@@ -51,6 +60,13 @@ Film defaults are decided (Daniel, 2026-10-24: 2D in VLC Stereo, 3D and 360/180 
 - **Opens in a program a person would not expect:** JPEG 2000 in PDF Arranger (its first-run note in front), DDS, OpenEXR and QOI in GIMP (its welcome window and, for DDS, an import dialog), Radiance HDR in Okular, raw types of digiKam's list in Showfoto, whose first start asks to download face-recognition models in front of the photo; MXF and RealMedia in mpv and `.mk3d` in Haruna (fixed: sparky-stereo-look 20261206).
 - **Fails:** a Nikon Z f NEF (likely Nikon's High Efficiency raw) shows "Loading image failed" in Gwenview while its embedded preview gives a thumbnail; a MIDI file opens Sparky Player, which plays nothing and says nothing; DSF, DFF and a raw TrueHD stream (`application/octet-stream`) have no program; the CR3 has no thumbnail (rawthumbnail fails, Qt's reader decodes it); a FLAC's picture block gives no thumbnail where MP3 and M4A covers do.
 - **Not hardware:** VLC Stereo decoded every film in software on both cards in the rig, though VA-API and CUDA decode the same files with FFmpeg in the same container.
+
+## What continuation 1 found (same published set, rows of 2026-12-06 18:16 to 19:10 UTC)
+
+- **Pictures by double click with sparky-stereo-look 20261206.1:** JPEG 2000, DDS, OpenEXR, QOI and Radiance HDR show in Gwenview (before: PDF Arranger with its note, GIMP's start window three times, Okular); Canon CR3, Olympus ORF, Sony ARW, the iPhone DNG and a lossless Nikon Z f NEF show in Gwenview at 10 s (CR3 and ORF opened Showfoto behind its model download); the Pixel 8 Pro DNG (8160x6144) and the Fujifilm X-E5 RAF (7752x5178) show after more than 10 s and before 45 s: Gwenview is not stopped by Qt's 256 MB limit of trap 8.
+- **The Nikon Z f NEF is High Efficiency:** its raw strip starts with the JPEG XS marker 0xFF10 at 3.00 bits a pixel (the camera's lossless file, the control, 8.81 bits a pixel, shows). LibRaw 0.22.3 refuses it; LibRaw's snapshot 202611 (2026-11-04, Alex Tutubalin, LibRaw's own LGPL-2.1 or CDDL) decodes Nikon HE and HE*, as 0.23.0 with a new library version (`LIBRAW_SHLIB_CURRENT` 27).
+- **Sound, opened with each program:** see skill audio; DSF and DFF play in neither Elisa nor VLC Stereo.
+- **Thumbnails:** the CR3 has none because libkdcraw's `loadEmbeddedPreview` refuses an extension missing from `rawfiles.h` (`*.cr3` came with libkdcraw b5ed7c4e, 2026-08-18, Dmytro Melomanych, in 26.11.80 and later; Debian has 26.04.0); the FLAC's picture block has the type Other (0), and kio-extras' audio thumbnailer took only FrontCover until bc8424f6 (2026-11-29, Méven Car, KDE bug 460018); no thumbnailer lists `image/x-hdr` (kio-extras master neither, searched 2026-12-06).
 
 ## Traps
 
@@ -90,4 +106,19 @@ Film defaults are decided (Daniel, 2026-10-24: 2D in VLC Stereo, 3D and 360/180 
     Rows of such programs wait 20 s and the verdict is read from the capture by eye; a person meets the same window.
 11. **`kioclient exec` is not Dolphin when no program takes the type.** It asks the desktop portal to choose, and the portal's KDE backend aborts in a rig without a display in its D-Bus activation environment; Dolphin shows its own Open With dialog.
     A row with no program is read as "nothing preselected", not as a crash of the image.
+12. **VLC Stereo decodes every film in software, and says nothing.** Symptom: VLC's log lists `available hardware decoder output format ... (vaapi)` and `(cuda)` and then nothing about hardware: no `looking for hw decoder module`, neither line of patch 0044.
+    Cause: patch 0045 asked libmedia-gpu-route for the copy-back path first and went straight to software when the library answered 0; the library answers 0 whenever copying back is not allowed, which is the default on every computer without a measured record (`[Decoding] CopyBack` of `sparky-stereo-graphicsrc`), and that answer has no text. VLC's own VA-API and VDPAU modules, whose pictures the OpenGL output takes where the GPU decoded them, were never tried.
+    Found: the rows on each card with the three routes (as shipped, `COPY_BACK=true`, `VLC_HW=vaapi,none`): AMD Renoir 86.6 % of a core, 83.0 % and 9.6 % for a 3840x2160 HEVC Main 10 film; the RTX 3060 103.9 %, 45.6 % (NVDEC copy-back) and 94.3 % (VLC's own VA-API module fails at `vaDeriveImage`, which nvidia-vaapi-driver does not offer, and VLC falls back to software).
+    Fix: VLC Stereo +stereo3d23, patch 0046: VLC's own modules first, copy-back where allowed, then software, and a film decoded in software where hardware formats were offered says why on the picture (libmedia-gpu-route's words).
+    Green: the same film on AMD 8.5 % (VLC's own VA-API module, the picture equal to the software one); a 1920x1080 H.264 film 22.2 % to 6.1 % on AMD and 28.6 % to 15.9 % on NVIDIA (VLC's own VDPAU module, whose `vdpau_chroma` reads the pictures back); the HEVC Main 10 film on NVIDIA stays in software (VDPAU has no 10-bit HEVC) and says "Decoding in software: ... copying them back from the GPU is off ..." at the bottom of the picture. `avcodec-hw=vaapi,none` is how a row asks for VLC's own module alone: the plain name `vaapi` is taken by the copy path of patch 0044.
+13. **The rig's player names a card it cannot open.** Symptom: `media-gpu-route: the GPU chosen for players in System Settings, Graphics (/dev/dri/renderD128) is not among the GPUs this program can open` on the standard error of a row on NVIDIA.
+    Cause: a container sees the host's `/sys` (both cards) and only the card it was given in `/dev`; `sparky-stereo-gpu-env` then answers `only-gpu` with the main card, which is the one missing.
+    Fix: name the container's card as the person's choice for players (`PLAYERS_GPU=pci-0000:01:00.0`, an id of `sparky-stereo-gpu-env --list`), which is what a machine with that one card gets.
+    Found: the row's `logs/open.log`, which holds the player's standard error.
+14. **A picture default sends sound to Gwenview.** Symptom: after the picture defaults, `audio/x-aifc` opens in Gwenview.
+    Cause: `application/x-iff`, which QImageReader lists, is the container whose sub-classes are AIFF and AIFC sound as well as ILBM pictures; a default for the parent reaches every child without its own.
+    Fix: `make.py --canonical` leaves out a reader type whose sub-classes are outside `image/`; the test fails when a sound or film type reaches Gwenview through a parent the list names.
+    Found: the diff of `--defaults` before and after on `audio/` and `video/` lines.
+15. **QImageReader names types the MIME database does not have.** It answers aliases (`image/vnd.ms-dds` for `image/x-dds`) and 18 types no file is ever given (`image/x-farbfeld`, several raw makers' types); `media-probe --defaults` never prints them, so a list made from the raw answer looks untested. Map through the image's `/usr/share/mime/aliases` and keep only names in `/usr/share/mime/types`.
+16. **A recipe's build container stops at `chown: invalid user: 'builder'`.** The recipe made its build account with `useradd --uid 1000 builder || true`; the rig image already has an account of uid 1000, so `builder` never exists. Use the image's own account of that uid (`getent passwd 1000`).
 

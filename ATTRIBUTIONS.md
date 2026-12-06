@@ -1657,6 +1657,18 @@ The iPhone receiver takes KRdp's headset video channel `org.sparky.Headset.Video
 - **FFmpeg**: the HEVC decoder (**Guillaume Martres**, **Mickael Raulet**, **Gildas Cocherel**, **Wassim Hamidouche** and the FFmpeg developers), the VideoToolbox hwaccel (**Sebastien Zwickert** and the FFmpeg developers) and swscale (**Michael Niedermayer** and the FFmpeg developers).
 - **Apple**'s documentation pages "VTDecompressionSessionDecodeFrame", "AVVideoCodecType" and "Encoding video for low-latency conferencing".
 
+## A new picture size within a session (row 1034, continuation 6)
+
+The headset channel's new picture sizes, in KRdp, the iPhone arm, the Android app and KPipeWire, rest on the work of:
+
+- **KRdp**: KDE's RDP server (**Aleix Pol Gonzalez**, **Arjen Hiemstra** and the KRdp contributors), whose headset channel (credited above) now offers and acknowledges pictures of another size.
+- **KPipeWire**: the KPipeWire contributors' encoders and **Nick Haghiri**'s upstream commits b33eaf22 and 78bb6a42 (the encoder rebuilt when the stream is resized), on which the shared CUDA device of branch `order1034-nvenc-device` sits.
+- **FreeRDP**: the Android client and the generic dynamic channel plugin credited above (**Marc-André Moreau**, **Armin Novak**, **Martin Fleisz**, **David Fort**, **Thincast Technologies** and the FreeRDP contributors), changed by Flat Headset's patch 0023.
+- **FFmpeg**: the HEVC decoder, swscale and the VideoToolbox hwaccel credited above, and the FFmpeg developers' `hevc_nvenc` encoder and CUDA hardware device context (`av_hwdevice_ctx_create`, `hw_device_ctx`).
+- **ITU-T**: Recommendation H.265 (01/2026), clauses 7.3.2.2.1, 7.3.3, 7.4.2 and 7.4.3.2.1 with table 6-1, which KRdp's reader of a key frame's picture size follows.
+- **The Android Open Source Project**'s reference pages for `MediaCodec` (its states: `stop()` back to Uninitialized, `configure()` again; `INFO_OUTPUT_FORMAT_CHANGED`) and `MediaCodecInfo.VideoCapabilities` (`areSizeAndRateSupported`, `getSupportedWidths`).
+- **Apple**'s VideoToolbox documentation (`VTDecompressionSessionCanAcceptFormatDescription` and the decompression session's workflow), which the iPhone arm's decoder reopen at a new size follows.
+
 ## iStereoVR on the iPhone (row 762i, part 2)
 
 The iPhone's tracked mode, iStereoVR, and the row 1077 to 1079 changes of the same app rest on the work of:

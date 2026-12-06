@@ -79,8 +79,11 @@ One thread of the four was running proof containers beside each build.
 | amd64, after the frame-drop fix (build commit `94870f3e`): stopped in its link gate by a network outage | 3 | 34.9 min (07:04:18 to 07:39:13 UTC) | 6,294 MB when it stopped (sampled) |
 | amd64, the same source again | 3 | 36.5 min (17:20:20 to 17:56:49 UTC) | 10,670 MB |
 | i386, that source | 3 | 23.6 min (18:00:02 to 18:23:36 UTC) | 3,848 MB (sampled) |
+| amd64, after the Composite fix (build commit `b5b19270`; the host's load average about 14 from other lanes) | 3 | 42.0 min (19:15:17 to 19:57:16 UTC) | 9,960 MB |
+| i386, that source | 3 | 27.8 min (20:00:39 to 20:28:28 UTC) | 4,376 MB (sampled) |
 
 Keep 12 GB free for an amd64 tree (the largest sampled peak was 10,670 MB).
+Two builds of one recipe whose commit moved differ in every PE file's time stamp and checksum, the fonts' head table and the debug links of every unix library, because the changelog date (and so SOURCE_DATE_EPOCH, dpkg-buildpackage(1)) follows the build commit: to see what a fix changed, compare the packages outside those stamps (row 609's rig/debdiff/bytes.py, which reads each .deb in Python: only winex11.so for the Composite fix).
 A fix found by the proofs costs the whole cycle again: the source twice (under a minute), amd64, i386, about 70 minutes before the first proof on the new packages.
 
 amd64 makes 13 packages (four `Architecture: all`), i386 nine; the `Multi-Arch: same` pair agrees on every path both carry (libwine 11, libwine-dev 1,413; path, content hash, mode and link target of each data member, read from the `.deb` files).

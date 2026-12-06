@@ -85,10 +85,12 @@ A program that owns its devices (the lights by OpenRGB, a graphics card by LACT,
 
 ## A phone's or headset's screen in Display Settings (row 1034)
 
-What the page offers for a screen sent to a phone or headset (KScreen 4:6.7.4-1+stereo3d17 with libkscreen +13 and KWin +73; run in the rig in English, Brazilian Portuguese and Japanese):
-- **Resolution:** "Automatic" first and chosen by default, then the desktop sizes (the panel's own per eye, 1280 × 720 per eye and the computer's own screens' sizes); the refresh rate list tells a split-eye mode ("3D side by side") from the plain one of the same size. Any size the person chooses ends Automatic.
+What the page offers for a screen sent to a phone or headset (KScreen 4:6.7.4-1+stereo3d18 with libkscreen +13 and KWin +73; run in the rig in English, Brazilian Portuguese and Japanese):
+- **Resolution:** "Automatic" first and chosen by default, then the desktop sizes (the panel's own per eye, 1280 × 720 per eye and the computer's own screens' sizes). A size whose modes put two eyes side by side says the desktop's size per eye, as the transmission resolution does ("3840 × 1080 (1920 × 1080 per eye)"); a size that has a plain mode as well keeps its shape and adds each eye in 3D ("1920 × 1080 (16:9, in 3D 960 × 1080 per eye)"); a plain size reads as on any screen ("1280 × 720 (16:9)"). Any size the person chooses ends Automatic.
+- **Refresh rate:** the plain mode reads "60.00 Hz" and the split-eye one "60.00 Hz (3D side by side, one eye on each half of the screen)": nothing to turn on by hand, unlike a monitor's own side-by-side twin, which keeps "turn the display's 3D on by hand". Both strings in the ten languages (KScreen's `kscreen-headset-labels.po.patch`).
 - **Transmission resolution:** "Automatic (W × H)" with the size sent, then the panel's size at 1, 3/4, 2/3, 1/2 and 1/3, each with its size per eye; never above the panel. Applying it asks "Keep display configuration?" like a mode change, and reverts after 15 s without Keep.
 - Neither appears for the computer's own screens or for a Cast screen (networked, one picture).
+- The page opened on the computer's own screen stays there through Apply and its Keep prompt stands there; when the phone leaves while the page is open, the page says "An output has been removed. Settings have been reloaded." and shows the remaining screen's settings.
 - The same settings from a terminal: `kscreen-doctor output.NAME.transmissionSize.WxH` or `.automatic`, `output.NAME.automaticMode.enable`.
 - How the page is run and set in a rig: skill `stereo-proof-rig`, "A System Settings page in a row"; the rows and traps: [headset-stream-quality.md](../3d-to-vr/references/headset-stream-quality.md).
 

@@ -1,14 +1,18 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
 """rig-page-drive.py OUT LANG CASE: run Display Settings' page (kcmshell6 kcm_kscreen) inside a rig row's session and set it
-as a person does (row 1034, continuation 10).
+as a person does (row 1034, continuation 10; continuation 11 adds the cases own and sent, the event monitor and the logs).
 
 Every click and key goes through KWin's fake input (one fakeinput client for the whole case); every place clicked comes
 from the page's own report (kcm-page-report.so preloaded, KCM_PAGE_REPORT) plus KWin's client geometry of the window;
 every wait asks the page or KWin, never a fixed sleep alone. Captures are KWin's ScreenShot2 of the rig's own output.
-LANG: en_US, pt_BR or ja_JP. CASE: phone (the phone's screen: the resolution list, the transmission list, half the panel
-chosen and applied, kept, then Automatic again; then the computer's own screen) or cast (a networked screen without split
-eye). Writes OUT/page-LANG-CASE.json with every fact and step, the captures as OUT/page-LANG-CASE-STEP.png.
+LANG: en_US, pt_BR or ja_JP. CASE: own (the page opened on the computer's own screen and maximized there, as a person at
+their monitor does; then the phone's screen: the resolution and refresh lists, the transmission list, half the panel chosen,
+applied and kept, then Automatic again; where the window and its Keep prompt stand after each Apply), phone (the same, for a
+page that opened on the phone's screen and is moved to the computer's), sent (the same, moved by KWin's own send-to-screen
+action), leave (the phone leaves while the page is open: the receiver is stopped and the page read after 2, 6 and 12 s; needs
+the rig's FH_RIG_HOLD_AFTER), control (another KCM's window, to tell KScreen's behaviour from KWin's or the rig's) or cast (a
+networked screen without split eye). Writes OUT/page-LANG-CASE.json with every fact and step, the captures as OUT/page-LANG-CASE-STEP.png.
 """
 import gettext, json, os, subprocess, sys, threading, time
 import numpy as np
@@ -123,12 +127,58 @@ for (var i = 0; i < ws.length; i++) { var w = ws[i];
 print("@TAG@ " + JSON.stringify({placed: target ? target.name : null}));"""
 
 
+MONITOR_JS = """function g(r){return [r.x,r.y,r.width,r.height].join(",");}
+function scr(){var a=[];for(var j=0;j<workspace.screens.length;j++){var s=workspace.screens[j];a.push(s.name+":"+g(s.geometry));}return a.join(" ");}
+function act(){return workspace.activeScreen?workspace.activeScreen.name:"-";}
+function watch(w){ if(!w.normalWindow) return;
+ w.outputChanged.connect(function(){print("C11EV out "+w.resourceClass+" "+(w.output?w.output.name:"-")+" "+g(w.frameGeometry)+" active="+act());});
+ w.frameGeometryChanged.connect(function(){print("C11EV geo "+w.resourceClass+" "+(w.output?w.output.name:"-")+" "+g(w.frameGeometry)+" move="+w.move+" resize="+w.resize);});
+ w.maximizedChanged.connect(function(){print("C11EV max "+w.resourceClass+" "+(w.output?w.output.name:"-")+" "+g(w.frameGeometry));});
+}
+workspace.windowAdded.connect(function(w){print("C11EV add "+w.resourceClass+" "+(w.output?w.output.name:"-")+" "+g(w.frameGeometry)+" active="+act()); watch(w);});
+workspace.screensChanged.connect(function(){print("C11EV screens "+scr()+" active="+act());});
+workspace.windowActivated.connect(function(w){print("C11EV activated "+(w?String(w.resourceClass)+" on "+(w.output?w.output.name:"-")+" "+g(w.frameGeometry)+" fs="+w.fullScreen+" keepAbove="+w.keepAbove+" transient="+w.transient:"none")+" active="+act());});
+workspace.cursorPosChanged.connect(function(){print("C11EV cursor "+workspace.cursorPos.x+","+workspace.cursorPos.y+" active="+act());});
+var ws=workspace.stackingOrder; for(var i=0;i<ws.length;i++) watch(ws[i]);
+print("C11EV start active="+act()+" "+scr());"""
+
+ACTIVE_JS = """print("@TAG@ " + JSON.stringify({active: workspace.activeScreen ? workspace.activeScreen.name : null}));"""
+
+MAX_JS = """var ws = workspace.stackingOrder;
+for (var i = 0; i < ws.length; i++) { var w = ws[i];
+  if (String(w.resourceClass) == "kcm_kscreen" && w.normalWindow) { w.setMaximize(true, true); workspace.activeWindow = w; } }
+print("@TAG@ " + JSON.stringify({maximized: true}));"""
+
+SEND_JS = """var ws = workspace.stackingOrder; var target = null;
+for (var j = 0; j < workspace.screens.length; j++) { if (workspace.screens[j].name.indexOf("is762i") < 0) target = workspace.screens[j]; }
+for (var i = 0; i < ws.length; i++) { var w = ws[i];
+  if ((String(w.resourceClass).indexOf("kcmshell") >= 0 || String(w.resourceClass) == "kcm_kscreen") && w.normalWindow) {
+    if (target) workspace.sendClientToScreen(w, target); workspace.activeWindow = w; } }
+print("@TAG@ " + JSON.stringify({sent: target ? target.name : null}));"""
+
+
+def load_monitor():
+    tag = "C11MON"
+    path = os.path.join(os.environ["XDG_RUNTIME_DIR"], tag + ".js")
+    with open(path, "w") as f:
+        f.write(MONITOR_JS)
+    sid = bus.call_sync("org.kde.KWin", "/Scripting", "org.kde.kwin.Scripting", "loadScript", GLib.Variant("(ss)", (path, tag)),
+                        GLib.VariantType("(i)"), Gio.DBusCallFlags.NONE, 5000, None).unpack()[0]
+    for p in ("/Scripting/Script%d" % sid, "/%d" % sid):
+        try:
+            bus.call_sync("org.kde.KWin", p, "org.kde.kwin.Script", "run", None, None, Gio.DBusCallFlags.NONE, 5000, None)
+            break
+        except GLib.Error:
+            pass
+    log("monitor", sid=sid)
+
+
 def page_window():
     state = kwin_js(WINDOWS_JS)
     if not state:
         return None, None
     for w in state["windows"]:
-        if ("kcmshell" in w["cls"] or w["cls"] == "kcm_kscreen") and w["normal"]:
+        if ("kcmshell" in w["cls"] or w["cls"].startswith("kcm_")) and w["normal"]:
             return w, state
     return None, state
 
@@ -270,6 +320,11 @@ def apply_and_keep(inp, cg):
     doctor("after-apply-%d" % len([x for x in facts["steps"] if x["step"] == "click" and x["why"].startswith("Apply")]))
     win, state = page_window()
     log("window-after-apply", window=win, screens=state["screens"] if state else None)
+    k0 = wait(lambda r: next((i for i in r["items"] if i["text"] == keep and i["enabled"]), None), 15, "the Keep button " + keep)
+    win0, _s0 = page_window()
+    facts.setdefault("promptOutput", []).append(win0["output"] if win0 else None)
+    log("prompt-stands-on", output=win0["output"] if win0 else None, window=win0)
+    win = win0
     if win and win["output"] != OWN["name"]:
         facts.setdefault("windowMovedAtApply", []).append(win)
         kwin_js(PLACE_JS)
@@ -305,34 +360,61 @@ def main():
     env = dict(os.environ)
     env.update(LANG=f"{LANG}.UTF-8", LANGUAGE=lang_code, LC_ALL=f"{LANG}.UTF-8", XDG_CURRENT_DESKTOP="KDE", KDE_FULL_SESSION="true",
                KDE_SESSION_VERSION="6", QT_QUICK_CONTROLS_STYLE="org.kde.desktop", QT_QPA_PLATFORM="wayland",
-               LD_PRELOAD=os.path.join(TOOLS, "kcm-page-report.so"), KCM_PAGE_REPORT=REPORT, QT_LOGGING_RULES="*.debug=false")
+               LD_PRELOAD=os.path.join(TOOLS, "kcm-page-report.so"), KCM_PAGE_REPORT=REPORT,
+               QT_LOGGING_RULES="*.debug=false;kscreen.*.debug=true;kscreen.*.info=true", WAYLAND_DEBUG="client")
     env.pop("QT_MESSAGE_PATTERN", None)
-    facts["strings"] = {k: tr(k) for k in ("Automatic", "Transmission resolution:", "Resolution:", "&Keep")}
+    facts["strings"] = {k: tr(k) for k in ("Automatic", "Transmission resolution:", "Resolution:", "&Keep", "Refresh rate:")}
     doctor("before")
+    load_monitor()
     inp = Input()
     st0 = kwin_js(WINDOWS_JS)
     OWN["name"] = next(sc["name"] for sc in st0["screens"] if "is762i" not in sc["name"])
     og = next(sc["g"] for sc in st0["screens"] if sc["name"] == OWN["name"])
+    inp.send(f"m:{og[0] + og[2] // 2 - 7},{og[1] + og[3] // 2 - 7}")
     inp.send(f"m:{og[0] + og[2] // 2},{og[1] + og[3] // 2}")  # the pointer on the person's own screen, where KWin opens a new window
-    page = subprocess.Popen(["kcmshell6", "kcm_kscreen"], env=env, stdout=open(os.path.join(OUT, f"{TAG}-kcmshell.log"), "w"),
-                            stderr=subprocess.STDOUT)
+    facts["activeBeforeStart"] = (kwin_js(ACTIVE_JS) or {}).get("active")
+    log("active-before-start", active=facts["activeBeforeStart"])
+    # the page's own log, and its Wayland trace kept only for the output protocol (WAYLAND_DEBUG=client)
+    page = subprocess.Popen(["sh", "-c", "exec kcmshell6 " + ("kcm_kwin_virtualdesktops" if CASE == "control" else "kcm_kscreen") + " 2>&1 | tee \"$1\" | grep --line-buffered -a -E 'kde_output_device|kde_output_configuration|kde_output_management|kde_output_order|wl_registry|wl_output|zxdg_output' > \"$2\"",
+                             "page", os.path.join(OUT, f"{TAG}-kcmshell-all.log"), os.path.join(OUT, f"{TAG}-wayland-output.log")],
+                            env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     log("started", pid=page.pid)
     win = None
-    for _ in range(100):
+    seen = []
+    for _ in range(300):
         win, state = page_window()
+        a = (kwin_js(ACTIVE_JS) or {}).get("active")
+        if not seen or seen[-1][1] != a or win:
+            seen.append((round(time.monotonic() - T0, 3), a, win["output"] if win else None))
         if win:
             break
-        time.sleep(0.3)
+    facts["activeWhileStarting"] = seen
+    log("active-while-starting", seen=seen)
     if not win:
         fail("the page's window never appeared")
     facts["openedOn"] = win["output"]
     log("opened", window=win)
     if win["output"] != OWN["name"]:
-        kwin_js(PLACE_JS)
+        if CASE == "sent":
+            kwin_js(SEND_JS)  # what "Window to Next Screen" does: KWin's own action, not the person's drag
+        elif CASE in ("own", "control", "leave"):
+            facts["ownCaseOpenedElsewhere"] = win["output"]
+            fail("the page opened on %s although the active screen was %s" % (win["output"], facts["activeBeforeStart"]))
+        else:
+            kwin_js(PLACE_JS)
+    if CASE in ("own", "leave"):
+        kwin_js(MAX_JS)  # what a double click on the title bar does: maximized where it opened
+        for _ in range(40):
+            w2, _st = page_window()
+            if w2 and w2["output"] == OWN["name"] and w2["cg"][2] == og[2]:
+                break
+            time.sleep(0.2)
+        seq0 = (report() or {}).get("sequence", 0)
+        wait(lambda r: r["tops"] and r["tops"][0]["size"][0] == og[2] and r["sequence"] > seq0 + 1, 10, "the page laid out maximized")
     prev = None
     for _ in range(50):  # the frame has stopped changing on the rig's own output
         win, state = page_window()
-        if win and win["output"] == OWN["name"] and win["cg"] == prev:
+        if win and win["output"] == OWN["name"] and win["cg"] == prev and (CASE != "own" or prev is not None):
             break
         prev = win["cg"] if win else None
         time.sleep(0.3)
@@ -340,7 +422,44 @@ def main():
     threading.Thread(target=watch_windows, daemon=True).start()
     log("window", window=win, screens=state["screens"])
     cg = win["cg"]
+    if CASE == "control":
+        facts["result"] = "done: the control opened on " + win["output"]
+        log("control-opened-on", output=win["output"])
+        subprocess.run(["pkill", "-x", "kcmshell6"])
+        save_facts()
+        return
     wait(lambda r: combos(r), 30, "the page's combo boxes")
+    if CASE == "leave":  # the phone leaves while the page is open: the receiver stops, KRdp removes the phone's screen
+        time.sleep(1.0)
+        rep = report()
+        facts["beforeLeave"] = {"tabs": [i["text"] for i in rep["items"] if i["cls"].startswith("NavigationTabButton")],
+                                "combos": len(combos(rep)), "messages": [i["text"] for i in rep["items"] if i["cls"].startswith("InlineMessage")]}
+        log("before-leave", **facts["beforeLeave"])
+        capture("before-leave")
+        pid = subprocess.run(["pidof", "rig-session"], capture_output=True, text=True).stdout.split()
+        log("receiver", pids=pid)
+        for p_ in pid:
+            os.kill(int(p_), 15)
+        st = None
+        for _ in range(40):
+            st = kwin_js(WINDOWS_JS)
+            if st and len(st["screens"]) == 1:
+                break
+            time.sleep(0.25)
+        log("screens-after-leave", screens=st["screens"] if st else None)
+        for second in (2, 6, 12):
+            time.sleep(second - (2 if second == 6 else 6 if second == 12 else 0))
+            rep = report()
+            snap = {"tabs": [i["text"] for i in rep["items"] if i["cls"].startswith("NavigationTabButton")], "combos": len(combos(rep)),
+                    "messages": [i["text"] for i in rep["items"] if i["cls"].startswith("InlineMessage")],
+                    "resolution": (combo_beside(rep, tr("Resolution:")) or {}).get("currentText")}
+            facts.setdefault("afterLeave", []).append(dict(snap, seconds=second))
+            log("after-leave", seconds=second, **snap)
+        capture("after-leave")
+        subprocess.run(["pkill", "-x", "kcmshell6"])
+        facts["result"] = "done"
+        save_facts()
+        return
     time.sleep(1.0)
     rep = report()
     facts["first"] = {"items": [i["text"] for i in rep["items"] if i["text"]][:80], "buttons": [(b["text"], b["role"]) for b in rep["buttons"]]}
@@ -348,12 +467,14 @@ def main():
     facts["firstMessages"] = [i["text"] for i in rep["items"] if i["cls"].startswith("InlineMessage")]
     target = wait(lambda r: next((i for i in r["items"] if target_name in i["text"] and i["cls"].startswith("NavigationTabButton")), None), 15, "the screen " + target_name)
     click(inp, target["rect"], cg, "select the screen " + target_name)
-    if CASE == "phone":
+    if CASE in ("phone", "own", "sent"):
         res = wait(lambda r: combo_beside(r, tr("Resolution:")) if label_item(r, tr("Transmission resolution:")) else None, 15,
                    "the phone's Resolution and Transmission resolution")
         tx = combo_beside(report(), tr("Transmission resolution:"))
+        rr = combo_beside(report(), tr("Refresh rate:"))
         facts["phone"] = {"resolutions": res["entries"], "resolutionCurrent": res["currentText"], "transmissions": tx["entries"],
-                          "transmissionCurrent": tx["currentText"]}
+                          "transmissionCurrent": tx["currentText"], "refreshRates": rr["entries"] if rr else None,
+                          "refreshCurrent": rr["currentText"] if rr else None}
         log("phone", **facts["phone"])
         capture("phone")
         click(inp, res["rect"], cg, "open the resolution list")
@@ -397,7 +518,7 @@ def main():
                       "resolutions": res2["entries"] if res2 else None, "automaticFirst": bool(res2 and res2["entries"] and res2["entries"][0] == tr("Automatic"))}
     log("other", **facts["other"])
     capture("other")
-    page.terminate()
+    subprocess.run(["pkill", "-x", "kcmshell6"])
     page.wait(10)
     facts["result"] = "done"
     save_facts()

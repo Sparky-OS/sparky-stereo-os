@@ -1661,6 +1661,38 @@ The iPhone receiver takes KRdp's headset video channel `org.sparky.Headset.Video
 - **FFmpeg**: the HEVC decoder (**Guillaume Martres**, **Mickael Raulet**, **Gildas Cocherel**, **Wassim Hamidouche** and the FFmpeg developers), the VideoToolbox hwaccel (**Sebastien Zwickert** and the FFmpeg developers) and swscale (**Michael Niedermayer** and the FFmpeg developers).
 - **Apple**'s documentation pages "VTDecompressionSessionDecodeFrame", "AVVideoCodecType" and "Encoding video for low-latency conferencing".
 
+## A new picture size within a session (row 1034, continuation 6)
+
+The headset channel's new picture sizes, in KRdp, the iPhone arm, the Android app and KPipeWire, rest on the work of:
+
+- **KRdp**: KDE's RDP server (**Aleix Pol Gonzalez**, **Arjen Hiemstra** and the KRdp contributors), whose headset channel (credited above) now offers and acknowledges pictures of another size.
+- **KPipeWire**: the KPipeWire contributors' encoders and **Nick Haghiri**'s upstream commits b33eaf22 and 78bb6a42 (the encoder rebuilt when the stream is resized), on which the shared CUDA device of branch `order1034-nvenc-device` sits.
+- **FreeRDP**: the Android client and the generic dynamic channel plugin credited above (**Marc-André Moreau**, **Armin Novak**, **Martin Fleisz**, **David Fort**, **Thincast Technologies** and the FreeRDP contributors), changed by Flat Headset's patch 0023.
+- **FFmpeg**: the HEVC decoder, swscale and the VideoToolbox hwaccel credited above, and the FFmpeg developers' `hevc_nvenc` encoder and CUDA hardware device context (`av_hwdevice_ctx_create`, `hw_device_ctx`).
+- **ITU-T**: Recommendation H.265 (01/2026), clauses 7.3.2.2.1, 7.3.3, 7.4.2 and 7.4.3.2.1 with table 6-1, which KRdp's reader of a key frame's picture size follows.
+- **The Android Open Source Project**'s reference pages for `MediaCodec` (its states: `stop()` back to Uninitialized, `configure()` again; `INFO_OUTPUT_FORMAT_CHANGED`) and `MediaCodecInfo.VideoCapabilities` (`areSizeAndRateSupported`, `getSupportedWidths`).
+- **Apple**'s VideoToolbox documentation (`VTDecompressionSessionCanAcceptFormatDescription` and the decompression session's workflow), which the iPhone arm's decoder reopen at a new size follows.
+
+## The stream at the panel's size (row 1034, continuation 7)
+
+The stream that never leaves above the phone's panel, and the iPhone arm's H.264 fit, rest on the work of:
+
+- **KWin**: the screencast plugin (**Aleix Pol Gonzalez**, **Vlad Zahorodnii**, **Red Hat Inc**, from its copyright lines), and **David Edmundson**'s merge request !7932 ("screencast: Resizable Virtual Monitors"), whose stream side (the negotiated size read in `onStreamParamChanged`, a size range in `buildFormat`) is the model of our canvas; its output resize is not carried.
+- **KPipeWire**: **David Edmundson**'s 2706ba68 ("Support size requests") and **Zhongli Wu**'s 72b3776a ("Apply a requested size set before starting"), carried as they are, on the KPipeWire contributors' streams (**Aleix Pol Gonzalez**, **Red Hat Inc**).
+- **PipeWire**: the SPA format negotiation (`spa_pod_filter_prop`, filter.h), whose rule that the filter's default wins inside the producer's range makes a consumer's request work, by the PipeWire developers (**Wim Taymans** and the PipeWire contributors).
+- **FreeRDP**: the client core's GDI and graphics pipeline (`gdi_resize`, the reset that calls the client's `DesktopResize`), credited above (**Marc-André Moreau**, **Armin Novak** and the FreeRDP contributors).
+
+## The packages of a phone's screen sent at its own size (row 1034, continuation 9)
+
+The mode list, automatic mode, the transmission size on the screen's page and the stream at that size rest on the work of:
+
+- **plasma-wayland-protocols**: the output device and output management protocols of the KDE Plasma Wayland Protocols contributors, whose version numbers the edition's additions follow.
+- **KWin**: the output configuration store, the virtual backends and the output device protocol (**Xaver Hugl**, **Vlad Zahorodnii**, **David Edmundson**, **Roman Gilg** and the KWin contributors), and the screencast plugin credited above.
+- **libkscreen** and **KScreen**: **Daniel Vrátil**, **Sebastian Kügler**, **Alejandro Fiestas Olivares**, **Aleix Pol Gonzalez**, **David Redondo**, **Xaver Hugl** and the KScreen contributors; KScreen's translators, whose words for "Resolution", "Automatic" and the page's own name the new sentences reuse in nine languages.
+- **KPipeWire** and **KRdp**: the commits credited above, packaged.
+- **PipeWire**: `spa_pod_filter_prop` and `spa_pod_compare_value` (filter.h, compare.h), read to see why a consumer's request is a default and not a bound (**Wim Taymans** and the PipeWire contributors).
+- **FreeRDP**: **Armin Novak**'s 5f89037488aa ("[c23] fix gcc compatibility issues"), carried unchanged in the iPhone arm's core so the host core builds with GCC 16.
+
 ## iStereoVR on the iPhone (row 762i, part 2)
 
 The iPhone's tracked mode, iStereoVR, and the row 1077 to 1079 changes of the same app rest on the work of:

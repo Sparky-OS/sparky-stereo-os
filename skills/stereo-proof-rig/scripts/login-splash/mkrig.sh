@@ -14,7 +14,7 @@ NAME=${NAME_PREFIX:-splash-rig}-mk-$$
 SAFE_TAG=${TAG//:/-}; SAFE_TAG=${SAFE_TAG//\//-}
 LOGS=${LOGS:-$PWD/rig-build-$SAFE_TAG}; mkdir -p "$LOGS"
 extra=(); [ -n "$EXTRA" ] && extra=(--mount "type=bind,src=$(cd "$EXTRA" && pwd),dst=/extra,readonly")
-docker run --name "$NAME" --ulimit core=1 --platform linux/amd64 --cpus 4 \
+docker run --name "$NAME" --pull=never --ulimit core=1 --platform linux/amd64 --cpus 4 \
 	--mount type=bind,src=/etc/ssl/certs/ca-certificates.crt,dst=/run/host-ca.crt,readonly \
 	--mount "type=bind,src=$HTTPS_ONLY_APT,dst=/run/https-only-apt.sh,readonly" \
 	--mount "type=bind,src=$REPO,dst=/repo,readonly" --mount "type=bind,src=$CONF,dst=/aptconf,readonly" "${extra[@]}" \
@@ -33,7 +33,7 @@ cp /aptconf/sparky-stereo-deb-multimedia.sources /etc/apt/sources.list.d/
 sh /run/https-only-apt.sh
 apt-get -y update > /logs/update2.txt 2>&1
 PKGS="kwin-wayland plasma-workspace plasma-desktop kactivitymanagerd sparky-stereo-look plasma-theme-oxygen libkf6config-bin libkscreen-bin qdbus-qt6 dbus-bin dbus-daemon dbus-x11 python3-gi gir1.2-glib-2.0 python3-numpy python3-pil wayland-utils xwayland libstereo-declare1 qml6-module-qtquick fonts-dejavu-core locales ${EXTRA_PACKAGES:-}"
-apt-get -y -o Acquire::Retries=5 dist-upgrade > /logs/dist-upgrade.txt 2>&1
+apt-get -y -o Acquire::Retries=5 --allow-downgrades dist-upgrade > /logs/dist-upgrade.txt 2>&1
 apt-get -y -o Acquire::Retries=5 --no-install-recommends install $PKGS > /logs/install.txt 2>&1 || { tail -30 /logs/install.txt; exit 1; }
 # a base image made by this script keeps an empty /extra mount point: install only when debs are there
 if ls /extra/*.deb > /dev/null 2>&1; then apt-get -s --no-install-recommends install /extra/*.deb > /logs/extra-simulate.txt 2>&1; apt-get -y --no-install-recommends install /extra/*.deb > /logs/extra.txt 2>&1 || { tail -30 /logs/extra.txt; exit 1; }; fi

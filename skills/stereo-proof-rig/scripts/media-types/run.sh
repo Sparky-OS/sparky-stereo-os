@@ -6,7 +6,8 @@
 #   STEP session     session.sh over LIST into OUT/session (Stereo KWin --virtual, PipeWire with a null sink)
 #   STEP decoder     decoder-row.sh over ROW_FILE into OUT/row (a memory filesystem while it runs, then copied)
 #   STEP shell       a command given in CMD
-# Env: CARD (none: Mesa's software renderer; nvidia: CDI nvidia.com/gpu=0; amd: /dev/dri/renderD128 with RENDER_GID),
+# Env: CARD (none: Mesa's software renderer; nvidia: CDI nvidia.com/gpu=0; amd: /dev/dri/renderD128 with RENDER_GID;
+#      both: the two together),
 #      LIMIT (seconds; the container is stopped after it, default 1800), WAIT, REC, KSD, SHIFT (session.sh), NAME_PREFIX,
 #      CONTAINER_IDS (file the container's full ID is added to), STAGE_DEBS (folder of .deb files installed first, as root,
 #      with dpkg; for a row on staged packages).
@@ -20,6 +21,8 @@ gpu=(); user=(--user 1000:1000); caps=(--cap-add SYS_NICE)
 case ${CARD:-none} in
 	nvidia) gpu=(--device nvidia.com/gpu=0 --group-add "${RENDER_GID:?render group id}") ;;
 	amd) gpu=(--device /dev/dri/renderD128 --group-add "${RENDER_GID:?render group id}") ;;
+	# a machine with two cards: NVIDIA through CDI and the AMD render node (AMD_NODE), as a hybrid desktop has them
+	both) gpu=(--device nvidia.com/gpu=0 --device "${AMD_NODE:-/dev/dri/renderD128}" --group-add "${RENDER_GID:?render group id}") ;;
 	none) gpu=(-e LIBGL_ALWAYS_SOFTWARE=1) ;; # no render node: KWin cancels every capture (ScreenShot2 Cancelled)
 esac
 stage=(); pre=""
@@ -40,7 +43,7 @@ started=$(date -u +%FT%TZ)
 timeout --kill-after=20 "${LIMIT:-1800}" docker run --rm --cidfile "$OUT/cid-$STEP" --name "$NAME" --pull=never --ulimit core=1 --platform linux/amd64 --cpus 4 --network none \
 	--shm-size 1g "${user[@]}" "${caps[@]}" "${gpu[@]}" "${stage[@]}" "${listm[@]}" \
 	-e "WAIT=${WAIT:-8}" -e "REC=${REC:-5}" -e "KSD=${KSD:-}" -e "SHIFT=${SHIFT:-}" -e "PRIVACY_ASKED=${PRIVACY_ASKED:-1}" \
-	-e "ROW_FILE=${ROW_FILE:-}" -e "COPY_BACK=${COPY_BACK:-}" -e "VLC_HW=${VLC_HW:-}" -e "PLAYERS_GPU=${PLAYERS_GPU:-}" -e "OPEN_WITH=${OPEN_WITH:-}" -e "START_AT=${START_AT:-4}" -e "MEASURE=${MEASURE:-20}" \
+	-e "ROW_FILE=${ROW_FILE:-}" -e "COPY_BACK=${COPY_BACK:-}" -e "VLC_HW=${VLC_HW:-}" -e "PLAYERS_GPU=${PLAYERS_GPU:-}" -e "DESKTOP_CARD=${DESKTOP_CARD:-}" -e "ROW_LANG=${ROW_LANG:-}" -e "OPEN_WITH=${OPEN_WITH:-}" -e "START_AT=${START_AT:-4}" -e "MEASURE=${MEASURE:-20}" \
 	--tmpfs /run/row:rw,size=1g,mode=1777 \
 	--mount "type=bind,src=$SAMPLES,dst=/samples,readonly" --mount "type=bind,src=$PROBE,dst=/probe,readonly" \
 	--mount "type=bind,src=$HERE,dst=/media-types,readonly" --mount "type=bind,src=$TOOLS,dst=/tools,readonly" \

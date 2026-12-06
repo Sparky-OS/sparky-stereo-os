@@ -38,6 +38,9 @@ main() {
 	for i in $(seq 1 160); do test -S "$XDG_RUNTIME_DIR/w" && break; sleep .25; done
 	sleep 2
 	export WAYLAND_DISPLAY=w DISPLAY=:0
+	# D-Bus started before KWin: the portal's KDE and KWallet backends need the display in its activation environment,
+	# or each aborts at start (signal 6); with it a type no program takes opens the portal's chooser, as a person sees
+	dbus-update-activation-environment WAYLAND_DISPLAY DISPLAY XDG_RUNTIME_DIR XDG_CURRENT_DESKTOP > "$OUT/logs/dbus-env.log" 2>&1
 	if [ -n "${KSD:-}" ]; then for a in $KSD; do kscreen-doctor "$a" >> "$OUT/logs/ksd.log" 2>&1; sleep 1.5; done; fi
 	if [ -n "${SHIFT:-}" ]; then
 		# a 3D screen: the output's side by side 3D twin mode (KWIN_VIRTUAL_STEREO_MODES), as Display Settings sets it

@@ -14,16 +14,18 @@
 # Env: START_AT (default 4), MEASURE (default 20), COPY_BACK (true|false: the person's [Decoding] CopyBack in
 #      ~/.config/sparky-stereo-graphicsrc, as the Graphics page writes it; unset: nothing written), VLC_HW (the
 #      [avcodec] avcodec-hw value in VLC Stereo's vlcrc; unset: VLC's own default, any), PLAYERS_GPU (the Graphics
-#      page's [Render] Players, an id of sparky-stereo-gpu-env --list), TOOLS, HERE.
+#      page's [Render] Players, an id of sparky-stereo-gpu-env --list), DESKTOP_CARD (amd: KWin on the AMD card when the
+#      container has both, kwin-card.txt says which), ROW_LANG (the session's LANG, default C.UTF-8), TOOLS, HERE.
+# gpu-fds.txt and gpu-libs.txt say on which card the player draws and decodes (see below).
 set -u
 FILE=${1:?file}; OUT=${2:?out}
 HERE=${HERE:-$(cd "$(dirname "$0")" && pwd)}; TOOLS=${TOOLS:-$HERE/..}
 R=/run/row; mkdir -p "$R/logs" "$OUT"
-export HOME=$R/home XDG_RUNTIME_DIR=/tmp/rt-$$ LANG=C.UTF-8
+export HOME=$R/home XDG_RUNTIME_DIR=/tmp/rt-$$ LANG=${ROW_LANG:-C.UTF-8}
 mkdir -p "$HOME/.config/vlc-stereo" "$XDG_RUNTIME_DIR"; chmod 700 "$XDG_RUNTIME_DIR"
 export XDG_CURRENT_DESKTOP=KDE KDE_FULL_SESSION=true KDE_SESSION_VERSION=6 XDG_SESSION_TYPE=wayland XDG_MENU_PREFIX=plasma-
 export KWIN_SCREENSHOT_NO_PERMISSION_CHECKS=1 KWIN_WAYLAND_NO_PERMISSION_CHECKS=1
-export QT_LOGGING_RULES="kwin_scripting.debug=true;js.debug=true"
+export QT_LOGGING_RULES="kwin_scripting.debug=true;js.debug=true;kwin_core.debug=true"
 export PIPEWIRE_RUNTIME_DIR=$XDG_RUNTIME_DIR PULSE_RUNTIME_PATH=$XDG_RUNTIME_DIR/pulse
 set +u; for f in /etc/xdg/plasma-workspace/env/*.sh; do [ -r "$f" ] && . "$f"; done; set -u
 printf '[core]\nfile-logging=1\nlogfile=%s/logs/vlc.log\nlog-verbose=2\n[qt]\nqt-privacy-ask=0\n' "$R" > "$HOME/.config/vlc-stereo/vlcrc"
@@ -37,9 +39,13 @@ main() {
 	sleep 1.5; wireplumber > "$R/logs/wireplumber.log" 2>&1 & pipewire-pulse > "$R/logs/pulse.log" 2>&1 & sleep 1.5
 	pw-cli create-node adapter '{ factory.name=support.null-audio-sink node.name=rig-null media.class=Audio/Sink object.linger=true audio.position=[FL FR] }' > "$R/logs/sink.log" 2>&1
 	sleep 1; pactl set-default-sink rig-null 2>> "$R/logs/sink.log"
-	kwin_wayland --virtual --xwayland --socket=w --width 1920 --height 1080 > "$R/logs/kwin.log" 2>&1 &
+	# DESKTOP_CARD=amd: KWin's virtual backend takes the first node of /dev/dri that starts EGL (the NVIDIA one in a
+	# container given both); with Mesa's EGL vendor alone the NVIDIA node fails and KWin draws on the AMD card
+	kwin_env=(); [ "${DESKTOP_CARD:-}" = amd ] && kwin_env=(env __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/50_mesa.json)
+	"${kwin_env[@]}" kwin_wayland --virtual --xwayland --socket=w --width 1920 --height 1080 > "$R/logs/kwin.log" 2>&1 &
 	for i in $(seq 1 160); do test -S "$XDG_RUNTIME_DIR/w" && break; sleep .25; done
 	sleep 2; export WAYLAND_DISPLAY=w DISPLAY=:0
+	grep -m1 'Added render device' "$R/logs/kwin.log" > "$R/kwin-card.txt"
 	kbuildsycoca6 > "$R/logs/sycoca.log" 2>&1
 	parecord -d rig-null.monitor --file-format=wav --format=s16le --rate=48000 --channels=2 "$R/rec.wav" 2>/dev/null & rp=$!
 	t0=$(date +%s.%N)
@@ -56,6 +62,17 @@ main() {
 	sleep 2; python3 "$TOOLS/capture.py" "$R/cap.png" > "$R/cap.json" 2>> "$R/logs/capture.log"
 	python3 "$TOOLS/kwin_windows.py" "$R/logs/kwin.log" > "$R/windows.json" 2>> "$R/logs/capture.log"
 	python3 -c "import time; time.sleep(max(0, ${MEASURE:-20} - (time.time() - $ta)))"; b=$(sample); tb=$(date +%s.%N)
+	# on which card the player works: each GPU file it holds with the kernel's fdinfo (drm-pdev names the card,
+	# drm-engine-* the nanoseconds each engine ran for this file: dec/vcn is the video decoder), and the decoder
+	# drivers it mapped (radeonsi or nvidia VA-API, libvdpau_nvidia, NVIDIA's libnvcuvid for NVDEC)
+	if [ -n "$pid" ]; then
+		for fd in /proc/$pid/fd/*; do
+			t=$(readlink "$fd" 2>/dev/null) || continue
+			case $t in /dev/dri/*|/dev/nvidia*) ;; *) continue ;; esac
+			printf '%s\t%s\t%s\n' "${fd##*/}" "$t" "$(grep -E '^drm-(driver|pdev|engine-[a-z]+):' "/proc/$pid/fdinfo/${fd##*/}" 2>/dev/null | tr -s ' \t' ' ' | tr '\n' ';')"
+		done > "$R/gpu-fds.txt"
+		grep -o -E '/[^ ]*(drv_video|vdpau|nvcuvid|libcuda\.so|libEGL_[a-z]+|libGLX_[a-z]+|dri/[a-z0-9_]+)[^ ]*' "/proc/$pid/maps" | sort -u > "$R/gpu-libs.txt"
+	fi
 	python3 - "$a" "$b" "$ta" "$tb" "$(getconf CLK_TCK)" "$(nproc)" "${pid:-}" > "$R/load.json" <<'PY'
 import json, sys
 a, b = [list(map(float, x.split())) for x in sys.argv[1:3]]
@@ -69,9 +86,9 @@ PY
 	kill $(jobs -p) 2>/dev/null; sleep 1
 }
 export -f main
-export FILE R HERE TOOLS START_AT MEASURE
+export FILE R HERE TOOLS START_AT MEASURE DESKTOP_CARD
 dbus-run-session -- bash -c main
-grep -i -E 'avcodec warning|hw decoder|copy-back|software decoding|Default decoder GPU|media-gpu-route|trying format|using .*(decoder|converter|vout|video output)|vaapi|vdpau|nvdec|cuda|precision|cannot be reused|failed to' "$R/logs/vlc.log" 2>/dev/null | head -60 > "$R/vlc-decoder.txt"
+grep -i -E 'avcodec warning|hw decoder|copy-back|software decoding|Default decoder GPU|media-gpu-route|decoding-said|another GPU|chosen for players|trying format|using .*(decoder|converter|vout|video output)|vaapi|vdpau|nvdec|cuda|precision|cannot be reused|failed to|GL_RENDERER|renderer|render node' "$R/logs/vlc.log" 2>/dev/null | head -80 > "$R/vlc-decoder.txt"
 grep -c -i 'too late' "$R/logs/vlc.log" > "$R/late.txt" 2>/dev/null
 python3 "$HERE/patterns.py" level "$R/rec.wav" > "$R/sound.json" 2>/dev/null || echo '{"rms_dbfs": null}' > "$R/sound.json"
 rm -rf "$R/home/.cache"; cp -a "$R/." "$OUT/"; rm -rf "$XDG_RUNTIME_DIR"

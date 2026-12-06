@@ -2,6 +2,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # rig-mode-change-report.py ROW_FOLDER [MAX_GAP_MS]: did the picture follow a size change during a row (row 1034, trap 16)?
 # Prints one JSON object; exit 0 when the picture followed, 1 when it did not.
+# FH_RIG_EXPECT_SIZE=WxH (row 1034, continuation 7): the stream keeps the size its consumer asked for (KWin fits the
+# output's picture into it); exit 0 only when every picture the receiver and the encoder saw had that size, with the
+# same gap limit, the same eye matching and frames after the last step.
 #
 # The encoder's side, by card:
 #   VA-API: FFmpeg's trace gives every input frame ("Input frame: WxH (PTS)", PTS in milliseconds): sizes and input gaps.
@@ -81,6 +84,13 @@ for m in re.finditer(r"HEVC Main (\d+)x(\d+) at|the picture is (\d+)x(\d+) from 
     w, h = next((m.group(i), m.group(i + 1)) for i in (1, 3, 5) if m.group(i))
     if not receiverSizes or receiverSizes[-1] != w + 'x' + h:
         receiverSizes.append(w + 'x' + h)
+# H.264 (no HEVC size lines): the app's desktop is the panel it connected with, and any desktop size it refused.
+if not receiverSizes:
+    appLog = text('flat-headset.log')
+    for m in re.finditer(r'desktop connection starting for a panel of (\d+)x(\d+)|desktop of (\d+)x(\d+) (?:refused|fitted)', appLog):
+        w, h = (m.group(1), m.group(2)) if m.group(1) else (m.group(3), m.group(4))
+        if not receiverSizes or receiverSizes[-1] != w + 'x' + h:
+            receiverSizes.append(w + 'x' + h)
 steps, stepTimes = [], []
 for line in text('at.log').splitlines():
     steps.append(line.strip())
@@ -102,4 +112,9 @@ reached = len(receiverSizes) > 1 if receiverSizes else len(set(encoderSizes)) > 
 eyes = bool(during) and len(matched) >= 0.95 * len(during) and distinct >= 0.9 * len(during)
 followed = (reached and not any(g[1] > limit for g in gaps) and not any(g[1] > limit for g in receiverGaps)
             and len(after) >= 60 and eyes)
+expectSize = os.environ.get('FH_RIG_EXPECT_SIZE', '')
+if expectSize:
+    kept = (bool(receiverSizes) and set(receiverSizes) == {expectSize} and set(encoderSizes) <= {expectSize}
+            and not any(g[1] > limit for g in gaps) and not any(g[1] > limit for g in receiverGaps) and len(after) >= 60 and eyes)
+    sys.exit(0 if kept else 1)
 sys.exit(0 if followed else 1)

@@ -260,6 +260,60 @@ Upstream's rule for a window the person moved: it is not thrown back to the scre
 KWin 6.8's rule centres and confines the first, oversized step (to (0, 0), or (−960, 0)), and the fitted size then grows about that window's centre, which lies below the screen's middle; a program that resizes once ends centred and inside (the 720p row).
 The fix is one resize to the fitted size in VLC, not a placement in KWin.
 
+## What continuation 11 found: VLC Stereo's one resize (vlc +stereo3d29)
+
+**Symptom:** with Stereo KWin +stereo3d74 and VLC Stereo +stereo3d28 on a 1920x1080 screen, a 1920x1080 film's window ends at (103.5, 58), 52 pixels below the screen, and a 3840x2160 film's at (103.5, 598), 592 pixels below; a 720p film's window stands centred and inside.
+**Cause:** VLC 3.0 resizes the window twice when a film starts. `MainInterface::getVideoSlot()` (`modules/gui/qt/main_interface.cpp`) resized the video widget, and with it the window, to the size the core created the video window with: the picture's visible size (`wcfg.width = cfg->fmt->i_visible_width` in `src/video_output/video_output.c`, under the core's own "TODO: take pixel A/R, crop and zoom into account"), neither fitted to the screen nor corrected for its sample aspect ratio.
+The display then asks for its real size as it attaches to the window (`vout_display_window_Attach()` calls `vout_window_SetSize()`), and `setVideoSize()` (patch 0056) fits that one to the screen, about 10 ms later.
+KWin 6.8's rule (+stereo3d74) confines the oversized first window to the screen's top left and grows the fitted one about that window's centre, which lies below the screen's middle.
+A film whose sample aspect ratio is not 1:1 (a full side by side film with 1:2, a DVD) gets two different sizes even when both fit the screen.
+**How found:** `geotrace.py` in a `winrow.sh` row (every frame geometry of the window, with KWin's clock in milliseconds), VLC's own log (`Video size fitted ...` twice: two size requests of the display, and before them a resize with no log line of its own), then the core's `vout_display_window_Attach()`; the 3D film's row showed the second cause (`original format sz 2560x720 ... sar 1:2`, first step 2560x830).
+**Upstream:** nothing on VLC's 3.0.x branch since 3.0.24 touches either file (GitHub mirror, 2026-12-07); VideoLAN's tracker answers automated clients with a bot check. VLC 4 creates its video window without a size and asks for one size computed with the aspect ratio, crop and zoom (`vout_display_ResizeWindow()` in `src/video_output/video_window.c`), and its Qt interface resizes nothing when the video window is enabled; that core rework is not a commit 3.0 can take, so 0057 takes its interface's rule.
+**Fix:** VLC Stereo +stereo3d29, patch 0057: `getVideoSlot()` no longer resizes; the window takes its size from the display's request only, fitted by 0056. With "Resize interface to video size" off nothing changes (that path never resized there).
+A first form that fitted the first size too (`fittedVideoSize()` in both places) was dropped before it was packaged: the 3D film still made two steps.
+**Rows, red on +stereo3d28 and green on +stereo3d29** (both with KWin +stereo3d74; AMD card alone, 1920x1080, `winrow.sh` with `geotrace.py` first, single rows of 15 to 28 s; each geometry is KWin's frame geometry, `+` the window as it appears):
+
+| Row | +stereo3d28 | +stereo3d29 |
+|---|---|---|
+| 1920x1080 film | +600x448 at (660, 316), 1920x1190 at (0, 0), 1713x1074 at (103.5, 58): 52 px below | +600x448, 1713x1074 at (103.5, 3): one step, inside |
+| 3840x2160 film | +600x448, 3840x2270 at (−960, 0), 1713x1074 at (103.5, 598): 592 px below | +600x448, 1713x1074 at (103.5, 3) |
+| 1280x720 film | +600x448, 1280x830 at (320, 125) | the same |
+| full side by side 2560x720 film (sample aspect 1:2) in a 3D mode, `vlc-stereo FILE` | +600x448, 2560x830 at (−320, 125), 1713x1074 at (103.5, 3); eyes shifted −32 px, 2.09 % of pixels differ | +600x448, 1713x1074 at (103.5, 3); the same eyes (the sample's 24 px at 1280 per eye, shown 1713 wide, predicts 32) |
+| minimal view (`--qt-minimal-view`), 1920x1080 film | +600x366 at (660, 357), 1920x1108 at (0, 0), 1859x1074 at (30.5, 17): 11 px below | +600x366, 1859x1074 at (30.5, 3) |
+| full screen (`--fullscreen`) | 1920x1080 at (0, 0) | the same |
+| a 1080p film opened while a 720p film plays (the window is reused: only the display's request) | 1280x830 at (320, 125), then 1713x1074 at (103.5, 3) | the same |
+| a 720p film opened while a 1080p film plays | first film 52 px below, then 1280x830 at (320, 180) | first film inside, then 1280x830 at (320, 125) |
+| `glxgears -stereo` (X11, doubled by KWin) in a 3D mode | not run | 300x328 at (810, 376), 7.85 % differ: KWin +stereo3d74's place and eyes unchanged |
+
+VLC's own log says `Video size fitted to the screen's 1920x1080: 1713x964` twice in both builds: the display asks twice; the resize removed had no log line of its own, which is why only the geometry trace shows it.
+
+
+## What continuation 12 found: thumbnails for a Canon CR3, a FLAC's picture of any type and Radiance HDR (libkdcraw +stereo3d1, kio-extras +stereo3d2)
+
+The rows are `run.sh IMAGE SAMPLES PROBE OUT probe LIST` (no card: the probe draws nothing), red on the published set and green with `STAGE_DEBS` holding libkdcrawqt6-5 26.04.0-1+stereo3d1+lc1, kio-extras and kio-extras-data 4:26.08.3-1+stereo3d2+lc1; a third row runs green over a copy of the red row's folder, so over the cache the published set left (2026-12-07 11:57 to 12:05 UTC).
+Each cache is read with [`thumbkeys.py`](../../stereo-proof-rig/scripts/media-types/thumbkeys.py): size, stereo key, generator and a hash of the pixel data, line by line between the rows.
+
+**A Canon CR3 photo.** Symptom: no thumbnail in Dolphin; Gwenview opens it, and an ARW, ORF, NEF and the iPhone's DNG have one.
+Cause: kdegraphics-thumbnailers' `rawthumbnail` asks libkdcraw's `KDcraw::loadEmbeddedPreview()`, which refuses a file whose extension is not in `rawFiles()`, a list compiled into the library; `*.cr3` is not in 26.04.0.
+How found: a 25-line program calling `loadEmbeddedPreview()` and printing whether each file's extension is listed (`listed=no preview=none` for the CR3 alone); it is the build tree's `sparky-os/packages/libkdcraw/tests/cr3-embedded-preview`.
+Fix: upstream's b5ed7c4e (Dmytro Melomanych, KDE bug 489045, in 26.11.80 and the 26.12 branch), carried unchanged in libkdcraw 26.04.0-1+stereo3d1, the edition's first build of that library (how such a first build is made: skill edition-packaging, the first-build section of `a-debian-base-library-with-one-upstream-commit.md`).
+Red and green: the reproducer `listed=no preview=none`, then `listed=yes preview=6000x4000` with the same binary; the probe gives no thumbnail, then a 256x170 one ("RAW Photo Camera Files").
+
+**A FLAC whose picture is not marked as the front cover.** Symptom: no thumbnail for a FLAC whose picture block has the type Other (0), which many taggers write, nor for one whose picture sits in its Vorbis comment (`METADATA_BLOCK_PICTURE`); the same picture as a front cover (3), an MP3's and an M4A's cover gave one.
+Cause: kio-extras' audio thumbnailer took only a picture block of the type FrontCover.
+How found: the samples' own block headers (a few lines of Python over the FLAC metadata blocks), then `audiocreator.cpp`.
+Fix: upstream's bc8424f6 (Méven Car, KDE bug 460018: the front cover first, else the first picture that loads, from the blocks, then from the Vorbis comment) with 59b0a050 (Albert Astals Cid, the invalid file refused first; trap 39 says why both), in kio-extras 4:26.08.3-1+stereo3d2.
+Red and green: type 0 and a picture in the comment: none, then 256x144 with the pixel hash of the front-cover file's; a FLAC with no picture and an invalid one: none in both, and the thumbnail worker did not crash.
+
+**A Radiance HDR picture.** Symptom: no thumbnail for a `.hdr` file (`image/x-hdr`, a type of KDE's `kde6.xml`), which Gwenview shows.
+Cause: the image thumbnailer reads through Qt's readers, so through KImageFormats' `kimg_hdr`, but a thumbnailer gets only the types its JSON lists, and none lists `image/x-hdr`.
+How found: `media-probe --thumbnailers` (no plugin names the type), then `imagethumbnail.json`; nothing upstream lists it (kio-extras master, its merge requests and KDE's tracker, 2026-12-07).
+Fix: our one line, `image/x-hdr` in `imagethumbnail.json` (patch `kio-extras-radiance-hdr-thumbnail.patch`).
+Red and green: none, then 256x144 showing the four quadrants (`patterns.py find`), lighter than the PNG's, as `kimg_hdr` reads the file.
+
+**Controls, unchanged in all three rows:** a JPEG, a PNG, a 16-bit TIFF, a DDS, an OpenEXR, two films, four other makers' raws and two covered sound files keep the same size, generator and pixel hash; the MPO, the JPS, the PNS with `sTER`, the Matroska with `StereoMode` and the MP4 with `st3d` and the SEI stay 256x72 `sideBySideLeftFirst` pairs with the same pixels.
+Over the published set's cache the three kinds get their thumbnails at the next look: KIO keeps no record of a thumbnail that failed (the red cache had 19 thumbnails for 25 files and no `fail/` folder), so neither thumbnailer's `ThumbnailerVersion` is raised.
+
 
 ## Traps
 
@@ -377,3 +431,12 @@ The fix is one resize to the fitted size in VLC, not a placement in KWin.
 35. **A row's script changed while the row runs.** bash reads a script as it goes, by byte offset: a shell that waits in `dbus-run-session` (session.sh inside the container, from the bind-mounted skill folder) or in `docker run` (run.sh on the host) goes on reading the changed file at its old offset, in the middle of other lines. Change `session.sh`, `decoder-row.sh` or `run.sh` only when no row of them runs, or work on a copy.
     Putting the file back does not save the row: an edit written in place changes the very file the shells have open, and `git checkout` then puts a new file at the path, so they go on reading the edited one. Met on 2026-12-07: a 10-minute session ended with no `rows.jsonl` (its copy out of `/run/row` never ran) and run.sh wrote no line to `rows.tsv`; the row had to run again.
 36. **A decoder row never shows the privacy question.** `decoder-row.sh` writes its own vlcrc with `qt-privacy-ask=0` (for VLC's log); measure the first start with `session.sh` (`PRIVACY_ASKED=0`, `VLCRC=none` or `VLCRC_SEED`), whose captures and `windows.json` show the window.
+37. **A row image made with `docker commit -q` is never made.** Symptom: `unknown shorthand flag: 'q' in -q` after the staged packages installed, and a script under `set -e` stops before the commit, leaving its container.
+    Cause: this Docker client's `commit` has no `-q`.
+    Fix: `docker commit NAME IMAGE`, then `docker rm NAME`; record the container's ID first.
+38. **A step that only the geometry trace shows.** VLC logs the display's size requests (`Video size fitted ...`, `Logical video size ...`) but not `getVideoSlot()`'s resize, so the log of a two-step start reads like one size; count the steps in `geotrace.txt`, never in VLC's log.
+39. **bc8424f6 alone would crash the audio thumbnailer on an invalid FLAC.** Symptom (read, not run): for a FLAC file whose last metadata block runs past the end of the file, after its Vorbis comment, TagLib 2.3.2 answers `isValid=0 hasXiphComment=1 xiphComment()=(nil)`, and bc8424f6's new `file.xiphComment()->pictureList()` dereferences that null; KIO Extras 26.08.3 never asked for a FLAC's comment.
+    Cause: `hasXiphComment()` reads the raw comment data the scan kept, while `xiphComment()` gives the tag only for a valid file.
+    Fix: carry upstream's 59b0a050 (Albert Astals Cid, three days later on master: an invalid file fails before any lookup) with bc8424f6. Found: a small TagLib program (`flacstate.cpp` in the lane's evidence) on the made file, before the build; the green row gives no thumbnail for that file and no crash.
+40. **A sample for "picture in the Vorbis comment".** No writer on the image puts one there; append `METADATA_BLOCK_PICTURE=` and the base64 of a picture block's data to the comment block (its count of comments raised by one), as the FLAC format's Vorbis comment convention has it.
+

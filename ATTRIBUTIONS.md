@@ -1739,6 +1739,12 @@ The proofs before milestone 3 and its reconcile and instruments rest on the work
 - The link shaping is a user-space relay written for the rig on **Python**'s `asyncio` (the Python Software Foundation and its contributors); the kernel's `netem` and `tbf` queueing disciplines (the Linux networking developers) were deliberately not loaded.
 - The separation row uses **Gwenview** (the Gwenview contributors) as the edition packages it.
 
+## The steering inside a transmission resolution (row 1034, continuation 17)
+
+- **FFmpeg** (the FFmpeg developers): `vaapi_encode.c` (the rate-control parameters taken at open and sent with each IDR, `max_qp` from `qmax`), `nvenc.c` (`reconfig_encoder`: a new bit rate in place forces an IDR; the maximum QP only in VBR with both bounds), `libx264.c`, `libx265.c` and `libopenh264enc.c` (`qmax` mapped to each library's ceiling), read in FFmpeg 9.1 as the edition ships it; nothing carried.
+- **KPipeWire** (KDE): the encoders' fixed key-frame intervals and rate options by their authors (**Aleix Pol Gonzalez**, **Arjen Hiemstra**), which the edition's r1034-0011 and r1034-0012 make settable.
+- **The four test contents**, as listed in skill `3d-to-vr`'s `references/headset-stream-quality.md`: "Hopetoun falls.jpg" by **Diliff** (CC BY-SA 3.0), "Tears of Steel" by the **Blender Foundation** (CC BY 3.0), "Xonotic gameplay.png" by **OliwierJaszczyszyn** (GPL), and the edition's own desktop.
+
 ## The headset stream's window, H.264 colour on NVENC and the NVENC route's cost (row 1034, continuation 14)
 
 - **KRdp** (KDE): **Shouvik Kar**'s b1353b8 ("VideoStream: size the in-flight window from the measured producer frame rate"), read as the lead for the headset channel's window; **Arjen Hiemstra** wrote the window helper the edition's `InFlightWindow_p.h` adapts and chose the H.264 Baseline profile KRdp asks (62a901c6, 2023), kept.

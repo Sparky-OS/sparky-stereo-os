@@ -425,6 +425,66 @@ The line in the person's language on the phone's picture, the same place in both
 What the rows show: the search starts at the desktop's size, steps down only on what the phone acknowledged, takes the second numbers only when no size holds 60, stops for the person's size and an older app, starts again at Automatic and when the card's conversion becomes ready, and keeps one separation at every size it tries. What they do not show: a phone's own rate at any size (the rig's receiver decodes and fits in software; traps 15, 38 and 44), and a decision on a quiet station for the NVIDIA card (no quiet window came during this run).
 
 
+## Milestone 3, step 1 continued: the steering inside a resolution (row 1034, continuation 17, KPipeWire +stereo3d19, KRdp +stereo3d22)
+
+Daniel, 2026-11-30: "the transmission codec, it's too conservative, can be more adaptive pending to high quality preserving latency"; 2026-12-04: "every transmission res must be adaptive inside it's range", "10% compression artifacts max (prefer drop a frame)".
+
+**What each encoder's rate followed, before and now:**
+
+| Encoder | Before (KPipeWire +18, KRdp +21) | Now (KPipeWire +19, KRdp +22) |
+| --- | --- | --- |
+| hevc_vaapi, h264_vaapi | constant bit rate (`rc_mode=CBR`): every picture padded to target / frame rate; the target the panel's ceiling (pixels x refresh x 12 / 100000), lowered only by one RDP auto-detect sample of 64 KB or more | variable bit rate under the target (`rc_mode=VBR`, `max_qp` from `qmax`): a picture that needs fewer bits sends fewer; the target follows the phone's acknowledgements; the quantiser held to the line |
+| hevc_nvenc | `rc=cbr`, padded the same way | `rc=vbr`, `qmin=1`, `qmax` the line (FFmpeg applies NVENC's maximum QP only in VBR with both bounds) |
+| h264_nvenc | `rc=vbr`, `qmax=30` (the edition's `a10-reviewed-sender.patch`) | `rc=vbr`, `qmax` the line |
+| libx264, libx265, libopenh264 (no hardware encoder) | average bit rate with VBV (`b`, `maxrate`, `bufsize`), no padding, no ceiling | the same, with the line as their own ceiling (FFmpeg 9.1 maps `qmax` to x264's `i_qp_max`, x265's `qpmax` and OpenH264's `iMaxQp`); not measured in the rig |
+
+**The steering (`src/RateSteering_p.h`, test `RateSteeringTest`):** once a second (`VideoStream::steeringTick`) the bytes of the frames the target acknowledged (the headset channel's kind 4, the graphics pipeline's FRAME_ACKNOWLEDGE) and their mean delay from writing to acknowledgement; the link's own delay is the least mean delay of the last ten seconds. Two reports later than the link's own delay by more than max(15 ms, half of it) lower the target to 0.9 of what the link delivered; three reports in time (within max(8 ms, a quarter)) with the encoder using at least 0.6 of the target raise it by a quarter, up to the panel's ceiling, never below 256 kbit/s. Every change restarts the encoder at a key frame (VA-API takes its rate only at open; NVENC's own change in place forces an IDR too), so every change is a judged try: one report to settle, two judged; a lowered target is kept when the pictures acknowledged rose by a tenth or the delay fell by a quarter (else undone: the phone, not the link, was the limit, and the quality comes back), a raised one when no report came late and the rate held. An undone try holds the next of its kind 10 s for a lowering, 5 s for a raise, each doubling to 60 s. Ours, not Daniel's words: every constant here.
+
+**The dropped frame:** the encoder's quantiser ceiling is the line of the numbers in force (`TransmissionNumbers::lineQuantizer`, one place): a picture that needs more bits than the target at that quantiser is still sent whole, the link backs up, the headset channel's window (or the graphics pipeline's queue) fills and the encoder is paused: that frame is never encoded. So the steering lowers bits until the line, and past it the rate gives, not the picture.
+
+**The line, measured (skill `stereo-proof-rig`, `scripts/headset-stream-qbench.py`, 1920x1080 at 60, the content panning 4 px a picture, a 1 Mbit/s VBR target so the ceiling binds every picture, the worst tenth of the accepted measure; full table in the lane's evidence):**
+
+| Encoder | 10 % (ordinary) | 5 % (slower hardware) | The photograph one step coarser |
+| --- | --- | --- | --- |
+| hevc_nvenc | 24 (photograph 5.9 %, game 3.7 %) | 23 (1.2 %) | 25: 20.7 % |
+| hevc_vaapi (Renoir, Mesa 26.1.6) | 23 (9.95 %, game 5.4 %) | 22 (2.6 %) | 24: 24.6 % |
+| h264_nvenc | 21 (5.1 %) | 20 (1.3 %) | 22: 10.4 % |
+| h264_vaapi | 22 (9.1 %) | 21 (3.7 %) | 23: 20.0 % |
+
+The photograph decides every value; the desktop, the film and the game hold the line one to three steps coarser. KPipeWire does not say which encoder it opened, so KRdp takes the stricter of the two per codec: HEVC 23 and 22, H.264 21 and 20. At those ceilings a panning photograph needs about 6 to 7.5 Mbit/s at 1920x1080 and 60 a second, a desktop about 1.
+
+**Rows (2026-12-07, the new app, KPipeWire +stereo3d19 installed in the rig image, KRdp's tree with the steering; the desktop content, HEVC; the station's load 1.8 to 4.4, nothing else of the lane running):**
+
+| Row (UTC) | Card, content, link | KRdp | Settled, windows, seconds | Pictures a second after the settle | What the steering did |
+| --- | --- | --- | --- | --- | --- |
+| c17-red (06:45) | AMD, still, 6 Mbit/s and 15 ms | installed +21 (red) | 1920x1080 at 30 (numbers 2) | | constant bit rate: 9.2 to 10.3 KB a picture at every size at 60, 18.9 KB at 30; one auto-detect sample set 4.4 Mbit/s at 0.2 s |
+| review's row (06:3x) | the same | installed +21 | 640x360 at 30, "NOT held by any size", 10, 31.8 | 16.0 over the row | the ceiling, never lowered |
+| c17-t3 (07:30) | AMD, still, 6 Mbit/s and 15 ms | tree | **1920x1080 at 60, held**, 2, 9.8 | 56.5 (+20 on the same link: 22.4) | lowered 14.93 to 5.17 Mbit/s after the first window (27 a second, 220 ms): kept (59.5, 67 ms); the repeat window held 60.5; two raises to 6.46 undone (above the link) |
+| c17-t4 (07:31) | AMD, panning, no limit | tree | 1920x1080 at 60, 1, 4.9 | 60.0 | none |
+| c17-t5 (07:32) | NVIDIA, still, no limit | tree | 1920x1080 at 60, 2, 9.4 | 60.0 | lowered 14.93 to 6.70 after a window of 58.5: kept (60.0) |
+
+**The search's settle time with the steering:** a size the link carries at the ceiling settles in one window (4.9 s from the stream's start: the 2 s lead-in, the steering's 2 s warm-up overlapping it, one 2 s window); a size that needs one lowering settles in 9.4 to 9.8 s (the first window fails, the steering lowers and judges its try in 3 s, the lead-in waits for that judgement, the repeat window holds). The lead-in waits at most 6 s for a try (ours).
+
+**When no size holds either set of numbers** the stream goes back to the picture's own size at the panel's refresh, as before the search, and the server logs "cannot be sent holding either set of numbers at any size, so the stream stays as before the search" (`TransmissionSearchTest::nothingHoldsTheStreamStaysAsBefore`); what the person is told about it is step 2's.
+
+**Traps of the steering:**
+
+47. **Symptom:** on a slow link every transmission size reads the same rate (6 Mbit/s and 15 ms, a still desktop: 23.5 a second from 1920x1080 down to 640x360 at 60, 11.9 at 30), and another run of the same row reads 54 to 58.5 at every size and settles elsewhere.
+   **Cause:** constant bit rate: every picture is padded to target / frame rate whatever its size or content (a still desktop's pictures were 9.2 to 10.3 KB at every size at 60, 18.9 KB at 30), and the target moves at most once, by chance: `PanelBitrate::observe` takes an RDP auto-detect sample only when one frame carried 64 KB or more, which on a headset happened once, on the first H.264 key frame before HEVC took over (row c17-red: "Panel bitrate target 4416000 bits/s, observed delivery 5888 kbit/s" 0.2 s into the session), or never (the review's row: 31 KB a picture at the ceiling).
+   **Fix:** variable bit rate under a target steered by the acknowledgements (above).
+   **Found by:** the relay's delivered bytes per window against the shown pictures (skill `stereo-proof-rig`, `scripts/transmission-window-bits.py ROW`: bytes per shown picture equal to the CBR budget at every size), then grepping the server log for "Panel bitrate target".
+48. **Symptom:** one quantiser does not mean one picture: at QP 23 HEVC on NVENC counts 1.2 % of a photograph's blocks, on VA-API 9.95 %; on H.264 NVENC is the stricter.
+   **Cause:** each encoder spends a quantiser differently (rate-distortion choices, deblocking); a quantiser is a stand-in for the measure only per encoder.
+   **How to read it:** a line is measured per encoder on the four contents with the ceiling binding; where the sender cannot tell the encoder apart, it takes the stricter value.
+49. **Symptom:** with the steering lowered to 3.8 Mbit/s on a 6 Mbit/s link a still desktop reads 57 to 58 pictures a second at every size, and the headset window's line says "at most 180 ms" every second or two.
+   **Cause:** a periodic key frame every 100 pictures on VA-API (60 on NVENC): every 1.7 s a picture many times the others' size takes about 180 ms through the link, the window fills and five pictures are not encoded. Over the headset channel and the graphics pipeline (both reliable) a periodic key frame recovers nothing: one comes at every start, size change, encoder restart and request.
+   **Fix:** KPipeWire's `setKeyFrameInterval()` (r1034-0012), and KRdp asks a headset's encoder for one every 30 s (ours). Row c17-t3 then held 1920x1080 at 60.
+   **Found by:** the window's once-a-second "at most N ms" against the encoder's interval (100 pictures at 60 a second), and the steering's held-back share coming back every other second.
+50. **Symptom:** right after the search settles, the steering lowers a target that was carrying the stream well ("held back 54 % of the second", the delay at the link's own).
+   **Cause:** when the search settles, the headset window starts again from two frames (trap 45), so the stream holds the encoder back while the window grows; the link is not late.
+   **Fix:** a held-back second counts as late only when the acknowledgements also come at least max(5 ms, an eighth of the link's own delay) late (`RateSteering::queued`, test `theSendersOwnWindowIsNotTheLink`).
+   **Found by:** the steering's per-second line in row c17-t2: held back 54 %, delay 58 ms, the link's own 58 ms.
+
 ## The virtual screen, the store and what the person is told (state on 2026-12-06)
 
 - **Since continuation 9** the list, automatic mode and the transmission size are as "The packages" says; what follows is the state before it.

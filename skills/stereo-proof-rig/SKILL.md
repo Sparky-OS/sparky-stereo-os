@@ -238,6 +238,15 @@ KRdp's search measures its target and decides a resolution from it, so a row dec
 - **The person's fixed size as a control:** set it as soon as Display Settings list the phone's screen (retry `kscreen-doctor` until it no longer says "not found": at second 0 the screen does not exist yet and the row silently becomes a search row).
 - **The window's own state:** read KRdp's once-a-second "Headset video window" line beside the search's window lines; a measure taken at "allowance 2" is the window's ramp ([headset-stream-quality.md](../3d-to-vr/references/headset-stream-quality.md), trap 45).
 
+## Rows of the encoder's steering and its quantiser line (row 1034, continuation 17)
+
+A sender that steers its encoder by the receiver's acknowledgements is judged on the bits it makes against what the link carried, beside the pictures shown:
+- **Bits against the link, per window:** the rig's relay writes the monotonic clock on every per-second line (`mono`, the same clock as the server's stamped lines with `FH_RIG_TIMESTAMPS=1`), so `scripts/transmission-window-bits.py ROW_DIR` gives, for each of the search's windows, what the link delivered to the receiver, the bytes per shown picture and the constant-bit-rate budget a picture would get at that rate cap. Bytes per picture equal to the budget at every size is the padding fault ([headset-stream-quality.md](../3d-to-vr/references/headset-stream-quality.md), trap 47).
+- **The steering's own lines:** KRdp +stereo3d22 logs `Rate steering second: ...` once a second (acknowledged, delivered, delay, the link's own delay, encoded, target, trying) and `Rate steering: ...` at every try and judgement; `scripts/transmission-search-summary.py` collects both, and each window's target, quantiser ceiling and the lead-in's wait for the steering.
+- **A quantiser line is measured off the rig, per encoder:** `scripts/headset-stream-qbench.py` encodes a panning content with the encoder's own graph and options, with a low VBR target (1 Mbit/s) so the ceiling binds every picture, decodes it the receiver's way and prints the accepted measure; the four contents, ceilings 20 to 30, the worst tenth. VA-API needs `BENCH_PRE='-init_hw_device vaapi=va:/dev/dri/renderD128 -filter_hw_device va'` and the graph `format=bgr0,hwupload,scale_vaapi=...`. On the AMD card run it in parts of about five cases (about 50 s each), one container at a time.
+- **A row that decides runs alone:** nothing else of yours beside it, the load at its start and end written beside the row folder; a bench that decides a line is such a row.
+- **Every container stops with its part:** give each part its own `timeout` and its own container; a `timeout` that kills only the client leaves the container running beside the next part.
+
 ## A phone headset's head poses, counted where the VR runtime would listen
 
 `scripts/headset-pose-listener.py LOG SECONDS` stands where the VR runtime listens for a tracked phone's poses (`$XDG_RUNTIME_DIR/stereodroidvr/pose`), refuses to replace a live listener, and writes one line a second: poses, validity, orientation, origin, uncertainty and the arrival time after the computer's capture stamp.

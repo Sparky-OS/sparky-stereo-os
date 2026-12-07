@@ -707,6 +707,8 @@ Existing KWin, libkscreen, Qt and FFmpeg credits above also apply.
 
 **VLC Stereo's one resize (queue row 642, continuation 11, 2026-12-07):** patch 0057 takes the window's size from the display's request only, the rule of VLC 4's interface: its Qt video window handling, separated from the main interface by **Pierre Lamot** (f25ccfb9c0, 2465539ae6), resizes nothing when the video window is enabled, and its core asks for one window size with the aspect ratio, crop and zoom in the video window code **Rémi Denis-Courmont** reworked in 2021 and 2022 (`src/video_output/video_window.c`, among them 6f7e056e9c, "window: track display and video sizes").
 
+**A decoding sentence for a video no hardware profile matches, and Qt's own device data kept (queue row 642, continuation 14, 2026-12-07):** libmedia-gpu-route 0.2.11 asks VA-API for the profiles [FFmpeg](https://ffmpeg.org/)'s VA-API decoder maps (`libavcodec/vaapi_decode.c` and `ff_vaapi_parse_hevc_rext_scc_profile`, the FFmpeg developers), not every profile [libva](https://github.com/intel/libva) lists (Intel and the libva developers); Qt Multimedia's patch 0054 keeps FFmpeg's own device data beside our notice with the technique of Qt's `HwFrameContextData::ensure` in the same file (`qffmpeghwaccel.cpp`, The Qt Company and the Qt Multimedia team).
+
 **Sample files of the media matrix (queue row 642), fetched once and never committed:** camera raw files from [raw.pixls.us](https://raw.pixls.us/), each released by its uploader under CC0 ("I hereby release it under the cc0 license into the public domain"); HEIF sequences from [heic2any](https://github.com/alexcorvi/heic2any) by **Alex Corvi** (MIT); the example HEIC and AVIF of libheif (struktur AG, the repository's licence).
 
 ---

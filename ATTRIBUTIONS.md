@@ -1726,6 +1726,17 @@ Measuring the stream that KRdp sends a phone headset against Daniel's numbers, a
 - **Continuation 4** (the rig's pause, the virtual screen's modes): KWin's frame log (`KWIN_LOG_PERFORMANCE_DATA`) and its virtual backend, by the KWin contributors; `kscreen-doctor` and libkscreen's backends by **Daniel Vrátil**, **Alejandro Fiestas Olivares**, **Sebastian Kügler** and the libkscreen contributors. Read in the upstream search and named in the skill as the fixes to carry: **Nick Haghiri**'s b33eaf22 ("Rebuild the encoder when the source stream is resized") and 78bb6a42 ("Drop stale frame state when rebuilding the encoder on resize") and **David Edmundson**'s 2706ba68 ("Support size requests"), KPipeWire master; **Zhongli Wu**'s ac78a05a ("Add a way to ask the producer for a preferred scale").
 - **Continuation 5** (KPipeWire +stereo3d14): **Nick Haghiri**'s b33eaf22 ("Rebuild the encoder when the source stream is resized") and 78bb6a42 ("Drop stale frame state when rebuilding the encoder on resize"), KPipeWire master, carried with their author and their tests; the protocol pages of plasma-wayland-protocols' `kde-output-device-v2` and `kde-output-management-v2` (KDE Plasma Wayland Protocols contributors), read for the request drafted for the transmission size.
 
+## The headset stream's calibration and steering (row 1034, continuation 13)
+
+The proofs before milestone 3 and its reconcile and instruments rest on the work of:
+
+- **PipeWire** (MIT): **Wim Taymans** and the PipeWire contributors wrote the daemon, the client library and modules run here in their i386 build, `pw-cat`, `pw-top` and `pw-metadata`, and `pipewire-pulse`; **WirePlumber** (MIT): **George Kiagiadakis** and the WirePlumber contributors. **PulseAudio** (LGPL-2.1-or-later): `paplay`, `parecord` and `pactl` of `pulseaudio-utils`, by the PulseAudio developers. The edition's `sparky-stereo-audio` gives the session its rate list.
+- **KRdp** (KDE), read in the upstream search of KRdp master (2026-12-03): **Nick Haghiri**'s 3577f6b ("VideoStream: adapt H.264 quality to the client's network", with its table of bit rates by resolution after RustDesk's `base_bitrate()`), **Shouvik Kar**'s b1353b8 ("VideoStream: size the in-flight window from the measured producer frame rate") and 978f1cb ("VideoStream: remove the RTT-based source-rate heuristic"), **Jie Liu**'s df4db87 ("Fix bandwidth measurement always returning zero"), **David Edmundson**'s d3b0651 ("Drop incoming frames when queue builds up"); none carried in this step.
+- **KPipeWire** (KDE), read in its master (2026-12-05) for rate control: the encoders' options as their authors wrote them (**Aleix Pol Gonzalez**, **Arjen Hiemstra**, **Noah Davis** for the quality mapping moved to the hardware encoders, 7b07cef and 0785b56).
+- **FFmpeg**'s NVENC and VA-API encoders and their rate-control options (the FFmpeg developers), as KPipeWire sets them.
+- The link shaping is a user-space relay written for the rig on **Python**'s `asyncio` (the Python Software Foundation and its contributors); the kernel's `netem` and `tbf` queueing disciplines (the Linux networking developers) were deliberately not loaded.
+- The separation row uses **Gwenview** (the Gwenview contributors) as the edition packages it.
+
 ## iPhone workflow validation
 
 actionlint: **rhysd**.

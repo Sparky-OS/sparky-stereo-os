@@ -315,6 +315,33 @@ Red and green: none, then 256x144 showing the four quadrants (`patterns.py find`
 Over the published set's cache the three kinds get their thumbnails at the next look: KIO keeps no record of a thumbnail that failed (the red cache had 19 thumbnails for 25 files and no `fail/` folder), so neither thumbnailer's `ThumbnailerVersion` is raised.
 
 
+## What continuation 13 found: a Nikon High Efficiency raw photo (libraw27 beside libraw25)
+
+**Symptom:** a Nikon Z f photo saved in Nikon's High Efficiency mode does not open: Gwenview says "Loading 'FILE.NEF' failed. Loading image failed.", ImageMagick says `Unsupported file format or not RAW file`, GEGL's `gegl:raw-load` gives an all-black picture with no error; LibRaw's own `dcraw_emu` exits 2.
+Its thumbnail was never the fault: libkdcraw's embedded preview gives the same 256x170 thumbnail before and after (measure before calling a thumbnail red).
+**Cause:** LibRaw 0.22.3 has no decoder for it (the raw strip starts with the JPEG XS marker `0xFF10`, 3.00 bits a pixel, where the camera's lossless file has 8.81).
+**Upstream:** LibRaw's snapshot 202611 (Alex Tutubalin, 2026-11-04) added the decoder (`src/decoders/nikonhe.cpp`) and raised the library version to 27 (`-version-info 27:0:0`: the `LibRaw` constructor takes a second argument, several public structures grew); no release has it (newest tag 0.22.3, 0.22-stable ends there), Debian has 0.22.3-2 only.
+**The commit pinned:** master's head of 2026-12-07, b94e53da2e: the snapshot plus every bounds check added since to the new decoders (five on Nikon HE, two on the CR3 parser), made into an orig tarball by `git archive` (two runs, the same bytes).
+**How two generations stand side by side** (recipe `sparky-os/packages/libraw` of the build tree; the general rule in skill edition-packaging, [a second generation of a library beside Debian's](../../edition-packaging/references/a-second-library-generation-beside-debians.md)): source `libraw` 0.23.0~git20261207.b94e53d-0+stereo3d1+lc1 on Debian's packaging with the library renamed `libraw27`; libraw-dev, libraw-bin and libraw-doc follow it; Debian's `libraw25` is never built by us, so the generated block list never names it and ImageMagick's DNG coder and GEGL's raw loader keep it.
+Our two consumers move together (kf6-kimageformats 6.32.0-1+stereo3d2+lc1, libkdcraw 26.04.0-1+stereo3d2+lc1, recipe `raw-photos-642`), because Gwenview loads both in one process.
+
+**Rows** (2026-12-07; probe rows without a card 12:36 and 12:40; Gwenview session rows on the NVIDIA card through CDI 12:40 to 12:45; red on the published image, green on the image after `apt-get dist-upgrade` from the round's repository):
+
+| Row | Red (published) | Green (staged) |
+|---|---|---|
+| apt plan, fresh image | | 3 `Inst` (libraw27, kimageformat6-plugins, libkdcrawqt6-5), no `Remv`; libraw25 stays |
+| apt plan, Debian's libraw-dev installed | | 4 `Inst` (libraw-dev too), no `Remv` |
+| `dcraw_emu` on the HE NEF | exit 2 | 3032x2020 at half size |
+| Gwenview, the HE NEF | "Loading image failed." | the photo, 6064x4040 |
+| Gwenview, lossless NEF, ARW, the MPO pair; Showfoto with the CR3; Okular with the Radiance file | captures | 0 differing pixels |
+| thumbnails of 13 files (raws, JPEG, MPO, JPS, PNS) | | same size, stereo key and pixel hash (the CR3 gains its thumbnail from libkdcraw's +stereo3d1 base) |
+| ImageMagick and GEGL with the HE NEF, after the upgrade | | still on libraw25: `convert` exits 1 with the message above; GEGL black |
+
+**A control that moved, upstream's choice:** LibRaw's master shows a Canon EOS R50 CR3 at 6048x4020 where 0.22.3 cut 6000x4000 (the camera's own size): snapshot 202611 changed the R10/R50 entry of the sensor table in `src/metadata/identify.cpp` from margins `168, 52, 24, 8` to `144, 40, 0, 0`. Found with `raw-identify -v` (`Image size`) on both builds.
+**Two generations in one process:** LibRaw exports unversioned symbols (`@Base`); Gwenview started with Debian's `libraw_r.so.25` preloaded crashed on the HE NEF with libraw27 installed. `LD_DEBUG=scopes` shows which programs could do that for real: ImageMagick adds nothing to the global scope (its coders stay local), GEGL adds `libraw.so.25` at `gegl_init`; only GIMP's programs link GEGL, and they load no Qt reader.
+**Not reached by libraw27:** digiKam and Showfoto 9.1 decode raws with a LibRaw of their own (hidden symbols); Showfoto lists the HE NEF with "Dimensions: Unknown".
+**The Radiance thumbnail's lighter colours** (continuation 12): Gwenview's own view of the made `radiance.hdr` shows the same colours as the thumbnail, the PNG's values encoded once more with 1/2.2 (224 to 240, 16 to 72): KImageFormats reads the file as linear light, as Radiance defines it, and the sample's writer (FFmpeg's `hdr` encoder fed the sRGB picture) stored sRGB values. The reader is right; the sample is light.
+
 ## Traps
 
 1. **Every capture is "Cancelled" in a container without a render node.** Symptom: `ScreenShot2.Error.Cancelled` on every row.
@@ -440,3 +467,8 @@ Over the published set's cache the three kinds get their thumbnails at the next 
     Fix: carry upstream's 59b0a050 (Albert Astals Cid, three days later on master: an invalid file fails before any lookup) with bc8424f6. Found: a small TagLib program (`flacstate.cpp` in the lane's evidence) on the made file, before the build; the green row gives no thumbnail for that file and no crash.
 40. **A sample for "picture in the Vorbis comment".** No writer on the image puts one there; append `METADATA_BLOCK_PICTURE=` and the base64 of a picture block's data to the comment block (its count of comments raised by one), as the FLAC format's Vorbis comment convention has it.
 
+41. **A step of a recipe never runs and the next step's commands run instead.** Symptom: `round.sh ... libraw` printed `unknown package libraw` from the libkdcraw branch's `next-source.sh`. Cause: an apostrophe inside `"${VAR:?message with build.sh's WORK}"` opens a single-quoted string in bash, which ran on to the next apostrophe ten lines further and swallowed the lines between. Fix: no apostrophe inside `${VAR:?...}`. Found: `bash -x` showed the `:` of the first branch followed by the third branch's `next_source`.
+42. **The link gate refuses a successor with `conflicting supplied package: kimageformat6-plugins`.** Cause: the second source of a round was built with `ROUND_SOURCES` naming itself and libraw but not the first one, so the candidate's snapshot held the published +stereo3d1 and the round's +stereo3d2. Fix: every step names every source built before it in the round. Found: the build log's last lines and `siblings-current.txt` (two lines for the package).
+43. **A row image made with `docker commit` from an `--entrypoint bash` container runs nothing.** Symptom: every row on it exits 126 with `/usr/bin/bash: /usr/bin/bash: cannot execute binary file`. Cause: the commit keeps the container's entrypoint and command, and run.sh passes `/usr/bin/bash -c ...` as the command. Fix: `docker create --entrypoint '' IMAGE /bin/bash`, then `docker commit --change 'ENTRYPOINT []' --change 'CMD ["/bin/bash"]'`, as the rig image has them (`docker inspect -f '{{json .Config.Entrypoint}}'`).
+44. **A `run:` step's output file is missing after a `winrow.sh` row.** Cause: the row writes into the container's memory folder and copies it to `/out` at the end, so `/out/row` does not exist while the row runs. Fix: write under the row's memory folder, or into the samples folder's own copy.
+45. **A comparison tool says "identical" after listing differences.** Cause: under `set -o pipefail`, `diff A B | grep '^[<>]' || echo identical` takes diff's exit 1. Fix: `{ diff A B || true; } | grep ... || echo identical`.

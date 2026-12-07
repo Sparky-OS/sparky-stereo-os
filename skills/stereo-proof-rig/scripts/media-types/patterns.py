@@ -168,7 +168,7 @@ def dff(out):
         pad = b"\0" if len(body) % 2 else b""
         return cid + struct.pack(">Q", len(body)) + body + pad
     prop = b"SND " + chunk(b"FS  ", struct.pack(">I", rate)) + chunk(b"CHNL", struct.pack(">H", ch) + b"SLFTSRGT") \
-        + chunk(b"CMPR", b"DSD " + bytes([14]) + b"not compressed" + b"\0") + chunk(b"ABSS", struct.pack(">HBBH", 0, 0, 0, 0))
+        + chunk(b"CMPR", b"DSD " + bytes([14]) + b"not compressed" + b"\0") + chunk(b"ABSS", struct.pack(">HBBI", 0, 0, 0, 0))
     form = b"DSD " + chunk(b"FVER", struct.pack(">I", 0x01050000)) + chunk(b"PROP", prop) + chunk(b"DSD ", inter)
     open(out, "wb").write(b"FRM8" + struct.pack(">Q", len(form)) + form)
 

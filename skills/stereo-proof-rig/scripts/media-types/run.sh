@@ -44,7 +44,7 @@ timeout --kill-after=20 "${LIMIT:-1800}" docker run --rm --cidfile "$OUT/cid-$ST
 	--shm-size 1g "${user[@]}" "${caps[@]}" "${gpu[@]}" "${stage[@]}" "${listm[@]}" \
 	-e "WAIT=${WAIT:-8}" -e "REC=${REC:-5}" -e "KSD=${KSD:-}" -e "SHIFT=${SHIFT:-}" -e "PRIVACY_ASKED=${PRIVACY_ASKED:-1}" \
 	-e "ROW_FILE=${ROW_FILE:-}" -e "COPY_BACK=${COPY_BACK:-}" -e "OTHER_GPU=${OTHER_GPU:-}" -e "SECOND_FILE=${SECOND_FILE:-}" -e "SECOND_WAIT=${SECOND_WAIT:-}" -e "DEFAULT_APP=${DEFAULT_APP:-}" -e "PLAYER_COMM=${PLAYER_COMM:-}" -e "TRACE_PATHS=${TRACE_PATHS:-}" -e "VLC_HW=${VLC_HW:-}" -e "PLAYERS_GPU=${PLAYERS_GPU:-}" -e "DESKTOP_CARD=${DESKTOP_CARD:-}" -e "ROW_LANG=${ROW_LANG:-}" -e "OPEN_WITH=${OPEN_WITH:-}" -e "PLAYER_LOG_RULES=${PLAYER_LOG_RULES:-}" -e "START_AT=${START_AT:-4}" -e "MEASURE=${MEASURE:-20}" \
-	-e "PRELOAD=${PRELOAD:-}" -e "CENSUS=${CENSUS:-}" \
+	-e "PRELOAD=${PRELOAD:-}" -e "CENSUS=${CENSUS:-}" -e "VLCRC=${VLCRC:-}" -e "VLCRC_SEED=${VLCRC_SEED:-}" \
 	--tmpfs /run/row:rw,size=1g,mode=1777 \
 	--mount "type=bind,src=$SAMPLES,dst=/samples,readonly" --mount "type=bind,src=$PROBE,dst=/probe,readonly" \
 	--mount "type=bind,src=$HERE,dst=/media-types,readonly" --mount "type=bind,src=$TOOLS,dst=/tools,readonly" \

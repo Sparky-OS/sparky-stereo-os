@@ -8,7 +8,8 @@
 # Env: WAIT (seconds before the capture, default 8), REC (seconds of sound, default 5), TOOLS (stereo-proof-rig scripts),
 #      HERE (this folder), KSD (kscreen-doctor arguments for the output, e.g. a 3D twin mode), SHIFT (stereo rows),
 #      SESSION_ENV (1 = source /etc/xdg/plasma-workspace/env/*.sh, the session's own environment, as a login does),
-#      OPEN_WITH (a program to open each file with, as Open With does, instead of the default: elisa, vlc-stereo).
+#      OPEN_WITH (a program to open each file with, as Open With does, instead of the default: elisa, vlc-stereo),
+#      PRIVACY_ASKED, VLCRC, VLCRC_SEED (VLC Stereo's settings file in the fresh home, below).
 set -u
 LIST=${1:?list}; OUT=${2:?out}
 # every file of a timed row goes to the container's memory filesystem while it runs (run.sh mounts /run/row; a disk write
@@ -29,6 +30,11 @@ env | grep -E '^(XDG_|KDE|__GLX|__EGL|MESA|LIBGL|LIBVA|VDPAU|QT_)' | sort > "$OU
 mkdir -p "$HOME/.config/vlc-stereo"
 printf '[core]\nfile-logging=1\nlogfile=%s/logs/vlc.log\nlog-verbose=2\n' "$OUT" > "$HOME/.config/vlc-stereo/vlcrc"
 [ "${PRIVACY_ASKED:-1}" = 1 ] && printf '[qt]\nqt-privacy-ask=0\n' >> "$HOME/.config/vlc-stereo/vlcrc"
+# VLCRC=none: no vlcrc at all, as a new account has (VLC then writes no log); VLCRC_SEED=FILE: the person's own vlcrc
+# instead, its sum kept before (vlcrc-before.sha256) and after the row (vlcrc-after.sha256), to show it was not written
+[ "${VLCRC:-}" = none ] && rm -f "$HOME/.config/vlc-stereo/vlcrc"
+[ -n "${VLCRC_SEED:-}" ] && cp "$VLCRC_SEED" "$HOME/.config/vlc-stereo/vlcrc"
+[ -e "$HOME/.config/vlc-stereo/vlcrc" ] && (cd "$HOME" && sha256sum .config/vlc-stereo/vlcrc) > "$OUT/vlcrc-before.sha256"
 main() {
 	pipewire > "$OUT/logs/pipewire.log" 2>&1 & pw=$!
 	sleep 1.5; wireplumber > "$OUT/logs/wireplumber.log" 2>&1 & wp=$!; pipewire-pulse > "$OUT/logs/pulse.log" 2>&1 & pp=$!; sleep 1.5
@@ -98,4 +104,5 @@ export -f main
 export LIST OUT HERE TOOLS OPEN_WITH
 dbus-run-session -- bash -c main
 rm -rf "$XDG_RUNTIME_DIR"
+[ -e "$HOME/.config/vlc-stereo/vlcrc" ] && (cd "$HOME" && sha256sum .config/vlc-stereo/vlcrc) > "$OUT/vlcrc-after.sha256"
 if [ "$OUT" != "$FINAL" ]; then rm -rf "$OUT/home/.cache"; mkdir -p "$FINAL"; cp -a "$OUT/." "$FINAL/"; fi

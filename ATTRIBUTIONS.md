@@ -1756,6 +1756,13 @@ The proofs before milestone 3 and its reconcile and instruments rest on the work
 - **NVIDIA**: the CUDA driver's compile cache (`CUDA_CACHE_PATH`, `CUDA_CACHE_DISABLE`), measured as documented in its programming guide.
 - **ITU-T**: H.265 Table E.5 and H.264 Table E-5 (the BT.709 matrix coefficients) for the test's expected values.
 
+## The automatic transmission resolution (row 1034, continuation 16)
+
+- **libkscreen** (KDE; LGPL-2.1-or-later): its configuration operations and monitor, through which KRdp reads the headset screen's Transmission resolution as Display Settings shows it, by **Daniel Vrátil** and **Alejandro Fiestas Olivares** (the copyright lines of `configmonitor.cpp`, `getconfigoperation.cpp`, `output.cpp` and `config.cpp`) and the libkscreen contributors.
+- **layer-shell-qt** ([invent.kde.org/plasma/layer-shell-qt](https://invent.kde.org/plasma/layer-shell-qt)), by **Aleix Pol Gonzalez**, on **Drew DeVault**'s layer-shell protocol: the line "Calibrating auto resolution" on the headset's own screen.
+- **KWin** (KDE): its output screencast, which leaves out the windows of the process that asked for the stream (`FilteredSceneView`), read to find why the server's own line never reached the phone; nothing of it changed.
+- **KPipeWire** (KDE): **David Edmundson**'s 2706ba68 ("Support size requests") and **Zhongli Wu**'s 72b3776a, the request through which each size of the search is asked, carried since continuation 7.
+
 ## iPhone workflow validation
 
 actionlint: **rhysd**.

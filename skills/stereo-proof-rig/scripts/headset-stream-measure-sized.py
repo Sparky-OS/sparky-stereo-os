@@ -3,7 +3,7 @@
 """headset-stream-measure-sized.py ROW CONTENT.png PAN [--skip N] [--after-take T]: the accepted artifact measure (MEASURE.md: 16x16 blocks,
 BT.709 luma, a block counts when a pixel is off by more than 10 steps) on a row's kept pictures at the transmission size
 each was SENT at, against the picture that went into the encoder: the rig picture's source view (as
-headset-stream-measure.py redraws it) shrunk by area to the sent eye (KWin's shrink), then enlarged bilinearly to the
+headset-stream-measure.py redraws it) shrunk to the sent eye as KWin shrinks it (one bilinear sample per pixel), then enlarged bilinearly to the
 panel's eye as the receiver fits it (HevcDecoder: one sws_scale pass per eye, SWS_BILINEAR). The sent size of each kept
 picture is the encoder's last rebuild before it was taken (server.log and receiver-frames.log share the boot clock); takes
 within a second after a rebuild are left out. Row 1034, continuation 20; --start WxH names the first size (the panel's picture)."""
@@ -47,6 +47,19 @@ def sent_at(t):
             size = s
             near = when - c < 1.0
     return size, near
+def shrink(src, sw, sh):
+    # KWin's shrink into the stream's canvas: one bilinear sample at each output pixel's centre (GL_LINEAR), measured on the
+    # rig: at a half it is the 2x2 mean, at a third the middle pixel of each 3x3 (an area mean there counts 62.7 % of a still
+    # photograph's blocks, this sample 0 %; row 1034, continuation 20, row c20-m-nv-hevc-still640)
+    h, w = src.shape
+    def taps(n_out, n_in):
+        x = (np.arange(n_out) + 0.5) * n_in / n_out - 0.5
+        x0 = np.clip(np.floor(x).astype(int), 0, n_in - 1); x1 = np.clip(x0 + 1, 0, n_in - 1)
+        return x0, x1, (x - np.floor(x)).astype(np.float32)
+    y0, y1, fy = taps(sh, h); x0, x1, fx = taps(sw, w)
+    rows = src[y0] * (1 - fy)[:, None] + src[y1] * fy[:, None]
+    return (rows[:, x0] * (1 - fx) + rows[:, x1] * fx).astype(np.float32)
+
 def shares(d):
     bh, bw = d.shape[0] // 16, d.shape[1] // 16
     blocks = d[:bh * 16, :bw * 16].reshape(bh, 16, bw, 16).max(axis=(1, 3))
@@ -67,7 +80,7 @@ for path in sorted(glob.glob(os.path.join(a.row, 'taken-*-frame-*-*.ppm')), key=
     else:
         sw, sh = size[0] // 2, size[1]
         f = min(ew / sw, ph / sh); fw, fh = round(sw * f), round(sh * f)
-        small = Image.fromarray(src).resize((sw, sh), Image.BOX)
+        small = Image.fromarray(shrink(src, sw, sh))
         big = np.asarray(small.resize((fw, fh), Image.BILINEAR))
         ref = np.full((ph, ew), float(luma(np.array([[0, 0, 0]], np.float32))[0]), np.float32)
         y0, x0 = (ph - fh) // 2, (ew - fw) // 2

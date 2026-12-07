@@ -678,8 +678,15 @@ The main session's reading, told to Daniel on 2026-12-06 and not his words: a li
    **Fix:** `applyTransmissionStep(..., drainFirst = false)` for the person's size and the phone's format, which are not measured. **Found by:** the two lines' stamps in row c20-g3.
 63. **Symptom (the measure):** the accepted measure counts 12 to 100 % of the blocks on a picture sent below the panel, though it looks right.
    **Cause:** `headset-stream-measure.py` compares the receiver's picture 1:1 with the rig picture's source; below the panel the receiver enlarged a picture KWin had shrunk.
-   **Fix:** `scripts/headset-stream-measure-sized.py` (skill `stereo-proof-rig`) compares against the picture that went into the encoder at the size it was sent (the source shrunk by area, as KWin shrinks, then enlarged bilinearly to the panel's eye, as the receiver's `sws_scale` pass does), the sent size of each picture taken from the encoder's last rebuild before it (`server.log` and `receiver-frames.log` share the boot clock). The reference's own floor, against FFmpeg's swscale on the four contents at the four smaller sizes: photograph and film 0 %, desktop 0.02 %, game 0.57 to 0.7 %. A packed link format's pictures are not measured this way (the receiver's panel is the format's).
-   **Found by:** a kept row at 960x540 reading 12.4 % in five pictures and 0.02 % in the rest; the take numbers of the receiver's "the picture is WxH from frame N" lines are not take counts, so the sizes are read from the encoder's rebuild times instead.
+   **Fix:** `scripts/headset-stream-measure-sized.py` (skill `stereo-proof-rig`) compares against the picture that went into the encoder at the size it was sent (the source shrunk as KWin shrinks it, trap 64, then enlarged bilinearly to the panel's eye, as the receiver's `sws_scale` pass does), the sent size of each picture taken from the encoder's last rebuild before it (`server.log` and `receiver-frames.log` share the boot clock). The enlargement's own floor, against FFmpeg's swscale on the four contents at the four smaller sizes: photograph and film 0 %, desktop 0.02 %, game 0.57 to 0.7 %. A packed link format's pictures are not measured this way (the receiver's panel is the format's).
+   **Found by:** rows at 960x540 reading 0.02 % in most pictures, and a still photograph at a fixed 640x360 (row c20-m-nv-hevc-still640) reading 62.7 % in every picture with an area shrink as the reference: a still picture at the line cannot be that far off, so the reference was.
+64. **Symptom:** a still photograph sent at 640x360 (a third of the desktop) differs from its area-averaged source by 6 luma steps on average, the same in every picture.
+   **Cause:** KWin draws the desktop into the stream's smaller canvas with one bilinear sample per output pixel (`GL_LINEAR` at the pixel's centre): at a half that is the 2x2 mean, at a third it is the middle pixel of each 3x3 and nothing else, so detail below the new pixel's size aliases rather than averages. BRIEF's design for this resize is KWin's shrink "area integration" (Daniel's "agreed" of 2026-10-22); what KWin's canvas fit does at factors below a half is not that. A moving picture's aliased detail changes from frame to frame, which is a cause beside trap 54's of what those sizes cost the encoder.
+   **Not fixed here** (KWin is not this lane's): an area shrink in the canvas fit (mipmaps, or a shader that averages every source pixel under the output pixel) would make the stream's picture what the design names.
+   **Found by:** the still row above measured against four shrinks (an area mean 62.7 %, Pillow's bilinear 65.6 %, Lanczos 65.2 %, the middle pixel 0.0 %); the measure now models the single sample.
+65. **Symptom:** pictures taken while a calibration window measures 960x540 count 12.2 to 12.5 % on NVIDIA (HEVC and H.264 over 3 Mbit/s), above the 10 % line; after the settle the same size counts 0.02 to 0.3 %.
+   **Cause, located:** the encoder sits at its quantiser ceiling during the window (the new size's target is three quarters of what the drain carried), and the line (HEVC 23, H.264 21) was measured on 1920x1080 pictures, where a quantiser step costs a photograph less than at half the size; after the settle the steering raises the target and the quantiser falls below the ceiling.
+   **Lead, not built:** a line per transmission size, measured with `headset-stream-qbench.py` at each size of the ladder (its four contents shrunk as KWin shrinks them).
 
 **Rows of the format (2026-12-07, the panning photograph, 15 ms one way, HEVC unless named, the new app unless named; KRdp +24 installed for red, the tree of `r1034-0025` for green):**
 
@@ -694,7 +701,41 @@ The main session's reading, told to Daniel on 2026-12-06 and not his words: a li
 | c20-g5 (14:41) | AMD, 6 Mbit/s, `tb-half-720` | tree | 1280x720 throughout, no search | 55.2 | 9.5 |
 | c20-g6 (14:42) | NVIDIA, 6 Mbit/s, native (control) | tree | the search as before: 960x540, LOCAL9 | 52.5 | 8.7 |
 
-ROWS_C20_LINKS
+**The table per link (2026-12-07 14:48 to 15:34 UTC, KRdp +stereo3d24 and KPipeWire +19 installed, the round's KWin +73 in the rig image; the panning photograph, the new app; one row at a time, nothing else of the lane running; the published rows are KRdp +15 and KPipeWire +11 installed over the same image; links as skill `stereo-proof-rig` names them; the session's kind is `loopback` in every row; artifacts with `headset-stream-measure-sized.py` on the pictures taken from a second after the settle):**
+
+| Link, card, codec | Chose | Calibration s (windows), pictures a second during it | Longest gap during it, ms | Pictures a second after | Artifacts after, median / 90th percentile % (size sent) | Next Catch | Load at start |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| cable-amd-h264 | 960x540 at 60 (numbers 1, held) told LOCAL9 | 11.7 (4), 51.8 | 86 | 60.0 | 0.22 / 0.32 (960x540) |  | 2.61 |
+| cable-amd-hevc | 1920x1080 at 60 (numbers 1, held) | 4.7 (1), 59.8 | 41 | 59.9 | 0.27 / 1.27 (1920x1080) |  | 2.95 |
+| cable-nvidia-h264 | 1280x720 at 60 (numbers 1, held) told LOCAL9 | 12.5 (4), 55.2 | 119 | 60.0 | 0.0 / 0.12 (1280x720) |  | 2.26 |
+| cable-nvidia-hevc | 1920x1080 at 60 (numbers 1, held) | 4.6 (1), 58.2 | 121 | 59.8 | 0.0 / 0.0 (1920x1080) | used again, 59.8 a second | 2.04 |
+| router-amd-h264 | 960x540 at 60 (numbers 1, held) told LOCAL9 | 10.6 (4), 48.2 | 114 | 60.0 | 0.17 / 0.3 (960x540) |  | 5.09 |
+| router-amd-hevc | 1920x1080 at 60 (numbers 1, held) | 4.9 (1), 59.3 | 46 | 58.6 | 0.4 / 14.5 (1920x1080) |  | 2.61 |
+| router-nvidia-h264 | 960x540 at 60 (numbers 1, held) told LOCAL9 | 11.7 (4), 49.9 | 130 | 59.9 | 0.0 / 0.1 (960x540) |  | 3.83 |
+| router-nvidia-hevc | 1440x810 at 60 (numbers 1, held) told LOCAL9 | 7.4 (2), 53.0 | 254 | 59.3 | 0.0 / 0.0 (1440x810) | used again, 58.6 a second | 3.01 |
+| hotspot-amd-h264 | 960x540 at 60 (numbers 1, held) told LOCAL9 | 10.7 (4), 44.5 | 219 | 59.9 | 0.18 / 0.32 (960x540) |  | 3.69 |
+| hotspot-amd-hevc | 1920x1080 at 60 (numbers 1, held) | 4.3 (1), 57.7 | 58 | 58.0 | 15.0 / 33.61 (1920x1080) |  | 4.41 |
+| hotspot-nvidia-h264 | 960x540 at 60 (numbers 1, held) told LOCAL9 | 10.4 (4), 45.7 | 186 | 59.9 | 0.0 / 0.05 (960x540) |  | 4.15 |
+| hotspot-nvidia-hevc published | no search (the desktop's size) | | | 36.3 | not measured |  | 5.05 |
+| hotspot-nvidia-hevc | 1920x1080 at 60 (numbers 1, held) | 6.3 (2), 58.2 | 111 | 56.1 | 0.0 / 1.84 (1920x1080) | used again, 56.5 a second | 4.93 |
+| 6M-amd-h264 | 960x540 at 30 (numbers 2, held) told LOCAL9 | 17.1 (6), 18.8 | 872 | 30.0 | 0.22 / 0.3 (960x540) |  | 4.78 |
+| 6M-amd-hevc published | no search (the desktop's size) | | | 32.2 | 93.08 / 94.43 (1920x1080) |  | 3.96 |
+| 6M-amd-hevc | 960x540 at 60 (numbers 1, held) told LOCAL9 | 12.2 (4), 26.3 | 697 | 58.7 | 2.1 / 3.31 (960x540) | used again, 57.2 a second | 4.25 |
+| 6M-nvidia-h264 | 640x360 at 60 (numbers 1, held) told LOCAL9 | 14.1 (5), 27.6 | 881 | 41.5 | 4.13 / 4.83 (640x360) |  | 5.25 |
+| 6M-nvidia-hevc | 960x540 at 60 (numbers 1, held) told LOCAL9 | 12.3 (4), 30.0 | 653 | 59.1 | 0.0 / 0.0 (960x540) | used again, 57.4 a second | 4.33 |
+| 3M-amd-h264 | 960x540 at 60 (numbers 1, NOT held) told LOCAL14 | 20.9 (5), 4.1 | 1920 | 26.0 | 0.2 / 0.3 (960x540) |  | 5.21 |
+| 3M-amd-hevc | 960x540 at 30 (numbers 2, NOT held) told LOCAL14 | 18.5 (6), 8.3 | 1368 | 28.0 | 1.08 / 1.82 (960x540) | used again, 27.6 a second | 5.14 |
+| 3M-nvidia-h264 | 960x540 at 30 (numbers 2, held) told LOCAL9 | 20.7 (6), 11.2 | 1940 | 29.9 | 0.06 / 0.17 (960x540) |  | 5.71 |
+| 3M-nvidia-hevc published | no search (the desktop's size) | | | 32.9 | 88.03 / 92.19 (1920x1080) |  | 4.09 |
+| 3M-nvidia-hevc | 960x540 at 60 (numbers 1, held) told LOCAL9 | 16.9 (5), 18.9 | 1246 | 52.4 | 0.02 / 0.1 (960x540) | used again, 44.0 a second | 2.51 |
+
+What the table shows:
+- Every link calibrates and settles; on the cable and on the router and hotspot the HEVC rows hold the desktop's own size or one step below it in 4.3 to 7.4 s; the 6 Mbit/s rows in 12 to 17 s; the 3 Mbit/s rows in 16.9 to 20.9 s. The next Catch over the same kind uses the kept result with no calibrating phase on every link (57 to 60 pictures a second where the first Catch held 60).
+- **Over 20 s:** H.264 over 3 Mbit/s on both cards (20.7 and 20.9 s; again on a tree build 21.9 and 20.4 s). The cause is the search's own steps on a full link, each a drain (0.2 to 3.3 s), a lead-in (1.2 to 2 s) and a window (0.5 to 2 s) over five or six sizes, and on AMD a first lead-in of 6 s that waited for the steering's first try (lowered, then undone, back to the panel's ceiling on a 3 Mbit/s link). A rule that judged a size on its post-drain wait when nothing of it came (KRdp branch `order1034-drain-wait`) never triggered in four rows, so it is not shipped. What would shorten it: no steering try during the first lead-in, and a first size's drain that starts smaller (the stream starts at the panel's ceiling).
+- **Gaps:** the longest gap between two pictures during a calibration is 1.25 to 1.94 s on the 3 Mbit/s rows (the first drain), under 0.9 s on the 6 Mbit/s rows and under 0.26 s elsewhere; no row had a gap over 2 s at a load of 2 to 5.7 (the review's rows with gaps of 3.3 and 4.1 s ran at loads up to 7.3).
+- **Artifacts after the settle:** under the line everywhere except AMD HEVC at 1920x1080 on the router and the hotspot (90th percentile 14.5 and 33.6 %): there the steering lowered the target on the lossy link, the encoder sat at the line (VA-API HEVC 23), and in 10 to 20 of 35 pictures the photograph counted 14 to 33 %. The line measured off the rig for that encoder was 9.95 % at 23 and 24.6 % at 24 (trap 48's table): 23 is the edge, and the rig's pictures fall past it. The lead, not built: HEVC's line one step finer (22: 2.6 % in the bench) for VA-API, measured on the links again.
+- **The rig's own limit:** H.264 rows settle at 960x540 or 1280x720 even on the cable: the rig's receiver decodes H.264 in software (trap 15); a phone decodes in hardware.
+- **The published server** sends the desktop's size at the panel's constant bit rate whatever the link: 32 to 36 pictures a second on 3 and 6 Mbit/s and the hotspot, with 88 to 94 % of the blocks off on the 3 and 6 Mbit/s links (the colour lift of trap 1 counts too).
 
 ## The virtual screen, the store and what the person is told (state on 2026-12-06)
 

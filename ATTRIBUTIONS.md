@@ -1737,6 +1737,15 @@ The proofs before milestone 3 and its reconcile and instruments rest on the work
 - The link shaping is a user-space relay written for the rig on **Python**'s `asyncio` (the Python Software Foundation and its contributors); the kernel's `netem` and `tbf` queueing disciplines (the Linux networking developers) were deliberately not loaded.
 - The separation row uses **Gwenview** (the Gwenview contributors) as the edition packages it.
 
+## The headset stream's window, H.264 colour on NVENC and the NVENC route's cost (row 1034, continuation 14)
+
+- **KRdp** (KDE): **Shouvik Kar**'s b1353b8 ("VideoStream: size the in-flight window from the measured producer frame rate"), read as the lead for the headset channel's window; **Arjen Hiemstra** wrote the window helper the edition's `InFlightWindow_p.h` adapts and chose the H.264 Baseline profile KRdp asks (62a901c6, 2023), kept.
+- **KPipeWire** (KDE): its software H.264 and HEVC graphs naming `out_color_matrix=bt709`, by their authors (**Aleix Pol Gonzalez**, **Arjen Hiemstra**), the form the NVENC H.264 graph now follows.
+- **FreeRDP** (the FreeRDP developers): the receiver's YUV to RGB integers (`prim_internal.h`), read to decode the bench as the receiver does.
+- **Microsoft**'s open specification [MS-RDPEGFX] v19.0, section 3.3.8.3.1 (full-range BT.709 for H.264).
+- **FFmpeg** (the FFmpeg developers): `h264_nvenc`, `hevc_nvenc`, swscale and the filter graph the bench drives.
+- The RFC 6298 smoothing of round trips (**Vern Paxson**, **Mark Allman**, **Jerry Chu**, **Matt Sargent**) and Little's law (**John D. C. Little**) used to read the window's rows.
+
 ## iPhone workflow validation
 
 actionlint: **rhysd**.

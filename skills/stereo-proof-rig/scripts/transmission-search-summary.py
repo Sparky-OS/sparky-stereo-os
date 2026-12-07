@@ -12,16 +12,27 @@ import json, os, re, sys
 
 stamp = re.compile(r'^\[\s*(\d+\.\d+)\]')
 win = re.compile(r'Transmission search: (\d+)x(\d+) sent \(the stream is (\d+)x(\d+)\) at up to ([\d.]+) a second, numbers (\d): ([\d.]+) s, (\d+) encoded, (\d+) shown \(([\d.]+) a second\), (\d+) dropped: (held|not held)')
+# KRdp +stereo3d22 (the steering): the window line's tail and the steering's own lines
+steer_window = re.compile(r"; the steering's target ([\d.]+) Mbit/s, ceiling QP (\d+)(, the lead-in waited ([\d.]+) s for it)?(; measured once more)?")
+steer_second = re.compile(r'Rate steering second: (\d+) acknowledged, ([\d.]+) Mbit/s delivered, (-?[\d.]+) ms after writing \(the link\'s own (-?[\d.]+) ms\), ([\d.]+) Mbit/s encoded, target ([\d.]+) Mbit/s, held back ([\d.]+) %(, trying)?')
 settle = re.compile(r'Transmission search: settled at (\d+)x(\d+) at up to ([\d.]+) a second \(numbers (\d), (held|NOT held by any size)\) after (\d+) windows in ([\d.]+) s; the desktop\'s picture (\d+)x(\d+) (.*)$')
 for row in sys.argv[1:]:
     d = row.rstrip('/')
-    out = {'row': os.path.basename(d), 'windows': [], 'settled': None, 'events': []}
+    out = {'row': os.path.basename(d), 'windows': [], 'settled': None, 'events': [], 'steering': [], 'steeringSeconds': []}
     first_stamp = None
     for line in open(os.path.join(d, 'server.log'), errors='replace'):
         m = stamp.match(line)
         t = float(m.group(1)) if m else None
         if t is not None and first_stamp is None:
             first_stamp = t
+        if 'Rate steering: ' in line:
+            out['steering'].append({'t': t, 'line': line.split('Rate steering: ', 1)[1].strip()[:240]})
+            continue
+        r = steer_second.search(line)
+        if r:
+            out['steeringSeconds'].append({'t': t, 'acked': int(r[1]), 'deliveredMbps': float(r[2]), 'ageMs': float(r[3]), 'baseMs': float(r[4]),
+                                           'encodedMbps': float(r[5]), 'targetMbps': float(r[6]), 'heldBackPercent': float(r[7]), 'trying': bool(r[8])})
+            continue
         if 'Transmission search' not in line and 'headset\'s screen' not in line and 'Display Settings' not in line:
             continue
         w = win.search(line)
@@ -30,6 +41,10 @@ for row in sys.argv[1:]:
             out['windows'].append({'t': t, 'size': f'{w[1]}x{w[2]}', 'stream': f'{w[3]}x{w[4]}', 'cap': float(w[5]), 'numbers': int(w[6]),
                                    'seconds': float(w[7]), 'encoded': int(w[8]), 'shown': int(w[9]), 'perSecond': float(w[10]),
                                    'dropped': int(w[11]), 'held': w[12] == 'held'})
+            extra = steer_window.search(line)
+            if extra:
+                out['windows'][-1].update({'targetMbps': float(extra[1]), 'ceilingQp': int(extra[2]),
+                                           'leadInWaited': float(extra[4]) if extra[4] else 0.0, 'repeatNext': bool(extra[5])})
         elif s:
             out['settled'] = {'t': t, 'size': f'{s[1]}x{s[2]}', 'cap': float(s[3]), 'numbers': int(s[4]), 'held': s[5] == 'held',
                               'windows': int(s[6]), 'seconds': float(s[7]), 'desktop': f'{s[8]}x{s[9]}', 'desktopSent': s[10].startswith('is sent')}

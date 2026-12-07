@@ -1773,6 +1773,14 @@ The proofs before milestone 3 and its reconcile and instruments rest on the work
 - **KWin** (KDE): its output screencast, which leaves out the windows of the process that asked for the stream (`FilteredSceneView`), read to find why the server's own line never reached the phone; nothing of it changed.
 - **KPipeWire** (KDE): **David Edmundson**'s 2706ba68 ("Support size requests") and **Zhongli Wu**'s 72b3776a, the request through which each size of the search is asked, carried since continuation 7.
 
+## The steering per transmission size and the calibration kept and told (row 1034, continuation 18)
+
+- **KRdp** (KDE, LGPL): **Arjen Hiemstra**, **David Edmundson** and the KRdp contributors' connection and video stream (`src/RdpConnection.cpp`, `src/VideoStream.cpp`, by its git log), on which the kept calibration and the steering per size sit.
+- **NetworkManager** (freedesktop.org, GPL and LGPL): its D-Bus interface (`GetDeviceByIpIface`, a device's `DeviceType` and a Wi-Fi device's `Mode`), through which KRdp tells this computer's hotspot from a Wi-Fi network it joined.
+- **KDE Frameworks' KConfig** (KDE, LGPL): the configuration in which KRdp keeps a calibration per paired device and kind of connection, in the person's state folder.
+- **RFC 6298** (Computing TCP's Retransmission Timer, V. Paxson, M. Allman, J. Chu, M. Sargent): the gain of 1/8 with which the headset channel smooths the rate the phone acknowledges bytes at.
+- **FFmpeg**: the `scroll` filter (Paul B Mahol, by its copyright line in `libavfilter/vf_scroll.c`) that pans a picture for the per-size cost bench.
+
 ## iPhone workflow validation
 
 actionlint: **rhysd**.

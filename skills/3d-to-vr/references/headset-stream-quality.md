@@ -485,6 +485,86 @@ The photograph decides every value; the desktop, the film and the game hold the 
    **Fix:** a held-back second counts as late only when the acknowledgements also come at least max(5 ms, an eighth of the link's own delay) late (`RateSteering::queued`, test `theSendersOwnWindowIsNotTheLink`).
    **Found by:** the steering's per-second line in row c17-t2: held back 54 %, delay 58 ms, the link's own 58 ms.
 
+## Milestone 3 on installed packages: moving pictures on slow links, and the calibration kept and told (row 1034, continuation 18, KRdp +stereo3d22 and +stereo3d23)
+
+**KRdp +stereo3d22 installed (the steering of continuation 17) against +stereo3d20 on the same links, AMD, HEVC, 2026-12-07:**
+
+| Row (UTC) | Content, link | +22: pictures a second over the row, what the search did | +20 |
+| --- | --- | --- | --- |
+| c18-s1, c18-s3 (11:09, 11:11) | still desktop, 6 and 3 Mbit/s with 15 ms | 52.4 and 50.7; 1920x1080 at 60, held, 2 windows, 9.5 and 9.2 s | 50.5 (3 Mbit/s) |
+| c18-s2 (11:10) | panning photograph, 6 Mbit/s and 15 ms | 12.7; never settled in 45 s (1920x1080 read 8 a second, 1440x810 28, 960x540 29, 640x360 13) | 48.4 |
+| c18-s4 (11:11) | panning photograph, 3 Mbit/s and 15 ms | the stream fell to H.264 3 s in ("the phone acknowledged no frame in 1 s") and the rig's session ended | 52.2 |
+
+A still desktop proves nothing about the steering; the panning photograph is the row that decides, and +22 was worse there than the constant bit rate it replaced. +20's 48 to 52 a second are at a bit rate set by one auto-detect sample, with the picture's quality not held to any line.
+
+**Traps of the steering on slow links:**
+
+51. **Symptom:** on a 6 Mbit/s link a panning photograph reads 8 to 13 pictures a second at every transmission size, the relay's queue stays full (150 to 330 KB) and the acknowledgements come 400 to 700 ms after writing, even at 640x360.
+   **Cause:** the steering kept the panel's ceiling (14.93 Mbit/s for 1920x1080 at 60) at every smaller size, and a variable bit rate spends what it is allowed: a 640x360 picture got the bits of a 1920x1080 one, so the link stayed full at every size; a lowering tried at 1920x1080, where the line binds, was rightly undone, and its hold (10 s, doubling) then kept the smaller sizes from being lowered at all.
+   **Fix (KRdp `r1034-0017`, ours):** each transmission size gets its own ceiling (the panel's formula on that size's pixels and rate cap) and three quarters of what the link was last found to carry, and is judged afresh (`RateSteering::resize`); a lowering takes three quarters of the delivered rate, as KRdp's PanelBitrate did, not nine tenths. Row c18-t2: the same link settles at 960x540 at 60, held, in 22 to 30 s.
+   **Found by:** the steering's per-second lines ("target 14.93 Mbit/s" at 640x360) beside the relay's queue (`transmission-window-bits.py`).
+52. **Symptom:** on a 3 Mbit/s link a panning photograph falls to H.264 three seconds into the stream: "the phone acknowledged no frame in 1 s".
+   **Cause:** after its first acknowledgement the headset channel took a second without one as a stopped phone, and a photograph's key frame at the line (hundreds of KB) needs about a second on that link by itself.
+   **Fix (`r1034-0017`):** the deadline after the first acknowledgement is twice the time the unacknowledged bytes need at the rate the phone acknowledges bytes (smoothed with RFC 6298's gain of 1/8), between 1 and 5 s. Rows c18-t4 on the fix: no fallback.
+   **Found by:** the server's "Headset video window" lines: "oldest unacknowledged at most 1596.6 ms" one second before the fallback.
+53. **Symptom:** after a size change every smaller size reads as badly as the one before.
+   **Cause:** the window measured frames of the size before that still waited on the link (key frames at the change: one for the new bit rate, one for the new size).
+   **Fix (`r1034-0017`):** a window waits, at most 4 s, while the acknowledgements come well after the link's own delay (`RateSteering::backedUp`).
+54. **Symptom:** on hevc_vaapi (AMD Renoir, Mesa 26.1.6) a panning picture at 1280x720 or 640x360 needs 10 to 20 times the bits of the same picture at 1440x810 or 960x540: under the line (QP 23) the photograph takes 66 and 74 KB a picture at 1280x720 and 640x360 against 6.5 and 3.1 KB at 1440x810 and 960x540; the desktop 13.5 and 7.5 KB against 2.3 and 1.9. A fixed 640x360 on a 3 Mbit/s link reads 5.5 pictures a second, a fixed 960x540 37 (rows c18-f1, c18-f2).
+   **Cause, located, not named:** the test's motion. The rig picture pans 4 pixels a frame at 1920x1080: whole pixels at the sizes of three quarters and a half (3 and 2 pixels), fractions at two thirds and a third (2.67 and 1.33 pixels), and the shrunk detail then changes from frame to frame in a way the encoder does not predict. VA-API's quality level (`-quality 1` to `4`) changes nothing here.
+   **How to read rows meanwhile:** a size's rate in a rig row with this motion says how the encoder meets fractional motion, not what the link carries; a search can still settle on a size below one that failed (the search tries every size from the top). Read a size's cost with skill `stereo-proof-rig`'s `scripts/headset-size-cost.sh` (`scroll` and `scale_vaapi` in FFmpeg, the line as `qmax`) before reading a row.
+   **Found by:** the encoder's packet sizes in the row's log (61 to 85 KB a picture at 640x360) beside its rate control lines ("RC target: 100% of 1658880 bps"), then the bench per size and content.
+55. **Symptom:** once a link is full, the stream stays at a few pictures a second even where a fresh start would run at 60.
+   **Cause:** frames held back come further apart, so each one predicts from an older picture and needs more bits at the line: fewer frames make bigger frames (a 960x540 bench at 8 a second with 30 pixels of motion between pictures: 36 to 48 KB a picture, against 3.1 KB at 60). A frame dropped before the picture is degraded (Daniel's rule) is the right choice per frame, and a stream of them is a state that does not leave by itself.
+   **Where it stands:** the drain wait (trap 53) and the per-size ceiling make a fresh size start with an empty link; on a 3 Mbit/s link with a panning photograph no size held in the rig (c18-t4). Not fixed: what would let a full link recover (an encoder budget per frame and not per second, or a pause until the link drains) is not built.
+
+**KRdp +stereo3d23 installed (`r1034-0017` and `0018`), 2026-12-07, the new app, one row at a time; AMD rows of 75 to 90 s where a search needs them:**
+
+| Row (UTC) | Card, codec, content, link | Pictures a second over the row | What the search did |
+| --- | --- | --- | --- |
+| c18-i-a1, c18-i-a3 (11:40, 11:41) | AMD, HEVC, still desktop, 6 and 3 Mbit/s with 15 ms | 53.6, 50.6 | 1920x1080 at 60, held, 1 window |
+| c18-ib-a2 (11:55) | AMD, HEVC, panning photograph, 6 Mbit/s and 15 ms | 39.2 (+22: 12.7) | 960x540 at 60, held (60.0 a second in its window), 7 windows, 33.8 s; told LOCAL9 |
+| c18-ib-a4 (11:54) | AMD, HEVC, panning photograph, 3 Mbit/s and 15 ms | 5.8 (+22: H.264 fallback at 3 s) | no H.264 fallback; no size held in 90 s (960x540 read 32 a second at best; traps 54, 55) |
+| c18-i-q1, c18-i-q2 (11:41, 11:42) | AMD and NVIDIA, HEVC, still desktop, no limit | 59.5, 59.4 | 1920x1080 at 60 in 1 and 2 windows |
+| c18-i-n1 (11:43) | NVIDIA, HEVC, panning photograph, 6 Mbit/s and 15 ms | 46.8 | 1440x810 at 60, held, 4 windows, 14.4 s |
+| c18-i-h0 (11:44) | AMD, H.264, panning photograph, no limit | 54.7 | 960x540 at 60 (1920x1080 read 49.5: the rig's software H.264 decoder, trap 15) |
+| c18-i-h1, c18-i-hr1 (11:45) | AMD, H.264, panning photograph, 15 ms, no rate limit | 37.1; +20: 37.9 | 1920x1080 at 30 (numbers 2): the graphics pipeline's window holds about 37 a second at this delay on both builds |
+| c18-i-h2 (11:46) | AMD, H.264, panning photograph, 6 Mbit/s and 15 ms | 3.5 | no size held: the graphics pipeline meets trap 55 too |
+| c18-ib-x1, c18-ib-x2 (12:01, 12:02) | AMD, libx265 and libx264 (no hardware encoder), panning photograph | 46.6, 54.8 | 960x540 at 60, held; the line holds through FFmpeg's `qmax` |
+| c18-ib-z1 (12:00) | AMD, HEVC, panning photograph, 1 Mbit/s | 1.0 | the first key frames need more than the first acknowledgement's 5 s: H.264 fallback ("no frame in 4.3 s") |
+| c18-ib-g1 (12:02) | NVIDIA, Gwenview's marked pair full screen, 3 Mbit/s and 15 ms | 55.5 | 1920x1080 held at once (a still picture): the bar 24.0 desktop pixels apart in 80 pictures |
+| c18-ib-n3 (12:23) | NVIDIA, HEVC, panning photograph, 3 Mbit/s and 15 ms, 150 s | 44.8 | 960x540 at 60, held (59.0 a second), 7 windows, 24.9 s: what AMD's encoder could not hold on the same link (trap 54) |
+| c18-ib-g2 (12:22) | NVIDIA, Gwenview's marked pair full screen, a kept 960x540, then the person's 1920x1080 and Automatic | 56.7 | the bar 24.0 desktop pixels apart at 960x540 (15 pictures) and at 1920x1080 (56) |
+
+**The four contents' artifact table, before (KRdp +stereo3d21, KPipeWire +stereo3d18) and after (KRdp +stereo3d23, KPipeWire +stereo3d19), 30 s rows, an older app's canvas (no search), the content panning 4 px, 1920x1080 at 60, no link limit, 12:04 to 12:21 UTC; share of 16x16 blocks off by more than 10 steps, median / 90th percentile in per cent:**
+
+| Card, codec | Desktop | Photograph | Film | Game |
+| --- | --- | --- | --- | --- |
+| AMD, HEVC | 0.05 / 0.2 → 0.07 / 0.15 | 3.73 / **65.8** → 0.27 / 1.22 | 0 / 0.12 → 0 / 0.02 | 0.7 / 8.53 → 0.65 / 0.7 |
+| AMD, H.264 | 0.02 / 0.07 → 0.05 / 0.07 | 21.6 / **74.9** → 0 / 0.17 | 0 / 0 → 0 / 0 | 0.6 / 1.42 → 0.62 / 0.7 |
+| NVIDIA, HEVC | 0.05 / 0.07 → 0.05 / 0.07 | 0.12 / 0.7 → 0 / 0 | 0 / 0 → 0 / 0 | 0.55 / 0.6 → 0.52 / 0.67 |
+| NVIDIA, H.264 | 0.05 / 0.07 → 0.05 / 0.07 | 0 / **51.3** → 0 / 2.11 | 0 / 0 → 0 / 0 | 0.57 / 0.67 → 0.55 / 0.65 |
+
+Every content's worst tenth is under the 10 % line after, on both cards and codecs; before, the photograph's was over it on three of four (the constant bit rate padded and the H.264 ceiling of 30 let detail go). Pictures taken a second rose or stayed (AMD HEVC 59.1 to 59.6 on the photograph; NVIDIA HEVC desktop 42.7 to 59.7).
+
+
+The rows on the first build of +23 (recipe a138d13c) found two faults fixed in the second: the kind of connection read through the peer's socket was never found ("other"), and the acknowledgement deadline from single acknowledgements was too short (1.2 s while frames needed 2.2 s); both are in the trap list below as 52's fix and the store's socket.
+
+### The calibration kept per paired device and kind of connection, and what the person is told (KRdp +stereo3d23, `r1034-0018`)
+
+Daniel, 2026-12-04: "Calibration - once per device/connection type (for example, using by router and ethernet is one calibration, while running with the same machine/phone over "direct wifi" is other)"; "When the res can not be transmitted, inform the user that the auto mode answer to some requirements, and that he's free to change it in the KDE Monitor setings".
+
+- **The kind of connection** (`src/HeadsetCalibration_p.h`, test `HeadsetCalibrationTest`; the main session's reading that a kind is told by the interface the session arrives on, the names ours): the RDP socket's own address gives the interface (`getsockname`, `getifaddrs`); its sysfs folder and NetworkManager tell the kind: `wired` (an Ethernet interface with a device), `wifi` (a Wi-Fi network this computer joined: NetworkManager's mode 2), `hotspot` (this computer's own access point: mode 3), `wifi-direct` (NetworkManager's device type 30 or a `p2p-` interface), `usb` (an interface whose device sits on the USB bus: rndis_host, cdc_ether, cdc_ncm, ipheth), `loopback` (a relay or a rig), `other` (a bridge, a tunnel). Without NetworkManager a Wi-Fi interface is `wifi` and the log says its mode was not given.
+- **What is kept:** in the person's state folder (`$XDG_STATE_HOME/krdpheadsetcalibrationrc`), a group per panel identity (the one the pairing authenticated) and in it a group per kind: the desktop picture it was measured for, the codec, the refresh, the size sent, the rate cap, the numbers (1 or 2), whether it held, the windows, the time.
+- **Used again:** at the next Catch over the same kind, for the same desktop picture size, codec and refresh (ours), the kept size is asked at once, with no calibrating phase ("the calibration kept on ... is used again"); anything else calibrates and replaces it. A stream made again (a codec change, a restart) uses it again when it still fits.
+- **A new calibration when the person asks:** choosing Automatic again in Display Configuration (after a size of their own) calibrates and replaces the kept result; the told problem's "Calibrate again" runs `krdpserver --calibrate-again IDENTITY KIND`, which forgets the kept result, and a stream that uses it calibrates at once (the server watches its state folder).
+- **Told:** when the search settles below the desktop's size (LOCAL9: "The headset's desktop of W × H cannot be sent at its own resolution over this connection while holding the automatic mode's requirements (...), so it is sent at W × H. You are free to change this in Display Configuration: the headset's screen, Transmission resolution.") or holds no size at all (LOCAL10), through `sparky-stereo-problems` (`krdp transmission-resolution`, subject LOCAL13), with the buttons "Open Display Configuration" (`systemsettings kcm_kscreen`) and "Calibrate again"; kept again with the same message it keeps the person's hide, so it is told once; cleared when the desktop's own size is sent or the person chooses a size. The page's name in each language is the one KWin's own told sentence uses.
+- **Rows (AMD, HEVC, the panning photograph over 6 Mbit/s and 15 ms, 2026-12-07):** the first Catch (c18-ib-k1, 11:57) calibrated, settled at 960x540, kept `[is762i-panel][loopback]` with `Sent=960,540`, `Desktop=1920,1080`, `Codec=hevc`, `Held=true`, and told LOCAL9, read in English, Brazilian Portuguese and Japanese with `sparky-stereo-problems list`, the record carrying both buttons; the next Catch with that state (c18-ib-k2, 11:59) used it at once, no calibrating phase, 57.0 pictures a second over the row; "Calibrate again" 12 s into a later Catch (c18-ib-k3, 12:00) forgot it, the stream calibrated again at once ("the person asked for a new calibration") and kept a new result.
+56. **Symptom:** every session's kind of connection is "other": "the session arrives on an interface not known".
+   **Cause:** the interface was looked up through the FreeRDP peer's `sockfd`, which gave no local address there, while the socket KRdp accepted (`RdpConnection`'s own handle, the one its DSCP request already uses) does.
+   **Fix:** `RdpConnection::socketHandle()`; the log line names the socket. **Found by:** the line itself in the first build's rows, then the unit test `aLoopbackSocketIsOnLo`, which passes on an accepted socket.
+- **Not told by the computer: H.264 under "HEVC when possible".** The phone's app already says it once in both eyes when Automatic shows H.264 (flat-headset, row 1077's phone side), and the server cannot tell a phone that cannot decode HEVC from a person who chose "Use H.264" on the phone; a computer's sentence would say it twice or wrongly. The server's log keeps the reason ("Headset video: H.264 fallback: ...").
+
 ## The virtual screen, the store and what the person is told (state on 2026-12-06)
 
 - **Since continuation 9** the list, automatic mode and the transmission size are as "The packages" says; what follows is the state before it.

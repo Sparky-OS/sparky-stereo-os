@@ -1771,7 +1771,7 @@ The proofs before milestone 3 and its reconcile and instruments rest on the work
 
 ## The steering per transmission size and the calibration kept and told (row 1034, continuation 18)
 
-- **KRdp** (KDE, LGPL): **Arjen Hiemstra** and the KRdp contributors' PanelBitrate (three quarters of the measured delivery), whose ratio the steering's lowering now takes, by its git log.
+- **KRdp** (KDE, LGPL): **Arjen Hiemstra**, **David Edmundson** and the KRdp contributors' connection and video stream (`src/RdpConnection.cpp`, `src/VideoStream.cpp`, by its git log), on which the kept calibration and the steering per size sit.
 - **NetworkManager** (freedesktop.org, GPL and LGPL): its D-Bus interface (`GetDeviceByIpIface`, a device's `DeviceType` and a Wi-Fi device's `Mode`), through which KRdp tells this computer's hotspot from a Wi-Fi network it joined.
 - **KDE Frameworks' KConfig** (KDE, LGPL): the configuration in which KRdp keeps a calibration per paired device and kind of connection, in the person's state folder.
 - **RFC 6298** (Computing TCP's Retransmission Timer, V. Paxson, M. Allman, J. Chu, M. Sargent): the gain of 1/8 with which the headset channel smooths the rate the phone acknowledges bytes at.

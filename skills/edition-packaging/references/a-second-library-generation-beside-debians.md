@@ -27,6 +27,17 @@ A program that carries its own copy of the library with hidden symbols (digiKam'
 - The comparison with Debian's build, package by package: file lists identical but for the renamed library and the Lean Code record, the control fields the edition's, NEEDED the same, 684 defined symbols against 653.
 - The person's rows: the program that failed shows the picture; every control shows the same pixels; the old library's programs still say what they said.
 
+## A successor that gains readers
+
+When one program's private copy of the library reads more than the shared one (digiKam's LibRaw has Sigma X3F and Raspberry Pi raw readers that libraw27 lacks), the shared library gains them as a successor built with the library's own switches, never a private copy.
+Before that build, read in this order, and say each answer with its source:
+1. **Upstream's default and its reason.** The library's changelog and install notes for each switch (LibRaw 0.20's "Imported code policy disclaimer": X3F and Raspberry Pi code imported from other projects, off by default because it may not survive damaged input).
+2. **The distribution's reason.** Debian's `debian/rules` (the configure line), its whole changelog, its `NEWS` and `README.Debian`, and every bug of the source package, read through the tracker's SOAP interface (`get_bugs` with `src`, then `get_status`); for LibRaw none names the readers, so Debian's reason is upstream's default.
+3. **The licence of each file the switch compiles,** against `debian/copyright` (LibRaw: X3F BSD-3-clause, already listed).
+4. **The code's recent history** (`git log -- PATH` of the reader's folder): security fixes in the last year (LibRaw's X3F: two Cisco Talos reports and five more checks in 2026) say the risk upstream names is live.
+5. **Who reads the library without a person's act** (thumbnailers, indexers): a reader turned on there parses every downloaded file of its kind.
+When upstream's reason still stands, the build waits for a decision on that risk, said with these sources; when it does not, build with the switch exactly as upstream spells it (`CPPFLAGS=-DUSE_X3FTOOLS` style defines through `debian/rules`), compare the symbols file with the first build (LibRaw keeps `sizeof(LibRaw)` the same with or without the switches, so only added symbols are expected), confirm the capability bits a program can ask for (`LibRaw::capabilities()`), and prove a sample of each new kind red on the staged set and green, with the old kinds as controls.
+
 ## Retirement
 
 When Debian ships the new upstream release and rebuilds its consumers, the source and the consumers' rebuilds leave the round, the block list drops their names, and Debian's builds are the candidates again.

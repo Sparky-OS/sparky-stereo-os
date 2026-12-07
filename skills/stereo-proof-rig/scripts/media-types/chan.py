@@ -2,7 +2,8 @@
 # SPDX-License-Identifier: MIT
 # chan.py WAV...: for each file and each channel, the RMS of the loudest second in dBFS, the strongest frequency of that
 # second, and the share of that second's energy within 50 Hz of 1 kHz (1.0 = a clean 1 kHz tone, near 0 = noise or
-# another sound). Reads 16, 24 and 32 bit integer PCM and 32 bit float WAV (format 3 or extensible float). One JSON line
+# another sound), and "sounding": the seconds from the first to the last 10 ms window whose peak in any channel is
+# above -60 dBFS (a recording of a 3 s file played whole sounds 3 s). Reads 16, 24 and 32 bit integer PCM and 32 bit float WAV (format 3 or extensible float). One JSON line
 # per file. Row 642, continuation 15: the sound findings (Speex noise, mono TTA, Ogg FLAC level).
 import json
 import struct
@@ -74,12 +75,22 @@ def measure(x, rate):
     return out
 
 
+def sounding(x, rate):
+    w = max(1, rate // 100)
+    n = x.shape[0] // w
+    if n == 0:
+        return 0.0
+    peaks = np.abs(x[: n * w]).reshape(n, w, x.shape[1]).max(axis=(1, 2))
+    loud = np.nonzero(peaks > 10 ** (-60 / 20))[0]
+    return round(float((loud[-1] - loud[0] + 1) * w / rate), 2) if loud.size else 0.0
+
+
 def main():
     for p in sys.argv[1:]:
         try:
             x, rate = read_wav(p)
             print(json.dumps({"file": p, "rate": rate, "channels": x.shape[1], "seconds": round(x.shape[0] / rate, 2),
-                              "per_channel": measure(x, rate)}))
+                              "sounding": sounding(x, rate), "per_channel": measure(x, rate)}))
         except Exception as e:  # one bad file does not stop the others; its reason is printed
             print(json.dumps({"file": p, "error": str(e)}))
 

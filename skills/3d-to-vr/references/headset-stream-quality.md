@@ -565,6 +565,50 @@ Daniel, 2026-12-04: "Calibration - once per device/connection type (for example,
    **Fix:** `RdpConnection::socketHandle()`; the log line names the socket. **Found by:** the line itself in the first build's rows, then the unit test `aLoopbackSocketIsOnLo`, which passes on an accepted socket.
 - **Not told by the computer: H.264 under "HEVC when possible".** The phone's app already says it once in both eyes when Automatic shows H.264 (flat-headset, row 1077's phone side), and the server cannot tell a phone that cannot decode HEVC from a person who chose "Use H.264" on the phone; a computer's sentence would say it twice or wrongly. The server's log keeps the reason ("Headset video: H.264 fallback: ...").
 
+## Milestone 3: a full link recovers, and a shorter search (row 1034, continuation 19, KRdp +stereo3d24)
+
+Daniel, 2026-12-04: "10% compression artifacts max (prefer drop a frame)"; "the auto mode must find the higher possible one holding those quality numbers". The main session's review of continuation 18 (2026-12-07, its rulings, not his words): a full link must recover, on both cards and both codecs; a window that cannot reach its number any more ends at once; only a near miss is measured again; a size that delivered under half the second numbers' rate is not tried at them; when no size holds either set of numbers, the stream takes the size and rate cap whose window came nearest its number, and that is told; green is a calibration within 20 s with a moving picture during it.
+
+**What a picture costs, off the rig** (`c19` bench of row 1034, the same as skill `stereo-proof-rig`'s `scripts/headset-size-gap-bench.sh`: the photograph panning P whole desktop pixels a frame at 1920x1080, shrunk with area integration as KWin shrinks, encoded at 60 a second under a low VBR target with QP 23 as the ceiling, so the line binds; KB a P picture, median):
+
+| Size (of 1920x1080) | VA-API, pan 1 / 3 / 4 | NVENC, pan 1 / 3 / 4 |
+| --- | --- | --- |
+| 1920x1080 (1) | 4.6 / 6.3 / 4.7 | 2.2 / 3.4 / 2.4 |
+| 1440x810 (3/4) | 23.8 / 24.0 / 4.4 | 40.0 / 40.6 / 2.1 |
+| 1280x720 (2/3) | 37.2 / 2.6 / 39.1 | 52.0 / 1.1 / 54.1 |
+| 960x540 (1/2) | 41.1 / 41.6 / 2.1 | 44.3 / 44.5 / 0.8 |
+| 640x360 (1/3) | 18.3 / 1.8 / 18.8 | 21.3 / 1.1 / 21.6 |
+| 480x270 (1/4) | 7.5 / 7.7 / 1.8 | 9.7 / 9.8 / 1.5 |
+
+A size is cheap exactly when the motion lands on whole pixels at that size (pan x scale whole), on both encoders; every size below the desktop's own pays 5 to 20 times for some whole-pixel desktop motion (a 1-pixel scroll at half the size costs 41 KB a picture against 4.6 KB at the full size). So no ladder of sizes avoids it, whole divisors included: the search keeps Display Settings' shapes and measures. And what held-back pictures cost (960x540, pan 4, every G-th picture encoded): VA-API 2.1 KB at G = 1, 3.8 at 4, 8.3 at 16, **129.8 at 50** (the key frame is 144); 1440x810 4.4, 5.7, 19.2, **244.2** (key 274); NVENC alike. Short gaps are cheap; a pause of most of a second makes the next picture a key frame in all but name.
+
+**As built (KRdp `r1034-0019` to `0021`, ours where not quoted):**
+- **A new size starts on a drained link:** when the search asks a new size or rate cap while frames are still on the link, the encoder waits until every frame of the size before was acknowledged (at most 4 s, then it goes on and says so); the restart for the new size's bit rate happens while it waits, so the new size makes one key frame, not two. After the drain the window starts a quarter second after the new size's first picture is acknowledged (at most 2 s), with no other wait.
+- **Frames go behind a large picture:** while the largest unacknowledged picture needs more than two frame intervals on the link (its bytes at the rate the phone acknowledges bytes), a frame may go beside the window as long as everything behind that picture stays within half its bytes (`HeadsetWindow::mayGoBehind`, on the headset channel and on the graphics pipeline): the pictures stay near one another, and the link still drains in about the large picture's own time.
+- **The search:** a window that can no longer come within nine tenths of its number (at least half a second measured) ends at once; only a window at nine tenths or more is measured again, with no new bit rate; at the second numbers, a size that delivered under 15 a second at the first is skipped; when nothing holds, the size and rate cap whose window came nearest (pictures shown against the number, a dropped picture counting against it at the second numbers) is sent and told (LOCAL14, ten languages: "... so its desktop of W × H is sent at W × H at up to N pictures a second, the nearest it came to them ..."). LOCAL10 stays in the catalogue.
+- **A store that cannot be written is told once** (LOCAL15 with its subject LOCAL16, through `sparky-stereo-problems`, `krdp calibration-store`).
+
+**Traps of continuation 19:**
+
+57. **Symptom:** on a 3 Mbit/s link every step of the search leaves the link full for a second or more before its window, and the windows read 2 to 6 pictures a second at sizes the link could carry.
+   **Cause:** each step made two key frames: `setTargetBitrate` restarts KPipeWire's encoder at once (at the old size: VA-API takes its rate only at open), then the stream's new size rebuilds it again; and a window measured once more applied the same step again, a third. On VA-API a 1440x810 photograph's key frame is 270 KB, 0.7 s of a 3 Mbit/s link.
+   **Fix:** the encoder waits through the drain, so the restart makes no picture of the size before; a repeated window applies nothing.
+   **Found by:** the encoder's `Output packet` sizes after each "a new size" line of the steering (two packets of 120 to 290 KB per step in row c19-r5).
+58. **Symptom (trap 55, named):** once a link is full the stream stays at a few pictures a second: after a pause of 0.83 s the next picture at 960x540 was 120 KB, not a key frame (row c19-r5).
+   **Cause:** the encoder's motion search does not reach across a long pause, so the picture after it costs about a key frame (the gap bench above), the link fills again and the encoder is held back again.
+   **Fix:** the drain before a new size and the frames behind a large picture (above).
+   **Found by:** `kpipewire_logging: state changed paused -> streaming` beside the next `Output packet` (no `IDR` line), then the gap bench.
+59. **Symptom:** with frames let behind a large picture by count (up to a second of them), the receiver's delay reached 9 s on a 3 Mbit/s link (row c19-t1-a3: 50 frames in flight).
+   **Cause:** the frames behind were not small: at a size the encoder pays for (trap 54) every picture was 15 to 25 KB.
+   **Fix:** bound them by bytes, half the large picture's.
+   **Found by:** the channel's once-a-second line, which now says `excused at most N`.
+60. **Symptom:** after each drain the next window began 3 to 3.4 s later on a 3 Mbit/s link (row c19-t2-a3).
+   **Cause:** the lead-in still waited for the steering's report after its new-size target and for the backlog test (`backedUp`), whose "link's own delay" had been measured on the congested start (1.1 to 1.3 s in the red rows).
+   **Fix:** after a drain the lead-in ends on the new size's first acknowledged picture.
+   **Found by:** the search's own lines: "the link drained in 3100 ms" at 96040.2, the window ending at 96044.1.
+
+ROWS_C19
+
 ## The virtual screen, the store and what the person is told (state on 2026-12-06)
 
 - **Since continuation 9** the list, automatic mode and the transmission size are as "The packages" says; what follows is the state before it.

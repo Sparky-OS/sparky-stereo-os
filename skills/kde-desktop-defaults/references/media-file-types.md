@@ -28,6 +28,7 @@ All scripts are in [stereo-proof-rig/scripts/media-types](../../stereo-proof-rig
    `PLAYERS_GPU` names the container's card as the person's choice for players (trap 13), `COPY_BACK=true` or `false` is the Graphics page's "Copy decoded video back", `VLC_HW` the person's `avcodec-hw`, `ROW_LANG` the session's `LANG`.
    A computer with two cards: `CARD=both` gives the container the NVIDIA card through CDI and the AMD render node, `DESKTOP_CARD=amd` puts KWin on the AMD card (trap 17), and `PLAYERS_GPU` names either card; `gpu-fds.txt` and `gpu-libs.txt` say on which card the player decodes (trap 18). Rows on both cards are single rows bounded at 60 s (`LIMIT=60`); a 15 s film needs `MEASURE=8`.
    Every file of the row is written to the container's memory filesystem (`/run/row`, a `--tmpfs` of `run.sh`) and copied at the end; `session.sh` does the same.
+   `PLAYER_LOG_RULES` (continuation 5) adds Qt logging rules for the session's programs, such as `qt.multimedia.ffmpeg*.debug=true`: the player's lines go to `logs/open.log` (trap 28).
    Further row settings (continuation 4): `OTHER_GPU=false` is the page's "Decode on another GPU" turned off; `SECOND_FILE=/samples/FILM` opens a second film the same way after the measured span, which the running player takes as a second double click does (`cap2.png`, `players2.txt`: one player process means one session); `DEFAULT_APP`, `PLAYER_COMM` and `TRACE_PATHS` are under "What each player holds open".
 8. **A program chosen by hand.** `OPEN_WITH=elisa` (or `vlc-stereo`) on `run.sh ... session` opens each file with that program, as Open With does, instead of the default.
 
@@ -125,6 +126,29 @@ A player that is not on the image (Dragon) is installed with `STAGE_DEBS` from t
 **What code opened a card:** `TRACE_PATHS="/dev/nvidiactl /dev/nvidia-uvm /dev/dri/renderD129"` runs `kioclient` and everything it starts under `strace -f -k -P PATH...`, so `opened-by.txt` has each call on those files with its call stack (the image needs strace; not with `CENSUS`; not a load row).
 Read the frames between the driver's library and the program: here `libavutil (av_hwdevice_ctx_create) <- libffmpegmediaplugin.so <- libQt6Multimedia (QMediaDevices::audioOutputs) <- bino (main)`.
 
+## What continuation 5 found: the Qt Multimedia players and the other GPU (rows of 2026-12-06 23:48 to 2026-12-07 00:23 UTC)
+
+**Symptom:** on a computer with two GPUs, the desktop and the players on the AMD GPU, Bino and Dragon Player hold the NVIDIA GPU's files (`/dev/nvidiactl`, `/dev/nvidia-uvm`, `/dev/nvidia0`, Dragon also `/dev/nvidia-modeset` and `renderD129`) from 0.73 s and 1.50 s after the double click to the end, while the AMD GPU decodes the film (`drm-engine-dec`); an MPEG-4 Part 2 film, which the AMD GPU cannot decode, is decoded through CUDA on the RTX 3060 and nothing is said.
+**Cause:** Qt Multimedia's FFmpeg plugin creates a device of every hardware type as it starts, to check its list (`checkHwType()` in `qffmpeghwaccel.cpp`: VDPAU, CUDA, VA-API, QSV and Vulkan, 587 ms), and NVIDIA's driver keeps its files open after the context is freed (QTBUG-130591, closed in 2024 as out of scope); libmedia-gpu-route answered a caller that imports the surfaces from Vulkan's GPU list, which opens every GPU, and put another GPU first when Vulkan listed it first.
+**How found:** the call stacks of `TRACE_PATHS` (continuation 4), then `PLAYER_LOG_RULES="qt.multimedia.ffmpeg*.debug=true"` on the decoder row (Dragon's `logs/open.log`: `Checking HW context: vdpau` ... `Device types checked. Spent time: 587002us`), and the library's two-GPU test with an importing caller added.
+**Fix:** Qt Multimedia 6.11.2-3+stereo3d17 (patch 0050, EDITION ONLY; place in Qt's code: skill contrib-qt, [the FFmpeg plugin's hardware devices](../../contrib-qt/references/ffmpeg-plugin-hardware-devices.md)) with libmedia-gpu-route 0.2.7: the start-up check answers from the kernel's GPU list (`media_gpu_route_gpus`, sysfs, no device opened), a device is made only for a film, on the players' GPU (`media_gpu_route_players`), and an importing caller is answered with the players' GPU first; another GPU only where Decode on another GPU and copying back are both allowed, and said on the player's standard error.
+
+| Row (both GPUs, desktop on AMD; players on) | Qt Multimedia +stereo3d16, library 0.2.6 | +stereo3d17, library 0.2.7 |
+|---|---|---|
+| Bino, H.264, AMD | NVIDIA's files from 0.73 s (7), AMD decodes | no NVIDIA file, AMD decodes |
+| Dragon Player, H.264, AMD | NVIDIA's files from 1.50 s (18, `renderD129` too), AMD decodes | no NVIDIA file, AMD decodes |
+| Dragon Player, H.264, NVIDIA | NVIDIA only (61 opens), CUDA | NVIDIA only (44 opens), CUDA |
+| Dragon Player, MPEG-4 Part 2, AMD | CUDA on the RTX 3060, nothing said | CUDA on the RTX 3060, "media-gpu-route: the GPU chosen for players cannot decode this video in hardware, so it is decoded on NVIDIA GeForce RTX 3060, as Decode on another GPU allows." on its standard error |
+| the same, Decode on another GPU off | | software, no NVIDIA file, the page's sentence on its standard error |
+
+The start-up check: 587 ms and five devices made (`Checking HW context:` vdpau, cuda, vaapi, qsv, vulkan) before; 3.4 ms and none after, with the same types listed (decoding cuda, vaapi, vdpau, vulkan; the order by the players' GPU now applies when a film is opened); the one device made is the film's.
+The library's two-GPU test (`tests/graphics-page.sh`, both cards in a container, as uid 1000, `AV1=1`): 0.2.6 fails 9 of 34 (an importing caller decodes on the AMD GPU whatever the page names, opens the NVIDIA files with players on AMD, and has no `--gpus`), 0.2.7 passes 34 of 34.
+"Said" for a Qt Multimedia player is its standard error (the library's sentence, through the 0.2 entry point Qt calls) and Qt's log: Qt Multimedia has no route to the picture as VLC Stereo has; that is a gap of its own.
+
+**The recorder's control** (`recorder-probe`: QMediaRecorder fed through QVideoFrameInput, H.264 in MP4, 90 pictures of 1920x1080, the path a camera recording takes): the same encoder attempts before and after in both containers: with both GPUs `h264_nvenc` ("No capable devices found"), then `libx264`; with the AMD GPU alone `libx264`; 90 pictures recorded each time.
+So the fix takes no encoder away; but Qt's recorder takes no hardware encoder in this rig even on the published build, while FFmpeg's own `h264_nvenc` and `h264_vaapi` (with `hwupload`) encode in the same containers: an open gap of its own (trap 29).
+The probe is [`recorder-probe.cpp`](../../stereo-proof-rig/scripts/media-types/recorder-probe.cpp): build it against the image's `qt6-multimedia-dev` (`g++ -fPIC ... $(pkg-config --cflags --libs Qt6Multimedia Qt6Gui)`), run it as uid 1000 with `QT_QPA_PLATFORM=offscreen` and `QT_LOGGING_RULES="qt.multimedia.ffmpeg*.debug=true"`, and read `Opening encoder` in its log.
+
 ## Traps
 
 1. **Every capture is "Cancelled" in a container without a render node.** Symptom: `ScreenShot2.Error.Cancelled` on every row.
@@ -219,3 +243,10 @@ Read the frames between the driver's library and the program: here `libavutil (a
     Fix: patch 0052 skips VDPAU for AV1 in the hardware-only open and in the automatic choice; NVDEC with copy-back decodes AV1 on the RTX 3060.
     Found: the first green rows of the build, on both cards.
 26. **The link gate's previous build needs the library it was staged with.** See edition-packaging's lessons ("The link gate's previous build needs a staged library too"): `SPARKY_LC_PREVIOUS_SIBLINGS_FILE` in `vlc-stereo3d25-build.sh`.
+
+27. **A Qt Multimedia player holds the other GPU though it decodes on its own (closed by Qt Multimedia +stereo3d17 with libmedia-gpu-route 0.2.7).** See "What continuation 5 found"; the place in Qt's code is in skill contrib-qt.
+28. **Bino shows none of Qt Multimedia's debug lines.** Symptom: `PLAYER_LOG_RULES="qt.multimedia.ffmpeg*.debug=true"` and Bino's `open.log` has only `Bino: Qt warning:` lines.
+    Cause: Bino installs its own Qt message handler, which drops debug messages.
+    Fix: read the engine's lines from Dragon Player (KDE's default handler) in the same row; Bino's devices are read from `gpu-fds-time.tsv` as for every player.
+29. **Qt's recorder encodes in software where FFmpeg encodes on the GPU (open).** Symptom: `recorder-probe` logs `Opening encoder "h264_nvenc"`, `[h264_nvenc] No capable devices found`, then `libx264`; with the AMD GPU alone it opens `libx264` without trying `h264_vaapi`, though VA-API is in `Available HW encoding frameworks`; FFmpeg's own `h264_nvenc` and `h264_vaapi` encode in the same container.
+    Same on Qt Multimedia +stereo3d16 and +stereo3d17. Cause not found yet; the next step reads `VideoFrameEncoder`'s creation of the NVENC device and why the VA-API encoder is not scored.

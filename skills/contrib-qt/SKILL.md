@@ -91,6 +91,10 @@ Read it before the first line of a change and walk its check before every upload
 
 [The default camera in Qt programs](references/default-camera-in-qt-programs.md): how Qt Multimedia lists V4L2 cameras and marks one default, where the session's default camera lives (WirePlumber's `default.video.source` and `default.configured.video.source`), how a node maps to `/dev/videoN`, the rig with user-space cameras, and the traps met (ORDER 582); how the PipeWire camera backend follows the session's default on its own registry (the metadata listener mirrored from the audio side, node names instead of device paths, a moved default that `QCameraDevice::operator==` cannot see), the test rows, the measurements, and the lesson of Gerrit 789011: read which layer the maintainer is building before choosing where a change goes (ORDER 625).
 
+## Where Qt Multimedia's FFmpeg plugin opens a GPU
+
+[Where the FFmpeg plugin opens hardware devices](references/ffmpeg-plugin-hardware-devices.md): the start-up check of every hardware type (`deviceTypes()` and `checkHwType()` in `qffmpeghwaccel.cpp`, reached from `QFFmpegMediaIntegration`'s constructor and the codec storage), the device made for a video (`HWAccel::findDecoderWithHwAccel`) and for a recording (`VideoFrameEncoder`), what each type opens on a computer with two GPUs, Qt's own records on it (QTBUG-130591, QTBUG-115157), and the edition's patch 0050 that answers the check from the kernel's GPU list (row 642).
+
 ## Preparing a change on Qt's dev from a fix made on our release
 
 [Preparing a change on Qt's dev](references/preparing-a-change-on-dev.md): building qtbase, qtshadertools and qtmultimedia `dev` here, the red and green runs from one commit, the control, the commit message in Qt's form, reviewers from the history, and the traps met (ORDER 603).

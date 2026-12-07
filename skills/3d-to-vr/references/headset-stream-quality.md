@@ -13,6 +13,27 @@ Daniel, 2026-12-04, for every resolution:
 An artifact share is the measure he accepted the same day: the picture is cut into blocks of 16×16 pixels; a block counts when some pixel's brightness (BT.709 luma of the 8-bit picture) is off from the source by more than 10 steps of 255; the figure is the share of such blocks.
 Keep the tier rule in one place, so a correction of his is one change.
 
+## Milestone 3 as one recipe: what a person meets, what each sentence means, how to prove it again
+
+The state at milestone 3's close (row 1034, continuation 20): KWin +stereo3d73 or later, libkscreen +13, kscreen +18, the protocols +15, KPipeWire +stereo3d19, KRdp +stereo3d25, the apps of flat-headset main. The sections below this one are the record of how each part was found and built, in order.
+
+**What a person meets at each Catch:**
+1. **The first Catch of a phone over a kind of connection** (wired, Wi-Fi through a router, the computer's hotspot, Wi-Fi Direct, USB; `HeadsetCalibration_p.h` tells them by the interface the session arrives on): the phone shows the desktop at once at its own resolution, and "Calibrating auto resolution" stands at the bottom of the headset's screen, in both eyes, in the person's language (LOCAL8). The picture keeps moving while sizes are tried.
+2. **The settle:** the line goes. If the desktop's own size holds the numbers, nothing is said. If a smaller transmission size holds them, the person is told once (LOCAL9: the headset's desktop of W × H cannot be sent at its own resolution over this connection while holding the automatic mode's requirements, so it is sent at W × H; free to change it in Display Configuration, the headset's screen, Transmission resolution), with "Open Display Configuration" and "Calibrate again". If no size holds either set of numbers, the size and rate that came nearest are sent and that is told (LOCAL14). The desktop's resolution never changes; only what is sent does.
+3. **The next Catch over the same kind of connection** (same phone, same desktop size, codec and refresh): the kept result is used at once, with no calibrating line (the server logs "the calibration kept on ... is used again") and the same sentence kept.
+4. **The person's own choices:** a Transmission resolution chosen on the headset screen's page in Display Settings is sent as chosen and never measured or changed; Automatic calibrates again; "Calibrate again" forgets the kept result. A new mode of the screen (the desktop's resolution) calibrates again.
+5. **A link format chosen in the Android app** (`sbs-720`, `tb-720`, `tb-half-720`, `sbs-half-720`): that format is the transmission's size and packing, nothing is calibrated, and the desktop keeps the screen's mode; a size chosen on the computer's page is still sent as chosen, in the format's packing. The iPhone app has no link formats.
+6. **Codec:** HEVC when the phone decodes it; when Automatic on the phone shows H.264 the phone says so once in both eyes (the computer does not say it again).
+7. **A calibration that cannot be kept** (the state folder cannot be written) is told once (LOCAL15): the next connection calibrates again.
+
+**What is held:** at least 60 pictures a second with at most 10 % of blocks off, a frame dropped before a picture gets worse (the encoder's quantiser is held to the line, so a picture that needs more bits waits and the next frame is never encoded); when 60 cannot be held at any size, 30 a second with nothing dropped and at most 5 %. Which set of numbers applies is the main session's reading (the second set when calibration finds 60 cannot be held on that device and connection).
+
+**How to prove it again:** build the rig from `ios/Tests/Rig` of Sparky-OS/flat-headset ([iphone-arm.md](iphone-arm.md)); install the packages above into the rig's image by apt; then, one row at a time with the load written beside each (skill `stereo-proof-rig`, "Rows of a link format and a table per link"):
+- per kind of link (`FH_RIG_LINK`: cable, router, hotspot, 6 and 3 Mbit/s), on each card and codec, the panning photograph (a still desktop decides nothing): the first Catch with an empty state folder, then the next Catch with the kept file; read the calibration's seconds and windows, the pictures a second during it, the longest gap, the rate after it and the artifact share at the size sent (`headset-stream-measure-sized.py`);
+- the published server on the same link (no search: the picture at the desktop's size, its quality held to no line);
+- a declared full-screen window (the edition's Gwenview with a marked pair) at the sizes the person chooses and through the search: the separation in the desktop's pixels is the same at every size;
+- the Android app's link format (the rig's link argument, `sbs-half-720` for example, with `FH_RIG_ANY_SIZE=1`) and an older app (unset): the format's canvas, no search.
+
 ## Working recipe: the measure on a real stream
 
 1. Build the rig as iphone-arm.md says (the receiver's core and `rig-session` with clang and with GCC, `rig-picture` inside the image that runs KWin).
@@ -626,6 +647,54 @@ A calibration that cannot be kept (a folder in the calibration file's place, row
 **The four contents' artifact table on +24** (an older app's canvas, 1920x1080 at 60, no link limit, 30 s rows, 13:55 to 14:04 UTC at load 4 to 9; median / 90th percentile in per cent): AMD HEVC desktop 0.05 / 0.35, photograph 0.32 / 1.34, film 0 / 0.02, game 0.6 / 0.7; AMD H.264 0.02 / 0.07, 0.2 / 2.39, 0 / 0, 0.65 / 0.72; NVIDIA HEVC 0.07 / 0.07, 0 / 0, 0 / 0, 0.52 / 0.65; NVIDIA H.264 0.05 / 0.07, 0 / 2.36, 0 / 0, 0.55 / 0.7. Every worst tenth is under 10 %.
 
 **Not met:** NVIDIA H.264 over 3 Mbit/s calibrates in 20.5 to 21.8 s (two windows at 30 a second: the near miss measured again); the AMD photograph over 3 Mbit/s holds no size (the encoder pays for the fractional motion of every smaller size, trap 54), so the nearest window is sent and told. In every calibration the phone keeps a moving picture, though at 8 to 28 a second while sizes are tried and links drain.
+
+## A link format chosen on the phone (row 1034, continuation 20, KRdp +stereo3d25)
+
+The main session's reading, told to Daniel on 2026-12-06 and not his words: a link format chosen on the phone is the transmission's size and packing; the desktop's size stays the screen's mode; a chosen format stops the search as a size chosen on the computer does; and an older app's picture stays what it is today.
+
+**What the apps send and what the server did with it (flat-headset main d6f61e39, KRdp +stereo3d24):**
+
+| Who | Sends | KRdp +24 |
+| --- | --- | --- |
+| The Android app | version 2 and `linkFormat` (`sbs-720`, `tb-720`, `tb-half-720`, `sbs-half-720`) when the person chose one in the app's settings (`HeadsetLink`, default `native`), the panel's own width and height, `"anySize": true` | the screen made at the format's capture size (`PanelDescriptor::capturePixels`: 2560x720 for every 720 format), the offer at its packed size (`encodedPixels`), KPipeWire repacking each eye by proportion (`setStereoPacking`, any canvas whose width divides by 4); **and the search ran over it**: a `sbs-half-720` phone on 3 Mbit/s was sent 640x360 (320x360 packed) and told "the desktop of 1280 × 720 is sent at 640 × 360" (row c20-r1) |
+| The Android app's own "Automatic" link format | the format `HeadsetLinkPolicy.choose` guessed at connection time from the Wi-Fi link's PHY rates and the app's earlier timings, in the same `linkFormat` key | the same as a person's choice: the server cannot tell the two apart |
+| The iPhone app | no link format (version 1, native), `"anySize": true` | the search, as before |
+| An older app (no `anySize`) | `linkFormat` without `anySize` | the canvas asked (`setRequestedSize` of the capture size), no search: its picture today (row c20-r2: 1280x720 throughout, 46.6 a second) |
+
+**As built (KRdp `r1034-0025`, ours):** for an app that takes any size and names a link format, the format's canvas is asked of the compositor from the stream's start and the search does not run (`VideoStream`'s state `PhonesFormat`; the log says "Transmission search: not run (the stream started): the phone chose the link format sbs-half-720, so the transmission is its 2560x720 canvas sent as 1280x720, and the desktop keeps the screen's mode"); nothing is calibrated, kept or used again for it, the calibrating line is not shown and a told transmission problem is cleared. The screen is still made at the format's capture size, so its mode list and its Automatic mode are what they were, and a new mode is drawn into the same canvas by one factor (row c20-g3b: the desktop of mode 4, 3840x1080 split-eye, sent as the format's 2560x720 canvas). A size the person chooses on the headset screen's page is sent as they chose it, in the format's packing (960x540, sent 480x540 for `sbs-half-720`), and Automatic gives the format back (ours: the computer's page is where Daniel said the transmission resolution is changed). The steering's ceiling is taken on the packed picture (a half format encodes half the canvas's pixels), and the person's size and the phone's format start without the search's drain hold. An older app's path is unchanged (row c20-g2: the canvas, 47.7 a second).
+
+**What the format cannot mean without a phone change** (stopped there, nothing built on a phone):
+- The app's own "Automatic" link format is a guess on the phone ("PHY rates are hints, never a measurement", its own comment) that the computer takes as a person's choice, so it stops the calibration Daniel asked to be measured on the target. For the computer to tell the two apart, the app would send the guess under another key (for example `"linkFormatAutomatic": true` beside `linkFormat`) or send native with `anySize` and leave the size to the computer's search; the app's `PanelDescriptor.measure` is the one place.
+- The desktop's Automatic size on a 720 format is the format's eye (1280x720), not the phone's native size per eye, because the screen is made at the format's capture size: KWin bounds the stream by the panel it was made with, per dimension (`OutputScreenCastSource::streamSize`), so a screen made at a 1920x1080 phone's own size could not send a 2560x720 canvas. Making the screen at the phone's own size and keeping the format's canvas would need a bound separate from the panel in KWin's screencast protocol.
+- Display Settings' "Automatic (2560 × 720)" shows the canvas KWin sends, not the packed picture on the link (1280x720 on the half formats).
+
+**Traps:**
+
+61. **Symptom:** a phone that chose `sbs-half-720` in the Android app receives 960x540, 852x480 and 640x360 pictures (480x540, 426x480, 320x360 packed) and the person is told the desktop is sent smaller (row c20-r1, KRdp +24).
+   **Cause:** KRdp started the automatic search for every app that takes any size (`"anySize": true`), and the new Android app sends that key with every link format.
+   **Fix:** `PhonesFormat` (above). **Found by:** the encoder's "Source size changed" lines beside the panel descriptor's `linkFormat` in the row's `panel.json`, then `setPanelDescriptor`'s condition for the search.
+62. **Symptom:** when the person chooses a size, the server logs "the link drains before ..." and "the link did NOT drain (7 frames still wait) in 4000 ms" with the same stamp.
+   **Cause:** the person's path entered the search's drain hold and released it at once by moving its start back by the 4 s wait, so the release reported a full wait that never happened.
+   **Fix:** `applyTransmissionStep(..., drainFirst = false)` for the person's size and the phone's format, which are not measured. **Found by:** the two lines' stamps in row c20-g3.
+63. **Symptom (the measure):** the accepted measure counts 12 to 100 % of the blocks on a picture sent below the panel, though it looks right.
+   **Cause:** `headset-stream-measure.py` compares the receiver's picture 1:1 with the rig picture's source; below the panel the receiver enlarged a picture KWin had shrunk.
+   **Fix:** `scripts/headset-stream-measure-sized.py` (skill `stereo-proof-rig`) compares against the picture that went into the encoder at the size it was sent (the source shrunk by area, as KWin shrinks, then enlarged bilinearly to the panel's eye, as the receiver's `sws_scale` pass does), the sent size of each picture taken from the encoder's last rebuild before it (`server.log` and `receiver-frames.log` share the boot clock). The reference's own floor, against FFmpeg's swscale on the four contents at the four smaller sizes: photograph and film 0 %, desktop 0.02 %, game 0.57 to 0.7 %. A packed link format's pictures are not measured this way (the receiver's panel is the format's).
+   **Found by:** a kept row at 960x540 reading 12.4 % in five pictures and 0.02 % in the rest; the take numbers of the receiver's "the picture is WxH from frame N" lines are not take counts, so the sizes are read from the encoder's rebuild times instead.
+
+**Rows of the format (2026-12-07, the panning photograph, 15 ms one way, HEVC unless named, the new app unless named; KRdp +24 installed for red, the tree of `r1034-0025` for green):**
+
+| Row (UTC) | Card, link, format | KRdp | What was sent | Pictures a second over the row | Load at start |
+| --- | --- | --- | --- | --- | --- |
+| c20-r1 (14:30) | NVIDIA, 3 Mbit/s, `sbs-half-720` | +24 (red) | the search: 960x540, 852x480, 640x360 canvases (480x540 to 320x360 packed), LOCAL9 told | 54.5 | 1.4 |
+| c20-r2 (14:31) | NVIDIA, 3 Mbit/s, `sbs-half-720`, an older app | +24 | the canvas, 1280x720 throughout, no search | 46.6 | 1.7 |
+| c20-g1 (14:34) | NVIDIA, 3 Mbit/s, `sbs-half-720` | tree | 1280x720 throughout, "not run ... the phone chose the link format sbs-half-720" | 48.6 | 3.8 |
+| c20-g3b (14:38) | the same, the person's 960x540, Automatic, mode 4 and back | tree | 480x540 from the person's choice, 1280x720 again at Automatic, the canvas kept through the new mode (desktop 1920x1080 per eye); no drain line | 34.3 (another lane's rig at start; the mode 4 phase pans 2.67 transmitted pixels a picture, trap 54) | 3.5 |
+| c20-g2 (14:39) | NVIDIA, 3 Mbit/s, `sbs-half-720`, an older app | tree | the canvas, 1280x720 throughout | 47.7 | 3.5 (another lane's rig) |
+| c20-g4 (14:40) | NVIDIA, 6 Mbit/s, `tb-720`, H.264 | tree | 1280x1440 throughout, no search | 31.3 (the rig's software H.264 decoder of a 1280x1440 picture, 70 processor seconds in 45 s; load 7.4 to 9.5) | 7.4 |
+| c20-g5 (14:41) | AMD, 6 Mbit/s, `tb-half-720` | tree | 1280x720 throughout, no search | 55.2 | 9.5 |
+| c20-g6 (14:42) | NVIDIA, 6 Mbit/s, native (control) | tree | the search as before: 960x540, LOCAL9 | 52.5 | 8.7 |
+
+ROWS_C20_LINKS
 
 ## The virtual screen, the store and what the person is told (state on 2026-12-06)
 

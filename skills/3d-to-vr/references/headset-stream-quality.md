@@ -533,6 +533,20 @@ A still desktop proves nothing about the steering; the panning photograph is the
 | c18-ib-x1, c18-ib-x2 (12:01, 12:02) | AMD, libx265 and libx264 (no hardware encoder), panning photograph | 46.6, 54.8 | 960x540 at 60, held; the line holds through FFmpeg's `qmax` |
 | c18-ib-z1 (12:00) | AMD, HEVC, panning photograph, 1 Mbit/s | 1.0 | the first key frames need more than the first acknowledgement's 5 s: H.264 fallback ("no frame in 4.3 s") |
 | c18-ib-g1 (12:02) | NVIDIA, Gwenview's marked pair full screen, 3 Mbit/s and 15 ms | 55.5 | 1920x1080 held at once (a still picture): the bar 24.0 desktop pixels apart in 80 pictures |
+| c18-ib-n3 (12:23) | NVIDIA, HEVC, panning photograph, 3 Mbit/s and 15 ms, 150 s | 44.8 | 960x540 at 60, held (59.0 a second), 7 windows, 24.9 s: what AMD's encoder could not hold on the same link (trap 54) |
+| c18-ib-g2 (12:22) | NVIDIA, Gwenview's marked pair full screen, a kept 960x540, then the person's 1920x1080 and Automatic | 56.7 | the bar 24.0 desktop pixels apart at 960x540 (15 pictures) and at 1920x1080 (56) |
+
+**The four contents' artifact table, before (KRdp +stereo3d21, KPipeWire +stereo3d18) and after (KRdp +stereo3d23, KPipeWire +stereo3d19), 30 s rows, an older app's canvas (no search), the content panning 4 px, 1920x1080 at 60, no link limit, 12:04 to 12:21 UTC; share of 16x16 blocks off by more than 10 steps, median / 90th percentile in per cent:**
+
+| Card, codec | Desktop | Photograph | Film | Game |
+| --- | --- | --- | --- | --- |
+| AMD, HEVC | 0.05 / 0.2 → 0.07 / 0.15 | 3.73 / **65.8** → 0.27 / 1.22 | 0 / 0.12 → 0 / 0.02 | 0.7 / 8.53 → 0.65 / 0.7 |
+| AMD, H.264 | 0.02 / 0.07 → 0.05 / 0.07 | 21.6 / **74.9** → 0 / 0.17 | 0 / 0 → 0 / 0 | 0.6 / 1.42 → 0.62 / 0.7 |
+| NVIDIA, HEVC | 0.05 / 0.07 → 0.05 / 0.07 | 0.12 / 0.7 → 0 / 0 | 0 / 0 → 0 / 0 | 0.55 / 0.6 → 0.52 / 0.67 |
+| NVIDIA, H.264 | 0.05 / 0.07 → 0.05 / 0.07 | 0 / **51.3** → 0 / 2.11 | 0 / 0 → 0 / 0 | 0.57 / 0.67 → 0.55 / 0.65 |
+
+Every content's worst tenth is under the 10 % line after, on both cards and codecs; before, the photograph's was over it on three of four (the constant bit rate padded and the H.264 ceiling of 30 let detail go). Pictures taken a second rose or stayed (AMD HEVC 59.1 to 59.6 on the photograph; NVIDIA HEVC desktop 42.7 to 59.7).
+
 
 The rows on the first build of +23 (recipe a138d13c) found two faults fixed in the second: the kind of connection read through the peer's socket was never found ("other"), and the acknowledgement deadline from single acknowledgements was too short (1.2 s while frames needed 2.2 s); both are in the trap list below as 52's fix and the store's socket.
 

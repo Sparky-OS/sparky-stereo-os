@@ -110,6 +110,8 @@ if have ffmpeg; then
 	printf '#EXTM3U\n#EXTINF:3,tone\nflac.flac\n' > sound/playlist.m3u; rec sound/playlist.m3u "written by hand"
 	printf '[playlist]\nFile1=flac.flac\nTitle1=tone\nLength1=3\nNumberOfEntries=1\nVersion=2\n' > sound/playlist.pls; rec sound/playlist.pls "written by hand"
 fi
+# the other sound types of the MIME database a writer on the image makes (row 642, continuation 9)
+have ffmpeg && APPEND=1 bash "$HERE/more-sound-samples.sh" .
 python3 "$HERE/patterns.py" midi sound/midi.mid; rec sound/midi.mid "patterns.py midi (no MIDI writer on the image)"
 python3 "$HERE/patterns.py" mod sound/tracker.mod; rec sound/tracker.mod "patterns.py mod (no tracker on the image)"
 python3 "$HERE/patterns.py" dsf sound/dsd.dsf; rec sound/dsd.dsf "patterns.py dsf (no DSD writer on the image)"

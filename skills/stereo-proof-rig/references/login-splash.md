@@ -28,6 +28,8 @@ A run: `run-case.sh IMAGE OUTDIR MODES="3d 2d" OUTPUTS=2 HOLD=6 SHOTS="1 3" POPP
 - **Symptom:** waiting for the `ksplashqml` process to end took over a minute, once. **Cause:** in that run (without the render node) plasmashell's call to set the "desktop" stage D-Bus-activated `org.kde.KSplash` again after the splash had quit. **Fix:** the splash's moments come from KWin's log, not from the process list.
 - **Symptom:** a part's measured disparity is 1 where 4 is predicted, or 0 where 2 is. **Cause:** masks made from a picture's alpha and placed by the layout's sums miss Qt's own scaling by a pixel, and the wordmark is drawn with alpha 101 at most, over a background that does not move: the background dominated. **Fix:** a part's pixels are the brightest 15 % of the plain picture inside its box; the match then follows the part (error 1.2 against 12 for the next shift). **Found by:** measuring the same part on hand-picked boxes of its letters.
 
+- **Symptom:** a login meant to start on the middle of three screens put every first window (Plasma Welcome, an autostarted player) on `Virtual-0`. **Cause:** `kscreen-doctor output.Virtual-1.priority.1` given in the setup step with the modes did not reach the saved configuration: `kwinoutputconfig.json`'s `setups` still had priority 1 on output index 0. Why the setup KWin did not save it was not found. **Fix:** `MAIN=Virtual-1` writes the order into the `setups` section after the setup KWin saved it (priority 1 for the named output, the others after it in their order), as `session-start-order.sh` does. **Found by:** reading the case's `kwinoutputconfig.json` (copied into the case folder at the end) after the windows' `out=` in the splash log's `ADDED` lines (row 642, continuation 10).
+
 ## Extending the login cases (ORDER 672)
 
 An isolated tool environment may not expose the host's render-node path to `stat` even though Docker can pass that node to a container.
@@ -103,3 +105,11 @@ Traps:
 - **Symptom:** `bash -n` stops on a script at the end of a file. **Cause:** an apostrophe inside `${VAR:?message}` again (this page's earlier trap). **Fix:** a message without one.
 - **Symptom:** `mkrig.sh` on a base image that `mkrig.sh` made stops with `E: Unsupported file /extra/*.deb given on commandline` (in `extra-simulate.txt`), after every package installed. **Cause:** the base keeps the empty `/extra` mount point of its own build, and the script took any `/extra` folder for one with debs in it. **Fix:** extras are installed only when `/extra/*.deb` names files. **Found by:** the image build's logs, the base being the Kubabbar Glass 9 rig of milestone 2 (queue row 147).
 - **Symptom:** `xvfb-run` never returns in a rig container after the program it ran has ended. **Cause:** without an init in the container it waits for its X server. **Fix:** start Xvfb yourself and stop it by its PID (the Kubabbar recipe's `rig/m9/x-run.sh` does), and give such containers `--init`. **Found by:** `docker top`, which listed only `xvfb-run` and `Xvfb`.
+
+## Where the first windows of a login stand (row 642, continuation 10)
+
+`MAIN=Virtual-1 OUTPUTS=3 'MODES=2d 2d 2d'` gives a person whose main screen is the middle one; `USER_SETUP` can put a program in the account's autostart folder (a player with a film, a window that resizes itself after it maps), and `DESKTOP_PROBE=/rig-scripts/login-splash/desktop-windows.sh` writes KWin's own list of windows (`windows.json`, frame geometry) once the desktop is up.
+The splash log's `ADDED` lines name each window's output (`out=`) at the moment it maps; `windows.json` gives where it stands after it resized itself.
+Read both: +stereo3d51's rule (the first windows on the main screen) is in the `ADDED` lines, and a window that grew from its top-left corner past the main screen's edge shows only in `windows.json`.
+Window rows outside a login (open a file, move a window, open another, read KWin's windows, measure a declared window's eyes) are `scripts/media-types/winrow.sh` with `eyes.py`, and `geotrace.py` for every geometry a window passes through.
+

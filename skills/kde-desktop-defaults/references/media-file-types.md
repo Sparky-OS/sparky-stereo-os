@@ -32,6 +32,7 @@ All scripts are in [stereo-proof-rig/scripts/media-types](../../stereo-proof-rig
    `PLAYER_LOG_RULES` (continuation 5) adds Qt logging rules for the session's programs, such as `qt.multimedia.ffmpeg*.debug=true`: the player's lines go to `logs/open.log` (trap 28).
    Further row settings (continuation 4): `OTHER_GPU=false` is the page's "Decode on another GPU" turned off; `SECOND_FILE=/samples/FILM` opens a second film the same way after the measured span, which the running player takes as a second double click does (`cap2.png`, `players2.txt`: one player process means one session); `DEFAULT_APP`, `PLAYER_COMM` and `TRACE_PATHS` are under "What each player holds open".
 8. **A program chosen by hand.** `OPEN_WITH=elisa` (or `vlc-stereo`) on `run.sh ... session` opens each file with that program, as Open With does, instead of the default.
+9. **Where a window stands.** `run.sh IMAGE SAMPLES PROBE OUT shell` with `CMD='bash /samples/winrow.sh /out/row STEP...'` ([`winrow.sh`](../../stereo-proof-rig/scripts/media-types/winrow.sh) and [`eyes.py`](../../stereo-proof-rig/scripts/media-types/eyes.py) copied into the samples folder): one session that runs `open:FILE`, `run:COMMAND`, `wait:S`, `win:LABEL` (KWin's windows and a capture), `move:CLASS:X:Y`, `mode3d` and `eyes:LABEL:CLASS` in order; `run:python3 /samples/geotrace.py` first records every geometry a window passes through. A row image with staged packages is a `docker commit` of the rig image after `dpkg -i` (a layer of a few MB), not `STAGE_DEBS` at every row.
 
 ## What brings each type (published set of 2026-12-04)
 
@@ -231,6 +232,34 @@ The samples beyond make-samples.sh's are [`more-sound-samples.sh`](../../stereo-
 Cause, in two parts. VLC's `MainInterface::setVideoSize()` compares the video alone with the screen's available area, so the menu bar, controls and title bar are not counted (VideoLAN issue 7641, open since 2012), and a larger video gets the whole width with bars at its sides. And KWin 6.7 keeps the top-left of a Wayland window that resizes itself: it places the first 600x420 window in the middle (Qt's log: `Received xdg_toplevel.configure with QSize(600, 420)`), then the window grows to the film's size from that corner; KWin's X11 path keeps such a window inside its area (`keepInArea` after `resizeWithChecks` in `x11window.cpp`), its xdg-shell path does not.
 How found: decoder rows with `PLAYER_LOG_RULES='qt.qpa.wayland*=true'` (Qt's configure lines in `logs/open.log`), VLC's `Logical video size` line, and `windows.json` (KWin's frame and client geometry).
 Fix: VLC Stereo +stereo3d28, patch 0056: the window the video makes (its bars, and the frame where Qt knows it or the style's title bar height where it does not, as on Wayland with a server-side decoration) is compared with the available area of the screen the window is on, and the video is made smaller, keeping its shape, until the window fits. Rows (AMD card, 2026-12-07 04:01 and 04:40 UTC): with +stereo3d28 both films give a 1713x1074 window (the video 1713x964) inside the 1920x1080 screen, where +stereo3d27 gave 1920x1190 and 1920x1074 (the 3840x2160 video squeezed into 1920x964); VLC logs `Video size fitted to the screen's 1920x1080: 1713x964`. The window still stands at (660, 316) and so reaches past the right and bottom edges. The position is KWin's: upstream fixed it on its default branch and Plasma/6.8 (Vlad Zahorodnii, 18b044c2 "Confine xdg-toplevel surfaces when the window geometry changes" and 1073df28 "Center xdg-toplevel surfaces when they resize by themselves"), not in 6.7.
+
+## What continuation 10 found: the film's window inside the screen (Stereo KWin +stereo3d74)
+
+**Symptom:** with VLC Stereo +stereo3d28 (whose window already fits the screen's size), a 1920x1080 film and a 3840x2160 film on a 1920x1080 screen both open a 1713x1074 window at (660, 316): it reaches 453 pixels past the right edge and 310 below the bottom.
+In a login whose main screen is the middle of three, the same film started at login opens on the main screen, as +stereo3d51 has it, and its 1721x1078 window at (2576, 314) reaches 457 pixels into the next screen.
+**Cause:** KWin 6.7 places a new window while it is small (Qt's first configure is 600x420), then keeps that window's top-left corner when the program makes it larger by itself; its X11 path keeps such a window inside its area (`keepInArea` after `resizeWithChecks`), its xdg-shell path does not.
+**How found:** KWin's frame geometry of the window (`kwin_windows.py`) after each step of one session (`winrow.sh` in stereo-proof-rig's `scripts/media-types`: open, read the windows, move a window by a KWin script, open again), and Qt's own configure lines.
+**Upstream's fix, carried:** Vlad Zahorodnii's 1073df28 ("Center xdg-toplevel surfaces when they resize by themselves": a resize the client makes without a configure grows or shrinks about the window's centre) and 18b044c2 ("Confine xdg-toplevel surfaces when the window geometry changes": the result is kept where the person can reach it, as an interactive move is), on KWin's Plasma/6.8 and master, not 6.7.
+They stand on twenty more of upstream's commits (the geometry reworked for 6.8), so Stereo KWin +stereo3d74 carries 24 commits of master (four of them upstream's test fixes for the same change), three of Plasma/6.7 on the same files, one patch of ours that puts +stereo3d49's size request back over upstream's new gate, and one that makes our own keyboard test acknowledge its configures; how the chain was found and carried is in skill edition-packaging, `references/carrying-upstream-stable-fixes.md`.
+Upstream's rule for a window the person moved: it is not thrown back to the screen's centre; a later resize of its own grows about the window's own centre where the person left it, and only the part the person needs to reach it is kept on the screen.
+
+**Rows, red on +73 and green on +74** (AMD card alone, 1920x1080, `winrow.sh` with `run-win`-style single rows of 15 to 30 s; KWin's frame geometry):
+
+| Row | +73 | +74 |
+|---|---|---|
+| 1920x1080 film | 1713x1074 at (660, 316): 453 px past the right edge, 310 below | (103.5, 58): 52 px below |
+| 3840x2160 film | the same as above | (103.5, 598): 592 px below |
+| 720p film, one resize | 1280x830 at (660, 316) | 1280x830 at (320, 125): centred, inside |
+| the 1080p window, then a 720p film (it shrinks) | (660, 316), its top-left kept, 20 px past the right edge | (320, 180): centred, inside |
+| moved by the person to (80, 60), then a 1080p film | (80, 60): 54 px below | (−136.5, 0): grown about where the person put it, its title bar on the screen |
+| Bino with a marked side by side film, 3D mode | 1280x748 at (320, 166); eyes shifted −23 px, 2.08 % of pixels differ | the same place and the same eyes |
+| `glxgears -stereo` (GLX on Xwayland, declared by KWin's doubling) | 300x328 at (810, 376); 7.83 % differ | the same place, 7.84 % |
+| login, three screens, the middle one main, the film started at login | first windows on the main screen; the film's window at (2576, 314) reaches 457 px into the next screen | first windows on the main screen; (2019.5, 58): within the main screen's width, 56 px below |
+
+**What is left is VLC's, found by tracing every geometry change** (`geotrace.py` in stereo-proof-rig's `scripts/media-types`, started as a `run:` step of `winrow.sh`; it leaves a KWin script loaded that prints each window's frame geometry as it changes): VLC Stereo +stereo3d28 resizes its window twice within about 10 ms, first to the film's own size (1920x1190, or 3840x2270 for the 4K film), then to the size patch 0056 fits to the screen.
+KWin 6.8's rule centres and confines the first, oversized step (to (0, 0), or (−960, 0)), and the fitted size then grows about that window's centre, which lies below the screen's middle; a program that resizes once ends centred and inside (the 720p row).
+The fix is one resize to the fitted size in VLC, not a placement in KWin.
+
 
 ## Traps
 

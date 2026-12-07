@@ -395,6 +395,9 @@ Daniel, 2026-12-04: "in the transmission is where we first try the same res as t
    **Cause:** the channel's window (trap 36) starts at two frames after each stream start and grows only by tries judged once a second, held 5 s and more when a try does not pay; a 2 s calibration window measures that window's state, two frames over the round trip, rather than the link and the phone.
    **Fix (KRdp `r1034-0012`):** while the search measures, the window is the smoothed round trip's own size and one frame more (`HeadsetWindow::measuring`, never above 100 ms of frames); when the search settles or stops, the window starts again from two and is judged as before. With it the allowance is 5 to 6 while measuring on a 6 Mbit/s link with 15 ms each way (row c16-r3) and the rate there is held by something else (57 a second at every size, the rig's own ceiling on that link); no decision changed in these rows, so the change stands on the reading of the log, not on a rate. Ours, not Daniel's words.
    **Found by:** the channel's once-a-second window line beside the search's window line in the same row.
+46. **Symptom:** the German line ("Automatische Auflösung wird kalibriert") would pass the edge of a split-eye desktop 960 pixels wide: at a twenty-fourth of the screen's height (45 pixels) the English line takes 850 pixels of each eye with its margins (the Japanese picture, row c16-f2), and the German one is about a fifth longer.
+   **Fix (KRdp `r1034-0013`):** the line's font shrinks until the line and its margins stay within nine tenths of the screen's width. Row c16-g1 (the final package, German): the line stands inside each eye.
+   **Found by:** looking at the kept pictures of the Portuguese and Japanese rows before the German one was run; check the longest of the ten catalogue lines, not the English one.
 
 **Rows (2026-12-07, 30 to 60 s, the desktop content, rig receiver of the iPhone arm, the new app; another lane's KWin build ran beside most of them from 05:31 to 05:40 and 05:47 to 06:06 UTC, the load written per row; settled size and its rate cap, then the receiver's rate after the settle):**
 
@@ -414,6 +417,10 @@ Daniel, 2026-12-04: "in the transmission is where we first try the same res as t
 | c16-r9 | AMD, HEVC, panning | tree with `r1034-0012` | 7.4 | 1920x1080 at 60, the desktop's own size | 1, 4.0 | 58.8 |
 | c16-r7 | AMD, HEVC, panning, 15 ms | the same | 8.0 | 1920x1080 at 60 | 1, 4.0 | 57.1 |
 | c16-r3 | NVIDIA, HEVC, still, 6 Mbit/s and 15 ms | the same | 10.8 | 1920x1080 at 30 | 6, 19.3 | 29.4 |
+| c16-g2 | NVIDIA, HEVC, still | the final +21 installed (`r1034-0010` to `0013`) | 7.0 | 960x540 at 60 | 4, 13.3 | 60.0 |
+| c16-g3 | AMD, HEVC, panning | the same | 7.0 | 1920x1080 at 60, the desktop's own size | 1, 4.1 | 59.0 |
+
+The line in the person's language on the phone's picture, the same place in both eyes (rows c16-f1, f2, g1 on the installed package, the server's `LANG`): "Calibrando a resolução automática", "自動解像度をキャリブレーション中", "Automatische Auflösung wird kalibriert".
 
 What the rows show: the search starts at the desktop's size, steps down only on what the phone acknowledged, takes the second numbers only when no size holds 60, stops for the person's size and an older app, starts again at Automatic and when the card's conversion becomes ready, and keeps one separation at every size it tries. What they do not show: a phone's own rate at any size (the rig's receiver decodes and fits in software; traps 15, 38 and 44), and a decision on a quiet station for the NVIDIA card (no quiet window came during this run).
 

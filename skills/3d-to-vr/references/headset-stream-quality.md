@@ -607,7 +607,25 @@ A size is cheap exactly when the motion lands on whole pixels at that size (pan 
    **Fix:** after a drain the lead-in ends on the new size's first acknowledged picture.
    **Found by:** the search's own lines: "the link drained in 3100 ms" at 96040.2, the window ending at 96044.1.
 
-ROWS_C19
+**Rows (2026-12-07, the panning photograph unless named, the new app, 15 ms one way; calibration = seconds from "calibrating" to the settle, with the pictures the phone took a second during it; one row at a time):**
+
+| Card, codec, link | Red: +23 installed | Red: +20 installed (no search; quality held to no line) | +24 installed | +24 again at a lower load |
+| --- | --- | --- | --- | --- |
+| AMD, HEVC, 6 Mbit/s | 960x540 at 60 after 33.8 s, 32.9 a second over the row (c19-r1) | 52.6 (c19-r2) | 960x540 at 60 held after 11.7 s (27.7 a second during), 55.7 after (c19-g1, load 6.5) | 12.5 s, 58.8 after (c19-g1b, load 2.2) |
+| NVIDIA, HEVC, 3 Mbit/s | 960x540 at 30 after 82.7 s in 18 windows, 9.0 over the row (c19-r3) | 52.3 (c19-r4) | 960x540 at 60 held after 16.3 s (19.2 during), 49.4 after (c19-g2, load 11.0) | 16.8 s, 52.7 after (c19-g2b, load 2.0) |
+| AMD, HEVC, 3 Mbit/s | nothing settled in 60 s, 6.0 over the row (c19-r5) | 46.8 (c19-r6) | nothing holds: 960x540 at 30, the nearest, told (LOCAL14) after 21.4 s, 27.9 after (c19-g3, load 9.6) | 18.7 s, 28.7 after (c19-g3b, load 3.7) |
+| AMD, H.264, 6 Mbit/s | 5.0 over the row, 138 key-frame lines (c19-r7) | 9.1, 114 (c19-r8) | 960x540 at 30 held after 16.4 s, 30.0 after, 6 key-frame lines (c19-g4, load 7.1) | |
+| NVIDIA, H.264, 3 Mbit/s | | | 960x540 at 30 held after 21.8 s (c19-g5, load 5.0) | 20.5 s, 29.8 after (c19-g5b, load 2.8) |
+| NVIDIA, HEVC, 6 Mbit/s | | | 1440x810 at 60 held after 6.7 s, 53.5 after (c19-g6) | |
+| AMD and NVIDIA, a still desktop, no limit; AMD still, 3 Mbit/s | | | 1920x1080 at 60 after 5.0 and 9.6 s, 59.8 and 60.0; 9.3 s, 55.9 (c19-q1, q2, s1) | |
+
+A calibration that cannot be kept (a folder in the calibration file's place, row c19-ro): "The headset's calibration over this connection could not be kept (... cannot be written), so the next connection calibrates again." kept once by the problems engine, in the person's language; the stream itself settled at 1920x1080 at 60.
+
+**The tree's steps, the same links (AMD photograph 3 Mbit/s; NVIDIA photograph 3 Mbit/s):** the first form (frames behind a large picture by count) 39.9 s and 9 s of delay (trap 59); bounded by bytes 23.2 s; the lead-in after a drain on the first acknowledged picture 16.2 and 16.8 s, but NVIDIA settled at 30 where 960x540 holds 60 (the window cut while it climbed); the near miss read in the last quarter second and no cut while climbing 20.2 and 24.2 s; the drain's link rate as the new size's target 19.8 and 16.6 s, NVIDIA held at 60 again.
+
+**The four contents' artifact table on +24** (an older app's canvas, 1920x1080 at 60, no link limit, 30 s rows, 13:55 to 14:04 UTC at load 4 to 9; median / 90th percentile in per cent): AMD HEVC desktop 0.05 / 0.35, photograph 0.32 / 1.34, film 0 / 0.02, game 0.6 / 0.7; AMD H.264 0.02 / 0.07, 0.2 / 2.39, 0 / 0, 0.65 / 0.72; NVIDIA HEVC 0.07 / 0.07, 0 / 0, 0 / 0, 0.52 / 0.65; NVIDIA H.264 0.05 / 0.07, 0 / 2.36, 0 / 0, 0.55 / 0.7. Every worst tenth is under 10 %.
+
+**Not met:** NVIDIA H.264 over 3 Mbit/s calibrates in 20.5 to 21.8 s (two windows at 30 a second: the near miss measured again); the AMD photograph over 3 Mbit/s holds no size (the encoder pays for the fractional motion of every smaller size, trap 54), so the nearest window is sent and told. In every calibration the phone keeps a moving picture, though at 8 to 28 a second while sizes are tried and links drain.
 
 ## The virtual screen, the store and what the person is told (state on 2026-12-06)
 

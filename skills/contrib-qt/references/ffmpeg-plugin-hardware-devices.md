@@ -37,3 +37,13 @@ In the loop of `findDecoderWithHwAccel` each type is made on that GPU (VA-API an
 No GPU chosen (no page, no launch choice) keeps Qt's own devices; a person's `QT_FFMPEG_DECODING_HW_DEVICE_TYPES` is kept as given; the encoders keep every type.
 It is an edition patch, not a change for Qt: it rests on the edition's route library and Graphics page.
 A form for Qt would answer the same check from the platform's own GPU list (`drmGetDevices2` on Linux) without the library.
+
+## Where the plugin sets a sink's subtitle text (Qt Multimedia 6.11.2, read 2026-12-07)
+
+- `SubtitleRenderer::renderInternal` (`playbackengine/qffmpegsubtitlerenderer.cpp`) calls `QVideoSink::setSubtitleText` with each subtitle frame's text, and an empty one between lines; its destructor clears it.
+  The renderer exists only while a subtitle track is active (`PlaybackEngine::createRenderer`, `SubtitleStream`), and `QMediaPlayer::activeSubtitleTrack` is -1 until the program sets it.
+- `QPlatformVideoSink::setSubtitleText` keeps the text under the sink's mutex and emits `subtitleTextChanged`; `setVideoFrame` stamps it on every frame it shows (`QVideoFrame::setSubtitleText` writes the frame's shared data, so the frame a `videoFrameChanged` slot receives carries it too).
+- Drawing: `QSGVideoNode::updateSubtitle` (Qt Quick's `VideoOutput`), `QVideoWindow` and `QVideoFrame::paint` read the frame's text; a program with its own renderer (Bino) reads `QVideoFrame::subtitleText()`.
+  A text set while no frame comes (a paused player) shows with the next frame.
+- The edition's Qt Multimedia +stereo3d18 shares the sink's text between the film's subtitle and the decoding sentence (`SubtitleLines`, patch 0052: the sentence on a line under the subtitle line for 8 s) and draws it over the stereo layer for a 3D video (patch 0051, `StereoHoleNode::setSubtitle`).
+- Records searched (2026-12-07): Qt's tracker (`qt-project.atlassian.net/rest/api/3/search/jql`, component Multimedia, "subtitle" with "hardware decoding", "software decoding" with "notify", "subtitle" with "stereo") has no report of telling the person how a video is decoded; `dev` since 2026-06-01 changed `qffmpegsubtitlerenderer.cpp`, `qsgvideonode_p.cpp` and `qffmpegplaybackengine.cpp` only by clean-ups (3a30467d06, 9ddaf83271, 7a907ff8ca and others).

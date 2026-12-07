@@ -8,6 +8,7 @@
 #      CONFIG_SEED (home tree to copy before setup, for a saved-choice or upgrade login),
 #      KSPLASHRC (the person's own ~/.config/ksplashrc, unset = none), SHOTS ("1.5 4": seconds after the first splash window to capture),
 #      W, H (output size), SETTLE (seconds after the splash ends), NOSHOT (timing run only).
+#      MAIN (the output the person marked main, priority 1, as Display Settings saves it: Virtual-1 is the middle of three).
 set -uo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 export HERE
@@ -48,9 +49,19 @@ kill -TERM $k; wait $k 2>/dev/null'
 rm -f "$XDG_RUNTIME_DIR"/setup*
 # Display Settings saves a hand-switched 3D twin with the output's "Other stereo formats" switch on; KWin restores the twin
 # only then (outputconfigurationstore.cpp, canRestoreVirtualMode). kscreen-doctor sets the mode but not the switch.
-python3 - "$HOME/.config/kwinoutputconfig.json" <<'PY'
+python3 - "$HOME/.config/kwinoutputconfig.json" "${MAIN:-}" <<'PY'
 import json, sys
-p = sys.argv[1]; d = json.load(open(p))
+p = sys.argv[1]; d = json.load(open(p)); main = sys.argv[2]
+# MAIN: the person marked this output main (priority 1) in Display Settings; the others keep their order after it
+names = [o["connectorName"] for sec in d if sec["name"] == "outputs" for o in sec["data"]]
+if main:
+    for sec in d:
+        if sec["name"] == "setups":
+            for setup in sec["data"]:
+                order = sorted(setup["outputs"], key=lambda o: o["priority"])
+                order = [o for o in order if names[o["outputIndex"]] == main] + [o for o in order if names[o["outputIndex"]] != main]
+                for i, o in enumerate(order, 1):
+                    o["priority"] = i
 for sec in d:
     if sec["name"] == "outputs":
         for o in sec["data"]:

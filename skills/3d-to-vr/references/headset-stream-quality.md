@@ -15,7 +15,7 @@ Keep the tier rule in one place, so a correction of his is one change.
 
 ## Milestone 3 as one recipe: what a person meets, what each sentence means, how to prove it again
 
-The state at milestone 3's close (row 1034, continuation 20): KWin +stereo3d73 or later, libkscreen +13, kscreen +18, the protocols +15, KPipeWire +stereo3d19, KRdp +stereo3d25, the apps of flat-headset main. The sections below this one are the record of how each part was found and built, in order.
+The state at milestone 3's close (row 1034, continuation 20; KWin +stereo3d75 of continuation 21 shrinks the stream by area integration): KWin +stereo3d73 or later, libkscreen +13, kscreen +18, the protocols +15, KPipeWire +stereo3d19, KRdp +stereo3d25, the apps of flat-headset main. The sections below this one are the record of how each part was found and built, in order.
 
 **What a person meets at each Catch:**
 1. **The first Catch of a phone over a kind of connection** (wired, Wi-Fi through a router, the computer's hotspot, Wi-Fi Direct, USB; `HeadsetCalibration_p.h` tells them by the interface the session arrives on): the phone shows the desktop at once at its own resolution, and "Calibrating auto resolution" stands at the bottom of the headset's screen, in both eyes, in the person's language (LOCAL8). The picture keeps moving while sizes are tried.
@@ -682,11 +682,11 @@ The main session's reading, told to Daniel on 2026-12-06 and not his words: a li
    **Found by:** rows at 960x540 reading 0.02 % in most pictures, and a still photograph at a fixed 640x360 (row c20-m-nv-hevc-still640) reading 62.7 % in every picture with an area shrink as the reference: a still picture at the line cannot be that far off, so the reference was.
 64. **Symptom:** a still photograph sent at 640x360 (a third of the desktop) differs from its area-averaged source by 6 luma steps on average, the same in every picture.
    **Cause:** KWin draws the desktop into the stream's smaller canvas with one bilinear sample per output pixel (`GL_LINEAR` at the pixel's centre): at a half that is the 2x2 mean, at a third it is the middle pixel of each 3x3 and nothing else, so detail below the new pixel's size aliases rather than averages. BRIEF's design for this resize is KWin's shrink "area integration" (Daniel's "agreed" of 2026-10-22); what KWin's canvas fit does at factors below a half is not that. A moving picture's aliased detail changes from frame to frame, which is a cause beside trap 54's of what those sizes cost the encoder.
-   **Not fixed here** (KWin is not this lane's): an area shrink in the canvas fit (mipmaps, or a shader that averages every source pixel under the output pixel) would make the stream's picture what the design names.
+   **Fixed (continuation 21, KWin +stereo3d75, `r1034-0006`):** the canvas fit draws a shrunk eye through KWin's own area filter; 1:1 and enlargements keep the blit. Cost a stereo frame: AMD 0.33 to 0.39 ms at 640x360 and 0.55 to 0.89 ms at 1440x810, NVIDIA about 0.1 ms either way (section "KWin's shrink into the stream by area integration"). `headset-stream-measure-sized.py` models the area shrink again (`--single-sample` for KWin +73 and +74).
    **Found by:** the still row above measured against four shrinks (an area mean 62.7 %, Pillow's bilinear 65.6 %, Lanczos 65.2 %, the middle pixel 0.0 %); the measure now models the single sample.
 65. **Symptom:** pictures taken while a calibration window measures 960x540 count 12.2 to 12.5 % on NVIDIA (HEVC and H.264 over 3 Mbit/s), above the 10 % line; after the settle the same size counts 0.02 to 0.3 %.
    **Cause, located:** the encoder sits at its quantiser ceiling during the window (the new size's target is three quarters of what the drain carried), and the line (HEVC 23, H.264 21) was measured on 1920x1080 pictures, where a quantiser step costs a photograph less than at half the size; after the settle the steering raises the target and the quantiser falls below the ceiling.
-   **Lead, not built:** a line per transmission size, measured with `headset-stream-qbench.py` at each size of the ladder (its four contents shrunk as KWin shrinks them).
+   **Measured, not built yet (continuation 21):** continuation 21's bench (skill `stereo-proof-rig`, `scripts/headset-stream-qbench-sized.py`: each eye of the canvas the area mean of the panning photograph, the decoded eye enlarged to the panel's, 150 pictures at 60, a binding 1 Mbit/s target, `-g 1800` as KRdp asks) puts the photograph's worst tenth per ceiling at: hevc_vaapi 1920x1080 q21 4.8 %, q22 10.77 %, q23 25.05 % (so 23 is past the line at the desktop's own size, which is what the router and hotspot rows met); 1440x810 q24 5.8 %, q25 11.79 %; 1280x720 q22 5.72 %, q23 15.3 %; 960x540 q25 2.84 %; 640x360 q21 8.46 %, q22 12.26 %, and no ceiling from 20 up holds 5 %. h264_vaapi 1920x1080 q21 8.41 %, q22 19.53 %; 1440x810, 1280x720 and 960x540 under 1.2 % at q23; 640x360 q22 5.25 %, q23 12.36 %. hevc_nvenc 1920x1080 q24 3.43 %, q25 12.96 %; 640x360 q23 5.62 %, q24 10.92 %. h264_nvenc 1920x1080 q20 3.03 %. So the line differs per size and the smaller sizes with fractional motion (two thirds, a third) need finer ones; KRdp's table (`TransmissionNumbers::Lines`, one row per ladder size, the stricter encoder per codec) is on KRdp `order1034-krdp26` with the old values until the rest of the bench is in.
 
 **Rows of the format (2026-12-07, the panning photograph, 15 ms one way, HEVC unless named, the new app unless named; KRdp +24 installed for red, the tree of `r1034-0025` for green):**
 
@@ -740,6 +740,60 @@ What the table shows:
 - **Artifacts after the settle:** under the line everywhere except AMD HEVC at 1920x1080 on the router and the hotspot (90th percentile 14.5 and 33.6 %): there the steering lowered the target on the lossy link, the encoder sat at the line (VA-API HEVC 23), and in 10 to 20 of 35 pictures the photograph counted 14 to 33 %. The line measured off the rig for that encoder was 9.95 % at 23 and 24.6 % at 24 (trap 48's table): 23 is the edge, and the rig's pictures fall past it. The lead, not built: HEVC's line one step finer (22: 2.6 % in the bench) for VA-API, measured on the links again.
 - **The rig's own limit:** H.264 rows settle at 960x540 or 1280x720 even on the cable: the rig's receiver decodes H.264 in software (trap 15); a phone decodes in hardware.
 - **The published server** sends the desktop's size at the panel's constant bit rate whatever the link: 32 to 36 pictures a second on 3 and 6 Mbit/s and the hotspot, with 88 to 94 % of the blocks off on the 3 and 6 Mbit/s links (the colour lift of trap 1 counts too).
+
+## KWin's shrink into the stream by area integration (row 1034, continuation 21, KWin +stereo3d75)
+
+Daniel, 2026-10-22, to the proposal that KWin use area integration for any shrink: "agreed".
+
+**As built (KWin `r1034-0006` on +stereo3d74, the screencast plugin's `outputscreencastsource.cpp`):** where an eye of a phone's stream is drawn smaller than it is, every desktop pixel under a sent pixel counts. The draw is the area filter the scene already draws a declared window's eyes with (`base.frag` `stereoAreaSample`, `ShaderTrait::StereoAreaFilter`; the eye's own texture bounds `(0, 0, 1, 1)`, so no texel of the other eye is read), on a quad placed in the stream's storage rows exactly where `GLFramebuffer::blitFromFramebuffer` put the eye. Three places took one `GL_LINEAR` sample: the fitted canvas (`renderStereo`), a network screen's half formats (`renderNetworkFormat`) and a replicated output's eyes (`copyStereoEyes`, which now draws each eye straight into a fitted stream: one resize where it was two). A picture at 1:1 or enlarged keeps its blit, so it is the same picture, byte for byte.
+
+**Proved in KWin's tree** (`testPanelTransmissionShrink`, a desktop black but for one white pixel at the centre of every 3x3 block; `KWIN_PHONE_SHRINK_PROOF=DIR` keeps the pictures):
+
+| Sent at | +74's code (one sample) | +75 | Pictures +74 against +75 |
+| --- | --- | --- | --- |
+| its own size | the desktop, 0 off | the same | identical |
+| a third (640x360) | every pixel 255 (the dot), 227 off the block's mean | every pixel 28 (255 / 9) | differ |
+| a half (960x540) | mean 28.33 | 28.33 | identical (at a half one sample is the 2x2 mean) |
+| two thirds (1280x720) | mean 16 (a quarter of a quarter of the dot) | 28 | differ |
+| enlarged (a 1280x1024 desktop on a 3840x2160 panel) | | | identical |
+
+The whole `testScreencasting` passes on the NVIDIA card (52, the opt-in endurance proof skipped) and the shrink on both cards.
+
+**What it costs KWin a frame** (`testStereoDownscale streamShrinkCost`: both eyes of a 960x1080 desktop drawn into the canvas, the area draw against the blit it replaced, 200 frames with `glFinish`):
+
+| Canvas | AMD Renoir: blit / area, ms a stereo frame | RTX 3060: blit / area |
+| --- | --- | --- |
+| 1440x810 | 0.551 / 0.891 | 0.108 / 0.130 |
+| 1280x720 | 0.553 / 0.638 | 0.112 / 0.074 |
+| 960x540 | 0.435 / 0.475 | 0.102 / 0.078 |
+| 640x360 | 0.325 / 0.394 | 0.103 / 0.098 |
+
+**Rows on installed packages** (rig images of the round's set with KRdp +stereo3d25 and KWin +stereo3d74 or +stereo3d75 installed by apt, Inst 5, Remv 0; 2026-12-07 16:56 to 17:03 UTC, one row at a time, the load at start written beside each):
+
+| Row | KWin +74 | KWin +75 | Load at start |
+| --- | --- | --- | --- |
+| Still photograph at the person's fixed 640x360, NVIDIA, HEVC, against an area-mean reference (`headset-stream-measure-sized.py`) | 62.66 % of blocks off in all 38 pictures (against the single-sample reference: 0 %) | 0.0 % (against the single sample: 63.9 %) | 7.7 and 6.2 |
+| The same on the AMD card | 61.37 % median, 62.49 % worst tenth (single sample: 0.07 %) | 0.02 % (single sample: 65.6 %) | 6.7 and 5.2 |
+| NVIDIA, HEVC, the panning photograph over 6 Mbit/s and 15 ms, the search | 960x540 at 60 held in 12.5 s (4 windows), 45.5 pictures a second after | 960x540 at 60 held in 11.6 s (4 windows), 59.1 after, 0.0 % of blocks off at the size sent | 5.1 (end 10.4); 10.4 with another lane's rig: both to repeat at a quiet hour |
+| Gwenview's marked pair full screen on the phone's screen, the person's 1440x810, 960x540, 640x360, then Automatic (NVIDIA, the hotspot link) | | 24.0 desktop pixels at every size (41, 13, 11 and 11 pictures) | 7.0 |
+
+A still picture decides the filter: at the encoder's line it is nearly lossless, so whichever reference matches the shrink reads near 0 % and the other tens of per cent.
+
+**Not changed (found on the way):** `compositor.cpp` `copyEye()`, an output that replicates another's composed eyes on the DRM backend, shrinks with the same single `GL_LINEAR` sample; the rig cannot run that path.
+
+## A link format the Android app only guessed (row 1034, continuation 21, KRdp +stereo3d26, flat-headset `order1034`)
+
+The main session's reading (review of continuation 20, not Daniel's words): the app's own Automatic link format is a guess from the Wi-Fi link's rates, older than his calibration design of 2026-12-04, which the computer took for a person's choice; the app marks its guess, a server that knows the mark treats the phone as on the native link and calibrates, and a server that does not keeps today's behaviour.
+
+**The descriptor:** with a format it only guessed, the app sends `"linkFormatAutomatic": true` beside `linkFormat` (`PanelDescriptor.measure`; never with a format the person chose, never with the native default). KRdp's reader takes the key as optional and refuses a value that is not a boolean, as it does `anySize`.
+
+**Who learns what:** the phone shows the stream in the format of the descriptor the computer confirms (`HeadsetLinkConfirmation.format`), so a server may set the guess aside only where its confirmation reaches the phone:
+- KRdp's own discovery (transports `ssdp` and `usb`) writes `PanelSessionService`'s confirmed descriptor into the phone's connect message: there a marked guess of an app that takes any size is taken as the native link (`PanelDescriptor::calibratedByTheComputer`), the screen is made at the panel's own size, the search runs, and the confirmation is version 1 with no `linkFormat` and the mark kept; the app then shows the stream as native.
+- KDE Connect's plugin answers the phone with the phone's own descriptor (its patch's README: "The descriptor is confirmed unchanged in the connection reply"), so over `kdeconnect` the guess stays the stream's format and KRdp logs why (ours: setting it aside there would show native pictures in the guessed format's packing).
+- A descriptor file (`krdpserver --panel-descriptor`, the rig) is read as KRdp's own discovery reads one.
+- An older KRdp leaves the mark out of its confirmation (`toJson` writes named keys only); the app's check no longer requires the mark back, takes the guessed format and shows it as before.
+
+**Not run yet (continuation 21 stopped at the station's restart):** the KRdp tree tests (`PanelDescriptorTest.phonesOwnGuess`, `PanelSessionDBusTest.phonesOwnGuess` on a session bus of its own), the Android unit tests (`HeadsetLinkConfirmationTest`, the four new `PanelControlServerTest` cases) and the rig rows with and without the mark (`FH_RIG_LINK_AUTOMATIC=1`, link `sbs-half-720` on the hotspot link): the code is on KRdp `order1034-krdp26` and flat-headset `order1034`.
 
 ## The virtual screen, the store and what the person is told (state on 2026-12-06)
 

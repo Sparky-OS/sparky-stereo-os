@@ -1274,6 +1274,7 @@ Version 0.1.3 (ORDER 678 and 682, 2026-11-26), which saves only settings, applie
 - **uvcvideo** (`drivers/media/usb/uvc/uvc_ctrl.c`): Laurent Pinchart and the media subsystem's contributors; read for how a UVC camera flags its controls (write-only, inactive under its automatic control) and refuses a governed value.
 - **v4l-utils' qv4l2** (Hans Verkuil): reading the other controls again after a control flagged UPDATE. **cameractrls** (soyersoyer, LGPL 3.0 or later): saving a preset only from controls that are neither inactive nor read-only, and its list of controls that move at a speed. **guvcview** (Paulo Assis): read for comparison. No code is copied.
 - **PipeWire's V4L2 source** (`spa/plugins/v4l2`, Wim Taymans and the PipeWire contributors) and **Qt Multimedia's camera code** (The Qt Company): read and measured for the mode a program gets when it asks for none.
+- **Qt Multimedia's FFmpeg plugin** (`qffmpeghwaccel.cpp`, The Qt Company; its current form by Tim Blechmann and the Qt Multimedia team) and **QTBUG-130591**, reported by i serene in 2024: the report that the plugin's start-up check keeps a hybrid computer's NVIDIA GPU awake, which the edition's patch 0050 answers from the kernel's GPU list (queue row 642).
 These projects do not endorse the edition.
 
 ## Two views on Vulkan, followed and told (ORDER 573 and 574, 2026-11-15)

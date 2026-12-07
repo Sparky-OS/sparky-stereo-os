@@ -28,7 +28,9 @@
 #      who chose it), PLAYER_COMM (the player's process name, an extended regular expression; default vlc|vlc-stereo;
 #      ps shows at most 15 characters of it), TRACE_PATHS (device files, space separated, such as "/dev/nvidiactl
 #      /dev/nvidia0": every call of kioclient and what it starts on them, with its call stack, goes to opened-by.txt,
-#      which says what code opened a card; strace -k in the image; not with CENSUS, and not a load row).
+#      which says what code opened a card; strace -k in the image; not with CENSUS, and not a load row),
+#      PLAYER_LOG_RULES (Qt logging rules added for the session's programs, such as
+#      "qt.multimedia.ffmpeg*.debug=true": the player's lines go to logs/open.log with its standard error).
 # gpu-fds.txt and gpu-libs.txt say on which card the player draws and decodes (see below); gpu-fds-time.tsv says
 # when the player first held each GPU device file (seconds after the double click, descriptor, device), so a card
 # opened only for a moment (a device list, a capability probe) shows even when it is closed again before the end.
@@ -40,7 +42,7 @@ export HOME=$R/home XDG_RUNTIME_DIR=/tmp/rt-$$ LANG=${ROW_LANG:-C.UTF-8}
 mkdir -p "$HOME/.config/vlc-stereo" "$XDG_RUNTIME_DIR"; chmod 700 "$XDG_RUNTIME_DIR"
 export XDG_CURRENT_DESKTOP=KDE KDE_FULL_SESSION=true KDE_SESSION_VERSION=6 XDG_SESSION_TYPE=wayland XDG_MENU_PREFIX=plasma-
 export KWIN_SCREENSHOT_NO_PERMISSION_CHECKS=1 KWIN_WAYLAND_NO_PERMISSION_CHECKS=1
-export QT_LOGGING_RULES="kwin_scripting.debug=true;js.debug=true;kwin_core.debug=true"
+export QT_LOGGING_RULES="kwin_scripting.debug=true;js.debug=true;kwin_core.debug=true${PLAYER_LOG_RULES:+;$PLAYER_LOG_RULES}"
 export PIPEWIRE_RUNTIME_DIR=$XDG_RUNTIME_DIR PULSE_RUNTIME_PATH=$XDG_RUNTIME_DIR/pulse
 set +u; for f in /etc/xdg/plasma-workspace/env/*.sh; do [ -r "$f" ] && . "$f"; done; set -u
 printf '[core]\nfile-logging=1\nlogfile=%s/logs/vlc.log\nlog-verbose=2\n[qt]\nqt-privacy-ask=0\n' "$R" > "$HOME/.config/vlc-stereo/vlcrc"

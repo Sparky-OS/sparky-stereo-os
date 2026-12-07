@@ -2074,3 +2074,9 @@ The first build of a tracked room that shows the desktop's own windows rests on 
 - **Xlib, C Language X Interface** (X Consortium Standard, X11R7.7): James Gettys and Robert W. Scheifler, with Chuck Adams, Vania Joloboff, Hideki Hiura, Bill McMahon, Ron Newman, Al Tabayoyon, Glenn Widener and Shigeru Yamada, as its title page names them; its `XFlush` clause is why the destroy of a declared child is flushed at once.
 - **The Vulkan specification** (The Khronos Group, Vulkan 1.3): its rule that a present may fail when the native surface and the presented image no longer have the same size explained the frame the port lost after a resize.
 - **The Composite extension** (Composite Extension protocol, version 0.4, xorgproto): Keith Packard and Deron Johnson; its rule that only one client may redirect a window with Manual updates explained the Access error between Wine's offscreen redirection and KWin's redirection of a declared child.
+
+## The frozen picture after a size change, traced and fixed (row 1034, continuation 12)
+
+- **PipeWire** ([pipewire.org](https://pipewire.org), MIT): **Wim Taymans** wrote the link and node code (`src/pipewire/impl-link.c`, `impl-node.c`, "Copyright © 2018 Wim Taymans") whose result routing the edition's patch 0003 changes, and with the PipeWire contributors the client-node module, the buffer negotiation and the daemon's debug log that showed the cause; read at the 1.6.9, 1.6.12 and master sources.
+- **KPipeWire** (KDE, LGPL): **Aleix Pol Gonzalez**, **David Edmundson** and the KPipeWire contributors' source stream (`PipeWireSourceStream::handleFrame`, by its git log), whose report of buffers without memory this row adds.
+- **KRdp** (KDE, LGPL): **Arjen Hiemstra**, **David Edmundson** and the KRdp contributors' video stream and its encoder generations (`src/VideoStream.cpp`, by its git log), on which the told restart sits.

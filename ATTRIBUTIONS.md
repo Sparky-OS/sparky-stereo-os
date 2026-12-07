@@ -1748,6 +1748,13 @@ The proofs before milestone 3 and its reconcile and instruments rest on the work
 - **FFmpeg** (the FFmpeg developers): `h264_nvenc`, `hevc_nvenc`, swscale and the filter graph the bench drives.
 - The RFC 6298 smoothing of round trips (**Vern Paxson**, **Mark Allman**, **Jerry Chu**, **Matt Sargent**) and Little's law (**John D. C. Little**) used to read the window's rows.
 
+## The NVENC route's conversion on the card (row 1034, continuation 15)
+
+- **FFmpeg** (the FFmpeg developers): `scale_cuda`'s RGB to YUV conversion with a named matrix and range, 9bbe8397e2c0 and 6ba18c7b7ecf by **Zhao Zhili**, with his c57660fb18f0 (format conversion without scaling) and the later `scale_cuda` work of **Timo Rothenpieler**, **Niklas Haas** and **Diego de Souza** in FFmpeg 9.1; `hwupload`, `pad_cuda` and the filter graph segment API the edition's KPipeWire relies on.
+- **KPipeWire** (KDE): **David Edmundson**'s draft H.264 Vulkan encoder (merge request 246), whose way of giving every filter of the graph its hardware device the NVENC graph follows; **Sammy Guergachi**'s merge request 257 (NVENC behind nvidia-vaapi-driver), read and not carried.
+- **NVIDIA**: the CUDA driver's compile cache (`CUDA_CACHE_PATH`, `CUDA_CACHE_DISABLE`), measured as documented in its programming guide.
+- **ITU-T**: H.265 Table E.5 and H.264 Table E-5 (the BT.709 matrix coefficients) for the test's expected values.
+
 ## iPhone workflow validation
 
 actionlint: **rhysd**.

@@ -41,6 +41,22 @@ rec sound/tta-stereo.tta "ffmpeg -filter_complex join=inputs=2:channel_layout=st
 [ -s sound/tta-stereo.tta.err ] || rm -f sound/tta-stereo.tta.err
 # a DFF whose header FFmpeg refuses (ABSS in 6 bytes): no demuxer reads it, so a player must say it cannot play it
 python3 -I "$(dirname "$0")/patterns.py" dff-refused sound/refused.dff; rec sound/refused.dff "patterns.py dff-refused (audio/x-dff)"
+# the Ogg demuxer's controls (continuation 16): an Ogg film, Theora and Vorbis, 20 s; a chained Ogg Vorbis file, two
+# 3 s streams joined, the second with its own serial numbers (FFmpeg's -serial_offset), as a radio recording has them
+$FF -f lavfi -i testsrc2=size=640x360:rate=25 -f lavfi -i sine=frequency=1000:sample_rate=48000 -af volume=-6dB -ac 2 -t 20 \
+	-c:v libtheora -q:v 6 -c:a libvorbis sound/theora-vorbis.ogv 2> sound/theora-vorbis.ogv.err
+rec sound/theora-vorbis.ogv "ffmpeg testsrc2 640x360 25 fps and a 1 kHz tone, 20 s, -c:v libtheora -q:v 6 -c:a libvorbis (video/ogg)"
+[ -s sound/theora-vorbis.ogv.err ] || rm -f sound/theora-vorbis.ogv.err
+$FF $(tone 48000) -c:a libvorbis sound/chain-1.ogg 2> sound/chained.ogg.err && $FF $(tone 48000) -c:a libvorbis -serial_offset 7777 sound/chain-2.ogg 2>> sound/chained.ogg.err \
+	&& cat sound/chain-1.ogg sound/chain-2.ogg > sound/chained.ogg
+rm -f sound/chain-1.ogg sound/chain-2.ogg
+rec sound/chained.ogg "two 3 s ffmpeg -c:a libvorbis files, the second with -serial_offset 7777, joined (audio/x-vorbis+ogg, chained)"
+[ -s sound/chained.ogg.err ] || rm -f sound/chained.ogg.err
+# an Ogg FLAC from another writer: libFLAC through GStreamer's flacenc and GStreamer's own Ogg muxer (3 s, mono, 48 kHz)
+gst-launch-1.0 -q audiotestsrc wave=sine freq=1000 volume=0.5 samplesperbuffer=480 num-buffers=300 \
+	! audio/x-raw,rate=48000,channels=1 ! flacenc ! oggmux ! filesink location=sound/flac-ogg-gst.oga > sound/flac-ogg-gst.oga.err 2>&1
+rec sound/flac-ogg-gst.oga "gst-launch-1.0 audiotestsrc ! flacenc ! oggmux (audio/x-flac+ogg, libFLAC and GStreamer's muxer)"
+[ -s sound/flac-ogg-gst.oga.err ] || rm -f sound/flac-ogg-gst.oga.err
 # a Windows Media playlist over the FLAC sample of make-samples.sh (written by hand, as the M3U and PLS are)
 printf '<asx version="3.0">\n  <entry>\n    <title>tone</title>\n    <ref href="flac.flac"/>\n  </entry>\n</asx>\n' > sound/playlist.asx
 rec sound/playlist.asx "written by hand (audio/x-ms-asx)"

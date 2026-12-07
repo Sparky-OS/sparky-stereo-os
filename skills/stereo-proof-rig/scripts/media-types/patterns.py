@@ -9,6 +9,7 @@
   patterns.py level WAV                    the recorded sound: RMS in dBFS and the strongest frequency
   patterns.py midi OUT.mid | mod OUT.mod | dsf OUT.dsf | dff OUT.dff   write a sound file no program on the image writes:
                                            a 1 kHz tone (MIDI: a held note; MOD: a looped 1 kHz sample)
+  patterns.py dff-refused OUT.dff          the same DFF with a header FFmpeg refuses (ABSS in 6 bytes, not 8)
 
 A colour counts by hue: its own channels above the others by TOL (default 60), yellow's red and green together; a picture is found when every quadrant
 covers at least 0.5 % of the area searched and the centroids keep their order (red left of green and above blue).
@@ -159,7 +160,7 @@ def dsf(out):
     open(out, "wb").write(head + fmt + data_chunk)
 
 
-def dff(out):
+def dff(out, abss=">HBBI"):
     rate, ch = 2822400, 2
     bits = dsd_bits(rate=rate)
     packed = np.packbits(bits[: (bits.size // 8) * 8], bitorder="big")
@@ -168,9 +169,15 @@ def dff(out):
         pad = b"\0" if len(body) % 2 else b""
         return cid + struct.pack(">Q", len(body)) + body + pad
     prop = b"SND " + chunk(b"FS  ", struct.pack(">I", rate)) + chunk(b"CHNL", struct.pack(">H", ch) + b"SLFTSRGT") \
-        + chunk(b"CMPR", b"DSD " + bytes([14]) + b"not compressed" + b"\0") + chunk(b"ABSS", struct.pack(">HBBI", 0, 0, 0, 0))
+        + chunk(b"CMPR", b"DSD " + bytes([14]) + b"not compressed" + b"\0") + chunk(b"ABSS", struct.pack(abss, 0, 0, 0, 0))
     form = b"DSD " + chunk(b"FVER", struct.pack(">I", 0x01050000)) + chunk(b"PROP", prop) + chunk(b"DSD ", inter)
     open(out, "wb").write(b"FRM8" + struct.pack(">Q", len(form)) + form)
+
+
+def dff_refused(out):
+    # a DFF whose header FFmpeg's demuxer refuses (AVERROR_INVALIDDATA): its ABSS chunk in 6 bytes where DSDIFF has 8,
+    # the form this script wrote until 2026-12-07; for the row of a file no demuxer reads (VLC's forced PS demuxer)
+    dff(out, ">HBBH")
 
 
 if __name__ == "__main__":
@@ -185,5 +192,7 @@ if __name__ == "__main__":
         print(json.dumps(level(sys.argv[2])))
     elif cmd in ("midi", "mod", "dsf", "dff"):
         globals()[cmd](sys.argv[2])
+    elif cmd == "dff-refused":
+        dff_refused(sys.argv[2])
     else:
         sys.exit(__doc__)

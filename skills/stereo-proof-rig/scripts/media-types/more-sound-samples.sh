@@ -34,6 +34,13 @@ a voc.voc 22050 -ac 1 -c:a pcm_u8 -f voc                   # audio/x-voc
 a latm.loas 48000 -c:a aac -f latm                         # audio/usac (by its glob)
 a eac3-ac3name.ac3 48000 -c:a eac3 -f eac3                 # E-AC-3 named .ac3
 a mlp.mlp 48000 -c:a mlp -strict -2 -f mlp                 # audio/vnd.dolby.mlp (the edition's type)
+# two channels, 1 kHz left and 1.5 kHz right: which speaker each channel reaches (a mono TTA reached the left one only)
+$FF -f lavfi -i sine=f=1000:sample_rate=48000:duration=3 -f lavfi -i sine=f=1500:sample_rate=48000:duration=3 \
+	-filter_complex "[0:a][1:a]join=inputs=2:channel_layout=stereo,volume=0.5" -c:a tta sound/tta-stereo.tta 2> sound/tta-stereo.tta.err
+rec sound/tta-stereo.tta "ffmpeg -filter_complex join=inputs=2:channel_layout=stereo (1 kHz left, 1.5 kHz right) -c:a tta"
+[ -s sound/tta-stereo.tta.err ] || rm -f sound/tta-stereo.tta.err
+# a DFF whose header FFmpeg refuses (ABSS in 6 bytes): no demuxer reads it, so a player must say it cannot play it
+python3 -I "$(dirname "$0")/patterns.py" dff-refused sound/refused.dff; rec sound/refused.dff "patterns.py dff-refused (audio/x-dff)"
 # a Windows Media playlist over the FLAC sample of make-samples.sh (written by hand, as the M3U and PLS are)
 printf '<asx version="3.0">\n  <entry>\n    <title>tone</title>\n    <ref href="flac.flac"/>\n  </entry>\n</asx>\n' > sound/playlist.asx
 rec sound/playlist.asx "written by hand (audio/x-ms-asx)"

@@ -1793,6 +1793,13 @@ The proofs before milestone 3 and its reconcile and instruments rest on the work
 - **KPipeWire** (KDE, LGPL): the encoded stream's `setEncoderPaused` and the encoder restart (`src/pipewireproduce.cpp`), on which the drain before a new size rests.
 - **FFmpeg**: the `select` filter (Stefano Sabatini, by its copyright line in `libavfilter/f_select.c`) and swscale's area scaler (Michael Niedermayer, by its copyright line in `libswscale/swscale.c`) in the size and gap cost bench, with the `scroll` filter (Paul B Mahol).
 
+## A link format chosen on the phone, and the proof per link (row 1034, continuation 20)
+
+- **KRdp** (KDE, LGPL): the panel descriptor's link formats and the encoded stream's stereo packing the change builds on, and **Arjen Hiemstra**'s and **David Edmundson**'s video stream (`src/VideoStream.cpp`, by its git log).
+- **KPipeWire** (KDE, LGPL): **David Edmundson**'s size request (2706ba68), through which the format's canvas is asked of the compositor.
+- **The Flat Headset app** (our KDE Connect Android build, on **Albert Vaca Cintora** and the KDE Connect contributors' plugin), whose `HeadsetLink`, `HeadsetLinkPolicy` and `PanelDescriptor` were read for what a phone sends.
+- **Pillow** (Jeffrey A. Clark and the Pillow contributors, on Fredrik Lundh's PIL) for the sent-size measure's box and bilinear resampling, and FFmpeg's swscale bilinear scaler (Michael Niedermayer, by its copyright line) as its control.
+
 ## iPhone workflow validation
 
 actionlint: **rhysd**.

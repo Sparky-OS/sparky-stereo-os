@@ -19,7 +19,18 @@
 #      PRELOAD (a library preloaded into the player only, such as egltrace.so: LD_PRELOAD on kioclient, whose
 #      environment KIO hands the program it starts), CENSUS (1: kioclient and everything it starts run under strace,
 #      and crashes.txt lists each process that died by a crash signal, so a crash with the core limit of 1, which no
-#      core file and no coredumpctl record shows, is still said; needs strace in the image).
+#      core file and no coredumpctl record shows, is still said; needs strace in the image), OTHER_GPU (true|false:
+#      the person's [Decoding] OtherGpu, the page's "Decode on another GPU"), SECOND_FILE (a second film opened the
+#      same way after the measured span, which the running player takes, as a second double click does; cap2.png
+#      SECOND_WAIT seconds later, default 6: what a person sees of a film played second in one session),
+#      DEFAULT_APP (TYPE=DESKTOP_ID, such as video/mp4=org.kde.dragonplayer.desktop: the person's default for the film's
+#      type in ~/.config/mimeapps.list, so the double click starts that player through KIO's launch, as for a person
+#      who chose it), PLAYER_COMM (the player's process name, an extended regular expression; default vlc|vlc-stereo;
+#      ps shows at most 15 characters of it), TRACE_PATHS (device files, space separated, such as "/dev/nvidiactl
+#      /dev/nvidia0": every call of kioclient and what it starts on them, with its call stack, goes to opened-by.txt,
+#      which says what code opened a card; strace -k in the image; not with CENSUS, and not a load row),
+#      PLAYER_LOG_RULES (Qt logging rules added for the session's programs, such as
+#      "qt.multimedia.ffmpeg*.debug=true": the player's lines go to logs/open.log with its standard error).
 # gpu-fds.txt and gpu-libs.txt say on which card the player draws and decodes (see below); gpu-fds-time.tsv says
 # when the player first held each GPU device file (seconds after the double click, descriptor, device), so a card
 # opened only for a moment (a device list, a capability probe) shows even when it is closed again before the end.
@@ -31,15 +42,20 @@ export HOME=$R/home XDG_RUNTIME_DIR=/tmp/rt-$$ LANG=${ROW_LANG:-C.UTF-8}
 mkdir -p "$HOME/.config/vlc-stereo" "$XDG_RUNTIME_DIR"; chmod 700 "$XDG_RUNTIME_DIR"
 export XDG_CURRENT_DESKTOP=KDE KDE_FULL_SESSION=true KDE_SESSION_VERSION=6 XDG_SESSION_TYPE=wayland XDG_MENU_PREFIX=plasma-
 export KWIN_SCREENSHOT_NO_PERMISSION_CHECKS=1 KWIN_WAYLAND_NO_PERMISSION_CHECKS=1
-export QT_LOGGING_RULES="kwin_scripting.debug=true;js.debug=true;kwin_core.debug=true"
+export QT_LOGGING_RULES="kwin_scripting.debug=true;js.debug=true;kwin_core.debug=true${PLAYER_LOG_RULES:+;$PLAYER_LOG_RULES}"
 export PIPEWIRE_RUNTIME_DIR=$XDG_RUNTIME_DIR PULSE_RUNTIME_PATH=$XDG_RUNTIME_DIR/pulse
 set +u; for f in /etc/xdg/plasma-workspace/env/*.sh; do [ -r "$f" ] && . "$f"; done; set -u
 printf '[core]\nfile-logging=1\nlogfile=%s/logs/vlc.log\nlog-verbose=2\n[qt]\nqt-privacy-ask=0\n' "$R" > "$HOME/.config/vlc-stereo/vlcrc"
 [ -n "${VLC_HW:-}" ] && printf '[avcodec]\navcodec-hw=%s\n' "$VLC_HW" >> "$HOME/.config/vlc-stereo/vlcrc"
-[ -n "${COPY_BACK:-}" ] && printf '[Decoding]\nCopyBack=%s\n' "$COPY_BACK" >> "$HOME/.config/sparky-stereo-graphicsrc"
+if [ -n "${COPY_BACK:-}${OTHER_GPU:-}" ]; then
+	printf '[Decoding]\n' >> "$HOME/.config/sparky-stereo-graphicsrc"
+	[ -n "${COPY_BACK:-}" ] && printf 'CopyBack=%s\n' "$COPY_BACK" >> "$HOME/.config/sparky-stereo-graphicsrc"
+	[ -n "${OTHER_GPU:-}" ] && printf 'OtherGpu=%s\n' "$OTHER_GPU" >> "$HOME/.config/sparky-stereo-graphicsrc"
+fi
 # the rig sees the host's /sys (every card) but only the card it was given in /dev: Automatic would name a card the
 # player cannot open, so a row names the container's card as the person's choice for players, as on a one-card machine
 [ -n "${PLAYERS_GPU:-}" ] && printf '[Render]\nPlayers=%s\n' "$PLAYERS_GPU" >> "$HOME/.config/sparky-stereo-graphicsrc"
+[ -n "${DEFAULT_APP:-}" ] && printf '[Default Applications]\n%s\n' "$DEFAULT_APP" > "$HOME/.config/mimeapps.list"
 main() {
 	pipewire > "$R/logs/pipewire.log" 2>&1 &
 	sleep 1.5; wireplumber > "$R/logs/wireplumber.log" 2>&1 & pipewire-pulse > "$R/logs/pulse.log" 2>&1 & sleep 1.5
@@ -61,9 +77,13 @@ main() {
 	launch=(kioclient exec "$FILE")
 	[ -n "${PRELOAD:-}" ] && launch=(env LD_PRELOAD="$PRELOAD" "${launch[@]}")
 	[ "${CENSUS:-}" = 1 ] && launch=(strace -f -qq -e trace=none -e signal=SIGSEGV,SIGABRT,SIGBUS,SIGILL,SIGFPE,SIGTRAP,SIGSYS -o "$R/census.txt" "${launch[@]}")
+	if [ -n "${TRACE_PATHS:-}" ]; then
+		paths=(); for p in $TRACE_PATHS; do paths+=(-P "$p"); done
+		launch=(strace -f -qq -k -e signal=none "${paths[@]}" -o "$R/opened-by.txt" "${launch[@]}")
+	fi
 	"${launch[@]}" > "$R/logs/open.log" 2>&1 &
 	pid=""
-	for i in $(seq 1 40); do pid=$(ps -e -o pid=,comm= | awk '$2 == "vlc" || $2 == "vlc-stereo" {print $1; exit}'); [ -n "$pid" ] && break; sleep .25; done
+	for i in $(seq 1 40); do pid=$(ps -e -o pid=,comm= | awk -v re="^(${PLAYER_COMM:-vlc|vlc-stereo})$" '$2 ~ re {print $1; exit}'); [ -n "$pid" ] && break; sleep .25; done
 	ps -e -o pid=,comm=,args= > "$R/ps.txt"
 	# every (descriptor, device) pair the player holds, written once when first seen, every 0.2 s until the end of the
 	# measured span; a device opened and closed between two looks is missed (strace -e trace=openat answers that)
@@ -111,14 +131,19 @@ print(json.dumps({"seconds": round(secs, 2), "player_pid": sys.argv[7] or None,
                   "player_core_percent": round((b[0] - a[0]) / tck / secs * 100, 1),
                   "container_core_percent": round((b[1] - a[1]) / 1e6 / secs * 100, 1), "cpus": int(sys.argv[6])}))
 PY
+	if [ -n "${SECOND_FILE:-}" ]; then
+		kioclient exec "$SECOND_FILE" > "$R/logs/open2.log" 2>&1 &
+		sleep "${SECOND_WAIT:-6}"; python3 "$TOOLS/capture.py" "$R/cap2.png" > "$R/cap2.json" 2>> "$R/logs/capture.log"
+		ps -e -o pid=,comm= | awk -v re="^(${PLAYER_COMM:-vlc|vlc-stereo})$" '$2 ~ re {print $1}' > "$R/players2.txt"
+	fi
 	kill -INT $rp 2>/dev/null; wait $rp 2>/dev/null
 	[ -n "$pid" ] && kill -TERM "$pid" 2>/dev/null; sleep 1.5; [ -n "$pid" ] && kill -KILL "$pid" 2>/dev/null
 	kill $(jobs -p) 2>/dev/null; sleep 1
 }
 export -f main
-export FILE R HERE TOOLS START_AT MEASURE DESKTOP_CARD PRELOAD CENSUS
+export FILE R HERE TOOLS START_AT MEASURE DESKTOP_CARD PRELOAD CENSUS SECOND_FILE SECOND_WAIT PLAYER_COMM TRACE_PATHS
 dbus-run-session -- bash -c main
-grep -i -E 'avcodec warning|hw decoder|copy-back|software decoding|Default decoder GPU|media-gpu-route|decoding-said|another GPU|chosen for players|trying format|using .*(decoder|converter|vout|video output)|vaapi|vdpau|nvdec|cuda|precision|cannot be reused|failed to|GL_RENDERER|renderer|render node' "$R/logs/vlc.log" 2>/dev/null | head -80 > "$R/vlc-decoder.txt"
+grep -i -E 'avcodec warning|avcodec error|hw decoder|hardware-only|copy-back|software decoding|Default decoder GPU|media-gpu-route|decoding-said|another GPU|chosen for players|No GPU of this computer|trying format|using .*(decoder|converter|vout|video output)|vaapi|vdpau|nvdec|cuda|dav1d|precision|cannot be reused|failed to|GL_RENDERER|renderer|render node' "$R/logs/vlc.log" 2>/dev/null | head -120 > "$R/vlc-decoder.txt"
 grep -c -i 'too late' "$R/logs/vlc.log" > "$R/late.txt" 2>/dev/null
 # the processes the census saw die by a crash signal ("+++ killed by SIGABRT (core dumped) +++"), with their names;
 # the player's own end at the row's close is SIGTERM or SIGKILL and is not listed

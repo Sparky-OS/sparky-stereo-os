@@ -288,6 +288,33 @@ A first form that fitted the first size too (`fittedVideoSize()` in both places)
 VLC's own log says `Video size fitted to the screen's 1920x1080: 1713x964` twice in both builds: the display asks twice; the resize removed had no log line of its own, which is why only the geometry trace shows it.
 
 
+## What continuation 12 found: thumbnails for a Canon CR3, a FLAC's picture of any type and Radiance HDR (libkdcraw +stereo3d1, kio-extras +stereo3d2)
+
+The rows are `run.sh IMAGE SAMPLES PROBE OUT probe LIST` (no card: the probe draws nothing), red on the published set and green with `STAGE_DEBS` holding libkdcrawqt6-5 26.04.0-1+stereo3d1+lc1, kio-extras and kio-extras-data 4:26.08.3-1+stereo3d2+lc1; a third row runs green over a copy of the red row's folder, so over the cache the published set left (2026-12-07 11:57 to 12:05 UTC).
+Each cache is read with [`thumbkeys.py`](../../stereo-proof-rig/scripts/media-types/thumbkeys.py): size, stereo key, generator and a hash of the pixel data, line by line between the rows.
+
+**A Canon CR3 photo.** Symptom: no thumbnail in Dolphin; Gwenview opens it, and an ARW, ORF, NEF and the iPhone's DNG have one.
+Cause: kdegraphics-thumbnailers' `rawthumbnail` asks libkdcraw's `KDcraw::loadEmbeddedPreview()`, which refuses a file whose extension is not in `rawFiles()`, a list compiled into the library; `*.cr3` is not in 26.04.0.
+How found: a 25-line program calling `loadEmbeddedPreview()` and printing whether each file's extension is listed (`listed=no preview=none` for the CR3 alone); it is the build tree's `sparky-os/packages/libkdcraw/tests/cr3-embedded-preview`.
+Fix: upstream's b5ed7c4e (Dmytro Melomanych, KDE bug 489045, in 26.11.80 and the 26.12 branch), carried unchanged in libkdcraw 26.04.0-1+stereo3d1, the edition's first build of that library (how such a first build is made: skill edition-packaging, the first-build section of `a-debian-base-library-with-one-upstream-commit.md`).
+Red and green: the reproducer `listed=no preview=none`, then `listed=yes preview=6000x4000` with the same binary; the probe gives no thumbnail, then a 256x170 one ("RAW Photo Camera Files").
+
+**A FLAC whose picture is not marked as the front cover.** Symptom: no thumbnail for a FLAC whose picture block has the type Other (0), which many taggers write, nor for one whose picture sits in its Vorbis comment (`METADATA_BLOCK_PICTURE`); the same picture as a front cover (3), an MP3's and an M4A's cover gave one.
+Cause: kio-extras' audio thumbnailer took only a picture block of the type FrontCover.
+How found: the samples' own block headers (a few lines of Python over the FLAC metadata blocks), then `audiocreator.cpp`.
+Fix: upstream's bc8424f6 (Méven Car, KDE bug 460018: the front cover first, else the first picture that loads, from the blocks, then from the Vorbis comment) with 59b0a050 (Albert Astals Cid, the invalid file refused first; trap 39 says why both), in kio-extras 4:26.08.3-1+stereo3d2.
+Red and green: type 0 and a picture in the comment: none, then 256x144 with the pixel hash of the front-cover file's; a FLAC with no picture and an invalid one: none in both, and the thumbnail worker did not crash.
+
+**A Radiance HDR picture.** Symptom: no thumbnail for a `.hdr` file (`image/x-hdr`, a type of KDE's `kde6.xml`), which Gwenview shows.
+Cause: the image thumbnailer reads through Qt's readers, so through KImageFormats' `kimg_hdr`, but a thumbnailer gets only the types its JSON lists, and none lists `image/x-hdr`.
+How found: `media-probe --thumbnailers` (no plugin names the type), then `imagethumbnail.json`; nothing upstream lists it (kio-extras master, its merge requests and KDE's tracker, 2026-12-07).
+Fix: our one line, `image/x-hdr` in `imagethumbnail.json` (patch `kio-extras-radiance-hdr-thumbnail.patch`).
+Red and green: none, then 256x144 showing the four quadrants (`patterns.py find`), lighter than the PNG's, as `kimg_hdr` reads the file.
+
+**Controls, unchanged in all three rows:** a JPEG, a PNG, a 16-bit TIFF, a DDS, an OpenEXR, two films, four other makers' raws and two covered sound files keep the same size, generator and pixel hash; the MPO, the JPS, the PNS with `sTER`, the Matroska with `StereoMode` and the MP4 with `st3d` and the SEI stay 256x72 `sideBySideLeftFirst` pairs with the same pixels.
+Over the published set's cache the three kinds get their thumbnails at the next look: KIO keeps no record of a thumbnail that failed (the red cache had 19 thumbnails for 25 files and no `fail/` folder), so neither thumbnailer's `ThumbnailerVersion` is raised.
+
+
 ## Traps
 
 1. **Every capture is "Cancelled" in a container without a render node.** Symptom: `ScreenShot2.Error.Cancelled` on every row.
@@ -408,3 +435,8 @@ VLC's own log says `Video size fitted to the screen's 1920x1080: 1713x964` twice
     Cause: this Docker client's `commit` has no `-q`.
     Fix: `docker commit NAME IMAGE`, then `docker rm NAME`; record the container's ID first.
 38. **A step that only the geometry trace shows.** VLC logs the display's size requests (`Video size fitted ...`, `Logical video size ...`) but not `getVideoSlot()`'s resize, so the log of a two-step start reads like one size; count the steps in `geotrace.txt`, never in VLC's log.
+39. **bc8424f6 alone would crash the audio thumbnailer on an invalid FLAC.** Symptom (read, not run): for a FLAC file whose last metadata block runs past the end of the file, after its Vorbis comment, TagLib 2.3.2 answers `isValid=0 hasXiphComment=1 xiphComment()=(nil)`, and bc8424f6's new `file.xiphComment()->pictureList()` dereferences that null; KIO Extras 26.08.3 never asked for a FLAC's comment.
+    Cause: `hasXiphComment()` reads the raw comment data the scan kept, while `xiphComment()` gives the tag only for a valid file.
+    Fix: carry upstream's 59b0a050 (Albert Astals Cid, three days later on master: an invalid file fails before any lookup) with bc8424f6. Found: a small TagLib program (`flacstate.cpp` in the lane's evidence) on the made file, before the build; the green row gives no thumbnail for that file and no crash.
+40. **A sample for "picture in the Vorbis comment".** No writer on the image puts one there; append `METADATA_BLOCK_PICTURE=` and the base64 of a picture block's data to the comment block (its count of comments raised by one), as the FLAC format's Vorbis comment convention has it.
+

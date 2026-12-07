@@ -57,6 +57,30 @@ gst-launch-1.0 -q audiotestsrc wave=sine freq=1000 volume=0.5 samplesperbuffer=4
 	! audio/x-raw,rate=48000,channels=1 ! flacenc ! oggmux ! filesink location=sound/flac-ogg-gst.oga > sound/flac-ogg-gst.oga.err 2>&1
 rec sound/flac-ogg-gst.oga "gst-launch-1.0 audiotestsrc ! flacenc ! oggmux (audio/x-flac+ogg, libFLAC and GStreamer's muxer)"
 [ -s sound/flac-ogg-gst.oga.err ] || rm -f sound/flac-ogg-gst.oga.err
+# FLAC whose last block is a common size below the STREAMINFO's minimum (continuation 17: VLC 3.0's packetizer lost the
+# last two frames until VLC Stereo +stereo3d32): GStreamer's plain FLAC and its Matroska (144,000 samples = 31 x 4608 +
+# 1152), FFmpeg at -frame_size 4608 and at 96 kHz (its last block 256), and a control coded with an explicit last block
+# (flacenc blocksize=4096: 640 left). flacinfo.py says, per file, how its last block is coded.
+g() { # g FILE RATE CHANNELS SPB BUFFERS BLOCKSIZE MUX
+	gst-launch-1.0 -q audiotestsrc wave=sine freq=1000 volume=0.5 samplesperbuffer="$4" num-buffers="$5" \
+		! audio/x-raw,rate="$2",channels="$3" ! flacenc blocksize="$6" ! $7 ! filesink location="sound/$1" > "sound/$1.err" 2>&1
+	rec "sound/$1" "gst-launch-1.0 audiotestsrc ($2 Hz, $3 ch, $(( $4 * $5 )) samples) ! flacenc blocksize=$6 ! $7"; [ -s "sound/$1.err" ] || rm -f "sound/$1.err"
+}
+g flac-gst.flac 48000 1 480 300 4608 identity
+g flac-gst.mka 48000 1 480 300 4608 matroskamux
+g flac-gst-b4096.flac 48000 1 480 300 4096 identity
+g flac-gst-long.flac 48000 1 576 834 4608 identity      # 10 s, for a seek near the end
+a flac-fs4608.flac 48000 -c:a flac -frame_size 4608
+a flac-96k-24bit.flac 96000 -ac 2 -c:a flac -sample_fmt s32
+# a chained Ogg Vorbis file whose every second has its own tone (link 1: 500, 1000, 1500 Hz; link 2: 2000, 2500,
+# 3000 Hz), so tones.py says which second a recording lost (continuation 17: VLC 3.0 loses link 2's first page)
+steps() { printf '%s' "aevalsrc=exprs=0.5*sin(2*PI*t*if(lt(t\,1)\,$1\,if(lt(t\,2)\,$2\,$3))):s=48000:d=3"; }
+$FF -f lavfi -i "$(steps 500 1000 1500)" -c:a libvorbis sound/chain-1.ogg 2> sound/chained-marked.ogg.err \
+	&& $FF -f lavfi -i "$(steps 2000 2500 3000)" -c:a libvorbis -serial_offset 7777 sound/chain-2.ogg 2>> sound/chained-marked.ogg.err \
+	&& cat sound/chain-1.ogg sound/chain-2.ogg > sound/chained-marked.ogg
+rm -f sound/chain-1.ogg sound/chain-2.ogg
+rec sound/chained-marked.ogg "two 3 s ffmpeg aevalsrc -c:a libvorbis files, one tone a second, the second with -serial_offset 7777, joined"
+[ -s sound/chained-marked.ogg.err ] || rm -f sound/chained-marked.ogg.err
 # a Windows Media playlist over the FLAC sample of make-samples.sh (written by hand, as the M3U and PLS are)
 printf '<asx version="3.0">\n  <entry>\n    <title>tone</title>\n    <ref href="flac.flac"/>\n  </entry>\n</asx>\n' > sound/playlist.asx
 rec sound/playlist.asx "written by hand (audio/x-ms-asx)"

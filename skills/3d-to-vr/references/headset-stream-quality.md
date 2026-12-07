@@ -565,6 +565,68 @@ Daniel, 2026-12-04: "Calibration - once per device/connection type (for example,
    **Fix:** `RdpConnection::socketHandle()`; the log line names the socket. **Found by:** the line itself in the first build's rows, then the unit test `aLoopbackSocketIsOnLo`, which passes on an accepted socket.
 - **Not told by the computer: H.264 under "HEVC when possible".** The phone's app already says it once in both eyes when Automatic shows H.264 (flat-headset, row 1077's phone side), and the server cannot tell a phone that cannot decode HEVC from a person who chose "Use H.264" on the phone; a computer's sentence would say it twice or wrongly. The server's log keeps the reason ("Headset video: H.264 fallback: ...").
 
+## Milestone 3: a full link recovers, and a shorter search (row 1034, continuation 19, KRdp +stereo3d24)
+
+Daniel, 2026-12-04: "10% compression artifacts max (prefer drop a frame)"; "the auto mode must find the higher possible one holding those quality numbers". The main session's review of continuation 18 (2026-12-07, its rulings, not his words): a full link must recover, on both cards and both codecs; a window that cannot reach its number any more ends at once; only a near miss is measured again; a size that delivered under half the second numbers' rate is not tried at them; when no size holds either set of numbers, the stream takes the size and rate cap whose window came nearest its number, and that is told; green is a calibration within 20 s with a moving picture during it.
+
+**What a picture costs, off the rig** (`c19` bench of row 1034, the same as skill `stereo-proof-rig`'s `scripts/headset-size-gap-bench.sh`: the photograph panning P whole desktop pixels a frame at 1920x1080, shrunk with area integration as KWin shrinks, encoded at 60 a second under a low VBR target with QP 23 as the ceiling, so the line binds; KB a P picture, median):
+
+| Size (of 1920x1080) | VA-API, pan 1 / 3 / 4 | NVENC, pan 1 / 3 / 4 |
+| --- | --- | --- |
+| 1920x1080 (1) | 4.6 / 6.3 / 4.7 | 2.2 / 3.4 / 2.4 |
+| 1440x810 (3/4) | 23.8 / 24.0 / 4.4 | 40.0 / 40.6 / 2.1 |
+| 1280x720 (2/3) | 37.2 / 2.6 / 39.1 | 52.0 / 1.1 / 54.1 |
+| 960x540 (1/2) | 41.1 / 41.6 / 2.1 | 44.3 / 44.5 / 0.8 |
+| 640x360 (1/3) | 18.3 / 1.8 / 18.8 | 21.3 / 1.1 / 21.6 |
+| 480x270 (1/4) | 7.5 / 7.7 / 1.8 | 9.7 / 9.8 / 1.5 |
+
+A size is cheap exactly when the motion lands on whole pixels at that size (pan x scale whole), on both encoders; every size below the desktop's own pays 5 to 20 times for some whole-pixel desktop motion (a 1-pixel scroll at half the size costs 41 KB a picture against 4.6 KB at the full size). So no ladder of sizes avoids it, whole divisors included: the search keeps Display Settings' shapes and measures. And what held-back pictures cost (960x540, pan 4, every G-th picture encoded): VA-API 2.1 KB at G = 1, 3.8 at 4, 8.3 at 16, **129.8 at 50** (the key frame is 144); 1440x810 4.4, 5.7, 19.2, **244.2** (key 274); NVENC alike. Short gaps are cheap; a pause of most of a second makes the next picture a key frame in all but name.
+
+**As built (KRdp `r1034-0019` to `0021`, ours where not quoted):**
+- **A new size starts on a drained link:** when the search asks a new size or rate cap while frames are still on the link, the encoder waits until every frame of the size before was acknowledged (at most 4 s, then it goes on and says so); the restart for the new size's bit rate happens while it waits, so the new size makes one key frame, not two. After the drain the window starts a quarter second after the new size's first picture is acknowledged (at most 2 s), with no other wait.
+- **Frames go behind a large picture:** while the largest unacknowledged picture needs more than two frame intervals on the link (its bytes at the rate the phone acknowledges bytes), a frame may go beside the window as long as everything behind that picture stays within half its bytes (`HeadsetWindow::mayGoBehind`, on the headset channel and on the graphics pipeline): the pictures stay near one another, and the link still drains in about the large picture's own time.
+- **The search:** a window that can no longer come within nine tenths of its number (at least half a second measured) ends at once; only a window at nine tenths or more is measured again, with no new bit rate; at the second numbers, a size that delivered under 15 a second at the first is skipped; when nothing holds, the size and rate cap whose window came nearest (pictures shown against the number, a dropped picture counting against it at the second numbers) is sent and told (LOCAL14, ten languages: "... so its desktop of W × H is sent at W × H at up to N pictures a second, the nearest it came to them ..."). LOCAL10 stays in the catalogue.
+- **A store that cannot be written is told once** (LOCAL15 with its subject LOCAL16, through `sparky-stereo-problems`, `krdp calibration-store`).
+
+**Traps of continuation 19:**
+
+57. **Symptom:** on a 3 Mbit/s link every step of the search leaves the link full for a second or more before its window, and the windows read 2 to 6 pictures a second at sizes the link could carry.
+   **Cause:** each step made two key frames: `setTargetBitrate` restarts KPipeWire's encoder at once (at the old size: VA-API takes its rate only at open), then the stream's new size rebuilds it again; and a window measured once more applied the same step again, a third. On VA-API a 1440x810 photograph's key frame is 270 KB, 0.7 s of a 3 Mbit/s link.
+   **Fix:** the encoder waits through the drain, so the restart makes no picture of the size before; a repeated window applies nothing.
+   **Found by:** the encoder's `Output packet` sizes after each "a new size" line of the steering (two packets of 120 to 290 KB per step in row c19-r5).
+58. **Symptom (trap 55, named):** once a link is full the stream stays at a few pictures a second: after a pause of 0.83 s the next picture at 960x540 was 120 KB, not a key frame (row c19-r5).
+   **Cause:** the encoder's motion search does not reach across a long pause, so the picture after it costs about a key frame (the gap bench above), the link fills again and the encoder is held back again.
+   **Fix:** the drain before a new size and the frames behind a large picture (above).
+   **Found by:** `kpipewire_logging: state changed paused -> streaming` beside the next `Output packet` (no `IDR` line), then the gap bench.
+59. **Symptom:** with frames let behind a large picture by count (up to a second of them), the receiver's delay reached 9 s on a 3 Mbit/s link (row c19-t1-a3: 50 frames in flight).
+   **Cause:** the frames behind were not small: at a size the encoder pays for (trap 54) every picture was 15 to 25 KB.
+   **Fix:** bound them by bytes, half the large picture's.
+   **Found by:** the channel's once-a-second line, which now says `excused at most N`.
+60. **Symptom:** after each drain the next window began 3 to 3.4 s later on a 3 Mbit/s link (row c19-t2-a3).
+   **Cause:** the lead-in still waited for the steering's report after its new-size target and for the backlog test (`backedUp`), whose "link's own delay" had been measured on the congested start (1.1 to 1.3 s in the red rows).
+   **Fix:** after a drain the lead-in ends on the new size's first acknowledged picture.
+   **Found by:** the search's own lines: "the link drained in 3100 ms" at 96040.2, the window ending at 96044.1.
+
+**Rows (2026-12-07, the panning photograph unless named, the new app, 15 ms one way; calibration = seconds from "calibrating" to the settle, with the pictures the phone took a second during it; one row at a time):**
+
+| Card, codec, link | Red: +23 installed | Red: +20 installed (no search; quality held to no line) | +24 installed | +24 again at a lower load |
+| --- | --- | --- | --- | --- |
+| AMD, HEVC, 6 Mbit/s | 960x540 at 60 after 33.8 s, 32.9 a second over the row (c19-r1) | 52.6 (c19-r2) | 960x540 at 60 held after 11.7 s (27.7 a second during), 55.7 after (c19-g1, load 6.5) | 12.5 s, 58.8 after (c19-g1b, load 2.2) |
+| NVIDIA, HEVC, 3 Mbit/s | 960x540 at 30 after 82.7 s in 18 windows, 9.0 over the row (c19-r3) | 52.3 (c19-r4) | 960x540 at 60 held after 16.3 s (19.2 during), 49.4 after (c19-g2, load 11.0) | 16.8 s, 52.7 after (c19-g2b, load 2.0) |
+| AMD, HEVC, 3 Mbit/s | nothing settled in 60 s, 6.0 over the row (c19-r5) | 46.8 (c19-r6) | nothing holds: 960x540 at 30, the nearest, told (LOCAL14) after 21.4 s, 27.9 after (c19-g3, load 9.6) | 18.7 s, 28.7 after (c19-g3b, load 3.7) |
+| AMD, H.264, 6 Mbit/s | 5.0 over the row, 138 key-frame lines (c19-r7) | 9.1, 114 (c19-r8) | 960x540 at 30 held after 16.4 s, 30.0 after, 6 key-frame lines (c19-g4, load 7.1) | |
+| NVIDIA, H.264, 3 Mbit/s | | | 960x540 at 30 held after 21.8 s (c19-g5, load 5.0) | 20.5 s, 29.8 after (c19-g5b, load 2.8) |
+| NVIDIA, HEVC, 6 Mbit/s | | | 1440x810 at 60 held after 6.7 s, 53.5 after (c19-g6) | |
+| AMD and NVIDIA, a still desktop, no limit; AMD still, 3 Mbit/s | | | 1920x1080 at 60 after 5.0 and 9.6 s, 59.8 and 60.0; 9.3 s, 55.9 (c19-q1, q2, s1) | |
+
+A calibration that cannot be kept (a folder in the calibration file's place, row c19-ro): "The headset's calibration over this connection could not be kept (... cannot be written), so the next connection calibrates again." kept once by the problems engine, in the person's language; the stream itself settled at 1920x1080 at 60.
+
+**The tree's steps, the same links (AMD photograph 3 Mbit/s; NVIDIA photograph 3 Mbit/s):** the first form (frames behind a large picture by count) 39.9 s and 9 s of delay (trap 59); bounded by bytes 23.2 s; the lead-in after a drain on the first acknowledged picture 16.2 and 16.8 s, but NVIDIA settled at 30 where 960x540 holds 60 (the window cut while it climbed); the near miss read in the last quarter second and no cut while climbing 20.2 and 24.2 s; the drain's link rate as the new size's target 19.8 and 16.6 s, NVIDIA held at 60 again.
+
+**The four contents' artifact table on +24** (an older app's canvas, 1920x1080 at 60, no link limit, 30 s rows, 13:55 to 14:04 UTC at load 4 to 9; median / 90th percentile in per cent): AMD HEVC desktop 0.05 / 0.35, photograph 0.32 / 1.34, film 0 / 0.02, game 0.6 / 0.7; AMD H.264 0.02 / 0.07, 0.2 / 2.39, 0 / 0, 0.65 / 0.72; NVIDIA HEVC 0.07 / 0.07, 0 / 0, 0 / 0, 0.52 / 0.65; NVIDIA H.264 0.05 / 0.07, 0 / 2.36, 0 / 0, 0.55 / 0.7. Every worst tenth is under 10 %.
+
+**Not met:** NVIDIA H.264 over 3 Mbit/s calibrates in 20.5 to 21.8 s (two windows at 30 a second: the near miss measured again); the AMD photograph over 3 Mbit/s holds no size (the encoder pays for the fractional motion of every smaller size, trap 54), so the nearest window is sent and told. In every calibration the phone keeps a moving picture, though at 8 to 28 a second while sizes are tried and links drain.
+
 ## The virtual screen, the store and what the person is told (state on 2026-12-06)
 
 - **Since continuation 9** the list, automatic mode and the transmission size are as "The packages" says; what follows is the state before it.

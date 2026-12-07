@@ -1785,6 +1785,12 @@ The proofs before milestone 3 and its reconcile and instruments rest on the work
 - **RFC 6298** (Computing TCP's Retransmission Timer, V. Paxson, M. Allman, J. Chu, M. Sargent): the gain of 1/8 with which the headset channel smooths the rate the phone acknowledges bytes at.
 - **FFmpeg**: the `scroll` filter (Paul B Mahol, by its copyright line in `libavfilter/vf_scroll.c`) that pans a picture for the per-size cost bench.
 
+## A full link recovers, and a shorter search (row 1034, continuation 19)
+
+- **KRdp** (KDE, LGPL): **Arjen Hiemstra**, **David Edmundson** and the KRdp contributors' video stream and its frame submission thread (`src/VideoStream.cpp`, by its git log), whose H.264 send queue and in-flight window the recovery extends.
+- **KPipeWire** (KDE, LGPL): the encoded stream's `setEncoderPaused` and the encoder restart (`src/pipewireproduce.cpp`), on which the drain before a new size rests.
+- **FFmpeg**: the `select` filter (Stefano Sabatini, by its copyright line in `libavfilter/f_select.c`) and swscale's area scaler (Michael Niedermayer, by its copyright line in `libswscale/swscale.c`) in the size and gap cost bench, with the `scroll` filter (Paul B Mahol).
+
 ## iPhone workflow validation
 
 actionlint: **rhysd**.

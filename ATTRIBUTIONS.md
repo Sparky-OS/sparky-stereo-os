@@ -1800,6 +1800,13 @@ The proofs before milestone 3 and its reconcile and instruments rest on the work
 - **The Flat Headset app** (our KDE Connect Android build, on **Albert Vaca Cintora** and the KDE Connect contributors' plugin), whose `HeadsetLink`, `HeadsetLinkPolicy` and `PanelDescriptor` were read for what a phone sends.
 - **Pillow** (Jeffrey A. Clark and the Pillow contributors, on Fredrik Lundh's PIL) for the sent-size measure's box and bilinear resampling, and FFmpeg's swscale bilinear scaler (Michael Niedermayer, by its copyright line) as its control.
 
+## KWin's shrink into the stream, the line per size and the phone's guessed link format (row 1034, continuation 21)
+
+- **KWin** (KDE, GPL): the screencast plugin's output source by **Vlad Zahorodnii** (its copyright line), with **Xaver Hugl**'s and **Zhongli Wu**'s later work on it (upstream master's log), where the edition's canvas fit now integrates the area; the edition's own area filter in `base.frag` (ORDER 200, with lane 501's per-eye weights) is what it draws through.
+- **KRdp** (KDE, LGPL): the panel session service and the panel descriptor the guessed link format is read in, and **Arjen Hiemstra**'s and **David Edmundson**'s video stream (by its git log).
+- **The Flat Headset app** (our KDE Connect Android build, on **Albert Vaca Cintora** and the KDE Connect contributors' remote desktop plugin): the descriptor's mark and the confirmation it reads.
+- **FFmpeg** (the FFmpeg developers) for `hevc_vaapi`, `h264_vaapi`, `hevc_nvenc` and `h264_nvenc` in the bench, **Mesa**'s radeonsi VA-API driver and **NVIDIA**'s NVENC; **NumPy** (Travis Oliphant and the NumPy developers) for the bench's area shrink.
+
 ## iPhone workflow validation
 
 actionlint: **rhysd**.

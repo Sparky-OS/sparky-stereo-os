@@ -97,6 +97,8 @@ The language is the session's (`LC_ALL`, `LC_MESSAGES`, `LANG`), then `/etc/defa
   Then it copies the file to `~/.local/share/icc/` and sets it with `kscreen-doctor output.NAME.iccprofile.FILE output.NAME.colorProfileSource.ICC`.
   Success is said only after `kscreen-doctor -o` shows that file and the source ICC on that output. The `HDR ICC profile:` line is a different line.
 - **`remove`:** sets sRGB again and removes the file.
+- **No desktop session:** without a Wayland or X display, kscreen-doctor cannot start (Qt finds no platform plugin and aborts, exit 134, measured in a container). The program then says that Display Configuration could not be read, with kscreen-doctor's last lines, and changes nothing.
+  An earlier, unstaged build threw kscreen-doctor's errors away (`2>/dev/null`) and said "no built-in screen" instead, and its `remove` deleted the profile KWin may still be using without setting sRGB. A guest row run without a display showed the wrong sentence. Two test cases cover it, and both fail on that build.
 - **Cancel is button 4, not 1.** yad exits 1 both for a button numbered 1 and when GTK cannot open the display, so a Cancel numbered 1 hid a window that never showed. Any other answer prints the text and the address and exits 1.
 - **Dependencies:** kscreen-doctor (`libkscreen-bin`) and yad are Depends of the package.
 - **Its test:** `python3 -I tests/fetch-colour-profile.py` in the package folder, in a container with python3 and nothing else (the build does not run it; `shellcheck -S warning` on the program beside it). It checks the record against KWin's keys, the strings in ten languages, and every refusal, with stand-ins for `id`, `kscreen-doctor`, `xdg-open`, `xdg-user-dir` and `yad`.

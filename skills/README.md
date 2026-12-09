@@ -42,7 +42,7 @@ Core skills are `sparky-stereo`, `working-practices`, `ai-partners`, `making-ski
 | Sound routing, formats or MIDI | [audio](audio/SKILL.md) |
 | Idle, locking, lid, CEC, swap or hibernate | [power-idle](power-idle/SKILL.md) |
 | Plasma search defaults, task manager, frozen windows and drive formatting | [kde-desktop-defaults](kde-desktop-defaults/SKILL.md) |
-| Unix groups for desktop users | [user-groups](user-groups/SKILL.md) |
+| Unix groups for desktop users, and the installer's choice of sudo without the password | [user-groups](user-groups/SKILL.md) |
 | Logs, retained kernels and cleanup | [system-housekeeping](system-housekeeping/SKILL.md) |
 | DisplayLink retries a failed modprobe forever, preserving later USB activation | [system-housekeeping](system-housekeeping/SKILL.md), its [service restart reference](system-housekeeping/references/service-must-not-retry-forever.md) |
 | Packages and their provenance, Paweł's formula, distro tasks and dependencies, apt pins and conffiles, the signed repository, the ISO | [edition-packaging](edition-packaging/SKILL.md) |

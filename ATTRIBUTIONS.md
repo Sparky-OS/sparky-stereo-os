@@ -1819,6 +1819,14 @@ The proofs before milestone 3 and its reconcile and instruments rest on the work
 - **FFmpeg** (the FFmpeg developers) for `hevc_vaapi`, `h264_vaapi`, `hevc_nvenc` and `h264_nvenc` in the bench, **Mesa**'s radeonsi VA-API driver and **NVIDIA**'s NVENC; **NumPy** (Travis Oliphant and the NumPy developers) and **Pillow** (Jeffrey A. Clark and contributors, on Fredrik Lundh's PIL) for the bench's shrink and measure.
 - Test contents as in the skill's table: "Hopetoun falls.jpg" by Diliff (CC BY-SA 3.0), "Tears of Steel" by the Blender Foundation (CC BY 3.0), "Xonotic gameplay.png" by OliwierJaszczyszyn (GPL), and the edition's own desktop screenshot.
 
+## The quantiser line per encoder, and why the line binds (row 1034, continuation 23)
+
+- **KPipeWire** (KDE, LGPL): **Aleix Pol Gonzalez**'s, **Marco Martin**'s and **Arjen Hiemstra**'s encoder classes and stream, where a ceiling per encoder and the signal naming the encoder that opened are added (by the files' copyright lines).
+- **KRdp** (KDE, LGPL): **Arjen Hiemstra**'s and **David Edmundson**'s video stream and the edition's transmission search, where the line per encoder is read (by its git log).
+- **FFmpeg** (the FFmpeg developers): its coded bitstream library and `trace_headers` bitstream filter, which read each picture's slice quantiser out of the recorded stream; `hevc_vaapi`, `h264_vaapi`, `hevc_nvenc` and `h264_nvenc` in the rows, on **Mesa**'s radeonsi VA-API driver and **NVIDIA**'s NVENC.
+- **ITU-T H.265** (ITU-T Study Group 16 and ISO/IEC JTC 1/SC 29, the Joint Collaborative Team on Video Coding): the slice quantiser's derivation (SliceQpY, equation 7-54) the measure follows.
+- Test content as in the skill's table: "Hopetoun falls.jpg" by Diliff (CC BY-SA 3.0).
+
 ## iPhone workflow validation
 
 actionlint: **rhysd**.

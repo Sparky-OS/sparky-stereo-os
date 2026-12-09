@@ -135,6 +135,12 @@ Stereo KWin chooses the side by side (full) twin of that mode by itself for glas
 An entry needs a real EDID from a public record or an owner, each mode's EDID recorded as its own state, and its proof in a VKMS guest on the edition's own kernel, red on the KWin without it.
 The recipe, the identity table and its checker, the proof per pair of glasses, the traps and the glasses known so far: [references/usb-c-sbs-glasses.md](references/usb-c-sbs-glasses.md).
 
+## A known screen's colour profile (row 688, 2026-12-09)
+
+A screen that declares no colours of its own in its EDID (the MacBookPro9,2's LG panel declares zeros) gets the colour profile the edition saved for it from a record of the hardware layer, `sparky-stereo-hardware/display-profiles/*.json`, matched by the EDID's maker, product code, name or hash, and optionally by the machine's DMI product name and a built-in panel; Stereo KWin reads it at the screen's first configuration.
+The format, what a record that needs the person's action (an offer) does, and the proof: [deep-colour: an output's first colour profile](../deep-colour/references/first-colour-profile.md#the-records-of-step-2-the-hardware-layers-read-by-kwin).
+A record is data only; the engine is KWin's.
+
 ## Lessons from the lanes, October to November 2026
 
 [Lessons from the lanes](references/lessons-2026-11.md) keeps what the lanes of 25 October to 26 November 2026 learned on this part: the recipes that worked, each trap with its symptom, its cause, its fix and how the cause was found, the perks and the measured facts (62 entries).

@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""headset-stream-measure-sized.py ROW CONTENT.png PAN [--skip N] [--after-take T] [--before-take T] [--single-sample]: the accepted artifact measure (MEASURE.md: 16x16 blocks,
+"""headset-stream-measure-sized.py ROW CONTENT.png PAN [--skip N] [--after-take T] [--before-take T] [--single-sample] [--calibration-line]: the accepted artifact measure (MEASURE.md: 16x16 blocks,
 BT.709 luma, a block counts when a pixel is off by more than 10 steps) on a row's kept pictures at the transmission size
 each was SENT at, against the picture that went into the encoder: the rig picture's source view (as
 headset-stream-measure.py redraws it) shrunk to the sent eye as KWin shrinks it (area integration, KWin +stereo3d75 and later;
 --single-sample for KWin +stereo3d73 and +stereo3d74, which took one bilinear sample per pixel), then enlarged bilinearly to the
 panel's eye as the receiver fits it (HevcDecoder: one sws_scale pass per eye, SWS_BILINEAR). The sent size of each kept
 picture is the encoder's last rebuild before it was taken (server.log and receiver-frames.log share the boot clock); takes
-within a second after a rebuild are left out. Row 1034, continuation 20; --start WxH names the first size (the panel's picture)."""
+within a second after a rebuild are left out. Row 1034, continuation 20; --start WxH names the first size (the panel's picture).
+--calibration-line (continuation 22): leave out the block rows under KRdp's "Calibrating auto resolution" line, which stands
+in the stream while a calibration measures (krdp_headset_osd: anchored to the bottom an eighth of the screen's height above
+the edge, two lines of a twenty-fourth of its height and half a line of padding above and below; one block of margin each
+side): without it every picture taken during the windows counts the line's own text as off (12 % of a 1080-line eye)."""
 import argparse, glob, json, os, re, statistics
 import numpy as np
 from PIL import Image
@@ -17,6 +21,7 @@ p.add_argument('--skip', type=int, default=120); p.add_argument('--after-take', 
 p.add_argument('--before-take', type=int, default=0)  # only takes before this one (a calibration's windows)
 p.add_argument('--start', default='')  # the receiver's first size, WxH (default the panel's)
 p.add_argument('--single-sample', action='store_true')  # KWin +stereo3d73 and +stereo3d74's shrink, one bilinear sample a pixel
+p.add_argument('--calibration-line', action='store_true')  # leave out the calibrating line's band (pictures taken during a calibration)
 a = p.parse_args()
 content = np.asarray(Image.open(a.content).convert('RGB')); ch, cw = content.shape[:2]
 luma = lambda x: 0.2126 * x[..., 0] + 0.7152 * x[..., 1] + 0.0722 * x[..., 2]
@@ -81,6 +86,13 @@ def shrink(src, sw, sh):
 def shares(d):
     bh, bw = d.shape[0] // 16, d.shape[1] // 16
     blocks = d[:bh * 16, :bw * 16].reshape(bh, 16, bw, 16).max(axis=(1, 3))
+    if a.calibration_line:
+        h = d.shape[0]
+        font = max(14, h // 24)
+        bottom = h - h // 8
+        top = bottom - round(3 * font * 1.2)
+        keep = [i for i in range(bh) if (i + 1) * 16 <= top - 16 or i * 16 >= bottom + 16]
+        blocks = blocks[keep]
     return [round(float((blocks > t).mean() * 100), 2) for t in (6, 10, 16)]
 rows = []
 for path in sorted(glob.glob(os.path.join(a.row, 'taken-*-frame-*-*.ppm')), key=lambda s: int(re.search(r'taken-(\d+)', s).group(1))):

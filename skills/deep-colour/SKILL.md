@@ -28,6 +28,11 @@ HDR facts and measurements are gathered in [awesome-linux-hdr](https://github.co
 Deep colour means the **whole standard**: 10, 12 and 16 bits per colour ([HDMI®](https://www.hdmi.org/resource/brand)'s 30, 36 and 48-bit deep colour), never capped at 12 or at the displays at hand.
 Any one link that drops to 8 bits drops the whole picture to 8 bits, so every layer is checked: the display, the link, the driver, the compositor, the toolkit, the program.
 
+## An output's first colour profile (row 688, 2026-12-09)
+
+A screen whose EDID declares real colours starts on its built-in profile, one that declares none gets the profile the edition saved for it (a record of the hardware layer), and only then KDE's sRGB; a saved source is kept.
+[references/first-colour-profile.md](references/first-colour-profile.md) says where KWin decides it (`generateConfig()`), what counts as declared colours (KWin's `Colorimetry::isReal()` on the base block's coordinates; the sRGB flag's stand-in primaries do not count), the records' format, the proof on real DRM outputs with made EDIDs, and the traps.
+
 ## The layers, and what was found in each
 
 | Layer | What it needs | Where |

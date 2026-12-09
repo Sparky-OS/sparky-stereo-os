@@ -1238,6 +1238,13 @@ Its continuation (stereo-werkkzeug 0.9-2: the preview's picture inside its room,
 - **Qt** (The Qt Company and the Qt Project): the layout documentation (`QWidget::minimumSizeHint`, "Layout Management", height for width) behind the fix of the preview's room.
 - **GNU gettext** and **groff**: the catalogues' tools and the check of the three manual pages.
 
+## A screen's first colour profile (row 688, 2026-12-09)
+
+A screen that declares its colours starts on them, and one that declares none gets the profile the edition saved for it, in Stereo KWin's first output configuration; named from each project's own records:
+
+- **KWin** ([invent.kde.org/plasma/kwin](https://invent.kde.org/plasma/kwin), GPL 2.0 or later): Xaver Hugl wrote the output configuration store and the change the edition carries, adapted, as r688-0001: master 8de14844, "outputconfigurationstore: default to the built-in color profile" (merge request 10234, 2026-10-27); the EDID parser the rule reads carries Martin Flöser's and Vlad Zahorodnii's names.
+- **libdisplay-info** ([gitlab.freedesktop.org/emersion/libdisplay-info](https://gitlab.freedesktop.org/emersion/libdisplay-info), MIT, "The libdisplay-info Contributors"): its rule for a display's default primaries, which trusts the EDID's sRGB flag over the chromaticity fields, is why the flag alone does not count as declared colours here.
+
 ## Convertibles and small dense panels (ORDER 567, 2026-11-14)
 
 The first scale of a built-in panel, the on-screen keyboard of a computer with a tablet mode and the panels that hide in tablet mode build on other people's work, named from each project's own records:

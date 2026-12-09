@@ -113,7 +113,9 @@ guest/                 init and the phase scripts that run in the guest
 src/                   stereo-wb-test.c (writeback checks), drm-grab.c (frame readback and the HDMI 3D
                        connector properties; DRM_GRAB_DEEP=1 keeps 16 bits per channel), and the Wayland test
                        clients for the kwin phase: stereo-subsurface.c, fullscreen-2d.c, depth-client.c and
-                       deep-ramp.c (a 256 value ramp of a 16 bit channel, wl_shm or a declared EGL pair)
+                       deep-ramp.c (a 256 value ramp of a 16 bit channel, wl_shm or a declared EGL pair);
+                       redraw-2d.c (the compositor's processor time while it composes a whole new picture every
+                       frame: KWIN_PID, WARMUP_SECONDS, MEASURE_SECONDS; prints the frames and KWin's ticks)
 edid/                  the test EDIDs, the generator, and the expectation reader
 kconfig/               kernel configuration fragments: small test kernel, desktop kernel, KASAN and kmemleak
 patches/               the VKMS stereo patches, on top of the v5 configfs series

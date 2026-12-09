@@ -140,6 +140,8 @@ The recipe, the identity table and its checker, the proof per pair of glasses, t
 A screen that declares no colours of its own in its EDID (the MacBookPro9,2's LG panel declares zeros) gets the colour profile the edition saved for it from a record of the hardware layer, `sparky-stereo-hardware/display-profiles/*.json`, matched by the EDID's maker, product code, name or hash, and optionally by the machine's DMI product name and a built-in panel; Stereo KWin reads it at the screen's first configuration.
 The format, what a record that needs the person's action (an offer) does, and the proof: [deep-colour: an output's first colour profile](../deep-colour/references/first-colour-profile.md#the-records-of-step-2-the-hardware-layers-read-by-kwin).
 A record is data only; the engine is KWin's.
+The first record ships in sparky-stereo-hardware 0.1.55: the MacBookPro9,2's two LG panels (APP 9CC3 and 9CC5, built-in only), with an offer whose program the person runs to save Notebookcheck's measured profile from their review and set it. The program is never a download tool, and the record never matches an external screen with the same EDID or another machine with the same panel ([the record and the program](../deep-colour/references/first-colour-profile.md#the-first-record-shipped-the-macbookpro92-sparky-stereo-hardware-0155)).
+A rig that proves a record needs the machine's product name in the guest's SMBIOS and a built-in connector type on VKMS (the traps there).
 
 ## Lessons from the lanes, October to November 2026
 

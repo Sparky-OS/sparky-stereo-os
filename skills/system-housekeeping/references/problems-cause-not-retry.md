@@ -54,6 +54,20 @@ sparky-stereo-graphics was the first to use actions (`open` for the Graphics pag
 - An item that is not a failure is not a problem: dpkg-stereo 0.1.48 keeps a cache of an interpreter that is not installed in its own waiting list and says it in `--verify`, instead of a problem no repair can end.
 - A record kept again with another remedy drops a failed repair that is no longer offered (engine 0.2.5), so a card never shows "The last repair failed" without a Repair button.
 
+### A problem kept while something is not ready yet ends when it is ready (row 667, 2026-12-09)
+
+A package may keep a problem at configure time because what it needs is not there yet, and another package fills it later.
+sparky-stereo-integration 0.1.5 kept "suggestions" (LOCAL17, "The suggestions for programs that are not installed are empty after the refresh") whenever it was configured while command-not-found's index was empty, and nothing cleared it when the index was filled.
+The image build installs the package before it fills the index (`iso-build/rootfs.sh`: the metas, then `apt-get update` and `cnf-update-db`), so every image, and every machine installed from one, carried the problem with a full index (the MacBookPro9,2 of 2026-11-17).
+
+1. Find who fills the thing and when: here command-not-found's own apt hook, `APT::Update::Post-Invoke-Success` in `/etc/apt/apt.conf.d/50command-not-found`, after every successful update, on a person's machine and in the image build alike.
+2. Add a check of your own after it: an apt.conf.d file whose name sorts after the producer's (`60sparky-stereo-integration`; apt reads the folder in name order, so its `Post-Invoke-Success` entry runs after `50command-not-found`'s) that runs a small script: thing ready, `sparky-stereo-problems clear --machine PACKAGE KEY`; not ready, nothing (the problem stays with its Repair). Guard it with `if [ -x SCRIPT ]`, so a removed package's leftover conffile does nothing.
+3. Keep the configure-time clear too: the postinst clears the key when the thing is already there, so an upgrade clears an old record at once.
+4. Prove it as the image makes it: the published set installed with an empty index (the record kept), then `apt-get update` (the producer fills the index): published package kept, new package cleared; then an empty index again, still kept with its Repair.
+
+**Trap:** the record looked "kept as dismissed" in the install's description; in the rig it was simply kept, with no dismissal. Reproduce before naming a cause.
+**Trap:** the producer may not remake its data on your upgrade. command-not-found remakes its index only when the metadata of its inputs changes (`commands.db.metadata`), so a parser change reached an installed machine only at the next change of a Contents file; its fix (the metadata names the folders the parser indexes) is in [a non-stereo fix on Debian's source](../../edition-packaging/references/a-non-stereo-fix-on-debians-source.md). Prove a data change with an upgrade row: the upgrade, the data right after, then after the next `apt-get update`.
+
 ### The audit, for any package
 
 1. List every call: `grep -rn -E -- "--repair[ =]['\"\[]|repair=\[|\"repair\" *:|problems keep|problems\.keep\(|ssp_keep\(|ssp_run\(|sparky-stereo-problems run " sparky-os/packages sparky-os/upstream` (a `run` without `--repair` has the command itself as its repair).

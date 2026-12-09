@@ -3,6 +3,7 @@
 **For anyone who changes what an installed system does at its first start, or what it installs for hardware:** how to decide Secure Boot from the firmware, a signing step that does nothing where nothing needs a signature, a vendor driver only where its card is, a known machine's firmware table and masked event as table entries, and how each was proved without the machine.
 Written 2026-11-25 from five breakage rows found on two installed Intel Macs (a MacBookPro9,2 and an iMac14,1).
 Extended 2026-11-26 after a real machine (an AMD laptop with i386 enabled) showed a driver removal that installed a package of another architecture: an apt plan is judged by every kind of line (step 8).
+Extended 2026-12-09 (row 667): a vendor's service that the image cannot carry for every machine (thermald) installed at the first start, once (step 10).
 Nothing in it was run on those machines: what only they can show is listed at the end.
 
 ## Working recipe
@@ -58,6 +59,14 @@ Nothing in it was run on those machines: what only they can show is listed at th
    - Read an `Inst` line with its architecture: apt names a foreign package `NAME:ARCH` and puts every line's architecture last, `(VERSION ORIGIN [ARCH])`.
    - A step with no simulation at all (a purge of a lock, an installation run by hand) gets one.
 9. **Say what a failure really was.** An installation that failed at its download leaves apt and dpkg in order: `dpkg --audit` is empty and apt printed `E: Failed to fetch` and `E: Unable to fetch some archives`. Say "the download failed: check the connection, then Repair". Keep "apt and dpkg may be half done" for a run that stopped inside dpkg, when `dpkg --audit` names something.
+10. **A vendor's service the image cannot carry for everyone comes at the first start, once (thermald, row 667).**
+    thermald runs on Intel processors only and fails on others, so no list or metapackage names it ([system-housekeeping](../../system-housekeeping/SKILL.md), "Services that only one vendor's hardware can run": decide in the detection).
+    Until sparky-stereo-hardware 0.1.54 only Hardware Setup's run (`--auto`) installed it, so an Intel machine whose person never opened Hardware Setup had none (the MacBookPro9,2 installed on 2026-11-17).
+    - The step is a oneshot unit shaped like the NVIDIA card's: `DefaultDependencies=no` with `After=sysinit.target local-fs.target basic.target`, `Conflicts=` and `Before=shutdown.target`; `ConditionKernelCommandLine=!boot=live`, `ConditionVirtualization=!container`, `ConditionPathExists=!STAMP`; `WantedBy=multi-user.target`; `KillMode=process` and `TimeoutStopSec=900`, so a dpkg run inside it is never killed (as Debian's `apt-daily-upgrade.service`).
+    - The postinst enables it (`deb-systemd-helper enable`) and, under a running systemd, starts it with `systemctl --no-block start`, so a machine that upgrades gets it without a restart; the step waits for dpkg's locks (`apt-get -o DPkg::Lock::Timeout=-1 check`). The postrm disables and purges it and removes the stamp.
+    - What it decides, in this order, each ending with the stamp: not Intel, nothing; thermald installed, nothing; thermald in `config-files` state (the person removed it), nothing, never again; a metered connection (NetworkManager's `Metered` 1 or 3, read after `nm-online -t 60`), a kept problem with the Repair that installs it now, nothing downloaded (as in step 4); otherwise `apt-get update && apt-get install thermald` run by `sparky-stereo-problems run --repair`, so a failed download is kept with apt's own output and the same Repair.
+    - The unit reports itself through the engine, so its failure drop-in to the problems engine is a link to `/dev/null` (`UNIT.service.d/50-sparky-stereo-problems.conf`), as for the NVIDIA card's unit.
+    - apt marks the package it installed by name as manually installed, which is what the thermald settling step of Hardware Setup does for an automatic one: `apt autoremove` keeps it.
 
 ## Proving it without the machine
 
@@ -206,6 +215,18 @@ Nothing in it was run on those machines: what only they can show is listed at th
 - **Symptom:** a harness refuses a test script that removes `"$T/sys"`.
   **Cause:** an empty variable would make it `/sys`.
   **Fix:** `"${T:?}/sys"`, in tests too.
+- **Symptom:** an Intel machine installed from the image has no thermald, and nothing says so; Hardware Setup's plan names it (`package thermald`).
+  **Cause:** the plan is acted on only when the person runs Hardware Setup; the image carries no vendor-only service, and nothing else installed it.
+  **Fix:** recipe step 10: a first-start oneshot that installs it once on Intel, says a metered connection or a failed download as a kept problem with its Repair, and leaves a person's removal alone.
+  **Found by:** reconciling the MacBookPro9,2's install of 2026-11-17 with the published package: only `--auto` installs planned packages, and no unit or postinst did (row 667).
+- **Symptom:** a fixture dry run of Hardware Setup can never show whether the run calls a missing `nvidia-detect`.
+  **Cause:** with `--fixture` the facts are the folder's, the fixture's own `nvidia-detect` file included; the probe, where the `command -v nvidia-detect` guard is, never runs.
+  **Fix:** one extra case without a fixture on the real hardware, read only and `--dry-run`, in a disposable container with `/.dockerenv` set aside (the tool refuses a container without a fixture). On the station it printed "nvidia-detect is not installed (it comes with NVIDIA's driver); the plan above is the edition's own detection" with an RTX 3060 present.
+  **Found by:** the first fixture rows of row 667 printed an empty `nvidia-detect report:` and no line about the tool.
+- **Symptom:** proving an upgrade with a local folder of packages, the step's own `apt-get update` prints `Err: file:/tmp/new ./ Packages  Read error - read (21: Is a directory)` and warnings about symlinking `Packages.xz`.
+  **Cause:** the test's own source (`deb [trusted=yes] file:/tmp/new ./`, a flat folder without a `Release` file, apt 3.x), not the step; `apt-get update` still exits 0 and the installation went on.
+  **Fix:** take the test source away once the upgrade is installed, before anything else runs `apt-get update`, so later rows see only the sources a person has.
+  **Found by:** the thermald step's output in the upgrade rows of row 667.
 
 ## Perks
 
@@ -217,4 +238,4 @@ Nothing in it was run on those machines: what only they can show is listed at th
 
 ## Not proven here (the real machines only)
 
-That the MacBookPro9,2's `_Q80` stops logging with the table as the package places it, that the iMac14,1's processor load falls with the option as the package sets it, a real NVIDIA card appearing (the kernel's own udev event, the download, the restart), MokManager's own enrolment of the DKMS key, GRUB itself reading the menu it was given (the guests take the kernel line from the written `grub.cfg`), and the time of the removal on a real disk (about a minute in a container, 25 minutes emulated).
+That thermald's first start runs on a real Intel machine's first boot with NetworkManager's real metered state, that the MacBookPro9,2's `_Q80` stops logging with the table as the package places it, that the iMac14,1's processor load falls with the option as the package sets it, a real NVIDIA card appearing (the kernel's own udev event, the download, the restart), MokManager's own enrolment of the DKMS key, GRUB itself reading the menu it was given (the guests take the kernel line from the written `grub.cfg`), and the time of the removal on a real disk (about a minute in a container, 25 minutes emulated).

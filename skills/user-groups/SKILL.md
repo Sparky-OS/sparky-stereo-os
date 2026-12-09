@@ -6,8 +6,10 @@ description: >-
   The Unix groups every desktop user of the edition gets (audio, video, render, plugdev, input, dialout and the rest a
   feature needs), however the account is made (adduser EXTRA_GROUPS, useradd, Calamares users.conf, the first user),
   adding a group when a feature needs one, never a root-equivalent group, sparky-stereo-user-groups apply, check and
-  propose. Load it when a device needs plugdev or uaccess, a serial port or a USB device is refused, a new user misses a
-  group the first user has, a games group is missing in a container, or a package wants to add a group.
+  propose, the installer's sudo without the password (NOPASSWD in /etc/sudoers.d). Load it when a device needs plugdev or
+  uaccess, a serial port or a USB device is refused, a new user misses a group the first user has, a games group is
+  missing in a container, a package wants to add a group, or the installer's users page must offer a choice that writes a
+  system rule.
 ---
 
 # User groups for desktop users
@@ -19,7 +21,7 @@ description: >-
 3. Never change an existing account; print what it would need instead.
 
 **Check freshness first.**
-Written on 2026-10-14 for `sparky-stereo-user-groups` 0.1.0; published on 2026-10-23.
+Written on 2026-10-14 for `sparky-stereo-user-groups` 0.1.0; published on 2026-10-23; the installer's sudo choice added on 2026-12-09 (queue row 659).
 The package's own README in [the build tree](https://github.com/Sparky-OS/sparky-stereo-os-build/tree/main/sparky-os/packages/sparky-stereo-user-groups) holds the current list and the reason for each group; it wins over this page.
 The general [`sparky-stereo`](../sparky-stereo/SKILL.md) skill comes first.
 
@@ -37,6 +39,14 @@ People coming from Windows do not know Unix groups exist, so "permission denied"
 - **libvirt stays out** (Daniel, 2026-10-14): its members can act as root through system VMs. kvm stays, for user-session VMs.
 - **Administration stays sudo** for the administrator account (the installer's first user, which gets Sparky's own sudo and wheel from the calamares package, or an administrator made in System Settings).
 - **Existing users never change**, on install or later. `sparky-stereo-user-groups propose` prints the `usermod -aG` line each local user would need and runs nothing.
+
+## Sudo without the password, chosen on the installer's users page
+
+Daniel, 2026-11-17: "we should integrate, in the screen where these things are defined, if the user also wants to enable sudo without password - nice option to offer there".
+The users page has the box "Use sudo without asking for the password.", unticked by default (not his words: the default keeps what Debian and SparkyLinux do, a password for sudo), with one sentence under it on what it does; the summary page says whether sudo will ask.
+Ticked, the installer writes `NAME ALL=(ALL:ALL) NOPASSWD: ALL` for that one account to `/etc/sudoers.d/20-installer-nopasswd`, only after `visudo` has accepted it; removing that file turns it off.
+The groups do not change either way.
+Where the page, the job and the summary live in Calamares, how the rule is written without ever breaking sudo, the proof in a target and the traps: [the installer's users page: an option that writes a system rule](references/installer-users-page-option.md).
 
 ## One mechanism for the three ways an account is made
 

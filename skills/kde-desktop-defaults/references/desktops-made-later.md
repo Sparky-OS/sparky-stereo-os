@@ -38,30 +38,42 @@ program", Daniel 2026-10-24).
 
 ## The engine change (`later-desktops-wallpaper-type.patch`)
 
-`ShellCorona::setDefaultWallpaperPlugin`, connected to `containmentCreated` in `init()`, reads `WallpaperPlugin`
-from the global theme's defaults (`[Desktop][org.kde.plasma.desktop]`), then from the shell package's `[Desktop]`,
-and gives it to a new desktop (`Plasma::Containment::Desktop` only: a panel is left):
+`ShellCorona::applyCreatedDesktopDefaults`, connected to `containmentCreated` in `init()` before the theme's setup
+scripts, acts on a new `Plasma::Containment::Desktop` only (a panel, and a desktop loaded from the account's file, are
+left as they are):
 
-- only while every other desktop of the account is on that type: a person who chose another type for any desktop
-  keeps Plasma's own type on a new one, as today (the lane's rule, marked as its own; dropping the loop would make it
-  unconditional);
-- a type that is not installed (no valid `Plasma/Wallpaper` package) leaves Plasma's type and logs one warning in
-  `PLASMASHELL` (`The wallpaper type ... named for a new desktop is not installed; the desktop keeps org.kde.image`);
-  the look Depends on the plugin's package, so a person cannot reach it through apt.
+- **Its settings:** the keys of the global theme's `[Desktop][org.kde.plasma.desktop][General]` (else the shell
+  package's `[Desktop][General]`) are written into the desktop's own `[General]` group, each through the containment's
+  configuration scheme where it has the key (`KConfigLoader::findItemByName`, `setProperty`, `save`, `read`,
+  `configChanged`: what Plasma's scripting `writeConfig` does), so a desktop already shown takes them at once. The
+  edition's look names `arrangement=1` there: every desktop's icons down the left edge, the first ones included.
+- **Its wallpaper type:** `WallpaperPlugin` of the same group (else the shell package's `[Desktop]`), whatever the
+  account's other desktops are on (REVIEW-c3, decision 1: one default, named once; the person changes any desktop as
+  always). Continuation 3's first form gave it only while every other desktop was on that type, so a Slideshow
+  account's second screen got Plasma's Image.
+- **A type that is not installed** (no valid `Plasma/Wallpaper` package): Plasma's type stays, the log says so
+  (`PLASMASHELL`: "The wallpaper type ... named for a new desktop is not installed; the desktop keeps org.kde.image"),
+  and the person is told through the problems engine: `ssp_keep` of the engine's library (loaded with `QLibrary` from
+  `PLASMA_SPARKY_STEREO_PROBLEMS_LIBRARY`, a CMake path that defaults to the edition's, so plasma-workspace has no
+  build or run dependency on it), in the person's store, package `sparky-stereo-look`, key
+  `wallpaper-type-not-installed`, message LOCAL3 of the look's `problems-lang` with the type's id and the theme's name,
+  severity `degraded`. A desktop created with the type installed, and the shell's start with it installed, clear it
+  (`ssp_clear`; without the engine there is nothing to clear and nothing is logged).
 
-Measured as plasma-workspace 4:6.7.4-2+stereo3d15 with sparky-stereo-look 20261210.677.2; those two version numbers belong to lane 679's generation, so the patch and the look's change ship as the generations after it (+stereo3d16 and a look above the merged one).
+The type and the settings are named in one place, the look's `contents/defaults`; its layout script sets neither, and
+the once-per-account move of a desktop still on Image reads its target from the same `WallpaperPlugin` line.
 
-The type is named in one place, the look: the look ships
-`[Desktop][org.kde.plasma.desktop] WallpaperPlugin=org.sparky.stereoimage` in its `contents/defaults`, its layout
-script no longer sets `wallpaperPlugin`, and the once-per-account move of a desktop still on Image reads its target
-from the same line (`edition_type()`). The look Depends on the plasma-workspace that carries the patch.
+Plasma's own shell test (`shell/autotests/shelltest.cpp`) has four cases, with a fixture desktop containment (its
+`contents/config/main.xml` has Folder View's `arrangement` entry), global theme and wallpaper in
+`shell/autotests/data`: the theme's type on two new screens (and the told problem cleared); the theme's type on a new
+screen beside a desktop set to Slideshow, which stays Slideshow; a type that is not installed (Image kept, the warning,
+the problem told with the type and the theme's name, through a reporter the test replaces); the theme's `[General]`
+settings in the config and in the scheme, and none when the theme names none. All 21 pass; the reporter is a member
+the earlier code lacks, so the new cases cannot be built against it, and their red is the rows'.
 
-The test is a case of Plasma's own shell test (`shell/autotests/shelltest.cpp`), with a fixture desktop containment,
-global theme and wallpaper in `shell/autotests/data`: a desktop for each of two screens gets the theme's type; with
-the first desktop set to Slideshow the second gets Image and the first stays Slideshow; a type that is not installed
-leaves Image and logs the warning. On +stereo3d14 with the new cases 18 pass and 2 fail (the theme's type is not
-given, the warning is not logged; the Slideshow case passes there, since Plasma gives Image anyway); on the new code
-all 20 pass; Plasma's own 17 pass on both.
+Measured builds: continuation 3's first form as plasma-workspace 4:6.7.4-2+stereo3d15 with the look 20261210.677.2,
+continuation 4's as 4:6.7.4-2+stereo3d16~measured1 with the look 20261210.677.3; the shipping generations follow lane
+679's (+stereo3d16 on its +stereo3d15, and a look above its merged one).
 
 ## The rows
 

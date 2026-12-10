@@ -38,6 +38,45 @@ Plasma's Image has no pair handling: a pair handed to it is one wide picture, tw
 
 When a left view cannot be made, Variety sets nothing and logs why (the desktop keeps its picture).
 
+## How Stereo Image decides that a picture is a pair
+
+Stereo Image draws every picture through the stereo layer's `StereoPicture` (`org.sparky.stereo`), which calls
+`Stereo::Picture::load()` (stereo-layer, `src/picture/picture.cpp`, `decide()` then `fromImagesComparing()`). The order:
+
+1. the person's per-file choice (the shared store), over anything the file says;
+2. the file's own mark: its Stereo3DLayout text from the reader (PNG `sTER`, the JPS descriptor, a marked JPEG or JPEG
+   XL, SVG's own word), and an MPO with a stereo MP index;
+3. the caller's packing: the plugin passes Stereo Variety's layout word (XMP or sidecar) as `inputLayout`, so it decides
+   only where the file has no mark;
+4. the format: a reader's second image (MPO, HEIF stereo groups) is the other view; a `.jps` without a descriptor is
+   cross-eyed side by side;
+5. then the pixels, for a picture with none of these: `Picture::detectAnaglyph()` (red-cyan, green-magenta,
+   amber-blue by colour edges, threshold 0.1), then the shape: an unmarked picture from 2:1 to 3.6:1 is a side-by-side
+   pair (`stereo_policy_picture_pair_by_shape()`, the comment's "last safety net for files that say nothing").
+
+What decided is kept in `Picture::source` (`FileMark`, `User`, `Format`, `Detection`, `Shape`), but the QML item does
+not expose it: a wallpaper cannot tell a pair the file declares from one its pixels suggest. A probe that prints the
+decision for any file: stereo-proof-rig's `scripts/variety-defaults/layer-probe.sh` (a rig image with the layer's
+development package; `probe.cpp` calls `load()` for a stereo and a flat output and `detectAnaglyph()`).
+
+Measured on 2026-12-10 (stereo-layer 1.24.0, rows 677 and 676, continuation 4):
+
+| Picture | Stereo output | Flat output | Decided by |
+|---|---|---|---|
+| an account's own 1440x1080 picture of yellow and blue stripes, no mark | an amber-blue anaglyph, decoded: each eye a different colouring | flat | `Detection` |
+| the same stripes in grey | flat | flat | nothing |
+| 1440x1080, two different halves, no mark | flat | flat | nothing |
+| 2160x1080, two different halves, no mark | a side-by-side pair | the left half | `Shape` |
+| the edition's marked pair (`.pns`, `sTER`) | a pair | a pair (left view shown) | `FileMark` |
+
+So an account's own flat picture moved to Stereo Image can be shown as a pair by its colours or its shape alone, where
+Image showed it flat; the borders around the picture are then black (the layer's surface), not the account's colour.
+The rule the main session set for the wallpaper (rows 677 and 676, continuation 4): a picture without a mark and
+without Stereo Variety's word is flat, the same in both eyes, with the fill mode and colour the account had. The layer
+has no switch for it; the proposal handed back (not built) is a `contentDecides` property on `StereoPicture`
+(default true; false shows a picture decided by `Detection` or `Shape` flat) and `contentDecides: false` in Stereo
+Image's `StereoImageComponent.qml`.
+
 ## Measured (2026-12-10, 1920x1080; the rig is stereo-proof-rig's `scripts/variety-defaults/`, the rows in kde-desktop-defaults' [copied settings file page](../../kde-desktop-defaults/references/defaults-in-a-copied-settings-file.md#the-table-finished-stereo-image-on-every-desktop-continuation-2))
 
 - A package's 1920x1080 flat picture on Stereo Image, 3D output: published plugin flat (eye shift +10 px, the desktop's plane); 0.1.1-3 both views of `stereo/7680x2160.pns` (+16 px: the plane's +10 and the views' own +6). On 2D: the left view (measured against the pair: best match at shift 0 to the left view, -6 to the right).
@@ -50,3 +89,4 @@ When a left view cannot be made, Variety sets nothing and logs why (the desktop 
 - **Symptom:** an MPO fixture shows its left view in both eyes on every generation. **Cause:** Pillow's MPO writer types the two images "Baseline MP Primary Image" and "Undefined"; the layer (and CIPA DC-007's stereo reading) wants MP Type 0x020002 on both. **Fix:** rewrite the two MP entries' type after saving (the rig's `make-pairs.py`). **Found by:** reading the MP index the layer checks (`picture.cpp`) beside `Image.open(...).mpinfo[0xB002]`.
 - **Symptom:** the left and right views of a package pair score the same against an eye (2.7 and 2.7). **Cause:** two views of one scene differ only by their parallax. **Fix:** read the shift: an eye that matches a view at the plane's own shift shows that view. **Found by:** the published and new rows giving equal scores and different shifts.
 - **Symptom:** a pair's lookup works for one screen size and not another. **Cause:** a name derived from the flat picture's size. **Fix:** list the package's `contents/stereo` and choose by Plasma's distance on the view. **Found by:** the 1920x1080 row staying flat while the 3840x2160 row showed the pair.
+- **Symptom:** on a 3D output an account's own flat picture on Stereo Image shows black borders and each eye a different colouring, while Plasma's Image showed it flat on the account's colour. **Cause:** the stereo layer took the unmarked picture's yellow and blue stripes for an amber-blue anaglyph (`detectAnaglyph()`) and decoded it; a picture from 2:1 to 3.6:1 is taken as side by side by its shape the same way. **Fix:** not in the plugin alone: the layer's item gives no way to keep its pixel checks out (a `contentDecides` property was proposed, with Stereo Image setting it false). **Found by:** `layer-probe.sh` on the account's picture, the same stripes in grey, two pictures whose halves differ (4:3 and 2:1) and a marked pair: only the coloured stripes (`Detection`) and the 2:1 picture (`Shape`) became pairs.

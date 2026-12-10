@@ -1248,6 +1248,27 @@ While publish-tree's last steps run, the indexes are already written and only th
 - **Fix:** build the new version from build main as a source closure (the recipe's `build.sh`, then `repo/rebuild-script-source.py` on its `.dsc` for genuine buildinfo and changes, then `lean.release check-debs` with `sparky_provenance_init`), and take neither predecessor. Prove the successor carries both: `dpkg-deb` member lists against each predecessor (nothing may leave), every changed text file read line by line for what left (each line explained by the other row's change), both predecessors' recipe commits ancestors of the successor's, and the package's own tests run on all three generations in one rig: a test that fails with the same FAIL lines on every generation is the rig's, one that fails only on the successor is a regression.
 - **How found:** a scan of the inventory for one binary identity with more than one SHA-256 among the generations newer than the published tree.
 
+### Two lanes changing one package at once: the later lane's side (rows 677 and 679, December 2026)
+- **Symptom:** two lanes each made "the next" plasma-workspace (+stereo3d15) and "the next" sparky-stereo-look from the
+  same published base on the same day, each with only its own change; the first one into build main owns the version.
+- **Cause:** both read the newest accepted generation before the other's work was merged.
+- **Fix, the later lane's side:**
+  - its build of the shared version is a measurement of its change only: kept out of the stage (its build record,
+    buildinfo, changes and descriptor go to the lane's evidence) and never shipped;
+  - a further measured build before the other lane's work is in main gets a version that cannot be mistaken for a
+    shipping one and sorts below it (`4:6.7.4-2+stereo3d16~measured1`; a look `20261210.677.3`, below the other lane's
+    `20261210.679.1`), and a dependency written for both (`plasma-workspace (>= 4:6.7.4-2+stereo3d16~)`);
+  - the recipe names its predecessor and version per build (`LATER_PREDECESSOR`, its sha256, `LATER_VERSION`), so the
+    same recipe makes the measurement on the published base and the shipping build on the other lane's generation;
+  - once main has the other lane's work, merge main into the lane's branch with a merge commit, never a rebase: the
+    lane's already staged closures name its commits as their `recipeCommit`, and a rebase would leave those records
+    naming commits main never gets; the measured recipes stay in the history, replaced by commits on top;
+  - the shipping version sorts above the merged generation (`dpkg --compare-versions`), its series is the other lane's
+    patches then its own, it is compared package by package with the other lane's build, and one login proves both
+    lanes' defaults (each lane's own test or check in the same rig row).
+- **How found:** the main session's review of continuation 3 (REVIEW-c3.md): the lane's +stereo3d15 was the second
+  build of that version.
+
 ### Two accepted lines of different versions, the newer lacking the older's feature
 - **Symptom:** the newest accepted KWin (`+stereo3d70`, one row) sorts above another accepted line (`+stereo3d68+recording1`, another row), so "newest wins" would take it, but the other row's Spectacle `Depends: kwin-stereo-recording (>= 1)`, a Provides only the older line has.
 - **Cause:** the second line was built on the published generation while the first moved on; neither carries the other's patch.

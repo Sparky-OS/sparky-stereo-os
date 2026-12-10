@@ -108,6 +108,7 @@ def main():
 					top = top.get_parent()
 				print(f'{seen} depth {depth} window {w.x},{w.y} {w.width}x{w.height} screen {s.x},{s.y} '
 					f'enabled {states.contains(Atspi.StateType.ENABLED)} sensitive {states.contains(Atspi.StateType.SENSITIVE)} '
+					f'checked {states.contains(Atspi.StateType.CHECKED)} '
 					f'top {top.get_role_name()} {top.get_name()!r}')
 		return 0 if seen else 1
 	node = find(sys.argv[2], sys.argv[3], sys.argv[4], int(sys.argv[5]) if command in ('press', 'focus', 'where') and len(sys.argv) > 5 else 1)

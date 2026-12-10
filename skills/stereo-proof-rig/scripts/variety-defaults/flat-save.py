@@ -5,7 +5,10 @@ source: the rig has no network, so Util.request answers the picture's URL with P
 the stereo word in Variety's metadata (or its sidecar) and the layout Variety's get_stereo_layout reads."""
 import os, sys
 from variety.Util import Util
-from variety.Stereo import get_stereo_layout, sidecar_stereo_word
+try:
+    from variety.Stereo import get_stereo_layout, sidecar_stereo_word
+except ImportError:  # the published Variety (0.9.2-1+stereo3d2) has neither
+    get_stereo_layout = sidecar_stereo_word = lambda path: None
 from variety.plugins.builtin.downloaders.BingDownloader import BingDownloader
 
 picture, out = sys.argv[1], sys.argv[2]

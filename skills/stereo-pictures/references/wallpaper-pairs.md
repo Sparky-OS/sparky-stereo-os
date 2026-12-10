@@ -89,7 +89,11 @@ the layer's policy off for itself. So a wallpaper type shows media and carries t
 - **"Enable 3D" for the desktop:** `Stereo.Enable3DAction { }` as a check box's action, kept in the wallpaper's own
   settings (`Enable3D`, on by default); off, the picture is drawn as the file is (`StereoPicture` with `view: 3`,
   `Picture::View::Mono`, so `stereo` is false and the same image item as Image draws it, with the fill mode and the
-  colour).
+  colour). The person's switch holds for every picture. One more setting, `KeepFlatPicture`, names a single picture
+  shown as the file is while it is the wallpaper (the one-time move below writes it); every other picture follows the
+  switch (`StereoFilesCore::enable3DFor`, applied to each picture the image stack shows, `modelImage`). The page shows
+  the check box as the desktop then shows the chosen picture, and ticking or unticking it is the person's choice: it
+  sets `Enable3D` and empties `KeepFlatPicture`.
 - **The chosen picture's "3D Input Format":** `Stereo.FileChoice { sources: [picture] }` and
   `Stereo.FileChoiceMenu { choice: ... }` opened by a button whose text is `fileChoice.title`; the choice goes to the
   layer's per-file store (never the picture); its `changed()` bumps a setting (`FileChoiceRevision`) so the desktop
@@ -105,28 +109,40 @@ the layer's policy off for itself. So a wallpaper type shows media and carries t
   Format or the file declares a pair of its own by then, a correction the person saved into it
   (`StereoDecision::varietySaysFlat`: the word, `stereo_policy_file_choice` returning no entry, and the layer's
   `Picture::loadPair` finding no mark or format that makes it a pair). A folder source says nothing: there the layer's
-  order decides.
+  order decides. Its earlier downloads from those sources (made before Variety wrote the word) get it once per account,
+  at the first start after the upgrade, beside the start in its own thread (`Stereo.write_flat_words`, mark
+  `flat_word_written` in `variety.conf`): only files in the per-source folders of Variety's own download folder (the one
+  carrying `.variety_download_folder`) whose recorded `sourceType` is a flat source, never where a word is, never over
+  a file's own mark; written where each file's record is, the sidecar the published Variety left (its XMP write had
+  failed) or the file's own metadata. On a thousand 275 KB pictures: 0.4 s with sidecar records, 1.1 s with XMP
+  records, 0.2 s for a second run.
 
-The one-time move of a desktop from Plasma's Image keeps how it looked (the main session's reading): a carried picture
-the layer would show as a pair only by its shape or colours (no mark, no per-file choice) is moved with `Enable3D=false`.
+The one-time move of a desktop from Plasma's Image keeps how it looked, for the picture it carried only (the main
+session's readings): a carried picture the layer would show as a pair only by its shape or colours (no mark, no
+per-file choice) is named in `KeepFlatPicture`. Stereo Image shows it as the file is while it is the wallpaper; any
+other picture follows "Enable 3D", which the move never writes. The slideshow that comes enabled (Daniel, 2026-11-18:
+"our stereo variety as the default slide show that comes enabled") keeps its stereo pairs in depth on a moved desktop.
 The look's move asks the layer itself, through plasma-stereo-wallpaper's `/usr/libexec/plasma-stereo-wallpaper/stereo-decision FILE`
 (`Picture::load` on a stereo output; prints `pair shape`, `pair detection`, `pair file-mark`, `pair user`, `flat none`).
 
 **The worked example: a flat ultrawide photograph (3440x1440, 2.39:1, no mark)**, measured on 2026-12-10 (1920x1080,
 both outputs, rows-flat.sh, every row inside 60 s), the accepted set (Stereo Image 0.1.1-3, look 20261210.679.2,
-variety +stereo3d5) against the new one (0.1.1-6, look 20261210.679.4, variety +stereo3d6):
+variety +stereo3d5) against the new one (0.1.1-7, look 20261210.679.5, variety +stereo3d7; continuation 6's rows by `rows-c6.sh`):
 
 | How the picture got there | Accepted set | New set |
 |---|---|---|
-| an account's own on Plasma's Image, moved at its login | the left half on 2D; the two halves as a pair on 3D | `Enable3D=false`: the whole picture, both outputs; switched on, the layer's pair again; a second login changes nothing |
+| an account's own on Plasma's Image, moved at its login | the left half on 2D; the two halves as a pair on 3D | `KeepFlatPicture` names it: the whole picture, both outputs; the page shows "Enable 3D" unticked, and ticking it gives the layer's pair; a second login changes nothing |
+| on that moved desktop, Variety then sets a marked pair | — | a pair on 3D, its left view on 2D (0.1.1-6 with look 679.4, which wrote `Enable3D=false`: the whole file side by side in each eye) |
 | picked in Stereo Image's settings | the left half / the halves | the same by default; the page's "3D Input Format", "Not 3D", applied: the whole picture; "Enable 3D" unticked, applied: the whole picture |
 | set by Variety from a flat source (the Bing source's own save, a local stand-in) | the left half / the halves | Variety's word `mono`: the whole picture, both outputs |
+| an earlier download of that source, made by the published Variety (its record in the sidecar), set after the upgrade's first start | +stereo3d6: the left half / the halves | the word written once (the sidecar gains `"stereo": "mono"`, the picture's bytes unchanged): the whole picture, both outputs |
+| the person's own untick on the page, then Variety sets a marked pair | the same | as the file is (the whole file side by side) on 2D; on 3D the desktop went back to the earlier picture (the trap below), and the same untick written by script keeps the pair as the file is |
 | the control, an unmarked real pair (3840x1080) picked in the settings | a pair | still a pair |
 | a pair with its own mark (`sTER`) carrying Variety's `mono` (a correction saved into a flat-source picture), picked in the settings | not measured (0.1.1-3 passes the word to the layer as no packing, so the mark decides) | a pair on 3D, its left view on 2D; 0.1.1-5, built on the way, showed the whole file side by side in each eye |
 | an account's own damaged file (text with a picture's name) on Plasma's Image | moved, nothing to show | moved with 3D on (the layer reads no picture: nothing to keep flat); look 20261210.679.3, built on the way, kept it on Image with a problem at every login |
 
 The account of continuation 2 whose own picture is yellow and blue stripes (taken by the layer for an amber-blue
-anaglyph) is moved with `Enable3D=false` too, and shows its red background on a 3D output again.
+anaglyph) is moved with that picture kept flat too, and shows its red background on a 3D output again.
 
 ## Measured (2026-12-10, 1920x1080; the rig is stereo-proof-rig's `scripts/variety-defaults/`, the rows in kde-desktop-defaults' [copied settings file page](../../kde-desktop-defaults/references/defaults-in-a-copied-settings-file.md#the-table-finished-stereo-image-on-every-desktop-continuation-2))
 
@@ -143,5 +159,7 @@ anaglyph) is moved with `Enable3D=false` too, and shows its red background on a 
 - **Symptom:** on a 3D output an account's own flat picture on Stereo Image shows black borders and each eye a different colouring, while Plasma's Image showed it flat on the account's colour. **Cause:** the stereo layer took the unmarked picture's yellow and blue stripes for an amber-blue anaglyph (`detectAnaglyph()`) and decoded it; a picture from 2:1 to 3.6:1 is taken as side by side by its shape the same way. **Fix:** the move keeps the desktop's flat look (`Enable3D=false` where the layer's decision is `pair shape` or `pair detection`), and the person corrects a picture with its 3D Input Format; the detector's false positive is the layer's own (queue row 1145). **Found by:** `layer-probe.sh` on the account's picture, the same stripes in grey, two pictures whose halves differ (4:3 and 2:1) and a marked pair: only the coloured stripes (`Detection`) and the 2:1 picture (`Shape`) became pairs.
 - **Symptom:** the settings page's "3D Input Format" menu never offers "Swap left and right eyes", not even for a pair the desktop shows in 3D. **Cause:** the page set the layer's `FileChoice.shownAsPair` to false; the layer enables the swap only for a file its program shows as a pair (or one with a kept swap). **Fix:** tell the layer what the desktop shows (`showsAsPair`, above). **Found by:** reading `FileChoiceList::refresh()` (`m_swapEnabled`) while checking the page against the contract's corrections "for every media file shown in 3D"; the rig reads the item's state through AT-SPI (`rows-settings.sh` with `MENU=1`).
 - **Symptom:** a picture Variety saved as "mono" stays flat after the person saved a correction into it ("Save the correction into the file"), though the file now has a mark. **Cause:** the plugin's rule took Variety's word whenever the per-file store had no entry, and saving the correction clears that entry. **Fix:** Variety's word counts only where the file declares no pair of its own (`declaresPair`, the layer's thumbnail call, which reads the marks before any pixel). **Found by:** checking the rule against Daniel's order (the file's mark before a program's word); the rig's `marked-pair-3840x1080.pns` with Variety's sidecar (`rows-flat.sh` with `MARKED=1`).
+- **Symptom:** on a 3D output, after a change applied in the wallpaper's settings window (`kcmshell6 kcm_wallpaper`, "Enable 3D" unticked, Apply, the window closed), a picture Variety sets next is shown for a few seconds and the desktop goes back to the earlier picture; on 2D it stays. **Cause:** not found (open). It is the same with plasma-stereo-wallpaper 0.1.1-6 and 0.1.1-7; the window opened and closed without Apply leaves the next picture alone, and the same untick written through Plasma's scripting with no window does too. **Found by:** `rows-c6.sh` (`untick-pair`, 3D) and two diagnostic rows. **How to apply:** a row that changes the wallpaper after the settings window applied a change measures 2D and 3D both.
+- **Symptom:** `variety --set FILE` in a row that starts with Variety sometimes leaves the desktop on its earlier picture. **Cause:** the command reaches a Variety still starting ("already running, sending the command"), which drops it. **Fix:** the rig's `variety_sets` waits until the desktop's `Image` names the file and sends it once more if not. **Found by:** a green row whose desktop kept the earlier picture while Variety's history named the new one.
 - **The lane's own detour (rows 677 and 676, continuations 4 and 5).** A rule of ours, "a picture without a mark is flat" on the wallpaper, would have overridden the layer's policy for one program, and a proposed `contentDecides` switch would have turned the layer's checks off for it; both contradict Daniel's order (the shape is the last safety net; one policy in the layer; a false pair is corrected per file). The lane saw the conflict in the layer's own comment, built neither, and asked. **How to apply:** before a program decides "pair or flat" itself, read the layer's order and give the program the layer's options (Enable 3D, the 3D Input Format) and its own declarations (a mark, a program's word); never a switch of the policy.
 - **Symptom:** a rig's unmarked control pair, drawn with saturated red objects on a blue sky, shows each eye a different colouring instead of two views. **Cause:** the layer's anaglyph detection runs before the shape and took the colours for an anaglyph. **Fix:** draw rig pictures in muted colours and check the layer's decision with `layer-probe.sh` before a row. **Found by:** the first red control row.

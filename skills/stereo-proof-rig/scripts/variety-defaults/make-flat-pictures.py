@@ -8,6 +8,7 @@
   marked-pair-3840x1080.pns     the same pair as a PNG with its sTER chunk (PNG Extensions 1.4.0, 3.6; mode 1, the left
                                 view first), and beside it Variety's sidecar saying "mono": a correction saved into a
                                 file Variety had called flat (the file's mark comes first)
+  stereo-pair-3840x1080.pns     the same marked pair with no sidecar: a pair Variety sets on a desktop
 
 Muted colours on purpose: the layer's anaglyph detection runs before the shape, and a pair drawn with saturated red on
 a blue sky was taken for an anaglyph (each eye a different colouring). Check each with layer-probe.sh before a row.
@@ -78,6 +79,7 @@ def main():
     chunk = struct.pack(">I", 1) + body + struct.pack(">I", zlib.crc32(body) & 0xFFFFFFFF)
     (out / "marked-pair-3840x1080.pns").write_bytes(data[:8 + 25] + chunk + data[8 + 25:])  # after the signature and IHDR
     (out / "marked-pair-3840x1080.pns.metadata.json").write_text('{"stereo": "mono"}\n')
+    (out / "stereo-pair-3840x1080.pns").write_bytes(data[:8 + 25] + chunk + data[8 + 25:])  # the same, no sidecar
     (out / "damaged-picture.jpg").write_text("not a picture: this file stands for a damaged photograph in the rows of continuation 5\n")
     return 0
 

@@ -2250,3 +2250,8 @@ The first build of a tracked room that shows the desktop's own windows rests on 
 - **Variety** (Peter Levi and James Lu, Variety's `AUTHORS` and `pyproject.toml`): the once-only word for earlier downloads goes through Variety's own records (`Util.read_metadata`, the sidecar `FILE.metadata.json` its `Util.write_metadata` falls back to), its download folder's marker (`.variety_download_folder`, `VarietyWindow.prepare_download_folder`) and its kept settings (`Options`, as its notices' marks are kept); the edition's fork Sparky-OS/variety, branch order677-flat-stays-flat.
 - **Plasma's Image wallpaper** (plasma-workspace `wallpapers/image`, the base of Stereo Image; `ImageStackView.qml` and `main.qml` carry "SPDX-FileCopyrightText: 2013 Marco Martin", "2014 Sebastian Kügler", "2014 Kai Uwe Broulik"): each picture the image stack shows gets its own "Enable 3D" there.
 
+### The picture that went back after Variety's start; a patch without upstream's key line (rows 677 and 676, continuation 7, 2026-12-10)
+
+- **Variety** (Peter Levi and James Lu, Variety's `AUTHORS`; the code is upstream's, unchanged on its master `7c86c89`): the start's refresh (`reload_config`), `do_set_wp`'s `throttle` (`Util.throttle`, trailing call) and `load_history` read to find why a picture set while Variety starts is undone; the edition's fork Sparky-OS/variety, branch order677-settings-revert. Upstream's tracker searched (varietywalls/variety issues and pull requests): no report of this race.
+- **Plasma's wallpaper settings** (plasma-workspace `kcms/wallpaper/wallpapermodule.cpp`, `shell/shellcorona.cpp` `setWallpaper`, `shell/scripting/applet.cpp`) read and traced to rule them out.
+

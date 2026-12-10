@@ -127,7 +127,7 @@ The look's move asks the layer itself, through plasma-stereo-wallpaper's `/usr/l
 
 **The worked example: a flat ultrawide photograph (3440x1440, 2.39:1, no mark)**, measured on 2026-12-10 (1920x1080,
 both outputs, rows-flat.sh, every row inside 60 s), the accepted set (Stereo Image 0.1.1-3, look 20261210.679.2,
-variety +stereo3d5) against the new one (0.1.1-7, look 20261210.679.5, variety +stereo3d7; continuation 6's rows by `rows-c6.sh`):
+variety +stereo3d5) against the new one (0.1.1-8, look 20261210.679.6, variety +stereo3d8; continuation 6's rows by `rows-c6.sh`):
 
 | How the picture got there | Accepted set | New set |
 |---|---|---|
@@ -136,7 +136,7 @@ variety +stereo3d5) against the new one (0.1.1-7, look 20261210.679.5, variety +
 | picked in Stereo Image's settings | the left half / the halves | the same by default; the page's "3D Input Format", "Not 3D", applied: the whole picture; "Enable 3D" unticked, applied: the whole picture |
 | set by Variety from a flat source (the Bing source's own save, a local stand-in) | the left half / the halves | Variety's word `mono`: the whole picture, both outputs |
 | an earlier download of that source, made by the published Variety (its record in the sidecar), set after the upgrade's first start | +stereo3d6: the left half / the halves | the word written once (the sidecar gains `"stereo": "mono"`, the picture's bytes unchanged): the whole picture, both outputs |
-| the person's own untick on the page, then Variety sets a marked pair | the same | as the file is (the whole file side by side) on 2D; on 3D the desktop went back to the earlier picture (the trap below), and the same untick written by script keeps the pair as the file is |
+| the person's own untick on the page, then Variety sets a marked pair | the same | as the file is (the whole file side by side), 2D and 3D; with Variety +stereo3d7 a 3D row once went back to the earlier picture, the race of the trap below, fixed in +stereo3d8 |
 | the control, an unmarked real pair (3840x1080) picked in the settings | a pair | still a pair |
 | a pair with its own mark (`sTER`) carrying Variety's `mono` (a correction saved into a flat-source picture), picked in the settings | not measured (0.1.1-3 passes the word to the layer as no packing, so the mark decides) | a pair on 3D, its left view on 2D; 0.1.1-5, built on the way, showed the whole file side by side in each eye |
 | an account's own damaged file (text with a picture's name) on Plasma's Image | moved, nothing to show | moved with 3D on (the layer reads no picture: nothing to keep flat); look 20261210.679.3, built on the way, kept it on Image with a problem at every login |

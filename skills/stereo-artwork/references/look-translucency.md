@@ -13,7 +13,7 @@ The levels are numbers in files, so they are measured from the files first, then
 - **The style's own keys** in `metadata.desktop` or `plasmarc`: `[ContrastEffect]`, `[BlurBehindEffect]` (on unless a style says otherwise) and `[AdaptiveTransparency]` (libplasma's `theme.h`).
   The edition turns KWin's blur and contrast effects off in `/etc/xdg/kwinrc`, so these change nothing it shows.
 - **KWin's Translucency effect** for windows (`kwinrc [Effect-translucency]`: inactive windows, dialogs, menus): the edition's values sit in `/etc/xdg/kwinrc` and every look inherits them (Kubabbar Glass repeats them in its defaults), so they are equal across the looks before anything is transplanted.
-- **The panel's opacity mode**, Plasma's scripting property `panel.opacity` (`adaptive`, `opaque`, `translucent`): the edition's default panel reports `translucent`.
+- **The panel's opacity mode**, Plasma's scripting property `panel.opacity` (`adaptive`, `opaque`, `translucent`), kept per panel beside the level: [the panel's opacity mode](#the-panels-opacity-mode-beside-its-level) below says where, what the style decides, and how an existing account gets a new default once.
 
 ## The recipe
 
@@ -45,8 +45,81 @@ The levels are numbers in files, so they are measured from the files first, then
 On each look's own wallpaper, 19 of Sparky Stereo Oxygen's 40 shell text colours and 25 of Kubabbar Glass's 32 fell under 4.5:1 at these levels (none and four before, all at the most transparent surfaces); after `readable_colours.py` every one is at 4.5:1 or more there.
 Over a pure black or white wallpaper no colour reads at every level, Sparky Black's own included: a level is a choice with that cost, and the pictures show it.
 
+## The panel's opacity mode beside its level
+
+Written for queue row 685 (2026-12-10, Plasma 6.7.4, libplasma 6.7.4): "the taskbar is not transparent enough", and a panel that should stay translucent the way it is on a machine where the person set it so.
+A panel's look is its level (the SVGs above) and its mode; the mode decides when the level is drawn.
+
+- **Where the mode lives:** `plasmashellrc`, `[PlasmaViews][Panel ID]` `panelOpacity` (ID is the panel's containment id): 0 Adaptive (translucent, opaque while a window is maximized or touches the panel), 1 Opaque, 2 Translucent (plasma-workspace `shell/panelview.h`, `enum OpacityMode`).
+  An absent key reads as Adaptive (`PanelView::defaultOpacityMode()`), and Plasma writes the key only when the mode changes (`PanelView::setOpacityMode`), so "absent" means "never set" (or set to Adaptive while it already was).
+- **The style decides whether the mode counts:** libplasma reads the Plasma style's `plasmarc` (`src/plasma/private/theme_p.cpp`, `configForTheme`, then `processAdaptiveTransparencySettings`), and adaptive transparency is on only with `[AdaptiveTransparency] enabled=true`; a style without the group has it off.
+  With it off, `PanelView::opacityMode()` answers Translucent whatever the key says, Panel.qml draws only the translucent background, and the panel settings' Opacity box is disabled with "The current Plasma style does not support opacity options" (plasma-desktop `PanelConfiguration.qml`).
+  A style with it on draws `solid/widgets/panel-background` for Opaque, and for Adaptive beside a maximized window.
+- **A new account's panel:** the global theme's layout sets it, `panel.opacity = "translucent"` after `new Panel` (scripting `Panel::setOpacity`: through the panel's window when it has one, else straight into the key).
+  A look without `contents/layouts/` gets Breeze's layout: plasma-workspace `shell/packageplugins/lookandfeel/lookandfeel.cpp` makes `org.kde.breeze.desktop` the fallback package of every other look, and Breeze's layout loads KDE's default panel template (Adaptive) and puts the desktops on Plasma's Image. To change such a look's panel, give it a layout of its own (the same template, then `panels()` with `opacity` set).
+- **An existing account's panel:** a one-time update of Plasma's desktop shell, below.
+- **A panel the person adds later** (Add Panel) takes the compiled default, Adaptive; the person sets it in the panel's settings as it opens.
+
+### Existing accounts: Plasma's one-time update scripts
+
+- **Where:** any `*.js` in `plasma/shells/<shell id>/contents/updates` of every system data folder (`QStandardPaths::locateAll`, `ScriptEngine::pendingUpdateScripts` in `shell/scripting/scriptengine.cpp`), so another package can ship one beside the shell's own: `/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/NAME.js`. One in the person's own data folder is never run.
+- **When:** `ShellCorona::load()` runs the pending ones in name order once the account's layout is loaded and before any panel has a window (panels are created afterwards, from `m_waitingPanels`); a new account runs them too, after its layout script. Each is recorded by its full path in `plasmashellrc` `[Updates] performed` and never runs again for that account (removing `plasmashellrc` runs them all again).
+- **Write the key, do not ask the panel:** without a window, `panel.opacity` goes through `Panel::panelConfig()`, which takes the panel's screen from the screen pool; a panel on a screen that is not connected gets an invalid group. The scripting `ConfigFile` reaches the key directly, and its `keyList` tells "never set" apart from a value the person chose:
+
+  ```js
+  var views = ConfigFile("plasmashellrc", "PlasmaViews");
+  var all = panels();
+  for (var i = 0; i < all.length; i++) {
+      var view = ConfigFile(views, "Panel " + all[i].id);
+      if (view.keyList.indexOf("panelOpacity") === -1) {
+          view.writeEntry("panelOpacity", 2);
+      }
+  }
+  ```
+
+  `ConfigFile("plasmashellrc", ...)` opens the same shared configuration object plasmashell reads, so the panel created right after the script finds the value at that same login.
+- **The test without Plasma:** the update script runs under Node with stand-ins for `ConfigFile` (file and parent forms, `keyList`, `writeEntry`) and `panels()` (each with its `id`); the cases are a key never set, a panel with no group yet, each chosen value kept, two panels apart, no panel, and a control (the script without its check overwrites a chosen Opaque). The edition's look runs it in its build image: `tests/panel-opacity/test-panel-opacity.py` in `sparky-stereo-look`, with the layouts of both looks and each style's `plasmarc`.
+- **The rows in a real login:** the proof rig's [panel-opacity scripts](../../stereo-proof-rig/scripts/panel-opacity/README.md): a new account per look, an account made on the previous packages and upgraded (its home kept from the earlier login and copied in as the seed), a chosen Opaque and a chosen Adaptive kept, a control with the update script masked by an empty file, and the panel's two eyes on a 3D output.
+
+### What a flat text colour can do at a level
+
+Text on a translucent panel stands on `B = B_black + (1 - alpha) * W` per pixel, `B_black` being the panel over a black wallpaper and `W` the wallpaper; over any wallpaper its luminance runs from that over black to that over white.
+A text colour reads at 4.5:1 or more over every wallpaper only when one end of that range is far enough from it: a light text needs the panel over white at a relative luminance of 0.183 or less (pure white text), a dark text needs the panel over black at 0.175 or more (pure black text).
+So a dark glass (Sparky Stereo Oxygen's is black) at Sparky Black's 129 shows a pure white text at about 4.0:1 over a white wallpaper and its own text at 3.0:1, and a light glass (Kubabbar Glass's is about 217 grey) at 129 shows pure black text at 4.1:1 over a black wallpaper; at the top bar's 44 no colour works.
+No colour change of the texts alone, hues kept or not, reaches 4.5:1 over every wallpaper at these levels: it takes a higher level (about 137 with pure white or black text, about 152 to 160 with the looks' own text colours), an outline of the panel's colour around the texts, or the person's Opaque.
+Measure it on a capture: `readability685.py` in the [panel-opacity scripts](../../stereo-proof-rig/scripts/panel-opacity/README.md) takes one login's black and white captures and gives every text colour of the style its worst contrast (1st percentile over the panel's glass) over every wallpaper of the image; the blend it assumes matched the captures over each look's own wallpaper within a median of 0.4 to 1.8 of 255.
+
+### Measured (queue row 685, 2026-12-10, Plasma 6.7.4, Stereo KWin +stereo3d75, 1920x1080, KWin on an NVIDIA card)
+
+Rows on the published round with sparky-stereo-look 20261210.679.6 ("before") and with sparky-stereo-look, Kubabbar Glass and Kubabbar Glass 9 20261210.685.1 ("after"); 8-bit alpha, the median of the panel's glass.
+
+| Row | Before | After |
+|---|---|---|
+| New account, Sparky Stereo Oxygen | Plasma reports translucent, no key; 129 with and without a maximized window (the style's lock) | key 2 from the layout; 129 with and without the window |
+| New account, Kubabbar Glass, Glass 9 (KDE's default panel) | no key; 129 (lock) | key 2 from the look's own layout; 129 |
+| New account, both menu bar layouts | key 2 (the layout already set it); top bar 44, dock 129 | the same |
+| Account made before, upgraded (each look) | | key absent before, 2 after, the script in `[Updates] performed`; 129 beside a maximized window |
+| The person's Opaque (key 1) | Plasma reports translucent; 129: the choice ignored | Plasma reports opaque; 232 (the style's solid panel) |
+| The person's Adaptive (key 0) | | 129 with no window, 232 beside a maximized window; key 0 kept |
+| Control: upgraded, the update script masked by an empty file | | Plasma reports adaptive, key absent; 232 beside a maximized window |
+| 3D output (side by side twin), Oxygen and the menu bar layout | each panel's shift between the eyes 0 (fit error 0.0 to 0.4); the glass equal in both eyes but at the panel's rounded ends, where its shadow on the sunk wallpaper shows through | the same |
+
+Panel text over every wallpaper of the image (27: the 24 packages, black, white, a flat 3440x1440 picture), Window `ForegroundNormal`, worst 1 % of the glass:
+
+| Panel | Over black | Over white | Over the look's own wallpaper | At 4.5:1 or more |
+|---|---|---|---|---|
+| Sparky Stereo Oxygen, 129, black glass, text 230 | 16.96 | 3.02 | 13.96 (Sparky OS Oxygen) | 15 of 27 |
+| Kubabbar Glass, taskbar 129, glass about 217, text (27, 33, 25) | 3.21 | 13.86 | 7.71 | 15 of 27 |
+| Kubabbar Glass, menu bar 44 | 1.07 | 15.47 | 5.59 | 14 of 27 |
+| Kubabbar Glass 9, taskbar 129, black text | 4.24 | 18.1 | 10.1 | 17 of 27 |
+| Kubabbar Glass 9, menu bar 44, black text | 1.21 | 18.1 | 6.37 | 14 of 27 |
+
 ## Traps
 
+- **Symptom:** a panel stays translucent with a window maximized, and the person's Opaque does nothing, in every look of the edition and on the station's Sparky Black. **Cause:** the Plasma styles had no `[AdaptiveTransparency] enabled=true` (Sparky Stereo Oxygen said false, the others nothing), so libplasma turned the panel's opacity choice off. **Fix:** `enabled=true` in each style's `plasmarc` (and in the generator that writes it), with the layouts and the one-time update keeping the default translucent. **Found by:** the brief expected an Adaptive panel to turn opaque beside a maximized window; the red row read 129 with and without the window, and `theme_p.cpp` lines 361 to 369 say why.
+- **Symptom:** the alpha of a panel's text background read 1.05:1 for a dark text over a black wallpaper, where the arithmetic gave 3.2. **Cause:** the 1st percentile took the anti-aliased edges of the panel's own icons and glyphs, whose alpha falls inside the panel's band. **Fix:** count only the glass: pixels within 16 levels of the panel's alpha whose colour over black is within 12 of the glass's own. **Found by:** the number disagreed with `B_black` read off the capture.
+- **Symptom:** on a 3D output about 1,300 of a floating panel's pixels differ between the eyes over a white wallpaper. **Cause:** they are its two rounded ends, where its shadow, drawn on the sunk wallpaper's plane, shows through. **Fix:** none needed: away from the 24 columns at each end, 0 of the panel's own pixels (alpha 0.3 or more) differ; with a window maximized the panel lies flat and none differ. **Found by:** the differing columns, 5 to 20 and 1899 to 1914.
+- **Symptom:** the update script ran, but a panel the person had set to Adaptive became Translucent. **Cause:** Plasma writes `panelOpacity` only when the mode changes, so choosing Adaptive while it already was Adaptive leaves no key. **Fix:** none possible from the key; said in the package's changelog. **Found by:** reading `setOpacityMode`.
 - **Symptom:** after the transplant the top panel and the applets rendered 45, 81 and 61 where Sparky Black's are 44, 80 and 60. **Cause:** the opacity was chosen as `floor(255 * k / 256)`; Qt rounds. **Fix:** `(255 * k + 128) // 256`. **Found by:** rendering both styles with `svg_render.py` after generating them, surface against surface (68 equal after the fix).
 - **Symptom:** a style generator rewrites files that have nothing to do with the change (Kubabbar Glass' `keepabove.svg`, a `metadata.json` that has its ten languages only in the tree). **Cause:** the tree's files were edited after the generator last ran. **Fix:** run the generator on a scratch copy and bring back only the files of the change; check that the untouched variants come out byte for byte the same. **Found by:** diffing the generator's output with the tree.
 - **Symptom:** `derive_oxygen.py` fails writing its record. **Cause:** its `study/` folder is no longer in the recipe. **Fix:** run it on a scratch copy with the folder made there.

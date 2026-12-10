@@ -158,6 +158,11 @@ Newcomers in Linus Tech Tips' Linux challenge and in Diolinux's videos struggled
 Appearance & Style → Themes → Weather Icons lets the person choose the look, panel colour, shade and hover animation. The hardware package sets the choice shown by Automatic.
 [The default writer, protected files, machine fixtures and live Apply proof](references/weather-icon-defaults.md).
 
+## The panel's opacity
+
+Every default layout of the edition's looks makes its panels translucent, and an account whose panel opacity was never set gets it once through a one-time update of Plasma's desktop shell; the looks' Plasma styles offer the panel settings' Opacity choice (Adaptive, Opaque, Translucent), which a style without `[AdaptiveTransparency] enabled=true` turns off.
+Where each piece lives, the update script, its test and the rows: skill `stereo-artwork`, [the panel's opacity mode beside its level](../stereo-artwork/references/look-translucency.md#the-panels-opacity-mode-beside-its-level).
+
 ## Session, menu, sound and battery defaults
 
 [ORDER 668](references/session-menu-battery-defaults.md) records each reader, first-account delivery, saved-choice preservation, installed fresh-login recipe and traps.

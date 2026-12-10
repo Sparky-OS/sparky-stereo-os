@@ -154,6 +154,9 @@ Related upstream work, open: KIO merge requests 2484 and 2485 by Frank Gehann (n
 - **Symptom:** an open Samba share mounts and every read fails "Input/output error". **Cause:** rclone's Samba user defaults to `$USER`; with no name from KIO it logged in as the person, a name the server knows, with no password. **Fix:** ask as `guest`. **Found by:** the review script's kind row needing a share with no typed password.
 - **Symptom:** a row says the Samba password is in two processes' environment. **Cause:** the guest's own WebDAV test servers (`srv-dav`, `srv-davs`) take that password from their environment file. **Fix:** the check leaves out processes in those units' cgroups and names them. **Found by:** `/proc/PID/comm` and `systemctl status PID` of the two.
 
+- **Symptom:** every refusal of the kernel's route showed in the dialog as "the mount stopped without saying why". **Cause:** the route's unit is `Type=oneshot`, and systemd drops a oneshot service's `STATUS=` unless `NotifyAccess=` allows it. **Fix:** `NotifyAccess=main` in `kio-mount-folder-admin@.service`. **Found by:** the language row of the record sentence, the first time the kernel route was made to fail through the dialog.
+- **Symptom:** the dialog showed `<html>` and `<tt>` around a failure. **Cause:** the launcher's sentence was made with `xi18nc` (rich text) and the dialog puts the status text inside a sentence of its own. **Fix:** the unit's status text is turned to plain text; notifications keep the rich form. **Found by:** the same row, after the fix above.
+
 ## Open
 
 - libssh cannot read a known_hosts that OpenSSH 10.6 has written `ssh-mldsa44-ed25519` keys into (reported as issue 378 on libssh's GitLab): KIO's sftp worker then asks for every server in that file, and a mount at login says so instead of mounting. The fix belongs to libssh (skip a line of an unknown key type).

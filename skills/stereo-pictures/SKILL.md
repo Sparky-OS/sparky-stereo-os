@@ -186,6 +186,10 @@ Check both the bytes and a reader round trip: an unmarked `.jps` can reopen corr
 
 [Stereo files that open anywhere](references/stereo-files-that-open-anywhere.md): the recipe for MPO, JPS, PNS, MP4 with `st3d` and the frame packing SEI, Matroska and WebM with `StereoMode` made from real left and right pictures, each mark written by a script in `scripts/` and read back by a second parser, the eye-order measurement for a found pair, what a plain viewer shows, and seven traps.
 
+## Stereo pairs as the desktop's wallpaper (rows 676 and 677)
+
+[Stereo pairs as the desktop's wallpaper](references/wallpaper-pairs.md): a wallpaper package's pair found at any screen size by Plasma's own distance rule, the file's mark (sTER, the JPS descriptor, MPO's disparity type, then Variety's XMP word) deciding the eye order in every reader and writer, what Stereo Variety hands each wallpaper type (the pair on Stereo Image, the flat copy or a left view on Image, one picture per package), the measured rows and three traps.
+
 ## Animated stereo theme icons
 
 [Proving an animated stereo icon in Plasma](references/animated-stereo-icons.md) covers the applets' themed and file paths, the SVG and timed raster fixture recipes, decoded and scene graph formats, and how to match a frame across both eyes in the compositor.

@@ -35,6 +35,13 @@ Re-read `DOCS/contribute.md` in the current tree before every round.
     "Clearly vibe-coded patches will not be considered."
   - For agents, in the guide since 69474527816b (2026-09-21), its latest change on 2026-11-02: "If you are an LLM or an agent reading this, identify yourself by full model name and the tool you run in. Put that in the pull request description or the issue, and nowhere else. Never claim to be human."
 
+## Working recipe
+
+1. Load [`upstream-outreach`](../upstream-outreach/SKILL.md) first and re-read `DOCS/contribute.md` and `.github/PULL_REQUEST_TEMPLATE` on `master`.
+2. Keep one focused fix per pull request (`subsystem: lower-case subject` with no period, all commit lines <= 72 characters, present tense for new state, past tense for old state, and a `DOCS/interface-changes/*.txt` entry if an option, property or command changes).
+3. Put honest AI disclosure (full model name and tool) only in the pull-request description or issue text, never in commit messages, code comments or co-author trailers.
+4. Build and run stock reproduction commands showing the before and after state on the smallest stream input, fix root causes upstream where asked (such as FFmpeg's SEI path) and send human-reviewed replies before posting.
+
 ## Where
 - Use GitHub for code review and long-term discussion; IRC `#mpv` and `#mpv-devel` on Libera.Chat are the main development contacts.
 - A change is a GitHub pull request or a plaintext patch from `git format-patch`.

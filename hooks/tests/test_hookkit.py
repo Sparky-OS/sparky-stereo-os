@@ -235,6 +235,49 @@ class Events(unittest.TestCase):
         e = self.event(hook_event_name='PostToolUse', tool_name='Bash', tool_input={'command': 'cat /m/a.md'})
         self.assertEqual((e.reads(), e.reads(True)), ([], ['/m/a.md']))  # claude has a reading tool of its own
 
+    def test_antigravity_s_tools_in_plain_terms(self):
+        e = hookkit.Event({'hookEventName': 'PreToolUse', 'conversationId': 'c1', 'workspacePaths': ['/ws'],
+                           'toolCall': {'id': '1', 'name': 'run_command', 'args': {'CommandLine': 'ls'}}}, 'antigravity')
+        self.assertEqual((e.kind, e.tool, e.command, e.session, e.cwd), ('before-tool', 'shell', 'ls', 'c1', '/ws'))
+        e = hookkit.Event({'hookEventName': 'PostToolUse', 'transcriptPath': '/t/ag.jsonl', 'cwd': '/work',
+                           'toolCall': {'name': 'read_file', 'args': {'Path': '/m/a.md'}}}, 'antigravity')
+        self.assertEqual((e.kind, e.tool, e.reads(), e.session), ('after-tool', 'read', ['/m/a.md'], '/t/ag.jsonl'))
+        e = hookkit.Event({'hookEventName': 'PostToolUse', 'cwd': '/work',
+                           'toolCall': {'name': 'read_file', 'args': {'Path': '/m/a.md', 'StartLine': 1}}}, 'antigravity')
+        self.assertEqual(e.reads(), [])
+        e = hookkit.Event({'hookEventName': 'PostToolUse', 'cwd': '/work',
+                           'toolCall': {'name': 'read_file', 'args': {'Path': '/m/a.md', 'ByteOffset': 64}}}, 'antigravity')
+        self.assertEqual(e.reads(), [])
+        e = hookkit.Event({'hookEventName': 'PreToolUse', 'cwd': '/work',
+                           'toolCall': {'name': 'write_file', 'args': {'Path': 'out.md', 'Content': 'hi'}}}, 'antigravity')
+        self.assertEqual((e.tool, e.path, e.text), ('write', '/work/out.md', 'hi'))
+        e = hookkit.Event({'hookEventName': 'PreToolUse', 'cwd': '/work',
+                           'toolCall': {'name': 'write_file', 'args': {'Path': 'out.md', 'Content': 'more', 'Append': True}}},
+                          'antigravity')
+        self.assertEqual((e.tool, e.path, e.text), ('edit', '/work/out.md', 'more'))
+        e = hookkit.Event({'hookEventName': 'PreToolUse', 'cwd': '/work',
+                           'toolCall': {'name': 'edit_file', 'args': {'Path': 'notes.md', 'Replacement': 'text'}}},
+                          'antigravity')
+        self.assertEqual((e.tool, e.path, e.text), ('edit', '/work/notes.md', 'text'))
+        e = hookkit.Event({'hookEventName': 'PreToolUse', 'cwd': '/work',
+                           'toolCall': {'name': 'invoke_subagent', 'args': {'Prompt': 'go'}}}, 'antigravity')
+        self.assertEqual((e.tool, e.text), ('dispatch', 'go'))
+        e = hookkit.Event({'hookEventName': 'PreToolUse', 'cwd': '/work',
+                           'toolCall': {'name': 'swarm', 'args': {'brief': 'take lane'}}}, 'antigravity')
+        self.assertEqual((e.tool, e.text), ('dispatch', 'take lane'))
+        e = hookkit.Event({'hookEventName': 'PreToolUse', 'cwd': '/work',
+                           'toolCall': {'name': 'send_message', 'args': {'Message': 'done'}}}, 'antigravity')
+        self.assertEqual((e.tool, e.text), ('handback', 'done'))
+        e = hookkit.Event({'hookEventName': 'PostToolUse', 'cwd': '/work',
+                           'toolCall': {'name': 'call_mcp_tool',
+                                        'args': {'ServerName': 'reference', 'ToolName': 'consult_knowledge'}}},
+                          'antigravity')
+        self.assertEqual(e.tool_name, 'mcp__reference__consult_knowledge')
+        e = hookkit.Event({'hookEventName': 'PreInvocation', 'lastUserInput': 'check it', 'cwd': '/work'}, 'antigravity')
+        self.assertEqual((e.kind, e.prompt), ('prompt', 'check it'))
+        self.assertEqual(hookkit.dialect_of([], {}, {'hookEventName': 'PreToolUse'}), 'antigravity')
+        self.assertEqual(hookkit.dialect_of([], {}, {'hook_event_name': 'PreToolUse'}), 'claude')
+
 
 class Answers(unittest.TestCase):
     def event(self, name, dialect='claude'):
@@ -270,6 +313,25 @@ class Answers(unittest.TestCase):
     def test_a_long_context_is_cut_and_says_so(self):
         out = hookkit.render(self.event('PreToolUse'), {'context': 'x' * 20000})['hookSpecificOutput']['additionalContext']
         self.assertEqual(len(out), hookkit.CONTEXT_LIMIT + len('\n[cut here: the rest did not fit]'))
+
+    def test_antigravity_answers(self):
+        ag = lambda name: hookkit.Event({'hookEventName': name, 'toolCall': {'name': 'run_command', 'args': {'CommandLine': 'x'}}}, 'antigravity')
+        self.assertEqual(hookkit.render(ag('PreToolUse'), {}), {'decision': 'allow'})
+        self.assertEqual(hookkit.render(ag('PreToolUse'), {'decision': 'deny', 'reason': 'why'}),
+                         {'decision': 'deny', 'reason': 'why'})
+        self.assertEqual(hookkit.render(ag('PreToolUse'), {'decision': 'ask', 'reason': 'confirm'}),
+                         {'decision': 'ask', 'reason': 'confirm'})
+        self.assertEqual(hookkit.render(ag('PreToolUse'), {'notice': 'told', 'context': 'note'}),
+                         {'decision': 'allow', 'reason': 'told\nnote'})
+        for name in ('SessionStart', 'PreInvocation'):
+            with self.subTest(name):
+                self.assertEqual(hookkit.render(ag(name), {'context': 'note'}),
+                                 {'injectSteps': [{'systemMessage': {'systemMessage': 'note'}}]})
+                self.assertEqual(hookkit.render(ag(name), {}), {})
+        self.assertEqual(hookkit.render(ag('PreInvocation'), {'decision': 'deny', 'reason': 'why'}),
+                         {'injectSteps': [{'errorMessage': {'userMessage': 'why'}}], 'terminationBehavior': 'terminate'})
+        self.assertEqual(hookkit.render(ag('PostToolUse'), {'context': 'ignored'}), {})
+        self.assertEqual(hookkit.render(ag('Stop'), {'context': 'ignored'}), {})
 
 
 class Lookup(unittest.TestCase):

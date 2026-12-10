@@ -33,6 +33,14 @@ Check freshness: re-read the Code of Conduct and the resolution before a round.
   - Never paste non-public information (embargoed security details, keys) into a third-party AI service.
 - **More than ten bugs on one topic:** the Developer's Reference (7.1.1) asks for a mail to the debian-devel list first, and for the reports to go to the BTS's maintonly address, which skips the bug list.
 
+## Working recipe
+
+1. Load [`upstream-outreach`](../upstream-outreach/SKILL.md) first, re-read Debian's Code of Conduct, Diversity Statement and GR 2026/vote_002, and check existing BTS bugs (`soap.cgi` or `sources.debian.org`) plus unstable/Salsa before drafting a report.
+2. Confirm what the maintainer intends in `README.Debian`, the changelog and sibling team packages so a configurable default is not misreported as a missing dependency.
+3. Reproduce the failure in a clean container of the target suite with Debian's own package, isolate the exact cause, rebuild `apt-get source PACKAGE` with a minimal inline DEP-3 patch and verify both red and green states (`dpkg -i` when retesting the same version).
+4. Run `reportbug` as a non-root user (`-o OUT.eml`), verify severity, Debian-valid tags, `Control:` pseudo-headers and System Information inside the output file, and include one concise AI disclosure line before Daniel approves sending.
+5. Reply to the bug's own BTS address for follow-ups, and retire any temporary edition rebuild once Debian's fix reaches testing.
+
 ## A report a maintainer can apply the same day
 
 Daniel, on the first drafts, which linked to our own build scripts: "tell them the fix or don't send".

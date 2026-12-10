@@ -27,6 +27,13 @@ The code of conduct section was added on 2026-11-02 from [kde.org/code-of-conduc
 - Each module's own rules come on top: its `CONTRIBUTING.md`, its maintainers' stated review style and its AI stance (below).
 - One venue per question. A maintainer who asks to take a discussion elsewhere is answered there, once, or not at all.
 
+## Working recipe
+
+1. Load [`upstream-outreach`](../upstream-outreach/SKILL.md) first, read the module's `CONTRIBUTING.md`, current Bugzilla/Invent workflow and module AI policy (noting human-only bans in KWin and Krita).
+2. Work from a full clone (`master` or stable branch, never `main`) with one clear behaviour per branch and a linked public `bugs.kde.org` report.
+3. Keep commits clean (`component/subcomponent: Do a thing`) and verify no `po/` files or translated `.desktop`/`.notifyrc` keys (`Name[xx]=`, `Comment[xx]=`) are modified.
+4. Run the module's build and regression tests locally, push with `git push -o ci.skip` when targeting a custom reference branch, and present human-authored descriptions and replies to Daniel before any upstream post.
+
 ## Where
 - Bugs are https://bugs.kde.org; code is https://invent.kde.org.
 - Invent merge requests and Bugzilla are the public review surfaces.

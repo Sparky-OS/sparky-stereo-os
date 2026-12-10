@@ -48,6 +48,8 @@ DIALECTS = {
                   'Agent': 'dispatch', 'Task': 'dispatch', 'SubagentHandback': 'handback'},
         'can_ask': True,
         'shell_reads': False,
+        'named_hooks': False,
+        'flat_events': (),
     },
     'codex': {
         'events': {'SessionStart': 'session-start', 'UserPromptSubmit': 'prompt',
@@ -55,6 +57,20 @@ DIALECTS = {
         'tools': {'Bash': 'shell', 'apply_patch': 'write', 'spawn_agent': 'dispatch', 'Agent': 'dispatch'},
         'can_ask': False,
         'shell_reads': True,
+        'named_hooks': False,
+        'flat_events': (),
+    },
+    'antigravity': {
+        'events': {'SessionStart': 'session-start', 'PreInvocation': 'prompt',
+                   'PreToolUse': 'before-tool', 'PostToolUse': 'after-tool',
+                   'PostInvocation': 'other', 'Stop': 'other'},
+        'tools': {'run_command': 'shell', 'read_file': 'read', 'write_file': 'write', 'edit_file': 'edit',
+                  'invoke_subagent': 'dispatch', 'swarm': 'dispatch', 'run_workflow': 'dispatch',
+                  'send_message': 'handback'},
+        'can_ask': True,
+        'shell_reads': False,
+        'named_hooks': True,
+        'flat_events': ('SessionStart', 'PreInvocation', 'PostInvocation', 'Stop'),
     },
 }
 CONTEXT_LIMIT = 9000
@@ -598,39 +614,65 @@ class Event:
         names = DIALECTS[dialect]
         self.raw = payload
         self.dialect = dialect
-        self.name = str(payload.get('hook_event_name') or '')
+        self.name = str(payload.get('hook_event_name') or payload.get('hookEventName') or '')
         self.kind = names['events'].get(self.name, 'other')
-        self.tool_name = str(payload.get('tool_name') or '')
-        self.tool = names['tools'].get(self.tool_name, self.tool_name)
+        tool_call = payload.get('toolCall') if isinstance(payload.get('toolCall'), dict) else {}
+        raw_tool_name = str(payload.get('tool_name') or tool_call.get('name') or '')
         tool_input = payload.get('tool_input')
+        if not isinstance(tool_input, dict):
+            tool_input = tool_call.get('args')
         self.input = tool_input if isinstance(tool_input, dict) else {}
+        if raw_tool_name == 'call_mcp_tool' and self.input.get('ServerName') and self.input.get('ToolName'):
+            self.tool_name = f"mcp__{self.input['ServerName']}__{self.input['ToolName']}"
+        else:
+            self.tool_name = raw_tool_name
+        self.tool = names['tools'].get(self.tool_name, self.tool_name)
+        if self.tool_name == 'write_file' and self.input.get('Append'):
+            self.tool = 'edit'
         self.agent = payload.get('agent_id') or None
-        self.session = str(self.agent or payload.get('transcript_path') or payload.get('session_id') or 'unknown')
-        self.cwd = str(payload.get('cwd') or os.getcwd())
+        self.session = str(
+            self.agent
+            or payload.get('transcript_path')
+            or payload.get('transcriptPath')
+            or payload.get('session_id')
+            or payload.get('conversationId')
+            or 'unknown'
+        )
+        workspaces = payload.get('workspacePaths')
+        first_ws = workspaces[0] if isinstance(workspaces, list) and workspaces else ''
+        self.cwd = str(payload.get('cwd') or first_ws or os.getcwd())
         self.source = str(payload.get('source') or '')
-        self.prompt = str(payload.get('prompt') or '')
-        self.command = str(self.input.get('command') or '') if self.tool == 'shell' else ''
+        self.prompt = str(payload.get('prompt') or payload.get('lastUserInput') or '')
+        self.command = str(self.input.get('command') or self.input.get('CommandLine') or '') if self.tool == 'shell' else ''
         self.path = ''
         self.paths = []
         self.text = ''
         self.whole = False
         if self.tool == 'read':
-            self.path = self._absolute(self.input.get('file_path'))
-            self.whole = not self.input.get('offset') and not self.input.get('limit')
+            self.path = self._absolute(self.input.get('file_path') or self.input.get('Path'))
+            self.whole = not any(self.input.get(k) for k in ('offset', 'limit', 'StartLine', 'EndLine', 'ByteOffset'))
         elif self.tool in ('write', 'edit'):
             if self.tool_name == 'apply_patch':
                 self.text = str(self.input.get('command') or '')
                 self.paths = [self._absolute(p.strip()) for p in PATCH_FILE.findall(self.text)]
                 self.path = self.paths[0] if self.paths else ''
             else:
-                self.path = self._absolute(self.input.get('file_path'))
+                self.path = self._absolute(self.input.get('file_path') or self.input.get('Path'))
                 self.paths = [self.path] if self.path else []
-                self.text = str(self.input.get('content') or '') if self.tool == 'write' else str(self.input.get('new_string') or '')
+                if self.tool == 'write':
+                    self.text = str(self.input.get('content') or self.input.get('Content') or '')
+                else:
+                    self.text = str(
+                        self.input.get('new_string')
+                        or self.input.get('Replacement')
+                        or self.input.get('Content')
+                        or ''
+                    )
         elif self.tool == 'dispatch':
-            prompt = self.input.get('prompt')
+            prompt = self.input.get('prompt') or self.input.get('Prompt') or self.input.get('brief')
             self.text = prompt if isinstance(prompt, str) else json.dumps(self.input)
         elif self.tool == 'handback':
-            self.text = str(self.input.get('message') or '')
+            self.text = str(self.input.get('message') or self.input.get('Message') or '')
 
     def _absolute(self, path):
         if not path:
@@ -836,18 +878,42 @@ def load_config(path):
     return cfg
 
 
-def dialect_of(argv, cfg):
-    name = cfg.get('dialect') or os.environ.get('SPARKY_HOOK_DIALECT') or 'claude'
+def dialect_of(argv, cfg, payload=None):
+    name = cfg.get('dialect') or os.environ.get('SPARKY_HOOK_DIALECT')
     if '--dialect' in argv and argv.index('--dialect') + 1 < len(argv):
         name = argv[argv.index('--dialect') + 1]
+    if not name:
+        name = 'antigravity' if isinstance(payload, dict) and 'hookEventName' in payload else 'claude'
     if name not in DIALECTS:
         raise HookError(f'unknown dialect "{name}": one of {", ".join(sorted(DIALECTS))}')
     return name
 
 
+def _render_antigravity(event, decision, reason, context, notice):
+    """Render an Antigravity hook answer in its camelCase schema."""
+    if event.kind == 'before-tool':
+        dec = decision if decision in ('allow', 'deny', 'ask', 'force_ask') else 'allow'
+        out = {'decision': dec}
+        msg = '\n'.join(x for x in (reason, notice, context) if x)
+        if msg:
+            out['reason'] = msg
+        return out
+    if event.kind in ('session-start', 'prompt'):
+        if decision == 'deny':
+            msg = reason or notice or 'Blocked by hook.'
+            return {'injectSteps': [{'errorMessage': {'userMessage': msg}}], 'terminationBehavior': 'terminate'}
+        if decision == 'ask' and reason:
+            context = '\n'.join(x for x in (context, reason) if x)
+        msg = '\n\n'.join(x for x in (notice, context) if x)
+        if msg:
+            return {'injectSteps': [{'systemMessage': {'systemMessage': msg}}]}
+    return {}
+
+
 def render(event, answer, ask_becomes='deny'):
     """The plain answer in the tool's own JSON; None when there is nothing to say."""
     out = {}
+    answer = answer or {}
     if answer.get('notice'):
         out['systemMessage'] = str(answer['notice'])
     decision, reason = answer.get('decision'), str(answer.get('reason') or '')
@@ -860,6 +926,8 @@ def render(event, answer, ask_becomes='deny'):
             reason += '\nThis tool cannot put the question to the person from a hook, so the call is refused: fix what is named above, or let the person run it.'
     if context and len(context) > CONTEXT_LIMIT:
         context = context[:CONTEXT_LIMIT] + '\n[cut here: the rest did not fit]'
+    if event.dialect == 'antigravity':
+        return _render_antigravity(event, decision, reason, context, out.get('systemMessage'))
     if event.kind == 'before-tool':
         specific = {'hookEventName': event.name}
         if decision:
@@ -881,21 +949,31 @@ def main(name, handle, argv=None):
     """Run one hook: read the event, answer, and never let a failure of the hook stop the action."""
     argv = sys.argv[1:] if argv is None else argv
     state_dir = fallback_state_dir(name)
+    dialect = os.environ.get('SPARKY_HOOK_DIALECT') or 'claude'
+    if '--dialect' in argv and argv.index('--dialect') + 1 < len(argv):
+        dialect = argv[argv.index('--dialect') + 1]
+    event_name = ''
     try:
         payload = json.load(sys.stdin)
         if not isinstance(payload, dict):
             raise HookError('the event on stdin is not a JSON object')
+        event_name = str(payload.get('hookEventName') or payload.get('hook_event_name') or '')
         config_path = find_config(name, argv)
         cfg = load_config(config_path)
+        dialect = dialect_of(argv, cfg, payload)
+        event = Event(payload, dialect)
         if not cfg.get('enabled', True):
+            if dialect == 'antigravity':
+                sys.stdout.write(json.dumps(render(event, None, cfg.get('ask_becomes', 'deny'))))
             return 0
         kit = Kit(name, cfg, config_path)
         state_dir = kit.state_dir
-        event = Event(payload, dialect_of(argv, cfg))
         kit.bind(event)
         answer = handle(event, kit)
         kit.save_state()
-        if answer:
+        if event.dialect == 'antigravity':
+            sys.stdout.write(json.dumps(render(event, answer, cfg.get('ask_becomes', 'deny'))))
+        elif answer:
             out = render(event, answer, cfg.get('ask_becomes', 'deny'))
             if out:
                 sys.stdout.write(json.dumps(out))
@@ -906,5 +984,15 @@ def main(name, handle, argv=None):
         except Exception:
             where = 'no log could be written'
         problem = str(e) if isinstance(e, HookError) else f'{type(e).__name__}: {e}'
-        sys.stdout.write(json.dumps({'systemMessage': f'Hook {name} could not run and let the action through: {problem} ({where})'}))
+        notice = f'Hook {name} could not run and let the action through: {problem} ({where})'
+        if dialect == 'antigravity':
+            if event_name == 'PreToolUse':
+                out = {'decision': 'allow', 'reason': notice}
+            elif event_name in ('SessionStart', 'PreInvocation'):
+                out = {'injectSteps': [{'systemMessage': {'systemMessage': notice}}]}
+            else:
+                out = {}
+            sys.stdout.write(json.dumps(out))
+        else:
+            sys.stdout.write(json.dumps({'systemMessage': notice}))
     return 0

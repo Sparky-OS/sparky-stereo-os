@@ -30,6 +30,13 @@ Re-read the active policy document and merge-request rules before every round.
 - **The route:** a merge request on code.videolan.org (below), with public discussion and review kept there.
 - **AI:** the VideoLAN AI Policy (`doc/VideoLAN_AI_Policy.md` in VLC's tree), which applies to every VideoLAN project that has not set a different, explicit rule; the clauses follow.
 
+## Working recipe
+
+1. Load [`upstream-outreach`](../upstream-outreach/SKILL.md) first and re-read `doc/VideoLAN_AI_Policy.md`, `CODE_OF_CONDUCT.md` and VLC merge-request rules on `code.videolan.org`.
+2. Keep one focused VLC behaviour or format change per branch, read and verify every line yourself and omit any AI mention or co-author credit from commit messages.
+3. Build VLC, test the exact demuxing, decoding or output command on minimal media fixtures and record the before and after behaviour.
+4. Disclose AI assistance accurately (`AI::Assisted` or description note) in the prepared text and hand everything to Daniel, because Daniel submits to VideoLAN himself and no agent submits anything there.
+
 ## Where
 - Submit a change as a merge request on `https://code.videolan.org/videolan/vlc`.
 - A new code.videolan.org account may stay gated until an administrator approves it.

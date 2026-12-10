@@ -5,7 +5,7 @@
   install.py init WORKSPACE [--scratch DIR]    make the default folders, and each hook's configuration from its example
   install.py check WORKSPACE                   read every configuration and say what each hook will enforce
   install.py wire TOOL WORKSPACE [--write FILE] [--only HOOK,...] [--on-failure block]
-                                               print the wiring for claude or codex; --write merges it into FILE
+                                               print the wiring for claude, codex or antigravity; --write merges it into FILE
   install.py unwire FILE                       take this folder's hooks out of a settings file
   install.py git REPOSITORY WORKSPACE          point a repository's git hooks at publish-check (prints the commands;
                                                --on-failure block adds the line that refuses an unchecked commit)
@@ -159,9 +159,13 @@ def command_for(name, workspace, tool):
 
 
 def wiring(tool, workspace, only=None, on_failure=None):
-    """The tool's hooks block: every hook's wiring.json merged, one matcher group per event and matcher."""
+    """The tool's hooks block: every hook's wiring.json merged, one matcher group per event and matcher (or named hooks)."""
     workspace = os.path.abspath(os.path.expanduser(workspace))
+    dialect = hookkit.DIALECTS[tool]
+    named_hooks = bool(dialect.get('named_hooks'))
+    flat_events = set(dialect.get('flat_events') or ())
     events = {}
+    named = {}
     for name in hook_names():
         if only and name not in only:
             continue
@@ -169,17 +173,22 @@ def wiring(tool, workspace, only=None, on_failure=None):
             entries = json.load(f).get(tool)
         if entries is None:
             continue
+        hook_events = {} if named_hooks else events
         for entry in entries:
+            handler = {'type': 'command', 'command': command_for(name, workspace, tool), 'timeout': entry.get('timeout', 20)}
+            if on_failure and not named_hooks:
+                handler['onFailure'] = on_failure
+            event_name = entry['event']
+            if named_hooks and event_name in flat_events:
+                hook_events.setdefault(event_name, []).append(handler)
+                continue
             matcher = entry.get('matcher')
             if 'matcher_from_config' in entry:
                 values = load(workspace, name).get(entry['matcher_from_config']) or []
                 if not values:
                     continue
                 matcher = '|'.join(values)
-            handler = {'type': 'command', 'command': command_for(name, workspace, tool), 'timeout': entry.get('timeout', 20)}
-            if on_failure:
-                handler['onFailure'] = on_failure
-            groups = events.setdefault(entry['event'], [])
+            groups = hook_events.setdefault(event_name, [])
             for group in groups:
                 if group.get('matcher') == matcher:
                     group['hooks'].append(handler)
@@ -189,32 +198,64 @@ def wiring(tool, workspace, only=None, on_failure=None):
                 if matcher is not None:
                     group = {'matcher': matcher, 'hooks': [handler]}
                 groups.append(group)
-    return {'hooks': events}
+        if named_hooks and hook_events:
+            named[f'sparky-stereo-{name}'] = hook_events
+    return named if named_hooks else {'hooks': events}
 
 
 def is_ours(handler):
     return isinstance(handler, dict) and (HOOKS + os.sep) in str(handler.get('command', ''))
 
 
+ANTIGRAVITY_EVENTS = ('SessionStart', 'PreInvocation', 'PostInvocation', 'Stop', 'PreToolUse', 'PostToolUse')
+
+
 def strip_ours(settings):
     """Remove this folder's handlers from a settings object; returns how many went."""
     removed = 0
     hooks = settings.get('hooks')
-    if not isinstance(hooks, dict):
-        return 0
-    for event in list(hooks):
-        groups = []
-        for group in hooks[event]:
-            kept = [h for h in group.get('hooks', []) if not is_ours(h)]
-            removed += len(group.get('hooks', [])) - len(kept)
-            if kept:
-                groups.append({**group, 'hooks': kept})
-        if groups:
-            hooks[event] = groups
-        else:
-            del hooks[event]
-    if not hooks:
-        del settings['hooks']
+    if isinstance(hooks, dict):
+        for event in list(hooks):
+            groups = []
+            for group in hooks[event]:
+                kept = [h for h in group.get('hooks', []) if not is_ours(h)]
+                removed += len(group.get('hooks', [])) - len(kept)
+                if kept:
+                    groups.append({**group, 'hooks': kept})
+            if groups:
+                hooks[event] = groups
+            else:
+                del hooks[event]
+        if not hooks:
+            del settings['hooks']
+    for hook_name in [k for k in list(settings) if k != 'hooks' and isinstance(settings[k], dict)]:
+        spec = settings[hook_name]
+        removed_here = 0
+        for event in ANTIGRAVITY_EVENTS:
+            items = spec.get(event)
+            if not isinstance(items, list):
+                continue
+            kept_items = []
+            removed_event = 0
+            for item in items:
+                if isinstance(item, dict) and isinstance(item.get('hooks'), list):
+                    kept = [h for h in item['hooks'] if not is_ours(h)]
+                    here = len(item['hooks']) - len(kept)
+                    removed_event += here
+                    if kept:
+                        kept_items.append({**item, 'hooks': kept})
+                elif is_ours(item):
+                    removed_event += 1
+                else:
+                    kept_items.append(item)
+            if kept_items:
+                spec[event] = kept_items
+            elif removed_event:
+                del spec[event]
+            removed_here += removed_event
+        removed += removed_here
+        if removed_here and not any(ev in spec for ev in ANTIGRAVITY_EVENTS):
+            del settings[hook_name]
     return removed
 
 
@@ -248,9 +289,13 @@ def merge_into(path, block, say=print):
     """Put block's hooks into the settings file at path, replacing this folder's earlier entries and no others."""
     settings = read_settings(path)
     strip_ours(settings)
-    hooks = settings.setdefault('hooks', {})
-    for event, groups in block['hooks'].items():
-        hooks.setdefault(event, []).extend(groups)
+    if 'hooks' in block and isinstance(block['hooks'], dict):
+        hooks = settings.setdefault('hooks', {})
+        for event, groups in block['hooks'].items():
+            hooks.setdefault(event, []).extend(groups)
+    else:
+        for hook_name, spec in block.items():
+            settings[hook_name] = spec
     write_settings(path, settings, say)
 
 

@@ -192,6 +192,48 @@ class DesignReading(testkit.HookCase):
         self.assertIsNone(self.run_hook(self.bash('ls')))
 
 
+class Antigravity(testkit.HookCase):
+    hook = 'design-reading'
+    dialect = 'antigravity'
+
+    def ag_event(self, ev, tool_name=None, args=None):
+        payload = {'conversationId': 'ag-1', 'transcriptPath': os.path.join(self.tmp, 'ag.jsonl'),
+                   'cwd': self.ws, 'hookEventName': ev}
+        if tool_name:
+            payload['toolCall'] = {'id': 'tc-1', 'name': tool_name, 'args': args or {}}
+        return payload
+
+    def test_reads_mcp_and_fail_open_in_antigravity_schema(self):
+        out = self.run_hook(self.ag_event('PreToolUse', 'run_command', {'CommandLine': 'ls'}))
+        self.assertEqual(out['decision'], 'deny')
+        self.assertEqual(self.run_hook(self.ag_event('PreToolUse', 'read_file', {'Path': self.memory('check-every-default.md')})),
+                         {'decision': 'allow'})
+        self.assertEqual(self.run_hook(self.ag_event('PreToolUse', 'call_mcp_tool',
+                                                     {'ServerName': 'acig', 'ToolName': 'consult_knowledge'})),
+                         {'decision': 'allow'})
+        self.assertEqual(self.run_hook(self.ag_event('PreToolUse', 'mcp_acig_list_knowledge_collections', {})),
+                         {'decision': 'allow'})
+        # partial read_file does not clear required reading
+        self.assertEqual(self.run_hook(self.ag_event('PostToolUse', 'read_file',
+                                                     {'Path': self.memory('check-every-default.md'), 'StartLine': 1})),
+                         {})
+        self.assertEqual(self.run_hook(self.ag_event('PreToolUse', 'run_command', {'CommandLine': 'ls'}))['decision'], 'deny')
+        # whole reads clear both files
+        self.assertEqual(self.run_hook(self.ag_event('PostToolUse', 'read_file',
+                                                     {'Path': self.memory('check-every-default.md')})), {})
+        self.assertEqual(self.run_hook(self.ag_event('PostToolUse', 'read_file',
+                                                     {'Path': self.memory('one-format-inside.md')})), {})
+        self.assertEqual(self.run_hook(self.ag_event('PreToolUse', 'run_command', {'CommandLine': 'ls'})),
+                         {'decision': 'allow'})
+        # fail-open on PreToolUse also emits allow
+        r = self.run_raw(json.dumps(self.ag_event('PreToolUse', 'run_command', {'CommandLine': 'ls'})),
+                         config=os.path.join(self.tmp, 'absent.json'),
+                         env={'XDG_STATE_HOME': os.path.join(self.tmp, 'xdg')})
+        fail_out = json.loads(r.stdout)
+        self.assertEqual(fail_out['decision'], 'allow')
+        self.assertIn('could not run and let the action through', fail_out['reason'])
+
+
 class FailsOpen(testkit.HookCase):
     hook = 'design-reading'
 

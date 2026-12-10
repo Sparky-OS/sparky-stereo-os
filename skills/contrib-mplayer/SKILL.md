@@ -29,6 +29,13 @@ Re-read the current SVN checkout, `DOCS/tech/patches.txt`, the mailing lists pag
 - **AI:** neither the patch guide nor the mailing lists page states anything about AI assistance (checked 2026-11-02; on 2026-10-24, behind the bot challenge, the available tree metadata stated nothing either).
   Re-check `DOCS/tech/patches.txt`, developer guides and Trac metadata at the top of MPlayer's current tree before release.
 
+## Working recipe
+
+1. Load [`upstream-outreach`](../upstream-outreach/SKILL.md) first, respect the current public hold until Daniel explicitly releases the change, and re-read `DOCS/tech/patches.txt`, the mailing-lists Netiquette rules and the current SVN checkout.
+2. Keep one logical behaviour per patch against Subversion HEAD (`svn diff` from tree root), avoid unrelated formatting changes, use `mp_msg` rather than `printf` and update documentation and option help (`-` option names).
+3. Build and test the exact SVN revision across the affected playback or filter path, recording the exact input, command, revision, old result and new result.
+4. Format the complete patch for `mplayer-dev-eng` (`[PATCH] short description`, plain text, no HTML mail or top-posting) in Daniel's voice and hold everything locally until Daniel approves sending.
+
 ## Hold
 - Do not send, post, publish, mail or expose a change anywhere public now.
 - Do not ask a maintainer informally.

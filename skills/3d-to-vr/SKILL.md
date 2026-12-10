@@ -392,3 +392,10 @@ USB tethering must not unexpectedly replace a working Ethernet default route; te
 Connection ownership should survive hiding the control window, with an explicit visible disconnect action; closing or minimizing a frontend is a lifecycle test.
 Check Android immersive UI after focus/notification changes and release screen/power leases on disconnect.
 Do not let diagnostics permissions imply permission to install an APK or change phone settings; use the authorization already recorded for the current task.
+
+## Traps
+
+- **Head-tracking and Cardboard scanner boundaries:** `iio-sensor-proxy` provides discrete orientation rather than a timestamped gyro quaternion, and Cardboard 1.35.0's QR scanner depends on Mobile Vision until replaced with ZXing core.
+- **KRdp D-Bus marshalling and direct `krdpserver` tests:** Returning a nested `QJsonObject` inside a D-Bus `QVariantMap` can crash owner lease replies (decode `QDBusArgument`), and direct `krdpserver` tests bypass real discovery and TLS pinning.
+- **Software NVENC, HEVC lift and USB tethering routes:** Running NVENC tests without `libcuda` hides software fallback, HEVC lifts dark tones compared with H.264, and USB tethering can displace Ethernet default routes unless checked.
+- **Stream quality, Catch and iOS build traps:** See [headset-stream-quality.md](references/headset-stream-quality.md), [iphone-arm.md](references/iphone-arm.md) and [iphone-build.md](references/iphone-build.md) (including QPainter fallback rejecting screencasts when a render node is missing).

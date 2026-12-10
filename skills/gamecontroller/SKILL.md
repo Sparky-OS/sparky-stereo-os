@@ -142,3 +142,10 @@ A flat handheld display should keep ordinary 2D behavior; a headset name is not 
 For gesture work, locate the existing recognizer, recorder and configuration path before writing another one.
 A working recorder does not establish that every planned depth/throw action exists or that upstream accepted the code.
 Record recognizer output, configured action and visible result separately.
+
+## Traps
+
+- **80-button `hid-input` ceiling:** Linux `hid-input` drops buttons above `KEY_MAX`; test `evtest` for `EV_BTN` above button 80 before blaming SDL or Wine ([references/ev-btn.md](references/ev-btn.md)).
+- **Mapped SDL2 vs raw axis indices:** Gamepad enums and RetroArch mapped drivers overwrite raw indices; only unmapped SDL2 profiles label raw SDL indices, and shared wheel initialization PIDs do not identify the hardware model.
+- **Kernel headers and OpenTrack teardown:** BTF-enabled kernel headers require `pahole` rather than suppressing BTF, and destroying OpenTrack plug-in instances without `with_tracker_teardown` reloads destroyed settings.
+- **Offscreen Qt hover and container baseline failures:** Offscreen Qt disables hover by default unless tested explicitly, and v6.7.4 CI containers report twelve `at-spi` startup failures from lacking a systemd user instance.

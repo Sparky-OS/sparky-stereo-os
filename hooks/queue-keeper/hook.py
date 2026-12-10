@@ -422,7 +422,7 @@ def journal_text(event, q):
     if event.tool in ('write', 'edit'):
         if os.path.normpath(q.journal) in [os.path.normpath(p) for p in event.paths]:
             limit = int(opt(q.kit, 'journal_scan_chars'))
-            return event.text[-limit:] if event.tool_name == 'Write' else event.text
+            return event.text[-limit:] if (event.tool == 'write' and event.tool_name != 'apply_patch') else event.text
         return None
     if event.tool == 'shell' and re.search(r'(?:>>?|\btee\b(?:\s+-a)?)\s*["\']?\S*' + base, event.command):
         return event.command

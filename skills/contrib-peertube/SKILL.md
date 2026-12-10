@@ -27,6 +27,13 @@ Re-read those files in the current `develop` tree before every round.
 - **AI:** PeerTube's contribution guide, code of conduct and pull-request template state nothing about AI assistance (checked 2026-10-24 and 2026-11-02).
   Its `AGENTS.md` gives guardrails for agents working in the tree (files they must not modify, the checks before pushing, no new dependency without explicit approval) and no AI-authorship policy.
 
+## Working recipe
+
+1. Load [`upstream-outreach`](../upstream-outreach/SKILL.md) first and re-read `CODE_OF_CONDUCT.md`, `.github/CONTRIBUTING.md`, `.github/PULL_REQUEST_TEMPLATE.md` and `AGENTS.md` on `develop`.
+2. Find or open the GitHub issue on `develop` and claim it in comments before writing code, fitting stereo behaviour into PeerTube's existing transcoding profile system.
+3. Install dependencies with `pnpm install --frozen-lockfile` (Node.js >= 22, PostgreSQL, Redis, FFmpeg), bump `LAST_MIGRATION_VERSION` if adding a migration, and run `npm run build:server`, `npm run lint` and OpenAPI validation if changed.
+4. Record a minimal reproducible transcoding test showing stream layout survives PeerTube's FFmpeg path, open a draft pull request first (`fixes #issue_number`) on your fork and move to full PR only after Daniel approves.
+
 ## Where
 - Work on GitHub against PeerTube's `develop` branch.
 - The guide says: "Always talk about features you want to develop by creating/finding and commenting the issue tackling your problem before you start working on it, and inform the community that you begin coding by claiming the issue."

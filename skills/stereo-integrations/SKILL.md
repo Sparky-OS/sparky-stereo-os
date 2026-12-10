@@ -17,6 +17,14 @@ description: >-
 Written on 2026-10-14 from a preliminary study and finished on 2026-10-24 from the first two real packs, `sparky-stereo-align` and `sparky-stereo-mkv-mark`, proved in a fresh Debian testing container with the edition's repository.
 The general [`sparky-stereo`](../sparky-stereo/SKILL.md) skill comes first; [`edition-packaging`](../edition-packaging/SKILL.md) holds the tasks and the repository rules this builds on, and [`stereo-pictures`](../stereo-pictures/SKILL.md) and [`stereo-video`](../stereo-video/SKILL.md) hold the file marks the packs write.
 
+## Working recipe
+
+1. Audit the target program's installed package (`dpkg -L <program>`) and loader code to see which plug-in, service-menu, preset or configuration folders it scans automatically ([Step 1](#step-1-find-the-programs-integration-points)).
+2. Choose the integration kind (`data`, `native`, `inside our rebuild` or `settings only`) and define `pack.json` plus any worker scripts ([Step 2](#step-2-choose-the-kind-of-package)).
+3. Add translations in all ten required languages (`en`, `pl`, `pt_BR`, `fr`, `de`, `es`, `ja`, `ko`, `zh_CN`, `zh_TW`), build `sparky-stereo-<thing>` with `lean.standalone`, `check-debs` and `check-link`, and register it in `lists/integrations.tsv` ([Step 3](#step-3-package-it)).
+4. Prove the pack in a clean `debian:testing` container covering `sparky-stereo-integration run`, `command-not-found`, `HideMissing`, real `KFileItemActions` triggering, independent metadata readers and 2D negative controls ([Step 4](#step-4-prove-it)).
+5. Check upstream AI policy and follow [upstream-outreach](../upstream-outreach/SKILL.md) before sending any upstream proposal ([Step 5](#step-5-upstream-never-cold)).
+
 ## The principle
 
 A program that is on the system gets its stereo integration with nothing for the person to switch on.

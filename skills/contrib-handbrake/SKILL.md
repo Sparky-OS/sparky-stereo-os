@@ -35,6 +35,13 @@ Re-read `CODE_OF_CONDUCT.md`, `CONTRIBUTING.md`, `.github/PULL_REQUEST_TEMPLATE.
     Interface translations go through HandBrake on Transifex, and the tree's `TRANSLATION.markdown` (since 2025-07-28, #7064) says the same to translators: "You must not use a translation service or an AI translator to aid translation. If anything is unclear, please ask!"
   - `CONTRIBUTING.md` itself: "contributions not meeting the project's goals or standards may be rejected".
 
+## Working recipe
+
+1. Load [`upstream-outreach`](../upstream-outreach/SKILL.md) first and read HandBrake's current repository guidelines, pull-request template, AI disclosure policy and `TRANSLATION.markdown`.
+2. Open or discuss the change in an issue first when introducing a new option, preset or filter behaviour rather than opening a surprise pull request.
+3. Build and test the exact affected encode/decode or preview path on the declared platform and keep CLI, library and UI changes scoped cleanly.
+4. Fill out every section of the pull-request template honestly (testing platform, AI disclosure if applicable, no unrequested string edits outside `TRANSLATION.markdown`) and hand to Daniel for review before posting.
+
 ## Where
 - Pull requests are on https://github.com/HandBrake/HandBrake.
 - The official contribution guide is https://handbrake.fr/docs/en/latest/contributing/contribute.html.

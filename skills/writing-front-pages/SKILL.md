@@ -28,6 +28,15 @@ The content stays; its order and its words change.
 **Where it does not:** upstream pull requests and issues.
 Maintainers want the technical detail there, and [`sparky-stereo`](../sparky-stereo/SKILL.md) Part three applies.
 
+## Working recipe
+
+1. Confirm what kind of front text you are editing (`README`, organisation profile, call for testers, list, About line, planned capability or standard explainer) and read any linked reference first.
+2. Open sentence one with what a person can do with the project in everyday words, with no codename, component jargon or version number, and place one picture on the first screen.
+3. Name every stereo display kind the edition drives, state numbers beside technical terms (such as 16 bits per colour) and order reader links with engineers, scientists and creators first.
+4. State honest current status (what ships today, what is planned and whether anything can be downloaded yet) and close with one clear next step.
+5. Check every relative link, heading anchor, SVG accessibility tag and claims table (`move, never drop`) so incoming links keep resolving.
+6. Run the cold-reader test against both the old and new text before handing back, keeping native-language pages aligned.
+
 ## The rules
 
 1. **Person first.** Sentence one says what someone can do with it, in everyday words. No codename, version or component name goes in it.

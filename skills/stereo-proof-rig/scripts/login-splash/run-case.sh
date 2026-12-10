@@ -5,6 +5,7 @@
 # Environment: DOCKER_HOST (your own socket), NAME_PREFIX (container names), RENDER_NODE (default /dev/dri/renderD128),
 # CARD=nvidia with RENDER_GROUP (KWin on the NVIDIA card through CDI),
 # RUN_MOUNTS="SRC:DST[:ro] ..." (more bind mounts: a development build, a theme folder over the package's).
+# CASE_TIMEOUT: seconds the whole login may take (default 240; a brief that bounds rows on a graphics card sets it).
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 IMG=$1; OUT=$(mkdir -p "$2" && cd "$2" && pwd); shift 2
@@ -23,5 +24,5 @@ mounts=(); for m in ${RUN_MOUNTS:-}; do IFS=: read -r a b c <<< "$m"; mounts+=(-
 docker run --rm --pull=never --name "${NAME_PREFIX:-splash-rig}-case-$$" --ulimit core=1 --network none --cap-add SYS_NICE --cpus 4 \
 	"${gpu[@]}" --user "$(id -u):$(id -g)" \
 	--mount "type=bind,src=$HERE/..,dst=/rig-scripts,readonly" --mount "type=bind,src=$OUT,dst=/case" "${mounts[@]}" \
-	-e CASE=/case "${envs[@]}" "$IMG" timeout 240 bash /rig-scripts/login-splash/login.sh
+	-e CASE=/case "${envs[@]}" "$IMG" timeout "${CASE_TIMEOUT:-240}" bash /rig-scripts/login-splash/login.sh
 rm -rf "$OUT/home"

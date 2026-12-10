@@ -14,6 +14,7 @@
  *   h:X,Y       a long touch: one finger down at X,Y for 1200 ms, then up (longer than Qt's long press, 800 ms by
  *               default: a task manager button's menu; ORDER 63/720)
  *   p:272       press a pointer button and leave it down; r:272 releases it (a drag: p:, m: steps, r:; ORDER 551c)
+ *   kp:29       press a key and leave it down; kr:29 releases it (a click with Ctrl held: kp:29 b:272 kr:29; rows 679, 680)
  *   w:VALUE     turn the wheel: one vertical axis event of VALUE (15 is one notch down, -15 one notch up, as a
  *               mouse wheel sends; row 50, FreeCAD's zoom)
  *   td:X,Y      one finger down at X,Y and left down; tm:X,Y moves it; tu lifts it (a long press that slides to a
@@ -107,6 +108,15 @@ static int step(struct wl_display *display, const char *a)
 			wl_display_flush(display);
 			wait_ms(30);
 		}
+	} else if (strncmp(a, "kp:", 3) == 0 || strncmp(a, "kr:", 3) == 0) {
+		/* kp:KEY presses a key and leaves it down, kr:KEY releases it: a click with a key held (Ctrl+click on a link in
+		 * Konsole: kp:29 b:272 kr:29; rows 679 and 680) */
+		unsigned long k;
+		if (!number(a + 3, &k)) {
+			fprintf(stderr, "fakeinput: malformed step %s\n", a);
+			return 2;
+		}
+		org_kde_kwin_fake_input_keyboard_key(fake, k, a[1] == 'p' ? WL_KEYBOARD_KEY_STATE_PRESSED : WL_KEYBOARD_KEY_STATE_RELEASED);
 	} else if (strncmp(a, "mr:", 3) == 0) {
 		double dx = 0, dy = 0;
 		int used = 0;

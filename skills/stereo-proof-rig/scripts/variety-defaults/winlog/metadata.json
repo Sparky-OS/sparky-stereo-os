@@ -1,0 +1,1 @@
+{"KPlugin": {"Id": "winlog", "Name": "winlog", "Description": "Logs windows with their captions for the Variety rig"}, "X-Plasma-API": "javascript", "KPackageStructure": "KWin/Script"}

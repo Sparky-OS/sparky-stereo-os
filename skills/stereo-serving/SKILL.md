@@ -144,3 +144,10 @@ HDMI®, HDMI® High-Definition Multimedia Interface and the HDMI® Logo are trad
 
 For an MPRIS2 bridge, Dolphin and Purpose actions, and isolated runtime proof, use [the KDE renderer-controller recipe](references/kde-renderer-controller.md).
 Keep renderer-specific media selection in UMS and prove the received stream as well as the control calls.
+
+## Traps
+
+- **FFmpeg `stereo3d` never resamples:** Repacking half top-and-bottom 1920x1080 to `sbs2l` produces 3840x540 with sample aspect `1:4`, so follow it with a scale to the device's declared raster.
+- **Stale `STEREO3D` side data and MEncoder limits:** Stock FFmpeg `stereo3d` keeps the input frame's old side data unless cleared with `sidedata=mode=delete:type=STEREO3D`, and UMS's MEncoder engine converts only subtitles for 3D sources.
+- **Chroma mixing on interleaved 4:2:0 and profile priority:** Scaling or burning subtitles before unpacking row/column-interleaved frames mixes views (fixtures require 4:4:4), and a generic profile with higher `LoadingPriority` in UMS outranks a model-specific profile unless checked in logs.
+- **Rygel MIME error and Cast/container traps:** Missing `SupportedMimeTypes` causes Rygel error 714; see [`references/ums-container-proof.md`](references/ums-container-proof.md) and [`references/throw-to-a-cast-device.md`](references/throw-to-a-cast-device.md) for emulator and stream traps.

@@ -78,3 +78,10 @@ Keep CNJ binaries out of distribution repositories and packages without an expli
 
 [The installed integration, its proofs and traps](references/pjeoffice-installed.md); [runtime boundaries and the generated-fixture recipe](references/pjeoffice-runtime.md) record startup on Debian Java 21/25, the Java 28/OpenJFX module failure, the PKCS#11 export requirement, the private trust store and the updater permission check.
 Component challenge verification is separate from a PJeOffice PDF or login-task qualification.
+
+## Traps
+
+- **Missing AIA intermediate (`curl error 60`):** ITI's HTTPS server does not send its intermediate certificate on a stock Debian install; fetch the AIA issuer verified to a pinned root instead of switching TLS verification off.
+- **EdDSA over E-521 (v7 root):** OpenSSL, NSS and GnuTLS do not validate `SigEd521` today, and Pedro Albanese's Go `e521` library read only 66 bytes of SHAKE256 instead of the full 132 bytes.
+- **`PKCS11_DRIVER` ignored by PJeOffice Pro:** `signer4j` treats `PKCS11_DRIVER` as a directory and appends `pkcs11.so`, dropping missing paths; point it to a directory containing a link named `pkcs11.so`, never to `p11-kit`'s proxy.
+- **Installer and Java runtime traps:** Java 21/25 startup boundaries, OpenJFX module failures on Java 28 and token-installer specifics live in [the installed integration](references/pjeoffice-installed.md), [runtime boundaries](references/pjeoffice-runtime.md) and [token installers in Sparky CA](../certificate-manager/references/token-installer-in-sparky-ca.md).

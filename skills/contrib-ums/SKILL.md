@@ -26,6 +26,13 @@ Re-read those files in the current tree before every round; its default branch i
   An issue carries the debug information packed from the Logs tab at the Trace level, attached to the issue or to the forum's attachments thread and linked from the issue.
 - **AI:** Universal Media Server's code of conduct, `CONTRIBUTING.md`, `STYLEGUIDE.md`, pull-request template and the knowledge base's development page state nothing about AI assistance (checked 2026-10-24, and on 2026-11-02 with the code of conduct and the development page).
 
+## Working recipe
+
+1. Load [`upstream-outreach`](../upstream-outreach/SKILL.md) first, split mixed work into single-subject prerequisite branches per [splitting stereo offers](references/splitting-stereo-offers.md) and re-read `CONTRIBUTING.md`, `STYLEGUIDE.md` and `.github/pull_request_template.md` on `main`.
+2. Match Google Java Style (K&R braces), update Knowledge Base articles when adding or changing renderer profiles and satisfy all three merge gates: automated tests, code review readiness and manual testing.
+3. Run the Java suite (`mvn test`, testing Windows-safe file-blocking patterns where paths matter) and verify real media or renderer output plus failing negative controls before claiming support.
+4. Fill out the pull-request template checklist linking issues and Knowledge Base updates and wait for Daniel's approval before opening or answering upstream pull requests.
+
 ## Merge decisions
 - `CONTRIBUTING.md` says the project will merge changes only if they do not break automated tests.
 - It adds a second condition: "code review by one of our developers".

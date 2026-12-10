@@ -144,6 +144,8 @@ Load the one that matches the work; the [program list](../../docs/programs-in-de
 | [`stereo-pictures`](../stereo-pictures/SKILL.md) | Stereo photographs: JPS, MPO, viewers, screenshots |
 | [`3d-models`](../3d-models/SKILL.md) | 3D models, point clouds and splats: Dolphin's thumbnails, F3D, CloudCompare, the slicers |
 | [`deep-colour`](../deep-colour/SKILL.md) | 10, 12 and 16 bits from the driver to the canvas |
+| [`stereo-serving`](../stereo-serving/SKILL.md) | Streaming and serving stereo to TVs and renderers in their declared format: DLNA, UMS, VLC, PeerTube and cast targets |
+| [`simulators`](../simulators/SKILL.md) | FlightGear, TORCS and Speed Dreams in stereo through OpenSceneGraph and plib |
 | [`vr-to-3d`](../vr-to-3d/SKILL.md) | A program's VR path shown on a 3D display |
 | [`3d-to-vr`](../3d-to-vr/SKILL.md) | Stereo content and the desktop in a headset |
 | [`test-bench`](../test-bench/SKILL.md) | Real machines and 3D televisions: the person at the bench and the partner remote, baselines, recoverable changes, power and UPS, unattended labs |
@@ -166,6 +168,8 @@ Load the one that matches the work; the [program list](../../docs/programs-in-de
 | [`development-hooks`](../development-hooks/SKILL.md) | The hooks an AI tool or git runs by itself during the work, the workspace layout they assume, and how to add one |
 | [`search-upstream-first`](../search-upstream-first/SKILL.md) | Before fixing a bug in software we did not write: search upstream's branch, merge requests and issues, carry upstream's commit with credit when it exists |
 | [`upstream-outreach`](../upstream-outreach/SKILL.md) | Bringing AI-assisted work to projects and people: a heads-up to the maintainer before any merge request, evidence first, one ask, one knock, the right venue |
+| [`forks-and-online`](../forks-and-online/SKILL.md) | Keeping work on the edition's forks online, auditing clones for unpushed work and publishing persistent releases |
+| `contrib-*` ([skills index](../README.md)) | Project-specific contribution rules, AI disclosure policies, tests and review expectations before posting upstream |
 | [`audio`](../audio/SKILL.md) | PipeWire, WirePlumber and KDE's Sound page: the audio house format, routing, formats, passthrough, virtual surround, MIDI |
 | [`brazil-certificates`](../brazil-certificates/SKILL.md) | ICP-Brasil certificates, the E-521 root, browsers, tokens and the court signer |
 | [`certificate-manager`](../certificate-manager/SKILL.md) | Sparky CA's verified ICP-Brasil catalogue and Ed521 checks across OpenSSL, NSS, Java and KDE |

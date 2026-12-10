@@ -27,6 +27,13 @@ Re-read `CONTRIBUTING.md`, `.clang-format` and the active pull request before ev
 - **AI:** `CONTRIBUTING.md` has no rule on AI assistance, AI-generated or machine-generated code (checked 2026-10-24 and 2026-11-02).
   The nearest clause is its provenance rule ("Legal / licensing"): contributions must be "your own work (or work you are authorized to submit)", licensable under both the GPL v2 and the commercial licence, and "Do not paste code from GPL-incompatible or unknown-provenance sources."
 
+## Working recipe
+
+1. Load [`upstream-outreach`](../upstream-outreach/SKILL.md) first, confirm the Contributor License Agreement is signed and re-read `CONTRIBUTING.md` and `.clang-format` on `master`.
+2. Scope the change to one logical fix against current `master`, split master-only defects into separate branches and format only changed lines with `git clang-format origin/master`.
+3. Build 8-bit, 10-bit, 12-bit and multilib configurations cleanly, run `TestBench` and smoke suites and verify emitted HEVC bitstream bytes (such as SEI payloads) against an independent reader and decoder.
+4. Report memory-safety defects privately per `SECURITY.md`, otherwise prepare the pull-request description (with honest script/assistance notes where used) and hold submission until Daniel approves.
+
 ## Where
 - Pull requests are on `https://github.com/Multicorewareinc/x265`.
 - The contributor guide also accepts mailing-list patches to `x265-devel@videolan.org`, flagged with the target branch in the subject.

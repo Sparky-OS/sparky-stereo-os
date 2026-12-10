@@ -68,3 +68,10 @@ That fix is evidence for its particular path, not equivalent physical HDR qualif
 The [MEIG discussion](https://www.w3.org/2026/10/13-me-minutes.html) motivates preserving descriptions through shared presentation; it does not select one universal HDR representation or certify our implementation.
 
 HDMI®, HDMI® High-Definition Multimedia Interface and the HDMI® Logo are trademarks or registered trademarks of HDMI Licensing Administrator, Inc.
+
+## Traps
+
+- **Translucent Qt Widgets forced to 8-bit alpha:** Stock Qt Widgets drop translucent windows to 8-bit alpha, and NVIDIA's EGL or zink carries 16-bit only as half-float (`AB4H`/`XB48`) so Qt's fixed-point request fails with `EGL_BAD_MATCH` and falls back to 10 or 8 bits.
+- **Xwayland and 8-bit screenshots:** Programs forced onto X11 or Xwayland cap at 8 bits, and an 8-bit screenshot cannot prove a deep buffer; count distinct ramp levels in a deep readback instead.
+- **EDID sRGB stand-in primaries:** KWin ignores the sRGB flag's stand-in primaries under `Colorimetry::isReal()`, falling back to saved edition records or KDE's sRGB ([references/first-colour-profile.md](references/first-colour-profile.md)).
+- **Cairo float clamping and HDR unit errors:** Cairo clamps floating-point colours above `1.0` ([an editor's deep and HDR canvas](references/an-editors-deep-canvas.md)), and FFmpeg mastering luminance arrives in nits so scaling by 10,000 breaks values.

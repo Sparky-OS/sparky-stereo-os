@@ -16,6 +16,13 @@ Written on 2026-11-21 from the repositories read that day with the GitHub API, a
 The legal sentences below were read through a fetch tool that summarises pages: read the live page again before quoting one to anybody.
 Load [`upstream-outreach`](../upstream-outreach/SKILL.md) first; this skill is Claude Code's own practice.
 
+## Working recipe
+
+1. Load [`upstream-outreach`](../upstream-outreach/SKILL.md) first and re-read `anthropics/claude-code`'s current `README.md`, `SECURITY.md`, licence and `plugins/README.md` before preparing anything.
+2. Decide the right route: build edition extensions as plugins, skills, hooks or mods in our own repository, use `/bug` or the repository issue templates for bugs and feature requests, and send security findings privately through the HackerOne form named in `SECURITY.md`.
+3. Never patch or repackage proprietary CLI binaries, never extract an Anthropic subscription login into another client and never point the official CLI at another provider unless documented in the licence and terms.
+4. For any public issue or plugin submission, state reproduction steps, platform details and versions factually and follow the repository's disclosure rules before Daniel reviews and sends it.
+
 ## What the public repository is
 - https://github.com/anthropics/claude-code is public, but it is not the CLI's source.
   It holds the changelog, examples (settings, gateway, device management), the issue templates, and the source of the seven mods that ship inside the binary (`mods/`: `sec-default`, `hipaa-default`, `privacy`, `telemetry`, `agents-md`, `diff`, `easel`).

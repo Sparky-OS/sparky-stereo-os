@@ -44,6 +44,14 @@ Check freshness: re-read those documents in the current tree before every series
 - **Subsystems add their own rules.** nouveau's community statement asks for code that is "the output of your own human brain"; the edition carries its nouveau work in its own fork and does not push AI-assisted features there.
   Read the subsystem's documents and MAINTAINERS entry first.
 
+## Working recipe
+
+1. Load [`upstream-outreach`](../upstream-outreach/SKILL.md) and [`drivers`](../drivers/SKILL.md) first, then re-read `Documentation/process/coding-assistants.rst`, `generated-content.rst`, `submitting-patches.rst`, `security-bugs.rst` and the target subsystem's `MAINTAINERS` entry in the active tree.
+2. Classify the change in the kernel cycle before branching: check latest mainline/`-rc` tags so current regressions go to fixes and new features or standalone tests wait for the merge window (`next`).
+3. Build a standalone reproducer, search `lore.kernel.org` for prior threads, write a clean fix, pass `scripts/checkpatch.pl` with zero new build warnings (`W=1`) and run red/green verification (including KUnit/IGT tests where relevant).
+4. Format the patch series with `git format-patch --base`, `Fixes:` tags, cover letter disclosing tool assistance for >= 7.4 trees (keeping human-only `Signed-off-by`), resolve recipients with `scripts/get_maintainer.pl` and route AI-found bugs through the public/security split in `coding-assistants.rst`.
+5. Wait for Daniel's full review and `Signed-off-by` before sending anything, then answer follow-ups on the same thread with verified logs and code changes.
+
 ## A bug found with AI help
 
 The kernel's procedure (`coding-assistants.rst`, "Procedure for finding and fixing bugs", and `security-bugs.rst`, "Responsible use of AI to find bugs"):

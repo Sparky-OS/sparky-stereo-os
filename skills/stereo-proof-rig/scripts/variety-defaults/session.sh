@@ -18,7 +18,12 @@ export LANG=$LOGIN_LANG LANGUAGE=${LOGIN_LANG%%.*}
 W=${W:-1920}; H=${H:-1080}; export W H
 [ -n "${USER_SETUP:-}" ] && bash "$USER_SETUP" > "$CASE/user-setup.log" 2>&1
 # STEREO_OUTPUT: the screen saved in its 3D twin before the login (stereo-output.sh), as a person sets it in Display Settings
-if [ -n "${STEREO_OUTPUT:-}" ]; then
+# OUTPUTS=2: two virtual outputs, the second saved disabled (outputs-setup.sh), so a row can add it while the session runs
+OUTPUTS=${OUTPUTS:-1}
+if [ "$OUTPUTS" = 2 ]; then
+	dbus-run-session -- bash /lane/outputs-setup.sh > "$CASE/outputs-setup.log" 2>&1
+	[ -n "${STEREO_OUTPUT:-}" ] && export KWIN_VIRTUAL_STEREO_MODES=1
+elif [ -n "${STEREO_OUTPUT:-}" ]; then
 	dbus-run-session -- bash /lane/stereo-output.sh > "$CASE/stereo-output.log" 2>&1
 	export KWIN_VIRTUAL_STEREO_MODES=1
 fi
@@ -39,8 +44,8 @@ for i in $(seq 50); do busctl --address="$DBUS_SYSTEM_BUS_ADDRESS" status org.fr
 mkdir -p "$XDG_RUNTIME_DIR/shim"
 # KWin on the virtual output; with RENDER_NODE it composites on that node (ScreenShot2 needs it), while every other
 # program of the session keeps Mesa's software renderer
-printf '#!/bin/sh\n%sexec /usr/bin/kwin_wayland "$@" --virtual --output-count 1 --width %s --height %s\n' \
-	"${RENDER_NODE:+unset LIBGL_ALWAYS_SOFTWARE; }" "$W" "$H" > "$XDG_RUNTIME_DIR/shim/kwin_wayland"
+printf '#!/bin/sh\n%sexec /usr/bin/kwin_wayland "$@" --virtual --output-count %s --width %s --height %s\n' \
+	"${RENDER_NODE:+unset LIBGL_ALWAYS_SOFTWARE; }" "$OUTPUTS" "$W" "$H" > "$XDG_RUNTIME_DIR/shim/kwin_wayland"
 chmod +x "$XDG_RUNTIME_DIR/shim/kwin_wayland"
 export PATH=$XDG_RUNTIME_DIR/shim:$PATH LIBGL_ALWAYS_SOFTWARE=1 KWIN_SCREENSHOT_NO_PERMISSION_CHECKS=1 KWIN_WAYLAND_NO_PERMISSION_CHECKS=1
 export QT_LINUX_ACCESSIBILITY_ALWAYS_ON=1

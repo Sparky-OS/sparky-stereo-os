@@ -23,3 +23,12 @@ One throwaway container per run, from an image that has the package's runtime an
 - `wprule`: the camera's node made with `node.param.Format` among its properties, as a WirePlumber rule (`monitor.v4l2.rules`, `update-props`) would put it there.
 - A route under test: `PROBE_SPA_LIB` (inner.sh's environment) is a `libspa-v4l2.so` put in a plugin folder beside the installed ones for the PipeWire daemon; `QT_PRELOAD` is a library preloaded into the Qt programs (`probes/qt-current-mode-preload.cpp`, which takes the mode the camera holds when the program asks for none).
 - The recipe, the measured table and the traps: [kde-desktop-defaults, camera modes](../../../../kde-desktop-defaults/references/camera-modes.md).
+
+### Milestone 2 rows (row 682)
+
+- `released`: the unit's watch, a program asking a mode of its own through PipeWire, then the camera after its node is suspended again (the session's mode is back), with how long the node stayed awake; and the control, the watch with no program (nothing set).
+- `inuse`: the Camera page's in-use line (`kcm-probe ... uses inuse`: the page's model and the visible items named `inUse`) while a program holds `video33`: one with no format of its own, one asking YUYV 640x480, one taking raw video only, a Qt program opening the camera itself (`QT_PROBE_HOLD_MS` keeps `qt-probe`'s camera open); none when the camera is free; the German line.
+- `qt_unlisted`: `video36.cfg`, a camera whose best mode is H.264, which Qt does not take: a Qt program asking for no format keeps Qt's own choice, and the page says the program set its own mode.
+- `kamoso_picture`: Kamoso on Xvfb with the camera never set: the mode the shim streamed (`STREAMON` in its log) and a grab of the screen (`kamoso-picture.png`, with the number of grey levels in it).
+- `browser`, `obs`: the Stereo Browser (`getUserMedia({video: true})` in a headless window, the camera through PipeWire and the Camera portal) and OBS Studio (its PipeWire camera source with only the camera chosen, on Xvfb), in the three camera states; their lines join `asked.tsv`.
+- The shim streams (MMAP buffers, a `timerfd` in `epoll` for the descriptor, `frame-WxH.jpg` pictures made at the session's start) and holds an `O_PATH` descriptor of the `/dev/videoN` node, so `/proc/PID/fd` shows who has the camera.

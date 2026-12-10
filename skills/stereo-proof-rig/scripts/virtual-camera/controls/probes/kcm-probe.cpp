@@ -12,7 +12,9 @@
 #include <QQmlEngine>
 #include <memory>
 #include <QGuiApplication>
+#include <QJsonArray>
 #include <QJsonDocument>
+#include <QJsonObject>
 #include <QJsonValue>
 #include <QQuickItem>
 #include <QQuickWindow>
@@ -32,6 +34,17 @@ QQuickItem *findNamed(QQuickItem *item, const QString &name)
         }
     }
     return nullptr;
+}
+
+// Every visible item of that name, in the page's order (the in-use lines: one Label per camera)
+void collectNamed(QQuickItem *item, const QString &name, QStringList *texts)
+{
+    if (item->objectName() == name && item->isVisible()) {
+        texts->append(item->property("text").toString());
+    }
+    for (QQuickItem *child : item->childItems()) {
+        collectNamed(child, name, texts);
+    }
 }
 
 QQuickWindow *pageWindow(KQuickConfigModule *kcm)
@@ -105,6 +118,29 @@ int main(int argc, char **argv)
             QQuickWindow *w = pageWindow(kcm);
             QQuickItem *label = w ? findNamed(w->contentItem(), QStringLiteral("followers")) : nullptr;
             std::printf("followers %s\n", label ? qPrintable(label->property("text").toString()) : "(no item named followers)");
+        } else if (step == QLatin1String("uses")) {
+            // the page's model: each camera's in-use line (row 682)
+            QJsonObject uses;
+            for (const QVariant &c : kcm->property("cameras").toList()) {
+                uses.insert(c.toMap().value(QStringLiteral("name")).toString(), c.toMap().value(QStringLiteral("use")).toString());
+            }
+            std::printf("uses %s\n", QJsonDocument(uses).toJson(QJsonDocument::Compact).constData());
+        } else if (step == QLatin1String("inuse")) {
+            // what the page shows: the visible items named inUse
+            QQuickWindow *w = pageWindow(kcm);
+            QStringList texts;
+            if (w) {
+                collectNamed(w->contentItem(), QStringLiteral("inUse"), &texts);
+            }
+            std::printf("inuse %s\n", QJsonDocument(QJsonArray::fromStringList(texts)).toJson(QJsonDocument::Compact).constData());
+        } else if (step.startsWith(QLatin1String("wait="))) {
+            // let the page's own poll run (it lists the cameras every 2.5 s)
+            QElapsedTimer t;
+            t.start();
+            while (t.elapsed() < step.mid(5).toInt()) {
+                QCoreApplication::processEvents(QEventLoop::AllEvents, 50);
+            }
+            std::printf("waited %s\n", qPrintable(step.mid(5)));
         } else if (step.startsWith(QLatin1String("grab="))) {
             QQuickWindow *w = pageWindow(kcm);
             const QImage image = w ? w->grabWindow() : QImage();

@@ -54,10 +54,11 @@ int main(int argc, char **argv)
     QObject::connect(&camera, &QCamera::activeChanged, &app, [&app](bool active) {
         std::printf("active %d\n", active);
         if (active) {
-            QTimer::singleShot(500, &app, &QCoreApplication::quit);
+            // QT_PROBE_HOLD_MS keeps the camera open that long, for a reader of the camera's users (the Camera page's in-use line)
+            QTimer::singleShot(qEnvironmentVariableIsSet("QT_PROBE_HOLD_MS") ? qEnvironmentVariableIntValue("QT_PROBE_HOLD_MS") : 500, &app, &QCoreApplication::quit);
         }
     });
-    QTimer::singleShot(15000, &app, &QCoreApplication::quit);
+    QTimer::singleShot(15000 + qEnvironmentVariableIntValue("QT_PROBE_HOLD_MS"), &app, &QCoreApplication::quit);
     camera.start();
     app.exec();
     std::printf("asked format %s\n", camera.cameraFormat().isNull() ? "none" : "set");

@@ -27,7 +27,7 @@ install_deb() {
 # a broken link is what Qt lists; VCAM_LINK_TARGET=char makes /dev/videoN a character device of the video4linux major (81),
 # as programs that stat() the path or resolve its name expect (GStreamer's v4l2src, v4l2-ctl); the shim answers open() before
 # the kernel in every case, and the container's device rules refuse the node to anything the shim does not catch
-for n in 30 31 32 33 34 35; do
+for n in 30 31 32 33 34 35 36; do
 	if [ "${VCAM_LINK_TARGET:-}" = char ]; then mknod "/dev/video$n" c 81 "$n"; chmod 0666 "/dev/video$n"; else ln -sf "${VCAM_LINK_TARGET:-/nonexistent-camera-$n}" "/dev/video$n"; fi
 done
 # row 682's routes: PROBE_SPA_LIB is a libspa-v4l2.so under test, put in a plugin folder beside the installed plugins

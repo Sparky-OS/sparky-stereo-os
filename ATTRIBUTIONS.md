@@ -1316,6 +1316,15 @@ The measurement of row 682 (2026-12-10), what each kind of program gets from a c
 - **xdg-desktop-portal** (LGPL 2.0 or later as its build file states, Red Hat and the portal's contributors): the Camera portal (`src/camera.c`) and its test settings, which the rig's portal client and its stand-in Access backend use.
 - **Qt Multimedia** (The Qt Company): `QPlatformCamera::findBestCameraFormat` and the V4L2 camera of the FFmpeg plugin, measured; **Nils Petter Skålerud**'s QTBUG-132368, "QCamera: Unify default format behavior across platforms", is Qt's record of the default format. **Qrca** (Jonah Brüchert and the Qrca contributors) and Qt's own `declarative-camera` example were run as Qt Multimedia programs; **Kamoso** (Aleix Pol and Alex Fiestas) as a GStreamer program.
 - **GStreamer**'s `v4l2src` (Ronald Bultje, Edgard Lima and the GStreamer developers) and **FFmpeg**'s V4L2 input (the FFmpeg developers): measured as programs that open the camera themselves.
+
+Milestone 2 of row 682 (2026-12-10), the changes that make programs take the session's mode, builds on these projects' code (the edition's patches carry their own headers):
+
+- **PipeWire**'s V4L2 source (MIT, Wim Taymans and the PipeWire contributors): the edition's patch 0004 offers the mode the device holds first, written into `spa_v4l2_enum_format` beside the source's own enumeration.
+- **Qt Multimedia**'s V4L2 camera (`QV4L2Camera`, The Qt Company): the edition's patch 0055 reads the held mode with the class's own descriptor and format map.
+- **Kamoso** (GPL 2.0 or later): Aleix Pol Gonzalez and Alex Fiestas, whom its device code names as authors, with the KDE contributors; patch 0009 follows its camera element with a decoder.
+- **GStreamer**'s `decodebin` (LGPL 2.1 or later; Edward Hervey and Sebastian Dröge, whom `gstdecodebin2.c` names, with Collabora and the GStreamer developers) and `jpegdec` (Erik Walthinsen, Tim-Philipp Müller and Edward Hervey, whom `gstjpegdec.c` names): the decoder Kamoso's viewfinder now takes the camera's Motion-JPEG through.
+- **Linux**'s uvcvideo (`drivers/media/usb/uvc/uvc_v4l2.c` at v7.3, Laurent Pinchart and the driver's contributors): read for when a camera refuses a new format (`vb2_is_busy`), which sets the moment the unit puts the session's mode back.
+- **OBS Studio**'s PipeWire camera source (`plugins/linux-pipewire`, GPL 2.0 or later, Georges Basile Stavracas Neto and the OBS Project's contributors) and the **Stereo Browser**: read and measured for the mode they take.
 - **uvcvideo** (`drivers/media/usb/uvc/uvc_v4l2.c`, Laurent Pinchart and the media subsystem's contributors) and the kernel's V4L2 documentation (`format.rst`, `vidioc-enum-framesizes.rst`, `vidioc-g-fmt.rst`): how a camera keeps its format and frame interval, and why the order of an enumeration means nothing.
 These projects do not endorse the edition.
 

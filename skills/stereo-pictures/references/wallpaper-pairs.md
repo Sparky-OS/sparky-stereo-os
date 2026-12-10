@@ -71,11 +71,56 @@ Measured on 2026-12-10 (stereo-layer 1.24.0, rows 677 and 676, continuation 4):
 
 So an account's own flat picture moved to Stereo Image can be shown as a pair by its colours or its shape alone, where
 Image showed it flat; the borders around the picture are then black (the layer's surface), not the account's colour.
-The rule the main session set for the wallpaper (rows 677 and 676, continuation 4): a picture without a mark and
-without Stereo Variety's word is flat, the same in both eyes, with the fill mode and colour the account had. The layer
-has no switch for it; the proposal handed back (not built) is a `contentDecides` property on `StereoPicture`
-(default true; false shows a picture decided by `Detection` or `Shape` flat) and `contentDecides: false` in Stereo
-Image's `StereoImageComponent.qml`.
+
+## The order is Daniel's, and the wallpaper carries the options a person uses to correct it
+
+Daniel's order for a file, as the main session quoted it for this work: the file's mark, then the person's per-file
+choice, then the shape (2026-10-13: "there are unmarked files, thus this is the last layer, a last safety net"); for
+photos the shape only within the band of two ordinary photos side by side, about 2:1 to 3.6:1 (2026-10-13: "can a 3d
+photo be as wide as a panorama? where?"); no pixel veto for an unmarked file (2026-11-10: "a plain png can not be
+assembled in stereo by dolphin"); a declared file is never detected (2026-11-12: "if a video declare 'i am stereo', why
+would you try to detect if it is stereo?"). The per-file choice is applied over the mark because a declaration can be
+wrong (the stereo contract, skill `sparky-stereo`). It is one policy, in the layer (2026-10-13: "is the media safety net
+infrastructural?"), and a false pair is corrected by the person's per-file input packing, never by a program turning
+the layer's policy off for itself. So a wallpaper type shows media and carries the options of a program that does
+([a program's 3D options](../../sparky-stereo/references/auditing-a-programs-3d-options.md): enable 3D, and for a program that shows media the input corrections), both from the layer's own QML forms in
+`org.sparky.stereo`, no entry of its own:
+
+- **"Enable 3D" for the desktop:** `Stereo.Enable3DAction { }` as a check box's action, kept in the wallpaper's own
+  settings (`Enable3D`, on by default); off, the picture is drawn as the file is (`StereoPicture` with `view: 3`,
+  `Picture::View::Mono`, so `stereo` is false and the same image item as Image draws it, with the fill mode and the
+  colour).
+- **The chosen picture's "3D Input Format":** `Stereo.FileChoice { sources: [picture] }` and
+  `Stereo.FileChoiceMenu { choice: ... }` opened by a button whose text is `fileChoice.title`; the choice goes to the
+  layer's per-file store (never the picture); its `changed()` bumps a setting (`FileChoiceRevision`) so the desktop
+  decodes the picture again when the settings are applied. The page can open in `kcmshell6 kcm_wallpaper`, a process
+  other than plasmashell (measured there), so the desktop learns of a change through its settings, not a signal.
+- **A program that knows where a picture came from says so:** Stereo Variety writes the Stereo3DLayout word for one
+  picture, `mono`, for a picture of a source it knows to be flat (Bing, NASA's picture of the day, Earth View,
+  Unsplash, Wallhaven, ArtStation), where it writes its word (`Xmp.variety.stereo`, or its sidecar), only for a file
+  with no mark of its own. Stereo Image shows such a picture as the file is, unless the person chose its 3D Input
+  Format (`StereoFilesCore::varietySaysFlat`: the word, and `stereo_policy_file_choice` returning no entry). A folder
+  source says nothing: there the layer's order decides.
+
+The one-time move of a desktop from Plasma's Image keeps how it looked (the main session's reading): a carried picture
+the layer would show as a pair only by its shape or colours (no mark, no per-file choice) is moved with `Enable3D=false`.
+The look's move asks the layer itself, through plasma-stereo-wallpaper's `/usr/libexec/plasma-stereo-wallpaper/stereo-decision FILE`
+(`Picture::load` on a stereo output; prints `pair shape`, `pair detection`, `pair file-mark`, `pair user`, `flat none`).
+
+**The worked example: a flat ultrawide photograph (3440x1440, 2.39:1, no mark)**, measured on 2026-12-10 (1920x1080,
+both outputs, rows-flat.sh, every row inside 60 s), the accepted set (Stereo Image 0.1.1-3, look 20261210.679.2,
+variety +stereo3d5) against the new one (0.1.1-4, look 20261210.679.4, variety +stereo3d6):
+
+| How the picture got there | Accepted set | New set |
+|---|---|---|
+| an account's own on Plasma's Image, moved at its login | the left half on 2D; the two halves as a pair on 3D | `Enable3D=false`: the whole picture, both outputs; switched on, the layer's pair again; a second login changes nothing |
+| picked in Stereo Image's settings | the left half / the halves | the same by default; the page's "3D Input Format", "Not 3D", applied: the whole picture; "Enable 3D" unticked, applied: the whole picture |
+| set by Variety from a flat source (the Bing source's own save, a local stand-in) | the left half / the halves | Variety's word `mono`: the whole picture, both outputs |
+| the control, an unmarked real pair (3840x1080) picked in the settings | a pair | still a pair |
+| an account's own damaged file (text with a picture's name) on Plasma's Image | moved, nothing to show | moved with 3D on (the layer reads no picture: nothing to keep flat); look 20261210.679.3, built on the way, kept it on Image with a problem at every login |
+
+The account of continuation 2 whose own picture is yellow and blue stripes (taken by the layer for an amber-blue
+anaglyph) is moved with `Enable3D=false` too, and shows its red background on a 3D output again.
 
 ## Measured (2026-12-10, 1920x1080; the rig is stereo-proof-rig's `scripts/variety-defaults/`, the rows in kde-desktop-defaults' [copied settings file page](../../kde-desktop-defaults/references/defaults-in-a-copied-settings-file.md#the-table-finished-stereo-image-on-every-desktop-continuation-2))
 
@@ -89,4 +134,6 @@ Image's `StereoImageComponent.qml`.
 - **Symptom:** an MPO fixture shows its left view in both eyes on every generation. **Cause:** Pillow's MPO writer types the two images "Baseline MP Primary Image" and "Undefined"; the layer (and CIPA DC-007's stereo reading) wants MP Type 0x020002 on both. **Fix:** rewrite the two MP entries' type after saving (the rig's `make-pairs.py`). **Found by:** reading the MP index the layer checks (`picture.cpp`) beside `Image.open(...).mpinfo[0xB002]`.
 - **Symptom:** the left and right views of a package pair score the same against an eye (2.7 and 2.7). **Cause:** two views of one scene differ only by their parallax. **Fix:** read the shift: an eye that matches a view at the plane's own shift shows that view. **Found by:** the published and new rows giving equal scores and different shifts.
 - **Symptom:** a pair's lookup works for one screen size and not another. **Cause:** a name derived from the flat picture's size. **Fix:** list the package's `contents/stereo` and choose by Plasma's distance on the view. **Found by:** the 1920x1080 row staying flat while the 3840x2160 row showed the pair.
-- **Symptom:** on a 3D output an account's own flat picture on Stereo Image shows black borders and each eye a different colouring, while Plasma's Image showed it flat on the account's colour. **Cause:** the stereo layer took the unmarked picture's yellow and blue stripes for an amber-blue anaglyph (`detectAnaglyph()`) and decoded it; a picture from 2:1 to 3.6:1 is taken as side by side by its shape the same way. **Fix:** not in the plugin alone: the layer's item gives no way to keep its pixel checks out (a `contentDecides` property was proposed, with Stereo Image setting it false). **Found by:** `layer-probe.sh` on the account's picture, the same stripes in grey, two pictures whose halves differ (4:3 and 2:1) and a marked pair: only the coloured stripes (`Detection`) and the 2:1 picture (`Shape`) became pairs.
+- **Symptom:** on a 3D output an account's own flat picture on Stereo Image shows black borders and each eye a different colouring, while Plasma's Image showed it flat on the account's colour. **Cause:** the stereo layer took the unmarked picture's yellow and blue stripes for an amber-blue anaglyph (`detectAnaglyph()`) and decoded it; a picture from 2:1 to 3.6:1 is taken as side by side by its shape the same way. **Fix:** the move keeps the desktop's flat look (`Enable3D=false` where the layer's decision is `pair shape` or `pair detection`), and the person corrects a picture with its 3D Input Format; the detector's false positive is the layer's own (queue row 1145). **Found by:** `layer-probe.sh` on the account's picture, the same stripes in grey, two pictures whose halves differ (4:3 and 2:1) and a marked pair: only the coloured stripes (`Detection`) and the 2:1 picture (`Shape`) became pairs.
+- **The lane's own detour (rows 677 and 676, continuations 4 and 5).** A rule of ours, "a picture without a mark is flat" on the wallpaper, would have overridden the layer's policy for one program, and a proposed `contentDecides` switch would have turned the layer's checks off for it; both contradict Daniel's order (the shape is the last safety net; one policy in the layer; a false pair is corrected per file). The lane saw the conflict in the layer's own comment, built neither, and asked. **How to apply:** before a program decides "pair or flat" itself, read the layer's order and give the program the layer's options (Enable 3D, the 3D Input Format) and its own declarations (a mark, a program's word); never a switch of the policy.
+- **Symptom:** a rig's unmarked control pair, drawn with saturated red objects on a blue sky, shows each eye a different colouring instead of two views. **Cause:** the layer's anaglyph detection runs before the shape and took the colours for an anaglyph. **Fix:** draw rig pictures in muted colours and check the layer's decision with `layer-probe.sh` before a row. **Found by:** the first red control row.

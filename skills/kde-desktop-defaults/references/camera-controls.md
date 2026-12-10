@@ -40,11 +40,11 @@ Check freshness first: written on 2026-11-26 from `sparky-stereo-camera` 0.1.3, 
 | Consumer | Its mode when it asks for none | Source |
 |---|---|---|
 | The Camera page and its unit | the saved mode, else the best mode, set on the V4L2 device at plug-in and when the page opens | `applyChoice` |
-| A program that opens the V4L2 device and keeps its current format | the device's mode, so the page's | not measured in this run |
+| A program that opens the V4L2 device and keeps its current format | the device's mode, so the page's | V4L2's own good practice; none of the programs measured in row 682 keeps it whole (FFmpeg keeps the size only, GStreamer's `v4l2src` chooses its own): [camera modes](camera-modes.md) |
 | Qt Multimedia (FFmpeg backend, 6.11) | its own: at least 29 frames a second first, then the largest picture, then the pixel format, then the rate | `QPlatformCamera::findBestCameraFormat`, set with its own `VIDIOC_S_FMT` |
 | A PipeWire client with no preference of its own | the first mode of the driver's list | PipeWire's `spa_v4l2_enum_format` offers one `EnumFormat` per discrete size in the driver's order, the first frame interval as the default; the device's current mode is not read |
 
-So the page cannot make Qt or PipeWire programs start at the best mode or at a saved mode: that is a change in those two packages (measured below).
+So the page cannot make Qt or PipeWire programs start at the best mode or at a saved mode: that is a change in those two packages (measured below; every kind of program, the routes tried and their costs are in [camera modes](camera-modes.md), row 682).
 
 ## The fixture: a control of each flag, PipeWire's own V4L2 source, the page without its QML
 

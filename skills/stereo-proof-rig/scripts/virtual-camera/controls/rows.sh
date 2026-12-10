@@ -46,7 +46,10 @@ EOF
 	echo "export DBUS_SESSION_BUS_ADDRESS=$(head -1 "$RUN/dbus-address")" >>"$ENVFILE"
 	. "$ENVFILE"
 	sed -n 2p "$RUN/dbus-address" >"$RUN/pids"
-	LD_PRELOAD=$SHIM pipewire >"$RUN/pipewire.log" 2>&1 &
+	# PROBE_SPA_DIR: a plugin folder whose v4l2/libspa-v4l2.so is a build under test (the daemon creates the camera nodes)
+	# PROBE_PW_LIBDIR: a folder whose libpipewire-0.3.so.0 is a build under test, for the daemon only (the link's negotiation)
+	env LD_PRELOAD="$SHIM" ${PROBE_SPA_DIR:+SPA_PLUGIN_DIR=$PROBE_SPA_DIR} ${PROBE_PW_LIBDIR:+LD_LIBRARY_PATH=$PROBE_PW_LIBDIR} \
+		pipewire >"$RUN/pipewire.log" 2>&1 &
 	echo $! >>"$RUN/pids"
 	waitfor 20 pw-cli info 0 || { echo "pipewire did not start"; cat "$RUN/pipewire.log"; exit 1; }
 	wireplumber >"$RUN/wireplumber.log" 2>&1 &
@@ -58,6 +61,13 @@ EOF
 	plug 33 cam-modes "Virtual camera modes"
 	plug 34 cam-vaio "Integrated Camera"
 	plug 35 cam-held "Virtual camera held"
+	# which V4L2 plugin the daemon loaded (the installed one, or PROBE_SPA_DIR's build under test), with its sum
+	local pwpid lib
+	pwpid=$(sed -n 2p "$RUN/pids")
+	lib=$(grep -o '/[^ ]*libspa-v4l2.so' "/proc/$pwpid/maps" | sort -u | head -1)
+	echo "== PipeWire's V4L2 plugin: ${lib:-not loaded} $(sha256sum "$lib" 2>/dev/null | cut -c1-16)" | tee -a "$ROWS"
+	lib=$(grep -o '/[^ ]*libpipewire-0.3.so[.0-9]*' "/proc/$pwpid/maps" | sort -u | head -1)
+	echo "== PipeWire's library in the daemon: ${lib:-not found} $(sha256sum "$lib" 2>/dev/null | cut -c1-16)" | tee -a "$ROWS"
 }
 
 node_id() { pw-cli ls Node | python3 -c "
@@ -407,7 +417,7 @@ row_watch() {
 }
 
 set_by() { # set_by MARK PROCESS: the last mode PROCESS set on video33 after MARK ("MJPG 2592x1944"), empty when none yet
-	after_mark "$1" 33 | grep "^$2 [0-9]* S_FMT" | tail -1 | cut -d' ' -f4-
+	after_mark "$1" 33 | grep "^$2 [0-9]* S_FMT" | tail -1 | cut -d' ' -f4,5
 }
 who_gets() { # who_gets LABEL WANT: what a Qt program and a PipeWire program negotiate with the camera now, against the camera's mode
 	local want=$2 q p pid
@@ -553,6 +563,130 @@ row_retry() {
 	wait "$pid" 2>/dev/null
 	[ "$m" = "MJPG 2592 1944 15" ]
 	row retry-unit-applies-once-the-device-answers $? "mode $m; $(grep cam-modes "$RUN/retry-watch.log" | tr '\n' '|' | head -c 300)"
+}
+
+# Row 682: the mode each kind of program gets from a camera whose mode the session set, against what the program asked.
+# One fresh state per program (the unit's apply after a plug-in), then the program, then the mode the camera holds.
+# QT_PRELOAD (a library preloaded into the Qt programs) and PROBE_SPA_DIR (PipeWire's plugin folder) try a route.
+session_state() { # session_state never|yuyv720|mjpg720: what the unit leaves on video33 at plug-in
+	clear_all
+	CLI default cam-modes >/dev/null 2>&1
+	replug 33 cam-modes "Virtual camera modes"
+	case $1 in
+	yuyv720) CLI mode cam-modes YUYV 1280x720 10 >/dev/null 2>&1 ;;
+	mjpg720) CLI mode cam-modes MJPG 1280x720 30 >/dev/null 2>&1 ;;
+	esac
+	[ "$1" = never ] || replug 33 cam-modes "Virtual camera modes"
+	CLI apply cam-modes >/dev/null 2>&1
+}
+QTPRE() { env LD_PRELOAD="$SHIM${QT_PRELOAD:+ $QT_PRELOAD}" QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software "$@"; }
+PWSRC="pipewiresrc target-object=cam-modes num-buffers=1"
+PWPROPS="props,media.type=Video,media.category=Capture,media.role=Camera"
+ask_run() { # ask_run KIND: the program of that kind, asking for no mode unless its name says own
+	case $1 in
+	qt-probe) QTPRE "$RUN/probes/qt-probe" /dev/video33 ;;
+	qt-own) QTPRE "$RUN/probes/qt-probe" /dev/video33 YUYV:640x480 ;;
+	qt-declarative-camera) QTPRE timeout 12 /usr/lib/x86_64-linux-gnu/qt6/examples/multimedia/declarative-camera/declarative-camera ;;
+	qrca) QTPRE timeout 12 qrca ;;
+	kamoso) env -u QT_QUICK_BACKEND QT_QPA_PLATFORM=xcb LIBGL_ALWAYS_SOFTWARE=1 timeout 20 xvfb-run -a -s "-screen 0 1280x800x24" kamoso ;;
+	gst-pipewiresrc) gst-launch-1.0 -q $PWSRC stream-properties="$PWPROPS" ! fakesink ;;
+	gst-pipewiresrc-raw) gst-launch-1.0 -q $PWSRC stream-properties="$PWPROPS" ! video/x-raw ! fakesink ;;
+	gst-pipewiresrc-own) gst-launch-1.0 -q $PWSRC stream-properties="$PWPROPS" ! "video/x-raw,format=YUY2,width=640,height=480,framerate=30/1" ! fakesink ;;
+	gst-pipewiresrc-rawjpeg) gst-launch-1.0 -q $PWSRC stream-properties="$PWPROPS" ! "video/x-raw;image/jpeg" ! fakesink ;;
+	gst-pipewiresrc-jpegraw) gst-launch-1.0 -q $PWSRC stream-properties="$PWPROPS" ! "image/jpeg;video/x-raw" ! fakesink ;;
+	portal) python3 -I /rig/portal/portal-client.py cam-modes ;;
+	portal-raw) python3 -I /rig/portal/portal-client.py cam-modes video/x-raw ;;
+	v4l2-ctl) env LD_PRELOAD="$SHIM" v4l2-ctl -d /dev/video33 --get-fmt-video --get-parm ;;
+	ffmpeg) env LD_PRELOAD="$SHIM" ffmpeg -hide_banner -nostdin -f v4l2 -i /dev/video33 -frames:v 1 -f null - ;;
+	gst-v4l2src) env LD_PRELOAD="$SHIM" gst-launch-1.0 -q v4l2src device=/dev/video33 num-buffers=1 ! fakesink ;;
+	esac
+}
+ask_one() { # ask_one KIND STATE ASKED: PASS when the camera ends at the session's mode (asked none) or at the program's own
+	local kind=$1 state=$2 asked=$3 session got rc lines want s=GAP
+	session_state "$state"
+	session=$(modeof cam-modes)
+	mark "$kind-$state" 33
+	timeout 40 bash -c "$(declare -f ask_run QTPRE); RUN='$RUN' SHIM='$SHIM' QT_PRELOAD='${QT_PRELOAD:-}' PWSRC='$PWSRC' PWPROPS='$PWPROPS' ask_run $kind" >"$RUN/ask-$kind-$state.txt" 2>&1
+	rc=$?
+	got=$(modeof cam-modes)
+	lines=$(after_mark "$kind-$state" 33 | grep -E 'S_FMT|S_PARM' | sed 's/^\([^ ]*\) [0-9]* /\1 /' | tr '\n' ';')
+	want=$session
+	[ "$asked" = none ] || want=$asked
+	[ "$got" = "$want" ] && s=PASS
+	printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$kind" "$state" "$session" "$asked" "$got" "$rc" "${lines:-nothing set}" >>"$RUN/asked.tsv"
+	echo "$s ask-$kind-$state: session [$session] asked [$asked] got [$got] exit $rc; set: ${lines:-nothing}" | tee -a "$ROWS"
+}
+start_portal() { # xdg-desktop-portal on the rig's bus, with a stand-in Access backend (its Camera portal needs one)
+	[ -f "$RUN/portal.pid" ] && return 0
+	mkdir -p "$RUN/portal-dir"
+	printf '[portal]\nDBusName=org.freedesktop.impl.portal.desktop.rig\nInterfaces=org.freedesktop.impl.portal.Access;\n' >"$RUN/portal-dir/rig.portal"
+	printf '[preferred]\ndefault=rig\n' >"$RUN/portal-dir/portals.conf"
+	python3 -I /rig/portal/access-standin.py >"$RUN/access-standin.log" 2>&1 &
+	echo $! >>"$RUN/pids"
+	waitfor 10 grep -q owns "$RUN/access-standin.log" || echo "access stand-in did not start" | tee -a "$ROWS"
+	env XDG_DESKTOP_PORTAL_DIR="$RUN/portal-dir" XDG_DESKTOP_PORTAL_TEST_APP_INFO_KIND=host \
+		XDG_DESKTOP_PORTAL_TEST_HOST_APPID=org.sparkystereo.rig.PortalClient \
+		/usr/libexec/xdg-desktop-portal --replace --verbose >"$RUN/xdg-desktop-portal.log" 2>&1 &
+	echo $! >>"$RUN/pids"
+	echo $! >"$RUN/portal.pid"
+	waitfor 15 sh -c 'gdbus introspect --session --dest org.freedesktop.portal.Desktop --object-path /org/freedesktop/portal/desktop | grep -q org.freedesktop.portal.Camera' ||
+		echo "the Camera portal is not exported" | tee -a "$ROWS"
+}
+row_asked() {
+	start_portal
+	printf 'kind\tstate\tsession mode\tasked\tgot\texit\tset on the camera, by process\n' >"$RUN/asked.tsv"
+	local k st
+	for st in never yuyv720 mjpg720; do
+		for k in ${ASK_KINDS:-qt-probe qt-declarative-camera qrca kamoso gst-pipewiresrc gst-pipewiresrc-raw portal portal-raw ffmpeg gst-v4l2src}; do
+			ask_one "$k" "$st" none
+		done
+		ask_one qt-own "$st" "YUYV 640 480 30"
+		ask_one gst-pipewiresrc-own "$st" "YUYV 640 480 30"
+	done
+}
+node_state() { # node_state NAME: the node's info.state (running, idle, suspended, error, creating)
+	pw-dump 2>/dev/null | python3 -c "
+import json,sys
+for o in json.load(sys.stdin):
+    i=o.get('info') or {}
+    if (i.get('props') or {}).get('node.name')=='$1': print(i.get('state'))"
+}
+row_left() { # what one program's own mode leaves for the next program that asks none, and the unit's apply in between
+	local m1 m2 m3 m4
+	session_state never
+	ask_run_here() { bash -c "$(declare -f ask_run QTPRE); RUN='$RUN' SHIM='$SHIM' QT_PRELOAD='${QT_PRELOAD:-}' PWSRC='$PWSRC' PWPROPS='$PWPROPS' ask_run $1" >>"$RUN/left.txt" 2>&1; }
+	ask_run_here gst-pipewiresrc-own
+	m1=$(modeof cam-modes)
+	# the signal a unit can take for "the camera was released": the node's state after its last client left
+	local t0 t1
+	t0=$(date +%s%N)
+	local i=0
+	while [ "$(node_state cam-modes)" != suspended ] && [ $i -lt 75 ]; do sleep 0.2; i=$((i + 1)); done
+	t1=$(date +%s%N)
+	echo "RELEASE node cam-modes: $(node_state cam-modes) $(((t1 - t0) / 1000000)) ms after the client's end" | tee -a "$ROWS"
+	ask_run_here qt-probe
+	m2=$(modeof cam-modes)
+	ask_run_here gst-pipewiresrc-own
+	ask_run_here gst-pipewiresrc
+	m3=$(modeof cam-modes)
+	ask_run_here gst-pipewiresrc-own
+	CLI apply cam-modes >/dev/null 2>&1
+	ask_run_here qt-probe
+	m4=$(modeof cam-modes)
+	echo "LEFT session [MJPG 2592 1944 15]; after a program's own YUYV 640x480: [$m1]; then Qt asking none: [$m2]; then PipeWire asking none: [$m3]; own again, the unit's apply, then Qt asking none: [$m4]" | tee -a "$ROWS"
+}
+row_wprule() { # a property a WirePlumber rule could put on the camera node at its creation: no V4L2 source property names a mode
+	unplug 33 cam-modes
+	pw-cli create-node spa-node-factory '{ factory.name=api.v4l2.source node.name=cam-modes node.description="Virtual camera modes" api.v4l2.path="/dev/video33" object.path="v4l2:/dev/video33" media.class="Video/Source" media.role=Camera object.linger=true node.param.Format={ mediaType=video mediaSubtype=mjpg size={ width=2592 height=1944 } framerate={ num=15 denom=1 } } }' >>"$RUN/nodes.log" 2>&1
+	waitfor 10 sh -c "[ -n \"\$(pw-cli ls Node | grep 'node.name = \"cam-modes\"')\" ]"
+	CLI default cam-modes >/dev/null 2>&1
+	mark wprule 33
+	gst-launch-1.0 -q $PWSRC stream-properties="$PWPROPS" ! fakesink >"$RUN/wprule.txt" 2>&1
+	local p
+	p=$(set_by wprule pipewire)
+	echo "WPRULE node created with node.param.Format (MJPG 2592x1944 at 15): PipeWire set [$p]; daemon: $(grep -i "node param" "$RUN/pipewire.log" | tail -1)" | tee -a "$ROWS"
+	unplug 33 cam-modes
+	plug 33 cam-modes "Virtual camera modes"
 }
 
 case $PHASE in

@@ -8,7 +8,11 @@
 // videoN.cfg, one line each:
 //   card TEXT | bus TEXT | busy (set-format answers EBUSY: another program streams)
 //   format FOURCC DESCRIPTION            the formats in the driver's order; MJPG is flagged compressed
-//   size WxH [R1,R2,...]                 a size of the last format, its frame rates (the format's "rate" lines when none)
+//   size WxH [R1,R2,...] [default=R]     a size of the last format, its frame rates (the format's "rate" lines when none) and
+//                                        the rate VIDIOC_S_FMT gives it (the first listed when not named): uvcvideo's S_FMT
+//                                        resets the frame interval to the frame's dwDefaultFrameInterval (uvc_v4l2_try_format,
+//                                        "Use the default frame interval"), so a program that sets the format it already has
+//                                        and no frame rate gets that rate
 //   rate R                               a frame rate of the last format
 //   ctrl NAME TYPE MIN MAX STEP DEFAULT [OPTION...] [MENUITEM...]
 //     TYPE: int bool menu button int64 u8 (u8 is an array: HAS_PAYLOAD)
@@ -55,6 +59,7 @@ struct fmt {
     int nsizes;
     int w[MAXSIZE], h[MAXSIZE];
     int srates[MAXSIZE][6], nsrates[MAXSIZE];
+    int sdefault[MAXSIZE]; // the frame rate S_FMT gives this size (0: the first listed)
     int nrates;
     int rates[6];
 };
@@ -165,7 +170,15 @@ static int load_cfg(struct dev *d, const char *path)
         } else if (!strcmp(a, "size") && cf && cf->nsizes < MAXSIZE) {
             sscanf(strtok_r(NULL, " ", &save), "%dx%d", &cf->w[cf->nsizes], &cf->h[cf->nsizes]);
             const char *r = strtok_r(NULL, " ", &save);
+            cf->sdefault[cf->nsizes] = 0;
+            if (r && !strncmp(r, "default=", 8)) {
+                cf->sdefault[cf->nsizes] = atoi(r + 8);
+                r = NULL;
+            }
             if (r) parse_rates(r, cf->srates[cf->nsizes], &cf->nsrates[cf->nsizes]);
+            const char *dflt = strtok_r(NULL, " ", &save);
+            if (dflt && !strncmp(dflt, "default=", 8))
+                cf->sdefault[cf->nsizes] = atoi(dflt + 8);
             cf->nsizes++;
         } else if (!strcmp(a, "rate") && cf && cf->nrates < 6) cf->rates[cf->nrates++] = atoi(strtok_r(NULL, " ", &save));
         else if (!strcmp(a, "ctrl") && d->nctrls < MAXCTRL) {
@@ -462,11 +475,14 @@ int ioctl(int fd, unsigned long req, ...)
             for (int s = 0; s < d->fmts[fi].nsizes; s++)
                 if ((int)f->fmt.pix.width == d->fmts[fi].w[s] && (int)f->fmt.pix.height == d->fmts[fi].h[s]) {
                     d->curfmt = d->fmts[fi].fourcc; d->curw = d->fmts[fi].w[s]; d->curh = d->fmts[fi].h[s];
+                    // uvcvideo: S_FMT probes with the frame's default interval, whatever the rate was before
+                    d->fps = d->fmts[fi].sdefault[s] ? d->fmts[fi].sdefault[s]
+                        : d->fmts[fi].nsrates[s] ? d->fmts[fi].srates[s][0] : d->fmts[fi].rates[0];
                     f->fmt.pix.field = V4L2_FIELD_NONE;
                     f->fmt.pix.bytesperline = d->curw * 2;
                     f->fmt.pix.sizeimage = d->curw * d->curh * 2;
                     save_state(d);
-                    logline(d, "S_FMT %.4s %ux%u", (char *)&d->curfmt, d->curw, d->curh);
+                    logline(d, "S_FMT %.4s %ux%u (rate %d)", (char *)&d->curfmt, d->curw, d->curh, d->fps);
                     return 0;
                 }
         errno = EINVAL; // a real driver would adjust to the nearest size; the rig's camera is strict so a test can tell
@@ -498,6 +514,21 @@ int ioctl(int fd, unsigned long req, ...)
         errno = EINVAL;
         return -1;
     }
+    case VIDIOC_ENUMINPUT: {
+        // one camera input, as uvcvideo gives a camera without a selector unit (FFmpeg's v4l2 input asks for it)
+        struct v4l2_input *in = arg;
+        if (in->index != 0) { errno = EINVAL; return -1; }
+        memset(in, 0, sizeof *in);
+        snprintf((char *)in->name, sizeof in->name, "Camera 1");
+        in->type = V4L2_INPUT_TYPE_CAMERA;
+        return 0;
+    }
+    case VIDIOC_G_INPUT:
+        *(int *)arg = 0;
+        return 0;
+    case VIDIOC_S_INPUT:
+        if (*(int *)arg != 0) { errno = EINVAL; return -1; }
+        return 0;
     case VIDIOC_QUERYCTRL:
         errno = EINVAL; // the old interface: answered as an empty list (PipeWire's props), the extended one below is the camera's
         return -1;

@@ -798,7 +798,6 @@ Existing KWin, libkscreen, Qt and FFmpeg credits above also apply.
 | [Sparky Backup Core](https://github.com/sparkylinux/sparky-backup-core) | The packer whose pre-squashfs hook, in the edition's fork, runs Lean Code's step for the image | Paweł "pavroo" Pijanowski |
 | [BleachBit](https://www.bleachbit.org/) and its [CleanerML](https://github.com/bleachbit/cleanerml) cleaners | The cleaner format and the engine of the "System mail" cleaner (local mailboxes, dead letters and the queues of removed mail programs), written in CleanerML's style and meant to be offered back; its translations join BleachBit's own gettext catalogs | Andrew Ziem, the author, and BleachBit's contributors, among them nodiscc (named in the cleaners' copyright headers), XhmikosR and Tobias-B-Besemer (from the repository's contributor list); Debian's bleachbit maintainers for the package |
 
-
 Power/idle credits also build on KWin's existing output and workspace code: **Xaver Hugl**, **Matthias Ettrich**, **Luboš Luňák**, **Vlad Zahorodnii** and **Natalie Clarius**, as named in those files' SPDX records.
 The DPMS protocol is by **Martin Flöser**, as `plasma-wayland-protocols/src/protocols/dpms.xml` records.
 Linux's VT and sysctl interfaces remain the Linux contributors' work.
@@ -1340,7 +1339,6 @@ VLC Stereo closed with "invalid object" when Qt hid a window of its interface du
 - **ORDER 265 and 441** (VLC Stereo's X11 rig and input delivery), whose fake input client, capture and window scripts these proofs reuse.
 These projects do not endorse the edition.
 
-
 ## A film without sound says so (ORDER 579)
 
 The players that now say "This film has no sound." stand on these authors' code, named as each project's files give them: Bino by Martin Lambers; Haruna by George Florea Bănuș (with Muhammet Sadık Uğursoy); sView by Kirill Gavrilov; Dragon Player by Harald Sitter (the volume button and controls bar) and the Dragon authors; Plank Player by Aditya Mehra; VLC by VideoLAN and the VLC team; Qt Multimedia's `hasAudio` and track lists by the Qt Company and the Qt Project. Kai Uwe Broulik's merged Dragon change "Disable volume controls when media has no audio" ([merge request 99](https://invent.kde.org/multimedia/dragon/-/merge_requests/99)) was searched first and not carried, because the edition keeps the volume control usable and says why; his reading of the same problem is the reason the sentence exists in Dragon.
@@ -1402,7 +1400,6 @@ Frank Heckenbach supplied the Xspice option-default patch in Debian bug 1137518.
 VMware's driver copyright credits VMware; its source history credits Thomas Hellstrom, Jakob Bornecrantz and Zack Rusin.
 Timo Aaltonen's Debian changelog records the VMware packaging change, and Ian Forbes supplied the open upstream deprecation proposal.
 These credits describe the inspected sources and proposed carried fixes; they do not assert that new edition packages have shipped.
-
 
 The carried printing-metas source credits **Didier Raboud** in its copyright and changelog and the **Debian Printing Team** as maintainer.
 The revived apt-xapian-index source credits **Enrico Zini**, **Matteo Zandi**, **Daniel Brumbaugh Keeney** and **Daniel Gröber** in its copyright; its changelog records **Ilu**, **Olly Betts** and **Alexandre Detiste** for reintroduction, Xapian compatibility and maintenance.
@@ -1551,7 +1548,6 @@ The **Consumer Technology Association**, **International Electrotechnical Commis
 
 - **[Fraqtive](https://fraqtive.mimec.org/)** (GPL-3.0-or-later): written by **Michał Męciński** (copyright 2004 to 2015, repository github.com/mimecorg/fraqtive; its icons are based on the KDE Crystal theme by the KDE Artists). **AxeMax** sent the build patches that its master took in 2023 (pull request 6, issue 5). **Chris Tall** published an unmerged Qt 6 port of the program on 2026-06-10 in a fork (commit 55765bc4d0, `QOpenGLWidget` for the 3D view, written for macOS headers), which the search for an existing port found; its way of drawing the view was read, not carried.
 - **Debian's Fraqtive package** is maintained by **Patrick Matthäi** (Debian), whose packaging the candidate builds on; ORDER 743 rebuilds it as the edition package `0.4.8.1-1+stereo3d1+lc1` from Debian's own source, unchanged but for the two patches, and ports the program to Qt 6 in a probe only (Chris Tall's unmerged port was not read for it; the port was written from Qt 6's own documentation and compiler errors). The Qt 6 port and the stereo view of milestone 2 are written on **Michał Męciński's** program, from Qt 6's documentation and compiler errors (no code of Chris Tall's fork was carried); the probes build on **Michał Męciński's** program, on the Qt Project's `QOpenGLWidget` stereo target buffers (Qt 6.5) and on Wayland's `wp_viewporter` and `wl_subsurface` as the protocols specify them.
-
 
 ## Spirula Studio and its processing profiles
 
@@ -1910,7 +1906,6 @@ FFmpeg: Michael Niedermayer, Anton Khirnov, Reimar Doeffinger, Baptiste Coudurie
 
 GTK: Peter Mattis, Spencer Kimball, Josh MacDonald, Shawn T. Amundson, Jerome Bolliet, Damon Chaplin, Tony Gale, Jeff Garzik, Lars Hamann, Raja R Harinath, Carsten Haitzler, Tim Janik, Stefan Jeske, Elliot Lee, Raph Levien, Ian Main, Federico Mena, Paolo Molaro, Jay Painter, Manish Singh, Owen Taylor, Jonas Ådahl, Tim Bäder, Emmanuele Bassi, Chun-wei Fan, Matthias Clasen, Carlos Garnacho, Alexander Larsson, Benjamin Otte, Christian Hergert.
 
-
 ## Program catalogues in ten languages (ORDER 46)
 
 The edition's catalogue additions build on the programs and translator teams credited above. The project source and package records also name the people who maintain the affected programs and catalogue formats.
@@ -2255,3 +2250,12 @@ The first build of a tracked room that shows the desktop's own windows rests on 
 - **Variety** (Peter Levi and James Lu, Variety's `AUTHORS`; the code is upstream's, unchanged on its master `7c86c89`): the start's refresh (`reload_config`), `do_set_wp`'s `throttle` (`Util.throttle`, trailing call) and `load_history` read to find why a picture set while Variety starts is undone; the edition's fork Sparky-OS/variety, branch order677-settings-revert. Upstream's tracker searched (varietywalls/variety issues and pull requests): no report of this race.
 - **Plasma's wallpaper settings** (plasma-workspace `kcms/wallpaper/wallpapermodule.cpp`, `shell/shellcorona.cpp` `setWallpaper`, `shell/scripting/applet.cpp`) read and traced to rule them out.
 
+## "Mount this folder…" on a network folder Dolphin shows (row 681, 2026-12-10)
+
+- **The plugin and its helper live in [kio-extras](https://invent.kde.org/network/kio-extras)** (Alexander Neundorf, Harald Sitter, Méven Car and the kio-extras developers, as its sources name them); KIO's `KAbstractFileItemActionPlugin`, `KFileItemActions`, `KIO::StatJob` and `KPasswdServerClient` are KDE Frameworks' [KIO](https://invent.kde.org/frameworks/kio) (the KIO authors); the password dialog is KIO's own password server's.
+- **The mount is [rclone](https://rclone.org/)'s** (Nick Craig-Wood and the rclone contributors), packaged for Debian by the Debian Go Packaging Team; the FUSE mount goes through [libfuse](https://github.com/libfuse/libfuse)'s `fusermount3` (Miklos Szeredi, Nikolaus Rath and the libfuse contributors).
+- **Places lists rclone's mounts** through [Solid](https://invent.kde.org/frameworks/solid)'s fstab backend: `fuse.rclone` added by **Baltazár Radics** (solid merge request 186).
+- **Read and measured, not carried:** [kio-fuse](https://invent.kde.org/system/kio-fuse) by **Fabian Vogt** and **Alexander Saoutkin**, with the stable path by **Harald Sitter** (merge request 86), automount by **Chinmoy Pradhan** (90, and the open 91 and solid 276), **Joshua Howard** (95), **Solom Tamawy** (92) and **Méven Car**; KIO's `FuseMountJob` by **Ramil Nurmanov** with Méven Car; KDE's work item "Improve Network Shares Experience" (kde-linux#668, Harald Sitter); [Smb4K](https://invent.kde.org/network/smb4k) by **Alexander Reinholdt**; [cifs-utils](https://wiki.samba.org/index.php/LinuxCIFS_utils) (the Samba team and the cifs-utils contributors); sshfs (the libfuse project); davfs2 (Werner Baumann); KIO merge requests 2484 and 2485 by **Frank Gehann**; the wish in KDE bug 519086.
+- **The kernel's route (continuation 1)** runs through [polkit](https://github.com/polkit-org/polkit)'s pkexec (the polkit authors; Debian's copyright record names Red Hat, Antoine Jacoutot, Andrew Psaltis and Google among its holders) and KDE's polkit-kde-agent (the Plasma developers), Samba's kernel client through [cifs-utils](https://wiki.samba.org/index.php/LinuxCIFS_utils)' `mount.cifs` and its `PASSWD_FD` (Andrew Tridgell, Steve French, Jeff Layton and the cifs-utils contributors, as its copyright record names them) and NFS through nfs-utils' `mount.nfs` (the nfs-utils contributors); the mount moved by its descriptor uses the Linux kernel's `open_tree` and `move_mount` (the kernel's new mount API).
+- **rclone's SFTP, WebDAV and FTP backends** (Nick Craig-Wood and the rclone contributors) mount the other kinds; KIO's sftp worker in kio-extras and [libssh](https://www.libssh.org/) (Aris Adamantiadis, Andreas Schneider and the libssh contributors, as its copyright record names them) are what KIO itself uses; the known_hosts line libssh cannot read is reported as issue 378 on libssh's GitLab.
+- **The rig's servers:** [Samba](https://www.samba.org/) (the Samba Team), OpenSSH (the OpenBSD project), the Linux kernel's NFS server and nfs-utils (Steve Dickson and the nfs-utils contributors), rclone's WebDAV server, [vsftpd](https://security.appspot.com/vsftpd.html) (Chris Evans, as its copyright record names him).

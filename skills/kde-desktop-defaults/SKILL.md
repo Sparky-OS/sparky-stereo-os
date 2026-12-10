@@ -10,7 +10,8 @@ description: >-
   when a default needs a decision, a shortcut clashes, a firmware restart action is absent or refused, System
   Monitor shows every GPU as one pie, a lock screen shows only its wallpaper, a video wallpaper keeps the old
   clip, wallpaper or video content must ship in a package, an applet reports zero without an error, a notebook starts at the wrong scale, two Welcome windows
-  open, a webcam needs a page, colour vision or contrast needs checking, or a KDE patch needs CI.
+  open, a webcam needs a page, a network folder must open in every program (mount), colour vision or contrast
+  needs checking, or a KDE patch needs CI.
 ---
 
 # KDE desktop defaults
@@ -203,6 +204,11 @@ The recipe separates a configured locale, a selected dictionary and a valid chec
   - Check the actual System Monitor process, the selection, and the victim's exit; Cancel must leave the victim running.
   - Drive the registered global shortcuts, not just a direct call to the greeter's methods.
   - Use a separate client as a control, and keep the test independent of a person's running desktop.
+
+## A network folder as a real mount ("Mount this folder…")
+
+Every network folder Dolphin shows gets "Mount this folder…" in its right-click menu (kio-extras +stereo3d4, row 681): the dialog proposes `~/Network/<name>` and "Mount again at login"; Samba, SFTP, WebDAV and FTP are mounted by rclone at that folder with the password from KIO's password server (KDE Wallet) handed over through a pipe, NFS and Samba's "Faster, needs the administrator" by the kernel through a helper that asks for the administrator (polkit `auth_admin`) and checks its source, target and options itself; fish says why it cannot be mounted. Places lists every mount, "Unmount" takes it away, a sleeping NAS is waited for, a file saved while the server is away waits and its sending is said, and every failure is said in the dialog or as a notification.
+[What Dolphin, KIO, kio-fuse, Solid and Smb4K each do today, the routes per kind of folder with the server away (measured seconds and which one froze Dolphin), the timeouts chosen against a sleeping NAS, what happens to a file saved while the server is away, the administrator's helper and its refused rows, the login rows, where the password travels, the guest rig with its own file servers and a sleeping NAS, and the traps](references/network-folder-as-a-real-mount.md).
 
 ## Removable drives and scripts in Dolphin and Partition Manager
 

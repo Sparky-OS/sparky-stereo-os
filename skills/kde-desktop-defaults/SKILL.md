@@ -10,7 +10,8 @@ description: >-
   when a default needs a decision, a shortcut clashes, a firmware restart action is absent or refused, System
   Monitor shows every GPU as one pie, a lock screen shows only its wallpaper, a video wallpaper keeps the old
   clip, wallpaper or video content must ship in a package, an applet reports zero without an error, a notebook starts at the wrong scale, two Welcome windows
-  open, a webcam needs a page, colour vision or contrast needs checking, or a KDE patch needs CI.
+  open, a webcam needs a page, a Samba share must open in every program (mount), colour vision or contrast
+  needs checking, or a KDE patch needs CI.
 ---
 
 # KDE desktop defaults
@@ -202,6 +203,11 @@ The recipe separates a configured locale, a selected dictionary and a valid chec
   - Check the actual System Monitor process, the selection, and the victim's exit; Cancel must leave the victim running.
   - Drive the registered global shortcuts, not just a direct call to the greeter's methods.
   - Use a separate client as a control, and keep the test independent of a person's running desktop.
+
+## A network folder as a real mount ("Mount this folder…")
+
+A Samba share Dolphin shows gets "Mount this folder…" in its right-click menu (kio-extras +stereo3d3, row 681): the dialog proposes `~/Network/<name>` and "Mount again at login", the user unit `kio-mount-folder@.service` mounts it with rclone at that folder with the password taken from KIO's password server (KDE Wallet), Places lists it, and "Unmount" takes it away; every failure is said in the dialog or as a notification.
+[What Dolphin, KIO, kio-fuse, Solid and Smb4K each do today, the routes per kind of folder with the server away (measured seconds and which one froze Dolphin), where the password travels and how that is proved, the guest rig with its own file servers, and the traps](references/network-folder-as-a-real-mount.md).
 
 ## Removable drives and scripts in Dolphin and Partition Manager
 

@@ -34,6 +34,7 @@
 #include <sys/epoll.h>
 #include <sys/ioctl.h>
 #include <sys/mman.h>
+#include <sys/stat.h>
 #include <sys/timerfd.h>
 #include <time.h>
 #include <unistd.h>
@@ -320,7 +321,10 @@ static int vopen(const char *path, int flags, int mode, int *handled)
     // A real camera's descriptor reads /dev/videoN in /proc/PID/fd; the shim's own is /dev/null. When the rig made the node
     // (VCAM_LINK_TARGET=char), an O_PATH descriptor of it is held for as long as the camera is open: O_PATH opens no device,
     // so the container's device rules allow it, and a reader of /proc (the Camera page's in-use line) finds the program.
-    d->pathfd = real_open(path, O_PATH | O_CLOEXEC);
+    // When the rig made the node a regular file (VCAM_LINK_TARGET=file), it is opened for real instead, so the kernel's
+    // inotify sees this program's open and close of /dev/videoN as it does a real camera's
+    struct stat st;
+    d->pathfd = real_open(path, (stat(path, &st) == 0 && S_ISREG(st.st_mode) ? O_RDONLY : O_PATH) | O_CLOEXEC);
     d->timer = timerfd_create(CLOCK_MONOTONIC, TFD_NONBLOCK | TFD_CLOEXEC);
     d->num = num;
     load_cfg(d, cfg);

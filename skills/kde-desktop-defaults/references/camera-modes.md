@@ -57,6 +57,19 @@ The release rule: after a program's own YUYV 640x480 through PipeWire, the node 
 
 The link step (PipeWire's link taking the held mode before the client's order) was not built: no measured program needs it. The browser and OBS name a size or format of their own, and the raw-only clients cannot take a Motion-JPEG mode in any order.
 
+## Raw-only programs and PipeWire's own converter (continuation 2)
+
+A program that takes only uncompressed video (Kamoso's viewfinder, OBS, a raw portal client) cannot take a Motion-JPEG mode, and a camera's best mode usually is one. The engine's own answer would be PipeWire's video adapter with its FFmpeg converter, read in 1.6.12 and on PipeWire's and WirePlumber's main branches on 2026-12-10:
+
+- `spa/plugins/videoconvert/videoconvert-ffmpeg.c` (Wim Taymans, 2022) decodes Motion-JPEG (and H.264) to raw video with libavcodec and scales with libswscale; `videoadapter.c` (Wim Taymans, 2019) loads a converter only when the node's properties name one (`video.adapt.converter`, for example `video.convert.ffmpeg`).
+- It is built only when PipeWire is configured with FFmpeg (`spa/plugins/videoconvert/meson.build`: `if avcodec_dep.found() and avutil_dep.found() and swscale_dep.found()`, found only with `-Dffmpeg=enabled` or `-Dpw-cat-ffmpeg=enabled`). Debian's `debian/rules` and ours pass `-Dffmpeg=disabled`: the published `libspa-videoconvert.so` holds `video.adapt` and `video.convert.dummy` only and links nothing but libc.
+- WirePlumber 0.5.19 makes a camera's node with `spa-node-factory` (`monitors/v4l2/create-node.lua`), not with the adapter, so even a built converter is not in a camera node's path; WirePlumber's master is the same.
+- So the converter needs PipeWire rebuilt with libavcodec63, libavutil61, libswscale10 and libavfilter12 (the edition's FFmpeg 9.1, also for the i386 twins) and the camera nodes made through the adapter with a converter named: the row's stop rule; decided in review, not built. What Kamoso's own camerabin would need instead: milestone 2's patch (the source in a bin with `decodebin`) fails inside camerabin, so either a decoder through `wrappercamerabinsrc`'s `video-source-filter` (which Kamoso already uses for its effects) or a viewfinder pipeline of its own.
+
+## The direct-open rule (continuation 2)
+
+A program that opens the camera's device itself (Qt Multimedia's V4L2 camera, FFmpeg) leaves its own mode there. The unit's watch asks the kernel for each camera device's closes (`inotify`, `IN_CLOSE_WRITE` and `IN_CLOSE_NOWRITE`); after another process's close, when the camera's node is not awake and no process holds the device (`/proc/PID/fd`), it sets the session's mode again; never while a holder remains. Its own opens are closes too: their events are read and dropped right after its own work.
+
 ## The routes tried, as probes (not packages)
 
 Each probe was run on the same rows, with a control built the same way without the change (its rows equal the published ones), and the run prints the path and sum of the library the daemon loaded.

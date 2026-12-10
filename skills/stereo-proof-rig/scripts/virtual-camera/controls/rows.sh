@@ -878,6 +878,58 @@ for o in json.load(sys.stdin):
 		echo "DECODEBIN serial $serial [$chain]: exit $?; $(after_mark "decodebin-$chain" 33 | grep -E 'S_FMT|STREAMON' | cut -d' ' -f3- | tr '\n' ';'); $(tail -1 "$RUN/decodebin.txt" | cut -c1-120)" | tee -a "$ROWS"
 	done
 }
+row_direct_release() { # 0.1.4 (row 682 c2): a program that opened the device itself ends; the unit puts the mode back (VCAM_LINK_TARGET=file)
+	session_state never
+	LD_PRELOAD=$SHIM sparky-stereo-camera watch >"$RUN/direct-watch.log" 2>&1 &
+	local wpid=$! m1 m2 m3 m4 hold
+	waitfor 20 grep -q "camera cam-modes:.*saved settings applied" "$RUN/direct-watch.log"
+	# while another process holds the device, nothing is set
+	sleep 30 </dev/video33 &
+	hold=$!
+	QT_PROBE_HOLD_MS=1500 QTPRE "$RUN/probes/qt-probe" /dev/video33 YUYV:640x480 >"$RUN/direct-own.txt" 2>&1
+	sleep 3
+	m1=$(modeof cam-modes)
+	kill "$hold" 2>/dev/null
+	wait "$hold" 2>/dev/null
+	waitfor 10 grep -q "cam-modes: released" "$RUN/direct-watch.log"
+	m2=$(modeof cam-modes)
+	[ "$m1" = "YUYV 640 480 30" ] && [ "$m2" = "MJPG 2592 1944 15" ]
+	row direct-release-waits-for-every-holder $? "after a Qt program's own YUYV 640x480 with another holder: [$m1]; holder gone: [$m2]"
+	# without another holder: the program's close alone, then the next Qt program that asks for none
+	QT_PROBE_HOLD_MS=1500 QTPRE "$RUN/probes/qt-probe" /dev/video33 YUYV:640x480 >>"$RUN/direct-own.txt" 2>&1
+	waitfor 10 sh -c "[ \$(grep -c 'cam-modes: released' '$RUN/direct-watch.log') -ge 2 ]"
+	m3=$(modeof cam-modes)
+	mark direct-next 33
+	QTPRE "$RUN/probes/qt-probe" /dev/video33 >"$RUN/direct-next.txt" 2>&1
+	m4=$(set_by direct-next qt-probe)
+	kill "$wpid" 2>/dev/null
+	wait "$wpid" 2>/dev/null
+	[ "$m3" = "MJPG 2592 1944 15" ] && [ "$m4" = "MJPG 2592x1944" ]
+	row direct-release-next-program-gets-the-session-mode $? "after the program's close: [$m3]; the next Qt program set [$m4]; watch: $(grep released "$RUN/direct-watch.log" | tr '\n' '|' | cut -c1-240)"
+}
+row_inuse_browser() { # the Camera page's line while the Stereo Browser has the camera (row 682 c2)
+	unplug 30 cam-imac; unplug 31 cam-a10; unplug 32 cam-flags; unplug 34 cam-vaio; unplug 35 cam-held
+	local st out pid prof
+	for st in never yuyv720; do
+		session_state "$st"
+		prof=$RUN/browser-inuse-$st
+		mkdir -p "$prof"
+		printf 'user_pref("media.navigator.permission.disabled", true);\nuser_pref("media.webrtc.camera.allow-pipewire", true);\nuser_pref("browser.dom.window.dump.enabled", true);\n' >"$prof/user.js"
+		printf '<!DOCTYPE html><script>navigator.mediaDevices.getUserMedia({video: true}).then(s => dump("GUM OK " + s.getVideoTracks()[0].label + "\\n"));</script>' >"$RUN/gum-hold.html"
+		timeout 40 sparky-stereo-browser --headless --no-remote --profile "$prof" "file://$RUN/gum-hold.html" >"$RUN/browser-inuse-$st.txt" 2>&1 &
+		pid=$!
+		waitfor 30 grep -q "^GUM OK" "$RUN/browser-inuse-$st.txt" || true
+		sleep 2
+		out=$(KCM uses inuse 2>/dev/null | grep '^inuse')
+		kill "$pid" 2>/dev/null
+		pkill -f "browser-inuse-$st" 2>/dev/null
+		wait "$pid" 2>/dev/null
+		echo "$out" | grep -q "is in use by"
+		row "inuse-browser-$st" $? "$out"
+	done
+	plug 30 cam-imac "FaceTime HD Camera"; plug 31 cam-a10 "EasyCamera"; plug 32 cam-flags "Virtual camera flags"
+	plug 34 cam-vaio "Integrated Camera"; plug 35 cam-held "Virtual camera held"
+}
 row_wprule() { # a property a WirePlumber rule could put on the camera node at its creation: no V4L2 source property names a mode
 	unplug 33 cam-modes
 	pw-cli create-node spa-node-factory '{ factory.name=api.v4l2.source node.name=cam-modes node.description="Virtual camera modes" api.v4l2.path="/dev/video33" object.path="v4l2:/dev/video33" media.class="Video/Source" media.role=Camera object.linger=true node.param.Format={ mediaType=video mediaSubtype=mjpg size={ width=2592 height=1944 } framerate={ num=15 denom=1 } } }' >>"$RUN/nodes.log" 2>&1

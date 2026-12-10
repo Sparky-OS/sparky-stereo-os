@@ -2,7 +2,8 @@
 # picks the flat 3440x1440 picture (PIC, from /pics) in Stereo Image; then the wallpaper's settings open as a person opens
 # them outside the desktop (kcmshell6 kcm_wallpaper, the page System Settings shows); the page's tree is read through
 # AT-SPI (the layer's "Enable 3D" check box and the "3D Input Format" button). STEP=enable3d: "Enable 3D" unticked and
-# Apply pressed, as a person does; STEP=notmono: the "3D Input Format" menu opened and "Not 3D" chosen, then Apply.
+# Apply pressed, as a person does; STEP=notmono: the "3D Input Format" menu opened and "Not 3D" chosen, then Apply;
+# STEP=menu (menu-off: "Enable 3D" unticked first): the menu opened and its "Swap left and right eyes" item read.
 # The desktop's settings, the per-file store and a capture of the output after each. Made to finish inside the row's 60 s.
 mkdir -p "$HOME/Pictures"
 pic=$HOME/Pictures/$(basename "$PIC")
@@ -33,6 +34,19 @@ notmono)
 	sleep 1
 	python3 /lane/atspi.py press kcmshell6 button "~Apply" > "$CASE/press-apply.txt" 2>&1
 	mark "pressed Apply: $?" ;;
+menu|menu-off)
+	# the "3D Input Format" menu opened (with "Enable 3D" unticked first for menu-off, not applied): is
+	# "Swap left and right eyes" offered? The layer offers it for a picture its program shows as a pair (shownAsPair).
+	if [ "$STEP" = menu-off ]; then
+		python3 /lane/atspi.py press kcmshell6 "check box" "~3D" > "$CASE/press-enable3d.txt" 2>&1; mark "unticked Enable 3D: $?"
+		sleep 1
+	fi
+	python3 /lane/atspi.py press kcmshell6 button "~3D" > "$CASE/press-menu.txt" 2>&1; mark "opened the menu: $?"
+	sleep 1
+	python3 /lane/atspi.py extents kcmshell6 "menu item" "Swap left and right eyes" > "$CASE/swap-item.txt" 2>&1
+	mark "swap item: $(head -1 "$CASE/swap-item.txt" | grep -o 'enabled [A-Za-z]*')"
+	python3 /lane/atspi.py tree kcmshell6 > "$CASE/menu-tree.txt" 2>&1
+	python3 /lane/capture.py "$CASE/capture-menu.png" > "$CASE/capture-menu.json" 2>&1 ;;
 esac
 sleep 4
 settings > "$CASE/settings.txt"

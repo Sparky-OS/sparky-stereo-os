@@ -93,7 +93,10 @@ the layer's policy off for itself. So a wallpaper type shows media and carries t
 - **The chosen picture's "3D Input Format":** `Stereo.FileChoice { sources: [picture] }` and
   `Stereo.FileChoiceMenu { choice: ... }` opened by a button whose text is `fileChoice.title`; the choice goes to the
   layer's per-file store (never the picture); its `changed()` bumps a setting (`FileChoiceRevision`) so the desktop
-  decodes the picture again when the settings are applied. The page can open in `kcmshell6 kcm_wallpaper`, a process
+  decodes the picture again when the settings are applied. `shownAsPair` is what the desktop shows: the layer offers
+  "Swap left and right eyes" only for a file its program shows as a pair, so the page asks the plugin
+  (`StereoFiles.showsAsPair(picture, Enable3D)`: off, or Variety's `mono`, is the file as it is; else the item's own
+  call, `Picture::load` on a stereo output with the packing the wallpaper passes) and reads it again after each choice. The page can open in `kcmshell6 kcm_wallpaper`, a process
   other than plasmashell (measured there), so the desktop learns of a change through its settings, not a signal.
 - **A program that knows where a picture came from says so:** Stereo Variety writes the Stereo3DLayout word for one
   picture, `mono`, for a picture of a source it knows to be flat (Bing, NASA's picture of the day, Earth View,
@@ -109,7 +112,7 @@ The look's move asks the layer itself, through plasma-stereo-wallpaper's `/usr/l
 
 **The worked example: a flat ultrawide photograph (3440x1440, 2.39:1, no mark)**, measured on 2026-12-10 (1920x1080,
 both outputs, rows-flat.sh, every row inside 60 s), the accepted set (Stereo Image 0.1.1-3, look 20261210.679.2,
-variety +stereo3d5) against the new one (0.1.1-4, look 20261210.679.4, variety +stereo3d6):
+variety +stereo3d5) against the new one (0.1.1-5, look 20261210.679.4, variety +stereo3d6):
 
 | How the picture got there | Accepted set | New set |
 |---|---|---|
@@ -135,5 +138,6 @@ anaglyph) is moved with `Enable3D=false` too, and shows its red background on a 
 - **Symptom:** the left and right views of a package pair score the same against an eye (2.7 and 2.7). **Cause:** two views of one scene differ only by their parallax. **Fix:** read the shift: an eye that matches a view at the plane's own shift shows that view. **Found by:** the published and new rows giving equal scores and different shifts.
 - **Symptom:** a pair's lookup works for one screen size and not another. **Cause:** a name derived from the flat picture's size. **Fix:** list the package's `contents/stereo` and choose by Plasma's distance on the view. **Found by:** the 1920x1080 row staying flat while the 3840x2160 row showed the pair.
 - **Symptom:** on a 3D output an account's own flat picture on Stereo Image shows black borders and each eye a different colouring, while Plasma's Image showed it flat on the account's colour. **Cause:** the stereo layer took the unmarked picture's yellow and blue stripes for an amber-blue anaglyph (`detectAnaglyph()`) and decoded it; a picture from 2:1 to 3.6:1 is taken as side by side by its shape the same way. **Fix:** the move keeps the desktop's flat look (`Enable3D=false` where the layer's decision is `pair shape` or `pair detection`), and the person corrects a picture with its 3D Input Format; the detector's false positive is the layer's own (queue row 1145). **Found by:** `layer-probe.sh` on the account's picture, the same stripes in grey, two pictures whose halves differ (4:3 and 2:1) and a marked pair: only the coloured stripes (`Detection`) and the 2:1 picture (`Shape`) became pairs.
+- **Symptom:** the settings page's "3D Input Format" menu never offers "Swap left and right eyes", not even for a pair the desktop shows in 3D. **Cause:** the page set the layer's `FileChoice.shownAsPair` to false; the layer enables the swap only for a file its program shows as a pair (or one with a kept swap). **Fix:** tell the layer what the desktop shows (`showsAsPair`, above). **Found by:** reading `FileChoiceList::refresh()` (`m_swapEnabled`) while checking the page against the contract's corrections "for every media file shown in 3D"; the rig reads the item's state through AT-SPI (`rows-settings.sh` with `MENU=1`).
 - **The lane's own detour (rows 677 and 676, continuations 4 and 5).** A rule of ours, "a picture without a mark is flat" on the wallpaper, would have overridden the layer's policy for one program, and a proposed `contentDecides` switch would have turned the layer's checks off for it; both contradict Daniel's order (the shape is the last safety net; one policy in the layer; a false pair is corrected per file). The lane saw the conflict in the layer's own comment, built neither, and asked. **How to apply:** before a program decides "pair or flat" itself, read the layer's order and give the program the layer's options (Enable 3D, the 3D Input Format) and its own declarations (a mark, a program's word); never a switch of the policy.
 - **Symptom:** a rig's unmarked control pair, drawn with saturated red objects on a blue sky, shows each eye a different colouring instead of two views. **Cause:** the layer's anaglyph detection runs before the shape and took the colours for an anaglyph. **Fix:** draw rig pictures in muted colours and check the layer's decision with `layer-probe.sh` before a row. **Found by:** the first red control row.

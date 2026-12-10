@@ -188,7 +188,7 @@ Check both the bytes and a reader round trip: an unmarked `.jps` can reopen corr
 
 ## Stereo pairs as the desktop's wallpaper (rows 676 and 677)
 
-[Stereo pairs as the desktop's wallpaper](references/wallpaper-pairs.md): a wallpaper package's pair found at any screen size by Plasma's own distance rule, the file's mark (sTER, the JPS descriptor, MPO's disparity type, then Variety's XMP word) deciding the eye order in every reader and writer, what Stereo Variety hands each wallpaper type (the pair on Stereo Image, the flat copy or a left view on Image, one picture per package), how Stereo Image decides a pair (Daniel's order: the mark, the person's choice, the shape as the last safety net) and the options it carries for a false pair ("Enable 3D", "3D Input Format", Variety's word `mono` for a flat source), a flat ultrawide picture as the worked example, the measured rows and six traps.
+[Stereo pairs as the desktop's wallpaper](references/wallpaper-pairs.md): a wallpaper package's pair found at any screen size by Plasma's own distance rule, the file's mark (sTER, the JPS descriptor, MPO's disparity type, then Variety's XMP word) deciding the eye order in every reader and writer, what Stereo Variety hands each wallpaper type (the pair on Stereo Image, the flat copy or a left view on Image, one picture per package), how Stereo Image decides a pair (Daniel's order: the mark, the person's choice, the shape as the last safety net) and the options it carries for a false pair ("Enable 3D", "3D Input Format", Variety's word `mono` for a flat source), a flat ultrawide picture as the worked example, the measured rows and seven traps.
 
 ## Animated stereo theme icons
 

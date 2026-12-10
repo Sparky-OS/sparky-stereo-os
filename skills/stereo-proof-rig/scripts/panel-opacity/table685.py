@@ -49,5 +49,12 @@ for case in sorted(d for d in os.listdir(rows) if os.path.isdir(os.path.join(row
             eyes = f"{fr['eye_difference_own_px']['black']}, {fr['eye_difference_own_px']['white']}; {mm['eye_difference_own_px']['black']}, {mm['eye_difference_own_px']['white']} of {mm['panel_own_px']}, shift {mm.get('shift_right_minus_left')} ({mm.get('shift_error')})"
         lines.append(f"| {case} | {p['location']} | {p['opacity']} | {before.get(key, 'new account')}, {after} | {'yes' if st['update685'] else 'no'} | {fa} | {ma} | {eyes} | {ex} |")
     out[case] = a
+lines += ["", "| Row | Desktops at the end: wallpaper type, icon arrangement |", "|---|---|"]
+for case in sorted(out):
+    for st in ("state-end",):
+        p = os.path.join(rows, case, st + ".json")
+        if os.path.exists(p):
+            ds = json.load(open(p)).get("desktops", [])
+            lines.append(f"| {case} | " + "; ".join(f"{d['wallpaperPlugin']}, {d['arrangement'] or 'unset'}" for d in ds) + " |")
 json.dump(out, open(os.path.join(rows, "table.json"), "w"))
 print("\n".join(lines))

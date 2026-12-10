@@ -4,7 +4,9 @@
 # Plasma's own state of every panel (state-start.json), the panel over a black and a white wallpaper with no window
 # (free-*.png), then the same with a plain opaque window maximized (max-*.png), then the pictures named in PICS over
 # Stereo Image with the window still maximized (pic-NAME.png). KWin's frames go beside each step (win-*.json).
-# Env: CASE, DOCKS (panels expected, default 1), PICS ("NAME=PATH ..."), MAXONLY (skip the no-window captures).
+# Env: CASE, DOCKS (panels expected, default 1), PICS ("NAME=PATH ..."), MAXONLY (skip the no-window captures),
+# ADDPANEL (a layout template: a panel added as the Add Panel menu adds it, state-added.json), SETOPACITY (every
+# panel's opacity set through scripting, state-set.json).
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
 P="python3 $HERE/probe685.py"
@@ -18,6 +20,20 @@ for n, c in (('black', 0), ('white', 255)):
 $P waitdocks start "${DOCKS:-1}" > "$CASE/win-start.json" 2>>"$CASE/probe.log" || fail "no panel"
 $P state state-start > /dev/null 2>>"$CASE/probe.log" || fail "state"
 cp "$HOME/.config/plasmashellrc" "$CASE/plasmashellrc-start" 2>/dev/null
+docks=${DOCKS:-1}
+if [ -n "${ADDPANEL:-}" ]; then
+	# a panel the person adds after the first login, as the Add Panel menu adds it
+	$P addpanel "$ADDPANEL" 2>>"$CASE/probe.log" || fail "add panel"
+	docks=$((docks + 1))
+	$P waitdocks added "$docks" > "$CASE/win-added.json" 2>>"$CASE/probe.log" || fail "the added panel"
+	sleep 1.5
+	$P state state-added > /dev/null 2>>"$CASE/probe.log" || fail "state after adding"
+fi
+if [ -n "${SETOPACITY:-}" ]; then
+	$P setopacity "$SETOPACITY" 2>>"$CASE/probe.log" || fail "set opacity"
+	sleep 1.5
+	$P state state-set > /dev/null 2>>"$CASE/probe.log" || fail "state after setting"
+fi
 if [ -z "${MAXONLY:-}" ]; then
 	for n in black white; do
 		$P wall "$CASE/walls/$n.png" 2>>"$CASE/probe.log" || fail "wall $n"
@@ -44,7 +60,7 @@ for nw in ${PICS:-}; do
 	$P stable "pic-$n" 2>>"$CASE/probe.log" || fail "shot pic-$n"
 	log "shot pic-$n"
 done
-$P waitdocks end "${DOCKS:-1}" > "$CASE/win-end.json" 2>>"$CASE/probe.log" || fail "panels at the end"
+$P waitdocks end "$docks" > "$CASE/win-end.json" 2>>"$CASE/probe.log" || fail "panels at the end"
 $P state state-end > /dev/null 2>>"$CASE/probe.log" || fail "state at the end"
 kill "$wp" 2>/dev/null; wait "$wp" 2>/dev/null
 log "probe done"

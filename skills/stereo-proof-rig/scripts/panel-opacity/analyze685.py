@@ -56,13 +56,14 @@ if colors:
                 texts.append((f"{g}:{k}", [int(x) for x in v.split(",")[:3]]))
 
 out = {"case": os.path.basename(case.rstrip("/"))}
-for state in ("state-start", "state-end"):
+for state in ("state-start", "state-added", "state-set", "state-end"):
     p = os.path.join(case, state + ".json")
     if os.path.exists(p):
         s = json.load(open(p))
         out[state] = {"panels": s["panels"], "views": s["views"],
                       "update685": "sparky-stereo-panel-translucent.js" in s.get("updates", "")}
-for mode, win in (("free", "win-start.json"), ("max", "win-max.json")):
+free_win = "win-added.json" if os.path.exists(os.path.join(case, "win-added.json")) else "win-start.json"  # a panel added in the session
+for mode, win in (("free", free_win), ("max", "win-max.json")):
     black, white = load(f"{mode}-black"), load(f"{mode}-white")
     if black is None or white is None:
         continue

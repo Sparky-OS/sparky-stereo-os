@@ -10,6 +10,8 @@
 #   maximize CAPTION        maximize the window with that caption and make it active (a KWin script, as a double click)
 #   waitmax TAG CAPTION     wait until that window is maximized (its frame covers the output's width) and holds still
 #   stable NAME             capture Virtual-0 until two captures 0.6 s apart are equal, save NAME.png and NAME.json
+#   addpanel TEMPLATE       add a panel as the desktop's Add Panel menu does (its layout template through scripting)
+#   setopacity MODE         set every panel's opacity through Plasma's scripting (adaptive, opaque, translucent)
 # Every wait polls what it reads, with a deadline; a step that cannot do its job exits non-zero and says why.
 import json
 import os
@@ -114,6 +116,12 @@ for (var i = 0; i < p.length; i++) {
     out.views["Panel " + p[i].id] = keys;
 }
 out.updates = String(ConfigFile("plasmashellrc", "Updates").readEntry("performed"));
+out.desktops = [];
+var ds = desktops();
+for (var j = 0; j < ds.length; j++) {
+    ds[j].currentConfigGroup = ["General"];
+    out.desktops.push({id: ds[j].id, screen: ds[j].screen, wallpaperPlugin: ds[j].wallpaperPlugin, arrangement: String(ds[j].readConfig("arrangement"))});
+}
 print(JSON.stringify(out));
 """
 
@@ -147,6 +155,12 @@ def main():
         json.loads(out)
         open(os.path.join(CASE, args[0] + ".json"), "w").write(out + "\n")
         print(out)
+    elif cmd == "addpanel":
+        # as the desktop's Add Panel menu does (ShellCorona::addPanel runs the template through a script engine)
+        evaluate('loadTemplate("%s")' % args[0])
+    elif cmd == "setopacity":
+        # as Plasma's scripting sets it for every panel (the panel settings' Opacity box writes the same mode)
+        evaluate('var p = panels(); for (var i = 0; i < p.length; i++) p[i].opacity = %s;' % json.dumps(args[0]))
     elif cmd == "waitdocks":
         print(json.dumps(waitdocks(args[0], int(args[1]))))
     elif cmd == "wall":

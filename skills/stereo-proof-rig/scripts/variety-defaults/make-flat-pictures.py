@@ -5,12 +5,18 @@
                                 its halves not views of one scene (a lake on the left, a sun and a tower on the right)
   unmarked-pair-3840x1080.jpg   an unmarked real pair: one scene drawn twice, nearer things shifted more between the views
   damaged-picture.jpg           a file of text with a picture's name, standing for a damaged photograph
+  marked-pair-3840x1080.pns     the same pair as a PNG with its sTER chunk (PNG Extensions 1.4.0, 3.6; mode 1, the left
+                                view first), and beside it Variety's sidecar saying "mono": a correction saved into a
+                                file Variety had called flat (the file's mark comes first)
 
 Muted colours on purpose: the layer's anaglyph detection runs before the shape, and a pair drawn with saturated red on
 a blue sky was taken for an anaglyph (each eye a different colouring). Check each with layer-probe.sh before a row.
 """
+import io
 import random
+import struct
 import sys
+import zlib
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter
@@ -65,6 +71,13 @@ def main():
     pair.paste(pair_view(0), (0, 0))
     pair.paste(pair_view(-36), (1920, 0))
     pair.save(out / "unmarked-pair-3840x1080.jpg", quality=92)
+    png = io.BytesIO()
+    pair.save(png, format="PNG")
+    data = png.getvalue()
+    body = b"sTER" + b"\x01"
+    chunk = struct.pack(">I", 1) + body + struct.pack(">I", zlib.crc32(body) & 0xFFFFFFFF)
+    (out / "marked-pair-3840x1080.pns").write_bytes(data[:8 + 25] + chunk + data[8 + 25:])  # after the signature and IHDR
+    (out / "marked-pair-3840x1080.pns.metadata.json").write_text('{"stereo": "mono"}\n')
     (out / "damaged-picture.jpg").write_text("not a picture: this file stands for a damaged photograph in the rows of continuation 5\n")
     return 0
 

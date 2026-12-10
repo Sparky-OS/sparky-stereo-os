@@ -11,6 +11,7 @@
 mkdir -p "$HOME/Pictures"
 pic=$HOME/Pictures/$(basename "$PIC")
 cp /pics/"$(basename "$PIC")" "$pic"
+[ -e /pics/"$(basename "$PIC")".metadata.json ] && cp /pics/"$(basename "$PIC")".metadata.json "$pic".metadata.json  # Variety's sidecar
 settings() { plasma_js "for (let d of desktops()) { d.currentConfigGroup = ['Wallpaper', d.wallpaperPlugin, 'General']; print(d.wallpaperPlugin + ' ' + d.configKeys.map(k => k + '=' + d.readConfig(k)).join(';')); }"; }
 case ${MODE:?} in
 prep-image)

@@ -6,7 +6,8 @@
 # default vr677-rig:published2) and kept in OUT/prep-image/seed. One fresh container per row on the AMD card's render
 # node, bounded at 60 s; OUT/rows.tsv: exit code, UTC start and end. With ENABLE3D=1 also: the moved account with
 # "Enable 3D" switched on after the login, and its second login (its home after the first). With DAMAGED=1 an account
-# whose own picture is a damaged file, moved at its login on each image; MAIN=0 runs only those. The pictures:
+# whose own picture is a damaged file, moved at its login on each image; with MARKED=1 a marked pair carrying
+# Variety's "mono", picked in the settings; MAIN=0 runs only those. The pictures:
 # flat-pictures/ beside this script, made by make-flat-pictures.py.
 set -uo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd); OUT=$(mkdir -p "$1" && cd "$1" && pwd); shift
@@ -27,6 +28,13 @@ if [ "${DAMAGED:-0}" = 1 ]; then
 	row prep-damaged "${PREP_IMAGE:-vr677-rig:published2}" "" MODE=prep-image PIC=$DAMAGED_PIC
 	for img in "$@"; do
 		row "${img##*:}-damaged-3d" "$img" "$OUT/prep-damaged/seed:/seed:ro" MODE=login SEED_HOME=/seed PIC=$DAMAGED_PIC STEREO_OUTPUT=1
+	done
+fi
+if [ "${MARKED:-0}" = 1 ]; then
+	# a marked pair (sTER) with Variety's sidecar word "mono", picked in the settings: the file's mark comes first
+	for img in "$@"; do
+		row "${img##*:}-b-marked-mono-3d" "$img" "" MODE=pick PIC=marked-pair-3840x1080.pns STEREO_OUTPUT=1
+		row "${img##*:}-b-marked-mono-2d" "$img" "" MODE=pick PIC=marked-pair-3840x1080.pns
 	done
 fi
 [ "${MAIN:-1}" = 1 ] || { echo done > "$OUT/done"; exit 0; }

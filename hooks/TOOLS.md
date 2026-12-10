@@ -70,7 +70,8 @@ Its own page says what a contributor should expect: "Treat tool hooks as a usefu
 ## Antigravity
 
 The dialect and the wiring follow Antigravity's `hooks.json` specification and are tested by piping Antigravity-shaped camelCase payloads and running every generated handler in the hook test suite and clean-machine proof.
-Direct native execution inside a live Antigravity conversation (outside a bridge plugin) is not yet recorded as live proof, so check the first run in a disposable workspace before relying on it everywhere.
+Direct native execution inside a live Antigravity conversation was proved on 2026-12-10 with `agy` 1.5.28 (`agy --print --sandbox`, a workspace wired through `.agents/hooks.json`): a refusal reaches the model as "tool call denied by pre-tool hook:" followed by the hook's own text, a `read_file` of a required page is counted, and the tools open once the reading is done.
+A question to the person, the desktop application and `PostToolUse` are not proved yet, so check those in a disposable workspace first.
 
 ```sh
 python3 hooks/install.py wire antigravity WORKSPACE              # prints the top-level named hooks object

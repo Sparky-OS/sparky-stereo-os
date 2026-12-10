@@ -6,7 +6,9 @@
 # mounted at /repo as the only edition source, the published sparky-stereo-apt pins and deb-multimedia source, the
 # session's packages, the looks under test, PyQt6 with QtSvg (the probe's windows, svg_render.py), and the .deb files of
 # EXTRA_DEB_DIR installed over it with apt (their plan kept). Each container's full ID goes to CONTAINER_IDS before it is
-# removed. Environment: DOCKER_HOST, BASE_IMAGE, HTTPS_ONLY_APT, CONTAINER_IDS, NAME_PREFIX, LOGS, EXTRA_PACKAGES.
+# removed. The edition's repository name, and every name in NULL_HOSTS (a machine of the local network the rig must not
+# reach), point at nothing. Environment: DOCKER_HOST, BASE_IMAGE, HTTPS_ONLY_APT, CONTAINER_IDS, NAME_PREFIX, LOGS,
+# EXTRA_PACKAGES, NULL_HOSTS.
 set -euo pipefail
 TAG=${1:?tag}; REPO=$(cd "${2:?repo tree}" && pwd); CONF=$(cd "${3:?apt configuration}" && pwd); EXTRA=${4:-}
 : "${BASE_IMAGE:?pin it by digest}" "${HTTPS_ONLY_APT:?the build tree helper tools/https-only-apt.sh}" "${CONTAINER_IDS:?}"
@@ -15,8 +17,8 @@ LOGS=${LOGS:?}; mkdir -p "$LOGS"
 extra=(); [ -n "$EXTRA" ] && extra=(--mount "type=bind,src=$(cd "$EXTRA" && pwd),dst=/extra,readonly")
 cleanup() { docker rm -f "$NAME" > /dev/null 2>&1 || true; }
 trap cleanup EXIT
-docker create --name "$NAME" --pull=never --ulimit core=1 --platform linux/amd64 --cpus 4 \
-	--add-host repo.sparkyos.org:127.0.0.1 --add-host d2server:127.0.0.1 \
+hosts=(--add-host repo.sparkyos.org:127.0.0.1); for h in ${NULL_HOSTS:-}; do hosts+=(--add-host "$h:127.0.0.1"); done
+docker create --name "$NAME" --pull=never --ulimit core=1 --platform linux/amd64 --cpus 4 "${hosts[@]}" \
 	--mount type=bind,src=/etc/ssl/certs/ca-certificates.crt,dst=/run/host-ca.crt,readonly \
 	--mount "type=bind,src=$HTTPS_ONLY_APT,dst=/run/https-only-apt.sh,readonly" \
 	--mount "type=bind,src=$REPO,dst=/repo,readonly" --mount "type=bind,src=$CONF,dst=/aptconf,readonly" "${extra[@]}" \

@@ -293,5 +293,28 @@ class Codex(Case):
         self.assertEqual(self.decision(self.run_hook(self.bash(command, session='b'))), 'deny')
 
 
+class Antigravity(Case):
+    dialect = 'antigravity'
+
+    def ag_event(self, ev, tool_name, args):
+        return {'conversationId': 'ag-1', 'transcriptPath': os.path.join(self.tmp, 'ag.jsonl'),
+                'cwd': self.ws, 'hookEventName': ev, 'toolCall': {'id': 'tc-1', 'name': tool_name, 'args': args}}
+
+    def test_refuse_read_consult_pass(self):
+        cmd = {'CommandLine': 'gh pr create --repo FFmpeg/FFmpeg --title "avcodec: x" --body-file body.md'}
+        out = self.run_hook(self.ag_event('PreToolUse', 'run_command', cmd))
+        self.assertEqual(out['decision'], 'deny')
+        for path in (self.outreach, self.voice, self.ffmpeg):
+            self.assertEqual(self.run_hook(self.ag_event('PostToolUse', 'read_file', {'Path': path})), {})
+        self.assertEqual(self.run_hook(self.ag_event('PreToolUse', 'run_command', cmd))['decision'], 'deny')
+        self.assertEqual(self.run_hook(self.ag_event('PostToolUse', 'call_mcp_tool',
+                                                     {'ServerName': 'reference', 'ToolName': 'consult_knowledge',
+                                                      'Arguments': {'query': 'frame packing'}})),
+                         {})
+        passed = self.run_hook(self.ag_event('PreToolUse', 'run_command', cmd))
+        self.assertEqual(passed['decision'], 'allow')
+        self.assertIn('[Outreach: the rules were read.', passed['reason'])
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -26,6 +26,13 @@ Re-read the Gerrit setup guide and the active change before every round.
   A Code of Conduct committee of at least three members answers reports of unacceptable behaviour.
 - **Gerrit is the only route.** Every module's `CONTRIBUTING.md` says: "we cannot accept pull requests on GitHub". The repositories under github.com/qt are mirrors; qt/qtbase has never had a pull request.
 
+## Working recipe
+
+1. Load [`upstream-outreach`](../upstream-outreach/SKILL.md) first, verify Gerrit CLA acceptance, registered commit email and Gerrit `commit-msg` hook (`Change-Id`), and follow the idioms study in [Qt code as its maintainers write it](references/qt-code-as-its-maintainers-write-it.md) before writing code.
+2. Check SPDX licence headers (`licenseRule.json`), wrap commit lines at 72 characters, add `Task-number:` or `Fixes:`, add `Pick-to:` for release copies and format any QUIP 17 `[ChangeLog]` tag according to module rules.
+3. Build and run targeted module tests failing before and passing after (repeating changed tests twenty times to catch flakes), and inspect every earlier Gerrit patch set before amending so reviewer edits are not overwritten.
+4. Look up Gerrit reviewer usernames via `/a/accounts/?q=name:SURNAME&o=DETAILS`, push `HEAD:refs/for/dev%r=USER1,r=USER2` only when approved by Daniel, monitor Sanity Bot and Qt CI Bot, and answer threads only after uploading the matching patch set.
+
 ## Where
 - Changes are uploaded through Gerrit at `https://codereview.qt-project.org`, not through a Git hosting pull request.
 - Name reviewers by their Gerrit username, not the email in their commits (one reviewer's commit address is not his account's, and the push was refused): look them up with REST `/a/accounts/?q=name:SURNAME&o=DETAILS`, then push `HEAD:refs/for/dev%r=USER1,r=USER2`.

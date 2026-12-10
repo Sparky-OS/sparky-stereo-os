@@ -27,6 +27,13 @@ Check freshness: re-read `CONTRIBUTING.md`, `doc/developer.texi` and `doc/commun
   Their one mention is the review bot, in `doc/developer.texi`, "Reviews": "If you want an LLM-based review, add Forgejo Fairy as a reviewer to your pull request."
   The edition discloses its assistance once, in the pull request description, and in the `Assisted-by:` trailer (below).
 
+## Working recipe
+
+1. Load [`upstream-outreach`](../upstream-outreach/SKILL.md) first and check the current repository contribution rules on `code.ffmpeg.org` before writing or rebasing a series.
+2. Separate unrelated changes into clean commits (`area/sub: what it does`) with required trailers (`Fixes:`, `Signed-off-by`, `Assisted-by`) and squash fixups locally before updating a pull request with `--force-with-lease`.
+3. Add or update FATE tests and references (`tests/ref/fate`) with generated fixtures or approved samples and verify failing before and passing after (`ffprobe`, FATE run with `THREADS` noted).
+4. Push to our fork, run the repository checks locally, inspect review-bot verdicts (`minor_issues_approve` or `moderate_issues`) and CI logs, and record every failure or rerun before Daniel approves an upstream submission or reply.
+
 ## Where
 - Pull requests on https://code.ffmpeg.org (Forgejo); the ffmpeg-devel list also takes patches.
 - One logical change per pull request. A bug found while reviewing, which predates the series, is its own patch and its own pull request, never folded in.

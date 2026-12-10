@@ -6,5 +6,9 @@
   "codex": [
     {"event": "PreToolUse", "matcher": "Bash", "timeout": 30},
     {"event": "PreToolUse", "matcher": "apply_patch", "timeout": 30}
+  ],
+  "antigravity": [
+    {"event": "PreToolUse", "matcher": "run_command", "timeout": 30},
+    {"event": "PreToolUse", "matcher": "edit_file|write_file", "timeout": 30}
   ]
 }

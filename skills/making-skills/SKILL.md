@@ -147,6 +147,13 @@ Open the body with a "Check freshness first" line that says when it was written,
 Keep the short working recipe first and the detail in `references/`; a skill's `SKILL.md` stays readable in one sitting.
 The format's limit is 500 lines; the skills of this folder run from about 50 lines to under 400.
 
+## Writing for any human and any AI
+
+- Start every domain skill with a concise numbered `## Working recipe` so any contributor can follow the sequence from top to bottom without hunting through background notes first.
+- Keep commands, expected outputs and file paths tool-neutral; describe the check or file directly rather than assuming a specific AI wrapper, hook runner or MCP client.
+- Verify target files and line ranges directly before citing them instead of trusting concatenated buffers or summaries from memory.
+- When an index or instruction file nears a partner tool's size limit (such as the shared ~24,000-byte per-file rule cap), move unabridged text into a linked sub-level file under `references/` instead of summarizing or dropping instructions.
+
 ## References and lessons files
 
 - **A reference** holds what one step needs only sometimes: a long recipe, a table of cases, the record of a study.

@@ -71,4 +71,10 @@ The cost is that an SSH login of the same account has the same groups (tested), 
 `tests/run-tests.sh` in the package runs in a throwaway container with accountsservice, polkit, sshd and the calamares package.
 - It creates a user each way and checks the exact group sets, leaves an existing user alone, and checks that `remove` restores `adduser.conf` byte for byte.
 - The control plants docker in the list and in `adduser.conf` (`PLANT=docker`) and must fail.
+
+## Traps
+
+- **`pam_group` misses system services:** Putting groups in `/etc/security/group.conf` only updates login processes, whereas `polkit`'s `isInGroup`, CUPS `SystemGroup` and Samba usershares check `/etc/group`.
+- **Calamares schema, summary and `visudo` permissions:** Adding an option requires updating `users.schema.yaml` (`additionalProperties: false`), `UsersViewStep::prettyStatus()`, `chmod 0440` (since `visudo -f` creates `0640`) and testing `-g root` instead of a group the user already holds ([installer-users-page-option.md](references/installer-users-page-option.md)).
+- **`AccountsService` uses `adduser`:** Debian's `AccountsService` creates accounts via `/usr/sbin/adduser --add-extra-groups` rather than `useradd`, and plain `useradd` from root does not apply `EXTRA_GROUPS`.
 - Not covered by it: a real display-manager login and Calamares' exec phase; the installer's user is reproduced with Calamares' own commands.

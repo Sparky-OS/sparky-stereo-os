@@ -97,7 +97,7 @@ Write and answer for that reader:
 Recipe, in this order:
 1. Find the strings in the package's own files (`git log -p` on its `lang/` folder, a JSON catalogue, a generator table) and build the packet with a script, never by hand: one block per string, `### N. [KEY]`, a context line, the English, then every language's current text. Keep one packet per language family (CJK, European) so the reviewer's language list is short.
 2. The context line says where the string appears (dialog label, drop-down choice, terminal prompt, message box), what each placeholder holds, which words are literal commands, and the glossary the batch shares (for example one rendering of "skill").
-3. Send each packet to a model of another lab (routes in order: the Ollama cloud models; the Codex CLI on its ChatGPT login, `codex exec -m MODEL -s read-only --skip-git-repo-check -c model_reasoning_effort=high -C FOLDER "$(cat prompt.txt)" > answer.md 2>&1`, one call per packet, prompt text first and the packet appended, about two minutes each; the local gateway's OpenAI route only when an account is configured) with the rules: report only real errors; per error the number and key, language, current text, corrected text, one-line reason; keep placeholders; do not polish style.
+3. Send each packet to a model of another lab (routes in order: the Ollama cloud models; the Codex CLI on its ChatGPT login, `codex exec -m MODEL -s read-only --skip-git-repo-check -c model_reasoning_effort=high -C FOLDER "$(cat prompt.txt)" > answer.md 2>&1`, one call per packet, prompt text first and the packet appended, about two minutes each; Antigravity `agy` when configured on another model provider; the local gateway's OpenAI route only when an account is configured) with the rules: report only real errors; per error the number and key, language, current text, corrected text, one-line reason; keep placeholders; do not polish style.
 4. Keep every answer word for word; judge each finding as accept or reject with its reason and a precedent (a translated usage metavariable such as FILE is Debian and GNU practice; "download" is the ordinary pt_BR noun).
 5. Ask the translator-facing questions too: which English words cannot be rendered well (an ambiguous noun, a placeholder with no description).
 
@@ -134,6 +134,9 @@ An outreach invitation establishes none of the later states.
 Work made for a person is delivered when that person can get it and run it alone: one obvious download (a normal release, not a pre-release), a guide in their language for their own system, the prompts they will meet and how to send results back.
 A release nobody has downloaded has not landed.
 Use actual clock timestamps, retain failed attempts, and inspect representative captures before trusting automated image labels.
+- Inspect target files directly before citing file paths, line numbers or symbol names; never trust a concatenated tool buffer without checking the file itself.
+- Report measured tool outputs literally; when tool output contradicts an assumption in a brief or prompt, record what the run showed rather than repeating the assumption.
+- Quote source requirements literally and mark inferred explanations as inferred; do not invent unquoted tables or rationale as source citations.
 Reviewer checks should run without an AI account; document the same CLI or CI command available to the author.
 Read the actual diff before writing its commit message: state the problem, reason and checked result, without inventing intent.
 For KDE changes, apply [the development practices reference](../native-linux/references/kde-development-practices.md); advice from one talk is not a project-wide contribution policy.

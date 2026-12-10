@@ -26,6 +26,7 @@ Read this at the start of a task, then again before you hand back.
 
 1. **Read before you ask.**
    - The shared memory index and every topic the brief names, in full; then search the memory by content, not by file name (`design-lookup.py PACKAGE FEATURE WORDS` where the workspace has it), because a design usually lives in a topic named after a principle.
+   - Respect the shared ~24,000-byte per-file auto-load cap across harnesses: when an index grows near that limit, move unabridged detail to a linked sub-level file rather than summarizing or losing rules, and verify target files and line numbers directly before citing them.
    - The skills the brief names, with their references and lessons files; `sparky-stereo-skills find "<symptom>"` when none is named.
    - The local reference index, before a web search and before writing a fact from recall ([ai-partners](../ai-partners/SKILL.md#reference-knowledge-local-first)): `consult_knowledge` takes the collections as one comma-separated string, and a JSON array silently answers empty.
    - A question for the person goes out only when no recorded line answers it.

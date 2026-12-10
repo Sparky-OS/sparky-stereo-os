@@ -38,6 +38,13 @@ Re-read the README, `CODE_OF_CONDUCT.md`, the active merge request and the repos
   - The policy he would likely write: "you may use LLMs for assisting during coding, but you-the-human must understand all changes, their effect & be able to explain the reasoning behind why they're correct before submitting PRs", likely "no LLMs for documentation", and he "will outright close & ignore overly verbose & meandering issue requests".
   - He speaks of LLMs, not of AI in general: "AIs is an overly broad term that usually includes a lot of technologies that we've been using for decades".
 
+## Working recipe
+
+1. Load [`upstream-outreach`](../upstream-outreach/SKILL.md) first and re-read MKVToolNix's repository contribution rules, Code of Conduct and the maintainer's AI stance on Codeberg before drafting code or text.
+2. Check existing Matroska field handling (`StereoMode` through `mkvmerge --identify` / `-J` and `mkvpropedit`) and reproduce the issue cleanly against the current tree.
+3. Build and run the project's unit and integration suites (`rake tests:run_unit` and `tests/`) showing failing-before and passing-after behaviour with exact Matroska metadata outputs.
+4. Prepare a single-subject diff with human-reviewed description and wait for Daniel's approval before opening any issue or merge request on Codeberg.
+
 ## Where
 - A change is submitted as a merge request on `https://codeberg.org/mbunkus/mkvtoolnix`.
 - The Git default branch named in the README is `main`.

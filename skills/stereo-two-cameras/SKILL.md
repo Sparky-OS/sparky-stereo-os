@@ -113,3 +113,9 @@ Which licence, which AI position, whether it can be built from source, which ste
 Assets (scans, models, materials) for a stereo world come with a licence of their own: what a free operating system may ship, fetch at install, credit, and train on is read from the licence agreement's clauses, not from a marketplace's summary box: [references/reading-an-asset-marketplace-licence.md](references/reading-an-asset-marketplace-licence.md).
 
 For a shared Rust camera core and a renderer with wgpu per-view targets, read [the Rust scene reference](references/rust-wgpu-scene.md) before wiring the adapter.
+
+## Traps
+
+- **Toe-in keystone and picking errors:** Turning cameras inward creates vertical disparity; keep parallel off-axis frustums, compute separation from `libstereo-declare` limits without extra UI knobs and pick from the left camera only.
+- **Per-eye state leaks and flat UI confusion:** Cross-frame post passes, bloom or floating 2D overlays break unless separated per eye or drawn once identically; plain UI depth belongs to [toolkit depth guidance](../stereo-window-3d-area/references/qt-kde-depth.md).
+- **Web, X3D and C# engine pitfalls:** Check float preference typing, shadow-root clicks, GLFW Wayland selection and buffer-sizing traps in [references/x3d-in-the-browser.md](references/x3d-in-the-browser.md) and [references/csharp-opengl-engine-two-eyes.md](references/csharp-opengl-engine-two-eyes.md).

@@ -13,7 +13,7 @@ mounts=(--mount "type=bind,src=$tests,dst=/fork-tests,readonly" --mount "type=bi
 docker create --name "$name" --pull=never --ulimit core=1 --cpus 4 --network none "${mounts[@]}" "$IMAGE" bash -c '
 set -o pipefail
 mkdir -p /run/t && cp -r /fork-tests /run/t/tests && cd /run/t
-if [ -d /fork ]; then cp -r /fork/variety /fork/variety_lib /run/t/; fi
+if [ -d /fork ]; then cp -r /fork/variety /fork/variety_lib /run/t/; [ ! -d /fork/po ] || cp -r /fork/po /run/t/; fi
 export PYTHONPATH=/run/t:/usr/lib/python3/dist-packages HOME=/run/t/home
 mkdir -p "$HOME"
 python3 -m unittest -v '"$*"' > /out/unittest.txt 2>&1; echo $? > /out/exit.txt' > /dev/null

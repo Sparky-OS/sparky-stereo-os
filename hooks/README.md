@@ -69,7 +69,7 @@ A settings write keeps a unique backup beside that file, including when two writ
 A workspace that already has its folders elsewhere keeps them: put their paths under `paths` in each configuration.
 To leave: `python3 hooks/install.py unwire FILE` takes these hooks out of a settings file and leaves every other entry as it was.
 
-[Wiring the hooks into a tool](TOOLS.md) has the details for Claude Code, what Codex takes today, what the other tools offer and lack, and the two git hooks.
+[Wiring the hooks into a tool](TOOLS.md) has the details for Claude Code, Codex and Antigravity, what the other tools offer and lack, and the two git hooks.
 
 ## What every hook promises
 

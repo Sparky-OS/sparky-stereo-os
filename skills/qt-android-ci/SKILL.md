@@ -49,5 +49,10 @@ A successful local run does not authorize a Gerrit push or comment.
 For KDE/QML work adjacent to this lane, use [the KDE development checks](../native-linux/references/kde-development-practices.md).
 Keep required jobs and flaky failures visible; a successful retry or a different local configuration does not erase the original failure.
 
+## Traps
+
+- **Exit 253 and release APKs:** Exit code 253 means the test runner received no exit-code file (such as a `QTest::fetchData` `SIGABRT` on missing test data), and `run-as` requires debuggable APKs built with `QT_BUILD_TESTS=ON` ([references/run-local.md](references/run-local.md)).
+- **Skipped media rows and wrong ABI/decoder assumptions:** Zero failures with skipped luminance rows is insufficient, and an `x86_64` software decode run does not qualify ARM, 32-bit x86 or physical MediaCodec hardware decoders ([references/build-environment.md](references/build-environment.md)).
+
 Documentation follows Sparky Stereo OS's CC BY 4.0 terms; accompanying code uses GPL-2.0-or-later.
 Keep upstream licenses with any redistributed Qt, Android, FFmpeg or OpenSSL material.

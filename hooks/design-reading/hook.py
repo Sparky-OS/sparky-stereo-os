@@ -125,7 +125,12 @@ def handle(event, kit):
     if event.kind == 'before-tool':
         free = kit.cfg.get('read_tools', READ_TOOLS)
         prefixes = tuple(kit.cfg.get('free_tool_prefixes', ['mcp__']))
-        if event.tool_name in free or (prefixes and event.tool_name.startswith(prefixes)):
+        if (
+            event.tool == 'read'
+            or event.tool_name in free
+            or (prefixes and event.tool_name.startswith(prefixes))
+            or (event.dialect == 'antigravity' and (event.tool_name == 'call_mcp_tool' or event.tool_name.startswith('mcp_')))
+        ):
             return None
         if event.tool == 'shell' and event.reads(kit.cfg.get('shell_reads')):
             return None  # where reading is a shell command, a plain cat is the reading tool

@@ -10,6 +10,12 @@ Then choose one task below. Each domain starts with a short working recipe; deta
 Historical versions and test results are evidence for their stated setup, not a guarantee about newer software.
 Core skills are `sparky-stereo`, `working-practices`, `ai-partners`, `making-skills`, `development-hooks`, `search-upstream-first`, `upstream-outreach`, `edition-packaging` and `writing-front-pages`; they always link.
 
+## How to read a skill (human or AI)
+
+Read the `## Working recipe` first and follow its numbered checks in order before jumping to a workaround.
+Open `references/` files and `## Traps` entries when a check fails or when a command returns unexpected output.
+Any human contributor can run the same shell commands directly from the skill without an AI harness, MCP server or hook runner.
+
 | Your task | Read next |
 | --- | --- |
 | Native toolkit, GLX/EGL/Vulkan or window integration | [native-linux](native-linux/SKILL.md), then [stereo-window-3d-area](stereo-window-3d-area/SKILL.md) |

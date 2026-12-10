@@ -108,6 +108,28 @@ Panels keep `wallpaperplugin=org.kde.image` in every row. A desktop made later h
 (Plasma's 0) in red and green alike: only the layout script sets `arrangement=1`, for the first desktops of a new
 account.
 
+The final set (continuation 4, 2026-12-10, 15:50 to 16:02 UTC): plasma-workspace 4:6.7.4-2+stereo3d16 (lane 679's
++stereo3d15 with this patch), sparky-stereo-look 20261210.679.2, variety +stereo3d5, against continuation 2's accepted
+set (+stereo3d14, look 20261210.677.1) and the published one; `rows-final.sh`, every row exit 0 inside 60 s:
+
+| Row | Desktop | Accepted set | Final set |
+|---|---|---|---|
+| a new account | its first desktop, at login | Stereo Image (the layout script), arrangement 1 | Stereo Image, arrangement 1 (the engine; the layout names neither) |
+| (a) | the second output, added live | Image, no arrangement key (0) | Stereo Image, arrangement 1; each eye its own view of the default pair |
+| (b) new activity | its two desktops | Image, arrangement 0: the icons along the first line | Stereo Image, arrangement 1: the icons down the left edge (`arrangement-red-green.png`) |
+| (c) account moved from Image, 3D output | the second output | Image | Stereo Image, arrangement 1 |
+| (c) on a 2D output | its own desktop | flat on its red background | the same: flat on its red background |
+| (d) account on Slideshow | the second output | Image | Stereo Image, arrangement 1; the first desktop stays Slideshow with its folder and interval |
+| a type not installed (the plugin's package removed) | every desktop | the first form: Image, a log line only, "No problem is kept." | Image, the log line, and a kept problem said in the person's language (English, Brazilian Portuguese) |
+
+On a 3D output the moved account's own striped picture still shows black borders and a different colouring per eye:
+the stereo layer takes it for an amber-blue anaglyph (skill stereo-pictures, [wallpaper pairs](../../stereo-pictures/references/wallpaper-pairs.md)).
+The second output's desktop shows no icons in either set (Folder View keeps every item on the first screen), so the
+arrangement there is shown by its key; a new activity's first screen shows the icons. Lane 679's check of a new
+account's web and torrent defaults (`tests/internet-defaults/check.py`) passes 15 of 15 in the same login as this row's
+desktops (`internet.sh`), once the rig image has `xdg-utils` (without it `xdg-mime` and `xdg-settings` answer nothing:
+8 of 15 fail on the rig, not on the image).
+
 ## How the rig adds an output to a running session
 
 `outputs-setup.sh` runs before the login in its own D-Bus session: KWin's virtual backend with `--output-count 2`,
@@ -142,3 +164,8 @@ target, and runs `dbus-run-session -- bin/shelltest FUNCTIONS` with a fresh home
 | A test reads an old layout, not the fixture's | `~/.qttest` keeps the previous run's `plasma-org.kde.plasma.desktop-appletsrc` | a fresh home for every run |
 | With the fixture theme naming a containment for every test, the panel tests fail on Image | the theme's `Containment` reached the cases that expect Plasma's own | write the key in the three new cases only, restored by `qScopeGuard` |
 | On a 3D output the image-own desktop on Stereo Image shows black borders and each eye a different colouring of the account's picture, where Image shows it flat on the red background | the rig's own picture (vertical stripes, its halves alike) is taken by the stereo layer's content check as a pair; seen on continuation 2's set and the new one alike, so not this change | a picture whose halves differ for a flat-picture row on a 3D output; whether the layer should take such a picture as a pair is the layer's rule, not this row's |
+| `no matching function for call to 'KConfigGroup::KConfigGroup(KConfigGroup, QString)'` | a subgroup is made from a pointer to its parent (`KConfigGroup(&parent, name)`); `Applet::config()` returns a value | `containment->config().group(u"General"_s)` |
+| A test of the told problem would need the problems engine in the test container | the shell loads the engine's library where it is installed | the reporter is a `std::function` member the shell test replaces (`friend class ShellTest`); the library route is proved by the rows |
+| A look test meant to prove "the layout sets no arrangement" fails on the layout's own comment | the test looked for the word | look for the write (`writeConfig("arrangement"`) |
+| The skill's `media-probe` build finds no `qt6-base-dev` in a rig image of the edition | its `build-probe.sh` drops the edition's apt source, and the edition's pins then leave Debian's Qt development packages without a candidate | build it with the image's own sources and the published tree at `/repo` (`build-media-probe.sh`) |
+| Lane 679's check fails 8 of 15 on the rig image though KDE answers right for every type | the rig image is a subset of the published image without `xdg-utils`, so `xdg-mime` and `xdg-settings` print nothing | add `xdg-utils` to the rig image (`mkadd.sh IMAGE TAG xdg-utils`); found by `command -v xdg-mime` in the image |

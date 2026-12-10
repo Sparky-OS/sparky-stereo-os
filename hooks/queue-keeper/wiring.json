@@ -10,5 +10,11 @@
     {"event": "UserPromptSubmit", "timeout": 20},
     {"event": "PreToolUse", "matcher": "spawn_agent|Agent|Bash", "timeout": 20},
     {"event": "PostToolUse", "matcher": "spawn_agent|Agent|Bash|apply_patch", "timeout": 20}
+  ],
+  "antigravity": [
+    {"event": "SessionStart", "timeout": 20},
+    {"event": "PreInvocation", "timeout": 20},
+    {"event": "PreToolUse", "matcher": "invoke_subagent|swarm|run_workflow|run_command", "timeout": 20},
+    {"event": "PostToolUse", "matcher": "invoke_subagent|swarm|run_workflow|run_command|write_file|edit_file", "timeout": 20}
   ]
 }

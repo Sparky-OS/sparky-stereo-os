@@ -8,5 +8,10 @@
     {"event": "SessionStart", "matcher": "startup|resume|clear|compact", "timeout": 20},
     {"event": "PreToolUse", "matcher": "spawn_agent|Agent", "timeout": 20},
     {"event": "PreToolUse", "matcher": "apply_patch", "timeout": 20}
+  ],
+  "antigravity": [
+    {"event": "SessionStart", "timeout": 20},
+    {"event": "PreToolUse", "matcher": "invoke_subagent|swarm|run_workflow|send_message", "timeout": 20},
+    {"event": "PreToolUse", "matcher": "edit_file|write_file", "timeout": 20}
   ]
 }

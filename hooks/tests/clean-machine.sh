@@ -82,6 +82,33 @@ for name, groups in settings["hooks"].items():
 print(f"    {count} handlers in {len(settings['hooks'])} events")
 PY
 
+step "5b. the wiring for Antigravity, written to hooks.json, run and unwired"
+python3 hooks/install.py wire antigravity "$W" --write "$WORK/ag-hooks.json" >/dev/null || fail "install.py wire antigravity"
+python3 - "$WORK/ag-hooks.json" "$WORK" <<'PY' && pass "every Antigravity handler ran and answered" || fail "an Antigravity handler failed"
+import json, subprocess, sys
+hooks, work = json.load(open(sys.argv[1])), sys.argv[2]
+count = 0
+for name, spec in hooks.items():
+    for ev, entries in spec.items():
+        handlers = entries if ev in ("SessionStart", "PreInvocation", "PostInvocation", "Stop") else [
+            h for g in entries for h in g["hooks"]]
+        for handler in handlers:
+            payload = {"conversationId": "wired-ag", "transcriptPath": work + "/wired-ag.jsonl", "cwd": work, "hookEventName": ev}
+            if ev in ("PreToolUse", "PostToolUse"):
+                payload["toolCall"] = {"id": "tc-1", "name": "run_command", "args": {"CommandLine": "ls"}}
+            if ev == "PreInvocation":
+                payload["lastUserInput"] = "hello"
+            r = subprocess.run(handler["command"], shell=True, input=json.dumps(payload), capture_output=True, text=True)
+            assert r.returncode == 0 and r.stderr == "" and "could not run" not in r.stdout, (handler["command"], r.stdout, r.stderr)
+            out = json.loads(r.stdout)
+            if ev == "PreToolUse":
+                assert "decision" in out, out
+            count += 1
+print(f"    {count} Antigravity handlers across {len(hooks)} named hooks")
+PY
+python3 hooks/install.py unwire "$WORK/ag-hooks.json" >/dev/null || fail "install.py unwire antigravity"
+expect "unwire removes all named hooks" "{}" "$(tr -d ' \n' <"$WORK/ag-hooks.json")"
+
 step "6. design-reading: refused, two reads, passes"
 expect "a command before the reading" deny "$(event PreToolUse Bash '{"command":"ls"}' | hook design-reading | answer)"
 event PostToolUse Read "{\"file_path\":\"$W/memory/check-every-default.md\"}" | hook design-reading

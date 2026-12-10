@@ -1,6 +1,6 @@
 # Wiring the hooks into a tool
 
-**For** anyone who wants these hooks to run in their own AI tool: what the wiring is for Claude Code, what Codex takes today, and what each other tool offers and lacks, from each tool's own documentation as read on 2026-11-12.
+**For** anyone who wants these hooks to run in their own AI tool: what the wiring is for Claude Code, Codex and Antigravity, and what each other tool offers and lacks, from each tool's own documentation as read on 2026-11-12 (updated for Antigravity on 2026-12-09).
 
 A hook here is a program: one event as JSON on stdin, one answer as JSON on stdout.
 The logic never names a tool.
@@ -66,6 +66,24 @@ What differs, and what the dialect does about it:
 - **The queue keeper wants three events.** A dispatch before it runs (`spawn_agent`, as brief-and-handback), the same tool after it succeeded (to mark the lane in flight), and a patch to the journal after it ran (`apply_patch`). Their wiring is written from the same matcher names and was piped in the tests; event delivery for these three is not proved under Codex, so watch the first dispatch: the row must become `in-flight`.
 
 Its own page says what a contributor should expect: "Treat tool hooks as a useful guardrail, not a complete enforcement boundary."
+
+## Antigravity
+
+The dialect and the wiring follow Antigravity's `hooks.json` specification and are tested by piping Antigravity-shaped camelCase payloads and running every generated handler in the hook test suite and clean-machine proof.
+Direct native execution inside a live Antigravity conversation (outside a bridge plugin) is not yet recorded as live proof, so check the first run in a disposable workspace before relying on it everywhere.
+
+```sh
+python3 hooks/install.py wire antigravity WORKSPACE              # prints the top-level named hooks object
+python3 hooks/install.py wire antigravity WORKSPACE --write FILE # merges into ~/.gemini/config/hooks.json, .agents/hooks.json or a plugin's hooks/hooks.json
+python3 hooks/install.py unwire FILE                             # takes these named hooks out again, leaving other entries intact
+```
+
+What differs from Claude Code, and what the dialect and installer do about it:
+- **No outer `hooks` wrapper.** Antigravity expects top-level named hook keys (`sparky-stereo-<name>`) inside `hooks.json`, where lifecycle events (`SessionStart`, `PreInvocation`, `PostInvocation`, `Stop`) take flat handler lists and tool events (`PreToolUse`, `PostToolUse`) take grouped `matcher` plus `hooks` arrays.
+- **camelCase JSON on stdin.** The event uses `hookEventName`, `conversationId`, `transcriptPath`, `workspacePaths`, `lastUserInput` on `PreInvocation`, and `toolCall` (`name`, `args`). The dialect also falls back to `workspacePaths[0]` when `cwd` is absent.
+- **Tool names and parameters.** The dialect maps `run_command` (`CommandLine`), `read_file` (`Path`, whole unless `StartLine`, `EndLine` or `ByteOffset` is set), `write_file` (`Path`, `Content`, mapped to `edit` when `Append` is true), `edit_file` (`Path`, `Replacement`), `invoke_subagent`/`swarm`/`run_workflow` (`Prompt`/`brief`) and `send_message` (`Message`). Lazy MCP calls arriving as `call_mcp_tool` with `ServerName` and `ToolName` are normalized to `mcp__<ServerName>__<ToolName>`, while eager Antigravity `mcp_*` names are also permitted by `design-reading`.
+- **Output shape.** `PreToolUse` always prints `{"decision": "allow" | "deny" | "ask" | "force_ask"}` (with `"reason"` combining reason, notice and context when present, defaulting to `"allow"` when a hook has nothing to block or fails open); `SessionStart` and `PreInvocation` return `injectSteps` (`systemMessage` or terminating `errorMessage`); `PostToolUse` returns `{}`.
+- **Asking the person.** Antigravity supports `decision` `"ask"` and `"force_ask"` natively (`can_ask` is true).
 
 ## Other tools
 

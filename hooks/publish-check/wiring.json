@@ -4,5 +4,8 @@
   ],
   "codex": [
     {"event": "PreToolUse", "matcher": "Bash", "timeout": 60}
+  ],
+  "antigravity": [
+    {"event": "PreToolUse", "matcher": "run_command", "timeout": 60}
   ]
 }

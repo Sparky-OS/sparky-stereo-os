@@ -208,6 +208,72 @@ class Install(unittest.TestCase):
         self.assertIn('apply_patch', {g.get('matcher') for g in hooks['PreToolUse']})
         self.assertNotIn('Read', {g.get('matcher') for g in hooks['PostToolUse']})
 
+    def test_the_wiring_for_antigravity_uses_named_hooks_and_runs(self):
+        run('init', self.ws)
+        r = run('wire', 'antigravity', self.ws)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        data = json.loads(r.stdout)
+        self.assertNotIn('hooks', data)
+        self.assertEqual(sorted(data), [f'sparky-stereo-{name}' for name in ALL])
+        bk = data['sparky-stereo-branch-keeper']
+        self.assertIsInstance(bk['SessionStart'], list)
+        self.assertNotIn('hooks', bk['SessionStart'][0])
+        self.assertIn('PreInvocation', data['sparky-stereo-design-reading'])
+        dr_pre = {g['matcher'] for g in data['sparky-stereo-design-reading']['PreToolUse']}
+        self.assertEqual(dr_pre, {'.*'})
+        og_post = {g['matcher'] for g in data['sparky-stereo-outreach-guard']['PostToolUse']}
+        self.assertEqual(og_post, {'read_file', 'call_mcp_tool', 'mcp__reference__consult_knowledge'})
+        for spec in data.values():
+            for ev, entries in spec.items():
+                handlers = entries if ev in ('SessionStart', 'PreInvocation', 'PostInvocation', 'Stop') else [
+                    h for g in entries for h in g['hooks']]
+                for handler in handlers:
+                    self.assertTrue(handler['command'].endswith('--dialect antigravity'))
+                    self.assertNotIn('onFailure', handler)
+                    payload = {'conversationId': 'ag-1', 'transcriptPath': '/t.jsonl', 'cwd': self.ws, 'hookEventName': ev}
+                    if ev in ('PreToolUse', 'PostToolUse'):
+                        payload['toolCall'] = {'id': 'tc-1', 'name': 'run_command', 'args': {'CommandLine': 'ls'}}
+                    if ev == 'PreInvocation':
+                        payload['lastUserInput'] = 'hello'
+                    res = subprocess.run(handler['command'], shell=True, input=json.dumps(payload),
+                                         capture_output=True, text=True)
+                    self.assertEqual((res.returncode, res.stderr), (0, ''), handler['command'])
+                    out = json.loads(res.stdout)
+                    self.assertNotIn('could not run', res.stdout)
+                    if ev == 'PreToolUse':
+                        self.assertIn('decision', out)
+                    elif ev == 'PostToolUse':
+                        self.assertEqual(out, {})
+
+    def test_antigravity_write_preserves_third_party_hooks_and_unwires_cleanly(self):
+        run('init', self.ws)
+        hooks_file = os.path.join(self.tmp, 'hooks.json')
+        theirs = {
+            'lint-checker': {
+                'PostToolUse': [{'matcher': 'run_command', 'hooks': [{'type': 'command', 'command': './scripts/lint.sh'}]}]
+            }
+        }
+        with open(hooks_file, 'w') as f:
+            json.dump(theirs, f)
+        r = run('wire', 'antigravity', self.ws, '--write', hooks_file)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        copies = [n for n in os.listdir(self.tmp) if n.startswith('hooks.json.before-hooks-')]
+        self.assertEqual(len(copies), 1)
+        with open(os.path.join(self.tmp, copies[0])) as f:
+            self.assertEqual(json.load(f), theirs)
+        with open(hooks_file) as f:
+            merged = json.load(f)
+        self.assertEqual(merged['lint-checker'], theirs['lint-checker'])
+        self.assertIn('sparky-stereo-design-reading', merged)
+        run('wire', 'antigravity', self.ws, '--write', hooks_file)
+        with open(hooks_file) as f:
+            again = json.load(f)
+        self.assertEqual(sorted(again), sorted(merged))
+        r = run('unwire', hooks_file)
+        self.assertIn('handler(s) of', r.stdout)
+        with open(hooks_file) as f:
+            self.assertEqual(json.load(f), theirs)
+
     def test_wiring_without_a_configuration_stops_and_says_which(self):
         r = run('wire', 'claude', self.ws)
         self.assertNotEqual(r.returncode, 0)

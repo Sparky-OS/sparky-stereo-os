@@ -59,8 +59,9 @@ from the same line (`edition_type()`). The look Depends on the plasma-workspace 
 The test is a case of Plasma's own shell test (`shell/autotests/shelltest.cpp`), with a fixture desktop containment,
 global theme and wallpaper in `shell/autotests/data`: a desktop for each of two screens gets the theme's type; with
 the first desktop set to Slideshow the second gets Image and the first stays Slideshow; a type that is not installed
-leaves Image and logs the warning. Red on +stereo3d14 (the three new cases fail, every other case passes), green on
-the new code.
+leaves Image and logs the warning. On +stereo3d14 with the new cases 18 pass and 2 fail (the theme's type is not
+given, the warning is not logged; the Slideshow case passes there, since Plasma gives Image anyway); on the new code
+all 20 pass; Plasma's own 17 pass on both.
 
 ## The rows
 

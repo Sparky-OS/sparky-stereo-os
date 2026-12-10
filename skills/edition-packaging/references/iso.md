@@ -37,6 +37,11 @@ Everyone has a phone full of photos, and someone shown the edition must be able 
   `check-programs-placed.py [--metas <make-meta.py output>] [--image <the image's dpkg -l>] <Contents files>...`
 - Why: the developer ISO of 2026-10-31 lacked the edition's browser, Marble and the KDAB stereo demonstrator.
   They were in the repository and in no list, so no image or task installed them.
+- **A plugin is a program too (rows 676 and 677, 2026-12-10).** The edition's Stereo Image wallpaper type (`plasma-wallpaper-stereo-image`) was published from October and was on no list, in no meta and in nobody's Depends, so no image had it and every new desktop used Plasma's Image, which draws a stereo pair as two half pictures.
+  The check passed all along, because it counted only packages with a file under `usr/share/applications/`, and a Plasma wallpaper type has none.
+  It now also counts `usr/share/plasma/wallpapers/<id>/metadata.json` (`is_wallpaper_type()`); `lists/tests/stereo-image-677-test.py` is red on the old lists (the plugin "not in any list") and green once `make-lists.py`'s image group names it.
+  Without `--image` the check also names programs the image installs only as dependencies; the image's `dpkg -l` comes from the build tree's resolver-only model of `rootfs.sh` without building anything (`iso-build/size-probe.sh`, which runs `simulate-image.py`; in a container: skill stereo-proof-rig's `scripts/variety-defaults/image-probe.sh`, which writes its status as `ii` lines).
+  Before a package of ours ships, ask how a person gets it: a list, a meta, or a Depends of something on the image. A package whose only way in is "the person installs it" is on no image, whatever its kind; read what the check counts as a program (applications, wallpaper types) and add a kind when a new one comes (a KWin effect, a Plasma widget, a look-and-feel package).
 
 ## The boot menus and Secure Boot
 

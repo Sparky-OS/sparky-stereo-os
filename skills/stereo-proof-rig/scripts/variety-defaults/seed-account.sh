@@ -1,6 +1,9 @@
 # seed-account.sh (USER_SETUP): an account that has run Stereo Variety before: the installed package's shipped settings
 # with SEED_EDITS applied (python statements on a dict of key -> value lines and a list of sources), .firstrun written.
 # SEED_SMALL=N: N pictures of 800x600 in ~/Pictures/small (each smaller than the 1920x1080 screen).
+# NO_AUTOSTART=1: the account's autostart entry for Variety (from /etc/skel since +stereo3d3) is removed, for a row that
+# starts Variety by hand: the entry's own start 20 s after login would find it running and, by Variety's rule for a second
+# start with no command, open its Preferences window over the desktop.
 set -eu
 C=$HOME/.config/variety; mkdir -p "$C"
 python3 -I - "$C/variety.conf" <<'PY'
@@ -30,6 +33,7 @@ for line in out:
 open(sys.argv[1], "w").write("\n".join(text) + "\n")
 PY
 : > "$C/.firstrun"
+[ "${NO_AUTOSTART:-0}" = 1 ] && rm -f "$HOME/.config/autostart/variety.desktop"
 if [ -n "${SEED_SMALL:-}" ]; then
 	mkdir -p "$HOME/Pictures/small"
 	python3 -I -c "

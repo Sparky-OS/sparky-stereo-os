@@ -1835,6 +1835,11 @@ The proofs before milestone 3 and its reconcile and instruments rest on the work
 - **ITU-T H.265** (ITU-T Study Group 16 and ISO/IEC JTC 1/SC 29, the Joint Collaborative Team on Video Coding): the slice quantiser's derivation (SliceQpY, equation 7-54) the measure follows.
 - Test content as in the skill's table: "Hopetoun falls.jpg" by Diliff (CC BY-SA 3.0).
 
+## The acknowledgement deadline that counts the bytes on the link (row 1034, continuation 24)
+
+- **Delivery rate estimation** (the IETF draft draft-cheng-iccrg-delivery-rate-estimation, **Yuchung Cheng**, **Neal Cardwell**, **Soheil Hassas Yeganeh** and **Van Jacobson**): the delivery rate sample (bytes delivered over the longer of the send and acknowledgement spans) from which KRdp +stereo3d28's headset channel measures the link's rate for its acknowledgement deadline; the method only, no code carried.
+- **KRdp** (KDE, LGPL): **Arjen Hiemstra**'s and **David Edmundson**'s video stream and the edition's headset channel, where the deadline and the drain are changed (by its git log).
+
 ## iPhone workflow validation
 
 actionlint: **rhysd**.

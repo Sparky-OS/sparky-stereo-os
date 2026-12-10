@@ -6,6 +6,8 @@
 //   thumb     KIO::PreviewJob with Dolphin's default plugins at 256 px: saved as THUMBDIR/<n>.png, or the failure
 //   meta      KFileMetaData's extractors for the type (the Information panel's source), property names and values
 // Env: THUMBDIR (folder for the thumbnails), THUMB_PLUGINS (comma list; default KIO::PreviewJob::defaultPlugins()).
+// media-probe --defaults [TYPE...]: TYPE, default desktop name or -, number of programs, for every picture, sound and film type
+//   and each TYPE named, including types the MIME database does not list (x-scheme-handler/https, x-scheme-handler/magnet).
 #include <QGuiApplication>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -87,14 +89,22 @@ int main(int argc, char **argv)
     if (args.value(0) == QLatin1String("--defaults")) {
         // the default program of every picture, sound and film type the MIME database knows, and of the extra types named
         QStringList extra = args.mid(1);
+        const auto print = [](const QString &n) {
+            const KService::Ptr def = KApplicationTrader::preferredService(n);
+            std::printf("%s\t%s\t%lld\n", qPrintable(n), def ? qPrintable(def->desktopEntryName()) : "-",
+                        static_cast<long long>(KApplicationTrader::queryByMimeType(n).size()));
+        };
         for (const QMimeType &mt : QMimeDatabase().allMimeTypes()) {
             const QString n = mt.name();
             if (!(n.startsWith(QLatin1String("image/")) || n.startsWith(QLatin1String("audio/")) || n.startsWith(QLatin1String("video/")) || extra.contains(n)))
                 continue;
-            const KService::Ptr def = KApplicationTrader::preferredService(n);
-            std::printf("%s\t%s\t%lld\n", qPrintable(n), def ? qPrintable(def->desktopEntryName()) : "-",
-                        static_cast<long long>(KApplicationTrader::queryByMimeType(n).size()));
+            print(n);
+            extra.removeAll(n);
         }
+        // named types the MIME database does not list: the scheme handlers (x-scheme-handler/https, the call KIO makes for a
+        // clicked link; x-scheme-handler/magnet), which KService keeps as types of their own (rows 679 and 680)
+        for (const QString &n : std::as_const(extra))
+            print(n);
         return 0;
     }
     int n = 0;

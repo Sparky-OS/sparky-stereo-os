@@ -38,6 +38,7 @@ Keep the render node and group explicit, and keep `--ulimit core=1`.
 
 `DESKTOP_PROBE` names a mounted script to run in the same private session bus after the desktop capture, for example a real Splash Screen KCM opened with `kcmshell6`.
 A failing desktop probe propagates its status through the session and container.
+The probe runs from `login.sh`, beside the session, without the session's environment (no `XDG_CURRENT_DESKTOP`, `KDE_FULL_SESSION` or the `XDG_CONFIG_DIRS` the session's env scripts set), and so does every program it starts: KDE then never reads `kde-mimeapps.list`, and a default or a setting looks wrong although a person's session has it right. A probe that reads defaults or starts programs as a person would first exports plasmashell's environment (`pgrep -u "$(id -u)" -x plasmashell`, then each entry of `/proc/PID/environ`), as the probe of [a default program that stays the default](../../kde-desktop-defaults/references/default-programs-that-stay.md) does.
 `EXPECT_NO_SPLASH=1` checks a login with None selected: no splash window may map, and the desktop is still captured.
 For fake pointer clicks on a newly created device, allow the device to settle and wait after moving before pressing; the first immediate move/click sequence saved nothing, while the delayed sequence saved the selected entry.
 Log `workspace.cursorPos` when distinguishing an input problem from the page's behavior.

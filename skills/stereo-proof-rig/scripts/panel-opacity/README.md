@@ -19,7 +19,9 @@ KWin draws on the NVIDIA card through CDI and the session's programs use Mesa's 
 | `readability685.py CASE COLORS WALLPAPERS [PICTURE...]` | each text colour's worst contrast over every wallpaper of the image, from the row's measured blend; checked against the `pic-*` captures |
 | `table685.py ROWS` | one Markdown line per row and panel |
 | `pictures685.py OUT CASE...` | from each 3D row's `pic-*.png`, the taskbar's band (and a top bar's) as a marked pair `.pns` (PNG `sTER` mode 1, written before the first IDAT and read back) and the left eye's plain `.png` |
-| `rows685.sh red|green OUT` | the rows of row 685 on two images: `pt685-rig:red` (the packages before) and `pt685-rig:green` (with the change); green's upgrade rows take their accounts from red's homes, so red runs first |
+| `rows685.sh red|green|final OUT` | the rows of row 685 on three images: `pt685-rig:red` (the packages before), `pt685-rig:green` (the first change) and `pt685-rig:final` (continuation 1: plasma-workspace +stereo3d17 and every look at 20261210.685.2); the upgrade rows take their accounts from red's homes, so red runs first |
+| `rows-backdrop.sh OUT STYLES` | what KWin does to the backdrop when the style asks for blur and contrast (`backdrop/*.plasmarc` mounted over the installed style's) with KWin's blur on, against the look without, on 2D and 3D; a control asks for contrast alone (`IMG` names the image) |
+| `simulate685.py CASE COLORS OUT` | SIMULATED pictures of the choices left for text over any wallpaper: from a 2D row's captures with a window maximized, each panel's glass and the picture behind it per pixel, redrawn with what shows through transformed as KWin's removed contrast pass did, or with the panel less transparent; each planned per pixel at the percentile the contrast is judged on, and checked |
 
 ## The rows and what each shows
 
@@ -28,8 +30,14 @@ KWin draws on the NVIDIA card through CDI and the session's programs use Mesa's 
 - `*-upgrade` (green): an account made on the earlier set, then logged in on the new one: the key written once, `[Updates] performed` holds the script, the panel translucent.
 - `oxy-upgrade-control-no-update` (green): the same with the update script masked by an empty file: the panel is Adaptive and turns opaque beside the maximized window, so the update is what keeps it translucent.
 - `oxy-3d`, `kgm-3d`, `oxy-upgrade-3d`: a 3D output: the panel at the screen's level (shift 0), and the pictures over the look's own wallpaper and a flat wide one.
+- `oxy-addpanel`, `kg-addpanel`, `breeze-addpanel` (`ADDPANEL=org.kde.plasma.desktop.emptyPanel`): a panel added in the session as the Add Panel menu adds it (`ShellCorona::addPanel` runs the template through a script engine, as D-Bus `evaluateScript` does): the look's default (translucent) on the edition's looks, Plasma's Adaptive under Breeze, which names none.
+- `oxy-set-opaque`, `sb-set-opaque` (`SETOPACITY=opaque`): every panel's opacity set through scripting in the session; before upstream's 0c85cad8 the mode stayed as it was.
+- `sb-new`, `qp-new`: Sparky black and QPlatinum, whose styles now offer the choice.
+- `state-*.json` also lists each desktop's wallpaper type and icon arrangement, read from Plasma (the Kubabbar looks' desktops on Stereo Image).
 
 ## Traps
+
+- The panel added in a row has no window when the row's `free-*` captures start unless the probe waits for it: `waitdocks added N` before capturing, and `analyze685.py` takes the places from `win-added.json`.
 
 - A runner that clears its output folder (`rm -rf "$OUT"/*`) or removes the account's home by variable is refused where removals must name literal paths: make each case folder new (`mkdir` fails on an old one) and leave the home in it.
 - A capture's first percentile on a floating panel reads its soft shadow (alpha down to 15 of 255): measure on the panel's glass, the pixels within 16 levels of its own alpha whose colour over black matches the glass's.

@@ -160,7 +160,7 @@ Appearance & Style → Themes → Weather Icons lets the person choose the look,
 
 ## The panel's opacity
 
-Every default layout of the edition's looks makes its panels translucent, and an account whose panel opacity was never set gets it once through a one-time update of Plasma's desktop shell; the looks' Plasma styles offer the panel settings' Opacity choice (Adaptive, Opaque, Translucent), which a style without `[AdaptiveTransparency] enabled=true` turns off.
+Every default layout of the edition's looks makes its panels translucent, a panel the person adds takes the look's default (`[Desktop][org.kde.plasma.desktop][Panel] Opacity` in its defaults, read by the edition's plasma-workspace), and an account whose panel opacity was never set gets it once through a one-time update of Plasma's desktop shell; every look's Plasma style offers the panel settings' Opacity choice (Adaptive, Opaque, Translucent), which a style without `[AdaptiveTransparency] enabled=true` turns off.
 Where each piece lives, the update script, its test and the rows: skill `stereo-artwork`, [the panel's opacity mode beside its level](../stereo-artwork/references/look-translucency.md#the-panels-opacity-mode-beside-its-level).
 
 ## Session, menu, sound and battery defaults

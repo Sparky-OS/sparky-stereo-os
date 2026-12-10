@@ -28,6 +28,13 @@
 8. Run the owning suites and package gates, then compare each successor payload against its predecessor file by file.
    Include the new helper in the recipe's CPU-baseline check.
    Distinguish runtime results from the source inspection that justified the design.
+9. A helper that keeps a record of what it did (whose mount, whose change) writes it, and checks the write, before it reports success.
+   When the record cannot be written, the helper undoes the change and exits with a code of its own that the caller says in the person's language; a change left without its record is one the helper can never undo for the person.
+   Key a record by an identifier the system never gives to anything else: for a mount, the kernel's unique mount id (`statx` with `STATX_MNT_ID_UNIQUE`), never the reusable `STATX_MNT_ID`, and refuse when the kernel does not give it.
+   Measured in queue row 681: with the records' folder a full 4 KiB tmpfs, the earlier helper reported success with an empty record and then refused its own unmount; the new one undid the mount and exited 22.
+10. An action of ours carries the edition's own identifier and vendor (`org.sparkylinux.sparkystereo.…`, vendor "Sparky Stereo OS"), also when its file ships inside another project's package: a name in that project's namespace (`org.kde.…`) claims something it does not ship and can be taken by an action of theirs later.
+11. Prove a check-then-act helper against the race itself: hold the shipped binary between its check and its action (gdb, `break` on the system call that acts, here `move_mount`; a `shell` command at the stop swaps the checked folder for a link as the person), then let it go on and read where the action landed.
+   No test switch goes into the shipped binary.
 
 ## Source-backed facts
 

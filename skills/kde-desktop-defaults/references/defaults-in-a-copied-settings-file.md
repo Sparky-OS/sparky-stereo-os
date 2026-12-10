@@ -13,6 +13,7 @@ The same shape fits any program that seeds `~/.config/PROGRAM/` from a shipped t
 | The first start's questions | `.firstrun` absent in `~/.config/variety` → welcome window, then the privacy question; the edition's key `first_run_dialogs = False` skips both | First start |
 | Start at login | `~/.config/autostart/variety.desktop`, written by `create_autostart_entry()` at the end of the first start; Preferences' "Start Variety when the computer starts" deletes it | Every login |
 | Scripts that set the wallpaper | `variety/data/scripts/set_wallpaper` copied to `~/.config/variety/scripts/` at first start, with the profile path written in | Every change |
+| The edition's notices (the metered hold, the "too strict" filters, the wallpaper-type offer of row 676) | one key each in the account's `variety.conf`: `metered_notice_shown`, `filters_notice_shown`, `wallpaper_type_notice_shown`, written `True` when the notice is shown | Every start: a notice whose key is `True` is not shown again, so each is **once per account**, never once per start or per session (Daniel, row 980: "only want shown once and that's it"); `tests/TestShippedDefaults.py` `test_notices_kept_across_starts` |
 
 So a change to the shipped file reaches **new accounts only**, and a change to a shipped script reaches no account at all unless the program refreshes the copy.
 Stereo Variety refreshes `set_wallpaper` only where the account's copy is one an earlier package installed and the person never changed: byte for byte (its SHA-256 after undoing the profile-path replacement, `EARLIER_SCRIPTS`), or the Lean Code form the edition's `+lc1` packages install (its only comments the interpreter line and the `# Lean Code:` line, the SHA-256 of its code lines in `EARLIER_SCRIPTS_CODE`); a script the person edited is theirs.
@@ -122,6 +123,10 @@ Measured on 2026-12-10 (1920x1080, the AMD card's render node, each row under 60
 | on Slideshow, a folder of its own, 600 s | Slideshow; Variety's popup "unsupported wallpaper plugin" at its change | Slideshow, folder and interval kept; Variety's notice once: "Use Stereo Image" or "Keep Slideshow" |
 | already on Stereo Image, same picture and settings | Stereo Image, as set | the same, nothing written; the mark set |
 | the moved account logged in again | | nothing changes (the mark) |
+
+The rows' rig: skill stereo-proof-rig's `scripts/variety-defaults/acct.sh` (prep on the published image, then the login), `rows-step4.sh` and `analyse-step4.py` (type, settings, mark, problems, the eyes against the default picture, the red strips of the carried fill mode and colour). Read each containment's `plugin`, `formfactor`, `location` and `wallpaperplugin` in the moved file beside the prep row's file (that is how the panel trap was found), and `diff` the file of a second login against the first (empty: nothing happens twice).
+
+How the type reaches an installed machine: the look Depends on `plasma-wallpaper-stereo-image (>= 0.1.1-3+lc1)`, so on the published image, where the plugin was never installed, apt's plan for the update shows it as a new package (`Inst plasma-wallpaper-stereo-image (0.1.1-3+lc1 ...)`, plan exit 0), and with only the published 0.1.1-2 available the look is refused (exit 100, "Depends: plasma-wallpaper-stereo-image (>= 0.1.1-3+lc1) but 0.1.1-2+lc1 is to be installed"). `apt upgrade` and `full-upgrade` install a new dependency; `apt-get upgrade` never installs a package that is not installed (apt-get(8)) and keeps the look back: an update path that uses it needs `dist-upgrade`.
 
 ## Tests that need neither a network nor a display
 

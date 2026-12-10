@@ -4,7 +4,8 @@
 # Debian testing image the lane's other images come from, with python3-apt; OUT gets the probe's files and dpkg-l.txt
 # (its status as `ii NAME VERSION` lines, the form check-programs-placed.py --image reads). The container is named
 # PREFIX-probe-PID, its ID appended to CONTAINER_IDS, then removed. Environment: DOCKER_HOST, CONTAINER_IDS, PREFIX,
-# HTTPS_ONLY_APT, BASE_IMAGE.
+# HTTPS_ONLY_APT, BASE_IMAGE; LISTS: another lists folder (default BUILD/sparky-os/lists). The edition's apt pins and
+# repository files are mounted where rootfs.sh and apt-setup.sh read them (/edition-apt, /edition-repo), as build-beta.sh does.
 set -euo pipefail
 BUILD=$(cd "$1" && pwd); OUT=$(mkdir -p "$2" && cd "$2" && pwd)
 : "${CONTAINER_IDS:?}" "${PREFIX:?}" "${HTTPS_ONLY_APT:?}" "${BASE_IMAGE:?}"
@@ -15,7 +16,9 @@ docker create --name "$name" --pull=never --ulimit core=1 --cpus 4 \
 	--mount "type=bind,src=$HTTPS_ONLY_APT,dst=/run/https-only-apt.sh,readonly" \
 	--mount "type=bind,src=/etc/ssl/certs/ca-certificates.crt,dst=/run/host-ca.crt,readonly" \
 	--mount "type=bind,src=$BUILD/sparky-os/iso-build,dst=/build,readonly" \
-	--mount "type=bind,src=$BUILD/sparky-os/lists,dst=/edition-lists,readonly" \
+	--mount "type=bind,src=${LISTS:-$BUILD/sparky-os/lists},dst=/edition-lists,readonly" \
+	--mount "type=bind,src=$BUILD/sparky-os/apt,dst=/edition-apt,readonly" \
+	--mount "type=bind,src=$BUILD/sparky-os/repo,dst=/edition-repo,readonly" \
 	--mount "type=bind,src=$OUT,dst=/out" "$BASE_IMAGE" bash -c '
 set -euo pipefail
 sh /run/https-only-apt.sh > /out/https-only-apt.log 2>&1

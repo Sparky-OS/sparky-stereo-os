@@ -44,8 +44,13 @@ if [ ${#pick[@]} -gt 0 ]; then
 else
 	say "set: the image's own (published)"
 fi
-# a probe of a change: a SPA plugin library in the probe set replaces the installed one of the same name
+# a probe of a change: a SPA plugin library in the probe set replaces the installed one of the same name, and the probe
+# set's root/ is laid over the guest's root (a configuration file as a change would ship it)
 if grep -qx probe /results/set.list 2>/dev/null; then
+	if [ -d /sets/probe/root ]; then
+		cp -r --no-preserve=ownership /sets/probe/root/. /
+		say "probe files over the root: $(cd /sets/probe/root && find . -type f | tr '\n' ' ')"
+	fi
 	for so in /sets/probe/libspa-*.so; do
 		[ -e "$so" ] || continue
 		dest=$(dpkg -L libspa-0.2-modules | grep "/$(basename "$so")$" | head -n1)

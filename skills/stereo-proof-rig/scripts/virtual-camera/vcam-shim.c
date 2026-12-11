@@ -86,6 +86,7 @@ struct dev {
     int nbufs;
     void *mem[8];
     size_t len;
+    unsigned memory; // V4L2_MEMORY_MMAP, or V4L2_MEMORY_USERPTR: the program's own buffers (PipeWire's adapter passes them)
     int queued[8];
     int streaming;
     unsigned seq;
@@ -687,13 +688,14 @@ int ioctl(int fd, unsigned long req, ...)
     }
     case VIDIOC_REQBUFS: {
         struct v4l2_requestbuffers *r = arg;
-        if (r->memory != V4L2_MEMORY_MMAP || r->type != V4L2_BUF_TYPE_VIDEO_CAPTURE) {
+        if ((r->memory != V4L2_MEMORY_MMAP && r->memory != V4L2_MEMORY_USERPTR) || r->type != V4L2_BUF_TYPE_VIDEO_CAPTURE) {
             errno = EINVAL;
             return -1;
         }
         d->nbufs = r->count > 8 ? 8 : (int)r->count;
         r->count = d->nbufs;
-        r->capabilities = V4L2_BUF_CAP_SUPPORTS_MMAP;
+        r->capabilities = V4L2_BUF_CAP_SUPPORTS_MMAP | V4L2_BUF_CAP_SUPPORTS_USERPTR;
+        d->memory = r->memory;
         d->len = ((size_t)d->curw * d->curh * 2 + 4095) & ~(size_t)4095;
         memset(d->queued, 0, sizeof d->queued);
         if (!d->nbufs)
@@ -720,6 +722,11 @@ int ioctl(int fd, unsigned long req, ...)
             return -1;
         }
         d->queued[b->index] = 1;
+        if (d->memory == V4L2_MEMORY_USERPTR) {
+            d->mem[b->index] = (void *)b->m.userptr;
+            if (b->length < d->len)
+                d->len = b->length;
+        }
         return 0;
     }
     case VIDIOC_STREAMON:
@@ -751,11 +758,14 @@ int ioctl(int fd, unsigned long req, ...)
         d->queued[i] = 0;
         memset(b, 0, sizeof *b);
         b->type = V4L2_BUF_TYPE_VIDEO_CAPTURE;
-        b->memory = V4L2_MEMORY_MMAP;
+        b->memory = d->memory ? d->memory : V4L2_MEMORY_MMAP;
         b->index = i;
         b->bytesused = fill(d, i);
         b->length = d->len;
-        b->m.offset = i * 0x100000;
+        if (b->memory == V4L2_MEMORY_USERPTR)
+            b->m.userptr = (unsigned long)d->mem[i];
+        else
+            b->m.offset = i * 0x100000;
         b->field = V4L2_FIELD_NONE;
         b->sequence = d->seq++;
         b->flags = V4L2_BUF_FLAG_TIMESTAMP_MONOTONIC | (b->bytesused ? 0 : V4L2_BUF_FLAG_ERROR);

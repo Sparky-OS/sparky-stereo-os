@@ -51,6 +51,47 @@ A catalog listing is not permission to transplant their UI or approve another th
    A fix, explanation or agreed plan resets the clock; unrelated activity does not.
    Waiting on the maintainer pauses it; unconfirmed bot suggestions do not start it.
    Reuse searches and stop at a rate limit.
+   Two current texts disagree on the days: craft-contrib's `standards/pull-requests.md` and the shared `AGENTS.md` (rule 37) ask for an answer within three days, a reminder at seven and possible closure at fourteen, while `house-rules-core.md` rule 14 keeps seven, fourteen and thirty (craft-contrib 1c5e553, 2026-12-09); answer within three.
+
+## A reader moved to the shared libraries
+
+Since December 2026 parsers and codecs live in storytold/craft-libs (the shared `AGENTS.md`, rule 9), so a stereo mark FilmCraft should read is added there first, one pull request per reader, and the app uses it after its own `rev` move.
+Read where the code lives on the day you start: on 2026-12-10 a FilmCraft contributor's format audit (storytold/filmcraft#5730) moved our stereo-video subject there, and our three-month-old FilmCraft branch held readers in crates upstream had moved out.
+
+**Where the marks live in craft-libs** (main 4e900b1, 2026-12-11):
+
+| Mark | Where | What the API gives |
+| --- | --- | --- |
+| Matroska `StereoMode` | `crates/media/src/matroska/meta.rs` reads it (ID 0x53B8 in `ids.rs`) | `matroska::VideoInfo::stereo_mode: Option<u64>`, RFC 9559's numbering as read; `MkvWriter` does not write it |
+| MP4 `st3d` | `crates/media/src/isobmff/codec/parse.rs`, the visual sample entry's child loop (branch `o232-media-st3d` of row 232, not merged yet) | `isobmff::VideoParams::stereo_mode: Option<u8>`, the RFC's byte as read; the writer puts it back |
+| H.264 and H.265 frame packing SEI | `craft-video` (the next pull request) | not read yet |
+
+The container-neutral `CodecParams` has no stereo field, so each container keeps its own field in its own numbering; nothing converts one into the other (RFC 9559 has no value for st3d's stereo-custom).
+
+**The recipe for a box under a video sample entry**, from the crate's own precedents (`logs`, pull request #840 by Dylan M. Taylor; Dolby Vision, #1988 by Christopher Linnett):
+
+1. A field in `VideoParams` (`codec/video.rs`) with the specification's meaning of each value in its doc comment; the struct derives `Default` and is not `#[non_exhaustive]`, so search the apps for struct literals before adding one (on 2026-12-11 only EffectCraft built one, with `..Default::default()`).
+2. An arm in `parse_sample_entry`'s child loop (`codec/parse.rs`). A box the specification allows "zero or one" of goes through `read_once`, so a second box reads as `None`. A malformed box reads as `None`, never as an error that would lose the whole entry.
+3. For a FullBox, ISO/IEC 14496-12 4.2.2 decides the edges: another version is ignored, unknown flags do not stop a reader, trailing bytes are skipped. Do not copy another box's length cap (the Dolby Vision record has one because Dolby's record is at most 24 bytes).
+4. The writer (`codec/write.rs`) puts the box back where its specification places it, since a remux copies every other `VideoParams` box; a reader alone makes a remux drop the mark.
+5. Tests in `codec.rs`'s test module: the entry's bytes laid out by `visual_entry` and read by `read_entry`, never made by the writer under test. One invariant per test, values as a loop (testing.md's C7 forbids one test per value of the same branch); write one plausible wrong change per test and run it, so each test is shown to be the only one that catches something.
+6. Put the box into `tests/fuzz.rs`'s seed entry, so the isobmff mutation sweep reaches the new arm (testing.md, "Hostile input").
+7. A README section in `crates/media/README.md` with the clauses and what the writer does.
+
+**The gates of a craft-media pull request** and how to run them here:
+- `CLAUDE.md`: `cargo fmt --check`, `cargo clippy -p craft-media --all-targets -- -D warnings`, `cargo test -p craft-media`.
+- `.github/workflows/media.yml`: clippy with no default features and with `bitstream`, `matroska`, `ogg` and `serde` alone, `cargo doc` with `RUSTDOCFLAGS=-D warnings`, `cargo check --target wasm32-unknown-unknown`, then `cargo test -p craft-media --all-features --locked` with `CRAFT_MEDIA_REQUIRE_ORACLES=1` and ffmpeg installed (the oracle fixtures are made by ffmpeg at test time).
+- The Workspace gate's lint leg (`cargo fmt --check`, whole-workspace clippy) and its tests for every crate that depends on craft-media; the msrv job, `cargo check --workspace --lib --all-features` on Rust 1.95.
+- The compiler is `stable`: read `https://static.rust-lang.org/dist/channel-rust-stable.toml` on the day (1.100.1 on 2026-12-11) and pull the official `rust:<version>-trixie` image by digest; it holds only rustc, cargo and rust-std, so add clippy, rustfmt, the wasm32 target and the 1.95.0 toolchain with rustup, and ffmpeg with apt, then commit the container as the rig.
+- Measured on 2 CPUs: `cargo fetch --locked` of the whole workspace 1.9 GB; the craft-media gate above 3 to 5 minutes once the dependencies are built; 452 tests pass with the oracles, 4 are ignored by design (three fixture generators and a 1 GB AVI test).
+- The proof beyond the unit tests: a small program outside the workspace, with craft-media as a path dependency and craft-libs' `Cargo.lock` copied beside it so it resolves offline, reads real files through `isobmff::open` and `matroska::open`, and remuxes them through `Mp4Writer`; an independent reader (a standard-library box walker, ffprobe) reads the copies back.
+
+**Traps:**
+- Symptom: a proof needs an MP4 with `st3d` right-left (4) or stereo-custom (3), and ffmpeg prints "Unsupported stereo_3d flags 1. st3d not written." Cause: ffmpeg 7.1.6 and 9.1-3 write only 0, 1 and 2, and Google's injector only those three. Fix: make the file with the edition's `mp4_st3d.py` ([stereo-video's table](../../stereo-video/references/metadata-and-geometry.md#mp4s-st3d-value-by-value)) and build test bytes by hand. How found: one file per Matroska stereo mode name, copied to MP4 with `-strict unofficial`, read with a standard-library box walker.
+- Symptom: the craft-libs `AGENTS.md` forbids reading GPL and LGPL source (rule 23), and the reference writer is ffmpeg. Fix: run ffmpeg and read what it wrote; quote the specification, never ffmpeg's code. How found: reading rule 23 before looking for a writer to compare with. The edition's own helpers count too: `sparky-stereo-os` carries a GPL-2.0 licence file beside its CC BY 4.0 documents, so run `mp4_st3d.py` and read its output, not its code, while writing Craft code (row 232 read its first 60 lines before noticing, and says so in its hand-back; the reader it wrote is the RFC's one byte and the crate's `read_once`).
+- Symptom: the new tests are "red on main" only as `error[E0609]: no field stereo_mode`. Cause: the field is part of the change. Fix: also revert only the parse arm with the field kept; the tests then fail by assertion (`left: None, right: Some(0)`), which is the red a reviewer asks for (pull-requests.md, "the test fails with the fix reverted").
+- Symptom: a mutation run reports "0 of 3 tests fail" for a change that should break a test. Cause: the mutated code did not compile (`X..` patterns in slices are experimental, E0658), and the script counted `FAILED` lines. Fix: check for `error: could not compile` before counting. How found: reading that mutation's log.
+- Symptom: the control run on untouched main passes as many tests as the branch, the branch's new tests among them, and prints no `Compiling craft-media`. Cause: the main worktree and the branch shared one `CARGO_TARGET_DIR`; Cargo names a workspace member's outputs by its path inside the workspace, so both trees map to the same test binary, and main's older file times left the branch's binary "fresh". Fix: give each tree its own target directory, and check that the control's log compiles the crate and lists only main's tests (448 on main 4e900b1 against the branch's 452). How found: diffing the two runs' lists of test names. The same cause as "Stock and edition worktrees in one Cargo target" below, met on a test run instead of a release build.
 
 ## Local policies differ
 

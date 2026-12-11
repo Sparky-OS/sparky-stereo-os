@@ -1,0 +1,10 @@
+[Unit]
+Description=Row 682 rig: shared folders, the run's package set, the camera gadget, the person's session, the command channel
+After=systemd-modules-load.service local-fs.target dbus.service systemd-logind.service systemd-udevd.service
+[Service]
+Type=simple
+ExecStart=/usr/local/sbin/rig-setup
+StandardOutput=journal+console
+StandardError=journal+console
+[Install]
+WantedBy=multi-user.target

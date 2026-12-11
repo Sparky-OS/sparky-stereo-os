@@ -1325,6 +1325,15 @@ Milestone 2 of row 682 (2026-12-10), the changes that make programs take the ses
 - **Linux**'s uvcvideo (`drivers/media/usb/uvc/uvc_v4l2.c` at v7.3, Laurent Pinchart and the driver's contributors): read for when a camera refuses a new format (`vb2_is_busy`), which sets the moment the unit puts the session's mode back.
 - **OBS Studio**'s PipeWire camera source (`plugins/linux-pipewire`, GPL 2.0 or later, Georges Basile Stavracas Neto and the OBS Project's contributors) and the **Stereo Browser**: read and measured for the mode they take.
 - **uvcvideo** (`drivers/media/usb/uvc/uvc_v4l2.c`, Laurent Pinchart and the media subsystem's contributors) and the kernel's V4L2 documentation (`format.rst`, `vidioc-enum-framesizes.rst`, `vidioc-g-fmt.rst`): how a camera keeps its format and frame interval, and why the order of an enumeration means nothing.
+
+Continuation 5 of row 682 (2026-12-11), the camera rig on the real driver, runs these projects' code in a guest; the rig's own files carry their headers:
+
+- **Linux's UVC gadget** (`drivers/usb/gadget/function/f_uvc.c`, `uvc_video.c`, `uvc_v4l2.c`, `uvc_queue.c`; Laurent Pinchart, whom the files name, and the USB gadget contributors; its configfs interface `uvc_configfs.c` by Andrzej Pietrasiewicz, Samsung Electronics, as the file names him): the camera the guest's uvcvideo binds. **Keisuke Tsukuda**'s "usb: gadget: uvc: compute isoc payload size at encode time" (linux-usb, 2026-12-02; the fault reported by **Farhad Alemi**) explains the overflow the rig's feeder avoids by its order; **Jing Leng**'s "usb: gadget: uvc: add bulk transfer support" (v5, 2022-11-03) was read as the other route.
+- **Linux's dummy_hcd** (`drivers/usb/gadget/udc/dummy_hcd.c`; David Brownell and Alan Stern, as its copyright lines name them): the rig's module adapts **Michael Grzeschik**'s "dummy_hcd: add isoc support" (linux-usb, 2022-01-26), kept out of tree as **Alan Stern**'s review of it suggested for testing the UVC gadget.
+- **uvcvideo** (Laurent Pinchart and the media subsystem's contributors), the **USB gadget configfs** and **QEMU** (the QEMU project); the guest's build and boot follow row 681's recipe.
+- **PipeWire**'s video adapter and FFmpeg converter (`videoadapter.c`, `videoconvert-ffmpeg.c`; Wim Taymans, whose copyright lines they carry) and **WirePlumber**'s component loader and V4L2 monitor (`lib/wp/private/internal-comp-loader.c`, George Kiagiadakis of Collabora as the file names him; `monitors/v4l2/enumerate-device.lua`): read and measured on the real driver.
+- **FFmpeg** (the FFmpeg developers): the feeder's pictures (`testsrc2`) and the decoded picture's check (`psnr`).
+
 These projects do not endorse the edition.
 
 ## Two views on Vulkan, followed and told (ORDER 573 and 574, 2026-11-15)

@@ -20,7 +20,8 @@ for s in $STATES; do
 	kill "$(cat /tmp/xvfb.pid)" 2>/dev/null
 	sleep 1
 	got=$(committed "kamoso-$s")
-	grey=$(ffmpeg -nostdin -loglevel error -i "/tmp/kamoso-$s.png" -f rawvideo -pix_fmt gray - 2>/dev/null | python3 -c "import sys; print(len(set(sys.stdin.buffer.read())))")
+	# grey levels of the viewfinder alone (below the toolbar, above the packing line), not of the window's text
+	grey=$(ffmpeg -nostdin -loglevel error -i "/tmp/kamoso-$s.png" -vf crop=640:400:20:60 -f rawvideo -pix_fmt gray - 2>/dev/null | python3 -c "import sys; print(len(set(sys.stdin.buffer.read())))")
 	crit=$(grep -c -i critical "/tmp/kamoso-$s.txt")
 	if [ "$got" = "$w" ] && [ "${grey:-0}" -gt 64 ]; then
 		row "kamoso-$s" 0 "streamed [$got], the session's mode [$w]; grey levels in its window $grey; $crit critical lines"

@@ -5,7 +5,7 @@
 # usage: guest-run.sh start | stop | wait [SECONDS]
 # Environment: DOCKER_HOST, GUEST (guest-build.sh's output folder), RUN (the run's folder: set.list, cmd/, console.log),
 # PREFIX (default cm682b-), IMAGE (default PREFIXtools:forky), IDS (the file that gets the container's full id),
-# SET_stage, SET_held, SET_kamoso61, SET_probe, SET_next (host folders shared read only under those names, each optional),
+# SET_stage, SET_held, SET_kamoso61, SET_probe, SET_next, SET_c7 (host folders shared read only under those names, each optional),
 # KERNEL_EXTRA (more of the guest kernel's command line, for example slub_debug=FZPU kfence.sample_interval=5).
 set -euo pipefail
 : "${DOCKER_HOST:?the socket}"
@@ -21,9 +21,12 @@ start)
 	vols=(-v "$G":/g:ro -v "$K":/kit:ro -v "$RUN":/results)
 	shares=(-virtfs local,path=/kit,mount_tag=kit,security_model=none,readonly=on
 		-virtfs local,path=/results,mount_tag=results,security_model=none)
-	for s in stage held kamoso61 probe next; do
+	for s in stage held kamoso61 probe next c7; do
 		v=SET_$s
 		[ -n "${!v:-}" ] || continue
+		# Docker makes a missing bind-mount source as root (an empty root-owned stage-c7 appeared that way, and a stage
+		# script then refused to make the stage): a set folder that does not exist is said and not shared
+		[ -d "${!v}" ] || { echo "set folder ${!v} ($s) does not exist: not shared"; continue; }
 		vols+=(-v "${!v}:/sets/$s:ro")
 		shares+=(-virtfs "local,path=/sets/$s,mount_tag=$s,security_model=none,readonly=on")
 	done

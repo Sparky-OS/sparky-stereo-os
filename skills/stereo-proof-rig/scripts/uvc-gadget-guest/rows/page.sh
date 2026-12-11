@@ -10,7 +10,7 @@ PLUGIN=$(dpkg -L sparky-stereo-camera | grep 'kcm_sparkystereo_camera.so$')
 KCM() { P env QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software "$KP" "$PLUGIN" "$@" 2>>/tmp/kcm-probe.err; }
 one() { # one LABEL STATE WANT KIND: the page's line while a program of that kind holds the camera
 	local label=$1 st=$2 want=$3 kind=$4 pid out
-	state "$st" >/dev/null
+	state "$st" >/tmp/state.txt; sed "s/^/  /" /tmp/state.txt
 	case $kind in
 	pw-none) P timeout 30 gst-launch-1.0 -q pipewiresrc target-object="$CAM" stream-properties="$PWPROPS" num-buffers=600 ! fakesink >/dev/null 2>&1 & ;;
 	pw-own) P timeout 30 gst-launch-1.0 -q pipewiresrc target-object="$CAM" stream-properties="$PWPROPS" num-buffers=600 ! "video/x-raw,format=YUY2,width=640,height=480,framerate=30/1" ! fakesink >/dev/null 2>&1 & ;;
@@ -21,6 +21,7 @@ one() { # one LABEL STATE WANT KIND: the page's line while a program of that kin
 	sleep 4
 	out=$(KCM uses wait=3000 inuse)
 	kill "$pid" 2>/dev/null
+	endprog gst-launch-1.0 qt-probe
 	wait "$pid" 2>/dev/null
 	sleep 1
 	echo "$out" | grep '^inuse' | grep -qF -- "$want"
@@ -28,7 +29,13 @@ one() { # one LABEL STATE WANT KIND: the page's line while a program of that kin
 }
 one none never "at Motion-JPEG 2592×1944 at 15 frames a second." pw-none
 one own yuyv720 "the program asked for a mode of its own." pw-own
-one raw never "the program takes only uncompressed video." pw-raw
+# a raw-only program: with PipeWire's converter (a camera node made through the adapter, continuation 7) it gets the session's
+# Motion-JPEG decoded and the page says so; without it, it takes a raw mode of the camera's and the page says why
+if [ -n "$(pwjson | grep -F '"video.adapt.converter"')" ]; then
+	one raw never "decoded for it into uncompressed video." pw-raw
+else
+	one raw never "the program takes only uncompressed video." pw-raw
+fi
 one direct never "the program opened the camera itself and set this mode." qt-own
 state never >/dev/null
 out=$(KCM wait=3000 inuse)

@@ -45,11 +45,11 @@ docker run --name "${P}pwbuild" --pull=never --ulimit core=1 --cpus 4 --network 
 	-v "$src":/src:ro -v "$out":/out "${P}pwbuild:forky" bash -c '
 set -euo pipefail
 export HOME=/tmp
-CFLAGS="-g -O2" meson setup /tmp/build /src --buildtype=plain -Dauto_features=disabled -Dspa-plugins=enabled -Dvideoconvert=enabled -Dffmpeg=enabled \
+CFLAGS="-g -O2" meson setup /tmp/build /src --buildtype=plain -Dauto_features=disabled -Dspa-plugins=enabled -Dvideoconvert=enabled -Dffmpeg=enabled -Dv4l2=enabled -Dudev=enabled \
   -Dsession-managers=[] -Dexamples=disabled -Dtests=disabled -Ddocs=disabled -Dman=disabled >/tmp/setup.log 2>&1 || { tail -40 /tmp/setup.log; exit 1; }
 ninja -C /tmp/build -j4 '"$target"' >/tmp/ninja.log 2>&1 || { tail -40 /tmp/ninja.log; exit 1; }
 cp /tmp/build/'"$target"' /out/
 strip --strip-unneeded /out/$(basename '"$target"')
 cat /var/tmp/pwbuild-versions >/out/BUILD-INFO
 echo "built $(basename '"$target"') $(sha256sum /out/$(basename '"$target"') | cut -c1-64)" | tee -a /out/BUILD-INFO
-ldd /out/$(basename '"$target"') | grep -E "avcodec|swscale|avutil" | tee -a /out/BUILD-INFO'
+{ ldd /out/$(basename '"$target"') | grep -E "avcodec|swscale|avutil" || echo "links no FFmpeg library"; } | tee -a /out/BUILD-INFO'

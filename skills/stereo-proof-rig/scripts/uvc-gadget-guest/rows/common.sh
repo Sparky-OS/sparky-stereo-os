@@ -20,6 +20,10 @@ for o in json.load(sys.stdin):
 }
 CAM=$(cam_field node.name)
 CLI() { P sparky-stereo-camera "$@"; }
+# a program started as `P PROGRAM ... &` outlives `kill $!`: $! is the subshell of the function, and runuser and the program
+# live on (a gst-launch with num-buffers=600 kept a camera running 24 s after the kill and the next state's mode command was
+# refused); end the person's programs of these names and wait until they are gone
+endprog() { local n i; for n in "$@"; do pkill -TERM -u person -x "$n" 2>/dev/null; done; for i in $(seq 1 40); do pgrep -u person -x "$1" >/dev/null || break; sleep 0.25; done; }
 # what a camera program tells PipeWire; with no caps and no media type pipewiresrc is linked to nothing ("target not found")
 PWPROPS="props,media.type=Video,media.category=Capture,media.role=Camera"
 held() { # the mode the device holds, from uvcvideo (VIDIOC_G_FMT, VIDIOC_G_PARM): "MJPG 2592x1944 15"
@@ -40,6 +44,9 @@ state() { # state NAME: the store set (or emptied), the camera unplugged and plu
 	# the page's mode command is refused while a program still streams: wait for the node to rest first
 	for i in $(seq 1 40); do st=$(cam_field state); [ "$st" != running ] && [ "$st" != idle ] && break; sleep 0.5; done
 	rm -f /home/person/.config/sparky-stereo-camera/cameras.ini
+	# the camera's node name, when the row began before WirePlumber listed it (a node made through the adapter is listed
+	# a moment later): without it the page's mode command names no camera
+	[ -n "$CAM" ] || { waitfor 20 sh -c "[ -n \"\$(P pw-dump 2>/dev/null | grep -F '\"api.v4l2.path\": \"$H\"')\" ]"; CAM=$(cam_field node.name); }
 	case $1 in
 	yuyv720) CLI mode "$CAM" YUYV 1280x720 10 >/tmp/state-mode.txt 2>&1; rc=$? ;;
 	mjpg720) CLI mode "$CAM" MJPG 1280x720 30 >/tmp/state-mode.txt 2>&1; rc=$? ;;

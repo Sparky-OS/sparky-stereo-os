@@ -1,10 +1,14 @@
 #!/bin/bash
-# Row 682, continuations 5 and 6: every boot of the hand-back, on a reviewer's own socket, prefix and output folder.
+# Row 682, continuations 5 to 7: every boot of the hand-back, on a reviewer's own socket, prefix and output folder.
 # usage: DOCKER_HOST=unix:///path/to/your.sock PREFIX=yours- OUT=/an/empty/folder bash rerun.sh [BOOT...]
-# BOOT is any of: smoke published staged closewatch held probe-a passlog next closewatch-next probe-b (default: all, in that
-# order; about two and a half hours). next and closewatch-next boot the staged set with NEXT's packages over it (continuation
-# 6: the Camera page 0.1.6, Qt Multimedia +stereo3d22); probe-b boots the held builds with PROBEB's converter plugin and
-# probe A's rule (continuation 6's engine probe: PROBEB holds root/ and libspa-videoconvert.so, see pw-plugin-build.sh).
+# BOOT is any of: smoke published staged staged-closewatch c7 c7-closewatch (the default, in that order; about an hour and a
+# half), and the earlier continuations' boots: stage-c2 closewatch-c2 held probe-a passlog next closewatch-next probe-b.
+#   staged: the row's staged camera set (STAGE with NEXT over it: PipeWire +stereo3d4, Qt Multimedia +stereo3d22, the Camera
+#     page 0.1.6), every kind of program in the three states; c7: continuation 7's packages (C7) over it (PipeWire
+#     +stereo3d6 with its converter, the Camera page 0.1.7 with its WirePlumber hook); the -closewatch boots add a second
+#     camera, and c7-closewatch runs with the kernel's memory checks on.
+#   stage-c2 and closewatch-c2: STAGE alone (continuation 2's set); next and closewatch-next: continuation 6's; held,
+#     probe-a, passlog and probe-b: the earlier probes (PROBEB holds root/ and libspa-*.so, see pw-plugin-build.sh).
 # The exit status is 0 when every boot ran its rows to the end, 1 when a boot did not (the guest not ready, a kernel panic,
 # a row's limit). Rows print PASS, FAIL or GAP; the FAIL rows of the published, staged-closewatch and held boots are the red
 # controls the hand-back names, so the rows are read, not the exit status, to tell red from green.
@@ -19,6 +23,7 @@ export STAGE=${STAGE:-/var/lib/sparky-lanes/camera-mode-682/stage}
 export KAMOSO61=${KAMOSO61:-/var/lib/sparky-lanes/stereo-integrations-61/stage/kamoso}
 export HELD=${HELD:-/var/lib/sparky-lanes/camera-mode-682/c3/held}
 export NEXT=${NEXT:-/var/lib/sparky-lanes/camera-mode-682/stage-c6}
+export C7=${C7:-/var/lib/sparky-lanes/camera-mode-682/stage-c7}
 PROBEB=${PROBEB:-/var/lib/sparky-lanes/camera-mode-682/c6/probe-b}
 mkdir -p "$OUT/runs"
 export PREFIX IDS=$OUT/container-ids GUEST=$OUT/guest BASE=${PREFIX}base:testing-20261126
@@ -47,16 +52,24 @@ boot() { # boot NAME SET ROW...: one boot; its rows' verdicts printed; a boot th
 	{ grep -hE '^(PASS|FAIL|GAP)' "$OUT/runs/$n"/*.txt 2>/dev/null || true; } | cut -c1-200 | sed 's/^/   /'
 	echo "   $n: $(count "$n" PASS) PASS, $(count "$n" FAIL) FAIL, $(count "$n" GAP) GAP"
 }
-for b in ${*:-smoke published staged closewatch held probe-a passlog next closewatch-next probe-b}; do
+MEMCHECK="slub_debug=FZPU kfence.sample_interval=5 page_poison=1"
+ALL="probes:600 modes:900 rules:400 page:400 kamoso:400 qtmeta:300 convert:1800 kamosocap:900 unplug:300 wpfallback:600"
+for b in ${*:-smoke published staged staged-closewatch c7 c7-closewatch}; do
 	case $b in
 	smoke) boot smoke published smoke:400 ;;
 	published) boot published published probes:600 modes:900 rules:400 page:400 kamoso:400 qtmeta:300 ;;
-	staged) KERNEL_EXTRA="slub_debug=FZPU kfence.sample_interval=5 page_poison=1" boot staged staged probes:600 modes:900 rules:400 page:400 kamoso:400 qtmeta:300 ;;
-	closewatch) CAMERAS=2 boot closewatch staged closewatch:400 ;;
+	# shellcheck disable=SC2086
+	staged) boot staged next $ALL ;;
+	staged-closewatch) CAMERAS=2 boot staged-closewatch next closewatch:400 ;;
+	# shellcheck disable=SC2086
+	c7) boot c7 c7 $ALL ;;
+	c7-closewatch) CAMERAS=2 KERNEL_EXTRA="$MEMCHECK" boot c7-closewatch c7 closewatch:400 unplug:300 convert:1800 ;;
+	stage-c2) KERNEL_EXTRA="$MEMCHECK" boot stage-c2 staged probes:600 modes:900 rules:400 page:400 kamoso:400 qtmeta:300 ;;
+	closewatch-c2) CAMERAS=2 boot closewatch-c2 staged closewatch:400 ;;
 	held) boot held held wpnode:120 ;;
 	probe-a) PROBE=$PA boot probe-a probe probes:600 convert:1800 kamoso:400 ;;
 	passlog) PROBE=$PA boot passlog probe passlog:600 ;;
-	next) KERNEL_EXTRA="slub_debug=FZPU kfence.sample_interval=5 page_poison=1" boot next next probes:600 modes:900 rules:400 page:400 kamoso:400 qtmeta:300 ;;
+	next) KERNEL_EXTRA="$MEMCHECK" boot next next probes:600 modes:900 rules:400 page:400 kamoso:400 qtmeta:300 ;;
 	closewatch-next) CAMERAS=2 boot closewatch-next next closewatch:400 ;;
 	probe-b) PROBE=$PROBEB boot probe-b probe probes:600 modes:900 convert:1800 kamoso:400 ;;
 	*) echo "unknown boot $b" >&2; exit 2 ;;

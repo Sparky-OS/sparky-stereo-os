@@ -3,7 +3,7 @@
 # usage: rig.sh RUN SET ROW[:SECONDS]...
 #   RUN   an empty folder for this boot (rows' outputs ROW.txt, the feeder's log, the guest's console and journal)
 #   SET   published (the image's own) | staged (STAGE and KAMOSO61) | held (staged, then HELD) | probe (held, then PROBE)
-#         | next (staged, then NEXT: a successor's packages over the staged set)
+#         | next (staged, then NEXT: a successor's packages over the staged set) | c7 (next, then C7: continuation 7's)
 #   ROW   a script in rows/ (rows/ROW.sh), run as root in the guest; SECONDS its limit (default 300)
 # Environment: DOCKER_HOST, GUEST (guest-build.sh's output), IDS (file for container ids), PREFIX (default cm682b-), and the
 # set folders STAGE, KAMOSO61, HELD, PROBE, NEXT (host folders of .deb files, shared read only), and CAMERAS (2 gives the guest
@@ -18,10 +18,11 @@ staged) printf 'stage\nkamoso61\n' >"$RUN/set.list" ;;
 held) printf 'stage\nkamoso61\nheld\n' >"$RUN/set.list" ;;
 probe) printf 'stage\nkamoso61\nheld\nprobe\n' >"$RUN/set.list" ;;
 next) printf 'stage\nkamoso61\nnext\n' >"$RUN/set.list" ;;
+c7) printf 'stage\nkamoso61\nnext\nc7\n' >"$RUN/set.list" ;;
 *) echo "unknown set $SET" >&2; exit 2 ;;
 esac
 export RUN
-export SET_stage=${STAGE:-} SET_kamoso61=${KAMOSO61:-} SET_held=${HELD:-} SET_probe=${PROBE:-} SET_next=${NEXT:-}
+export SET_stage=${STAGE:-} SET_kamoso61=${KAMOSO61:-} SET_held=${HELD:-} SET_probe=${PROBE:-} SET_next=${NEXT:-} SET_c7=${C7:-}
 echo "${CAMERAS:-1}" >"$RUN/cameras"
 stop() { bash "$here/guest-run.sh" stop >>"$RUN/rig.log" 2>&1 || true; }
 trap stop EXIT

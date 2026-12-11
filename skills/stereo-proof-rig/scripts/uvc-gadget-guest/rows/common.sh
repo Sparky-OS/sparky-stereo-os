@@ -20,6 +20,10 @@ for o in json.load(sys.stdin):
 }
 CAM=$(cam_field node.name)
 CLI() { P sparky-stereo-camera "$@"; }
+# a program started as `P PROGRAM ... &` outlives `kill $!`: $! is the subshell of the function, and runuser and the program
+# live on (a gst-launch with num-buffers=600 kept a camera running 24 s after the kill and the next state's mode command was
+# refused); end the person's programs of these names and wait until they are gone
+endprog() { local n i; for n in "$@"; do pkill -TERM -u person -x "$n" 2>/dev/null; done; for i in $(seq 1 40); do pgrep -u person -x "$1" >/dev/null || break; sleep 0.25; done; }
 # what a camera program tells PipeWire; with no caps and no media type pipewiresrc is linked to nothing ("target not found")
 PWPROPS="props,media.type=Video,media.category=Capture,media.role=Camera"
 held() { # the mode the device holds, from uvcvideo (VIDIOC_G_FMT, VIDIOC_G_PARM): "MJPG 2592x1944 15"

@@ -1340,6 +1340,12 @@ Continuation 6 of row 682 (2026-12-11) builds on these projects' work:
 - **PipeWire**'s SPA JSON parser (`spa_json_next`, Wim Taymans and the PipeWire contributors): the function whose output argument the change stopped passing as a null pointer.
 - **Linux**'s inotify (`IN_IGNORED`, inotify(7)) and V4L2 core (`drivers/media/v4l2-core/v4l2-dev.c` at v7.3.7: a node's number is freed only when its last user lets go): what the Camera page's close watch now follows, and why a camera replugged while its old node is held gets another path.
 
+Continuation 7 of row 682 (2026-12-11), cameras through PipeWire's video adapter, changes these projects' code (the edition's patches carry their own headers):
+
+- **PipeWire**'s video adapter, FFmpeg video converter and V4L2 source (`videoadapter.c`, `videoconvert-ffmpeg.c`, `v4l2-utils.c`; Wim Taymans, whose copyright lines they carry, and the PipeWire contributors): patches 0006 to 0008. The modifier variants the V4L2 source offers came with **Michael Olbrich**'s "v4l2: allow negotiation with modifier" (merge request 2417); **Pauli Virtanen**'s "Allow spa_node_enum_params_sync able to handle multiple results" (merge request 468, closed) was read as the other route for one-at-a-time enumeration. The link's search for a format (`impl-link.c`, `spa_pod_filter_make`) and GStreamer's PipeWire device provider (`gstpipewiredeviceprovider.c`) were read.
+- **WirePlumber**'s V4L2 monitor and component loader (George Kiagiadakis and Collabora; the V4L2 node hook by Ashok Sidipotu, as its file names him): the Camera page 0.1.7's hook follows the steps of WirePlumber's own, sits beside it through a component rule's `merge`, and is named under `monitors/` as WirePlumber's own component rules (`wireplumber.conf`, the `before` and `after` rules for hooks and monitors) expect.
+- **Kamoso** (Aleix Pol Gonzalez and Alex Fiestas, with the KDE contributors) and **GStreamer**'s camera bin (`wrappercamerabinsrc`): read for the device list Kamoso keeps (Video/Source devices meeting `video/x-raw`) and run on the rig with a photo, a video and an effect; not changed.
+
 These projects do not endorse the edition.
 
 ## Two views on Vulkan, followed and told (ORDER 573 and 574, 2026-11-15)

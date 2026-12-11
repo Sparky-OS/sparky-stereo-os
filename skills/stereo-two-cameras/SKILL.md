@@ -114,6 +114,10 @@ A game on SDL and fixed-function OpenGL that draws one camera into its own frame
 
 A game on GLUT and plib's scene graph whose stereo started only with a variable (TORCS): "Enable 3D" and "3D display settings..." in the game's own Display options, the first start at the screen's current mode with a saved choice kept through updates, the separation fitted each frame from a pass of the camera between the eyes at a quarter of the view's size with the sky at infinity and the screen plane of each camera mode, the ten languages in a font that holds ASCII only, the proof and the traps: [references/glut-plib-game.md](references/glut-plib-game.md).
 
+## An OpenSceneGraph game on SDL (a racing game whose engine has quad-buffer stereo and whose game never asked for it)
+
+A game on OpenSceneGraph and SDL that draws no pair of its own (Speed Dreams): which case it is when the engine has stereo and the game does not use it, "Enable 3D" in the game's own Display options on its existing key, the first start at the screen's mode with saved choices kept through the game's own update rule, OpenSceneGraph's off-axis eyes fitted each frame from the depth after the right eye with the screen plane free, the HUD drawn once for both eyes, the hold on its fonts answered from upstream's tree (and a project's no-AI rule read before anything), the proof and the traps (SDL on Wayland, a first-start language screen, KWin's fake input): [references/osg-sdl-game.md](references/osg-sdl-game.md).
+
 ## Reading a web 3D project before it goes on a list
 
 Which licence, which AI position, whether it can be built from source, which stereo field it has (or none) and whether a native program can sit inside the browser are read from the project's own repository, not from its web page: the recipe, the read-only commands and the traps (NOASSERTION, a bulk licence folder, source-available viewers, code search that lags) are in [references/reading-a-web-3d-project.md](references/reading-a-web-3d-project.md).

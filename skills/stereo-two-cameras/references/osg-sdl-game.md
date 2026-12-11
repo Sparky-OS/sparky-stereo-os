@@ -48,7 +48,22 @@ The method, for any program whose package waits on an asset record:
 ## Proof
 
 Rows in a fresh account and a fresh Stereo KWin per row (a virtual 1920x1080 output switched to its side-by-side 3D twin), the package installed by apt from a flat stage repository pinned above the published tree, the game started from the `Exec=` line of its desktop entry, the menus reached by clicks through KWin's fake input; the red is upstream's unmodified build of the same source in the same rig.
-The measured rows are in the hand-back of row 706; the measuring tool (`measure_sd.py`) block-matches the right eye into the left along the row against `f e (1/C - 1/D)` from the game's depth dump (`SPEED_DREAMS_STEREO3D_DUMP`, twelve float64 then the depth, bottom row first), warps the left eye by the prediction for the vertical test, and reads the sky by one correlation.
+| Row | Expected | Measured (AMD render node, 1920x1080 3D output) |
+| --- | --- | --- |
+| Upstream's build, first start (red) | | a 1024x600 window at 448,240; "Stereo Vision: No"; the race's eyes identical (0 differing pixels) |
+| New, first start from the menu entry, nothing set | the screen's mode, full screen; two eyes | a 1920x1080 full-screen window at 0,0 (KWin's window list); limits 10/4 read on the Wayland surface; the race's eyes differ in 1848741 of 2,073,600 pixels |
+| Chase view, paused, against the dump | the sky at the sunk limit, the nearest pixel at the popped limit | e 0.045431 m, C 3.6716 m, f 808.167; 5,233 scene blocks, median error 0.017 px, 97.9 % within 1 px, measured -3.81 to +10.14 px (predicted -3.66 to +10.00); far box 10.0 px for 9.995 |
+| The limits changed live to 20/8 | e doubles, C stays | e 0.090862, C 3.6716; far box 20.0 px for 19.99; 97.2 % of 4,895 blocks within 1 px |
+| Driver's view (F2), paused | the same rule | nearest pixel 0.110 m: e 0.002210 m, C 0.154 m; 97.5 % of 2,364 blocks within 1 px; the sky 10.0 px for 10.0 |
+| Vertical disparity (the left eye warped by its prediction) | smallest at row offset 0 | 3.77 at 0 against 11.2 at plus and minus 1 (chase); 1.74 against 5.2 (driver) |
+| HUD widgets | no shift | the shift of one correlation over each of four widgets: 0.0 px |
+| Enable 3D No, Apply, quit from the menu | one view; "no" validated | identical eyes; "Stereo Vision: No"; `stereo-vision` no in the validated section after the menu's Quit |
+| Limits not offered (a preloaded stand-in) | identical eyes, the sentence for eight seconds | 0 differing pixels; the sentence on the picture 5 and 7 s after the start flag, gone at 16 s |
+| A 2D output | nothing said | no sentence; the game still declares its pair, the output shows one view |
+| A saved 1280x720 window; a 2.4.2 file with one | kept | 1280x720 both; "Kept 6 saved display choices"; upstream's build falls back to 1024x600 |
+| pt_BR, ja sessions; the game's French in a de_DE session | the rows in the language | "Ativar 3D / Sim / Configurações da tela 3D...", "3D を有効にする / はい / 3D ディスプレイの設定...", "Activer la 3D / Oui / Réglages de l'écran 3D..." |
+
+The measuring tool (`measure_sd.py`, in row 706's lane rig) block-matches the right eye into the left along the row against `f e (1/C - 1/D)` from the game's depth dump (`SPEED_DREAMS_STEREO3D_DUMP`, twelve float64 then the depth, bottom row first), warps the left eye by the prediction for the vertical test, and reads the sky by one correlation.
 
 ## Traps, symptom first
 

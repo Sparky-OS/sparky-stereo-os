@@ -113,6 +113,15 @@ A virtual screen keeps stereo: a stereo picture on it keeps its two views, each 
 
 The implemented settings express depth limits in pixels referenced to a 1920-pixel-wide view and scale them for each output. They are not a viewer-calibrated camera model based on measured viewing distance and eye spacing. The user controls the limits and can set depth to zero. Edges, shadows and pointer placement have their own rules. [Theme-design reference](for-theme-designers.md#what-you-can-design-with-built).
 
+The limit at the display and the cameras inside a 3D scene are two different quantities, and a framed screen leaves less room in front than a headset does:
+
+[![Seen from above: the limit at the display with its front and back limits; the two cameras of a 3D scene meeting at the plane of zero parallax; an element in front of a framed screen cut at the edge for one eye; the same element whole in a headset](images/depth-limit-and-scene-cameras.png)](images/depth-limit-and-scene-cameras.svg)
+
+The limits are measured at the screen and set once by the person.
+A scene's cameras are placed so that its nearest and its farthest point land inside those limits, so the camera separation is a result, not the setting.
+In front of a framed screen, an element near the edge is cut by a frame that lies behind it, and the two eyes no longer receive the same part of it; this is why a raised element that reaches the screen's edge is drawn at the screen.
+A window floating in a headset has no frame at its depth, so the same element reaches both eyes whole. [Depth inside windows](depth-inside-windows.md).
+
 Depth for an ordinary desktop plane can be drawn using **two synchronized 2D views of the same state**, with horizontal disparity. The application does not need to become a 3D scene engine to place a menu or a window at a depth. A real 3D scene still needs coherent per-eye projections, including visibility and view-dependent effects. [Qt/KDE depth guidance](../skills/stereo-window-3d-area/references/qt-kde-depth.md).
 
 ### Themes, Union and the proposed editor

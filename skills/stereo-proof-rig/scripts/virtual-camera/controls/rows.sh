@@ -82,7 +82,21 @@ for line in sys.stdin:
     if m: cur=m.group(1)
     if 'node.name = \"$1\"' in line: print(cur)"; }
 plug() { # plug N NAME DESCRIPTION: the camera appears as PipeWire's own V4L2 source node, at its defaults
-	pw-cli create-node spa-node-factory "{ factory.name=api.v4l2.source node.name=$2 node.description=\"$3\" api.v4l2.path=\"/dev/video$1\" object.path=\"v4l2:/dev/video$1\" media.class=\"Video/Source\" media.role=Camera object.linger=true }" >>"$RUN/nodes.log" 2>&1
+	# VCAM_ADAPTER=1: the node is made as the Camera page's WirePlumber script makes it (row 682): PipeWire's video adapter with
+	# the converter VCAM_CONVERTER (default video.convert.ffmpeg) around the V4L2 source; when that node cannot be made, the
+	# camera is made as before with the reason in sparky.camera.converter.error, as the script does
+	local common="factory.name=api.v4l2.source node.name=$2 node.description=\"$3\" api.v4l2.path=\"/dev/video$1\" object.path=\"v4l2:/dev/video$1\" media.class=\"Video/Source\" media.role=Camera object.linger=true"
+	local conv=${VCAM_CONVERTER:-video.convert.ffmpeg} out
+	if [ -n "${VCAM_ADAPTER:-}" ]; then
+		out=$(pw-cli create-node adapter "{ video.adapt.converter=$conv sparky.camera.converter=$conv $common }" 2>&1)
+		echo "$out" >>"$RUN/nodes.log"
+		if ! waitfor 5 sh -c "[ -n \"\$(pw-cli ls Node | grep 'node.name = \"$2\"')\" ]"; then
+			out=$(echo "$out" | grep -o -i 'error.*' | head -1 | tr -d '"' | cut -c1-120)
+			pw-cli create-node spa-node-factory "{ sparky.camera.converter.error=\"${out:-the adapter with $conv was not made}\" $common }" >>"$RUN/nodes.log" 2>&1
+		fi
+	else
+		pw-cli create-node spa-node-factory "{ $common }" >>"$RUN/nodes.log" 2>&1
+	fi
 	waitfor 10 sh -c "[ -n \"\$(pw-cli ls Node | grep 'node.name = \"$2\"')\" ]" || echo "node $2 did not appear" | tee -a "$RUN/nodes.log"
 }
 unplug() { # unplug N NAME: the node goes and the camera forgets its values (a camera starts at its defaults)
@@ -841,8 +855,19 @@ obs_one() { # obs_one STATE: OBS Studio's PipeWire camera source on cam-modes, n
 	cat >"$cfg/obs-studio/basic/scenes/Untitled.json" <<'JSON'
 {"current_scene": "Scene", "current_program_scene": "Scene", "name": "Untitled", "scene_order": [{"name": "Scene"}],
  "sources": [{"id": "scene", "versioned_id": "scene", "name": "Scene", "settings": {"id_counter": 1, "items": [{"name": "cam", "id": 1, "visible": true}]}},
-             {"id": "pipewire-camera-source", "versioned_id": "pipewire-camera-source", "name": "cam", "settings": {"device_id": "cam-modes"}}]}
+             {"id": "pipewire-camera-source", "versioned_id": "pipewire-camera-source", "name": "cam", "settings": {"device_id": "cam-modes"OBS_EXTRA}}]}
 JSON
+	# OBS_FORMAT (WxH): OBS's camera source with an uncompressed format chosen in its properties, YUY2 at that size (row 682 c3)
+	sed -i "s|OBS_EXTRA||" "$cfg/obs-studio/basic/scenes/Untitled.json"
+	[ -z "${OBS_FORMAT:-}" ] || python3 -I -c '
+import json, sys
+p, w, h = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
+d = json.load(open(p))
+for src in d["sources"]:
+    if src["id"] == "pipewire-camera-source":
+        src["settings"]["format"] = json.dumps({"encoded": False, "video_format": 4, "width": w, "height": h})
+json.dump(d, open(p, "w"))' "$cfg/obs-studio/basic/scenes/Untitled.json" "${OBS_FORMAT%x*}" "${OBS_FORMAT#*x}"
+
 	mark "obs-$st" 33
 	Xvfb :78 -screen 0 1280x800x24 >"$RUN/xvfb-78.log" 2>&1 &
 	local xpid=$!
@@ -851,13 +876,25 @@ JSON
 	local pid=$!
 	waitfor 35 sh -c "sed -n '/^MARK obs-$st\$/,\$p' '$VCAM_ROOT/video33.log' | grep -q STREAMON" || true
 	sleep 3
-	kill "$pid" "$xpid" 2>/dev/null
+	# OBS is ended first and on its own (SIGTERM, which it takes as a quit), and its display only after it is gone: killing
+	# both at once made OBS 33.0.3's hotkey thread segfault in libobs on the lost display (kernel log, three a run)
+	kill -TERM "$pid" 2>/dev/null
+	local i=0
+	while kill -0 "$pid" 2>/dev/null && [ $i -lt 75 ]; do sleep 0.2; i=$((i + 1)); done
+	kill -0 "$pid" 2>/dev/null && echo "OBS did not quit in 15 s after SIGTERM" | tee -a "$RUN/obs-$st.txt"
+	kill "$xpid" 2>/dev/null
 	wait "$pid" "$xpid" 2>/dev/null
 	got=$(modeof cam-modes)
 	set=$(after_mark "obs-$st" 33 | grep -E 'S_FMT|STREAMON' | sed 's/^\([^ ]*\) [0-9]* /\1 /' | tr '\n' ';')
 	printf 'obs\t%s\t%s\tnone\t%s\t-\t%s\n' "$st" "$session" "$got" "${set:-nothing set}" >>"$RUN/asked.tsv"
 	if [ "$got" = "$session" ] && [ -n "$set" ]; then s=PASS; else s=GAP; fi
 	echo "$s ask-obs-$st: session [$session] got [$got]; set: ${set:-nothing}; obs: $(grep -i 'camera-portal\|pipewire' "$RUN/obs-$st.txt" | tail -3 | tr '\n' '|' | cut -c1-300)" | tee -a "$ROWS"
+}
+row_obs_raw() { # continuation 3: OBS with YUY2 at the session's size chosen (a program that takes only uncompressed video)
+	start_portal
+	[ -f "$RUN/asked.tsv" ] || printf 'kind\tstate\tsession mode\tasked\tgot\texit\tset on the camera, by process\n' >"$RUN/asked.tsv"
+	OBS_FORMAT=2592x1944 obs_one never
+	OBS_FORMAT=1280x720 obs_one mjpg720
 }
 row_obs() {
 	start_portal
@@ -929,6 +966,114 @@ row_inuse_browser() { # the Camera page's line while the Stereo Browser has the 
 	done
 	plug 30 cam-imac "FaceTime HD Camera"; plug 31 cam-a10 "EasyCamera"; plug 32 cam-flags "Virtual camera flags"
 	plug 34 cam-vaio "Integrated Camera"; plug 35 cam-held "Virtual camera held"
+}
+pwcpu() { # pwcpu SECONDS: the PipeWire daemon's processor time (user and system, ms) over that many seconds
+	local pid t0 t1
+	pid=$(sed -n 2p "$RUN/pids")
+	t0=$(awk '{print $14 + $15}' "/proc/$pid/stat")
+	sleep "$1"
+	t1=$(awk '{print $14 + $15}' "/proc/$pid/stat")
+	echo $(((t1 - t0) * 1000 / $(getconf CLK_TCK)))
+}
+conv_client() { # conv_client LABEL CAPS SECONDS: a pipewiresrc client with those caps, streaming for SECONDS; prints its caps
+	local label=$1 caps=$2 secs=$3 pid
+	gst-launch-1.0 -v pipewiresrc target-object=cam-modes stream-properties="$PWPROPS" ! $caps ! fakesink sync=false >"$RUN/conv-$label.txt" 2>&1 &
+	pid=$!
+	sleep 2
+	pwcpu "$secs" >"$RUN/conv-$label.cpu"
+	kill -INT "$pid" 2>/dev/null
+	wait "$pid" 2>/dev/null
+	grep -o 'GstFakeSink:fakesink0.GstPad:sink: caps = [^;]*' "$RUN/conv-$label.txt" | head -1 | sed 's/.*caps = //' | cut -c1-160
+}
+row_converter() { # continuation 3 (VCAM_ADAPTER=1): PipeWire's FFmpeg converter on the camera node, three states
+	local st session got caps set idle
+	for st in never mjpg720 yuyv720; do
+		session_state "$st"
+		session=$(modeof cam-modes)
+		sleep 6
+		idle=$(pwcpu 5)
+		echo "CPU idle-$st: pipewire $idle ms in 5 s with no client" | tee -a "$ROWS"
+		# a program that takes only uncompressed video
+		mark "conv-raw-$st" 33
+		caps=$(conv_client "raw-$st" video/x-raw 5)
+		set=$(after_mark "conv-raw-$st" 33 | grep -E 'S_FMT|STREAMON' | cut -d' ' -f1,3- | tr '\n' ';')
+		echo "CPU raw-$st: pipewire $(cat "$RUN/conv-raw-$st.cpu") ms in 5 s" | tee -a "$ROWS"
+		got=$(modeof cam-modes)
+		echo "$caps" | grep -q 'video/x-raw' && [ "$got" = "$session" ]
+		row "converter-raw-$st" $? "session [$session]; camera [$got]; the program got [$caps]; set: $set"
+		# a program that takes the held format as it is: untouched, no decode
+		mark "conv-held-$st" 33
+		if [ "${session%% *}" = MJPG ]; then caps=$(conv_client "held-$st" image/jpeg 5); else caps=$(conv_client "held-$st" "video/x-raw,format=YUY2" 5); fi
+		echo "CPU held-$st: pipewire $(cat "$RUN/conv-held-$st.cpu") ms in 5 s" | tee -a "$ROWS"
+		got=$(modeof cam-modes)
+		[ "$got" = "$session" ] && { echo "$caps" | grep -q 'image/jpeg' || [ "${session%% *}" != MJPG ]; }
+		row "converter-held-format-untouched-$st" $? "session [$session]; camera [$got]; the program got [$caps]"
+		# a program that names its own mode
+		mark "conv-own-$st" 33
+		caps=$(conv_client "own-$st" "video/x-raw,format=YUY2,width=640,height=480,framerate=30/1" 3)
+		got=$(modeof cam-modes)
+		set=$(after_mark "conv-own-$st" 33 | grep -E 'S_FMT|STREAMON' | cut -d' ' -f1,3- | tr '\n' ';')
+		[ "$got" = "YUYV 640 480 30" ]
+		row "converter-own-mode-$st" $? "camera [$got]; the program got [$caps]; set: $set"
+	done
+}
+row_converter_picture() { # the decoded picture against the camera's own frame (FFmpeg's PSNR), and the frames that arrive
+	local psnr n t0 t1
+	session_state never
+	timeout 30 gst-launch-1.0 -q pipewiresrc target-object=cam-modes stream-properties="$PWPROPS" num-buffers=1 ! video/x-raw ! videoconvert ! pngenc ! filesink location="$RUN/conv-frame.png" >"$RUN/conv-frame.txt" 2>&1
+	psnr=$(ffmpeg -hide_banner -i "$VCAM_ROOT/frame-2592x1944.jpg" -i "$RUN/conv-frame.png" -lavfi "[0:v]format=rgb24[a];[1:v]format=rgb24[b];[a][b]psnr" -f null - 2>&1 | grep -o 'average:[0-9.inf]*' | head -1)
+	t0=$(date +%s%N)
+	timeout 30 gst-launch-1.0 -q pipewiresrc target-object=cam-modes stream-properties="$PWPROPS" num-buffers=45 ! video/x-raw ! fakesink sync=false >"$RUN/conv-count.txt" 2>&1
+	t1=$(date +%s%N)
+	n=$(((t1 - t0) / 1000000))
+	echo "$psnr" | grep -q -E 'average:(inf|[4-9][0-9])'
+	row converter-picture-matches-the-camera $? "PSNR against the camera's JPEG: ${psnr:-none} (conv-frame.png); 45 frames at 15 a second took $n ms"
+}
+row_converter_missing() { # VCAM_ADAPTER=1 VCAM_CONVERTER=video.convert.missing: the converter cannot start; the program gets today's mode and the page says why
+	session_state never
+	local caps out pid
+	gst-launch-1.0 -v pipewiresrc target-object=cam-modes stream-properties="$PWPROPS" ! video/x-raw ! fakesink sync=false >"$RUN/conv-missing.txt" 2>&1 &
+	pid=$!
+	sleep 3
+	out=$(KCM uses inuse 2>/dev/null | grep '^inuse')
+	kill -INT "$pid" 2>/dev/null
+	wait "$pid" 2>/dev/null
+	caps=$(grep -o 'GstFakeSink:fakesink0.GstPad:sink: caps = [^;]*' "$RUN/conv-missing.txt" | head -1 | sed 's/.*caps = //' | cut -c1-100)
+	echo "$caps" | grep -q 'video/x-raw' && echo "$out" | grep -q "converter that would decode"
+	row converter-missing-said $? "the program got [$caps]; page: $(echo "$out" | cut -c1-330)"
+}
+row_converter_line() { # the page's line for a program served through the converter
+	session_state never
+	local out pid
+	gst-launch-1.0 pipewiresrc target-object=cam-modes stream-properties="$PWPROPS" ! video/x-raw ! fakesink sync=false >/dev/null 2>&1 &
+	pid=$!
+	sleep 3
+	out=$(KCM uses inuse 2>/dev/null | grep '^inuse')
+	kill -INT "$pid" 2>/dev/null
+	wait "$pid" 2>/dev/null
+	echo "$out" | grep -q "decoded for it into uncompressed video"
+	row converter-line-on-the-page $? "$out"
+	gst-launch-1.0 pipewiresrc target-object=cam-modes stream-properties="$PWPROPS" ! video/x-raw ! fakesink sync=false >/dev/null 2>&1 &
+	pid=$!
+	sleep 3
+	out=$(LANGUAGE=de LANG=de_DE.UTF-8 LC_ALL=de_DE.UTF-8 KCM inuse 2>/dev/null | grep '^inuse')
+	kill -INT "$pid" 2>/dev/null
+	wait "$pid" 2>/dev/null
+	echo "$out" | grep -q "dekodiert"
+	row converter-line-in-german $? "$out"
+}
+row_wrapper_chain() { # continuation 4: the chain camerabin's wrappercamerabinsrc builds after the source (src-videoconvert, then the filter)
+	local st caps1 caps2
+	for st in never mjpg720; do
+		session_state "$st"
+		mark "chain-$st" 33
+		timeout 20 gst-launch-1.0 -v pipewiresrc target-object=cam-modes stream-properties="$PWPROPS" num-buffers=3 ! videoconvert name=src-videoconvert ! decodebin ! videoconvert ! fakesink >"$RUN/chain-$st.txt" 2>&1
+		caps1=$(grep -o 'pipewiresrc0.GstPad:src: caps = [^,]*, format=(string)[A-Z0-9]*, width=(int)[0-9]*, height=(int)[0-9]*' "$RUN/chain-$st.txt" | head -1 | sed 's/.*caps = //')
+		mark "chain2-$st" 33
+		timeout 20 gst-launch-1.0 -v pipewiresrc target-object=cam-modes stream-properties="$PWPROPS" num-buffers=3 ! decodebin ! videoconvert ! fakesink >"$RUN/chain2-$st.txt" 2>&1
+		caps2=$(grep -o 'pipewiresrc0.GstPad:src: caps = [^,]*, width=(int)[0-9]*, height=(int)[0-9]*' "$RUN/chain2-$st.txt" | head -1 | sed 's/.*caps = //')
+		echo "CHAIN $st: session [$(modeof cam-modes)]; videoconvert first, as wrappercamerabinsrc: source gave [$caps1], set $(after_mark "chain-$st" 33 | grep -E 'S_FMT' | cut -d' ' -f3- | head -1); decoder first: source gave [$caps2]" | tee -a "$ROWS"
+	done
 }
 row_wprule() { # a property a WirePlumber rule could put on the camera node at its creation: no V4L2 source property names a mode
 	unplug 33 cam-modes

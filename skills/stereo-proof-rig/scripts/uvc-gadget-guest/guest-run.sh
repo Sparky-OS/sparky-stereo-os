@@ -8,7 +8,8 @@
 # SET_stage, SET_held, SET_kamoso61, SET_probe, SET_next, SET_c7, SET_c8, SET_c9, SET_x32 (host folders shared read only under those
 # names, each optional),
 # KERNEL_EXTRA (more of the guest kernel's command line, for example slub_debug=FZPU kfence.sample_interval=5).
-# GUEST_MEM (MiB, default 8192: Kamoso's effects drawer at MJPG 2592x1944 takes 3.5 to 4.2 GiB on the software renderer, and a
+# GUEST_SMP (virtual processors, default 4; 1 slows the guest, as continuation 9's proof that the camera's stop does not
+# depend on a program's speed). GUEST_MEM (MiB, default 8192: Kamoso's effects drawer at MJPG 2592x1944 takes 3.5 to 4.2 GiB on the software renderer, and a
 # 6 GiB guest without swap killed it; continuation 8).
 set -euo pipefail
 : "${DOCKER_HOST:?the socket}"
@@ -36,7 +37,7 @@ start)
 	docker rm -f "$name" >/dev/null 2>&1 || true
 	docker run -d --name "$name" --pull=never --ulimit core=1 --cpus 4 --network none --user "$(id -u):$(id -g)" \
 		--group-add "$kvm_gid" --device /dev/kvm "${vols[@]}" \
-		"${IMAGE:-${P}tools:forky}" qemu-system-x86_64 -enable-kvm -cpu host -m "${GUEST_MEM:-8192}" -smp 4 -no-reboot \
+		"${IMAGE:-${P}tools:forky}" qemu-system-x86_64 -enable-kvm -cpu host -m "${GUEST_MEM:-8192}" -smp "${GUEST_SMP:-4}" -no-reboot \
 		-display none -vga none -nic none -serial file:/results/console.log \
 		-qmp unix:/results/q/qmp.sock,server=on,wait=off \
 		-kernel /g/vmlinuz -initrd /g/initrd.img -append "console=ttyS0 root=/dev/vda rw panic=-1 ${KERNEL_EXTRA:-}" \

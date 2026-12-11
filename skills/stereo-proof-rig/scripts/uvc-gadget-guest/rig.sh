@@ -9,6 +9,7 @@
 #         | c8 (next, then C8: continuation 8's)
 #         | c9 (C9 alone over the image: continuation 9's packages over the published set, which carries the staged set
 #           of the earlier continuations since round r1211a)
+#         | c9probe (c9, then PROBE: a probe's root/ laid over the guest's root, its libspa-*.so over the installed ones)
 #   ROW   a script in rows/ (rows/ROW.sh), run as root in the guest; SECONDS its limit (default 300)
 # Environment: DOCKER_HOST, GUEST (guest-build.sh's output), IDS (file for container ids), PREFIX (default cm682b-), and the
 # set folders STAGE, KAMOSO61, HELD, PROBE, NEXT, C7, C8, C9 (host folders of .deb files, shared read only), X32 (a folder a row
@@ -27,6 +28,7 @@ next) printf 'stage\nkamoso61\nnext\n' >"$RUN/set.list" ;;
 c7) printf 'stage\nkamoso61\nnext\nc7\n' >"$RUN/set.list" ;;
 c8) printf 'stage\nkamoso61\nnext\nc8\n' >"$RUN/set.list" ;;
 c9) printf 'c9\n' >"$RUN/set.list" ;;
+c9probe) printf 'c9\nprobe\n' >"$RUN/set.list" ;;
 *) echo "unknown set $SET" >&2; exit 2 ;;
 esac
 export RUN

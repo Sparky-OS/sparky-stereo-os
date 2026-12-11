@@ -90,6 +90,12 @@ For a declared scene that looks flat on a real 3D output, read three things in o
 The last committed buffer decides the layer: halves that differ there and not on the output name the compositor; equal halves there name the program, its toolkit or Mesa, and the plain two-layer Vulkan client `vk2layer` tells Mesa from the toolkit.
 The recipe, the tools (`tools/vkms-stereo-bench/realoutput`) and the traps: [real-output-readback.md](references/real-output-readback.md).
 
+## A colour change at the output, read back in 16 bits
+
+To prove what an output does to colours (a colour intensity, a profile) on a 2D or a 3D output: a VKMS guest with `kwin_wayland --drm` and an EDID per connector, a fullscreen 16-bit chart client (`XB48`), the output's setting written into `kwinoutputconfig.json` between two KWin starts (a fresh session per value), and `drm-grab` with `DRM_GRAB_DEEP=1`.
+Compare each value's grab with one where KWin draws its shadow pass with the change off, split a frame-packing grab into its eyes (lines 0 to 1079 and 1125 to 2204), and count edge pixels apart: KWin's passes on llvmpipe take up to 4/65535 of a neighbour at patch edges, differently per eye.
+Recipe, numbers and traps: [deep-colour, output-colour-intensity.md](../deep-colour/references/output-colour-intensity.md), with the guest of [first-colour-profile.md](../deep-colour/references/first-colour-profile.md).
+
 ## Every media file type on a fresh image (open, thumbnail, sound, decoder)
 
 `scripts/media-types/` builds a rig image installed the way the ISO build installs a fresh image (`mkimage.sh`, resumable with `START_AT=base`), a probe built against that image's KDE Frameworks (`build-probe.sh`: the type, the double-click program, Open With, Dolphin's thumbnail, the Information panel's metadata, Qt's readers and writers), the samples (`make-samples.sh`, `patterns.py`), and the rows (`run.sh ... session`: `kioclient exec` as a double click, a capture with the reference found by hue, the tone recorded from a null sink): [media-file-types.md](../kde-desktop-defaults/references/media-file-types.md).

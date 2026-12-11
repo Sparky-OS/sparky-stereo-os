@@ -7,7 +7,8 @@ description: >-
   to the display: Qt surface formats (QSurfaceFormat, 10/10/10/2, 16/16/16/16 with alpha), Mesa and wl_shm formats
   (XR30, XB48), KWin's scanout, Krita's deep canvas, the display link. Load it when a 16-bit document shows 8-bit
   banding, a translucent window forces 8-bit alpha, a ramp is quantised, HDR primaries, transfer function or range (PQ,
-  HLG, BT.2020) are lost on the way, or an HDR claim needs its own proof apart from the stereo one.
+  HLG, BT.2020) are lost on the way, an HDR claim needs its own proof apart from the stereo one, a screen needs its
+  colours more or less intense (digital vibrance, KWin's colour intensity), or a saturation change turns a hue.
 ---
 
 # Deep colour, the whole path
@@ -32,6 +33,12 @@ Any one link that drops to 8 bits drops the whole picture to 8 bits, so every la
 
 A screen whose EDID declares real colours starts on its built-in profile, one that declares none gets the profile the edition saved for it (a record of the hardware layer), and only then KDE's sRGB; a saved source is kept.
 [references/first-colour-profile.md](references/first-colour-profile.md) says where KWin decides it (`generateConfig()`), what counts as declared colours (KWin's `Colorimetry::isReal()` on the base block's coordinates; the sRGB flag's stand-in primaries do not count), the records' format, the first shipped record (the MacBookPro9,2's panels, sparky-stereo-hardware 0.1.55) with its fetch program, the proof on real DRM outputs and on installed packages in a guest, the processor cost of each source on the software renderer, and the traps.
+
+## An output's colour intensity (row 687, 2026-12-11)
+
+One setting per screen makes every colour more or less intense (what graphics drivers call digital vibrance), at the output, once, in each eye alike: the chroma scaled in Oklab, lightness, hue and greys kept, the screen's own depth kept (never an 8-bit step), 1 the picture as it is.
+KWin's own "sRGB colour intensity" (`sdrGamutWideness`) is something else: it stretches sRGB windows toward the screen's declared primaries, so it does nothing on the sRGB source and goes the wrong way on a screen smaller than sRGB.
+[references/output-colour-intensity.md](references/output-colour-intensity.md) says where each sits in KWin's pipeline, why a matrix (a CTM, KWin's `saturation.glsl`) turns hues, the shader's steps, the two benches (the shader on every GPU through KWin's `testOutputIntensity`, the whole output in a VKMS guest read back in 16 bits) with their numbers, and the traps; [scripts/output-intensity/](scripts/output-intensity/) holds the chart, the client, the model and the measurement.
 
 ## The layers, and what was found in each
 
@@ -74,4 +81,5 @@ HDMI®, HDMI® High-Definition Multimedia Interface and the HDMI® Logo are trad
 - **Translucent Qt Widgets forced to 8-bit alpha:** Stock Qt Widgets drop translucent windows to 8-bit alpha, and NVIDIA's EGL or zink carries 16-bit only as half-float (`AB4H`/`XB48`) so Qt's fixed-point request fails with `EGL_BAD_MATCH` and falls back to 10 or 8 bits.
 - **Xwayland and 8-bit screenshots:** Programs forced onto X11 or Xwayland cap at 8 bits, and an 8-bit screenshot cannot prove a deep buffer; count distinct ramp levels in a deep readback instead.
 - **EDID sRGB stand-in primaries:** KWin ignores the sRGB flag's stand-in primaries under `Colorimetry::isReal()`, falling back to saved edition records or KDE's sRGB ([references/first-colour-profile.md](references/first-colour-profile.md)).
+- **A saturation that keeps greys still turns hues:** mixing each colour with the grey of its own luminance (a CTM, KWin's `adjustSaturation()`) turns orange 8.5° in Oklab hue at 50 %; scale chroma in Oklab and keep only the change ([references/output-colour-intensity.md](references/output-colour-intensity.md)).
 - **Cairo float clamping and HDR unit errors:** Cairo clamps floating-point colours above `1.0` ([an editor's deep and HDR canvas](references/an-editors-deep-canvas.md)), and FFmpeg mastering luminance arrives in nits so scaling by 10,000 breaks values.

@@ -2,7 +2,9 @@
 // Test-only reporter for a System Settings page run in a rig (row 1034, continuation 10). Preloaded into kcmshell6 with
 // KCM_PAGE_REPORT=FILE, it writes the page's state every 300 ms, read only: every visible Qt Quick item that shows a text
 // (its text, its rectangle in the top-level window's pixels, cut by every clipping ancestor), every combo box with its
-// entries, current index and whether its list is open, and every push button of the dialog with its role. It changes
+// entries, current index and whether its list is open, every slider and spin box with its value and range, every item
+// that holds a tooltip text (Kirigami's ContextualHelpButton: the tooltip as the page holds it in the session's
+// language, row 687), and every push button of the dialog with its role. It changes
 // nothing: the rig clicks and types through KWin's fake input, as a person does, at the places this file gives.
 #include <QAbstractButton>
 #include <QApplication>
@@ -50,7 +52,11 @@ static void items(QQuickItem *root, const QPointF &offset, const QString &where,
         const QString cls = QString::fromLatin1(item->metaObject()->className());
         const QString text = item->property("text").toString();
         const bool combo = item->metaObject()->indexOfMethod("textAt(int)") >= 0;
-        if (text.isEmpty() && !combo) {
+        const QString tip = item->property("toolTipText").toString();
+        const QMetaObject *meta = item->metaObject();
+        const bool ranged = meta->indexOfProperty("value") >= 0 && meta->indexOfProperty("from") >= 0 && meta->indexOfProperty("to") >= 0
+            && meta->indexOfProperty("stepSize") >= 0;
+        if (text.isEmpty() && !combo && tip.isEmpty() && !ranged) {
             continue;
         }
         QRectF r = item->mapRectToScene(QRectF(0, 0, item->width(), item->height()));
@@ -63,6 +69,15 @@ static void items(QQuickItem *root, const QPointF &offset, const QString &where,
             continue;
         }
         QJsonObject o{{"cls", cls}, {"text", text}, {"rect", rect(r.translated(offset))}, {"enabled", item->isEnabled()}, {"in", where}};
+        if (!tip.isEmpty()) {
+            o.insert("toolTip", tip);
+        }
+        if (ranged) {
+            o.insert("value", item->property("value").toDouble());
+            o.insert("from", item->property("from").toDouble());
+            o.insert("to", item->property("to").toDouble());
+            o.insert("stepSize", item->property("stepSize").toDouble());
+        }
         if (combo) {
             o.insert("entries", QJsonArray::fromStringList(entries(item)));
             o.insert("currentIndex", item->property("currentIndex").toInt());

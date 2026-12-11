@@ -9,7 +9,8 @@ The levels are numbers in files, so they are measured from the files first, then
   The level is the alpha of each frame element (`center`, the edges and corners); a panel has one set per edge prefix (`north`, `south`, `east`, `west`, and a centre without a prefix), and Oxygen adds `thick`.
   A floating bottom panel in Plasma 6.7 draws the `south` set (measured: Sparky Black's floating panel showed its `south-center` gradient, 0.37 to 0.56 across its thickness).
 - **The variants:** `translucent/` is drawn only when KWin's Background Contrast effect runs (which KWin 6.7 no longer has, below), `solid/` for a panel the person set to Opaque (or Adaptive beside a maximised window), `opaque/` without compositing ([develop.kde.org, theme elements](https://develop.kde.org/docs/plasma/theme/theme-elements/)).
-  KSvg falls back to the plain file when a style has no such folder, so a style without `solid/` (Sparky Black) shows its translucent panel even when the person chose Opaque.
+  A style without `solid/` (Sparky Black) draws an opaque panel in its own colours for Opaque once its style allows the choice (measured 255, row 685: the fallback style's `solid/` file, coloured by the style's `colors`); before that, the style's lock showed its translucent panel whatever the person chose.
+  A style whose plain panel art is opaque (QPlatinum's) stays opaque in every mode: the mode chooses which file is drawn, never the level inside it.
 - **The style's own keys** in `plasmarc` (or, without one, `metadata.desktop`): `[ContrastEffect]`, `[BlurBehindEffect]` (on unless a style says otherwise) and `[AdaptiveTransparency]` (libplasma's `theme.h`).
   The edition turns KWin's blur off in `/etc/xdg/kwinrc` (Daniel: "it's not blurred - it's alpha channel"), and `[ContrastEffect]` reaches nothing since KWin 6.7: [what can alter the backdrop](#what-can-alter-the-backdrop-behind-a-panel-in-plasma-67).
 - **KWin's Translucency effect** for windows (`kwinrc [Effect-translucency]`: inactive windows, dialogs, menus): the edition's values sit in `/etc/xdg/kwinrc` and every look inherits them (Kubabbar Glass repeats them in its defaults), so they are equal across the looks before anything is transplanted.
@@ -65,7 +66,7 @@ A panel's look is its level (the SVGs above) and its mode; the mode decides when
 
 - **Where:** any `*.js` in `plasma/shells/<shell id>/contents/updates` of every system data folder (`QStandardPaths::locateAll`, `ScriptEngine::pendingUpdateScripts` in `shell/scripting/scriptengine.cpp`), so another package can ship one beside the shell's own: `/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/NAME.js`. One in the person's own data folder is never run.
 - **When:** `ShellCorona::load()` runs the pending ones in name order once the account's layout is loaded and before any panel has a window (panels are created afterwards, from `m_waitingPanels`); a new account runs them too, after its layout script. Each is recorded by its full path in `plasmashellrc` `[Updates] performed` and never runs again for that account (removing `plasmashellrc` runs them all again).
-- **Write the key, do not ask the panel:** without a window, `panel.opacity` goes through `Panel::panelConfig()`, which takes the panel's screen from the screen pool; a panel on a screen that is not connected gets an invalid group. The scripting `ConfigFile` reaches the key directly, and its `keyList` tells "never set" apart from a value the person chose:
+- **Write the key, do not set it through the panel:** without a window, `panel.opacity = ...` goes through `Panel::panelConfig()`, which takes the panel's screen from the screen pool; a panel on a screen that is not connected gets an invalid group. The scripting `ConfigFile` reaches the key directly, and its `keyList` tells "never set" apart from a value the person chose. What to write is what the look names: reading `panel.opacity` of a panel never set gives the global theme's default with the edition's plasma-workspace (+stereo3d17), else Adaptive, and Adaptive is left unwritten, so a look that names none keeps Plasma's own:
 
   ```js
   var views = ConfigFile("plasmashellrc", "PlasmaViews");
@@ -73,10 +74,17 @@ A panel's look is its level (the SVGs above) and its mode; the mode decides when
   for (var i = 0; i < all.length; i++) {
       var view = ConfigFile(views, "Panel " + all[i].id);
       if (view.keyList.indexOf("panelOpacity") === -1) {
-          view.writeEntry("panelOpacity", 2);
+          var mode = all[i].opacity;
+          if (mode === "translucent") {
+              view.writeEntry("panelOpacity", 2);
+          } else if (mode === "opaque") {
+              view.writeEntry("panelOpacity", 1);
+          }
       }
   }
   ```
+
+  The first form wrote 2 whatever the look; since update scripts also run at a new account's first login, after its layout, a new Breeze account's first panel came out translucent (measured).
 
   `ConfigFile("plasmashellrc", ...)` opens the same shared configuration object plasmashell reads, so the panel created right after the script finds the value at that same login.
 - **The test without Plasma:** the update script runs under Node with stand-ins for `ConfigFile` (file and parent forms, `keyList`, `writeEntry`) and `panels()` (each with its `id`); the cases are a key never set, a panel with no group yet, each chosen value kept, two panels apart, no panel, and a control (the script without its check overwrites a chosen Opaque). The edition's look runs it in its build image: `tests/panel-opacity/test-panel-opacity.py` in `sparky-stereo-look`, with the layouts of both looks and each style's `plasmarc`.
@@ -125,8 +133,33 @@ Panel text over every wallpaper of the image (27: the 24 packages, black, white,
 | Kubabbar Glass 9, taskbar 129, black text | 4.24 | 18.1 | 10.1 | 17 of 27 |
 | Kubabbar Glass 9, menu bar 44, black text | 1.21 | 18.1 | 6.37 | 14 of 27 |
 
+### Measured, the final set (queue row 685, continuation 1, 2026-12-10)
+
+plasma-workspace 4:6.7.4-2+stereo3d17, sparky-stereo-look, -sparkyblack and -qplatinum 20261210.685.3, the three Kubabbar packages 20261210.685.2, over the published round; one fresh login each, 8-bit alpha of the panel's glass (255: the whole panel opaque).
+
+| Row | Mode and key | No window | Beside a maximized window |
+|---|---|---|---|
+| Sparky Stereo Oxygen, a panel the person adds (Add Panel, top) | translucent, 2 written at its first setup | 44 | 44 |
+| The same on the previous look (685.1 with Plasma +stereo3d16) | adaptive, no key | 44 | 232 |
+| Kubabbar Glass, a panel the person adds | translucent, 2 | 44 | 44 |
+| Breeze (names no panel default), its panel and an added one | adaptive, no key, the one-time update writing nothing | 216 | 255 |
+| Sparky Black, new account | translucent, 2 (the layout names it) | 131 | 134 |
+| Sparky Black, set to Opaque by scripting | opaque, 1 | 255 | 255 |
+| QPlatinum, new account | translucent, 2 | 255 (its art) | 255 |
+| Sparky Stereo Oxygen, set to Opaque by scripting | opaque, 1 | 232 | 232 |
+| The same with Plasma +stereo3d16 (`QWindow::setOpacity`) | translucent, 2: the choice lost | 129 | 129 |
+| Upgraded account, the update script masked (control) | translucent, 2 written by the panel itself | 129 | 129 |
+
+The control shows the engine alone writes the look's default into a panel never set; the one-time update writes the same value, earlier, also for a panel whose screen is not connected at the upgrade.
+A new account under Kubabbar Glass, Glass 9 and both menu bars gets Stereo Image and `arrangement=1` from the look's defaults (before: Plasma's Image, unset); the upgraded accounts' desktops stay on Plasma's Image in these rows only because the one-time move of rows 677 and 676 starts from a session environment script (`/etc/xdg/plasma-workspace/env/30-sparky-stereo-wallpaper-type.sh`), which a rig that starts `plasmashell` itself never sources.
+Sparky Black's text (white) over every wallpaper of the image at 131: 19.56 over black, 3.11 over white, 16.28 over the default wallpaper, 15 of 27 at 4.5:1 or more.
+
 ## Traps
 
+- **Symptom:** a new account on a look with a serialized layout (Sparky black's, `plasma.loadSerializedLayout`) gets an Adaptive panel, key written 0, which beside a maximized window draws fully opaque. **Cause:** Plasma's loader (`scriptengine_v1.cpp`, `loadSerializedLayout`; the same on upstream's master) calls `setOpacity` with the panel's `opacity` entry even when it is missing, and an undefined value becomes Adaptive. **Fix:** name the opacity in the layout (`sparkyblack/layout-panel-opacity.py` adds the one line at build time and checks the result parses with nothing else changed). **Found by:** the final set's Sparky black row reported `adaptive` with key 0, then the loader's source.
+- **Symptom:** the analysis gives an Opaque panel an alpha of 163 to 185. **Cause:** a panel drawn opaque leaves only its soft edges inside the band of 0.03 to 0.97, and their median was read as its level. **Fix:** take the whole frame's median first; at 0.97 or more the panel is opaque (`analyze685.py`'s `opaque`). **Found by:** QPlatinum's translucent panel read 184 while its frame was 255 almost everywhere.
+- **Symptom:** the readability step stops with an index error on an empty array. **Cause:** a 3D row, or a panel without glass (QPlatinum's), has no pixels in the glass mask. **Fix:** say "none found" for that panel; run readability on 2D rows only (the 3D rows' eyes are compared by `analyze685.py`). **Found by:** the rerun's last step.
+- **Symptom:** a look's style has no `colors` file (QPlatinum), so a contrast measure has no text colour to read. **Cause:** such a style's panel takes the account's colour scheme. **Fix:** measure against the look's colour scheme (QPlatinum3). **Found by:** the rerun's copy step stopping on the missing file.
 - **Symptom:** a style's `[ContrastEffect]` changes nothing behind a panel, whatever its values. **Cause:** KWin 6.7 dropped the contrast protocol (21f9e7d89d); only blur, noise and saturation are left. **Fix:** none in the style; see [what can alter the backdrop](#what-can-alter-the-backdrop-behind-a-panel-in-plasma-67). **Found by:** a row asking for contrast alone gave the base's numbers to the hundredth, then KWin's history (`git log --grep contrast -- src/plugins/blur`).
 - **Symptom:** a layout applied in a running session leaves its panel's opacity mode unset, and `panel.opacity = "adaptive"` hides the panel. **Cause:** Plasma 6.7.4's scripting called `QWindow::setOpacity` with the mode's number when the panel had a window. **Fix:** upstream's 0c85cad8 (merge request 6938), carried. **Found by:** reading `Panel::setOpacity` against `PanelView`'s methods while writing the panel default.
 - **Symptom:** a planned backdrop or level falls short of 4.5:1 on a floating dock. **Cause:** its glass runs on a gradient, and a plan from its median leaves the lighter rows short. **Fix:** plan per pixel and take the percentile the contrast is judged on (the 99th of what each pixel needs). **Found by:** the simulation's own check, 4.09 where 4.5 was planned.

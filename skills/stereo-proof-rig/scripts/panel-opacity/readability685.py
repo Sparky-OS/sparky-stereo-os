@@ -68,14 +68,18 @@ def blends(mode, winfile):
         b, wt = black[y:y + h, x:x + w], white[y:y + h, x:x + w]  # on a 3D output: the left eye
         alpha = 1 - (wt - b).mean(axis=2) / 255
         bg = (alpha > 0.03) & (alpha < 0.97)
-        body = bg & (np.abs(alpha - np.median(alpha[bg])) * 255 <= 16)
-        body &= (np.abs(b - np.median(b[body], axis=0)).max(axis=2) <= 12)  # the glass itself, not an icon's or a glyph's edge
+        body = bg & (np.abs(alpha - np.median(alpha[bg])) * 255 <= 16) if bg.any() else bg
+        if body.any():
+            body &= (np.abs(b - np.median(b[body], axis=0)).max(axis=2) <= 12)  # the glass itself, not an icon's or a glyph's edge
         res.append((x, y, w, h, b, alpha, body))
     return res
 
 
 out = {"case": os.path.basename(case.rstrip("/")), "colors": colors, "panels": []}
 for x, y, w, h, b, alpha, body in blends("free", "win-start.json"):
+    if not body.any():  # no glass at the panel's own level (a panel drawn opaque, or a capture that missed it)
+        out["panels"].append({"frame": [x, y, w, h], "glass": "none found"})
+        continue
     a = alpha[body][:, None]
     panel = {"frame": [x, y, w, h], "alpha8": round(float(np.median(alpha[body])) * 255, 1), "body_px": int(body.sum()),
              "surface_over_black": [round(float(v), 1) for v in np.median(b[body], axis=0)], "walls": {}}
@@ -89,6 +93,8 @@ out["model_check"] = {}
 pics = sorted(glob.glob(os.path.join(case, "pic-*.png")))
 if pics:
     for i, (x, y, w, h, b, alpha, body) in enumerate(blends("max", "win-max.json")):
+        if not body.any():
+            continue
         a = alpha[body][:, None]
         for f in pics:
             name = os.path.basename(f)[4:-4]

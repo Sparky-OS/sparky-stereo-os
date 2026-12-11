@@ -79,8 +79,11 @@ for mode, win in (("free", free_win), ("max", "win-max.json")):
             wt = white[y:y + hh, e + x:e + x + w]
             alpha = 1 - (wt - b).mean(axis=2) / 255
             bg = (alpha > 0.03) & (alpha < 0.97)
+            # a panel drawn opaque has only its soft edges in the band: its own level is the whole frame's median
+            whole = float(np.median(alpha))
             ev = {"eye": "left" if e == 0 and len(eyes) == 2 else ("right" if e else "2d"),
-                  "alpha8": round(float(np.median(alpha[bg])) * 255, 1) if bg.any() else None,
+                  "alpha8": 255.0 if whole >= 0.97 else (round(float(np.median(alpha[bg])) * 255, 1) if bg.any() else None),
+                  "opaque": whole >= 0.97, "alpha8_whole_frame": round(whole * 255, 1),
                   "alpha8_p5_p95": [round(float(np.percentile(alpha[bg], q)) * 255, 1) for q in (5, 95)] if bg.any() else None,
                   "background_px": int(bg.sum()), "over_black": [round(float(v), 1) for v in np.median(b[bg], axis=0)] if bg.any() else None,
                   "over_white": [round(float(v), 1) for v in np.median(wt[bg], axis=0)] if bg.any() else None}

@@ -131,13 +131,9 @@ That release gate does not stop independent engine or runtime work.
 
 ## TORCS and plib
 
-The native plib path is opt-in:
-
-```sh
-PLIB_SSG_STEREO=ON PLIB_SSG_EYE_SEPARATION=0.065 PLIB_SSG_CONVERGENCE=10 torcs
-```
-
-TORCS' shared graphics startup requests a stereo drawable for that option.
+The edition's TORCS (+stereo3d5, queue row 693) starts in stereo: "Enable 3D" in Options, Display (Yes by default, in `~/.torcs/config/screen.xml`) decides whether it asks for a stereo drawable and sets `PLIB_SSG_STEREO` for plib; `PLIB_SSG_STEREO` set by hand still decides one run.
+Its separation is fitted to the person's depth limits each frame, so it takes `PLIB_SSG_EYE_SEPARATION` and `PLIB_SSG_CONVERGENCE` out of its environment; the recipe, the first start at the screen's mode and the traps are in [a GLUT and plib game](../stereo-two-cameras/references/glut-plib-game.md).
+Another plib program (crrcsim, stormbaancoureur, openuniverse; on no list of the edition) still draws two eyes only with `PLIB_SSG_STEREO=ON`.
 The plib ssg engine draws the same scene twice, then restores its centre camera, frustum and buffer state.
 Never combine these native cameras with the GL stereo camera layer; doing so would apply stereo twice.
 An independent 5,000-point pinhole oracle must check both draws, disparity sign, zero vertical error and restored context, and fail with pristine plib.
@@ -162,7 +158,7 @@ A view's `config/stereo-screen-distance-m` overrides the corresponding global pl
 Setting `/sim/stereo/defaults-enabled=false` leaves the existing OSG distance properties under manual control.
 These settings measurements still use a labelled drawable diagnostic until the independent native patch matrix passes.
 
-For TORCS, use the Graphic settings `stereo cockpit convergence` and `stereo chase convergence`.
+For TORCS, use the Graphic settings `stereo cockpit convergence` and `stereo chase convergence` (the screen plane of each camera mode); the separations `stereo cockpit eye separation` and `stereo chase eye separation` are gone since +stereo3d5, which fits the separation to the person's limits.
 The F2 group begins with two external cameras; actual driver/interior cameras have IDs >= 2, so classifying the whole F2 list as cockpit is wrong.
 Pass the selected convergence through the ABI-preserving ssgCullAndDraw overload; keep the original entry point and explicit PLIB_SSG_CONVERGENCE override.
 Do not set that global override when testing per-camera defaults.

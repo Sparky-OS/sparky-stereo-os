@@ -22,9 +22,9 @@ client() { # client LABEL CAPS N: a pipewiresrc client saving N buffers; prints 
 	local label=$1 caps=$2 n=$3
 	rm -rf "/tmp/c-$label"; mkdir -p "/tmp/c-$label"; chmod 777 "/tmp/c-$label"
 	if [ -n "$caps" ]; then
-		P timeout 40 gst-launch-1.0 -v pipewiresrc target-object="$CAM" num-buffers="$n" ! "$caps" ! multifilesink location="/tmp/c-$label/%03d.bin" >"/tmp/c-$label.log" 2>&1
+		P timeout 40 gst-launch-1.0 -v pipewiresrc target-object="$CAM" stream-properties="$PWPROPS" num-buffers="$n" ! "$caps" ! multifilesink location="/tmp/c-$label/%03d.bin" >"/tmp/c-$label.log" 2>&1
 	else
-		P timeout 40 gst-launch-1.0 -v pipewiresrc target-object="$CAM" num-buffers="$n" ! multifilesink location="/tmp/c-$label/%03d.bin" >"/tmp/c-$label.log" 2>&1
+		P timeout 40 gst-launch-1.0 -v pipewiresrc target-object="$CAM" stream-properties="$PWPROPS" num-buffers="$n" ! multifilesink location="/tmp/c-$label/%03d.bin" >"/tmp/c-$label.log" 2>&1
 	fi
 	grep -o 'pipewiresrc0.GstPad:src: caps = [^;]*' "/tmp/c-$label.log" | tail -n1 | sed 's/.*caps = //' | cut -c1-160
 }
@@ -90,7 +90,7 @@ echo "no client: $(python3 -c "print(round($c1 - $c0))") ms"
 for s in mjpg720 never; do
 	state "$s" >/dev/null
 	mark "cpu-$s"
-	P timeout 30 gst-launch-1.0 -q pipewiresrc target-object="$CAM" ! video/x-raw ! fakesink >/dev/null 2>&1 &
+	P timeout 30 gst-launch-1.0 -q pipewiresrc target-object="$CAM" stream-properties="$PWPROPS" ! video/x-raw ! fakesink >/dev/null 2>&1 &
 	g=$!
 	sleep 6
 	c0=$(cpu_ms "$p"); sleep 5; c1=$(cpu_ms "$p")

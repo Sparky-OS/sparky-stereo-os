@@ -5,7 +5,8 @@
 # usage: guest-run.sh start | stop | wait [SECONDS]
 # Environment: DOCKER_HOST, GUEST (guest-build.sh's output folder), RUN (the run's folder: set.list, cmd/, console.log),
 # PREFIX (default cm682b-), IMAGE (default PREFIXtools:forky), IDS (the file that gets the container's full id),
-# SET_stage, SET_held, SET_kamoso61, SET_probe (host folders shared read only under those names, each optional).
+# SET_stage, SET_held, SET_kamoso61, SET_probe (host folders shared read only under those names, each optional),
+# KERNEL_EXTRA (more of the guest kernel's command line, for example slub_debug=FZPU kfence.sample_interval=5).
 set -euo pipefail
 : "${DOCKER_HOST:?the socket}"
 G=${GUEST:?guest-build.sh output}; RUN=${RUN:?the run folder}; IDS=${IDS:?file for container ids}
@@ -32,7 +33,7 @@ start)
 		"${IMAGE:-${P}tools:forky}" qemu-system-x86_64 -enable-kvm -cpu host -m 6144 -smp 4 -no-reboot \
 		-display none -vga none -nic none -serial file:/results/console.log \
 		-qmp unix:/results/q/qmp.sock,server=on,wait=off \
-		-kernel /g/vmlinuz -initrd /g/initrd.img -append "console=ttyS0 root=/dev/vda rw panic=-1" \
+		-kernel /g/vmlinuz -initrd /g/initrd.img -append "console=ttyS0 root=/dev/vda rw panic=-1 ${KERNEL_EXTRA:-}" \
 		-drive file=/g/root.ext4,if=virtio,format=raw,snapshot=on "${shares[@]}" >/dev/null
 	docker inspect -f '{{.Id}}' "$name" >>"$IDS"
 	echo "started $name $(date -u +%FT%TZ)"

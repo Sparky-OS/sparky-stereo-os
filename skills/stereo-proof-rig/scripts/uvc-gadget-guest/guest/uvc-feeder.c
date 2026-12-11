@@ -445,10 +445,16 @@ static void start_stream(void)
 	sent = sent_window = 0;
 	next_pic = 0;
 	streaming = 1;
-	queue_one();
+	/*
+	 * STREAMON before the first buffer: the gadget sizes a buffer's requests when it is queued, from the request layout
+	 * its last STREAMON made (none before the first), and a buffer queued earlier can be written past its request buffers
+	 * (a heap overflow in this kernel; Keisuke Tsukuda's "usb: gadget: uvc: compute isoc payload size at encode time",
+	 * linux-usb 2026-12-02, fixes it and is not merged)
+	 */
 	int type = V4L2_BUF_TYPE_VIDEO_OUTPUT;
 	if (xioctl(fd, VIDIOC_STREAMON, &type) < 0)
 		LOG("STREAMON failed: %s", strerror(errno));
+	queue_one();
 	tfd = timerfd_create(CLOCK_MONOTONIC, TFD_NONBLOCK);
 	struct itimerspec it;
 	it.it_interval.tv_sec = cur_ival / 10000000;

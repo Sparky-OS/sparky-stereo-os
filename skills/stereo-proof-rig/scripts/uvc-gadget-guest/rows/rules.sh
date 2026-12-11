@@ -24,7 +24,7 @@ echo "== the release rule"
 state never
 mark rel
 t0=$(date +%s.%N)
-P timeout 20 gst-launch-1.0 -q pipewiresrc target-object="$CAM" num-buffers=40 ! video/x-raw,format=YUY2,width=640,height=480,framerate=30/1 ! fakesink >/tmp/rel.txt 2>&1
+P timeout 20 gst-launch-1.0 -q pipewiresrc target-object="$CAM" stream-properties="$PWPROPS" num-buffers=40 ! video/x-raw,format=YUY2,width=640,height=480,framerate=30/1 ! fakesink >/tmp/rel.txt 2>&1
 t1=$(date +%s.%N)
 waitfor 30 suspended
 t2=$(date +%s.%N)

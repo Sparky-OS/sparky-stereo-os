@@ -12,9 +12,9 @@ one() { # one LABEL STATE WANT KIND: the page's line while a program of that kin
 	local label=$1 st=$2 want=$3 kind=$4 pid out
 	state "$st" >/dev/null
 	case $kind in
-	pw-none) P timeout 30 gst-launch-1.0 -q pipewiresrc target-object="$CAM" num-buffers=600 ! fakesink >/dev/null 2>&1 & ;;
-	pw-own) P timeout 30 gst-launch-1.0 -q pipewiresrc target-object="$CAM" num-buffers=600 ! "video/x-raw,format=YUY2,width=640,height=480,framerate=30/1" ! fakesink >/dev/null 2>&1 & ;;
-	pw-raw) P timeout 30 gst-launch-1.0 -q pipewiresrc target-object="$CAM" num-buffers=600 ! video/x-raw ! fakesink >/dev/null 2>&1 & ;;
+	pw-none) P timeout 30 gst-launch-1.0 -q pipewiresrc target-object="$CAM" stream-properties="$PWPROPS" num-buffers=600 ! fakesink >/dev/null 2>&1 & ;;
+	pw-own) P timeout 30 gst-launch-1.0 -q pipewiresrc target-object="$CAM" stream-properties="$PWPROPS" num-buffers=600 ! "video/x-raw,format=YUY2,width=640,height=480,framerate=30/1" ! fakesink >/dev/null 2>&1 & ;;
+	pw-raw) P timeout 30 gst-launch-1.0 -q pipewiresrc target-object="$CAM" stream-properties="$PWPROPS" num-buffers=600 ! video/x-raw ! fakesink >/dev/null 2>&1 & ;;
 	qt-own) P env QT_QPA_PLATFORM=offscreen QT_PROBE_HOLD_MS=15000 timeout 30 "$QTP" "$H" YUYV:640x480 >/dev/null 2>&1 & ;;
 	esac
 	pid=$!

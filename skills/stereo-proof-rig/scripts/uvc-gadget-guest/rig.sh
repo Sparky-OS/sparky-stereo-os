@@ -26,8 +26,10 @@ bash "$here/guest-run.sh" wait 400 >>"$RUN/rig.log" 2>&1 || { tail -n 40 "$RUN/c
 for r in "$@"; do
 	name=${r%%:*}; t=300; [ "$r" != "$name" ] && t=${r#*:}
 	echo "== row $name $(date -u +%FT%TZ)" >>"$RUN/rig.log"
-	bash "$here/gcmd.sh" "$name" "$t" <"$here/rows/$name.sh" >"$RUN/$name.txt" 2>&1 || true
+	rc=0
+	bash "$here/gcmd.sh" "$name" "$t" <"$here/rows/$name.sh" >"$RUN/$name.txt" 2>&1 || rc=$?
 	echo "== row $name ended $(date -u +%FT%TZ): $(tail -n1 "$RUN/$name.txt")" >>"$RUN/rig.log"
+	[ "$rc" = 3 ] && { echo "the guest's kernel panicked: the rows after $name are not run" >>"$RUN/rig.log"; echo "done (panic) $(date -u +%FT%TZ)" >>"$RUN/rig.log"; exit 3; }
 done
 bash "$here/gcmd.sh" collect 60 >/dev/null 2>&1 <<'EOF' || true
 cp /var/log/rig/feeder.log /var/log/rig/gadget.log /results/ 2>/dev/null

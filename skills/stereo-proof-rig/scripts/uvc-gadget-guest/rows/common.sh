@@ -20,6 +20,8 @@ for o in json.load(sys.stdin):
 }
 CAM=$(cam_field node.name)
 CLI() { P sparky-stereo-camera "$@"; }
+# what a camera program tells PipeWire; with no caps and no media type pipewiresrc is linked to nothing ("target not found")
+PWPROPS="props,media.type=Video,media.category=Capture,media.role=Camera"
 held() { # the mode the device holds, from uvcvideo (VIDIOC_G_FMT, VIDIOC_G_PARM): "MJPG 2592x1944 15"
 	v4l2-ctl -d "$H" --get-fmt-video --get-parm 2>/dev/null | python3 -c "
 import re,sys
@@ -34,12 +36,15 @@ probes() { since "$1" | grep -c 'PROBE SET_CUR'; }
 STATES='never yuyv720 mjpg720'
 want_of() { case $1 in never) echo "MJPG 2592x1944 15" ;; yuyv720) echo "YUYV 1280x720 10" ;; mjpg720) echo "MJPG 1280x720 30" ;; esac; }
 state() { # state NAME: the store set (or emptied), the camera unplugged and plugged in, the unit's apply waited for
-	local w; w=$(want_of "$1")
+	local w st i rc=0; w=$(want_of "$1")
+	# the page's mode command is refused while a program still streams: wait for the node to rest first
+	for i in $(seq 1 40); do st=$(cam_field state); [ "$st" != running ] && [ "$st" != idle ] && break; sleep 0.5; done
 	rm -f /home/person/.config/sparky-stereo-camera/cameras.ini
 	case $1 in
-	yuyv720) CLI mode "$CAM" YUYV 1280x720 10 >/dev/null ;;
-	mjpg720) CLI mode "$CAM" MJPG 1280x720 30 >/dev/null ;;
+	yuyv720) CLI mode "$CAM" YUYV 1280x720 10 >/tmp/state-mode.txt 2>&1; rc=$? ;;
+	mjpg720) CLI mode "$CAM" MJPG 1280x720 30 >/tmp/state-mode.txt 2>&1; rc=$? ;;
 	esac
+	[ "$rc" = 0 ] || echo "state $1: the page's mode command failed ($rc): $(head -c 300 /tmp/state-mode.txt)"
 	bash "$K/guest/gadget.sh" unplug >/dev/null
 	bash "$K/guest/gadget.sh" plug >/dev/null
 	H=$(hostnode)

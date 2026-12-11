@@ -118,6 +118,12 @@ A page, a player or a portal that lists cameras is proved with no real camera an
 
 The rows and the traps are in [the Camera page](../kde-desktop-defaults/references/camera-page.md#traps-symptom-cause-fix-how-found).
 
+## A real USB camera without a camera (the UVC gadget in a guest)
+
+When a claim needs the real driver (uvcvideo's own probe and commit, its buffers and `VIDIOC_EXPBUF`, WirePlumber's own V4L2 monitor, a real character device), the user-space camera above is not enough: `scripts/uvc-gadget-guest/` boots the edition's kernel in a QEMU guest where the kernel's UVC gadget, on the rig's `dummy_hcd` with isochronous transfers, is a SuperSpeed USB camera with YUYV and Motion-JPEG modes, and `uvc-feeder` logs what uvcvideo asked the camera for.
+`guest-build.sh` makes the guest once, `rig.sh RUN SET ROW...` boots it with a package set and runs rows; the recipe, the measured modes and the traps (the gadget refusing to bind on `dummy_hcd`, a CPU lockup from a completion inside `usb_ep_queue()`, WirePlumber's camera monitor waiting for an active seat) are in its [README](scripts/uvc-gadget-guest/README.md).
+No module is loaded on the host.
+
 ## A video wallpaper in a real login, and a 2D output's own picture
 
 `scripts/video-wallpaper/` proves a stereo clip as the desktop's and the lock screen's wallpaper, one fresh login per row on top of `scripts/login-splash/`: `setup.sh` (the lock screen's wallpaper before login; `PW=1` starts a PipeWire and a WirePlumber of the container's own before KWin), `probe.sh` (the desktop's wallpaper through plasmashell's scripting, a plain window in front, the lock, a capture of each), `rows.sh` (red, two Background depths, 2D, the 2D control), `measure.py` (the clip's frame and offset in each captured eye, by normalised cross-correlation over every frame, and on the two halves so a scaled picture shows), `window_depth.py`, `summarize.py`, `seam.py` and `seam_raw.py` (a loop's seam on decoded frames and on the author's own frames), `clip_disparity.py` (a clip's own depth from its decoded frames), `to-pns.py` (a capture kept as a marked `.pns`, read back chunk by chunk).

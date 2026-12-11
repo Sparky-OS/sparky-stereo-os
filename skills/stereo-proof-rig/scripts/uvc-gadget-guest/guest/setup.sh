@@ -5,8 +5,8 @@
 # 2. the run's package set: /results/set.list names set folders, one per line; every .deb of amd64 or all in them whose
 #    package the image has installed is installed with dpkg, a later folder's build over an earlier one's;
 # 3. the camera: the gadget made and bound to the controller (guest/gadget.sh start), not plugged in yet;
-# 4. the person's session (systemd's user manager by lingering: PipeWire, WirePlumber with its own V4L2 monitor, the Camera
-#    page's unit), then the camera plugged in, as a person plugs a camera into a running session;
+# 4. the person's session (logged in on tty1, an active session on seat0: PipeWire, WirePlumber with its own V4L2 monitor,
+#    the Camera page's unit), then the camera plugged in, as a person plugs a camera into a running session;
 # 5. the command channel: each /results/cmd/NAME.sh runs once as root, NAME.out and NAME.rc beside it.
 # (no set -u: an empty associative array counts as unset there)
 say() { echo "RIG $*"; }
@@ -58,11 +58,18 @@ cat /results/installed.txt
 
 bash "$K/guest/gadget.sh" start >/var/log/rig/gadget.log 2>&1
 say "gadget start: exit $? ($(tail -n1 /var/log/rig/gadget.log))"
-loginctl enable-linger person
+# the person logged in on tty1: an active session on seat0, as at a desktop. WirePlumber's V4L2 monitor starts only while
+# the user's seat is active (monitor.camera.seat-monitoring, monitors/v4l2/enumerate-device.lua), so a lingering user's
+# seatless session never sees a camera
+mkdir -p /etc/systemd/system/getty@tty1.service.d
+printf '[Service]\nExecStart=\nExecStart=-/sbin/agetty --autologin person --noclear %%I $TERM\n' >/etc/systemd/system/getty@tty1.service.d/autologin.conf
+systemctl daemon-reload
+systemctl restart getty@tty1
 for _ in $(seq 1 300); do [ -S /run/user/1000/bus ] && break; sleep 0.2; done
 . "$K/guest/lib.sh"
 for _ in $(seq 1 150); do P wpctl status >/dev/null 2>&1 && break; sleep 0.2; done
-say "session: $(P systemctl --user is-active pipewire wireplumber sparky-stereo-camera | tr '\n' ' ')"
+sid=$(loginctl list-sessions --no-legend | awk '$3 == "person" && $4 == "seat0" {print $1; exit}')
+say "session: ${sid:-none} on seat0, $(loginctl show-session "$sid" -p State -p Class -p Type 2>/dev/null | tr '\n' ' ')$(P systemctl --user is-active pipewire wireplumber sparky-stereo-camera | tr '\n' ' ')"
 bash "$K/guest/gadget.sh" plug >>/var/log/rig/gadget.log 2>&1
 say "$(tail -n1 /var/log/rig/gadget.log)"
 say "READY"

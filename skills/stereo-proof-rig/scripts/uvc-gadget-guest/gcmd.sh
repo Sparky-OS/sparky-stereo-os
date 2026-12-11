@@ -6,6 +6,11 @@ C=${RUN:?the run folder}/cmd
 n=${1:?name}; t=${2:-60}
 mkdir -p "$C"; rm -f "$C/$n.sh" "$C/$n.out" "$C/$n.rc"
 cat >"$C/$n.tmp" && mv "$C/$n.tmp" "$C/$n.sh"
-for _ in $(seq 1 $((t * 2))); do [ -e "$C/$n.rc" ] && break; sleep 0.5; done
+for _ in $(seq 1 $((t * 2))); do
+	[ -e "$C/$n.rc" ] && break
+	# a guest whose kernel panicked or stopped answers nothing more: give up at once
+	grep -q -a 'Kernel panic' "$RUN/console.log" 2>/dev/null && { echo "[$n: the guest's kernel panicked: $(grep -a -m1 'Kernel panic' "$RUN/console.log" | tr -d '\033' | cut -c1-160)]"; exit 3; }
+	sleep 0.5
+done
 cat "$C/$n.out" 2>/dev/null
 echo "[$n: exit $(cat "$C/$n.rc" 2>/dev/null || echo 'still running')]"

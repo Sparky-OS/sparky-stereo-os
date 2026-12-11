@@ -1,10 +1,12 @@
 #!/bin/bash
 # Row 682 on the real driver: camera nodes made through PipeWire's video adapter with its FFmpeg converter (the held builds:
-# PipeWire +stereo3d5, sparky-stereo-camera 0.1.5's WirePlumber script). In each camera state:
+# PipeWire +stereo3d5, sparky-stereo-camera 0.1.5's WirePlumber script; continuation 6's probe B rebuilds the converter
+# plugin over them). In each camera state:
 #   - a client that takes the held format (no caps; image/jpeg on a compressed mode): what the camera streamed, what the client
 #     received, and whether the frames are the camera's own bytes (untouched: no decoder ran);
 #   - a raw-only client (video/x-raw, no size or rate): what the camera streamed, the client's caps, and its picture against
-#     the camera's (PSNR of the decoded frame against the feeder's picture at the client's size);
+#     the camera's (PSNR of the decoded frame against the feeder's picture at the client's size); it passes when the camera
+#     streamed the session's mode and the client got the session's size;
 #   - a client naming its own mode (YUY2 640x480 at 30);
 #   - PipeWire's processor time over 5 s while the raw-only client streams.
 . /kit/uvc-gadget-guest/rows/common.sh
@@ -76,7 +78,8 @@ for s in $STATES; do
 	cw=$(echo "$caps" | sed -n 's/.*width=(int)\([0-9]*\).*/\1/p'); chh=$(echo "$caps" | sed -n 's/.*height=(int)\([0-9]*\).*/\1/p')
 	cm=$(echo "$got" | awk '{print $1"-"$2}')
 	q=$(psnr "$s-raw" "${cw:-0}" "${chh:-0}" "$cm")
-	gap "convert-$s-raw-only" "camera streamed [$got] (session [$w]); client caps [$caps]; PSNR against the camera's picture $q dB; PipeWire's processor time for 60 buffers: $(python3 -c "print(round($c1 - $c0))") ms"
+	[ "$got" = "$w" ] && [ "${cw:-0}x${chh:-0}" = "$size" ]
+	row "convert-$s-raw-only" $? "camera streamed [$got] (session [$w]); client caps [$caps]; PSNR against the camera's picture $q dB; PipeWire's processor time for 60 buffers: $(python3 -c "print(round($c1 - $c0))") ms"
 	state "$s" >/dev/null
 	mark "cv-$s-own"
 	caps=$(client "$s-own" "video/x-raw,format=YUY2,width=640,height=480,framerate=30/1" 20); got=$(committed "cv-$s-own")

@@ -5,7 +5,7 @@
 # half), and the earlier continuations' boots: stage-c2 closewatch-c2 held probe-a passlog next closewatch-next probe-b.
 #   staged: the row's staged camera set (STAGE with NEXT over it: PipeWire +stereo3d4, Qt Multimedia +stereo3d22, the Camera
 #     page 0.1.6), every kind of program in the three states; c8: continuation 8's packages (C8) over it (PipeWire
-#     +stereo3d9 with its converter on amd64 and none on i386, the Camera page 0.1.7 with its WirePlumber hook), with a
+#     +stereo3d8 with its converter on amd64 and none on i386, the Camera page 0.1.7 with its WirePlumber hook), with a
 #     32-bit client (X32, rows/client32.sh), the copy's buffer size (rows/framesize.sh) and the time to the camera's
 #     stream-off after the last program (rows/streamoff.sh, also in published and staged); c7: continuation 7's (C7,
 #     PipeWire +stereo3d6); the -closewatch boots add a second camera, and c8-closewatch and c7-closewatch run with the
@@ -27,7 +27,7 @@ export KAMOSO61=${KAMOSO61:-/var/lib/sparky-lanes/stereo-integrations-61/stage/k
 export HELD=${HELD:-/var/lib/sparky-lanes/camera-mode-682/c3/held}
 export NEXT=${NEXT:-/var/lib/sparky-lanes/camera-mode-682/stage-c6}
 export C7=${C7:-/var/lib/sparky-lanes/camera-mode-682/stage-c7}
-export C8=${C8:-/var/lib/sparky-lanes/camera-mode-682/stage-c8c}
+export C8=${C8:-/var/lib/sparky-lanes/camera-mode-682/stage-c8b}
 # the 32-bit client and its runtime packages (client32/x32-prepare.sh makes the folder); read by rows/client32.sh only
 export X32=${X32:-/var/lib/sparky-lanes/camera-mode-682/c8/x32}
 PROBEB=${PROBEB:-/var/lib/sparky-lanes/camera-mode-682/c6/probe-b}

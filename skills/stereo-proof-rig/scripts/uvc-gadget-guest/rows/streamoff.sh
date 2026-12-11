@@ -20,8 +20,12 @@ for st in never yuyv720; do
 		esac
 		rc=$?
 		end=$(mono)
-		waitfor 10 sh -c "sed -n '/^FEEDER MARK soff-$st-$kind\$/,\$p' $FEEDLOG | grep -q 'STREAMOFF'" || true
-		off=$(since "soff-$st-$kind" | grep 'STREAMOFF' | head -n1 | awk '{print $2}')
+		# wait until the camera stopped as often as it started after the mark (10 s at most)
+		waitfor 10 sh -c "w=\$(sed -n '/^FEEDER MARK soff-$st-$kind\$/,\$p' $FEEDLOG); [ \$(echo \"\$w\" | grep -c 'STREAMOFF') -ge 1 ] && [ \$(echo \"\$w\" | grep -c 'STREAMOFF') -ge \$(echo \"\$w\" | grep -c ' STREAMON ') ]" || true
+		# the last stream-off after the mark: a node that went idle and running again while the program started stops and
+		# starts the camera once more, and its first stream-off then falls inside the program's run (the stream-on count
+		# says so)
+		off=$(since "soff-$st-$kind" | grep 'STREAMOFF' | tail -n1 | awk '{print $2}')
 		on=$(since "soff-$st-$kind" | grep -c ' STREAMON ')
 		got=$(committed "soff-$st-$kind")
 		if [ -n "$off" ]; then

@@ -16,7 +16,7 @@ Load it with [`stereo-two-cameras`](../SKILL.md), [a GLUT and plib game](glut-pl
 
 Upstream Speed Dreams draws no pair of its own: `glfeatures.cpp` hard-codes stereo unsupported ("need a proper check"), no menu offers it, and nothing in `osggraph` touches `osg::DisplaySettings`.
 OpenSceneGraph would draw a pair when `OSG_STEREO=ON` is in the environment, with its defaults (eye separation 0.05, screen distance 0.5), which nobody chose for this scene: at 1920 px per eye they put the horizon about 93 px behind the screen, nine times a sunk limit of 10.
-So it is a scene where the edition adds the cameras (Daniel, 2026-11-18: the largest offset for which every pixel stays inside the person's limits), not a program that "draws its own pair"; the cameras are OpenSceneGraph's (`SceneView`'s off-axis eyes), the numbers ours to fit.
+So it is a scene where the edition adds the cameras (the rule Daniel agreed to on 2026-11-18: the largest offset for which every pixel stays inside the person's limits; he confirmed this game's fit, with the plane free, on its pictures on 2026-12-11), not a program that "draws its own pair"; the cameras are OpenSceneGraph's (`SceneView`'s off-axis eyes), the numbers ours to fit.
 
 Settle it from upstream's tree, not from the engine's features: `git grep -n -i -E 'stereo|DisplaySettings|QUAD_BUFFER|OSG_STEREO' upstream/main -- src`.
 

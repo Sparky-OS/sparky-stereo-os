@@ -50,6 +50,29 @@ The packages under test are a flat repository whose Release carries the edition'
 Read `Inst`, `Remv` and kept-back lines for `full-upgrade`, `install PROGRAM` and `--solver internal install PROGRAM`.
 Green here: `Inst network-manager`, `Inst libnm0 [libnm0:i386 ]`, `Inst libnm0:i386`, no `Remv`, steam-libs:i386 still installed after the real install, `dpkg --audit` empty.
 
+## A feature built for one architecture only
+
+Some features of a `Multi-Arch: same` source belong to one architecture: PipeWire's FFmpeg video converter decodes a camera's compressed mode inside the camera's node, which runs in the 64-bit service, and a 32-bit program is a client of that node, so it needs none of it (row 682, PipeWire 1.6.12-1+stereo3d7+lc1 and +stereo3d8, 2026-12-11).
+Built on i386 too, the converter made `libspa-0.2-modules:i386` depend on the FFmpeg i386 libraries, and `libpipewire-0.3-0t64:i386` depends on that package: every system with PipeWire's 32-bit library (Steam's and Wine's set) would have installed 181 more i386 packages.
+
+- **One version, one source.** The twin is still built from the amd64 build's `+lc1` `.dsc`; the feature is chosen by the build, never by a second version or a second recipe.
+- **The switch lives in `debian/rules` and reads `DEB_HOST_ARCH`**, with a comment that says why. `dpkg-buildpackage` passes `dpkg-architecture`'s variables to `debian/rules` as make variables (dpkg-architecture(1), "Usage in debian/rules"), and Debian's own PipeWire rules already read `DEB_HOST_ARCH` that way; the same page warns that a rules file run by hand does not get them, so a source whose rules do not rely on them yet includes `/usr/share/dpkg/architecture.mk` first:
+
+  ```make
+  # the converter runs in the 64-bit service; a 32-bit program is a client of the camera's node
+  ifeq ($(DEB_HOST_ARCH),amd64)
+  SPARKY_FFMPEG = enabled
+  else
+  SPARKY_FFMPEG = disabled
+  endif
+  ```
+
+  The configure line takes `-Dffmpeg=$(SPARKY_FFMPEG)`; the feature's Build-Depends carry an architecture qualifier (`libavcodec-dev (>= 10:9.1) [amd64]`); the files that exist only where the feature is built are installed by an `override_dh_install` under the same condition (`dh_install -pPACKAGE --autodest PATH...`), never listed in the shared `.install` file, where the other architecture's build would stop on files it does not have.
+- **The twin check still holds.** `check-twins.py` compares only paths both architectures ship; the plug-ins live under `/usr/lib/TRIPLET/`, so a file one architecture lacks never collides (here 18 pairs, 370 shared paths, all equal; `libspa-0.2-modules` 2 shared paths, 20 only in i386, 22 only in amd64).
+- **Check the twin's own fields and files against its predecessor:** `dpkg-deb -f libspa-0.2-modules_*_i386.deb Depends` names no `libav*` or `libsw*` (4 on +stereo3d6), and its file list against +stereo3d6's loses exactly the feature's files (`spa-0.2/ffmpeg/libspa-ffmpeg.so`, `spa-0.2/filter-graph/libspa-filter-graph-plugin-ffmpeg.so` and the `ffmpeg/` folder); `strings` of the remaining `libspa-videoconvert.so` lists the factories `video.adapt` and `video.convert.dummy`, and amd64's also `video.convert.ffmpeg`.
+- **apt's plan on a system with both architectures** shows the set's upgrades and no newly installed package (see "The rig" below; row 682's plans are in its hand-back).
+- **Make the plan on an installed edition system, not on a rig image.** A package that pins the set under test exactly (`pipewire-bluez5-codec-aac` on `libspa-0.2-bluetooth`) is only on a system with the edition's metapackage, and without it no plan can show what the upgrade does to it. [`scripts/edition-system-plan.sh`](../scripts/edition-system-plan.sh) turns a throwaway container with the edition's sources into such a system without installing it: apt's own solution for `sparky-stereo` and the codec (about 3,400 packages, 10 GB to download) is written into dpkg's status, `apt-get check` passes, and apt plans from that status (plan only). Read three answers: `apt-get -s full-upgrade`, `apt -s full-upgrade` and `apt-get -s install` of the set's installed packages by name; a set that holds the codec back shows as kept-back packages in the first two (PipeWire never arrives) and as removals in the third.
+
 ## A gate that needs the predecessor's every sibling
 
 The Lean Code gate installs the predecessor of each package before comparing.

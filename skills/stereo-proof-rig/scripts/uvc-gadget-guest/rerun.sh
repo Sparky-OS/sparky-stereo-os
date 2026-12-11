@@ -1,12 +1,14 @@
 #!/bin/bash
-# Row 682, continuations 5 to 7: every boot of the hand-back, on a reviewer's own socket, prefix and output folder.
+# Row 682, continuations 5 to 8: every boot of the hand-back, on a reviewer's own socket, prefix and output folder.
 # usage: DOCKER_HOST=unix:///path/to/your.sock PREFIX=yours- OUT=/an/empty/folder bash rerun.sh [BOOT...]
-# BOOT is any of: smoke published staged staged-closewatch c7 c7-closewatch (the default, in that order; about an hour and a
+# BOOT is any of: smoke published staged staged-closewatch c8 c8-closewatch (the default, in that order; about an hour and a
 # half), and the earlier continuations' boots: stage-c2 closewatch-c2 held probe-a passlog next closewatch-next probe-b.
 #   staged: the row's staged camera set (STAGE with NEXT over it: PipeWire +stereo3d4, Qt Multimedia +stereo3d22, the Camera
-#     page 0.1.6), every kind of program in the three states; c7: continuation 7's packages (C7) over it (PipeWire
-#     +stereo3d6 with its converter, the Camera page 0.1.7 with its WirePlumber hook); the -closewatch boots add a second
-#     camera, and c7-closewatch runs with the kernel's memory checks on.
+#     page 0.1.6), every kind of program in the three states; c8: continuation 8's packages (C8) over it (PipeWire
+#     +stereo3d8 with its converter on amd64 and none on i386, the Camera page 0.1.7 with its WirePlumber hook), with a
+#     32-bit client (X32, rows/client32.sh) and the copy's buffer size (rows/framesize.sh); c7: continuation 7's (C7,
+#     PipeWire +stereo3d6); the -closewatch boots add a second camera, and c8-closewatch and c7-closewatch run with the
+#     kernel's memory checks on.
 #   stage-c2 and closewatch-c2: STAGE alone (continuation 2's set); next and closewatch-next: continuation 6's; held,
 #     probe-a, passlog and probe-b: the earlier probes (PROBEB holds root/ and libspa-*.so, see pw-plugin-build.sh).
 # The exit status is 0 when every boot ran its rows to the end, 1 when a boot did not (the guest not ready, a kernel panic,
@@ -24,6 +26,9 @@ export KAMOSO61=${KAMOSO61:-/var/lib/sparky-lanes/stereo-integrations-61/stage/k
 export HELD=${HELD:-/var/lib/sparky-lanes/camera-mode-682/c3/held}
 export NEXT=${NEXT:-/var/lib/sparky-lanes/camera-mode-682/stage-c6}
 export C7=${C7:-/var/lib/sparky-lanes/camera-mode-682/stage-c7}
+export C8=${C8:-/var/lib/sparky-lanes/camera-mode-682/stage-c8b}
+# the 32-bit client and its runtime packages (client32/x32-prepare.sh makes the folder); read by rows/client32.sh only
+export X32=${X32:-/var/lib/sparky-lanes/camera-mode-682/c8/x32}
 PROBEB=${PROBEB:-/var/lib/sparky-lanes/camera-mode-682/c6/probe-b}
 mkdir -p "$OUT/runs"
 export PREFIX IDS=$OUT/container-ids GUEST=$OUT/guest BASE=${PREFIX}base:testing-20261126
@@ -54,15 +59,19 @@ boot() { # boot NAME SET ROW...: one boot; its rows' verdicts printed; a boot th
 }
 MEMCHECK="slub_debug=FZPU kfence.sample_interval=5 page_poison=1"
 ALL="probes:600 modes:900 rules:400 page:400 kamoso:400 qtmeta:300 convert:1800 kamosocap:900 unplug:300 wpfallback:600"
-for b in ${*:-smoke published staged staged-closewatch c7 c7-closewatch}; do
+for b in ${*:-smoke published staged staged-closewatch c8 c8-closewatch}; do
 	case $b in
 	smoke) boot smoke published smoke:400 ;;
 	published) boot published published probes:600 modes:900 rules:400 page:400 kamoso:400 qtmeta:300 ;;
 	# shellcheck disable=SC2086
-	staged) boot staged next $ALL ;;
+	# client32 here is the red control of continuation 8's 32-bit row (no converter on the staged set)
+	staged) boot staged next $ALL client32:300 ;;
 	staged-closewatch) CAMERAS=2 boot staged-closewatch next closewatch:400 ;;
 	# shellcheck disable=SC2086
 	c7) boot c7 c7 $ALL ;;
+	# shellcheck disable=SC2086
+	c8) boot c8 c8 $ALL client32:300 framesize:300 ;;
+	c8-closewatch) CAMERAS=2 KERNEL_EXTRA="$MEMCHECK" boot c8-closewatch c8 closewatch:400 unplug:300 convert:1800 ;;
 	c7-closewatch) CAMERAS=2 KERNEL_EXTRA="$MEMCHECK" boot c7-closewatch c7 closewatch:400 unplug:300 convert:1800 ;;
 	stage-c2) KERNEL_EXTRA="$MEMCHECK" boot stage-c2 staged probes:600 modes:900 rules:400 page:400 kamoso:400 qtmeta:300 ;;
 	closewatch-c2) CAMERAS=2 boot closewatch-c2 staged closewatch:400 ;;

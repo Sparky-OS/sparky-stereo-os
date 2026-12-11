@@ -41,6 +41,8 @@ The day Debian moves PipeWire the order is: our PipeWire rebased first (edition-
 - **The gate needs the siblings.** The plugin does not link libspa, but its exact Depends names our `libspa-0.2-bluetooth`, which no archive in the gate's `sources.json` carries; the recipe lists `PIPEWIRE_DIR`'s amd64 and all packages (no `-dbgsym`) in `SPARKY_LC_SIBLINGS_FILE`, and the gate solves the Depends with them.
 - **The check runs beside the same PipeWire.** `PIPEWIRE_DIR=... tests/aac-codec/run.sh OUT NEW.deb [PREDECESSOR.deb]` installs that PipeWire from a local index (its versions sort above Debian's), takes the codec header from its `.dsc`, and requires the installed libspa to be that version.
 - **Nothing of Debian's Bluetooth set is lost.** The same run checks PipeWire's own SBC and SBC-XQ (`codec-check codec sbc|sbc_xq`, plugin `libspa-codec-bluez5-sbc`): the monitor's `loaded media codec sbc_xq ...` line and the 1 kHz tone through encode and decode; both count in the verdict (Daniel, 2026-11-26: "not regression to debian no aac and no a2dp and no SBC-XQ").
+- **Every PipeWire generation of the edition is built with its codec, into the same stage** (row 682, 2026-12-11). Without it apt removes the codec, `sparky-stereo-hardware-support` and `sparky-stereo` on an installed edition (the A10's simulation of PipeWire +stereo3d6); an upgrade plan made on an image without the metapackage shows nothing. Make the plan on a system with `sparky-stereo` and the codec installed.
+- **Since PipeWire +stereo3d5 the gate needs the edition's tree.** The amd64 `libspa-0.2-modules` links the edition's FFmpeg, and the codec's exact Depends brings it into the closure the gate installs: give `SPARKY_EDITION_REPO` (the published tree, mounted at `/repo`) with an archive folder whose `sources.json` names `file:/repo`, as PipeWire's own build does. `SPARKY_BUILD_IMAGE` names the build image (default `debian:testing`).
 
 ## What the checks show (2026-11-26)
 
@@ -73,6 +75,8 @@ Beside the predecessor, `readelf -d` and `nm -D --defined-only` of the two plugi
 The monitor runs without a system bus: `load_media_codecs` runs before `spa_dbus_get_connection` in `bluez5-dbus.c`, so the codec lines are logged (`PIPEWIRE_DEBUG=spa.bluez5.codecs:4`) before the monitor stops; without our package the line reads `Bluetooth codec plugin api.codec.bluez5.media.aac not available`.
 
 ## Traps (symptom, cause, fix, how found)
+
+- **The link gate stops with `E: The repository 'file:/repo mashtabba Release' does not have a Release file.`** (`archive update failed`, in `override_dh_builddeb`), after the plugin built and upstream's tests passed. Cause: the archive folder's `sources.json` names the edition's tree for the FFmpeg that PipeWire's `libspa-0.2-modules` links since +stereo3d5, and the codec's recipe mounted no tree at `/repo`. Fix: `SPARKY_EDITION_REPO` (row 682); a `sources.json` naming `file:/repo` without it now stops before the build. Found by: the gate's `update.log` named in the build log.
 
 - **The recipe stops at once: `/recipe/build-in-container.sh: line 6: python3: command not found`, exit 127.**
   Cause: since the source-date change of 2026-11-06 (ORDER 421b) the container script computed the changelog date with python3 on its sixth line, before it installs python3; a bare `debian:testing` image has none. The published build is dated 2026-10-20, before that change.

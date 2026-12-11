@@ -9,7 +9,8 @@ description: >-
   on a failed fetch, lc1 reports an incomplete build record, a Qt header disappears after qt6-base updates,
   pins make bindings/development packages uninstallable, a systemd proof has no journal lines, preinst prompts
   block installation, a language probe shows English, CMake misses an imported library, Rust tests share dylib crates,
-  amd64v3 indexes leave apt on baseline, or older CPUs report Illegal instruction.
+  amd64v3 indexes leave apt on baseline, older CPUs report Illegal instruction, or apt says sources can be
+  modernized.
 ---
 
 # Packaging the edition
@@ -169,6 +170,7 @@ A pin's names carry their architectures ([apt_preferences(5)](https://manpages.d
 
 The packages the repository carries that are not ours (another archive's package, only repackaged or rebuilt through Lean Code, such as deb-multimedia's own keyring) are listed by name, each with its reason, in the generator; their builds are not blocked, and ours ranks under them (400), so their archive's updates reach the edition.
 The pin and source files are conffiles (Debian Policy 10.7.3), and a package that once shipped its `/etc` files as ordinary files converts them as [Paweł's formula](references/sparky-formula.md#files-under-etc-are-conffiles) says.
+A file the image wrote and no package owns (the bootstrap's one-line `/etc/apt/sources.list`) is taken over on installed machines by the postinst, never as a conffile: only where it is still the image's, with a copy, said once, a changed one left and told once, never two sources, each step undone on failure, the image build checking the package's file: [moving an unowned system file into a package](references/moving-an-unowned-system-file-into-a-package.md), with the proof's rows as a script.
 A person keeps pins of their own in `/etc/apt/preferences` or in a file that sorts before `sparky-stereo-only-ours` (`00-local`), never after it.
 apt_preferences(5) of apt 3.3.3: "/etc/apt/preferences is parsed first, followed by the files in /etc/apt/preferences.d in lexicographic order", and "The first specific-form record matching an available package version determines the priority of the package version", so a later file never overrides the block list (measured with a `zz-local` file: Debian's krdc stayed at −1).
 Lifting a block is not enough on its own: our build stays the candidate at 1001, so a person who wants another archive's build writes two records, one ranking that build and one ranking ours under it; the package's README shows both.

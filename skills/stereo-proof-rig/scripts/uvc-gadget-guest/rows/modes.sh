@@ -10,11 +10,11 @@ first_enum() { # the camera node's first EnumFormat entry, enumerated now (pw-cl
 	P pw-cli enum-params "$(cam_field id)" EnumFormat 2>&1 | tee "/results/clients/enum-$(date +%s).txt" | python3 -c "
 import re,sys
 t=sys.stdin.read()
-objs=t.split('Object:')
+objs=t.split('Object: size')
 if len(objs) < 2: print('none'); sys.exit()
 o=objs[1]
-sub=re.search(r'MediaSubtype:(\\w+)', o); fmt=re.search(r'VideoFormat:(\\w+)', o); size=re.search(r'Rectangle (\\d+)x(\\d+)', o)
-rate=re.search(r'framerate.*?Fraction (\\d+)/(\\d+)', o, re.S)
+sub=re.search(r'MediaSubtype:([A-Za-z0-9_]+)', o); fmt=re.search(r'VideoFormat:([A-Za-z0-9_]+)', o); size=re.search(r'Rectangle ([0-9]+)x([0-9]+)', o)
+rate=re.search(r'framerate.*?Fraction ([0-9]+)/([0-9]+)', o, re.S)
 name={'mjpg':'MJPG','h264':'H264'}.get(sub.group(1) if sub else '') or {'YUY2':'YUYV'}.get(fmt.group(1) if fmt else '', fmt.group(1) if fmt else '?')
 print('%s %sx%s %g' % (name, size.group(1) if size else '?', size.group(2) if size else '?', int(rate.group(1))/int(rate.group(2)) if rate else 0))"
 }
@@ -34,8 +34,9 @@ for s in $STATES; do
 	# the device keeps the session's mode across a close and a new open (the unit closed it; this is a fresh open)
 	got=$(held)
 	[ "$got" = "$w" ]; row "$s-held" $? "the device holds [$got], the session's mode [$w]"
-	got=$(first_enum)
-	[ "$got" = "$w" ]; row "$s-offered-first" $? "the node's first EnumFormat [$got]"
+	# the node's list as PipeWire keeps it (from the node's creation, the camera's plug-in default); a client's link enumerates
+	# the port afresh, so what a client is offered shows in the rows below, not here
+	gap "$s-node-list" "the node's first EnumFormat as PipeWire lists it: [$(first_enum)]"
 	for k in v4l2 pipewiresrc qt pipewiresrc-raw; do
 		[ "$k" = qt ] && [ ! -x "$QTP" ] && { gap "$s-$k" "qt-probe not built"; continue; }
 		state "$s" >/dev/null

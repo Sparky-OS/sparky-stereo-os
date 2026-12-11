@@ -39,7 +39,9 @@ echo PWBUILD-OK'
 	note_id "${P}pwbuild-make"; docker rm "${P}pwbuild-make" >/dev/null
 	echo "image ${P}pwbuild:forky made"
 fi
-docker run --rm --name "${P}pwbuild" --pull=never --ulimit core=1 --cpus 4 --network none --user "$(id -u):$(id -g)" \
+docker rm -f "${P}pwbuild" >/dev/null 2>&1 || true
+trap 'note_id "${P}pwbuild" 2>/dev/null; docker rm -f "${P}pwbuild" >/dev/null 2>&1 || true' EXIT
+docker run --name "${P}pwbuild" --pull=never --ulimit core=1 --cpus 4 --network none --user "$(id -u):$(id -g)" \
 	-v "$src":/src:ro -v "$out":/out "${P}pwbuild:forky" bash -c '
 set -euo pipefail
 export HOME=/tmp

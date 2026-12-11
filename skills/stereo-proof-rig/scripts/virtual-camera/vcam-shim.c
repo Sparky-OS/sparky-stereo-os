@@ -8,7 +8,11 @@
 // videoN.cfg, one line each:
 //   card TEXT | bus TEXT | busy (set-format answers EBUSY: another program streams)
 //   format FOURCC DESCRIPTION            the formats in the driver's order; MJPG is flagged compressed
-//   size WxH [R1,R2,...]                 a size of the last format, its frame rates (the format's "rate" lines when none)
+//   size WxH [R1,R2,...] [default=R]     a size of the last format, its frame rates (the format's "rate" lines when none) and
+//                                        the rate VIDIOC_S_FMT gives it (the first listed when not named): uvcvideo's S_FMT
+//                                        resets the frame interval to the frame's dwDefaultFrameInterval (uvc_v4l2_try_format,
+//                                        "Use the default frame interval"), so a program that sets the format it already has
+//                                        and no frame rate gets that rate
 //   rate R                               a frame rate of the last format
 //   ctrl NAME TYPE MIN MAX STEP DEFAULT [OPTION...] [MENUITEM...]
 //     TYPE: int bool menu button int64 u8 (u8 is an array: HAS_PAYLOAD)
@@ -27,7 +31,12 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/epoll.h>
 #include <sys/ioctl.h>
+#include <sys/mman.h>
+#include <sys/stat.h>
+#include <sys/timerfd.h>
+#include <time.h>
 #include <unistd.h>
 
 #define MAXFD 64
@@ -55,11 +64,13 @@ struct fmt {
     int nsizes;
     int w[MAXSIZE], h[MAXSIZE];
     int srates[MAXSIZE][6], nsrates[MAXSIZE];
+    int sdefault[MAXSIZE]; // the frame rate S_FMT gives this size (0: the first listed)
     int nrates;
     int rates[6];
 };
 struct dev {
     int fd;
+    int pathfd; // an O_PATH descriptor of the rig's /dev/videoN node, held beside fd: /proc/PID/fd shows who opened the camera
     int num;
     char card[64], bus[64];
     int busy; // another program holds the stream: set-format answers EBUSY
@@ -70,6 +81,14 @@ struct dev {
     __u32 curfmt, curw, curh;
     int fps;
     unsigned reads;
+    // streaming (row 682): MMAP buffers, a timer at the frame interval for the poll, frames from the rig's pictures
+    int timer; // a timerfd: stands for the device in epoll, readable once a frame is due
+    int nbufs;
+    void *mem[8];
+    size_t len;
+    int queued[8];
+    int streaming;
+    unsigned seq;
 };
 static struct dev devs[MAXFD];
 static int ndevs;
@@ -165,7 +184,15 @@ static int load_cfg(struct dev *d, const char *path)
         } else if (!strcmp(a, "size") && cf && cf->nsizes < MAXSIZE) {
             sscanf(strtok_r(NULL, " ", &save), "%dx%d", &cf->w[cf->nsizes], &cf->h[cf->nsizes]);
             const char *r = strtok_r(NULL, " ", &save);
+            cf->sdefault[cf->nsizes] = 0;
+            if (r && !strncmp(r, "default=", 8)) {
+                cf->sdefault[cf->nsizes] = atoi(r + 8);
+                r = NULL;
+            }
             if (r) parse_rates(r, cf->srates[cf->nsizes], &cf->nsrates[cf->nsizes]);
+            const char *dflt = strtok_r(NULL, " ", &save);
+            if (dflt && !strncmp(dflt, "default=", 8))
+                cf->sdefault[cf->nsizes] = atoi(dflt + 8);
             cf->nsizes++;
         } else if (!strcmp(a, "rate") && cf && cf->nrates < 6) cf->rates[cf->nrates++] = atoi(strtok_r(NULL, " ", &save));
         else if (!strcmp(a, "ctrl") && d->nctrls < MAXCTRL) {
@@ -291,6 +318,15 @@ static int vopen(const char *path, int flags, int mode, int *handled)
     }
     memset(d, 0, sizeof *d);
     d->fd = fd;
+    // A real camera's descriptor reads /dev/videoN in /proc/PID/fd; the shim's own is /dev/null. When the rig made the node
+    // (VCAM_LINK_TARGET=char), an O_PATH descriptor of it is held for as long as the camera is open: O_PATH opens no device,
+    // so the container's device rules allow it, and a reader of /proc (the Camera page's in-use line) finds the program.
+    // When the rig made the node a FIFO (VCAM_LINK_TARGET=fifo), it is opened for real instead (read only, not blocking), so the
+    // kernel's inotify sees this program's open and close of /dev/videoN as it does a real camera's; Qt lists a FIFO as it
+    // lists a device (QDir::System), and not a regular file
+    struct stat st;
+    d->pathfd = real_open(path, (stat(path, &st) == 0 && S_ISFIFO(st.st_mode) ? O_RDONLY | O_NONBLOCK : O_PATH) | O_CLOEXEC);
+    d->timer = timerfd_create(CLOCK_MONOTONIC, TFD_NONBLOCK | TFD_CLOEXEC);
     d->num = num;
     load_cfg(d, cfg);
     load_state(d);
@@ -320,7 +356,15 @@ int close(int fd)
     init();
     struct dev *d = find(fd);
     if (d)
+    {
         d->fd = -1;
+        if (d->pathfd >= 0)
+            real_close(d->pathfd);
+        d->pathfd = -1;
+        if (d->timer >= 0)
+            real_close(d->timer);
+        d->timer = -1;
+    }
     return real_close(fd);
 }
 
@@ -359,6 +403,66 @@ static int rates_of(struct dev *d, __u32 fourcc, __u32 w, __u32 h, const int **o
                 }
     return 0;
 }
+
+// One frame of the current mode into buffer i: a JPEG the rig made for the size ($VCAM_ROOT/frame-WxH.jpg, ffmpeg's testsrc2), or
+// for an uncompressed format grey and white bars that move one step a frame. Returns the bytes used, 0 when there is no picture.
+static size_t fill(struct dev *d, int i)
+{
+    if (d->curfmt == cc("MJPG")) {
+        char p[512];
+        snprintf(p, sizeof p, "%s/frame-%ux%u.jpg", getenv("VCAM_ROOT"), d->curw, d->curh);
+        FILE *f = fopen(p, "r");
+        if (!f)
+            return 0;
+        size_t n = fread(d->mem[i], 1, d->len, f);
+        fclose(f);
+        return n;
+    }
+    unsigned char *m = d->mem[i];
+    size_t n = (size_t)d->curw * d->curh * 2;
+    if (n > d->len)
+        n = d->len;
+    for (size_t k = 0; k < n; k += 2) {
+        unsigned x = (k / 2) % d->curw;
+        m[k] = ((x + d->seq * 4) / 64) % 2 ? 235 : 64; // luma bars
+        m[k + 1] = 128;
+    }
+    return n;
+}
+
+// PipeWire's data loop waits on the device in epoll; the shim's descriptor is /dev/null (SPA wants a character device in fstat),
+// which epoll refuses, so the camera's timer is registered in its place with the caller's own event data
+static int (*real_epoll_ctl)(int, int, int, struct epoll_event *);
+int epoll_ctl(int epfd, int op, int fd, struct epoll_event *ev)
+{
+    init();
+    if (!real_epoll_ctl)
+        real_epoll_ctl = dlsym(RTLD_NEXT, "epoll_ctl");
+    struct dev *d = find(fd);
+    if (d && d->timer >= 0)
+        fd = d->timer;
+    return real_epoll_ctl(epfd, op, fd, ev);
+}
+
+static void *(*real_mmap)(void *, size_t, int, int, int, off_t);
+void *mmap(void *addr, size_t len, int prot, int flags, int fd, off_t off)
+{
+    if (!real_mmap)
+        real_mmap = dlsym(RTLD_NEXT, "mmap");
+    struct dev *d = fd >= 0 ? find(fd) : NULL;
+    if (!d)
+        return real_mmap(addr, len, prot, flags, fd, off);
+    int i = (int)(off / 0x100000);
+    if (i < 0 || i >= d->nbufs) {
+        errno = EINVAL;
+        return MAP_FAILED;
+    }
+    void *m = real_mmap(NULL, len, PROT_READ | PROT_WRITE, MAP_SHARED | MAP_ANONYMOUS, -1, 0);
+    if (m != MAP_FAILED)
+        d->mem[i] = m;
+    return m;
+}
+void *mmap64(void *addr, size_t len, int prot, int flags, int fd, off_t off) __attribute__((alias("mmap")));
 
 int ioctl(int fd, unsigned long req, ...)
 {
@@ -462,11 +566,14 @@ int ioctl(int fd, unsigned long req, ...)
             for (int s = 0; s < d->fmts[fi].nsizes; s++)
                 if ((int)f->fmt.pix.width == d->fmts[fi].w[s] && (int)f->fmt.pix.height == d->fmts[fi].h[s]) {
                     d->curfmt = d->fmts[fi].fourcc; d->curw = d->fmts[fi].w[s]; d->curh = d->fmts[fi].h[s];
+                    // uvcvideo: S_FMT probes with the frame's default interval, whatever the rate was before
+                    d->fps = d->fmts[fi].sdefault[s] ? d->fmts[fi].sdefault[s]
+                        : d->fmts[fi].nsrates[s] ? d->fmts[fi].srates[s][0] : d->fmts[fi].rates[0];
                     f->fmt.pix.field = V4L2_FIELD_NONE;
                     f->fmt.pix.bytesperline = d->curw * 2;
                     f->fmt.pix.sizeimage = d->curw * d->curh * 2;
                     save_state(d);
-                    logline(d, "S_FMT %.4s %ux%u", (char *)&d->curfmt, d->curw, d->curh);
+                    logline(d, "S_FMT %.4s %ux%u (rate %d)", (char *)&d->curfmt, d->curw, d->curh, d->fps);
                     return 0;
                 }
         errno = EINVAL; // a real driver would adjust to the nearest size; the rig's camera is strict so a test can tell
@@ -498,6 +605,21 @@ int ioctl(int fd, unsigned long req, ...)
         errno = EINVAL;
         return -1;
     }
+    case VIDIOC_ENUMINPUT: {
+        // one camera input, as uvcvideo gives a camera without a selector unit (FFmpeg's v4l2 input asks for it)
+        struct v4l2_input *in = arg;
+        if (in->index != 0) { errno = EINVAL; return -1; }
+        memset(in, 0, sizeof *in);
+        snprintf((char *)in->name, sizeof in->name, "Camera 1");
+        in->type = V4L2_INPUT_TYPE_CAMERA;
+        return 0;
+    }
+    case VIDIOC_G_INPUT:
+        *(int *)arg = 0;
+        return 0;
+    case VIDIOC_S_INPUT:
+        if (*(int *)arg != 0) { errno = EINVAL; return -1; }
+        return 0;
     case VIDIOC_QUERYCTRL:
         errno = EINVAL; // the old interface: answered as an empty list (PipeWire's props), the extended one below is the camera's
         return -1;
@@ -561,6 +683,86 @@ int ioctl(int fd, unsigned long req, ...)
             logline(d, "S_CTRL %s %d", c->name, v);
         }
         save_state(d);
+        return 0;
+    }
+    case VIDIOC_REQBUFS: {
+        struct v4l2_requestbuffers *r = arg;
+        if (r->memory != V4L2_MEMORY_MMAP || r->type != V4L2_BUF_TYPE_VIDEO_CAPTURE) {
+            errno = EINVAL;
+            return -1;
+        }
+        d->nbufs = r->count > 8 ? 8 : (int)r->count;
+        r->count = d->nbufs;
+        r->capabilities = V4L2_BUF_CAP_SUPPORTS_MMAP;
+        d->len = ((size_t)d->curw * d->curh * 2 + 4095) & ~(size_t)4095;
+        memset(d->queued, 0, sizeof d->queued);
+        if (!d->nbufs)
+            memset(d->mem, 0, sizeof d->mem);
+        logline(d, "REQBUFS %d", d->nbufs);
+        return 0;
+    }
+    case VIDIOC_QUERYBUF: {
+        struct v4l2_buffer *b = arg;
+        if ((int)b->index >= d->nbufs) {
+            errno = EINVAL;
+            return -1;
+        }
+        b->memory = V4L2_MEMORY_MMAP;
+        b->m.offset = b->index * 0x100000;
+        b->length = d->len;
+        b->flags = d->queued[b->index] ? V4L2_BUF_FLAG_QUEUED : 0;
+        return 0;
+    }
+    case VIDIOC_QBUF: {
+        struct v4l2_buffer *b = arg;
+        if ((int)b->index >= d->nbufs) {
+            errno = EINVAL;
+            return -1;
+        }
+        d->queued[b->index] = 1;
+        return 0;
+    }
+    case VIDIOC_STREAMON:
+    case VIDIOC_STREAMOFF: {
+        d->streaming = req == VIDIOC_STREAMON;
+        long ns = d->fps > 0 ? 1000000000L / d->fps : 33333333L;
+        struct itimerspec t = {{0, d->streaming ? ns : 0}, {0, d->streaming ? ns : 0}};
+        timerfd_settime(d->timer, 0, &t, NULL);
+        if (!d->streaming)
+            memset(d->queued, 0, sizeof d->queued);
+        logline(d, "%s %c%c%c%c %ux%u %d", d->streaming ? "STREAMON" : "STREAMOFF", d->curfmt & 255, d->curfmt >> 8 & 255, d->curfmt >> 16 & 255,
+                d->curfmt >> 24, d->curw, d->curh, d->fps);
+        return 0;
+    }
+    case VIDIOC_DQBUF: {
+        struct v4l2_buffer *b = arg;
+        uint64_t due = 0;
+        int i;
+        if (!d->streaming || read(d->timer, &due, sizeof due) != sizeof due) {
+            errno = EAGAIN;
+            return -1;
+        }
+        for (i = 0; i < d->nbufs && !d->queued[i]; i++)
+            ;
+        if (i == d->nbufs || !d->mem[i]) {
+            errno = EAGAIN;
+            return -1;
+        }
+        d->queued[i] = 0;
+        memset(b, 0, sizeof *b);
+        b->type = V4L2_BUF_TYPE_VIDEO_CAPTURE;
+        b->memory = V4L2_MEMORY_MMAP;
+        b->index = i;
+        b->bytesused = fill(d, i);
+        b->length = d->len;
+        b->m.offset = i * 0x100000;
+        b->field = V4L2_FIELD_NONE;
+        b->sequence = d->seq++;
+        b->flags = V4L2_BUF_FLAG_TIMESTAMP_MONOTONIC | (b->bytesused ? 0 : V4L2_BUF_FLAG_ERROR);
+        struct timespec now;
+        clock_gettime(CLOCK_MONOTONIC, &now);
+        b->timestamp.tv_sec = now.tv_sec;
+        b->timestamp.tv_usec = now.tv_nsec / 1000;
         return 0;
     }
     default:

@@ -1,0 +1,6 @@
+Qt_6_PRIVATE_API {
+    global: _ZNK15QPlatformCamera20findBestCameraFormatERK13QCameraDevice;
+};
+VCAM_LOCAL {
+    local: *;
+};

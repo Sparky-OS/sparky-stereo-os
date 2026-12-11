@@ -10,7 +10,7 @@ echo "== set: $(tr '\n' ' ' </results/installed.txt)"
 mono() { python3 -c 'import time; print("%.1f" % (time.monotonic() * 1000))'; }
 for st in never yuyv720; do
 	for kind in none raw; do
-		state "$st" >/dev/null
+		state "$st"
 		# the node rests after the state's replug before the program starts
 		sleep 2
 		mark "soff-$st-$kind"

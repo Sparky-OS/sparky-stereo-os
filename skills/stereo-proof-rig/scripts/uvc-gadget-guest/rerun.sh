@@ -1,8 +1,20 @@
 #!/bin/bash
-# Row 682, continuations 5 to 8: every boot of the hand-back, on a reviewer's own socket, prefix and output folder.
+# Row 682, continuations 5 to 9: every boot of the hand-back, on a reviewer's own socket, prefix and output folder.
 # usage: DOCKER_HOST=unix:///path/to/your.sock PREFIX=yours- OUT=/an/empty/folder bash rerun.sh [BOOT...]
-# BOOT is any of: smoke published staged staged-closewatch c8 c8-closewatch (the default, in that order; about an hour and a
-# half), and the earlier continuations' boots: stage-c2 closewatch-c2 held probe-a passlog next closewatch-next probe-b.
+# BOOT is any of: published c8-streamoff c9 c9-closewatch (the default since continuation 9, in that order: the boots a
+# reviewer runs; about an hour and a quarter), and the earlier continuations' boots: smoke staged staged-closewatch c8
+# c8-closewatch stage-c2 closewatch-c2 held probe-a passlog next closewatch-next probe-b (the staged and c8 boots install
+# the earlier stages over r1208a's own set: run them with TREE=/var/lib/sparky-lanes/sparky-repo-r1208a and an OUT of
+# their own, since the guest is built from TREE).
+#   published (continuation 9): round r1211a's own set, which carries what the staged boot used to install (PipeWire
+#     +stereo3d4 with its codec, Qt Multimedia +stereo3d22, the Camera page 0.1.6, Kamoso +stereo3d2): every kind of
+#     program, the stream-off, a program right after another (quickrestart: red where the first program named a mode of
+#     its own) and a dropped frame said (dropped: red, the page 0.1.6 says nothing).
+#   c8-streamoff: stage-c8b (PipeWire +stereo3d8, the Camera page 0.1.7) over the published set, the stream-off's red
+#     control (the camera streams five seconds after its last program).
+#   c9: stage-c9 (C9: PipeWire +stereo3d10 on both architectures, its AAC codec, the Camera page 0.1.8) over the published
+#     set: every row of the c8 boot, quickrestart and dropped; c9-closewatch: the same with a second camera and the kernel's
+#     memory checks (closewatch, unplug, convert).
 #   staged: the row's staged camera set (STAGE with NEXT over it: PipeWire +stereo3d4, Qt Multimedia +stereo3d22, the Camera
 #     page 0.1.6), every kind of program in the three states; c8: continuation 8's packages (C8) over it (PipeWire
 #     +stereo3d8 with its converter on amd64 and none on i386, the Camera page 0.1.7 with its WirePlumber hook), with a
@@ -13,14 +25,15 @@
 #   stage-c2 and closewatch-c2: STAGE alone (continuation 2's set); next and closewatch-next: continuation 6's; held,
 #     probe-a, passlog and probe-b: the earlier probes (PROBEB holds root/ and libspa-*.so, see pw-plugin-build.sh).
 # The exit status is 0 when every boot ran its rows to the end, 1 when a boot did not (the guest not ready, a kernel panic,
-# a row's limit). Rows print PASS, FAIL or GAP; the FAIL rows of the published, staged-closewatch and held boots are the red
+# a row's limit, a failed probes row, which stops its boot), 2 when the kit is not whole (checked before anything: the
+# guest reads the whole stereo-proof-rig/scripts folder, so take that folder of the branch, not uvc-gadget-guest alone). Rows print PASS, FAIL or GAP; the FAIL rows of the published, staged-closewatch and held boots are the red
 # controls the hand-back names, so the rows are read, not the exit status, to tell red from green.
 # The Debian testing base is the amd64 image by digest (sha256:997c04a5...), tagged PREFIXbase:testing-20261126; nothing is
 # pulled. The published tree, the stage, the held builds and Kamoso's stage are read from their folders below.
 set -euo pipefail
 : "${DOCKER_HOST:?your socket}" "${PREFIX:?your prefix, for example rv682-}" "${OUT:?an empty output folder}"
 here=$(cd "$(dirname "$0")" && pwd)
-TREE=${TREE:-/var/lib/sparky-lanes/sparky-repo-r1208a}
+TREE=${TREE:-/var/lib/sparky-lanes/sparky-repo-r1211a}
 KDEB=${KDEB:-$TREE/pool/main/l/linux-stereo-base/linux-image-7.3.7-stereo3d19_7.3.7-19+lc1_amd64.deb}
 export STAGE=${STAGE:-/var/lib/sparky-lanes/camera-mode-682/stage}
 export KAMOSO61=${KAMOSO61:-/var/lib/sparky-lanes/stereo-integrations-61/stage/kamoso}
@@ -28,9 +41,14 @@ export HELD=${HELD:-/var/lib/sparky-lanes/camera-mode-682/c3/held}
 export NEXT=${NEXT:-/var/lib/sparky-lanes/camera-mode-682/stage-c6}
 export C7=${C7:-/var/lib/sparky-lanes/camera-mode-682/stage-c7}
 export C8=${C8:-/var/lib/sparky-lanes/camera-mode-682/stage-c8b}
-# the 32-bit client and its runtime packages (client32/x32-prepare.sh makes the folder); read by rows/client32.sh only
-export X32=${X32:-/var/lib/sparky-lanes/camera-mode-682/c8/x32}
+export C9=${C9:-/var/lib/sparky-lanes/camera-mode-682/stage-c9}
+# the 32-bit client and its runtime packages (client32/x32-prepare.sh makes the folder from the i386 build); read by
+# rows/client32.sh only
+export X32=${X32:-/var/lib/sparky-lanes/camera-mode-682/c9/x32}
 PROBEB=${PROBEB:-/var/lib/sparky-lanes/camera-mode-682/c6/probe-b}
+# the whole kit first: every folder the guest reads, and every row the boots name (kit-check.sh)
+bash "$here/kit-check.sh" smoke probes modes rules page kamoso qtmeta convert unplug wpfallback client32 framesize streamoff \
+	quickrestart dropped kamosocap closewatch wpnode passlog || exit 2
 mkdir -p "$OUT/runs"
 export PREFIX IDS=$OUT/container-ids GUEST=$OUT/guest BASE=${PREFIX}base:testing-20261126
 docker image inspect "$BASE" >/dev/null 2>&1 ||
@@ -61,10 +79,15 @@ boot() { # boot NAME SET ROW...: one boot; its rows' verdicts printed; a boot th
 MEMCHECK="slub_debug=FZPU kfence.sample_interval=5 page_poison=1"
 # kamosocap last: at the largest mode its guest can run out of memory, and a guest out of memory runs no row after it
 ALL="probes:600 modes:900 rules:400 page:400 kamoso:400 qtmeta:300 convert:1800 unplug:300 wpfallback:600"
-for b in ${*:-smoke published staged staged-closewatch c8 c8-closewatch}; do
+for b in ${*:-published c8-streamoff c9 c9-closewatch}; do
 	case $b in
 	smoke) boot smoke published smoke:400 ;;
-	published) boot published published probes:600 modes:900 rules:400 page:400 kamoso:400 qtmeta:300 streamoff:300 ;;
+	published) boot published published probes:600 modes:900 rules:400 page:400 kamoso:400 qtmeta:300 streamoff:300 quickrestart:600 dropped:300 ;;
+	# the stream-off's red control: stage-c8b over the published set (C9 points at stage-c8b for this boot only)
+	c8-streamoff) C9=$C8 boot c8-streamoff c9 streamoff:300 quickrestart:600 ;;
+	# shellcheck disable=SC2086
+	c9) boot c9 c9 $ALL client32:300 framesize:300 streamoff:300 quickrestart:600 dropped:300 kamosocap:900 ;;
+	c9-closewatch) CAMERAS=2 KERNEL_EXTRA="$MEMCHECK" boot c9-closewatch c9 closewatch:400 unplug:300 convert:1800 ;;
 	# shellcheck disable=SC2086
 	# client32 here is the red control of continuation 8's 32-bit row (no converter on the staged set)
 	staged) boot staged next $ALL client32:300 streamoff:300 kamosocap:900 ;;

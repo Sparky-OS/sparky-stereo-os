@@ -1,0 +1,14 @@
+#!/bin/bash
+# The real-driver camera rig (row 682): the image's entry at boot. The kit is mounted first, then the kit's setup.sh runs (so
+# a fix there needs no new image); the image's own copy runs only when no kit is shared.
+modprobe 9pnet_virtio
+modprobe 9p
+for _ in $(seq 1 300); do
+	for f in /sys/bus/virtio/drivers/9pnet_virtio/virtio*/mount_tag; do
+		[ "$(tr -d '\000' <"$f" 2>/dev/null)" = kit ] && break 2
+	done
+	sleep 0.1
+done
+mountpoint -q /kit || mount -t 9p -o trans=virtio,version=9p2000.L,ro kit /kit
+[ -x /kit/uvc-gadget-guest/guest/setup.sh ] && exec /kit/uvc-gadget-guest/guest/setup.sh
+exec /usr/local/sbin/rig-setup.image

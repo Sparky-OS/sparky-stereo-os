@@ -1,0 +1,53 @@
+#!/bin/bash
+# Row 682 on the real driver: in each camera state (never set, YUYV 1280x720 at 10, MJPG 1280x720 at 30), as the unit leaves it
+# at plug-in: does the device keep the mode across opens, what does PipeWire's node offer first, and what does each kind of
+# program that asks for no mode stream? The streamed mode is the feeder's COMMIT (what uvcvideo committed with the device).
+. /kit/uvc-gadget-guest/rows/common.sh
+echo "== set: $(tr '\n' ' ' </results/installed.txt)"
+first_enum() { # the camera node's first EnumFormat entry: "MJPG 2592x1944 15" (the rate's default)
+	pwjson | python3 -c "
+import json,sys
+def val(v):
+    return v.get('default', v) if isinstance(v, dict) and 'default' in v else v
+for o in json.load(sys.stdin):
+    i=o.get('info') or {}
+    if o.get('type','').endswith('Node') and (i.get('props') or {}).get('api.v4l2.path')=='$H':
+        e=(i.get('params') or {}).get('EnumFormat') or []
+        if not e: print('none'); break
+        f=e[0]; sub=f.get('mediaSubtype'); s=val(f.get('size',{})); r=val(f.get('framerate',{}))
+        fmt={'mjpg':'MJPG','h264':'H264'}.get(sub) or {'YUY2':'YUYV'}.get(val(f.get('format')), str(val(f.get('format'))))
+        print('%s %sx%s %g' % (fmt, s.get('width'), s.get('height'), r.get('num',0)/max(r.get('denom',1),1)))
+        break"
+}
+QTP=/var/lib/rig/probes/qt-probe
+run_kind() { # run_kind KIND: one program of that kind on the camera, asking for no mode (about 2 s of frames)
+	case $1 in
+	pipewiresrc) P timeout 20 gst-launch-1.0 -q pipewiresrc target-object="$CAM" num-buffers=30 ! fakesink ;;
+	pipewiresrc-raw) P timeout 20 gst-launch-1.0 -q pipewiresrc target-object="$CAM" num-buffers=30 ! video/x-raw ! fakesink ;;
+	v4l2) v4l2-grab "$H" 10 /tmp ;;
+	qt) P env QT_QPA_PLATFORM=offscreen timeout 25 "$QTP" "$H" ;;
+	esac >/tmp/kind-$1.txt 2>&1
+}
+for s in $STATES; do
+	echo "== state $s"
+	state "$s"
+	w=$(want_of "$s")
+	# the device keeps the session's mode across a close and a new open (the unit closed it; this is a fresh open)
+	got=$(held)
+	[ "$got" = "$w" ]; row "$s-held" $? "the device holds [$got], the session's mode [$w]"
+	got=$(first_enum)
+	[ "$got" = "$w" ]; row "$s-offered-first" $? "the node's first EnumFormat [$got]"
+	for k in v4l2 pipewiresrc qt pipewiresrc-raw; do
+		[ "$k" = qt ] && [ ! -x "$QTP" ] && { gap "$s-$k" "qt-probe not built"; continue; }
+		state "$s" >/dev/null
+		mark "$s-$k"
+		run_kind "$k"
+		sleep 1
+		got=$(committed "$s-$k")
+		if [ "$k" = pipewiresrc-raw ] && [ "${w%% *}" = MJPG ]; then
+			gap "$s-$k" "streamed [$got]; the session's mode [$w] is compressed and this program takes only uncompressed video"
+		else
+			[ "$got" = "$w" ]; row "$s-$k" $? "streamed [$got], the session's mode [$w]; probes $(probes "$s-$k")"
+		fi
+	done
+done

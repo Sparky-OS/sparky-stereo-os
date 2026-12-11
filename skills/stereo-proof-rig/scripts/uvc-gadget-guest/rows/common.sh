@@ -1,0 +1,54 @@
+# The real-driver camera rig (row 682): sourced by the row scripts in the guest (as root).
+# Each row prints PASS, FAIL or GAP with what it read; the camera's side of every row is the feeder's log (what uvcvideo asked
+# the device for: PROBE SET_CUR, COMMIT, STREAMON), read between marks.
+. /kit/uvc-gadget-guest/guest/lib.sh
+H=$(hostnode)
+row() { local s=FAIL; [ "$2" = 0 ] && s=PASS; echo "$s $1: $3"; }
+gap() { echo "GAP $1: $2"; }
+waitfor() { local end=$(($(date +%s) + $1)); shift; until "$@" >/dev/null 2>&1; do [ "$(date +%s)" -ge "$end" ] && return 1; sleep 0.2; done; }
+pwjson() { P pw-dump 2>/dev/null; }
+# the camera's PipeWire node (WirePlumber's own V4L2 monitor made it from the real device)
+cam_field() { # cam_field KEY: a property of the camera's node (node.name, id, state)
+	pwjson | python3 -c "
+import json,sys
+for o in json.load(sys.stdin):
+    i=o.get('info') or {}
+    p=i.get('props') or {}
+    if o.get('type','').endswith('Node') and p.get('media.class')=='Video/Source' and p.get('api.v4l2.path')=='$H':
+        print({'id':o['id'],'state':i.get('state'),'node.name':p.get('node.name')}.get('$1', p.get('$1','')))
+        break"
+}
+CAM=$(cam_field node.name)
+CLI() { P sparky-stereo-camera "$@"; }
+held() { # the mode the device holds, from uvcvideo (VIDIOC_G_FMT, VIDIOC_G_PARM): "MJPG 2592x1944 15"
+	v4l2-ctl -d "$H" --get-fmt-video --get-parm 2>/dev/null | python3 -c "
+import re,sys
+t=sys.stdin.read()
+f=re.search(r\"Pixel Format\s*:\s*'(\w+)'\",t); s=re.search(r'Width/Height\s*:\s*(\d+)/(\d+)',t); r=re.search(r'Frames per second:\s*([\d.]+)',t)
+print('%s %sx%s %g' % (f.group(1), s.group(1), s.group(2), float(r.group(1))) if f and s and r else 'unread')"
+}
+committed() { since "$1" | grep ' COMMIT ' | tail -n1 | sed 's/.* COMMIT //; s/ fps.*//; s/\.00$//'; }
+streamed() { since "$1" | grep ' STREAMON ' | tail -n1 | sed 's/.* STREAMON //; s/ fps.*//'; }
+probes() { since "$1" | grep -c 'PROBE SET_CUR'; }
+# a camera state as the unit leaves it at plug-in: never set (the best mode), or a mode set on the page (and kept)
+STATES='never yuyv720 mjpg720'
+want_of() { case $1 in never) echo "MJPG 2592x1944 15" ;; yuyv720) echo "YUYV 1280x720 10" ;; mjpg720) echo "MJPG 1280x720 30" ;; esac; }
+state() { # state NAME: the store set (or emptied), the camera unplugged and plugged in, the unit's apply waited for
+	local w; w=$(want_of "$1")
+	rm -f /home/person/.config/sparky-stereo-camera/cameras.ini
+	case $1 in
+	yuyv720) CLI mode "$CAM" YUYV 1280x720 10 >/dev/null ;;
+	mjpg720) CLI mode "$CAM" MJPG 1280x720 30 >/dev/null ;;
+	esac
+	bash "$K/guest/gadget.sh" unplug >/dev/null
+	bash "$K/guest/gadget.sh" plug >/dev/null
+	H=$(hostnode)
+	waitfor 20 sh -c "[ -n \"\$(P pw-dump 2>/dev/null | grep -F '\"api.v4l2.path\": \"$H\"')\" ]"
+	CAM=$(cam_field node.name)
+	# the unit sets the mode a few seconds after the camera appears; wait until the device holds it (sleep between reads,
+	# each read opens the device and the unit's close watch answers it)
+	local i
+	for i in $(seq 1 20); do [ "$(held)" = "$w" ] && break; sleep 1; done
+	echo "state $1: camera $CAM on $H holds [$(held)], wanted [$w]"
+}
+suspended() { [ "$(cam_field state)" = suspended ]; }

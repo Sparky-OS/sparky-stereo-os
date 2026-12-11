@@ -53,6 +53,43 @@ A Java or C++ mirror can contain the right formula while its caller supplies pla
 Trace actual values from the file reader through the policy call to the filter arguments and output pixels.
 Record separately what is decided, implemented, exercised and shipped.
 
+## MP4's st3d, value by value
+
+The [Spherical Video V2 RFC](https://github.com/google/spatial-media/blob/8ddbd944c709291422b5a79bcb10539ce8145c22/docs/spherical-video-v2-rfc.md#stereoscopic-3d-video-box-st3d) (google/spatial-media, last changed 2020-01-15 at 8ddbd94, which added right-left) defines `st3d` as a FullBox, version 0 and flags 0, holding one byte, `stereo_mode`, in a VisualSampleEntry, zero or one per entry, after the codec configuration and before optional boxes such as `clap` and `pasp`.
+It reserves the values 0 to 255 for layouts and defines five:
+
+| `stereo_mode` | The RFC's name | Matroska `StereoMode` ([RFC 9559](https://www.rfc-editor.org/rfc/rfc9559) 5.1.4.1.28.3) |
+| --- | --- | --- |
+| 0 | Monoscopic | 0 |
+| 1 | Top-Bottom: left eye on top | 3 |
+| 2 | Left-Right: left eye on the left | 1 |
+| 3 | Stereo-Custom: both eyes in the frame, laid out elsewhere (a mesh per eye) | none |
+| 4 | Right-Left: right eye on the left | 11 |
+
+The box has no bottom-top value and no field for half or full width: the eye's shape comes from the frame, `pasp` and `tkhd`, as above.
+A reader keeps a reserved value as unknown and never maps it to a layout; RFC 9559 has nothing for stereo-custom, so a reader that converts st3d into StereoMode numbering loses it.
+The FullBox rules decide the edges (ISO/IEC 14496-12:2026, 4.2.2): a box of another version is ignored, unknown flags do not stop a reader of version 0, and bytes after `stereo_mode` are skipped.
+The RFC's "zero or one" makes a second box ambiguous.
+
+What the writers and readers measured on 2026-12-11 do (row 232):
+
+| Program | Writes | Reads |
+| --- | --- | --- |
+| FFmpeg 7.1.6 (Debian 13) and 9.1-3 (Debian testing), MP4 muxer at `-strict unofficial` | 0, 1, 2, right after the codec configuration; Matroska `right_left`, `bottom_top` and the right-first interleaved modes give "Unsupported stereo_3d flags 1. st3d not written." | ffprobe shows 0, 1 and 2 as `2D`, `top and bottom` and `side by side`, and no stereo side data for 3 or 4; 7.1.6 shows its own left-right file, which also carries `vexu`, as `unspecified`, 9.1-3 as `side by side` |
+| google/spatial-media injector at 2308497 (`--stereo`) | 0, 1, 2 (`none`, `top-bottom`, `left-right`); its `ST3DBox` class writes any byte it holds | the byte after the FullBox header, any version |
+| The edition's `scripts/stereo-marks/mp4_st3d.py` | 0 to 4, after the codec configuration and before `pasp` | `verify` prints the byte |
+| craft-libs `craft-media` (our branch `o232-media-st3d`, not merged) | a remux through `Mp4Writer` puts the byte back after the codec configuration; `vexu` is not kept | `isobmff::VideoParams::stereo_mode: Option<u8>`, the byte as read, 0 to 255; `None` without the box, for another version, a payload shorter than five bytes or a second box; Matroska's stays `matroska::VideoInfo::stereo_mode` (1, 3, 11 for the same clip's left-right, top-bottom, right-left) |
+
+So right-left and stereo-custom files are made with `mp4_st3d.py` until FFmpeg writes them, and a reader's test of value 4 needs bytes built in the test or a file from that tool.
+For every Matroska stereo mode except mono and the two anaglyphs, FFmpeg 7.1.6 and 9.1-3 write Apple's `vexu` box, beside `st3d` for left-right and top-bottom and alone for the rest (the right-first, interleaved, checkerboard and block modes); the anaglyphs get neither box, mono gets `st3d` 0 alone.
+The files were made this way, one per mode name, and read with a box walker of the standard library:
+
+```sh
+ffmpeg -f lavfi -i testsrc2=size=320x120:rate=25 -t 0.4 -c:v libx264 -pix_fmt yuv420p clip.mkv
+ffmpeg -i clip.mkv -c copy -metadata:s:v:0 stereo_mode=left_right m.mkv
+ffmpeg -i m.mkv -c copy -strict unofficial left_right.mp4   # st3d needs -strict unofficial
+```
+
 ## A site's mark: YouTube's yt3d keywords
 
 A video site can say how its videos hold their views outside the file: YouTube took the layout of a 3D upload from the video's keywords (tags) before 2011, and such tags remain on videos from then (verified 2026-11-05 with the watch pages of "Kate in 3D!", XTt_HGmTxf4, and "3D Maestro", uMTvaNomlWY, whose `<meta name="keywords">` carries them; Invidious and Piped hand the keywords on).

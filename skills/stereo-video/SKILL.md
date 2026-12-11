@@ -35,7 +35,7 @@ The standard marks, each linked from awesome-stereoscopy's [standards page](http
 
 - **In the stream:** the H.264 and H.265 **frame packing arrangement SEI** (Table D-8, which H.264 V15 (08/2024) numbers D-8 and V16 (06/2026) D-9: side by side, top and bottom, temporal interleaving and the older packings; `content_interpretation_type` gives the eye order; persistence says how long it holds). A 3D television reads this one and switches by itself.
 - **In an MPEG-2 stream:** the JP3D user data (`S3D_video_format_signaling`: 0x03 side by side, 0x04 top and bottom, 0x08 2D; no eye-order field), which FFmpeg's MPEG-2 encoder writes and its decoder reads; a Sony KDL-46EX725 switched to 3D on it (2026-10-23). See [stereo-serving](../stereo-serving/SKILL.md).
-- **In MP4:** the `st3d` box of Spherical Video V2 (with `sv3d` for 360 and VR180).
+- **In MP4:** the `st3d` box of Spherical Video V2 (with `sv3d` for 360 and VR180): 0 mono, 1 top-bottom, 2 left-right, 3 stereo-custom, 4 right-left; FFmpeg writes and reads only 0 to 2 ([value by value, and what each program writes and reads](references/metadata-and-geometry.md#mp4s-st3d-value-by-value)).
 - **In Matroska and WebM:** `StereoMode` ([RFC 9559](https://www.rfc-editor.org/rfc/rfc9559)).
 
 **A television has two paths, and they are tested apart** (Daniel, 2026-10-05).

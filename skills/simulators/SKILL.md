@@ -110,9 +110,10 @@ Never use a new DisplaySettings copy to hide a GUI symptom on an unfixed stock l
 
 ## Speed Dreams and OSG state
 
-Use osggraph explicitly and the `best` video mode for the measured v2.4.2 route.
-Request stereo with the application's `stereo-vision=yes` setting and OSG's `OSG_STEREO=ON OSG_STEREO_MODE=QUAD_BUFFER`.
-Inspect the actual GL_STEREO capability and saved in-test settings; a menu's yes value alone proves neither.
+The edition's Speed Dreams (queue row 706, built from upstream's main at 15454c90c with its data and FreeSOLID) starts in stereo: "Enable 3D" in Options, Display (upstream's own `stereo-vision` key of `screen.xml`, Yes by default) asks SDL for a stereo drawable, SDL takes Wayland on a Plasma session (a two-view EGL window there), and the renderer turns on OpenSceneGraph's quad-buffer pair with its separation and screen plane fitted each frame to the person's depth limits; a new account starts at the screen's mode, full screen.
+Upstream draws no pair of its own (its stereo check is hard-coded off and no code sets OpenSceneGraph's stereo), so the fit applies: the recipe, the closed form, the hold on its fonts answered from upstream's tree, the proof and the traps are in [an OpenSceneGraph game on SDL](../stereo-two-cameras/references/osg-sdl-game.md).
+The earlier per-camera depth defaults (0.65 m inside, 2 m chase, 0.065 m and 0.10 m; fork branch `depth-defaults` and the held 2.4.2 recipe's patches) are numbers of the game's own and are replaced by the one separation of the person (Daniel, 2026-11-19).
+
 `src/libs/tgfclient/glfeatures.cpp` previously hardcoded stereo unsupported and lost the best-mode request through restart/fallback.
 Keep the actual accepted fallback choice and persist the tested stereo setting.
 
@@ -123,11 +124,9 @@ Guard the saved desktop buffer enums and the glDrawBuffer/glReadBuffer calls for
 Retain desktop GL3 support rather than placing this state restoration behind a fixed-function-only condition.
 Compile real profile headers and retain a failing unguarded GLES control.
 
-A new Speed Dreams package needs a per-asset copyright inventory of its data submodule and bundled libraries.
+A Speed Dreams package needs a per-asset copyright inventory of its data submodule and bundled libraries; carry an accepted inventory by git blob and read the new blobs again.
 Do not assign licences by a similarly named font or a later import.
-Five v2.4.2 GLFs (b5, b6, b7, digital and fragile) are byte-identical to Debian torcs-data 1.3.7+dfsg-5 and covered by its GPL-2+ wildcard notice.
-The other five Droid Sans, Jura and Liberation Sans GLFs remain with Daniel and upstream for original font records before the held package is published.
-That release gate does not stop independent engine or runtime work.
+The 2.4.2 release's ten GLF textures (five without a record of their original fonts) held the first package from 2026-10-22; upstream's main replaced them with TrueType fonts that carry their licence files (Droid Sans Apache-2.0, Jura and Liberation Sans OFL-1.1) and removed them, which answered the hold.
 
 ## TORCS and plib
 
@@ -165,9 +164,9 @@ Do not set that global override when testing per-camera defaults.
 Its radius-one sky needs the infinity overload: suppress eye translations and scale the projection shift by tan(backgroundFov/2)/tan(worldFov/2).
 The real driver sky then matches analytic infinity within 0.019 px; a sky ROI through the flat mirror gives a false zero and must be rejected.
 
-Speed Dreams exposes the same Graphic convergence settings plus `stereo eye separation`.
+Speed Dreams' held 2.4.2 build exposed the same Graphic convergence settings plus `stereo eye separation`; the edition's build of main has none (one separation, the person's).
 Only the first four cameras in F2 list 0 are cockpit cameras; the remaining cameras are external.
-Attach a newly configured camera-local DisplaySettings rather than OSG View fusion distance, which also scales the effective eye separation.
+A camera-local DisplaySettings, not OSG View fusion distance (which also scales the effective eye separation), is the way to change one camera's stereo; the HUD camera's copy with stereo off draws it once for both eyes.
 Force bundled FreeSOLID in the Debian recipe with CMAKE_DISABLE_FIND_PACKAGE_SOLID=ON so an older installed libsolid cannot silently become an undeclared external dependency.
 
 Package installation through a Docker proxy is asynchronous even when docker exec returns 0.

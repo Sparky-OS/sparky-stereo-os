@@ -878,13 +878,13 @@ for o in json.load(sys.stdin):
 		echo "DECODEBIN serial $serial [$chain]: exit $?; $(after_mark "decodebin-$chain" 33 | grep -E 'S_FMT|STREAMON' | cut -d' ' -f3- | tr '\n' ';'); $(tail -1 "$RUN/decodebin.txt" | cut -c1-120)" | tee -a "$ROWS"
 	done
 }
-row_direct_release() { # 0.1.4 (row 682 c2): a program that opened the device itself ends; the unit puts the mode back (VCAM_LINK_TARGET=file)
+row_direct_release() { # 0.1.4 (row 682 c2): a program that opened the device itself ends; the unit puts the mode back (VCAM_LINK_TARGET=fifo)
 	session_state never
 	LD_PRELOAD=$SHIM sparky-stereo-camera watch >"$RUN/direct-watch.log" 2>&1 &
 	local wpid=$! m1 m2 m3 m4 hold
 	waitfor 20 grep -q "camera cam-modes:.*saved settings applied" "$RUN/direct-watch.log"
 	# while another process holds the device, nothing is set
-	sleep 30 </dev/video33 &
+	sleep 30 <>/dev/video33 &
 	hold=$!
 	QT_PROBE_HOLD_MS=1500 QTPRE "$RUN/probes/qt-probe" /dev/video33 YUYV:640x480 >"$RUN/direct-own.txt" 2>&1
 	sleep 3

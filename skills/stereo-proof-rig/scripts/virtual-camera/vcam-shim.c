@@ -321,10 +321,11 @@ static int vopen(const char *path, int flags, int mode, int *handled)
     // A real camera's descriptor reads /dev/videoN in /proc/PID/fd; the shim's own is /dev/null. When the rig made the node
     // (VCAM_LINK_TARGET=char), an O_PATH descriptor of it is held for as long as the camera is open: O_PATH opens no device,
     // so the container's device rules allow it, and a reader of /proc (the Camera page's in-use line) finds the program.
-    // When the rig made the node a regular file (VCAM_LINK_TARGET=file), it is opened for real instead, so the kernel's
-    // inotify sees this program's open and close of /dev/videoN as it does a real camera's
+    // When the rig made the node a FIFO (VCAM_LINK_TARGET=fifo), it is opened for real instead (read only, not blocking), so the
+    // kernel's inotify sees this program's open and close of /dev/videoN as it does a real camera's; Qt lists a FIFO as it
+    // lists a device (QDir::System), and not a regular file
     struct stat st;
-    d->pathfd = real_open(path, (stat(path, &st) == 0 && S_ISREG(st.st_mode) ? O_RDONLY : O_PATH) | O_CLOEXEC);
+    d->pathfd = real_open(path, (stat(path, &st) == 0 && S_ISFIFO(st.st_mode) ? O_RDONLY | O_NONBLOCK : O_PATH) | O_CLOEXEC);
     d->timer = timerfd_create(CLOCK_MONOTONIC, TFD_NONBLOCK | TFD_CLOEXEC);
     d->num = num;
     load_cfg(d, cfg);

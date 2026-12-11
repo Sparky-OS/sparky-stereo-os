@@ -149,7 +149,7 @@ The developer task (`task-sparky-stereo-developer`) installs all of them.
 | Irrlicht 1.8.5 | `SIrrlichtCreationParameters::Stereobuffer` asks GLX or SDL for stereo; `ERT_STEREO_LEFT_BUFFER` and `ERT_STEREO_RIGHT_BUFFER` render targets | Quad buffer, through Mesa. |
 | OGRE 14.5 | Quad-buffer stereo behind the CMake option `OGRE_CONFIG_ENABLE_QUAD_BUFFER_STEREO`, off by default and off in Debian's build | Missing until a build turns the option on. |
 | OpenSceneGraph 3.6.5 (ours) | Stereo modes, quad buffer among them; our build restores the caller's draw buffers after quad-buffer drawing | Quad buffer, through Mesa. |
-| plib 1.8.5 (ours) | Our build adds opt-in quad-buffer cameras to `ssgCullAndDraw`; our TORCS asks for a stereo drawable | Quad buffer, through Mesa. |
+| plib 1.8.5 (ours) | Our build adds quad-buffer cameras to `ssgCullAndDraw` (`PLIB_SSG_STEREO`); our TORCS starts in stereo with "Enable 3D" in its Display options and the separation fitted to the person's limits ([a GLUT and plib game](../stereo-two-cameras/references/glut-plib-game.md)) | Quad buffer, through Mesa. |
 | ClanLib 1.0 | Asks GLX for a stereo visual when the display description asks for stereo | Quad buffer, through Mesa. |
 | pygame 2.6.1 | Exposes `GL_STEREO` for `gl_set_attribute`, passed to SDL | Quad buffer through SDL and Mesa, for PyOpenGL programs. |
 | pyglet 2.1.14 | `Config(stereo=True)` asks GLX for a stereo visual | Quad buffer, through Mesa. |

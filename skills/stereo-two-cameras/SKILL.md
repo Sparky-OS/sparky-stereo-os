@@ -110,6 +110,10 @@ An engine with its own camera class, post stack and UI (Froglet's Amoebius: Unit
 
 A game on SDL and fixed-function OpenGL that draws one camera into its own framebuffer, with menus, panels and its own pointer over the scene (DreamChess, the edition's 3D chess): what the gl-stereo layer gives such games unchanged and why it is not the answer for a scene, the quad buffer asked through SDL with one view on a 2D screen, the pass from the camera between the eyes that picks and gives the depth of the fit, the eye in the projection matrix, the stars at infinity, one clock per frame, glyphs for the edition's sentences in a Latin-1 game font, the proof (a depth dump, a warp test for vertical disparity, two named points in closed form) and the traps, with what Brutal Chess and Extreme Tux Racer need: [references/sdl-opengl-game.md](references/sdl-opengl-game.md).
 
+## A GLUT and plib game (a racing game with a cockpit, a chase camera and a sky)
+
+A game on GLUT and plib's scene graph whose stereo started only with a variable (TORCS): "Enable 3D" and "3D display settings..." in the game's own Display options, the first start at the screen's current mode with a saved choice kept through updates, the separation fitted each frame from a pass of the camera between the eyes at a quarter of the view's size with the sky at infinity and the screen plane of each camera mode, the ten languages in a font that holds ASCII only, the proof and the traps: [references/glut-plib-game.md](references/glut-plib-game.md).
+
 ## Reading a web 3D project before it goes on a list
 
 Which licence, which AI position, whether it can be built from source, which stereo field it has (or none) and whether a native program can sit inside the browser are read from the project's own repository, not from its web page: the recipe, the read-only commands and the traps (NOASSERTION, a bulk licence folder, source-available viewers, code search that lags) are in [references/reading-a-web-3d-project.md](references/reading-a-web-3d-project.md).

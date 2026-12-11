@@ -153,7 +153,7 @@ What each kind of program gets on this set (real-driver rig, three camera states
 
 Kamoso through the adapter needed three of the fixes above: the raw variants without a modifier (0006: its device list keeps only devices that meet plain `video/x-raw`), the held mode first (0008), and no raw format of any size after the camera's (0008: camerabin asks a size range, and a link tries the client's preferred 1x1 first). Kamoso and camerabin are unchanged. Its viewfinder shows the camera's picture mirrored, which is Kamoso's own viewfinder setting.
 
-Processor time of PipeWire for 5 s on the rig (a 4-processor guest on a station shared with other lanes): no client 0 to 20 ms; a raw-only client at MJPG 1280x720 at 30, about 0.9 to 1.1 s (the decode); at MJPG 2592x1944 at 15, about 1.7 to 2.3 s.
+Processor time of PipeWire for 5 s on the rig (a 4-processor guest on a station shared with other lanes, so a guide only): no client 0 to 20 ms; a raw-only client at MJPG 1280x720 at 30, 0.55 to 1.13 s (the decode); at MJPG 2592x1944 at 15, 1.54 to 2.33 s (continuation 7's trial boots and its rerun).
 
 ## Traps (symptom, cause, fix, how found)
 

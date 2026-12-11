@@ -1062,6 +1062,19 @@ row_converter_line() { # the page's line for a program served through the conver
 	echo "$out" | grep -q "dekodiert"
 	row converter-line-in-german $? "$out"
 }
+row_wrapper_chain() { # continuation 4: the chain camerabin's wrappercamerabinsrc builds after the source (src-videoconvert, then the filter)
+	local st caps1 caps2
+	for st in never mjpg720; do
+		session_state "$st"
+		mark "chain-$st" 33
+		timeout 20 gst-launch-1.0 -v pipewiresrc target-object=cam-modes stream-properties="$PWPROPS" num-buffers=3 ! videoconvert name=src-videoconvert ! decodebin ! videoconvert ! fakesink >"$RUN/chain-$st.txt" 2>&1
+		caps1=$(grep -o 'pipewiresrc0.GstPad:src: caps = [^,]*, format=(string)[A-Z0-9]*, width=(int)[0-9]*, height=(int)[0-9]*' "$RUN/chain-$st.txt" | head -1 | sed 's/.*caps = //')
+		mark "chain2-$st" 33
+		timeout 20 gst-launch-1.0 -v pipewiresrc target-object=cam-modes stream-properties="$PWPROPS" num-buffers=3 ! decodebin ! videoconvert ! fakesink >"$RUN/chain2-$st.txt" 2>&1
+		caps2=$(grep -o 'pipewiresrc0.GstPad:src: caps = [^,]*, width=(int)[0-9]*, height=(int)[0-9]*' "$RUN/chain2-$st.txt" | head -1 | sed 's/.*caps = //')
+		echo "CHAIN $st: session [$(modeof cam-modes)]; videoconvert first, as wrappercamerabinsrc: source gave [$caps1], set $(after_mark "chain-$st" 33 | grep -E 'S_FMT' | cut -d' ' -f3- | head -1); decoder first: source gave [$caps2]" | tee -a "$ROWS"
+	done
+}
 row_wprule() { # a property a WirePlumber rule could put on the camera node at its creation: no V4L2 source property names a mode
 	unplug 33 cam-modes
 	pw-cli create-node spa-node-factory '{ factory.name=api.v4l2.source node.name=cam-modes node.description="Virtual camera modes" api.v4l2.path="/dev/video33" object.path="v4l2:/dev/video33" media.class="Video/Source" media.role=Camera object.linger=true node.param.Format={ mediaType=video mediaSubtype=mjpg size={ width=2592 height=1944 } framerate={ num=15 denom=1 } } }' >>"$RUN/nodes.log" 2>&1

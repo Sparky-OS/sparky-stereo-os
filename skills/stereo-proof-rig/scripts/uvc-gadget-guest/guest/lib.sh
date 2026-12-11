@@ -8,4 +8,4 @@ FEEDLOG=/var/log/rig/feeder.log
 # the feeder's lines since a mark: mark NAME, then since NAME
 mark() { echo "FEEDER MARK $1" >>"$FEEDLOG"; }
 since() { sed -n "/^FEEDER MARK $1\$/,\$p" "$FEEDLOG"; }
-hostnode() { bash "$K/guest/gadget.sh" nodes | sed -n 's/^HOST //p'; }
+hostnode() { bash "$K/guest/gadget.sh" nodes "${1:-0}" | sed -n 's/^HOST //p'; } # hostnode [CAMERA]

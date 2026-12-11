@@ -127,7 +127,7 @@ The rows and the traps are in [the Camera page](../kde-desktop-defaults/referenc
 ## A real USB camera without a camera (the UVC gadget in a guest)
 
 When a claim needs the real driver (uvcvideo's own probe and commit, its buffers and `VIDIOC_EXPBUF`, WirePlumber's own V4L2 monitor, a real character device), the user-space camera above is not enough: `scripts/uvc-gadget-guest/` boots the edition's kernel in a QEMU guest where the kernel's UVC gadget, on the rig's `dummy_hcd` with isochronous transfers, is a SuperSpeed USB camera with YUYV and Motion-JPEG modes, and `uvc-feeder` logs what uvcvideo asked the camera for.
-`guest-build.sh` makes the guest once, `rig.sh RUN SET ROW...` boots it with a package set and runs rows; the recipe, the measured modes and the traps (the gadget refusing to bind on `dummy_hcd`, a CPU lockup from a completion inside `usb_ep_queue()`, WirePlumber's camera monitor waiting for an active seat) are in its [README](scripts/uvc-gadget-guest/README.md).
+`guest-build.sh` makes the guest once, `rig.sh RUN SET ROW...` boots it with a package set and runs rows (`CAMERAS=2` adds a second camera on a second controller, for replug and two-camera rows); `rerun.sh` runs every boot in one call and its exit status says whether each boot ran to its end; the recipe, the measured modes and the traps (the gadget refusing to bind on `dummy_hcd`, a CPU lockup from a completion inside `usb_ep_queue()`, WirePlumber's camera monitor waiting for an active seat, a rerun stopped by `grep` under `pipefail`) are in its [README](scripts/uvc-gadget-guest/README.md).
 No module is loaded on the host.
 
 ## A video wallpaper in a real login, and a 2D output's own picture

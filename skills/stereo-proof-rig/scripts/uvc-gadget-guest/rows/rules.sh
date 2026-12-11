@@ -47,7 +47,9 @@ sleep 3
 got=$(held)
 [ "$got" = "MJPG 2592x1944 15" ]; row close-watch $? "a program opened the camera itself and set [$(committed cw)]; 3 s after it closed the device holds [$got]"
 state never
-sleep 15 <"$H" &
+# the holder runs as the person, as a program of the desktop does: the unit (the person's) reads /proc/PID/fd only of the
+# person's own processes, so a holder of another account (root here, until continuation 6) is invisible to it
+P sleep 15 <"$H" &
 holder=$!
 sleep 0.5
 mark cwh

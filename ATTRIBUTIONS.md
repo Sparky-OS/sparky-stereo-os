@@ -1334,6 +1334,12 @@ Continuation 5 of row 682 (2026-12-11), the camera rig on the real driver, runs 
 - **PipeWire**'s video adapter and FFmpeg converter (`videoadapter.c`, `videoconvert-ffmpeg.c`; Wim Taymans, whose copyright lines they carry) and **WirePlumber**'s component loader and V4L2 monitor (`lib/wp/private/internal-comp-loader.c`, George Kiagiadakis of Collabora as the file names him; `monitors/v4l2/enumerate-device.lua`): read and measured on the real driver.
 - **FFmpeg** (the FFmpeg developers): the feeder's pictures (`testsrc2`) and the decoded picture's check (`psnr`).
 
+Continuation 6 of row 682 (2026-12-11) builds on these projects' work:
+
+- **Qt Multimedia**'s PipeWire support (The Qt Company): Qt Multimedia +stereo3d22 carries Qt's own change 5d5bb219c3, "PipeWire: don't write through a null pointer when parsing metadata" (Gerrit change 788991, QTBUG-152298; picked to 6.12 for 6.12.2), written by Daniel Campos Ramos and reviewed and merged by **Tim Blechmann**, as the commit's own record names him; its test is Qt's, carried unchanged.
+- **PipeWire**'s SPA JSON parser (`spa_json_next`, Wim Taymans and the PipeWire contributors): the function whose output argument the change stopped passing as a null pointer.
+- **Linux**'s inotify (`IN_IGNORED`, inotify(7)) and V4L2 core (`drivers/media/v4l2-core/v4l2-dev.c` at v7.3.7: a node's number is freed only when its last user lets go): what the Camera page's close watch now follows, and why a camera replugged while its old node is held gets another path.
+
 These projects do not endorse the edition.
 
 ## Two views on Vulkan, followed and told (ORDER 573 and 574, 2026-11-15)

@@ -11,6 +11,7 @@ KCM() { P env QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software "$KP" "$PLUGIN
 one() { # one LABEL STATE WANT KIND: the page's line while a program of that kind holds the camera
 	local label=$1 st=$2 want=$3 kind=$4 pid out
 	state "$st" >/tmp/state.txt; sed "s/^/  /" /tmp/state.txt
+	mark "page-$label"
 	case $kind in
 	pw-none) P timeout 30 gst-launch-1.0 -q pipewiresrc target-object="$CAM" stream-properties="$PWPROPS" num-buffers=600 ! fakesink >/dev/null 2>&1 & ;;
 	pw-own) P timeout 30 gst-launch-1.0 -q pipewiresrc target-object="$CAM" stream-properties="$PWPROPS" num-buffers=600 ! "video/x-raw,format=YUY2,width=640,height=480,framerate=30/1" ! fakesink >/dev/null 2>&1 & ;;
@@ -18,7 +19,11 @@ one() { # one LABEL STATE WANT KIND: the page's line while a program of that kin
 	qt-own) P env QT_QPA_PLATFORM=offscreen QT_PROBE_HOLD_MS=15000 timeout 30 "$QTP" "$H" YUYV:640x480 >/dev/null 2>&1 & ;;
 	esac
 	pid=$!
-	sleep 4
+	# the page is read once the program streams (the camera's STREAMON after the mark), not after a fixed time: on a loaded
+	# station the Qt probe had opened the camera but not yet set its own mode 4 s after its start (continuation 8's rerun)
+	sleep 2
+	waitfor 20 sh -c "sed -n '/^FEEDER MARK page-$label\$/,\$p' $FEEDLOG | grep -q STREAMON" || echo "  page-$label: no STREAMON within 22 s"
+	sleep 1
 	out=$(KCM uses wait=3000 inuse)
 	kill "$pid" 2>/dev/null
 	endprog gst-launch-1.0 qt-probe

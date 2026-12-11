@@ -30,6 +30,15 @@ for s in $states; do
 	mark "kcap-$s"
 	P sh -c 'Xvfb :77 -screen 0 1280x800x24 >/tmp/xvfb.log 2>&1 & echo $! >/tmp/xvfb.pid'
 	sleep 1
+	# Kamoso's resident memory every second while the state runs (the guest has 6 GiB and no swap; in continuation 8's rerun
+	# the kernel killed Kamoso for memory at the effect step of the largest mode)
+	# each growth of 256 MiB is also printed into the row's output as it happens: a guest out of memory stops writing to the
+	# shared folder, so a summary at the end may never arrive
+	(last=0; while :; do r=$(ps -o rss= -C kamoso 2>/dev/null | sort -n | tail -n1 | tr -d ' '); [ -n "$r" ] || r=0
+		echo "$r" >>"/tmp/kamoso-rss-$s.txt"
+		[ "$r" -ge $((last + 262144)) ] && { echo "kamoso-$s: resident $((r / 1024)) MiB at $(date -u +%T)"; last=$r; }
+		sleep 1; done) &
+	rsspid=$!
 	start_kamoso() {
 		P env -u QT_QUICK_BACKEND DISPLAY=:77 QT_QPA_PLATFORM=xcb LIBGL_ALWAYS_SOFTWARE=1 timeout 120 kamoso >>/tmp/kamoso-$s.txt 2>&1 &
 		pid=$!
@@ -150,6 +159,9 @@ for s in $states; do
 	kill "$pid" 2>/dev/null; endprog kamoso; wait "$pid" 2>/dev/null
 	kill "$(cat /tmp/xvfb.pid)" 2>/dev/null
 	sleep 1
+	kill "$rsspid" 2>/dev/null
+	peak=$(sort -n "/tmp/kamoso-rss-$s.txt" 2>/dev/null | tail -n1 | tr -d ' ')
+	echo "kamoso-$s: largest resident memory $(( ${peak:-0} / 1024 )) MiB; the kernel's memory kills since boot: $(dmesg | grep -c 'Out of memory: Killed')"
 	echo "kamoso log: $(grep -ciE 'critical|error' /tmp/kamoso-$s.txt) critical or error lines"
 	cp "/tmp/kamoso-$s.txt" "/results/kamoso-$s-log.txt" 2>/dev/null
 	ls -la "$PICS" "$VIDS" >"/results/kamoso-$s-files.txt" 2>&1

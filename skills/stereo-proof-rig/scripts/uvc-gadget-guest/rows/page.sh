@@ -28,7 +28,13 @@ one() { # one LABEL STATE WANT KIND: the page's line while a program of that kin
 }
 one none never "at Motion-JPEG 2592×1944 at 15 frames a second." pw-none
 one own yuyv720 "the program asked for a mode of its own." pw-own
-one raw never "the program takes only uncompressed video." pw-raw
+# a raw-only program: with PipeWire's converter (a camera node made through the adapter, continuation 7) it gets the session's
+# Motion-JPEG decoded and the page says so; without it, it takes a raw mode of the camera's and the page says why
+if [ -n "$(pwjson | grep -F '"video.adapt.converter"')" ]; then
+	one raw never "decoded for it into uncompressed video." pw-raw
+else
+	one raw never "the program takes only uncompressed video." pw-raw
+fi
 one direct never "the program opened the camera itself and set this mode." qt-own
 state never >/dev/null
 out=$(KCM wait=3000 inuse)

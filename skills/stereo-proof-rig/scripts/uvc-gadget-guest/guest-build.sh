@@ -52,7 +52,7 @@ DEBIAN_FRONTEND=noninteractive apt-get -y -q install --no-install-recommends \
   pipewire pipewire-bin wireplumber gstreamer1.0-pipewire gstreamer1.0-tools gstreamer1.0-plugins-base gstreamer1.0-plugins-good \
   gstreamer1.0-plugins-bad gstreamer1.0-gl gstreamer1.0-libav v4l-utils ffmpeg xvfb x11-utils x11-apps xdg-desktop-portal \
   libqt6multimedia6 qml6-module-qtmultimedia qt6-multimedia-dev qt6-base-dev qt6-declarative-dev libkf6coreaddons-dev libkf6kcmutils-dev \
-  sparky-stereo-camera sparky-stereo-problems kamoso libgl1-mesa-dri libegl-mesa0 mesa-utils fonts-dejavu-core \
+  sparky-stereo-camera sparky-stereo-problems kamoso libgl1-mesa-dri libegl-mesa0 mesa-utils fonts-dejavu-core xdotool \
   >/var/tmp/apt.log 2>&1 || { tail -40 /var/tmp/apt.log; exit 1; }
 rm -f /etc/apt/sources.list.d/sparky-stereo.sources
 for l in en_US de_DE pt_BR; do localedef -i "$l" -f UTF-8 "$l.UTF-8"; done

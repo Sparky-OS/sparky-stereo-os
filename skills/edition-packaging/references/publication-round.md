@@ -1640,3 +1640,16 @@ Each lesson below would have saved hours; read them before the next round's star
 ### The rehearsed upgrade: read what a plain upgrade keeps back and what the new dependencies start
 - **Kept back:** `apt-get upgrade` installs nothing new, so every package whose new version needs a package not yet installed stays at its old version with no error (here 8: kamoso, kio-extras, kio-extras-data, sparky-stereo-desktop, sparky-stereo-look and the three Kubabbar looks, for rclone, cifs-utils, nfs-common, the GStreamer plugins, qBittorrent and Stereo Image). Read the plan's `Inst` lines against the pool: every pool package installed on the base must have its exact `Inst` line (86 of 86 here), and every newly installed package must be traced to the relation that brings it.
 - **A new dependency can start a network service:** nfs-common (kio-extras +5's new Depends) brings rpcbind, whose `rpcbind.socket` is enabled at install and listens on port 111 of every address (`systemctl is-enabled`, `ListenStream=0.0.0.0:111` in the unit). Read the units a new dependency enables (`ls /etc/systemd/system/*.wants`) on the upgraded rig, then look the package up in the image's own list (`iso-build/sparky-kde-*.names`) before reporting it: nfs-common and rpcbind were already there, so only a system built from the metas alone (as the rig is) gets them new.
+
+## The official round r1211a: two traps of the first machine's proof (11 December 2026, queue row 1159)
+
+The round itself ran as the preparation had rehearsed it: the first part 3 h 50 min beside working lanes, the first machine's real upgrade of 430 packages 23 minutes, the second part 14 minutes.
+
+- **Symptom:** the watch on the first machine's upgrade never ended, twenty minutes after the upgrade had finished.
+  **Cause:** the watch ran `pgrep -f upgrade.sh` over SSH; `pgrep -f` matches whole command lines, and the remote shell that runs the watch carries the pattern in its own.
+  **Fix:** the upgrade script writes one last line to its log (`UPGRADE DONE exit N`) and the watch waits for that line; where a process must be watched, `pgrep -x NAME` or a pid file.
+  **How found:** the log already held the script's end while the watch still reported it running.
+- **Symptom:** the plan's table of held packages had a row with three columns where the others have four, and the upgrade script's unhold step read a version string where the package name should be (nothing was changed by it).
+  **Cause:** a held package that is no longer installed has an empty `${Version}` in `dpkg-query -W`, and the table was written with spaces between its columns.
+  **Fix:** write `not-installed` in that column and give the row its own verdict (`held-not-installed`); such a hold changes no plan and is named in the read-back.
+  **How found:** the read-back after the upgrade still listed the hold, and its row in the plan's table was the short one.

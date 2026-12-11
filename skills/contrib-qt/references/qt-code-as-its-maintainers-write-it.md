@@ -2,7 +2,7 @@
 
 **For** anyone preparing or reviewing a change for a Qt module: the rules a Qt reviewer applies, each with its source, and a check that searches a diff for each one before it is uploaded.
 
-Written on 2026-11-25 from Tim Blechmann's public review of [change 792002](https://codereview.qt-project.org/c/qt/qtmultimedia/+/792002) ("PipeWire camera: follow the session's default video source"), from Qt's own documents read that day, and from qtmultimedia `dev` 766f608 with its full history.
+Written on 2026-11-25 from Tim Blechmann's public review of [change 792002](https://codereview.qt-project.org/c/qt/qtmultimedia/+/792002) ("PipeWire camera: follow the session's default video source"; merged on 2026-12-11 after the rework this page records, with its 6.13 pick 798127), from Qt's own documents read that day, and from qtmultimedia `dev` 766f608 with its full history.
 Tim Blechmann wrote Qt Multimedia's PipeWire backend: 173 of the 191 commits on `src/multimedia/pipewire` are his.
 His fifteen comments on patch set 1 are the source of what this page teaches, and every rule below names the document, the commit or the count that stands behind it.
 Check freshness first: the counts are of one day, the wiki pages carry their revision dates, and the project's own pages win over this one.

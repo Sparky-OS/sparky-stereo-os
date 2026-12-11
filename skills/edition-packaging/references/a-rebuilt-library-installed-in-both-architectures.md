@@ -52,7 +52,7 @@ Green here: `Inst network-manager`, `Inst libnm0 [libnm0:i386 ]`, `Inst libnm0:i
 
 ## A feature built for one architecture only
 
-Some features of a `Multi-Arch: same` source belong to one architecture: PipeWire's FFmpeg video converter decodes a camera's compressed mode inside the camera's node, which runs in the 64-bit service, and a 32-bit program is a client of that node, so it needs none of it (row 682, PipeWire 1.6.12-1+stereo3d7+lc1 and +stereo3d8, 2026-12-11).
+Some features of a `Multi-Arch: same` source belong to one architecture: PipeWire's FFmpeg video converter decodes a camera's compressed mode inside the camera's node, which runs in the 64-bit service, and a 32-bit program is a client of that node, so it needs none of it (row 682, PipeWire 1.6.12-1+stereo3d7+lc1 to +stereo3d9, 2026-12-11).
 Built on i386 too, the converter made `libspa-0.2-modules:i386` depend on the FFmpeg i386 libraries, and `libpipewire-0.3-0t64:i386` depends on that package: every system with PipeWire's 32-bit library (Steam's and Wine's set) would have installed 181 more i386 packages.
 
 - **One version, one source.** The twin is still built from the amd64 build's `+lc1` `.dsc`; the feature is chosen by the build, never by a second version or a second recipe.

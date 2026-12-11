@@ -8,7 +8,8 @@
 # 3. the camera: the gadget made and bound to the controller (guest/gadget.sh start), not plugged in yet;
 # 4. the person's session (logged in on tty1, an active session on seat0: PipeWire, WirePlumber with its own V4L2 monitor,
 #    the Camera page's unit), then the camera plugged in, as a person plugs a camera into a running session;
-# 5. the command channel: each /results/cmd/NAME.sh runs once as root, NAME.out and NAME.rc beside it.
+# 5. the command channel: each /results/cmd/NAME.sh runs once as root, NAME.out and NAME.rc beside it; with NAME.limit (the
+#    host's limit in seconds) a row still running then is killed with its process group (rc 124), and the next one runs.
 # (no set -u: an empty associative array counts as unset there)
 say() { echo "RIG $*"; }
 K=/kit/uvc-gadget-guest
@@ -84,8 +85,16 @@ while :; do
 	for f in /results/cmd/*.sh; do
 		[ -e "$f" ] || continue
 		[ -e "${f%.sh}.rc" ] && continue
-		bash "$f" >"${f%.sh}.out" 2>&1
-		echo $? >"${f%.sh}.rc"
+		lim=$(cat "${f%.sh}.limit" 2>/dev/null)
+		if [ -n "$lim" ]; then
+			# timeout signals its whole process group, so the programs a row started in the background end with it
+			timeout -k 10 "$lim" bash "$f" >"${f%.sh}.out" 2>&1
+		else
+			bash "$f" >"${f%.sh}.out" 2>&1
+		fi
+		rc=$?
+		[ "$rc" = 124 ] && echo "[killed at the row's limit of $lim s]" >>"${f%.sh}.out"
+		echo "$rc" >"${f%.sh}.rc"
 	done
 	sleep 0.5
 done

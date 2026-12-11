@@ -242,7 +242,7 @@ Never presented as standards; each with where it was proposed and its status on 
 | **kde-stereo-hdr-content** | Stereo and HDR in one declaration. | [stereo and HDR in one declaration](stereo-hdr-content.md) | design |
 | **A side-by-side-only sink profile** | Two letters of 27 October 2026 to HDMI Licensing Administrator and the Wi-Fi Alliance, asking for a low-cost, certifiable 3D profile for single-panel headsets, at the panel's native timing. | [the second stereo report](https://www.w3.org/publications/spec-generator/?type=respec&url=https://raw.githubusercontent.com/w3c-cg/pm-kr/main/reports/source/stereo-3d-closed-stacks-open-standards.html) | petitions; the Wi-Fi Alliance answered it has no current plans |
 | **The W3C work** | Daniel chairs the PM-KR Community Group with Milton Ponson; the two stereo reports, the Media and Entertainment IG talk of 13 October 2026, the TPAC 2026 inputs and the Web of Worlds Task Force map are individual input there. | [README, where it is going](../README.md#where-it-is-going); [PM-KR](https://github.com/w3c-cg/pm-kr) | individual input, not group decisions |
-| **Merged outside Sparky Stereo** | The one list of changes merged in other projects, each with the maintainer who merged it: 24 changes in 14 projects by 15 maintainers between 16 September and 4 November 2026, and 7 in review. | [upstream merges](upstream-merges.md) | |
+| **Merged outside Sparky Stereo** | The one list of changes merged in other projects, each with the maintainer who merged it and its date, and of those in review. It is kept current there, so no count is repeated here. | [upstream merges](upstream-merges.md) | |
 
 ## 10. Where each name is defined elsewhere
 

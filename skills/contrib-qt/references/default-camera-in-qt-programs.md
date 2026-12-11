@@ -55,6 +55,8 @@ Check freshness first: the PipeWire camera files change every week; search Gerri
 The first offer (789011, ORDER 603) put the session's default into the V4L2 camera layer, with its own `pw_thread_loop`, core and registry, and found the V4L2 device from a node's `v4l2:` path.
 Tim Blechmann gave it -2 and closed QTBUG-152302: "the v4l2 camera layer should be independent from pipewire"; "do we really want to have a separate event loop?"; "you'd only want to have a single registry for all devices"; "this logic will break when pipewire camera's use libcamera instead of raw v4l2"; and on the report, "feel free to reopen, if the pipewire camera layer does not follow pipewire's selected default".
 This skill already said that `dev` had his PipeWire camera backend with a "no default" comment, and the change still went to the V4L2 layer.
+**How it ended (2026-12-11):** offered again in the PipeWire camera layer as Gerrit 792002, the change was reworked with Tim Blechmann (his own patch sets on ours), approved by Nils Petter Skålerud and merged on `dev` as 6ebf50e55d80, "PipeWire camera: follow the session's default video source", with its Qt 6.13 pick (798127) the same day; it fixes QTBUG-152302, which had been reopened as his comment invited. A Qt program on PipeWire now takes the camera the person chose for the session.
+
 So: before choosing where a Qt change goes, read which layer the maintainer is building (`git log --format='%an %s' -- the neighbouring folder` for the last two months), put the change there, and use that layer's own registry, loop and names.
 
 ### Recipe

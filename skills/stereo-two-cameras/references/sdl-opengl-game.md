@@ -1,0 +1,72 @@
+# An SDL and OpenGL game: the scene in depth, the flat parts at the screen, picking in both eyes
+
+Learned on queue row 692 (December 2026): DreamChess 0.3.0 (Debian 0.3.0-3) as the edition's 3D chess, on Stereo KWin 6.7.4 +stereo3d75, Mesa 26.1.6 +stereo3d29, Xwayland 24.1.15 +stereo3d4, libsdl3 3.4.18 +stereo3d4 under Debian's sdl2-compat, libstereo-declare 1.12.2 and gl-stereo 0.4.6.
+Load it with [`stereo-two-cameras`](../SKILL.md), [native-linux's depth limits page](../../native-linux/references/depth-limits-declare.md) and [`stereo-proof-rig`](../../stereo-proof-rig/SKILL.md) when a game built on SDL (1.2, 2 or 3) and OpenGL should become a stereo pair: a board, a track, a level drawn from one camera, with menus and a pointer over it.
+
+## The result first
+
+The game asks SDL for a quad buffer when "Enable 3D" is on and draws each in-game frame twice, once per eye, into its own framebuffer, then blits each into `GL_BACK_LEFT` and `GL_BACK_RIGHT`; the edition's Mesa packs the two at the swap and declares the window full side by side.
+The cameras are parallel; the plane through the board's centre stands at the screen; the separation is the largest that keeps every pixel inside the person's depth limits, read through libstereo-declare on SDL's X11 window four times a second.
+The stars of the backdrop take the parallax of infinity; menus, panels, text and the pointer are drawn the same in both eyes; the square under the pointer comes from the picking pass of the camera between the eyes.
+Its only 3D options are Enable 3D (on by default) and a button to the desktop's 3D display settings; a screen with no 3D mode gives one view and nothing is said.
+
+## Which case it is, and what the gl-stereo layer gives
+
+Settle it from upstream's own tree: `git grep -n -i -E 'stereo|anaglyph|GL_BACK_LEFT|quad.?buffer'` (DreamChess: only glad's generated defines).
+A game that draws its own pair keeps it; a game like this is a scene where we add the cameras and fit them (Daniel, 2026-11-18).
+
+Then measure the layer before writing a patch, in a fresh Stereo KWin, both eyes captured, three ways: the game alone, `gl-stereo-run GAME`, and `GL_STEREO_DRIVER_VIEWS=0 gl-stereo-run GAME`.
+What decides the result:
+
+| What the game does | What the layer gives | How to tell |
+|---|---|---|
+| SDL 2 or 3 on X11 takes a GLX config the edition's Mesa marks stereo | `gl-stereo-run` sets `GL_STEREO_DRIVER_VIEWS=1`, so the layer leaves that context to the driver (`driver_stereo_config`): one view, nothing declared | `GL_STEREO_DEBUG=1` prints `create window` lines and no `bind context` line |
+| Draws the frame into its own framebuffer object and blits it to the window (DreamChess's `screen_fb`) | with the layer's own views, a declared pair whose right eye is black: the layer draws per eye only on the window's framebuffer, and the one blit lands in the left view | the capture is two outputs wide, the right half black |
+| SDL 1.2 programs (sdl12-compat) | sdl12-compat draws the program into a scaling framebuffer of its own, the same black right eye | `SDL12COMPAT_OPENGL_SCALING=0` gives a real pair through the layer |
+| Native Wayland (a program that does not load libX11: sdl2-compat keeps X11 only for programs that do) | the layer's automatic stereo is X11 only: one view | libdecor's "falling back on no decorations" in the program's output |
+| SFML or SDL on X11, drawing to the window itself (Extreme Tux Racer) | a declared pair with the layer's constant separation (2 % at five times near), not the person's limits | the scene differs between the eyes, the 2D parts do not |
+
+So the layer is a quick witness, never the edition's answer for a scene: its separation is its own constant, not the one setting of the desktop ([one separation, one place](../../native-linux/references/one-separation-one-place.md)).
+
+## The recipe
+
+1. **The window.** Set `SDL_GL_STEREO` to 1 before `SDL_CreateWindow` when Enable 3D is on; if the window or its context cannot be made, set it to 0 and make them again: that is a screen with no 3D mode (GLX offers stereo visuals only when Stereo KWin announces stereo), one view, nothing said. After the context is current, draw two eyes only when `glGetBooleanv(GL_STEREO)` is true.
+   Enable 3D applies at the next start (the visual is chosen when the window is made); say so in the person's language when they change it, and when they turn it on where the screen offers no quad buffer (`glXChooseVisual` with `GLX_STEREO` on SDL's display), say that instead.
+2. **The limits.** `SDL_GetWindowWMInfo` gives the X11 display and window; `stereo_depth_x11_get_buffer_limits(display, window, width, width, &limits)` with the window's width in pixels gives them in the window's pixels, with no arithmetic of the game's own.
+   `-ENODATA` at the first frames is normal; draw identical eyes until they come, read them again every 250 ms (a live change of the desktop's 3D Depth reaches the next frames), and say once if they are not offered (`-ENOTSUP`), not delivered within two seconds, or cannot be read (another window system).
+3. **One pass from the camera between the eyes, before the eyes.** If the game already draws a colour-picking pass (DreamChess: a framebuffer of colour-coded squares and pieces read at the mouse), draw it first, then draw the real scene geometry into the same framebuffer with `glColorMask(GL_FALSE, ...)`: the picking colours do not change, and the depth buffer now holds the nearest surface of every pixel (the board's frame and the moving piece included).
+   Read the colour at the pointer: the square the person sees under a pointer at the screen is the cyclopean one, which is the camera between the eyes.
+4. **The fit.** Read that depth (`glReadPixels(..., GL_DEPTH_COMPONENT, GL_FLOAT, ...)`), turn each depth into a distance with the pass's projection (`D = B / ((2d - 1) + A)`, `A = P[10]`, `B = P[14]`), and with `k` half the window's width times `P[0]` and `C` the distance of the board's centre:
+   - a point at `D` has the disparity `k t (1 - C / D)` (right eye minus left eye, positive behind the screen);
+   - a pixel left at depth 1 is the backdrop, at infinity: `k t`;
+   - `t` is the smallest of `sunk / k` (a backdrop is visible), `sunk / (k (1 - C / Dfar))` (no backdrop) and `popped / (k (C / Dnear - 1))`.
+   With the default view of DreamChess and the default limits the stars bind the sunk side and the near pieces come within 0.1 px of the popped side.
+5. **The eyes.** For each eye, multiply the eye's camera into the projection `gluPerspective` made: `Sh(P00 o / C) · P · T(-o)`, `o = ∓ t C / 2`, where `Sh` adds `P00 o / C` times the clip `w` to the clip `x` (column-major element 12). The eye moves in the projection, so fixed-function lighting (eye space, no local viewer) stays the same in both eyes, as parallel cameras give.
+   Draw the 2D parts exactly as before (an orthographic projection draws them the same in both eyes); shift a full-window backdrop of stars by half the parallax of infinity in each eye and widen it by as much on both sides, so it still fills the window.
+6. **One moment per frame.** Hold the game's clock for the frame (DreamChess: `#define SDL_GetTicks() stereo3d_ticks()` in the interface's header), or the second eye's bouncing selector, fade and text animation differ from the first's.
+7. **Blit each eye** into its back buffer (`glDrawBuffer(GL_BACK_LEFT)` on framebuffer 0, then the game's own blit), and blit menus drawn once into both; the swap then blits nothing.
+8. **Sentences in ten languages when the game's font is Latin-1.** Read the interface's strings as UTF-8 (a byte that starts no UTF-8 sequence stays the Latin-1 character it was) and draw the characters the font lacks from a glyph table made at build time for the sentences of each language: DejaVu Sans for Latin (the family of Bitstream Vera, from which many game fonts were made), Noto Sans CJK in each language's regional face (`NotoSansCJK-Regular.ttc` faces JP, KR, SC, TC by name), in cells as tall as the game's, on its baseline, drawn with its shadow.
+
+## Proof
+
+- Rows in a fresh Stereo KWin per row (1920x1080 virtual output, the AMD render node; `--cap-add SYS_NICE` for `kwin_wayland`), the published set pinned, the package installed by apt from the stage; the red row with Debian's package.
+- A depth dump in the game (`DREAMCHESS_STEREO3D_DUMP`, the fit's depth with `t`, `k`, `C`, the limits and `A`, `B`) lets the measurement predict every block's disparity in closed form; 17x17 blocks matched along the row; blocks whose two eyes are identical where the prediction is at least 1 px are 2D parts and are counted apart.
+- Vertical disparity on a periodic board: per-block row offsets alias; move every left-eye scene pixel by its predicted disparity and compare with the right eye at row offsets -2 to 2: the mean difference must be smallest at 0 (DreamChess: 0.79 at 0, 2.99 at plus and minus 1, 3.09 unshifted).
+- Stars at infinity: the cross-correlation of the two eyes in a region with no board and no panel (9.974 px for 10, 19.978 for 20).
+- Two named points from the scene's own geometry: the top of the rook on a1 (its model is 1.044 high) and the far corner of the playing area: -2.84 predicted, -2.90 measured; +1.429, +1.403.
+- Picking: clicks through XTEST on a piece and on a square beyond the board's centre, read back from the game's own log (`Processing move ...`).
+
+## Traps, symptom first
+
+- **Symptom:** in the first eye drawn each frame the near pieces are half black with sharp vertical edges and the pointer is a black box; the second eye is right. **Cause:** after the pass from the camera between the eyes the projection and modelview were still the 3D ones, so the full-window backdrop, which resets the depth buffer in a mono frame, was drawn somewhere else, and the first eye's pieces failed the depth test against the other eye's depth of the frame before (offset sideways, hence the vertical edges). **Fix:** load the 2D projection the last frame's interface leaves (`resize_window`) before each eye. **How found:** drawing the right eye first moved the fault to the right eye, so it was the order, not the eye's camera.
+- **Symptom:** `gl-stereo-run GAME` shows one view and declares nothing; `GL_STEREO_DEBUG=1` prints no `bind context`. **Cause:** SDL took a GLX config the edition's Mesa marks stereo, and with `GL_STEREO_DRIVER_VIEWS=1` the layer leaves such a context to the driver. **How found:** reading `bind_context` and `driver_stereo_config` in `gl-stereo.c` and `quad.inc`.
+- **Symptom:** with the layer's own views the right eye is black. **Cause:** the game draws into its own framebuffer object and blits once. **Fix:** the game draws per eye itself (the recipe above).
+- **Symptom:** `kwin_wayland: Operation not permitted` in a rig container on the AMD card too. **Cause:** the binary's file capability needs `SYS_NICE` in the container's bounding set. **Fix:** `--cap-add SYS_NICE` on every row, not only NVIDIA's.
+- **Symptom:** the first move is played, the second click does nothing. **Cause:** the rig's `PATH` had no `/usr/games`, the game could not start its engine (`Failed to exec 'dreamer'` in `~/.dreamchess/dreamchess.log`) and a modal engine-error dialog took the clicks. **Fix:** a desktop session's `PATH` (with `/usr/games`) in the rig.
+- **Symptom:** a few blocks measure at the search's edge, far outside the limits. **Cause:** a translucent 2D panel over the stars mixes 0 and infinity in one block. **Fix:** count them apart, read infinity from the stars alone, and list every block outside the limits with its place.
+- **Symptom:** the keyboard's Right changes nothing on an On/Off option. **Cause:** gamegui does not wrap; On is the last value. **Fix:** Left.
+
+## Brutal Chess and Extreme Tux Racer, by the same route
+
+- **Brutal Chess 0.5.2** (SDL 1.2 through sdl12-compat, fixed-function GL drawn on the window, picking by `glReadPixels` of the depth and `gluUnProject`): the layer gives a real pair once sdl12-compat's scaling framebuffer is off and the program runs on X11, but with the layer's constant separation. The edition's package needs `SDL_GL_STEREO`, the eye loop in its own frame (its drawing is on the window, so `GL_BACK_LEFT`/`GL_BACK_RIGHT` directly), the fit from a depth read of the camera between the eyes (its picking already reads that depth), the menus' `gluOrtho2D` parts drawn the same in both eyes, and Enable 3D with the display settings button in its own options menu; its FreeType text already draws any character a font has.
+- **Extreme Tux Racer 0.8.4** (SFML 3 on X11/GLX, fixed function, `gluPerspective` per frame in `ogl.cpp`): the layer already gives a declared pair in a race, with its constant separation. The package needs a stereo context (SFML's `ContextSettings` has no stereo attribute, so the quad buffer is asked through GLX before SFML makes its window, or the eyes are drawn side by side into the window and declared through libstereo-declare), the fit (a moving camera: the fit per frame, the sky dome at infinity), and its HUD (SFML's own 2D drawing) the same in both eyes.

@@ -55,6 +55,7 @@ So the layer is a quick witness, never the edition's answer for a scene: its sep
 - Stars at infinity: the cross-correlation of the two eyes in a region with no board and no panel (9.974 px for 10, 19.978 for 20).
 - Two named points from the scene's own geometry: the top of the rook on a1 (its model is 1.044 high) and the far corner of the playing area: -2.84 predicted, -2.90 measured; +1.429, +1.403.
 - Picking: clicks through XTEST on a piece and on a square beyond the board's centre, read back from the game's own log (`Processing move ...`).
+- What is told: a stand-in for `stereo_depth_x11_get_buffer_limits` answering `-ENOTSUP`, preloaded into the game, gives the sentence once and two identical eyes (0 differing pixels); a 2D screen (Xvfb, no stereo visual) gives one view with nothing said and the same board as Debian's build to the pixel.
 
 ## Traps, symptom first
 
@@ -65,6 +66,14 @@ So the layer is a quick witness, never the edition's answer for a scene: its sep
 - **Symptom:** the first move is played, the second click does nothing. **Cause:** the rig's `PATH` had no `/usr/games`, the game could not start its engine (`Failed to exec 'dreamer'` in `~/.dreamchess/dreamchess.log`) and a modal engine-error dialog took the clicks. **Fix:** a desktop session's `PATH` (with `/usr/games`) in the rig.
 - **Symptom:** a few blocks measure at the search's edge, far outside the limits. **Cause:** a translucent 2D panel over the stars mixes 0 and infinity in one block. **Fix:** count them apart, read infinity from the stars alone, and list every block outside the limits with its place.
 - **Symptom:** the keyboard's Right changes nothing on an On/Off option. **Cause:** gamegui does not wrap; On is the last value. **Fix:** Left.
+
+## Packaging traps met on the way
+
+- **Symptom:** `provenance-files.py` does not name the edition's own patches as ours. **Cause:** they carried `Origin: vendor`; a patch is ours only by a `From:` or `Author:` with Daniel's identity and no upstream, backport or vendor origin. **Fix:** no `Origin:` on our own patches (DEP-3 asks for one only when there is no author); `Origin: backport, URL` and `Author:` with the name alone on a carried commit.
+- **Symptom:** the recipe's container stops at `apt-get update`: "file:/... mashtabba Release no longer has a Release file". **Cause:** the builder image kept the rig's own source for the published tree at its real path, which the recipe mounts at `/repo`. **Fix:** a builder image with Debian's sources only; the recipe adds its own.
+- **Symptom:** dpkg stops at deb-multimedia's keyring: "cannot make backup link ... Invalid cross-device link". **Cause:** the keyring was bind-mounted at the path the package installs. **Fix:** mount it elsewhere (`/run/dmo.pgp`) and name that path in the source.
+- **Symptom:** after `sparky-stereo-apt` installs, apt refuses every source: "Conflicting values set for option Signed-By". **Cause:** the package adds its own deb-multimedia source, with the packaged keyring, beside the rig's. **Fix:** remove the rig's source once the package's is there.
+- **Symptom:** installing `sparky-stereo` in a container stops at `firmware-ipw2x00`. **Cause:** its licence question. **Fix:** preseed the two firmware licences as the image build does (`iso-build/rootfs.sh`).
 
 ## Brutal Chess and Extreme Tux Racer, by the same route
 

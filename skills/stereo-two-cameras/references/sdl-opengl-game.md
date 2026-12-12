@@ -78,4 +78,43 @@ So the layer is a quick witness, never the edition's answer for a scene: its sep
 ## Brutal Chess and Extreme Tux Racer, by the same route
 
 - **Brutal Chess 0.5.2** (SDL 1.2 through sdl12-compat, fixed-function GL drawn on the window, picking by `glReadPixels` of the depth and `gluUnProject`): the layer gives a real pair once sdl12-compat's scaling framebuffer is off and the program runs on X11, but with the layer's constant separation. The edition's package needs `SDL_GL_STEREO`, the eye loop in its own frame (its drawing is on the window, so `GL_BACK_LEFT`/`GL_BACK_RIGHT` directly), the fit from a depth read of the camera between the eyes (its picking already reads that depth), the menus' `gluOrtho2D` parts drawn the same in both eyes, and Enable 3D with the display settings button in its own options menu; its FreeType text already draws any character a font has.
-- **Extreme Tux Racer 0.8.4** (SFML 3 on X11/GLX, fixed function, `gluPerspective` per frame in `ogl.cpp`): the layer already gives a declared pair in a race, with its constant separation. The package needs a stereo context (SFML's `ContextSettings` has no stereo attribute, so the quad buffer is asked through GLX before SFML makes its window, or the eyes are drawn side by side into the window and declared through libstereo-declare), the fit (a moving camera: the fit per frame, the sky dome at infinity), and its HUD (SFML's own 2D drawing) the same in both eyes.
+
+## Extreme Tux Racer through SFML 3
+
+[Extreme Tux Racer](https://sourceforge.net/projects/extremetuxracer/) uses SFML and fixed-function OpenGL.
+This case remains unverified for release because the raised tracks exceed the limits, as measured below.
+In 0.8.4 the stereo layer could produce a pair with constant separation.
+For the moving course use [the free screen plane](osg-sdl-game.md).
+
+1. Read the current mode of the output containing the window through KScreen.
+   On an ordinary mode keep the original single pass.
+   In a stereo mode the Configuration page's 3D button uses the existing resolution list per eye, an enable switch and a shortcut to Display Settings.
+2. Keep SFML in charge of its native window, keyboard, menus and rendering context.
+   Give it a child with a stereo GLX visual and a shared GLX context for presentation.
+   Map it before the first swap, and release it when the scene ends or the parent is recreated.
+3. Use the same complete image for both back buffers until the child's first limits arrive.
+   Read `stereo_depth_x11_get_buffer_limits` on the child itself.
+   If the limits never come, report the problem visibly.
+4. Update the racer, snow, wind, particles and course subdivision once per frame.
+   Read the centre depth before the instruments.
+   Treat a clear pixel as infinity.
+   With inverse distances u and v for the nearest and farthest surfaces, focal length f in pixels, and limits S sunk and P popped, the baseline is (S + P) / (f (u − v)).
+   The inverse distance to the screen is (S u + P v) / (S + P).
+   At equal distances both views coincide.
+5. For each signed half baseline o, subtract P00 times o times the inverse screen distance from projection element 8.
+   Draw the sky with this offset, then multiply the projection by a translation of −o along x for the course.
+   Restore the centre modelview before each eye.
+   Render the instruments at the same coordinates with the same clock.
+   Copy each finished SFML frame into the shared texture and draw it into the child's corresponding back buffer.
+   Swap once. Mesa packs full side by side and declares the child.
+6. For proof, use a test-only SFML clock, save the centre and left depth buffers and stop the next game tick while KWin captures the pair.
+   Derive the fit from the centre extrema and the original field of view, aspect and clip planes.
+   Compare the left depth prediction to actual block matches, then check row offsets from −2 to +2.
+   Check the opaque digits separately. Transparent edges include some of the course behind them.
+
+### Traps seen on Bunny Hill
+
+* **The native window has the stereo visual but only one back buffer.** Querying GL_STEREO returned false even after passing a stereo X window to SFML. The right buffer raised GL_INVALID_OPERATION. An explicit GLX context on the child returned true and both copies succeeded.
+* **The visual and limits are available on an ordinary 2D mode too.** Running the same context probe in both virtual modes found the same visual and limits. Check the active KScreen mode before creating the child.
+* **The first race reports missing limits.** In a small SFML program using the game's presenter, six GL_BACK swaps left the child undeclared. Two explicit draws to GL_BACK_LEFT and GL_BACK_RIGHT produced the limits on the next read. Use both buffers even for the initial identical image.
+* **The sky fits and the tracks exceed the popped limit.** This is an unresolved failure of the depth-only fit above. On Bunny Hill, 98.4% of sampled blocks were within a pixel of the prediction at 10/4, yet the track at row 1073 moved −6 pixels. At 20/8 the same row gave −11. Sampling snow on both sides of the track, then inspecting `track_marks.cpp` and the TRACK_MARKS state in `ogl.cpp`, located the difference. The game raises the blended strip above the snow and disables depth writes. The fit sees the snow beneath the visible strip. Include the raised geometry in the centre measurement and check it independently against the limit before accepting a build. Preserve the original blending for the colour passes.

@@ -2317,6 +2317,13 @@ The first build of a tracked room that shows the desktop's own windows rests on 
 - **The box is Google's**, from the Spherical Video V2 RFC in google/spatial-media; the document names no authors, its history names **Dillon Cower**, **Robert Suderman**, **Vittorio Giovara**, **Aaron Colwell**, **Francois Cartegnie** and **sk-gg** (the right-left mode). Its injector, spatialmedia, was read to learn which values it writes.
 - **The proof files** were written by [FFmpeg](https://ffmpeg.org/) (the FFmpeg developers; Debian's 7.1.6 and 9.1 packages, run and not read, as craft-libs' clean-room rule asks).
 
+## Extreme Tux Racer through SFML and GLX
+
+* [Extreme Tux Racer](https://sourceforge.net/projects/extremetuxracer/), Steven Bell, Kristian Picon, Nicosmos, R. Niehoff, Marko Lindqvist and pkeus in [AUTHORS](https://svn.code.sf.net/p/extremetuxracer/code/trunk/AUTHORS).
+* Jasmin F. Patry for Tux Racer, Volker Stroebel for PlanetPenguin Racer, Ulrich Thatcher for the quadtree and the Debian Games Team and Markus Koschany for [the Debian package](https://tracker.debian.org/pkg/extremetuxracer) and James Cowgill for its SFML 3 port.
+* [SFML](https://www.sfml-dev.org/), Laurent Gomila and the SFML team, for the window, input, clock and drawing interface. [Mesa](https://www.mesa3d.org/) and [X.Org](https://www.x.org/) for GLX and the X11 child window.
+* [Qt](https://www.qt.io/) and KDE's [KScreen](https://invent.kde.org/plasma/libkscreen) for the display mode, font support and settings dialog.
+
 ## KDE games through libkdegames
 
 The [stacked board study](#the-kde-stacked-board-study-order-444) supplies the KMahjongg board, renderer and theme credits.

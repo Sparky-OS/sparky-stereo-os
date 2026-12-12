@@ -6,7 +6,7 @@
 mkdir -p /home/person/.config/systemd/user/pipewire.service.d
 printf '[Service]\nEnvironment=PIPEWIRE_DEBUG=spa.videoadapter:5,spa.videoconvert.ffmpeg:5,spa.v4l2:5,pw.link:5,pw.node:4\n' \
 	>/home/person/.config/systemd/user/pipewire.service.d/debug.conf
-chown -R person:person /home/person/.config/systemd
+chown -R person:person /home/person/.config  # all of it: a ~/.config made here by root leaves the Camera page's store unwritable
 P systemctl --user daemon-reload
 P systemctl --user restart pipewire wireplumber
 sleep 3

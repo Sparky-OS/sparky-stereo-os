@@ -2337,15 +2337,15 @@ Salvo 'LtWorf' Tomaselli and Aurélien COUDERC contributed Debian packaging.
 
 The other games examined for their drawing paths credit the following authors in their application records (`addAuthor` and Kajongg's board header).
 
-* [bomber](https://invent.kde.org/games/bomber) by John-Paul Stanford, Mehmet Emre.
+* [bomber](https://invent.kde.org/games/bomber) by John-Paul Stanford, Mehmet Emre. Stefan Majewsky worked on BomberGameWidget. Eugene Trounev drew the KBomber theme and Sean Wilson drew Lava Island.
 * [bovo](https://invent.kde.org/games/bovo) by Aron Boström.
 * [granatier](https://invent.kde.org/games/granatier) by Mathias Kraus. Arturo Silva drew the arena graphics. Its authors credit Thomas Gallinari, Pierre-Benoit Besse, Romain Castan, Alexandre Galinier and Nathalie Liesse for the Kapman base.
 * [kajongg](https://invent.kde.org/games/kajongg) by Wolfgang Rohdewald.
 * [kapman](https://invent.kde.org/games/kapman) by Alexandre Galinier, Nathalie Liesse, Ömer Fadıl USTA, Pierre-Benoit Besse, Romain Castan and Thomas Gallinari. Roney Gomes ported the sound to KgSound.
 * [katomic](https://invent.kde.org/games/katomic) by Andreas Wuest, Dmitry Suzdalev, Stephan Kulow, Cristian Tibirna.
 * [kblackbox](https://invent.kde.org/games/kblackbox) by Nicolas Roffet, Robert Cimrman.
-* [kblocks](https://invent.kde.org/games/kblocks) by Mauricio Piacentini, Dirk Leifeld, Zhongjie Cai. Julian Helfferich worked on KBlocksWin and the scene. Sean Wilson made the Egyptian theme and Johann Ollivier Lapeyre contributed Oxygen art.
-* [kbounce](https://invent.kde.org/games/kbounce) by Stefan Schimanski, Sandro Sigala, Benjamin Meyer, Tomasz Boczkowski.
+* [kblocks](https://invent.kde.org/games/kblocks) by Mauricio Piacentini, Dirk Leifeld, Zhongjie Cai. Julian Helfferich worked on KBlocksWin and the scene. Sean Wilson made the Egyptian theme and Johann Ollivier Lapeyre contributed Oxygen art. Thomas Branch wrote the clock utility used for gravity.
+* [kbounce](https://invent.kde.org/games/kbounce) by Stefan Schimanski, Sandro Sigala, Benjamin Meyer, Tomasz Boczkowski. Dmitry Suzdalev ported the game to Graphics View. Andreas Scherf worked on image backgrounds and fixes. Sean Wilson drew Egyptian Bounce, Roads and The Beach. Eugene Trounev drew Strange Geometry and Johann Ollivier Lapeyre drew Oxygen.
 * [kbreakout](https://invent.kde.org/games/kbreakout) by Fela Winkelmolen, Eugene Trounev, Sean Wilson.
 * [kfourinline](https://invent.kde.org/games/kfourinline) by Martin Heni, Johann Ollivier Lapeyre, Eugene Trounev, Benjamin Meyer.
 * [kgoldrunner](https://invent.kde.org/games/kgoldrunner) by Ian Wadham, Marco Krüger. Peter Wadham designed Initiation. The game credits Mauricio Piacentini, Maurizio Monge, Johann Ollivier Lapeyre, Eugene Trounev and Luciano Montanaro. Eugene Trounev made the Egyptian theme.
@@ -2358,19 +2358,19 @@ The other games examined for their drawing paths credit the following authors in
 * [knetwalk](https://invent.kde.org/games/knetwalk) by Andi Peredri, Thomas Nagy, Ashwin Rajeev.
 * [knights](https://invent.kde.org/games/knights) by Alexander Semke, Miha Čančula.
 * [kolf](https://invent.kde.org/games/kolf) by Stefan Majewsky, Jason Katz-Brown, Niklas Knutsson, Rik Hemsley, Timo A. Hummel.
-* [kollision](https://invent.kde.org/games/kollision) by Paolo Capriotti, Dmitry Suzdalev.
+* [kollision](https://invent.kde.org/games/kollision) by Paolo Capriotti, Dmitry Suzdalev. Brian Croom contributed to MainArea and Ball.
 * [konquest](https://invent.kde.org/games/konquest) by Russ Steffen.
 * [kpat](https://invent.kde.org/games/kpat) by Paul Olav Tvete, Mario Weilguni, Matthias Ettrich, Rodolfo Borges, Peter H. Ruegg, Michael Koch, Marcus Meissner, Tom Holroyd, Stephan Kulow, Erik Sigra, Josh Metzler, Maren Pakura, Inge Wallin, Simon Hürlimann, Parker Coates, Shlomi Fish, Michael Lang.
 * [kreversi](https://invent.kde.org/games/kreversi) by Mario Weilguni, Inge Wallin, Dmitry Suzdalev.
 * [kshisen](https://invent.kde.org/games/kshisen) by Frederik Schwarzer, Dave Corrie, Mario Weilguni.
 * [ksirk](https://invent.kde.org/games/ksirk) by Gaël de Chalendar aka Kleag, Nemanja Hirsl, Robin Doer, Albert Astals Cid, Michal Golunski (Polish translation), Anthony Rey, Benjamin Lucas, Benjamin Moreau, Gaël Clouet, Guillaume Pelouas, Joël Marco, Laurent Dang, Nicolas Linard, Vincent Sac.
 * [ksnakeduel](https://invent.kde.org/games/ksnakeduel) by Matthias Kiefer, Benjamin Meyer, Stas Verberkt.
-* [kspaceduel](https://invent.kde.org/games/kspaceduel) by Andreas Zehender, Branan Riley.
+* [kspaceduel](https://invent.kde.org/games/kspaceduel) by Andreas Zehender, Branan Riley. Dirk Rathlev ported the game to Graphics View.
 * [ksquares](https://invent.kde.org/games/ksquares) by Matt Williams. Fela Winkelmolen contributed fixes and Tom Vincent Peters the hard AI. Paolo Capriotti and Stefan Majewsky wrote the line highlight animation.
 * [ksudoku](https://invent.kde.org/games/ksudoku) by Francesco Rossi, Johannes Bergmeier, Ian Wadham, Mick Kappenburg.
 * [ktuberling](https://invent.kde.org/games/ktuberling) by Albert Astals Cid, Éric Bischoff.
 * [kubrick](https://invent.kde.org/games/kubrick) by Ian Wadham.
 * [lskat](https://invent.kde.org/games/lskat) by Martin Heni, Eugene Trounev, Benjamin Meyer.
 * [palapeli](https://invent.kde.org/games/palapeli) by Stefan Majewsky.
-* [picmi](https://invent.kde.org/games/picmi) by Jakob Gruber.
+* [picmi](https://invent.kde.org/games/picmi) by Jakob Gruber. Gruber also created the Picmi theme.
 * [skladnik](https://invent.kde.org/games/skladnik) by Shlomi Fish, Lukasz Kalamlacki and Anders Widell. Friedrich W. H. Kossebau wrote the ground and text items. David W. Skinner contributed the levels.

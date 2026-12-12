@@ -112,7 +112,7 @@ Qt samples the top level's backing store over the child window's rectangle and d
 The dock is already in each eye when the compositor receives the pair.
 
 **How to reproduce and locate it.** Use a disposable home in the [proof rig](../../stereo-proof-rig/SKILL.md) with a 1280 by 800 virtual stereo output at scale 1.
-The dialog offers 50, 75 and 100 %.
+The +stereo3d3 dialog offers 50, 75 and 100 %.
 For the failing control, set the stored integer `RenderScalePercent` to 200 before startup.
 Fraqtive reads `$XDG_DATA_HOME/fraqtive/config.dat` as a version number (qint32, 2) and a QVariantMap with QDataStream set to Qt_4_2.
 Press F3 for the 3D view.
@@ -129,7 +129,57 @@ Repeat from a clean session at 100 %.
    In each 200 % eye all 35,802 resulting pixels matched the 153 by 234 region at (487, 114) within one level per RGB channel.
    At 100 % the same comparison gave a mean absolute error of about 146 levels.
 
-**Fix for the test.** Require the neighbours to remain unchanged and reject a dock match inside either eye.
-For the engine, keep the widget and its backing store source rectangle at the slot size.
-Check the per-eye framebuffer, the RHI swapchain and the EGL drawable together.
-Changing the viewport destination alone leaves the overlap in place.
+**Fix in qt6-base +stereo3d27.** Keep the widget at the logical size of its slot.
+On Wayland, request a factor on the stereo widget itself before showing it or change it when the person chooses a resolution.
+
+```cpp
+// The area already asks for stereo with setFormat() before its first show.
+area->setGeometry(slot->rect());
+area->setProperty("_q_stereo_render_scale", percent / 100.0);
+```
+
+The edition accepts factors from 0.5 to 2 on a native stereo Wayland EGL child with a viewport.
+The display DPR and the input coordinate system stay unchanged.
+Qt rounds the logical size multiplied by the product of DPR and factor once.
+It allocates both eye FBOs at that size and uses it for the paint device, viewport, RHI textures, readback, GLES swapchain and EGL window.
+The existing Wayland viewport gets the logical area as its destination.
+Mesa declares the pair once and KWin resizes it on the output.
+Leave `_q_stereo_view_size` unset here. It is still useful for a window that already has the desired buffer dimensions.
+
+In `paintGL()`, use the GL viewport Qt installed.
+A call to `glViewport` based on `width() * devicePixelRatioF()` would undo the choice.
+For a separate export FBO, use the eye size.
+For depth, pass the actual eye width and the **shown** width in display pixels separately to `stereo_depth_limits_for_buffer`, along with the output width in display pixels.
+The two widths differ whenever the factor differs from one.
+
+For a factor other than one, after initialization check that
+`area->windowHandle()->property("_q_stereo_eye_size").toSize()` equals
+`area->size() * (area->devicePixelRatioF() * factor)`.
+This is the engine's response. Do not write it from the program.
+If the route cannot supply the requested size, tell the person why and offer 100 %.
+On xcb, GLX still uses the X window as its drawable. Fraqtive keeps its smaller declared pixmaps and offers up to 100 % there.
+A larger independent pixmap would need its own presentation path.
+
+**Test.** The fixture in `sparky-os/packages/qt6-base/tests/stereo-widget-scale` builds with qmake6 and make.
+Run `scale 100` on a 1920 by 1080 virtual stereo output.
+The fixture switches to 200 % and back without a resize, checks the viewport and both readbacks and paints three bars.
+Click at (800,510) and (912,128) in logical coordinates.
+Require a local click at (736,430) and a click on the neighbouring button.
+Repeat at 50, 150 and 200 %, with doubled depth limits and with display scale 125 %.
+Measure the horizontal displacement of each bar from left eye to right.
+Compare every pixel outside the slot with the same eye at 100 % and check the dock crop inside the slot in Fraqtive as above.
+
+### Checking the result
+
+At display scale 1 the Fraqtive slot was 968 by 683 at (3,114).
+The submitted pairs were 968 by 342, 1936 by 683, 2904 by 1025 and 3872 by 1366.
+At 200 % no pixel in the dock crop matched within one level in either eye.
+The fixture bars stayed at 0, +10 and −4 screen pixels at all four resolutions, and 0, +20 and −8 with doubled limits.
+The lower strip samples half of every third screen pixel.
+At 100 % the centre samples missed those lines. At 200 % the mean values of the three columns were 127.5, 0 and 0 on the 8-bit capture.
+
+**A row of apparent spill at 125 %.** A test rounded the bottom edge of the logical area and counted 395 unequal pixels outside the slot even at 100 % render resolution.
+A vertical scan across the grey surround showed the actual boundary.
+The origin and extent round separately. For y = 114 and height = 747, the output starts at row 143 and uses 934 rows through 1076 inclusive.
+Check the four transitions in the capture before comparing neighbours.
+Also follow the final attachment after the fractional scale event. A new surface can first have the integer output scale.

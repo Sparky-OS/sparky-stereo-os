@@ -567,6 +567,7 @@ Qt SVG's colour work builds on its developers' own, most of all **Hatem ElKharas
 Our first Qt change was reviewed within hours by **Tim Blechmann**, with **Artem Dyomin, Nils Petter Skålerud and Jøger Hansegård** as reviewers.
 Paper depth (queue row 121) lets a widget declare rectangles inside it at their own depth, drawn per eye in Qt Widgets' repaint path (The Qt Company's `qwidget.cpp`, `qwidgetrepaintmanager.cpp` and `qwidgetwindow.cpp`, with Intel Corporation among `qwidget.cpp`'s holders), and gives every Qt program's print preview (The Qt Company's `QPrintPreviewWidget`) its desk one step behind the window and its paper at the window's plane.
 The edition's qt6-base +stereo3d24 carries **David Edmundson**'s Wayland change d6d2a75cdbfe (a subsurface that moves asks for its parent's next frame instead of exposing it at once), reviewed by **David Redondo**, and places a stereo `QOpenGLWidget`'s own window with the technique of Qt's own `QWindowContainer` (queue row 863).
+The per-eye render scale for stereo OpenGL widgets builds on **The Qt Company Ltd.** and the **Qt Project** contributors' QOpenGLWidget, QWaylandEglWindow and GLES swapchain in qtbase. The Fraqtive team on ORDER 743 found the dock overlap and proposed separating buffer scale from widget geometry.
 
 ### 2.8a The browser: Waterfox and Mozilla's Gecko
 

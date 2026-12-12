@@ -2349,7 +2349,8 @@ The other games examined for their drawing paths credit the following authors in
 * [kbreakout](https://invent.kde.org/games/kbreakout) by Fela Winkelmolen, Eugene Trounev, Sean Wilson.
 * [kfourinline](https://invent.kde.org/games/kfourinline) by Martin Heni, Johann Ollivier Lapeyre, Eugene Trounev, Benjamin Meyer.
 * [kgoldrunner](https://invent.kde.org/games/kgoldrunner) by Ian Wadham, Marco Krüger. Peter Wadham designed Initiation. The game credits Mauricio Piacentini, Maurizio Monge, Johann Ollivier Lapeyre, Eugene Trounev and Luciano Montanaro. Eugene Trounev made the Egyptian theme.
-* [kigo](https://invent.kde.org/games/kigo) by Sascha Peilicke (saschpe). Arturo Silva designed the default theme and Yuri Chornoivan edited the documentation. The move test uses [GNU Go](https://www.gnu.org/software/gnugo/).
+* [kigo](https://invent.kde.org/games/kigo) by Sascha Peilicke (saschpe). Arturo Silva designed the default theme and Yuri Chornoivan edited the documentation.
+* [GNU Go](https://www.gnu.org/software/gnugo/) by Man Li, Wayne Iba, Daniel Bump, David Denholm, Gunnar Farneback, Nils Lohner, Jerome Dumonteil, Tommy Thorn, Nicklas Ekstrand, Inge Wallin, Thomas Traber, Douglas Ridgway, Teun Burgers, Tanguy Urvoy, Thien-Thi Nguyen, Heikki Levanto, Mark Vytlacil, Adriaan van Kessel, Wolfgang Manner, Jens Yllman, Don Dailey, Mans Ullerstam, Arend Bayer, Trevor Morris, Evan Berggren Daniel, Fernando Portela, Paul Pogonyshev, S.P. Lee, Stéphane Nicolet, Martin Holters, Grzegorz Leszczynski and Lee Fisher. Brian Mays and Martin A. Godisch packaged the engine for Debian. It supplies the Go Text Protocol in the Kigo move test.
 * [killbots](https://invent.kde.org/games/killbots) by Parker Coates.
 * [kiriki](https://invent.kde.org/games/kiriki) by Albert Astals Cid.
 * [kjumpingcube](https://invent.kde.org/games/kjumpingcube) by Matthias Kiefer, Benjamin Meyer.

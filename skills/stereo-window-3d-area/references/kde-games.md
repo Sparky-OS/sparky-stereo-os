@@ -72,9 +72,9 @@ Use that boundary to include every icon, dimming rectangle and score star in the
 The scene order selects a role. Display Settings supplies the actual shifts.
 
 **An empty field passes a whole-window difference test.**
-In KBlocks the style already draws the checked Pause button differently in each eye.
+In KBlocks the style already draws the difficulty selector differently in each eye.
 Start a single game with a known deal, pause before the first drop and let the notification fade.
-Compare the tool strip separately against the published eyes.
+Check the published field between the toolbar and the score strip. Compare each strip separately against the published eyes.
 Read the area stored in each KBlocksSvgItem to distinguish the live field from the preview.
 Test both and a fixed edge of the well.
 The enclosing graphics group contains all three.
@@ -84,6 +84,21 @@ KSquares draws both as QGraphicsLineItem.
 Check the pen style when classifying them.
 The dotted guides belong with the fixed dots and the solid indicator belongs with the player's line.
 Use Quick Start to obtain actual played edges, then enlarge the board to isolate a vertical edge from the adjoining dots.
+
+**The measured shifts pass but a pale strip appears at the edge.**
+Look at the full left and right pictures, including the margins.
+The scene rectangle may cover only a fitted board or stop at the window edge before the ground moves.
+KGoldrunner and KSquares use the live scene brush over the painter's clip bounds.
+For KBlocks the original SVG painter needs one rectangle covering the viewport and the additional width exposed by the shift.
+Map the viewport into scene coordinates, then pad both sides by the horizontal distance between the viewport centre and the centre of the shifted clip.
+This gives both eyes identical SVG geometry.
+Using the shifted clip itself as the SVG bounds would cancel the background disparity.
+Check the texture near both margins after aligning the two eyes by the predicted ground shift.
+
+**A floor arrow moves too little in one eye.**
+Compare Granatier's arrows with the movable blocks beside them at the larger depth limits.
+A nearby block can hide part of the arrow, moving the best match to the block edge.
+Measure a fixed wall with a clear margin on both sides and keep the original result for comparison.
 
 **The move marker stays behind or disappears.**
 Follow the calls to Bovo's scene foreground painter.

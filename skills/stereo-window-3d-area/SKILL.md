@@ -137,7 +137,10 @@ As in the general skill, plus:
 ## A stacked board inside a game window
 
 [A 2D game's stacked board at depth](references/stacked-game-board.md) traces the shared drawing routes, the parent transform and the stereo pointer before a board is ported.
-[KDE games through libkdegames](references/kde-games.md) covers the survey, child sprites, one layer of pieces and the controls for a flat board.
+**A game that is completely flat is not made stereo** (Daniel, 2026-12-12: "they ARE NOT 3D"; "being a board game is not the excludent, partner, is being completely flat").
+Stereo is for a game with depth of its own: a pile that stacks (KMahjongg), a 3D board (DreamChess), a 3D scene (Extreme Tux Racer).
+Before a game is given a lane, say where its depth comes from; pieces lying on one plane with nothing above or below them have none, and lifting them off their ground only breaks the picture (a character must touch the floor it walks on).
+A survey of a toolkit's games sorts them by this first, and the flat ones are left as their authors ship them.
 
 ## A 3D area at a fractional scale
 

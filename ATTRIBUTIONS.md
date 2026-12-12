@@ -2359,6 +2359,9 @@ The other games examined for their drawing paths credit the following authors in
 * [knetwalk](https://invent.kde.org/games/knetwalk) by Andi Peredri, Thomas Nagy, Ashwin Rajeev.
 * [knights](https://invent.kde.org/games/knights) by Alexander Semke, Miha Čančula.
 * [kolf](https://invent.kde.org/games/kolf) by Stefan Majewsky, Jason Katz-Brown, Niklas Knutsson, Rik Hemsley, Timo A. Hummel.
+  Niklas Knutsson made the Classic course and Eugene Trounev made the default theme.
+  The game also credits Rob Renaud, Aaron Seigo, Erin Catto (Box2D), Ryan Cumming and Daniel Matza-Brown.
+  The source records credit Meni Livne, David Faure, Neil Stevens, KDE e.V. and the Debian Qt/KDE Maintainers.
 * [kollision](https://invent.kde.org/games/kollision) by Paolo Capriotti, Dmitry Suzdalev. Brian Croom contributed to MainArea and Ball.
 * [konquest](https://invent.kde.org/games/konquest) by Russell Steffen, Stephan Zehetner, Dmitry Suzdalev, Inge Wallin, Pierre Ducroquet and Sean D'Epagnier.
 * [kpat](https://invent.kde.org/games/kpat) by Paul Olav Tvete, Mario Weilguni, Matthias Ettrich, Rodolfo Borges, Peter H. Ruegg, Michael Koch, Marcus Meissner, Tom Holroyd, Stephan Kulow, Erik Sigra, Josh Metzler, Maren Pakura, Inge Wallin, Simon Hürlimann, Parker Coates, Shlomi Fish, Michael Lang.
@@ -2373,5 +2376,7 @@ The other games examined for their drawing paths credit the following authors in
 * [kubrick](https://invent.kde.org/games/kubrick) by Ian Wadham.
 * [lskat](https://invent.kde.org/games/lskat) by Martin Heni, Eugene Trounev, Benjamin Meyer.
 * [palapeli](https://invent.kde.org/games/palapeli) by Stefan Majewsky.
+  Ian Wadham wrote the piece holder and Johannes Loehnert contributed the puzzle preview.
+  The collection credits the US Department of Agriculture for Citrus Fruits and Eric Pouhier for Castle of Maintenon.
 * [picmi](https://invent.kde.org/games/picmi) by Jakob Gruber. Gruber also created the Picmi theme.
 * [skladnik](https://invent.kde.org/games/skladnik) by Shlomi Fish, Lukasz Kalamlacki and Anders Widell. Friedrich W. H. Kossebau wrote the ground and text items. David W. Skinner contributed the levels.

@@ -97,3 +97,39 @@ Upstream's commit (patch `o863-0001`) reaches only the subsurfaces QtWayland mak
 - **Every commit looked misplaced.** Qt draws its own frame in the rig (client-side decorations), so `wl_subsurface.set_position` carries the frame's margins (3, 30 here) over the widget's place; and the wire log's time stamps are `[HH:MM:SS.micro]`, and Mesa declares with `kde_stereo_content_manager_v1.create(new id, wl_surface)`. `lag.py` takes each window's constant offset as the one its positions follow most often, and matches each stereo subsurface to one widget.
 - **Frame callback ids are reused** (`wl_callback#N` comes back): bind each `done` to the commit that asked for it, never to the id alone.
 - **Never switch the branch of a tree a build is reading:** a `git checkout` during `ninja` can compile a file from another variant; switch only between builds and let ninja rebuild what the checkout touched.
+
+## Render resolution per eye: detecting a dock copied into both eyes
+
+**Symptom.** A stereo widget at 200 % shows a small copy of the Properties dock inside the scene.
+The real dock beside it still looks right.
+This is the [Fraqtive case found in ORDER 743](qglwidget-on-the-stereo-stack.md), reproduced with Fraqtive +stereo3d3 and qt6-base +stereo3d26.
+
+**Cause.** The program made the widget twice as wide and twice as high and set the native window's `_q_stereo_view_size` to the original slot size.
+`QWaylandWindow::updateViewport()` uses that property for the destination.
+The native child still covers part of the dock in Qt's coordinate system.
+In `QBackingStoreDefaultCompositor`, look for `sourceWindowRect` and `sourceWindowOffset`.
+Qt samples the top level's backing store over the child window's rectangle and draws that texture over the eye textures.
+The dock is already in each eye when the compositor receives the pair.
+
+**How to reproduce and locate it.** Use a disposable home in the [proof rig](../../stereo-proof-rig/SKILL.md) with a 1280 by 800 virtual stereo output at scale 1.
+The dialog offers 50, 75 and 100 %.
+For the failing control, set the stored integer `RenderScalePercent` to 200 before startup.
+Fraqtive reads `$XDG_DATA_HOME/fraqtive/config.dat` as a version number (qint32, 2) and a QVariantMap with QDataStream set to Qt_4_2.
+Press F3 for the 3D view.
+Repeat from a clean session at 100 %.
+
+1. With `WAYLAND_DEBUG=client`, follow the surface in the stereo declaration to its subsurface, viewport and attached buffers by object ID.
+   Both runs gave one `set_content(3)`, position (3, 114) and destination 968 by 683.
+   The attached pair grew from 1936 by 683 to 3872 by 1366.
+2. Compare each eye outside the slot to the same eye at 100 %.
+   Here zero pixels differed even in the failing case.
+3. Check inside the slot as well.
+   The dock begins 968 pixels to the right of the slot origin, so a half-size copy starts at x = 3 + 968 / 2 = 487.
+   Average each 2 by 2 block of the 100 % dock crop (x 971, y 114, width 306, height 468).
+   In each 200 % eye all 35,802 resulting pixels matched the 153 by 234 region at (487, 114) within one level per RGB channel.
+   At 100 % the same comparison gave a mean absolute error of about 146 levels.
+
+**Fix for the test.** Require the neighbours to remain unchanged and reject a dock match inside either eye.
+For the engine, keep the widget and its backing store source rectangle at the slot size.
+Check the per-eye framebuffer, the RHI swapchain and the EGL drawable together.
+Changing the viewport destination alone leaves the overlap in place.

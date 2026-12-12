@@ -37,6 +37,33 @@ For a real 3D scene use [two cameras](../../stereo-two-cameras/SKILL.md).
 For Qt Quick use the item's own depth route.
 Controls retain their normal drawing and the three board options appear only on a stereo output.
 
+## A preview or a score inside the scene
+
+Use the three-argument overload of `attachBoard` when the scene also contains information which belongs at the screen.
+The third argument is a predicate on a const graphics item.
+A match takes the message layer, as a KGamePopupItem does.
+The renderer checks each item and then its parents.
+Keep the original two-argument symbol and Board layout for programs already using the library.
+
+| Game | Ground | Pieces | Screen |
+| --- | --- | --- | --- |
+| [KAtomic](https://invent.kde.org/games/katomic/-/tree/v26.08.3/src) | Background brush and maze walls | FieldItem | MoleculePreviewItem |
+| [KLines](https://invent.kde.org/games/klines/-/tree/v26.08.3/src) | The scene's tray painter | BallItem | PreviewItem |
+| [Killbots](https://invent.kde.org/games/killbots/-/tree/v26.08.3/src) | Grid and room | Sprite | NumericDisplayItem |
+
+**The maze disappears when the board is separated.**
+KAtomic paints its walls in PlayField::drawForeground.
+Following the flat scene's painting order revealed that they are fixed, even though they are drawn last.
+Call the same painter over the background brush in the ground callback.
+Keep the flat scene's paint order.
+
+**The grid appears to move by a pixel too little.**
+Look at the whole measurement patch in both views.
+At twice the limits the left border of the Killbots grid passed behind the score panel.
+The left-eye match had a mean absolute error of 32 and the right-eye match had zero error.
+On the unobstructed opposite edge both had zero error and the signed shifts were −10 and +10.
+Retain the failed measurement and check the new point against both settings and the original flat control.
+
 ## Traps
 
 **The window differs but the pieces coincide.**
@@ -97,7 +124,7 @@ The library's link dependencies alone do not bring the launcher and panel.
 
 ## Check the shared path
 
-Run `apt-cache policy libkdegames6-6 kmines kdiamond klickety` in the rig.
+Run `apt-cache policy libkdegames6-6 kmines kdiamond klickety katomic klines killbots` in the rig.
 Use the same published session for the control and the staged packages.
 For each game, retain a 2D capture, then a stereo capture and a second stereo capture after changing both limits in the rig.
 Capture each run with the proof rig's `capture.py pair.png` and log the game with `WAYLAND_DEBUG=client`.

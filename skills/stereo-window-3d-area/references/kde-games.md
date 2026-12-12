@@ -69,3 +69,43 @@ Apply the same private C++20 requirement as KMahjongg to the library target.
 Check the game's random draw before attributing any changed pixels to stereo.
 Hold the deal fixed in the test process and keep the fixture out of the packages.
 Compare the entire window at the same clock value.
+
+**A cover matches in the left eye but the edge of the same cover disappears in the right.**
+Inspect a piece beside the border in both eyes, not only an interior piece.
+In KMines, `MineFieldItem` adds the borders after the cells.
+Their original rectangles do not overlap.
+Moving the border with the ground puts it over a nearer cell in one eye if the renderer simply preserves insertion order.
+Paint ground, pieces and messages in that order, keep scene order within each group and hit test the same list backwards.
+The existing layered API keeps the order supplied by its own scene.
+
+**The clock spoils a whole-screen comparison.**
+Locate the bounding box of the changed pixels.
+Klickety can advance the final seconds digit between captures even at the same delay after launch.
+Take a short sequence in each process and compare whole frames at the same displayed second.
+Keep every frame and report the matching indices.
+
+**The board stays flat when the display query fails.**
+An empty KScreen configuration, an absent output and a valid flat mode need distinct handling.
+Trace the result of `GetConfigOperation`, the screen name and the current mode.
+When enabled, surface a failed query through the same notice as a failed declaration.
+A confirmed flat output keeps the original game view.
+
+**The launcher or its panel is absent.**
+Inspect the actual file owners with `dpkg-query -S /usr/bin/kcmshell6 '*kcm_kscreen.so'`.
+On Debian each participating game needs both `libkf6kcmutils-bin` and `kscreen`.
+The library's link dependencies alone do not bring the launcher and panel.
+
+## Check the shared path
+
+Run `apt-cache policy libkdegames6-6 kmines kdiamond klickety` in the rig.
+Use the same published session for the control and the staged packages.
+For each game, retain a 2D capture, then a stereo capture and a second stereo capture after changing both limits in the rig.
+Capture each run with the proof rig's `capture.py pair.png` and log the game with `WAYLAND_DEBUG=client`.
+Follow `get_subsurface` to its child surface and the child's own `kde_stereo_content_v1` object.
+Require exactly one `set_content(3)` on that object.
+Use the active client rectangle to compare a textured patch in the control against both eyes, searching horizontal displacements on either side of zero.
+Require a unique match.
+At unit scale, a popped limit of four desktop pixels predicts two pixels right in the left eye and two left in the right.
+A sunk limit of ten predicts five left and five right for the ground.
+Doubling those limits in the test must double both offsets without resizing the board.
+A uniform background gives no measurable ground reference.

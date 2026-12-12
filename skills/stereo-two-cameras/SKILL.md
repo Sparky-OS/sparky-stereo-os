@@ -100,6 +100,8 @@ Eight engines (three.js, A-Frame, Babylon.js, PlayCanvas, react-three-fiber, mod
 
 A finished page you did not write (a three.js screensaver with a cube-map sky and bloom): freeze it with its own frame cap, read its camera, predict through the hack and the post pass, find a sky that stands in front of the screen with a dense disparity map, and the 23 line fix on the page: [references/web3d-engines-in-the-browser.md](references/web3d-engines-in-the-browser.md), section on a finished page.
 
+An immersive WebXR session shown on a flat 3D screen: the browser makes its two views, so they are fitted each frame to the person's limits from every pixel of the frame's depth with the screen plane free (the depth decoded with the projection the views carry, the limits the window's from the compositor), a page without depth shown flat and said, a headset's own eyes untouched (Gecko's puppet device as the control), the rig rows and the traps: [references/browser-immersive-session-on-a-3d-screen.md](references/browser-immersive-session-on-a-3d-screen.md).
+
 One WebGL or WebXR control proven in a container with a GPU through both routes, the image built from the published repository, what the browser declares, and the case where it cannot (a software compositor: two views painted flat and squeezed, nothing said), with the fix that tells the person and how a script-only change is proved without compiling the browser: [references/webgl-control-on-a-gpu-and-without.md](references/webgl-control-on-a-gpu-and-without.md).
 
 ## A game engine that draws its own frames (C#, OpenGL, Silk.NET)

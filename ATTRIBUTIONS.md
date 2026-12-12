@@ -2316,3 +2316,14 @@ The first build of a tracked room that shows the desktop's own windows rests on 
 - **The move of FilmCraft's 3D marks into craft-libs** was pointed out by **whatever-industries**, whose format audit (storytold/filmcraft#5730) and answer on storytold/filmcraft#500 placed the `st3d` box in `craft-media`.
 - **The box is Google's**, from the Spherical Video V2 RFC in google/spatial-media; the document names no authors, its history names **Dillon Cower**, **Robert Suderman**, **Vittorio Giovara**, **Aaron Colwell**, **Francois Cartegnie** and **sk-gg** (the right-left mode). Its injector, spatialmedia, was read to learn which values it writes.
 - **The proof files** were written by [FFmpeg](https://ffmpeg.org/) (the FFmpeg developers; Debian's 7.1.6 and 9.1 packages, run and not read, as craft-libs' clean-room rule asks).
+
+## KDE games through libkdegames
+
+The [stacked board study](#the-kde-stacked-board-study-order-444) supplies the KMahjongg board, renderer and theme credits.
+The [KDE Games community](https://games.kde.org/) and the Debian Qt/KDE Maintainers supply the games and packages used for the survey.
+Heiko Becker signed the four KDE release archives used here.
+Salvo 'LtWorf' Tomaselli and Aurélien COUDERC contributed Debian packaging.
+
+* [KMines](https://invent.kde.org/games/kmines/-/blob/v26.08.2/src/main.cpp) credits Nicolas Hadacek, Mauricio Piacentini, Dmitry Suzdalev, Andreas Zehender, Mikhail Kourinny, Thomas Capricelli and Brian Croom.
+* [KDiamond](https://invent.kde.org/games/kdiamond/-/blob/v26.08.2/src/main.cpp) credits Stefan Majewsky, Paul Bunbury, Eugene Trounev, Felix Lemke and Jeffrey Kelling.
+* [Klickety and the KSame mode](https://invent.kde.org/games/klickety/-/blob/v26.08.3/src/main.cpp) credit Nicolas Hadacek, Ni Hui, Dan Hill, Marcus Kreutzberger, Henrique Pinto and Johann Ollivier Lapeyre.

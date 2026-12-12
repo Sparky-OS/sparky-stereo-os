@@ -137,6 +137,7 @@ As in the general skill, plus:
 ## A stacked board inside a game window
 
 [A 2D game's stacked board at depth](references/stacked-game-board.md) traces the shared drawing routes, the parent transform and the stereo pointer before a board is ported.
+[KDE games through libkdegames](references/kde-games.md) covers the survey, child sprites, one layer of pieces and the controls for a flat board.
 
 ## A 3D area at a fractional scale
 

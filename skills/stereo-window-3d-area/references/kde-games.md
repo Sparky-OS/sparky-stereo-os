@@ -61,6 +61,49 @@ Keep the original two-argument symbol and Board layout for programs already usin
 | [Kollision](https://invent.kde.org/games/kollision/-/tree/v26.08.3/src) | Vertical gradient | Player and other Ball items | Message items and status bar |
 | [KSpaceDuel](https://invent.kde.org/games/kspaceduel/-/tree/v26.08.3/src) | Star field | SimpleSprite family including ships and sun | Round messages and player panels |
 | [Picmi](https://invent.kde.org/games/picmi/-/tree/v26.08.2/src) | Background, cell frames, dividers and row and column highlights | GameCellItem marks | Clues with their backing strips, overview, pause banner and status bar |
+| [Bomber](https://invent.kde.org/games/bomber/-/tree/v26.08.3/src) | Sky brush | KGameRenderedItem sprites including buildings | Tagged overlay and status bar |
+| [KTuberling](https://invent.kde.org/games/ktuberling/-/tree/v26.08.3) | Playground SVG including the printed palette | Movable ToDraw stamps | Toolbar and playground chooser |
+| [Kigo](https://invent.kde.org/games/kigo/-/tree/v26.08.2/src) | GameScene background, grid and coordinate markings | Stone and placement pixmaps | Popup, turn and move list |
+| [Konquest](https://invent.kde.org/games/konquest/-/tree/v26.08.3/src) | MapScene background and grid | PlanetItem including its painted markings | PlanetInfoItem and player controls |
+| [KFourInLine](https://invent.kde.org/games/kfourinline/-/tree/v26.08.2/src) | Grid, decoration and reflection | PieceSprite and IntroSprite | ScoreSprite and children, launch buttons, hints, arrows and winning indicators |
+
+**An idle board stays flat after a slow start.**
+Trace the lifetime of the child and its limits listener.
+A timer used to call fail() after 1500 ms, destroying the surface that would receive the answer.
+Check the compositor's registry for the required manager version, then let the declaration library bind on Qt's queue.
+On `-ENODATA` leave the original view visible and keep the listener on the unbuffered child.
+Its callback schedules the first pair even without input or another scene repaint.
+Version 6 sends the output width just before each limits event.
+Keep a visible notice for missing support.
+To reproduce, delay delivery to the board alone, including reads of the cached value.
+Capture both eyes before releasing the real callback and compare them with the published field.
+Then compare the entire field with an ordinary stereo run.
+Check the status bar separately since Stereo Union can already shift a difficulty selector.
+
+**A measurement passes while a coordinate disappears.**
+Look at both outside columns at the larger limits.
+In Kigo the grid and stones matched their predictions, but the row numbers began closer to the edge than the shift of the board.
+Compare the scene centre with the visible clip centre in scene coordinates.
+Move both columns inward by that absolute difference in both eyes, retaining the grid disparity.
+Use zero inset on the ordinary view. Check the ink of every digit in both columns.
+
+**The opposite edge appears at the side of the board.**
+KFourInLine uses a scene-sized texture brush. Filling beyond the scene tiles it.
+The abrupt change in the pale background lines identifies the repeat.
+Reflect the current brush around the exposed edge, as for Picmi's background item.
+Compare the newly exposed strip with the adjacent pixels in reverse order.
+
+**A stamp moves by more than its predicted shift.**
+In KTuberling the palette and the target are part of the same SVG.
+Replaying absolute pointer coordinates can pick a different stamp or hit a different point in the shifted playground.
+Compare the placed object with the original in each eye.
+Load the same saved playground in each process to fix the stamp's scene position.
+The file stores the theme name and each stamp's position, element ID and stacking order.
+
+**Check what sits above the viewport.**
+In KBlackBox the Done button and score are child widgets of KBBScalableGraphicWidget.
+Inspect their parents before attaching a board.
+An opaque child over the viewport can cover controls which never enter the scene item list.
 
 **A ball changes course with the same deal and tick count.**
 Compare both ball centres at the opening and after several ticks.

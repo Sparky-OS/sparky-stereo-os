@@ -4,6 +4,9 @@ Symptom first: in the stereo browser, a WebXR page in the flat display (an `inli
 The person's depth limits are one setting, for the screen, in pixels of a view as wide as the output (Daniel, 2026-11-19: "one separation setting, centralized, tailored TO THE SCREEN not to the element size").
 A window's, canvas's or buffer's width is only a unit conversion: limit x output width / 1920 x buffer width / shown width.
 
+For the later inline test use `?mode=inline&near=0.4`, then repeat with `&nodepth=1`.
+[The inline session](../../stereo-two-cameras/references/browser-immersive-session-on-a-3d-screen.md#inline-stereo) covers the fit, both hidden geometry overrides and the CSS use counter generator.
+
 ## What the code did (Waterfox 6.7.5, browser +stereo3d15)
 
 `XRSession::GetWindowViews` (dom/vr/XRSession.cpp, patch 0003, later text from 0013) set the eyes' separation to `mFlatDepth.mSunkPx / 1920.0 * windowWidth`, `windowWidth` being the canvas's width in millimetres at the primary screen's dpi.
@@ -18,7 +21,7 @@ Read the code's other places before changing one: CSS depth (`width` is the outp
 The page records the session's views (projection and view matrices) and the framebuffer size in `data-` attributes, so a prediction needs no knowledge of the code under test.
 
 Run, in the rig of [stereo-proof-rig](../../stereo-proof-rig/SKILL.md) with the browser started as `sparky-stereo-browser --marionette -remote-allow-system-access --profile P --new-instance` (`--kiosk` for the full-screen case, `-width 960 -height 1000` for the window) and the page served from a local `http.server`: case `xrinline` (or `xrtilt` for the immersive session) in a fresh Stereo KWin session on a 1920x1080 virtual output in its side-by-side twin, once with `kiosk=1` (full screen) and once with `kiosk=0 w=960` (a window about half as wide); capture with ScreenShot2.
-`scripts/webxr-flat-measure.py CASEDIR` (a folder with `pair2.png`, the ScreenShot2 capture, and `result.json`, the page's `data-` attributes and its rectangle) finds each colour's centroid in the left and right half of the capture; the separation on the screen is right minus left (positive: behind the screen) and the prediction is from the recorded views, `(xr - xl) / 2 * eyeWidth`.
+`scripts/webxr-flat-measure.py CASEDIR` (a folder with `pair2.pns` or the raw `pair2.png` from ScreenShot2, and `result.json`, the page's `data-` attributes and its rectangle) finds each colour's centroid in the left and right half of the capture; the separation on the screen is right minus left (positive: behind the screen) and the prediction is from the recorded views, `(xr - xl) / 2 * eyeWidth`.
 
 Measured, whole pixels (the eye picture is drawn without antialiasing, so each marker's edge snaps to a pixel: read the far point to within one pixel; the views' own prediction is in the last column). The limit is 10 px at 1920 wide on the rig's virtual output.
 

@@ -45,7 +45,7 @@ Read the committed file back through the format reader.
 ## Save a correction without recompressing an existing JPS or MPO
 
 With stereo-layer 1.17.5, call `Stereo::Picture::saveCorrection(path, options)` from the person's accepted **Save to file** action.
-Use the returned `success` / `error`; clear the application's per-file correction only after success, then reload with default options.
+Use the returned `success` / `error`; clear the application's per-file correction only after success, then reload with default options: read the file again, never the bytes read before the save ([the picture after the save](correction-into-png-and-the-reload.md#the-picture-after-a-save)). A PNG takes the same call since 1.24.1 ([a correction saved into a PNG](correction-into-png-and-the-reload.md)).
 Loading never saves.
 Applications construct no descriptor bytes.
 

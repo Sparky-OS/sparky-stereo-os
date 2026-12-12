@@ -10,11 +10,14 @@
 #         | c9 (C9 alone over the image: continuation 9's packages over the published set, which carries the staged set
 #           of the earlier continuations since round r1211a)
 #         | c9probe (c9, then PROBE: a probe's root/ laid over the guest's root, its libspa-*.so over the installed ones)
+#         | c12 (c9probe, then C12: continuation 12's packages over continuation 11's, which are given as PROBE)
 #   ROW   a script in rows/ (rows/ROW.sh), run as root in the guest; SECONDS its limit (default 300)
 # Environment: DOCKER_HOST, GUEST (guest-build.sh's output), IDS (file for container ids), PREFIX (default cm682b-), and the
-# set folders STAGE, KAMOSO61, HELD, PROBE, NEXT, C7, C8, C9 (host folders of .deb files, shared read only), X32 (a folder a row
-# reads, never installed: the 32-bit client and its runtime packages, rows/client32.sh), and CAMERAS (2 gives the guest
-# a second controller for a second camera, which rows plug in themselves: guest/gadget.sh plug 1).
+# set folders STAGE, KAMOSO61, HELD, PROBE, NEXT, C7, C8, C9, C12 (host folders of .deb files, shared read only), X32 (a folder a
+# row reads, never installed: the 32-bit client and its runtime packages, rows/client32.sh), DBG (a folder of debug-symbol
+# packages, never installed by the setup: a row that runs a program under gdb installs those matching the installed
+# versions, rows/kamosoeffect.sh), and CAMERAS (2 gives the guest a second controller for a second camera, which rows plug
+# in themselves: guest/gadget.sh plug 1).
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 RUN=$(readlink -f "${1:?run folder}"); SET=${2:?set}; shift 2
@@ -29,12 +32,13 @@ c7) printf 'stage\nkamoso61\nnext\nc7\n' >"$RUN/set.list" ;;
 c8) printf 'stage\nkamoso61\nnext\nc8\n' >"$RUN/set.list" ;;
 c9) printf 'c9\n' >"$RUN/set.list" ;;
 c9probe) printf 'c9\nprobe\n' >"$RUN/set.list" ;;
+c12) printf 'c9\nprobe\nc12\n' >"$RUN/set.list" ;;
 *) echo "unknown set $SET" >&2; exit 2 ;;
 esac
 export RUN
 # the whole kit, before the guest starts (kit-check.sh names what is missing)
 bash "$here/kit-check.sh" "$@" || exit 2
-export SET_stage=${STAGE:-} SET_kamoso61=${KAMOSO61:-} SET_held=${HELD:-} SET_probe=${PROBE:-} SET_next=${NEXT:-} SET_c7=${C7:-} SET_c8=${C8:-} SET_c9=${C9:-} SET_x32=${X32:-}
+export SET_stage=${STAGE:-} SET_kamoso61=${KAMOSO61:-} SET_held=${HELD:-} SET_probe=${PROBE:-} SET_next=${NEXT:-} SET_c7=${C7:-} SET_c8=${C8:-} SET_c9=${C9:-} SET_c12=${C12:-} SET_x32=${X32:-} SET_dbg=${DBG:-}
 echo "${CAMERAS:-1}" >"$RUN/cameras"
 stop() { bash "$here/guest-run.sh" stop >>"$RUN/rig.log" 2>&1 || true; }
 trap stop EXIT

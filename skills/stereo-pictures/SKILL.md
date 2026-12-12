@@ -51,6 +51,7 @@ The general [`sparky-stereo`](../sparky-stereo/SKILL.md) skill comes first; a vi
 - Test pictures with LEFT in the left view and RIGHT in the right view, in every format and order: MPO, JPS with and without the `_JPSJPS_` block, JPS saved in both orders, plain side by side and top and bottom.
 - For readers and writers: the views read back byte for byte or pixel for pixel by a second program, and the eye order correct.
 - For viewers: both eyes captured, LEFT in the left eye, one declaration on the picture's area, the window's 2D parts identical in both eyes, and the 2D control against the distribution's build.
+- For a viewer's file properties (size, ratio): an MPO the edition wrote (no Exif, no comment) beside a camera's MPO and a JPEG with and without metadata, with ExifTool installed and without it: Showfoto said "Dimensions 0x0" for the first kind only with ExifTool ([lessons, row 748](references/lessons-2026-11.md#row-748-2026-12-12-showfotos-dimensions-0x0-for-an-mpo)).
 
 ## A screenshot of a 3D screen
 

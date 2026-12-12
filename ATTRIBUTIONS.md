@@ -2316,3 +2316,54 @@ The first build of a tracked room that shows the desktop's own windows rests on 
 - **The move of FilmCraft's 3D marks into craft-libs** was pointed out by **whatever-industries**, whose format audit (storytold/filmcraft#5730) and answer on storytold/filmcraft#500 placed the `st3d` box in `craft-media`.
 - **The box is Google's**, from the Spherical Video V2 RFC in google/spatial-media; the document names no authors, its history names **Dillon Cower**, **Robert Suderman**, **Vittorio Giovara**, **Aaron Colwell**, **Francois Cartegnie** and **sk-gg** (the right-left mode). Its injector, spatialmedia, was read to learn which values it writes.
 - **The proof files** were written by [FFmpeg](https://ffmpeg.org/) (the FFmpeg developers; Debian's 7.1.6 and 9.1 packages, run and not read, as craft-libs' clean-room rule asks).
+
+## KDE games through libkdegames
+
+The [stacked board study](#the-kde-stacked-board-study-order-444) supplies the KMahjongg board, renderer and theme credits.
+The [KDE Games community](https://games.kde.org/) and the Debian Qt/KDE Maintainers supply the games and packages used for the survey.
+Heiko Becker signed the four KDE release archives used here.
+Salvo 'LtWorf' Tomaselli and Aurélien COUDERC contributed Debian packaging.
+
+* [KMines](https://invent.kde.org/games/kmines/-/blob/v26.08.2/src/main.cpp) credits Nicolas Hadacek, Mauricio Piacentini, Dmitry Suzdalev, Andreas Zehender, Mikhail Kourinny, Thomas Capricelli and Brian Croom.
+* [KDiamond](https://invent.kde.org/games/kdiamond/-/blob/v26.08.2/src/main.cpp) credits Stefan Majewsky, Paul Bunbury, Eugene Trounev, Felix Lemke and Jeffrey Kelling.
+* [Klickety and the KSame mode](https://invent.kde.org/games/klickety/-/blob/v26.08.3/src/main.cpp) credit Nicolas Hadacek, Ni Hui, Dan Hill, Marcus Kreutzberger, Henrique Pinto and Johann Ollivier Lapeyre.
+
+The other games examined for their drawing paths credit the following authors in their application records (`addAuthor` and Kajongg's board header).
+
+* [bomber](https://invent.kde.org/games/bomber) by John-Paul Stanford, Mehmet Emre.
+* [bovo](https://invent.kde.org/games/bovo) by Aron Boström.
+* [granatier](https://invent.kde.org/games/granatier) by Mathias Kraus.
+* [kajongg](https://invent.kde.org/games/kajongg) by Wolfgang Rohdewald.
+* [kapman](https://invent.kde.org/games/kapman) by Alexandre Galinier, Nathalie Liesse, Ömer Fadıl USTA, Pierre-Benoit Besse, Romain Castan, Thomas Gallinari.
+* [katomic](https://invent.kde.org/games/katomic) by Andreas Wuest, Dmitry Suzdalev, Stephan Kulow, Cristian Tibirna.
+* [kblackbox](https://invent.kde.org/games/kblackbox) by Nicolas Roffet, Robert Cimrman.
+* [kblocks](https://invent.kde.org/games/kblocks) by Mauricio Piacentini, Dirk Leifeld, Zhongjie Cai.
+* [kbounce](https://invent.kde.org/games/kbounce) by Stefan Schimanski, Sandro Sigala, Benjamin Meyer, Tomasz Boczkowski.
+* [kbreakout](https://invent.kde.org/games/kbreakout) by Fela Winkelmolen, Eugene Trounev, Sean Wilson.
+* [kfourinline](https://invent.kde.org/games/kfourinline) by Martin Heni, Johann Ollivier Lapeyre, Eugene Trounev, Benjamin Meyer.
+* [kgoldrunner](https://invent.kde.org/games/kgoldrunner) by Ian Wadham, Marco Krüger.
+* [kigo](https://invent.kde.org/games/kigo) by Sascha Peilicke (saschpe).
+* [killbots](https://invent.kde.org/games/killbots) by Parker Coates.
+* [kiriki](https://invent.kde.org/games/kiriki) by Albert Astals Cid.
+* [kjumpingcube](https://invent.kde.org/games/kjumpingcube) by Matthias Kiefer, Benjamin Meyer.
+* [klines](https://invent.kde.org/games/klines) by Roman Merzlyakov, Roman Razilov, Dmitry Suzdalev.
+* [knavalbattle](https://invent.kde.org/games/knavalbattle) by Paolo Capriotti, Nikolas Zimmermann, Daniel Molkentin, Kevin Krammer.
+* [knetwalk](https://invent.kde.org/games/knetwalk) by Andi Peredri, Thomas Nagy, Ashwin Rajeev.
+* [knights](https://invent.kde.org/games/knights) by Alexander Semke, Miha Čančula.
+* [kolf](https://invent.kde.org/games/kolf) by Stefan Majewsky, Jason Katz-Brown, Niklas Knutsson, Rik Hemsley, Timo A. Hummel.
+* [kollision](https://invent.kde.org/games/kollision) by Paolo Capriotti, Dmitry Suzdalev.
+* [konquest](https://invent.kde.org/games/konquest) by Russ Steffen.
+* [kpat](https://invent.kde.org/games/kpat) by Paul Olav Tvete, Mario Weilguni, Matthias Ettrich, Rodolfo Borges, Peter H. Ruegg, Michael Koch, Marcus Meissner, Tom Holroyd, Stephan Kulow, Erik Sigra, Josh Metzler, Maren Pakura, Inge Wallin, Simon Hürlimann, Parker Coates, Shlomi Fish, Michael Lang.
+* [kreversi](https://invent.kde.org/games/kreversi) by Mario Weilguni, Inge Wallin, Dmitry Suzdalev.
+* [kshisen](https://invent.kde.org/games/kshisen) by Frederik Schwarzer, Dave Corrie, Mario Weilguni.
+* [ksirk](https://invent.kde.org/games/ksirk) by Gaël de Chalendar aka Kleag, Nemanja Hirsl, Robin Doer, Albert Astals Cid, Michal Golunski (Polish translation), Anthony Rey, Benjamin Lucas, Benjamin Moreau, Gaël Clouet, Guillaume Pelouas, Joël Marco, Laurent Dang, Nicolas Linard, Vincent Sac.
+* [ksnakeduel](https://invent.kde.org/games/ksnakeduel) by Matthias Kiefer, Benjamin Meyer, Stas Verberkt.
+* [kspaceduel](https://invent.kde.org/games/kspaceduel) by Andreas Zehender, Branan Riley.
+* [ksquares](https://invent.kde.org/games/ksquares) by Matt Williams.
+* [ksudoku](https://invent.kde.org/games/ksudoku) by Francesco Rossi, Johannes Bergmeier, Ian Wadham, Mick Kappenburg.
+* [ktuberling](https://invent.kde.org/games/ktuberling) by Albert Astals Cid, Éric Bischoff.
+* [kubrick](https://invent.kde.org/games/kubrick) by Ian Wadham.
+* [lskat](https://invent.kde.org/games/lskat) by Martin Heni, Eugene Trounev, Benjamin Meyer.
+* [palapeli](https://invent.kde.org/games/palapeli) by Stefan Majewsky.
+* [picmi](https://invent.kde.org/games/picmi) by Jakob Gruber.
+* [skladnik](https://invent.kde.org/games/skladnik) by Shlomi Fish, Lukasz Kalamlacki, Anders Widell.

@@ -1,0 +1,111 @@
+# KDE games through libkdegames
+
+## Find the board
+
+1. Read `apt-cache show kdegames` on Debian testing, including Recommends.
+   Record the selected versions with `apt-cache policy` and the sources with `dpkg-query -W`.
+   For each edition build check the published Sources index, the source package's patch series and changelog before comparing the recipe.
+2. Follow the main window's central widget to the scene and the routine which identifies a piece under the pointer.
+   Look for `QGraphicsView`, `QQuickWidget`, a widget's `paintEvent` and `QOpenGLWidget` separately.
+   [KGameRenderer](https://invent.kde.org/games/libkdegames/-/tree/v26.08.3/src) provides artwork to several of these routes.
+   Its presence says nothing about which item owns a layer.
+3. Start each game in a fresh [proof rig](../../stereo-proof-rig/SKILL.md) on a virtual stereo output.
+   Check the selected mode, KWin's active window, both ScreenShot2 views and the Wayland objects carrying `set_content`.
+   Compare a patch on an identifiable piece separately from the title, toolbar, message and ground.
+   Mark welcome pages and dialogs as such.
+   Repeat the measurement with the published packages and on a 2D output.
+
+## One layer of pieces
+
+Follow [the stacked board](stacked-game-board.md) for the original complete stack and for a game which already supplies several levels.
+For one layer, call `KGameGraphicsViewRenderer::attachBoard` once after putting the view in its main window.
+Its Board argument supplies two callbacks.
+
+* `isPiece` tests the game's actual item or state.
+  The renderer walks the parents too, so one answer covers the face, highlight and decorations.
+  In [KMines](https://invent.kde.org/games/kmines/-/tree/v26.08.2/src) a covered CellItem is a piece and a revealed cell belongs to the ground.
+  In [KDiamond](https://invent.kde.org/games/kdiamond/-/tree/v26.08.2/src) Diamond includes the selection marker.
+  In [Klickety](https://invent.kde.org/games/klickety/-/tree/v26.08.3/src) Piece owns its highlighter and its boundary lines.
+* `paintGround` calls the current scene's background painter.
+  Leave this callback empty for a scene with a background brush like KMines.
+  Use a live scene lookup for games which replace the scene on a new game.
+
+The board occupies one declared child surface.
+The ground uses the sunk limit and the single piece layer uses the popped limit.
+The last piece disappearing leaves only the ground.
+For a real 3D scene use [two cameras](../../stereo-two-cameras/SKILL.md).
+For Qt Quick use the item's own depth route.
+Controls retain their normal drawing and the three board options appear only on a stereo output.
+
+## Traps
+
+**The window differs but the pieces coincide.**
+Stereo Union can already give controls depth.
+Read the window rectangle from KWin and locate the view's subsurface and its declaration in the Wayland trace.
+A registry bind alone proves nothing.
+Keep the published control and measure signed shifts relative to a feature in the same window.
+
+**The style reports a default platform plugin.**
+The game lacks the KDE session name or platform integration.
+Read its standard error, install the edition's plasma-integration in the rig, and start the client with the KDE session name and Union style.
+Check for depth events before comparing the pictures.
+
+**An empty desktop passes a pixel comparison.**
+The game has not mapped a window yet.
+Check the active client and caption before accepting the capture.
+Palapeli needed a longer startup interval than a small board.
+
+**The renderer refuses a board with child items.**
+The original layer painter rejected every parented item.
+Trace the parent links in the game and use the item's device transform and effective opacity in scene stacking order.
+Refuse graphics effects and child clipping which that traversal cannot draw correctly.
+
+**KScreen's mode comparison fails to compile.**
+The output header uses a defaulted equality operator and a three-way comparison.
+The compiler points to the header while building the board source.
+Apply the same private C++20 requirement as KMahjongg to the library target.
+
+**A new deal differs on a 2D display.**
+Check the game's random draw before attributing any changed pixels to stereo.
+Hold the deal fixed in the test process and keep the fixture out of the packages.
+Compare the entire window at the same clock value.
+
+**A cover matches in the left eye but the edge of the same cover disappears in the right.**
+Inspect a piece beside the border in both eyes, not only an interior piece.
+In KMines, `MineFieldItem` adds the borders after the cells.
+Their original rectangles do not overlap.
+Moving the border with the ground puts it over a nearer cell in one eye if the renderer simply preserves insertion order.
+Paint ground, pieces and messages in that order, keep scene order within each group and hit test the same list backwards.
+The existing layered API keeps the order supplied by its own scene.
+
+**The clock spoils a whole-screen comparison.**
+Locate the bounding box of the changed pixels.
+Klickety can advance the final seconds digit between captures even at the same delay after launch.
+Take a short sequence in each process and compare whole frames at the same displayed second.
+Keep every frame and report the matching indices.
+
+**The board stays flat when the display query fails.**
+An empty KScreen configuration, an absent output and a valid flat mode need distinct handling.
+Trace the result of `GetConfigOperation`, the screen name and the current mode.
+When enabled, surface a failed query through the same notice as a failed declaration.
+A confirmed flat output keeps the original game view.
+
+**The launcher or its panel is absent.**
+Inspect the actual file owners with `dpkg-query -S /usr/bin/kcmshell6 '*kcm_kscreen.so'`.
+On Debian each participating game needs both `libkf6kcmutils-bin` and `kscreen`.
+The library's link dependencies alone do not bring the launcher and panel.
+
+## Check the shared path
+
+Run `apt-cache policy libkdegames6-6 kmines kdiamond klickety` in the rig.
+Use the same published session for the control and the staged packages.
+For each game, retain a 2D capture, then a stereo capture and a second stereo capture after changing both limits in the rig.
+Capture each run with the proof rig's `capture.py pair.png` and log the game with `WAYLAND_DEBUG=client`.
+Follow `get_subsurface` to its child surface and the child's own `kde_stereo_content_v1` object.
+Require exactly one `set_content(3)` on that object.
+Use the active client rectangle to compare a textured patch in the control against both eyes, searching horizontal displacements on either side of zero.
+Require a unique match.
+At unit scale, a popped limit of four desktop pixels predicts two pixels right in the left eye and two left in the right.
+A sunk limit of ten predicts five left and five right for the ground.
+Doubling those limits in the test must double both offsets without resizing the board.
+A uniform background gives no measurable ground reference.

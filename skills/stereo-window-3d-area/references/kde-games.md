@@ -57,6 +57,54 @@ Keep the original two-argument symbol and Board layout for programs already usin
 | [Granatier](https://invent.kde.org/games/granatier/-/tree/v26.08.2/src) | Arena, fixed walls and background | Players, destructible blocks, bonuses, bombs and explosions | Timer, arena name, sidebar and overlay |
 | [KBlocks](https://invent.kde.org/games/kblocks/-/tree/v26.08.3/src) | SVG background and playfield frame | Field cells | Next piece, messages and status bar |
 | [KSquares](https://invent.kde.org/games/ksquares/-/tree/v26.08.3/src) | Background brush, dots and dotted guides | Played lines, line indicators, highlights and claimed squares | Player status and controls |
+| [KBounce](https://invent.kde.org/games/kbounce/-/tree/v26.08.3/src) | Field and finished walls | KBounceBall and growing KBounceWall | Overlay and status bar |
+| [Kollision](https://invent.kde.org/games/kollision/-/tree/v26.08.3/src) | Vertical gradient | Player and other Ball items | Message items and status bar |
+| [KSpaceDuel](https://invent.kde.org/games/kspaceduel/-/tree/v26.08.3/src) | Star field | SimpleSprite family including ships and sun | Round messages and player panels |
+| [Picmi](https://invent.kde.org/games/picmi/-/tree/v26.08.2/src) | Background, cell frames, dividers and row and column highlights | GameCellItem marks | Clues with their backing strips, overview, pause banner and status bar |
+
+**A ball changes course with the same deal and tick count.**
+Compare both ball centres at the opening and after several ticks.
+In KBounce a ball travelled the same distance in opposite directions across runs.
+KBounceBall::goForward can reverse the velocity on the first tick and the constructor leaves the two reflection flags unset.
+For a repeatable deal, hold the board before that tick and hold the status timer separately.
+Leave the original collision code in both packages. This check covers the opening positions.
+
+**The background has no horizontal landmark.**
+Read the brush construction. Kollision uses a linear gradient from top to bottom.
+Every horizontal offset can match the same pixels.
+In the fixture, observe the painter's horizontal translation when it fills the pair with that brush, subtracting one eye width for the right half.
+Leave the fill unchanged. Report this as a transform check and use the actual captured red and blue balls for the pixel measurements.
+Check a stationary label as well.
+
+**Every landmark passes but one eye has a grey edge.**
+Inspect Picmi at twice the depth limits.
+The background is a pixmap item starting at x = 0. Shifting the ground right leaves ten blank columns along the left side.
+Use the live item so a custom image stays current. Paint the reflected edge in the ground callback before drawing the original item.
+Compare the exposed columns against the reversed columns of the original background at both settings.
+Keep the overview and clues at the screen even though the miniature uses the same cell base class as the board.
+
+**The overlay test fails to compile.**
+Check the signature in KGameGraphicsViewRenderer.
+OverlayTest is a function pointer. A lambda capturing the view cannot convert to it.
+In KBounce the growing walls use QGraphicsPixmapItem too, so a pixmap type check alone would select the wrong objects.
+Mark the overlay at creation and use a captureless predicate to read that mark.
+Completed walls become part of the field texture in KBounceBoard::applyWallsOn.
+
+**An idle game changes between two flat captures.**
+Locate every differing pixel before comparing the applications.
+One 40 by 40 tile in Granatier contained all 478 changed pixels.
+PlayerItem::resurrect starts an independent 13-frame timeline on each player while the ready message is visible.
+Hold both timelines at their initial pose in the capture fixture and check that both holds ran.
+In Kapman, GameScene::updateSvgIds calls KapmanItem::update, which can restart its 32-frame timeline even before the first move.
+A fixed deal alone cannot control either animation.
+
+**The first block disappears from the search patch in one eye pair.**
+Inspect the whole well in both pictures.
+In KBlocks the piece had dropped one row by the time the pause key took effect.
+KBlocksSingleGame checks elapsed wall time through Utils::getMillisecOfNow.
+Hold the game's time in the fixture, leaving the compositor and toolkit clocks running.
+Check the hold in the control and staged runs, then repeat the full measurement.
+Keep these fixtures out of the packages. Compare the whole flat frame, including the affected area.
 
 **A dug brick lifts with the runner while a nugget stays behind.**
 Check the arguments of KGrRenderer::getTileItem and getSpriteItem.

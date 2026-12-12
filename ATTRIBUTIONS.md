@@ -1353,6 +1353,11 @@ Continuation 7 of row 682 (2026-12-11), cameras through PipeWire's video adapter
 - **WirePlumber**'s V4L2 monitor and component loader (George Kiagiadakis and Collabora; the V4L2 node hook by Ashok Sidipotu, as its file names him): the Camera page 0.1.7's hook follows the steps of WirePlumber's own, sits beside it through a component rule's `merge`, and is named under `monitors/` as WirePlumber's own component rules (`wireplumber.conf`, the `before` and `after` rules for hooks and monitors) expect.
 - **Kamoso** (Aleix Pol Gonzalez and Alex Fiestas, with the KDE contributors) and **GStreamer**'s camera bin (`wrappercamerabinsrc`): read for the device list Kamoso keeps (Video/Source devices meeting `video/x-raw`) and run on the rig with a photo, a video and an effect; not changed.
 
+Continuation 11 of row 682 (2026-12-12), Kamoso's recording loop and the 30 s freeze behind it, carries or changes these projects' work (the edition's patches carry their own headers):
+
+- **PipeWire**'s GStreamer source (`src/gst/gstpipewiresrc.c`, Wim Taymans and the PipeWire contributors): PipeWire +stereo3d12 carries **Viorel Cernateanu**'s 97699d70 of PipeWire's master, "gstpipewiresrc: do not restart the stream when the running caps still fit" (2026-08-15), unchanged and under his name as its author; the other pipewiresrc commits since 1.6.12 were read (Barnabás Pőcze, Elliot Chen, Robert Rosengren, Daniel Scally, Wim Taymans).
+- **Kamoso** (Aleix Pol Gonzalez and Alex Fiestas, with the KDE contributors): Kamoso +stereo3d3 changes how the edition's own patch puts the video action back after a refused start; upstream's own record of a refused start, KDE bug 471472, is named in the patch. **Qt Quick Controls**' action and button code (`qquickabstractbutton.cpp`, `qquickaction.cpp`, The Qt Company) was read for why the action toggled, and **Kirigami**'s passive notifications (Marco Martin) for the error the loop printed.
+
 These projects do not endorse the edition.
 
 ## Two views on Vulkan, followed and told (ORDER 573 and 574, 2026-11-15)

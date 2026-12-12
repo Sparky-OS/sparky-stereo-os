@@ -54,7 +54,7 @@ export C9=${C9:-/var/lib/sparky-lanes/camera-mode-682/stage-c9}
 C10=${C10:-/var/lib/sparky-lanes/camera-mode-682/stage-c10}
 # the 32-bit client and its runtime packages (client32/x32-prepare.sh makes the folder from the i386 build); read by
 # rows/client32.sh only
-export X32=${X32:-/var/lib/sparky-lanes/camera-mode-682/c9/x32}
+export X32=${X32:-/var/lib/sparky-lanes/camera-mode-682/c10/x32}
 PROBEB=${PROBEB:-/var/lib/sparky-lanes/camera-mode-682/c6/probe-b}
 # the whole kit first: every folder the guest reads, and every row the boots name (kit-check.sh)
 bash "$here/kit-check.sh" smoke probes modes rules page kamoso qtmeta convert unplug wpfallback client32 framesize streamoff \

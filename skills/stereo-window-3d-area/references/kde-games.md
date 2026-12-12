@@ -66,6 +66,7 @@ Keep the original two-argument symbol and Board layout for programs already usin
 | [Kigo](https://invent.kde.org/games/kigo/-/tree/v26.08.2/src) | GameScene background, grid and coordinate markings | Stone and placement pixmaps | Popup, turn and move list |
 | [Konquest](https://invent.kde.org/games/konquest/-/tree/v26.08.3/src) | MapScene background and grid | PlanetItem including its painted markings | PlanetInfoItem and player controls |
 | [KFourInLine](https://invent.kde.org/games/kfourinline/-/tree/v26.08.2/src) | Grid, decoration and reflection | PieceSprite and IntroSprite | ScoreSprite and children, launch buttons, hints, arrows and winning indicators |
+| [Kolf](https://invent.kde.org/games/kolf/-/tree/v26.08.3/src) | Grass, walls, cup and slope markings | Ball, putter and its guide | Player label, stroke indicator, editing handles and window controls |
 
 **An idle board stays flat after a slow start.**
 Trace the lifetime of the child and its limits listener.
@@ -92,6 +93,34 @@ KFourInLine uses a scene-sized texture brush. Filling beyond the scene tiles it.
 The abrupt change in the pale background lines identifies the repeat.
 Reflect the current brush around the exposed edge, as for Picmi's background item.
 Compare the newly exposed strip with the adjacent pixels in reverse order.
+
+**The course hides the turn message.**
+In Kolf start a Classic game at the original window size.
+Compare the entire status bar with the published view in each eye.
+The minimum size of the course can put the bottom of the viewport below the central widget.
+A Wayland subsurface positioned with the full viewport size then paints over the message.
+Use the bounding rectangle of the viewport's visible region for a rectangular board.
+Place the child at that rectangle's origin in the window and translate the painter back by the local origin after clipping each eye.
+Leave the original input coordinates and 2D widget alone.
+This handles a rectangular crop only.
+Check both sides of the turf too.
+The grass at the left can reappear on the right when a scene brush repeats.
+Reflect that edge as in KFourInLine.
+Classic has a sand trap starting at scene x = −49.
+Compare the reflected grass above the trap and the overlapping sand strip at the two limit settings separately.
+Hold only the main window at its opening client size in the fixture.
+Kolf can request several heights as the score table loads.
+An application-wide size rule can also resize the New Game dialog and move its buttons.
+Keep the slope grade and arrows with the terrain so that the cup still covers the grade at its centre.
+
+**A second play area opens in a tool window.**
+In [Palapeli](https://invent.kde.org/games/palapeli/-/tree/v26.08.2/src) start a puzzle and press C to create a piece holder.
+Check the window list alongside `window/pieceholder.cpp` and `engine/gameplay.cpp`.
+A holder has its own view and scene where the player can move and join pieces.
+The board's menu and notices require a QMainWindow, while a holder is itself a top-level view.
+A complete integration would share the main window's controls with each holder and give each view its own child and output limits.
+Test moving and joining pieces in both directions.
+The preview is a separate reference picture.
 
 **A stamp moves by more than its predicted shift.**
 In KTuberling the palette and the target are part of the same SVG.

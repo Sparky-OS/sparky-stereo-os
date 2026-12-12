@@ -43,6 +43,7 @@ No program has to know a headset exists.
 - **Flat stereo content** (a 3D film, a stereo photo, a 3D window) appears on a virtual screen in front of the viewer, each eye seeing its own view.
 - **360 and VR180 video** carries its projection in the stream (`sv3d` in MP4, mpv's `demux-projection`); in a headset the viewer looks around by turning their head, on the other registered outputs by the mouse, from the same file ([`stereo-video`](../stereo-video/SKILL.md)).
 - **The phone viewer** (Cardboard-style lenses) is the cheapest headset: the same output filter with the phone's lens correction, the picture streamed from the PC.
+- **A tethered PC headset** (Windows Mixed Reality, Vive, Index, Rift) is a display the kernel marks non-desktop, which today only a VR runtime can lease: what it takes to make it a still 3D screen of the desktop is in [`drivers`, a PC headset as a display](../drivers/references/pc-headset-as-a-display.md).
 
 ## What open software exists today
 

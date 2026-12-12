@@ -135,6 +135,12 @@ Stereo KWin chooses the side by side (full) twin of that mode by itself for glas
 An entry needs a real EDID from a public record or an owner, each mode's EDID recorded as its own state, and its proof in a VKMS guest on the edition's own kernel, red on the KWin without it.
 The recipe, the identity table and its checker, the proof per pair of glasses, the traps and the glasses known so far: [references/usb-c-sbs-glasses.md](references/usb-c-sbs-glasses.md).
 
+## A PC headset as a display
+
+A tethered PC headset (Windows Mixed Reality, Vive, Index, Rift, PlayStation VR and the others Monado drives) is a non-desktop connector when one of the kernel's three rules says so: its quirk table, Microsoft's vendor block for head-mounted displays, or DisplayID 2.0's primary use.
+Stereo KWin then offers it only for leasing, so Display Settings never shows it; a headset no rule catches (the VIVE Cosmos) comes up as an ordinary monitor, one picture across both lenses.
+The two lists compared at their sources, what each family needs before it can be a still 3D screen (a desktop on the connector, a twin for square eyes, a turned panel, a power-up over USB, the lens correction), how a headset's EDID is read on any kernel and put on a VKMS connector under KWin, and the traps: [references/pc-headset-as-a-display.md](references/pc-headset-as-a-display.md).
+
 ## A known screen's colour profile (row 688, 2026-12-09)
 
 A screen that declares no colours of its own in its EDID (the MacBookPro9,2's LG panel declares zeros) gets the colour profile the edition saved for it from a record of the hardware layer, `sparky-stereo-hardware/display-profiles/*.json`, matched by the EDID's maker, product code, name or hash, and optionally by the machine's DMI product name and a built-in panel; Stereo KWin reads it at the screen's first configuration.

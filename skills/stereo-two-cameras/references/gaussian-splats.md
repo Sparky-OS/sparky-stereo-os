@@ -462,6 +462,27 @@ Record the source hashes separately from each training result.
 For a candidate record its name, author, role, format, byte count, licence, redistribution clause, publisher URL and account requirement.
 Check the publisher's terms for each artifact before including it.
 
+### Opening and adding examples
+
+File → Open an example uses the existing dataset and viewer requests.
+The installed `/usr/share/spirula-studio/examples/duck.ply` is a new 300-step training with a cap of 6,000.
+It has 5,326 splats.
+Its sibling folder `duck/` holds the camera file, images and seed.
+Training preparation creates the first free `~/Spirula-Duck-N` and opens that copy.
+No network connection is needed for either action.
+
+For a packaged example, keep the data outside Git and put the checked archive in the Debian source closure.
+The composer takes `SPIRULA_DUCK` from a previous source package's `debian/duck.tar.xz`.
+When replacing it, update its digest, the package copyright, the translations, this attribution record and the chooser together.
+Check the hashes of all 18 inputs in the installed tree and the copy.
+A new training can differ from its predecessor even when the inputs match.
+
+For an external example use the [on-request data checks](../../edition-packaging/references/licensed-data-at-install.md#scene-data-and-processing-profiles).
+The chooser opens the Stereo APTus card for La Sarraz by mini99.
+Only a verified file at `/var/cache/sparky-aptus-stereo-appcenter/la-sarraz.ply` can be opened from this chooser.
+Test the initial view through the actual viewer before choosing a scene.
+A successful parse can still leave the viewer looking at an unrecognisable part of a scan.
+
 ## A showcase without diagnostic marks
 
 Use the installed program and edition theme in a full private Plasma session, keeping Daniel's default limits and inactive-window translucency. Focus the model's window, leave About this System readable beside it, and capture the whole compositor pair. A procedural scene needs its generated inputs and credit, not outside media.

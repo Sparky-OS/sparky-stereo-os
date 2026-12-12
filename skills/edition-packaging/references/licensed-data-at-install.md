@@ -180,3 +180,12 @@ Check which front end shows the byte count, publisher, licence and metered warni
 Verify the publisher's file against a pinned digest in a temporary location before moving it into place.
 Exercise offline, metered, mismatched digest and successful requests separately.
 Check that a failed request leaves an existing good copy intact and that the default apt plan brings in no optional data or entry tools.
+
+- **Symptom.** A download works from a media card, but its size and metered warning are missing or its direct package page cannot open.
+  **Cause.** The early download action checked an archive digest. Its original catalogue row had no size or version. The size notice covered application images and vendor trees, and the direct page route only recognised native programs and processing profiles outside the main pages.
+  **How found.** Trace both URIs through `catalogue.route`, `mainpages.request`, `actions/entry` and `downloads_note`. Check what the installed pages display before their action links.
+  **Fix.** Give the scene its publisher URL at an immutable revision, byte count, version, SHA-256, author, licence and source links. Reuse the existing download action, the install notice reader and its NetworkManager policy. Put the same facts on the direct page and the media card. An ordinary open must never trigger a transfer.
+- **Symptom.** A failed refresh could leave someone unsure whether the previous example is usable.
+  **Cause.** A failed connection and a changed publisher file require different remedies. The curl status only describes the transfer.
+  **How found.** Run the installed action without a network and with a deliberately incorrect catalogue digest in a disposable layer. Hash the previous file before and after the failure.
+  **Fix.** Download in a fresh private directory on the destination filesystem, limit the transfer size and check both size and digest before atomic replacement. Distinguish connection, transfer, storage and integrity errors in the person's language. In the La Sarraz test, curl returned 6 offline. A real 230,640,675-byte response with a wrong pin left the previous good file intact and no partial file. The matching response installed correctly. A metered NetworkManager fixture displayed the warning before the direct page's download button in all ten edition languages.

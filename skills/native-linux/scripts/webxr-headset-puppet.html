@@ -1,0 +1,61 @@
+<!doctype html><html><head><meta charset="utf-8"><title>xrhmd</title>
+<style>html,body{margin:0;background:#f4f1ea;font:16px sans-serif;color:#222}canvas{width:800px;height:450px;display:block;margin:20px 40px}
+#immersive{position:fixed;left:2px;top:2px;z-index:9;font-size:14px}</style></head>
+<body><canvas id="c" width="800" height="450"></canvas>
+<p style="margin:10px 40px"><button id="immersive" hidden>Enter 3D</button> <span id="status">checking</span></p>
+<script type="module">
+// Row 760's headset control: Gecko's own puppet device (dom.vr.puppet.enabled; VRServiceTest.webidl, VRMockDisplay::Create
+// names it "Puppet HMD") stands in for a real headset. Its eyes are set here (an asymmetric field of view and a 64 mm eye
+// distance), the page enters an immersive-vr session and records the views the browser gives, with the same scene as xrwall.
+const c = document.getElementById("c"), gl = c.getContext("webgl2", { antialias: false, depth: true, xrCompatible: true });
+const d = document.documentElement.dataset;
+const st = document.getElementById("status"), btn = document.getElementById("immersive");
+try {
+  const t = navigator.requestVRServiceTest();
+  const m = t.getVRDisplay();
+  m.create();
+  m.setEyeFOV("left", 45, 40, 45, 50); m.setEyeFOV("right", 45, 50, 45, 40);
+  m.setEyeOffset("left", -0.032, 0, 0); m.setEyeOffset("right", 0.032, 0, 0);
+  m.setEyeResolution(1000, 1000);
+  m.setConnected(true); m.setMounted(true);
+  m.setPose(new Float32Array([0, 0, 0]), null, null, new Float32Array([0, 0, 0, 1]), null, null);
+  t.commit();
+  t.run().then(() => { d.puppetRun = "1"; }, e => { d.puppetRun = "error " + e; });
+  d.puppet = "1";
+} catch (e) { d.puppet = "error " + e; }
+const VS = `#version 300 es
+in vec3 pos; uniform mat4 pv; void main(){ gl_Position = pv * vec4(pos, 1.0); }`;
+const FS = `#version 300 es
+precision highp float; uniform vec3 col; out vec4 o; void main(){ o = vec4(col, 1.0); }`;
+const sh = (k, s) => { const x = gl.createShader(k); gl.shaderSource(x, s); gl.compileShader(x); return x; };
+const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(p);
+const loc = { pos: gl.getAttribLocation(p, "pos"), pv: gl.getUniformLocation(p, "pv"), col: gl.getUniformLocation(p, "col") };
+function quad(x, y, z, h, rgb) { return { rgb, v: [x - h, y - h, -z, x + h, y - h, -z, x + h, y + h, -z, x - h, y - h, -z, x + h, y + h, -z, x - h, y + h, -z] }; }
+const objs = [quad(0, 0, 20, 80, [0.5, 0.5, 0.52]), quad(3, 0, 19.98, 0.6, [0, 1, 0]), quad(-0.1, 0, 1, 0.03, [1, 0, 0])];
+for (const o of objs) { o.b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, o.b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(o.v), gl.STATIC_DRAW); }
+function draw(pv) { gl.useProgram(p); gl.enable(gl.DEPTH_TEST); gl.uniformMatrix4fv(loc.pv, false, pv);
+  for (const o of objs) { gl.bindBuffer(gl.ARRAY_BUFFER, o.b); gl.enableVertexAttribArray(loc.pos); gl.vertexAttribPointer(loc.pos, 3, gl.FLOAT, false, 0, 0); gl.uniform3fv(loc.col, o.rgb); gl.drawArrays(gl.TRIANGLES, 0, 6); } }
+function mul(a, b) { const o = new Float32Array(16); for (let cc = 0; cc < 4; cc++) for (let r = 0; r < 4; r++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + r] * b[cc * 4 + k]; o[cc * 4 + r] = s; } return o; }
+await new Promise(r => setTimeout(r, 1500));
+const ok = navigator.xr ? await navigator.xr.isSessionSupported("immersive-vr").catch(() => false) : false;
+d.xrOffered = ok ? "1" : "0"; st.textContent = ok ? "immersive-vr offered" : "no immersive session"; btn.hidden = !ok;
+btn.addEventListener("click", async () => {
+  try {
+    const s = await navigator.xr.requestSession("immersive-vr"); await gl.makeXRCompatible();
+    const layer = new XRWebGLLayer(s, gl, { antialias: false, depth: true });
+    s.updateRenderState({ baseLayer: layer, depthNear: 0.1, depthFar: 300 });
+    const space = await s.requestReferenceSpace("local"); d.session = "1"; let n = 0;
+    s.requestAnimationFrame(function onFrame(t, f) {
+      s.requestAnimationFrame(onFrame);
+      const pose = f.getViewerPose(space); if (!pose) { d.nullPoses = String(Number(d.nullPoses || 0) + 1); return; }
+      gl.bindFramebuffer(gl.FRAMEBUFFER, layer.framebuffer); gl.clearColor(0.2, 0.2, 0.25, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      const rec = [];
+      for (const v of pose.views) { const vp = layer.getViewport(v); gl.viewport(vp.x, vp.y, vp.width, vp.height);
+        draw(mul(v.projectionMatrix, v.transform.inverse.matrix));
+        rec.push({ eye: v.eye, vp: [vp.x, vp.y, vp.width, vp.height], P: Array.from(v.projectionMatrix), V: Array.from(v.transform.inverse.matrix) }); }
+      if (++n <= 30 || n % 30 == 0) { d.views = JSON.stringify(rec); d.fb = JSON.stringify([layer.framebufferWidth, layer.framebufferHeight]); }
+      d.xrframes = n; d.fullscreen = document.fullscreenElement ? "1" : "0";
+    });
+  } catch (e) { d.sessionError = String(e); }
+});
+</script></body></html>

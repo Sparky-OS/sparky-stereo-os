@@ -33,6 +33,7 @@ Measured, whole pixels (the eye picture is drawn without antialiasing, so each m
 The same numbers came from the AMD render node and from the NVIDIA card (CDI).
 A far point at 150 m reaches 9.6 of the 10 px limit: the parallax of a point at distance z is the limit times (1 - plane / z), and the plane sits at 3.6 m here.
 The near (red) point at 1.5 m of the immersive session measured 17 px in front of the screen against a popped limit of 4: the scene plane comes from the page's depth buffer (ORDER 473t) and is not changed by this fix; read it before relying on the nearest point.
+Row 760 fixed that near point (browser +stereo3d19): an immersive session's views are now fitted each frame to the person's limits from every pixel of the frame's depth, with the screen plane free; the causes, the fit and the rig rows are in [stereo-two-cameras, a browser's immersive session on a flat 3D screen](../../stereo-two-cameras/references/browser-immersive-session-on-a-3d-screen.md).
 A 2D page and an ordinary video show equal eyes (0 differing pixels) before and after, and the WebGL camera's pair is unchanged.
 
 ## Traps, each with symptom, cause, fix and how it was found

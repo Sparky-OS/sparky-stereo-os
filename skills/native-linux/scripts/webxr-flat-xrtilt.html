@@ -53,6 +53,8 @@ btn.addEventListener("click", async () => {
     for (const v of pose.views) { const vp = layer.getViewport(v); gl.viewport(vp.x, vp.y, vp.width, vp.height);
       draw(mul(v.projectionMatrix, v.transform.inverse.matrix));
       rec.push({ eye: v.eye, vp: [vp.x, vp.y, vp.width, vp.height], P: Array.from(v.projectionMatrix), V: Array.from(v.transform.inverse.matrix) }); }
+    { const k = rec.map(r => r.P[8].toFixed(6) + '/' + r.V[12].toFixed(6)).join(' '); const h = JSON.parse(d.hist || '[]');
+      if (!h.length || h[h.length - 1][1] != k) { h.push([n + 1, k]); d.hist = JSON.stringify(h.slice(-40)); } }
     if (++n) { d.views = JSON.stringify(rec); d.fb = JSON.stringify([layer.framebufferWidth, layer.framebufferHeight]); d.xrframes = n; }
   });
 });

@@ -7,7 +7,7 @@ html.inline canvas{width:100vw;height:auto;margin:0}</style></head>
 <script type="module">
 // A tilted object: a grey ramp runs from the viewer (left, near) to far away (right), its near end a red square and its
 // far end a green square, each square facing the viewer and 0.06 of its distance wide, so both cover the same angle.
-const c = document.getElementById("c"), gl = c.getContext("webgl2", { antialias: false, depth: true, xrCompatible: true });
+const c = document.getElementById("c"), gl = c.getContext("webgl2", { antialias: false, depth: !location.search.includes("nodepth"), xrCompatible: true });
 const d = document.documentElement.dataset;
 const INLINE = location.search.includes("mode=inline");
 if (INLINE) { document.documentElement.classList.add("inline"); c.width = 2 * Math.round(innerWidth * devicePixelRatio); c.height = Math.round(innerWidth * devicePixelRatio * 9 / 16); c.style.height = (c.height / devicePixelRatio) + "px"; }
@@ -18,7 +18,7 @@ precision highp float; uniform vec3 col; out vec4 o; void main(){ o = vec4(col, 
 const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); return x; };
 const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(p);
 const loc = { pos: gl.getAttribLocation(p, "pos"), pv: gl.getUniformLocation(p, "pv"), col: gl.getUniformLocation(p, "col") };
-const NEAR = 1.5, FAR = 150;
+const NEAR = Number(new URLSearchParams(location.search).get("near") || 1.5), FAR = 150;
 function sq(z, x, rgb) { const h = 0.03 * z; return { rgb, z, x, v: [x - h, -h, -z, x + h, -h, -z, x + h, h, -z, x - h, -h, -z, x + h, h, -z, x - h, h, -z] }; }
 const objs = [];
 // the ramp: a strip from (x=-0.9 m, z=-NEAR) to (x=+0.9*FAR/NEAR... kept in view by angle) tilted in depth
@@ -42,7 +42,7 @@ const ok = navigator.xr ? await navigator.xr.isSessionSupported(INLINE ? "inline
 d.xrOffered = ok ? "1" : "0"; st.textContent = ok ? "immersive-vr offered" : "no immersive session"; btn.hidden = !ok;
 btn.addEventListener("click", async () => {
   const s = INLINE ? await navigator.xr.requestSession("inline", { requiredFeatures: ["inline-stereo"] }) : await navigator.xr.requestSession("immersive-vr"); await gl.makeXRCompatible();
-  const layer = new XRWebGLLayer(s, gl, { antialias: false, depth: true });
+  const layer = new XRWebGLLayer(s, gl, { antialias: false, depth: !location.search.includes("nodepth") });
   s.updateRenderState({ baseLayer: layer, depthNear: 0.1, depthFar: 300 });
   const space = await s.requestReferenceSpace(INLINE ? "viewer" : "local"); d.session = "1"; let n = 0;
   s.requestAnimationFrame(function onFrame(t, f) {

@@ -574,6 +574,8 @@ The edition's qt6-base +stereo3d24 carries **David Edmundson**'s Wayland change 
 **Credit**: BrowserWorks Ltd and **Alex Kontos**, who makes Waterfox; Mozilla and Firefox's contributors for Gecko and WebRender.
 The software route rests on the Wayland native compositor for software WebRender that **Robert Mader** added to Firefox (Mozilla bug 1711224, 2021: the native surfaces in shared memory buffers that the edition's declaration now reaches).
 The flat WebXR display's separation (ORDER 750d) rests on Mozilla's WebXR implementation in `dom/vr`: the session code our patch changes (`dom/vr/XRSession.cpp`) was written mostly by **Daosheng Mu**, **Imanol Fernandez**, **Emilio Cobos Álvarez**, **Simon Giesecke** and **Kearwood Gilbert**, among the authors that file's history in Mozilla's repository names (read on 2026-11-19).
+The inline stereo session builds on the immersive fit and test rig from row 760.
+**Chris H-C** wrote Mozilla's [use counter generator](https://github.com/mozilla-firefox/firefox/commit/1892a9e1eb8796621c2680891d0e27ac7b3bbd58) and [mapping to Glean metrics](https://github.com/mozilla-firefox/firefox/commit/ac6241a7d1288d8f94ddda398ca2ce6efd55d48a), which the edition adapts to omit its own CSS depth property.
 
 ### 2.9 The stereo virtual machine
 

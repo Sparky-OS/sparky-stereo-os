@@ -12,7 +12,7 @@ That the browser is the one adding the cameras here is the main session's readin
 ## Where the views are made (Gecko, dom/vr and dom/canvas)
 
 - `XRFrame::GetViewerPose`: a flat session takes `XRSession::GetWindowViews()` (fields of view and eye offsets); a headset takes `displayInfo.GetEyeTranslation` and `eyeFOV`. Both build the projection with `VRFieldOfView::ConstructProjectionMatrix(depthNear, depthFar, true)`.
-- `XRSession::GetWindowViews`: the window is the screen seen from the viewing distance (libstereo-policy's distance for the screen's size); for an immersive session the separation `e` and the screen plane `C` come from `FlatFit`; an inline-stereo session keeps lane 750d's conversion and its fixed plane.
+- `XRSession::GetWindowViews`: the window is the screen seen from the viewing distance (libstereo-policy's distance for the screen's size); for an immersive session the separation `e` and the screen plane `C` come from `FlatFit`; in +stereo3d19 an inline-stereo session still used the earlier conversion and its fixed plane. See [Inline stereo](#inline-stereo).
 - `XRSession::StartFrame`, once a frame for an immersive flat session: the depth terms of the views' projection to the WebGL context (`SetXRDepthTerms`), `FitFlatViews` (the last answer and the window's limits), `AskStereoScene` (an async message to the WebGL host).
 - `WebGLContext::PresentFlatXR`, on the host: every presented frame, every pixel of the session's depth (the XR layer's, or the page's own framebuffer when it post-processes), reduced to the nearest and the farthest pixel; a pixel at the far plane (the cleared background, a sky drawn there) is at infinity.
 
@@ -75,3 +75,57 @@ On llvmpipe the views carry the same fit (-4.0 and +10.0 from the recorded views
 - **A capture of the session is cancelled in the rig.** Symptom: `org.kde.KWin.ScreenShot2.Error.Cancelled`. Cause: without a render node the virtual backend uses QPainter. Fix: give the row a card (the NVIDIA card through CDI); the browser's views are still recorded on llvmpipe.
 - **The browser stays English in a German session in the rig.** Symptom: with `LANG=de_DE.UTF-8` the whole chrome (Exit 3D, the mode) is English. Fix: `intl.locale.requested` set to `de` in the test profile; check the package itself with `unzip -p browser/omni.ja localization/LOCALE/browser/browserContext.ftl`.
 - **`navigator.requestVRServiceTest()` throws `NS_ERROR_UNEXPECTED`.** Cause: Gecko offers the puppet only in automation (`xpc::IsInAutomation`). Fix: `MOZ_DISABLE_NONLOCAL_CONNECTIONS=1` in the environment and `security.turn_off_all_security_so_that_viruses_can_take_over_this_computer` true in the test profile, beside `dom.vr.puppet.enabled` (the VR service then makes a `PuppetSession` instead of the flat one). Never in a person's profile.
+
+## Inline stereo
+
+**The near square stays 15 pixels in front when the popped limit changes from 4 to 8.**
+Use the [ramp](../../native-linux/scripts/webxr-flat-xrtilt.html) with `?mode=inline&near=0.4` on a virtual 1920 pixel output.
+The original ramp's nearest square at 1.5 m lies behind a fixed plane at 1 m and misses this failure.
+Both +stereo3d18 and +stereo3d19 gave the same views at 10/4 and 20/8.
+The near and far squares measured −15 and +9 px, against −14.73 and +9.76 from the page's matrices at a canvas width of 1904 px.
+In the projection calculation multiply by the canvas's displayed width in device pixels.
+The framebuffer holds two eyes and has twice that width in this test.
+
+**An inline session never reaches the immersive depth reader.**
+Tracing the presentation from `ClientWebGLContext::Present` showed that inline stereo declares its two views on the canvas's default framebuffer.
+Only the immersive route submitted an XR framebuffer to `PresentFlatXR`.
+Pass the same projection terms with the inline presentation and call the shared `ReadXRScene` before presenting invalidates the canvas.
+In `XRSession::FitFlatViews` read the compositor limits through the output canvas, since `mFlatCanvas` belongs to the fullscreen session.
+Use the output width for the fit and the canvas width for framing.
+Refresh the pooled views in the inline branch of `XRFrame::GetViewerPose` with `UpdateFlat`.
+Repeat with `&nodepth=1` to check for equal eyes and the translated notice without immersive controls.
+
+**Check the same page in two windows.**
+On +stereo3d20 the host logged a nearest pixel at 0.4000 m and the cleared background at infinity.
+The following separations are right minus left, in pixels on the 1920 pixel output.
+The prediction uses the page's recorded matrices and the measurements use the centres of the two solid squares.
+
+| Canvas width | Sunk / popped | Near predicted | Near measured | Far predicted | Far measured |
+|---:|---:|---:|---:|---:|---:|
+| 1904 | 10 / 4 | −4.00 | −4 | +9.96 | +10 |
+| 1904 | 20 / 8 | −8.00 | −8 | +19.93 | +19.45 |
+| 890 | 10 / 4 | −4.00 | −4 | +9.96 | +10 |
+
+The first view pair was flat and the fitted pair arrived on frame 3 in these runs.
+Without a depth buffer both eyes stayed identical and the notice appeared over the canvas.
+Keep the 150 m square distinct from the cleared background when predicting the far value.
+
+**The viewing distance can change depth.**
+With `dom.vr.flat.eye-separation-mm` set to 8 on +stereo3d19, the near square measured −22.5 px.
+Adding `dom.vr.flat.viewer-distance-mm` set to 900 moved it to −38 px.
+Following the manual branch of `GetWindowViews` showed why the distance became the zero-parallax plane.
+Remove both preference declarations, the manual branch, the X3D first-frame exception for manual separation and the startup offset in `FlatSession`.
+Keep the screen policy's viewing distance for framing.
+Check a clean profile and another with the old values forced, comparing all view matrices and the captured RGB arrays. On +stereo3d20 the two captures were byte-identical.
+
+## CSS depth and generated use counters
+
+**A patch for a CSS property carries notification contacts, and deleting just the YAML records leaves C++ references to missing metrics.**
+[Mozilla bug 1852098](https://bugzilla.mozilla.org/show_bug.cgi?id=1852098) describes both outputs.
+Read `dom/base/usecounters.py` alongside `dom/base/UseCounter.h` and search for `all_properties_and_aliases` and `kEntries`.
+Servo still allocates an enum slot for the property.
+Omit only `css_depth` from the two YAML lists, retain its enum assertion, return the empty name for that slot and account for the gap when indexing subsequent entries.
+Regenerate with `./mach gen-use-counter-metrics` in a configured checkout.
+Replace the original patch's YAML hunk before applying the series, since a later deletion patch would repeat the contacts.
+Verify the generated file byte for byte and compare the ordered C++ references before and after.
+For 6.7.5 the count falls from 2,573 to 2,571 with 729 CSS metrics per group and all 1,186 document and page enum positions preserved.

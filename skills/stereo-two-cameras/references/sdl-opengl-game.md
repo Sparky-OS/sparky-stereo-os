@@ -33,7 +33,7 @@ So the layer is a quick witness, never the edition's answer for a scene: its sep
 1. **The window.** Set `SDL_GL_STEREO` to 1 before `SDL_CreateWindow` when Enable 3D is on; if the window or its context cannot be made, set it to 0 and make them again: that is a screen with no 3D mode (GLX offers stereo visuals only when Stereo KWin announces stereo), one view, nothing said. After the context is current, draw two eyes only when `glGetBooleanv(GL_STEREO)` is true.
    Enable 3D applies at the next start (the visual is chosen when the window is made); say so in the person's language when they change it, and when they turn it on where the screen offers no quad buffer (`glXChooseVisual` with `GLX_STEREO` on SDL's display), say that instead.
 2. **The limits.** `SDL_GetWindowWMInfo` gives the X11 display and window; `stereo_depth_x11_get_buffer_limits(display, window, width, width, &limits)` with the window's width in pixels gives them in the window's pixels, with no arithmetic of the game's own.
-   `-ENODATA` at the first frames is normal; draw identical eyes until they come, read them again every 250 ms (a live change of the desktop's 3D Depth reaches the next frames), and say once if they are not offered (`-ENOTSUP`), not delivered within two seconds, or cannot be read (another window system).
+   `-ENODATA` at the first frames is normal; draw identical eyes until they come, read them again every 250 ms (a live change of the desktop's 3D Depth reaches the next frames), and say once if they are not offered (`-ENOTSUP`), or cannot be read (another window system). A pending reply has no deadline.
 3. **One pass from the camera between the eyes, before the eyes.** If the game already draws a colour-picking pass (DreamChess: a framebuffer of colour-coded squares and pieces read at the mouse), draw it first, then draw the real scene geometry into the same framebuffer with `glColorMask(GL_FALSE, ...)`: the picking colours do not change, and the depth buffer now holds the nearest surface of every pixel (the board's frame and the moving piece included).
    Read the colour at the pointer: the square the person sees under a pointer at the screen is the cyclopean one, which is the camera between the eyes.
 4. **The fit.** Read that depth (`glReadPixels(..., GL_DEPTH_COMPONENT, GL_FLOAT, ...)`), turn each depth into a distance with the pass's projection (`D = B / ((2d - 1) + A)`, `A = P[10]`, `B = P[14]`), and with `k` half the window's width times `P[0]` and `C` the distance of the board's centre:
@@ -94,7 +94,8 @@ For the moving course use [the free screen plane](osg-sdl-game.md).
    Map it before the first swap, and release it when the scene ends or the parent is recreated.
 3. Use the same complete image for both back buffers until the child's first limits arrive.
    Read `stereo_depth_x11_get_buffer_limits` on the child itself.
-   If the limits never come, report the problem visibly.
+   Keep the declaration alive and retry each frame while the result is `-ENODATA`.
+   Report `-ENOTSUP` visibly. An elapsed interval cannot identify an absent protocol.
 4. Update the racer, snow, wind, particles and course subdivision once per frame.
    Read the centre depth before the instruments.
    Save the ordinary depth range so it still includes the snow seen through translucent marks.
@@ -118,6 +119,8 @@ For the moving course use [the free screen plane](osg-sdl-game.md).
    Check the opaque digits separately. Transparent edges include some of the course behind them.
 
 ### Traps seen on Bunny Hill
+
+* **The course stops at a warning under load.** A two-second deadline treated an outstanding limits reply as missing support. Trace the return value on the GLX child. In a one-processor rig, withhold the actual limits for several seconds and return `-ENODATA` on every read. Capture the ordinary course in both eyes. Deliver the real values in the same process, then compare a fixed tick against an undelayed pair. Verify the missing-protocol warning separately with `-ENOTSUP`.
 
 * **The native window has the stereo visual but only one back buffer.** Querying GL_STEREO returned false even after passing a stereo X window to SFML. The right buffer raised GL_INVALID_OPERATION. An explicit GLX context on the child returned true and both copies succeeded.
 * **The visual and limits are available on an ordinary 2D mode too.** Running the same context probe in both virtual modes found the same visual and limits. Check the active KScreen mode before creating the child.

@@ -2349,7 +2349,7 @@ The other games examined for their drawing paths credit the following authors in
 * [kbreakout](https://invent.kde.org/games/kbreakout) by Fela Winkelmolen, Eugene Trounev, Sean Wilson.
 * [kfourinline](https://invent.kde.org/games/kfourinline) by Martin Heni, Johann Ollivier Lapeyre, Eugene Trounev, Benjamin Meyer.
 * [kgoldrunner](https://invent.kde.org/games/kgoldrunner) by Ian Wadham, Marco Krüger. Peter Wadham designed Initiation. The game credits Mauricio Piacentini, Maurizio Monge, Johann Ollivier Lapeyre, Eugene Trounev and Luciano Montanaro. Eugene Trounev made the Egyptian theme.
-* [kigo](https://invent.kde.org/games/kigo) by Sascha Peilicke (saschpe).
+* [kigo](https://invent.kde.org/games/kigo) by Sascha Peilicke (saschpe). Arturo Silva designed the default theme and Yuri Chornoivan edited the documentation. The move test uses [GNU Go](https://www.gnu.org/software/gnugo/).
 * [killbots](https://invent.kde.org/games/killbots) by Parker Coates.
 * [kiriki](https://invent.kde.org/games/kiriki) by Albert Astals Cid.
 * [kjumpingcube](https://invent.kde.org/games/kjumpingcube) by Matthias Kiefer, Benjamin Meyer.
@@ -2359,7 +2359,7 @@ The other games examined for their drawing paths credit the following authors in
 * [knights](https://invent.kde.org/games/knights) by Alexander Semke, Miha Čančula.
 * [kolf](https://invent.kde.org/games/kolf) by Stefan Majewsky, Jason Katz-Brown, Niklas Knutsson, Rik Hemsley, Timo A. Hummel.
 * [kollision](https://invent.kde.org/games/kollision) by Paolo Capriotti, Dmitry Suzdalev. Brian Croom contributed to MainArea and Ball.
-* [konquest](https://invent.kde.org/games/konquest) by Russ Steffen.
+* [konquest](https://invent.kde.org/games/konquest) by Russell Steffen, Stephan Zehetner, Dmitry Suzdalev, Inge Wallin, Pierre Ducroquet and Sean D'Epagnier.
 * [kpat](https://invent.kde.org/games/kpat) by Paul Olav Tvete, Mario Weilguni, Matthias Ettrich, Rodolfo Borges, Peter H. Ruegg, Michael Koch, Marcus Meissner, Tom Holroyd, Stephan Kulow, Erik Sigra, Josh Metzler, Maren Pakura, Inge Wallin, Simon Hürlimann, Parker Coates, Shlomi Fish, Michael Lang.
 * [kreversi](https://invent.kde.org/games/kreversi) by Mario Weilguni, Inge Wallin, Dmitry Suzdalev.
 * [kshisen](https://invent.kde.org/games/kshisen) by Frederik Schwarzer, Dave Corrie, Mario Weilguni.
@@ -2368,7 +2368,7 @@ The other games examined for their drawing paths credit the following authors in
 * [kspaceduel](https://invent.kde.org/games/kspaceduel) by Andreas Zehender, Branan Riley. Dirk Rathlev ported the game to Graphics View.
 * [ksquares](https://invent.kde.org/games/ksquares) by Matt Williams. Fela Winkelmolen contributed fixes and Tom Vincent Peters the hard AI. Paolo Capriotti and Stefan Majewsky wrote the line highlight animation.
 * [ksudoku](https://invent.kde.org/games/ksudoku) by Francesco Rossi, Johannes Bergmeier, Ian Wadham, Mick Kappenburg.
-* [ktuberling](https://invent.kde.org/games/ktuberling) by Albert Astals Cid, Éric Bischoff.
+* [ktuberling](https://invent.kde.org/games/ktuberling) by Albert Astals Cid and Éric Bischoff. John Calhoun provided the original concept and artwork. Agnieszka Czajkowska, Bas Willems and Dolores Almansa contributed artwork and Roger Larsson tuned the sounds.
 * [kubrick](https://invent.kde.org/games/kubrick) by Ian Wadham.
 * [lskat](https://invent.kde.org/games/lskat) by Martin Heni, Eugene Trounev, Benjamin Meyer.
 * [palapeli](https://invent.kde.org/games/palapeli) by Stefan Majewsky.

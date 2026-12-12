@@ -483,6 +483,19 @@ Only a verified file at `/var/cache/sparky-aptus-stereo-appcenter/la-sarraz.ply`
 Test the initial view through the actual viewer before choosing a scene.
 A successful parse can still leave the viewer looking at an unrecognisable part of a scan.
 
+### Installed checks
+
+With the same new duck PLY, the published 3d6 viewer and 3d7's File menu gave the same 1,887 × 868 scene pixels in each eye on the virtual 1920 × 1080 stereo output.
+The marked side-by-side capture was 3840 × 1080, with 716,456 differing RGB pixels inside the scene and none elsewhere.
+Among 266 matched high-contrast patches the median horizontal shift was −2.538 display pixels (right minus left), and the median absolute vertical shift was 0.072 pixels.
+The ordinary output gave one 1920 × 1080 view.
+A separate capture used four wheel steps out to include the whole toy. Keep the unmodified first view for the control comparison.
+
+- **Symptom.** Waiting for the GUI progress counter to reach 300 timed out although the PLY had been written.
+  **Cause.** The last reported step index for a 300-step run is 299.
+  **How found.** The installed GUI reported `train_phase=done` and `step=299` while the training log recorded 300 completed steps.
+  **Fix.** Wait for completion, check the log count and inspect the exported Gaussian attributes. The example test kept the existing first directory intact, compared all 18 copied files against the package and trained in the second directory. The export held 5,326 splats and the package hashes stayed unchanged.
+
 ## A showcase without diagnostic marks
 
 Use the installed program and edition theme in a full private Plasma session, keeping Daniel's default limits and inactive-window translucency. Focus the model's window, leave About this System readable beside it, and capture the whole compositor pair. A procedural scene needs its generated inputs and credit, not outside media.

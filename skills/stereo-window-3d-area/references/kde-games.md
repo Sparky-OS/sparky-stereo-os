@@ -50,6 +50,34 @@ Keep the original two-argument symbol and Board layout for programs already usin
 | [KAtomic](https://invent.kde.org/games/katomic/-/tree/v26.08.3/src) | Background brush and maze walls | FieldItem | MoleculePreviewItem |
 | [KLines](https://invent.kde.org/games/klines/-/tree/v26.08.3/src) | The scene's tray painter | BallItem | PreviewItem |
 | [Killbots](https://invent.kde.org/games/killbots/-/tree/v26.08.3/src) | Grid and room | Sprite | NumericDisplayItem |
+| [Kapman](https://invent.kde.org/games/kapman/-/tree/v26.08.3/src) | MazeItem and the black view brush | ElementItem, including characters, pills and bonuses | QGraphicsTextItem |
+| [Bovo](https://invent.kde.org/games/bovo/-/tree/v26.08.3/src) | Theme background and grid | Marks, hints and move markers | Window controls |
+| [Skladnik](https://invent.kde.org/games/skladnik/-/tree/v26.08.3/src) | Walls, floor, targets and background | Player and boxes | SimpleTextItem |
+
+**The move marker stays behind or disappears.**
+Follow the calls to Bovo's scene foreground painter.
+It paints the proposed move, the last move and the winning line outside the list of marks.
+Make those decorations one non-interactive scene item above the marks and pass them through the same piece test.
+Restore it when the game clears the scene for a new board or a replay.
+For a repeatable measurement, restore a short legal game and match a circle and an outer grid corner.
+A saved game fixes the moves, but Mark picks one of five drawings for each move.
+When comparing 2D frames, seed that choice in the rig and verify that the fixture ran on both packages.
+An empty board provides no evidence about the moves.
+
+**The warehouse moves as a single sheet.**
+Follow Skladnik's GroundItem from its exposed rectangle down to paintSquare.
+One item paints walls, floor, goals, player and boxes.
+Split its traversal by the map's occupancy test and give the occupied cells a child item with the same bounds.
+Keep the original square painter and map coordinates.
+Fill the floor exposed by a displaced tile in the stereo ground callback.
+Compare the entire 2D picture against a control with the same stone pattern.
+
+**Dotted boxes appear around the level and instructions.**
+Maximize Kapman and compare the ordinary and stereo views at the same level.
+The board painter initializes its style option from the viewport.
+That transfers keyboard focus to every text item when the view has focus.
+Set QStyle::State_HasFocus on each item's option from the item's own hasFocus().
+Check both label edges and the signed shift of the actor separately.
 
 **The maze disappears when the board is separated.**
 KAtomic paints its walls in PlayField::drawForeground.
@@ -124,7 +152,7 @@ The library's link dependencies alone do not bring the launcher and panel.
 
 ## Check the shared path
 
-Run `apt-cache policy libkdegames6-6 kmines kdiamond klickety katomic klines killbots` in the rig.
+Run `apt-cache policy libkdegames6-6 kmines kdiamond klickety katomic klines killbots kapman bovo skladnik` in the rig.
 Use the same published session for the control and the staged packages.
 For each game, retain a 2D capture, then a stereo capture and a second stereo capture after changing both limits in the rig.
 Capture each run with the proof rig's `capture.py pair.png` and log the game with `WAYLAND_DEBUG=client`.

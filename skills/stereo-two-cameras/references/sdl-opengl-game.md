@@ -82,7 +82,7 @@ So the layer is a quick witness, never the edition's answer for a scene: its sep
 ## Extreme Tux Racer through SFML 3
 
 [Extreme Tux Racer](https://sourceforge.net/projects/extremetuxracer/) uses SFML and fixed-function OpenGL.
-This case remains unverified for release because the raised tracks exceed the limits, as measured below.
+The raised track and the snow below it both contribute to the fit.
 In 0.8.4 the stereo layer could produce a pair with constant separation.
 For the moving course use [the free screen plane](osg-sdl-game.md).
 
@@ -97,7 +97,11 @@ For the moving course use [the free screen plane](osg-sdl-game.md).
    If the limits never come, report the problem visibly.
 4. Update the racer, snow, wind, particles and course subdivision once per frame.
    Read the centre depth before the instruments.
-   Treat a clear pixel as infinity.
+   Save the ordinary depth range so it still includes the snow seen through translucent marks.
+   Replay the same centre view for measurement with depth writes enabled for the raised track and stencil shadow.
+   Exclude zero-alpha track texels and combine both ranges, skipping clear samples.
+   Include infinity when drawing the sky, even where fog covers the background.
+   Restore the original blend, alpha and depth state for the colour views.
    With inverse distances u and v for the nearest and farthest surfaces, focal length f in pixels, and limits S sunk and P popped, the baseline is (S + P) / (f (u − v)).
    The inverse distance to the screen is (S u + P v) / (S + P).
    At equal distances both views coincide.
@@ -107,9 +111,10 @@ For the moving course use [the free screen plane](osg-sdl-game.md).
    Render the instruments at the same coordinates with the same clock.
    Copy each finished SFML frame into the shared texture and draw it into the child's corresponding back buffer.
    Swap once. Mesa packs full side by side and declares the child.
-6. For proof, use a test-only SFML clock, save the centre and left depth buffers and stop the next game tick while KWin captures the pair.
+6. For proof, use a test-only SFML clock, save both centre depths and the left depth buffer and stop the next game tick while KWin captures the pair.
    Derive the fit from the centre extrema and the original field of view, aspect and clip planes.
    Compare the left depth prediction to actual block matches, then check row offsets from −2 to +2.
+   At a blended surface project its centre sample to the left eye by subtracting half the predicted right-minus-left shift.
    Check the opaque digits separately. Transparent edges include some of the course behind them.
 
 ### Traps seen on Bunny Hill
@@ -117,4 +122,16 @@ For the moving course use [the free screen plane](osg-sdl-game.md).
 * **The native window has the stereo visual but only one back buffer.** Querying GL_STEREO returned false even after passing a stereo X window to SFML. The right buffer raised GL_INVALID_OPERATION. An explicit GLX context on the child returned true and both copies succeeded.
 * **The visual and limits are available on an ordinary 2D mode too.** Running the same context probe in both virtual modes found the same visual and limits. Check the active KScreen mode before creating the child.
 * **The first race reports missing limits.** In a small SFML program using the game's presenter, six GL_BACK swaps left the child undeclared. Two explicit draws to GL_BACK_LEFT and GL_BACK_RIGHT produced the limits on the next read. Use both buffers even for the initial identical image.
-* **The sky fits and the tracks exceed the popped limit.** This is an unresolved failure of the depth-only fit above. On Bunny Hill, 98.4% of sampled blocks were within a pixel of the prediction at 10/4, yet the track at row 1073 moved −6 pixels. At 20/8 the same row gave −11. Sampling snow on both sides of the track, then inspecting `track_marks.cpp` and the TRACK_MARKS state in `ogl.cpp`, located the difference. The game raises the blended strip above the snow and disables depth writes. The fit sees the snow beneath the visible strip. Include the raised geometry in the centre measurement and check it independently against the limit before accepting a build. Preserve the original blending for the colour passes.
+* **The sky fits and the tracks exceed the popped limit.** On Bunny Hill, 98.4% of sampled blocks agreed within one pixel with an ordinary depth fit at 10/4, yet the track at row 1073 moved −6 pixels. At 20/8 it moved −11. Sampling snow on both sides, then tracing `track_marks.cpp` and the TRACK_MARKS state in `ogl.cpp`, showed why. The visible strip sits above the snow and disables depth writes. A second centre depth pass found the strip at distance 1.058 where the first pass found snow at 1.202. Keep the game's own blending for the eyes.
+
+### Check the strip independently
+
+At 1920 × 1080 per eye, sample every row from 928 through 1074 with 11 × 11 windows.
+The last window reaches the bottom edge.
+Use textured windows within 100 pixels of the centre for tracks and more than 240 pixels away for snow.
+Search horizontal offsets past the person's limits in both directions so a violation can be seen.
+At row 1073 the combined depths predicted −3.68 and −7.37 pixels for the two settings.
+The observed medians were −4 and −7 on both Bunny Hill and Twisty Slope.
+The gold stopwatch and timer digits stayed at the screen.
+These checks cover two fixed frames.
+Repeat the row test on other terrain and inspect large residuals even if the median agrees.

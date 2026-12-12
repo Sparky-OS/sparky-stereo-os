@@ -2320,7 +2320,7 @@ The first build of a tracked room that shows the desktop's own windows rests on 
 ## Extreme Tux Racer through SFML and GLX
 
 * [Extreme Tux Racer](https://sourceforge.net/projects/extremetuxracer/), Steven Bell, Kristian Picon, Nicosmos, R. Niehoff, Marko Lindqvist and pkeus in [AUTHORS](https://svn.code.sf.net/p/extremetuxracer/code/trunk/AUTHORS).
-* Jasmin F. Patry for Tux Racer, Volker Stroebel for PlanetPenguin Racer, Ulrich Thatcher for the quadtree and the Debian Games Team and Markus Koschany for [the Debian package](https://tracker.debian.org/pkg/extremetuxracer) and James Cowgill for its SFML 3 port.
+* Jasmin F. Patry for Tux Racer and the Bunny Hill and Twisty Slope courses, Volker Stroebel for PlanetPenguin Racer, Ulrich Thatcher for the quadtree and the Debian Games Team and Markus Koschany for [the Debian package](https://tracker.debian.org/pkg/extremetuxracer) and James Cowgill for its SFML 3 port.
 * [SFML](https://www.sfml-dev.org/), Laurent Gomila and the SFML team, for the window, input, clock and drawing interface. [Mesa](https://www.mesa3d.org/) and [X.Org](https://www.x.org/) for GLX and the X11 child window.
 * [Qt](https://www.qt.io/) and KDE's [KScreen](https://invent.kde.org/plasma/libkscreen) for the display mode, font support and settings dialog.
 
@@ -2328,7 +2328,7 @@ The first build of a tracked room that shows the desktop's own windows rests on 
 
 The [stacked board study](#the-kde-stacked-board-study-order-444) supplies the KMahjongg board, renderer and theme credits.
 The [KDE Games community](https://games.kde.org/) and the Debian Qt/KDE Maintainers supply the games and packages used for the survey.
-Heiko Becker signed the four KDE release archives used here.
+Heiko Becker signed the KDE release archives used for the board ports.
 Salvo 'LtWorf' Tomaselli and Aurélien COUDERC contributed Debian packaging.
 
 * [KMines](https://invent.kde.org/games/kmines/-/blob/v26.08.2/src/main.cpp) credits Nicolas Hadacek, Mauricio Piacentini, Dmitry Suzdalev, Andreas Zehender, Mikhail Kourinny, Thomas Capricelli and Brian Croom.
@@ -2341,7 +2341,7 @@ The other games examined for their drawing paths credit the following authors in
 * [bovo](https://invent.kde.org/games/bovo) by Aron Boström.
 * [granatier](https://invent.kde.org/games/granatier) by Mathias Kraus.
 * [kajongg](https://invent.kde.org/games/kajongg) by Wolfgang Rohdewald.
-* [kapman](https://invent.kde.org/games/kapman) by Alexandre Galinier, Nathalie Liesse, Ömer Fadıl USTA, Pierre-Benoit Besse, Romain Castan, Thomas Gallinari.
+* [kapman](https://invent.kde.org/games/kapman) by Alexandre Galinier, Nathalie Liesse, Ömer Fadıl USTA, Pierre-Benoit Besse, Romain Castan and Thomas Gallinari. Roney Gomes ported the sound to KgSound.
 * [katomic](https://invent.kde.org/games/katomic) by Andreas Wuest, Dmitry Suzdalev, Stephan Kulow, Cristian Tibirna.
 * [kblackbox](https://invent.kde.org/games/kblackbox) by Nicolas Roffet, Robert Cimrman.
 * [kblocks](https://invent.kde.org/games/kblocks) by Mauricio Piacentini, Dirk Leifeld, Zhongjie Cai.
@@ -2373,4 +2373,4 @@ The other games examined for their drawing paths credit the following authors in
 * [lskat](https://invent.kde.org/games/lskat) by Martin Heni, Eugene Trounev, Benjamin Meyer.
 * [palapeli](https://invent.kde.org/games/palapeli) by Stefan Majewsky.
 * [picmi](https://invent.kde.org/games/picmi) by Jakob Gruber.
-* [skladnik](https://invent.kde.org/games/skladnik) by Shlomi Fish, Lukasz Kalamlacki, Anders Widell.
+* [skladnik](https://invent.kde.org/games/skladnik) by Shlomi Fish, Lukasz Kalamlacki and Anders Widell. Friedrich W. H. Kossebau wrote the ground and text items. David W. Skinner contributed the levels.

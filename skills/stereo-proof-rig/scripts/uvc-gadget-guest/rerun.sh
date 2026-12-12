@@ -1,12 +1,22 @@
 #!/bin/bash
-# Row 682, continuations 5 to 10: every boot of the hand-back, on a reviewer's own socket, prefix and output folder.
+# Row 682, continuations 5 to 11: every boot of the hand-back, on a reviewer's own socket, prefix and output folder.
 # usage: DOCKER_HOST=unix:///path/to/your.sock PREFIX=yours- OUT=/an/empty/folder bash rerun.sh [BOOT...]
-# BOOT is any of: published c8-streamoff c10-stall-red c10 c10-stall c10-closewatch c10-oneprocessor (the default since
-# continuation 10, in that order: the boots a reviewer runs; about two hours), and the earlier continuations' boots: c9
+# BOOT is any of: refuse-published refuse-c11 count-published-A count-c10-A count-c11-A count-published-B count-c10-B
+# count-c11-B count-published-C count-c10-C count-c11-C count-published-D count-c10-D count-c11-D c11-oneprocessor (the
+# default since continuation 11, in that order; about two and a half hours), continuation 10's published c8-streamoff
+# c10-stall-red c10 c10-stall c10-closewatch c10-oneprocessor, and the earlier continuations' boots: c9
 # c9-closewatch smoke staged staged-closewatch c8
 # c8-closewatch stage-c2 closewatch-c2 held probe-a passlog next closewatch-next probe-b (the staged and c8 boots install
 # the earlier stages over r1208a's own set: run them with TREE=/var/lib/sparky-lanes/sparky-repo-r1208a and an OUT of
 # their own, since the guest is built from TREE).
+#   continuation 11 (Kamoso's recording loop; the guest is built from TREE, r1212a by default, whose camera set is
+#     r1211a's): refuse-published and refuse-c11, the rows/kamosorefuse.sh row (a recording start Kamoso refuses on purpose,
+#     every time) on the published set (red: Kamoso +stereo3d2 toggles until its QML overflows) and on stage-c10 with stage-c11
+#     over it (green: Kamoso +stereo3d3 says why once); count-SET-A to -D, rows/kamosorepeat.sh in four boots per set, six
+#     Kamoso runs each (A begins with never, B with yuyv720, C with mjpg720, D runs the kamoso row's three starts first), with
+#     GStreamer's pipewiresrc log at debug level (read the boots with kamoso-count.py: loops, 30 s freezes, photos, videos);
+#     SET published (red), c10 (stage-c10 over it, red) and c11 (stage-c10 with stage-c11 over it, green); c11-oneprocessor,
+#     rows/kamosocpu.sh in a guest of one processor (each thread's processor time while Kamoso runs at MJPG 2592x1944).
 #   published (continuation 9): round r1211a's own set, which carries what the staged boot used to install (PipeWire
 #     +stereo3d4 with its codec, Qt Multimedia +stereo3d22, the Camera page 0.1.6, Kamoso +stereo3d2): every kind of
 #     program, the stream-off, a program right after another (quickrestart: red where the first program named a mode of
@@ -42,7 +52,7 @@
 set -euo pipefail
 : "${DOCKER_HOST:?your socket}" "${PREFIX:?your prefix, for example rv682-}" "${OUT:?an empty output folder}"
 here=$(cd "$(dirname "$0")" && pwd)
-TREE=${TREE:-/var/lib/sparky-lanes/sparky-repo-r1211a}
+TREE=${TREE:-/var/lib/sparky-lanes/sparky-repo-r1212a}
 KDEB=${KDEB:-$TREE/pool/main/l/linux-stereo-base/linux-image-7.3.7-stereo3d19_7.3.7-19+lc1_amd64.deb}
 export STAGE=${STAGE:-/var/lib/sparky-lanes/camera-mode-682/stage}
 export KAMOSO61=${KAMOSO61:-/var/lib/sparky-lanes/stereo-integrations-61/stage/kamoso}
@@ -52,13 +62,15 @@ export C7=${C7:-/var/lib/sparky-lanes/camera-mode-682/stage-c7}
 export C8=${C8:-/var/lib/sparky-lanes/camera-mode-682/stage-c8b}
 export C9=${C9:-/var/lib/sparky-lanes/camera-mode-682/stage-c9}
 C10=${C10:-/var/lib/sparky-lanes/camera-mode-682/stage-c10}
+C11=${C11:-/var/lib/sparky-lanes/camera-mode-682/stage-c11}
 # the 32-bit client and its runtime packages (client32/x32-prepare.sh makes the folder from the i386 build); read by
 # rows/client32.sh only
 export X32=${X32:-/var/lib/sparky-lanes/camera-mode-682/c10/x32}
 PROBEB=${PROBEB:-/var/lib/sparky-lanes/camera-mode-682/c6/probe-b}
 # the whole kit first: every folder the guest reads, and every row the boots name (kit-check.sh)
 bash "$here/kit-check.sh" smoke probes modes rules page kamoso qtmeta convert unplug wpfallback client32 framesize streamoff \
-	quickrestart dropped kamosocap closewatch wpnode passlog suspendidle stalllog idlelog idlegaps || exit 2
+	quickrestart dropped kamosocap closewatch wpnode passlog suspendidle stalllog idlelog idlegaps kamosorepeat kamosorefuse \
+	kamosocpu || exit 2
 mkdir -p "$OUT/runs"
 export PREFIX IDS=$OUT/container-ids GUEST=$OUT/guest BASE=${PREFIX}base:testing-20261126
 docker image inspect "$BASE" >/dev/null 2>&1 ||
@@ -86,11 +98,34 @@ boot() { # boot NAME SET ROW...: one boot; its rows' verdicts printed; a boot th
 	{ grep -hE '^(PASS|FAIL|GAP)' "$OUT/runs/$n"/*.txt 2>/dev/null || true; } | cut -c1-200 | sed 's/^/   /'
 	echo "   $n: $(count "$n" PASS) PASS, $(count "$n" FAIL) FAIL, $(count "$n" GAP) GAP"
 }
+# continuation 11: a boot of kamosorepeat with its order and GStreamer's log written into the run folder first
+kboot() { # kboot NAME SET ORDER ROW...
+	local n=$1 st=$2 o=$3
+	shift 3
+	mkdir -p "$OUT/runs/$n"
+	echo "$o" >"$OUT/runs/$n/kamoso-order"
+	echo "pipewiresrc:5,GST_STATES:4" >"$OUT/runs/$n/kamoso-gst-debug"
+	case $st in
+	published) boot "$n" published "$@" ;;
+	c10) C9=$C10 boot "$n" c9 "$@" ;;
+	c11) C9=$C10 PROBE=$C11 boot "$n" c9probe "$@" ;;
+	esac
+}
+KA="never yuyv720 mjpg720 never yuyv720 mjpg720"
+KB="yuyv720 mjpg720 never yuyv720 mjpg720 never"
+KC="mjpg720 never yuyv720 mjpg720 never yuyv720"
 MEMCHECK="slub_debug=FZPU kfence.sample_interval=5 page_poison=1"
 # kamosocap last: at the largest mode its guest can run out of memory, and a guest out of memory runs no row after it
 ALL="probes:600 modes:900 rules:400 page:400 kamoso:400 qtmeta:300 convert:1800 unplug:300 wpfallback:600"
-for b in ${*:-published c8-streamoff c10-stall-red c10 c10-stall c10-closewatch c10-oneprocessor}; do
+for b in ${*:-refuse-published refuse-c11 count-published-A count-c10-A count-c11-A count-published-B count-c10-B count-c11-B count-published-C count-c10-C count-c11-C count-published-D count-c10-D count-c11-D c11-oneprocessor}; do
 	case $b in
+	refuse-published) boot refuse-published published kamosorefuse:400 ;;
+	refuse-c11) C9=$C10 PROBE=$C11 boot refuse-c11 c9probe kamosorefuse:400 ;;
+	count-*-A) kboot "$b" "$(echo "$b" | cut -d- -f2)" "$KA" kamosorepeat:2400 ;;
+	count-*-B) kboot "$b" "$(echo "$b" | cut -d- -f2)" "$KB" kamosorepeat:2400 ;;
+	count-*-C) kboot "$b" "$(echo "$b" | cut -d- -f2)" "$KC" kamosorepeat:2400 ;;
+	count-*-D) kboot "$b" "$(echo "$b" | cut -d- -f2)" "$KA" kamoso:400 kamosorepeat:2400 ;;
+	c11-oneprocessor) C9=$C10 PROBE=$C11 GUEST_SMP=1 boot c11-oneprocessor c9probe kamosocpu:1200 ;;
 	smoke) boot smoke published smoke:400 ;;
 	published) boot published published probes:600 modes:900 rules:400 page:400 kamoso:400 qtmeta:300 streamoff:300 quickrestart:600 dropped:300 ;;
 	# the stream-off's red control: stage-c8b over the published set (C9 points at stage-c8b for this boot only)

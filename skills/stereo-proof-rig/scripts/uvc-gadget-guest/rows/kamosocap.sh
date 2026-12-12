@@ -40,7 +40,13 @@ for s in $states; do
 		sleep 1; done) &
 	rsspid=$!
 	start_kamoso() {
-		P env -u QT_QUICK_BACKEND DISPLAY=:77 QT_QPA_PLATFORM=xcb LIBGL_ALWAYS_SOFTWARE=1 timeout 120 kamoso >>/tmp/kamoso-$s.txt 2>&1 &
+		# every line Qt prints carries its UTC time (continuation 11: Kamoso's lines against PipeWire's journal and the
+		# feeder); KAMOSO_GST_DEBUG (a GST_DEBUG value) keeps GStreamer's log of each start in a file of its own, joined at the end
+		echo "== kamoso start $(date -u +%T.%3N)" >>/tmp/kamoso-$s.txt
+		P env -u QT_QUICK_BACKEND DISPLAY=:77 QT_QPA_PLATFORM=xcb LIBGL_ALWAYS_SOFTWARE=1 \
+			"QT_MESSAGE_PATTERN=%{time hh:mm:ss.zzz} %{message}" \
+			${KAMOSO_GST_DEBUG:+GST_DEBUG=$KAMOSO_GST_DEBUG GST_DEBUG_NO_COLOR=1 GST_DEBUG_FILE=/tmp/kamoso-gst-$s-$(date +%s%N).log} \
+			timeout 120 kamoso >>/tmp/kamoso-$s.txt 2>&1 &
 		pid=$!
 		waitfor 30 sh -c "sed -n '/^FEEDER MARK kcap-$s\$/,\$p' $FEEDLOG | grep -q STREAMON" || true
 		# on a loaded station Kamoso's window took longer than 20 s to show once, the search gave nothing, the window kept its
@@ -48,7 +54,15 @@ for s in $states; do
 		local i geo=""
 		for i in 1 2 3; do
 			win=$(timeout 60 env DISPLAY=:77 runuser -u person -- xdotool search --sync --onlyvisible --name Kamoso 2>/dev/null | tail -n1)
-			[ -n "$win" ] || continue
+			if [ -z "$win" ]; then
+				# no window after 60 s: the threads of the Kamoso that shows none, once (continuation 11)
+				local kp; kp=$(pgrep -u person -x kamoso | head -n1)
+				if [ -n "$kp" ] && [ ! -e "/results/kamoso-$s-nowindow-bt.txt" ]; then
+					timeout 60 gdb -p "$kp" -batch -ex 'thread apply all bt 25' >"/results/kamoso-$s-nowindow-bt.txt" 2>&1
+					echo "kamoso-$s: no window after 60 s; the threads of Kamoso $kp in kamoso-$s-nowindow-bt.txt"
+				fi
+				continue
+			fi
 			X windowmove "$win" 0 0 windowsize "$win" 1280 800
 			sleep 1
 			geo=$(X getwindowgeometry "$win" | sed -n 's/.*Geometry: //p')
@@ -164,5 +178,8 @@ for s in $states; do
 	echo "kamoso-$s: largest resident memory $(( ${peak:-0} / 1024 )) MiB; the kernel's memory kills since boot: $(dmesg | grep -c 'Out of memory: Killed')"
 	echo "kamoso log: $(grep -ciE 'critical|error' /tmp/kamoso-$s.txt) critical or error lines"
 	cp "/tmp/kamoso-$s.txt" "/results/kamoso-$s-log.txt" 2>/dev/null
+	# each Kamoso start wrote its own GStreamer log (GStreamer opens the file anew): kept in the order they started
+	[ -z "${KAMOSO_GST_DEBUG:-}" ] || ls /tmp/kamoso-gst-"$s"-*.log 2>/dev/null | sort | xargs -r cat | gzip -c >"/results/kamoso-$s-gst.log.gz"
+	rm -f /tmp/kamoso-gst-"$s"-*.log
 	ls -la "$PICS" "$VIDS" >"/results/kamoso-$s-files.txt" 2>&1
 done

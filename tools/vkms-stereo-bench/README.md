@@ -116,7 +116,10 @@ src/                   stereo-wb-test.c (writeback checks), drm-grab.c (frame re
                        deep-ramp.c (a 256 value ramp of a 16 bit channel, wl_shm or a declared EGL pair);
                        redraw-2d.c (the compositor's processor time while it composes a whole new picture every
                        frame: KWIN_PID, WARMUP_SECONDS, MEASURE_SECONDS; prints the frames and KWin's ticks)
-edid/                  the test EDIDs, the generator, and the expectation reader
+                       ndprobe.c (each connector's status, its "non-desktop" property, its EDID blob and modes)
+edid/                  the test EDIDs, the generator, and the expectation reader; nondesktop.py (the kernel's
+                       three non-desktop rules applied to an EDID) and make-desktop-twin.py (a headset EDID
+                       the kernel takes as a desktop display, for a rig)
 kconfig/               kernel configuration fragments: small test kernel, desktop kernel, KASAN and kmemleak
 patches/               the VKMS stereo patches, on top of the v5 configfs series
 tools/                 build-test-kernel.sh, build-igt-root.sh, build-kwin-root.sh, mkcpio.py (initramfs without root),

@@ -155,6 +155,12 @@ The splash takes the main screen's limits, never numbers of its own: sparky-ster
 A boot theme declares `Stereo=full-side-by-side`, draws each eye at full size when `Window.GetStereo ()` is true and one picture when it is false, and places every level from the two limits; a theme that packs its own pair shows a flat squeezed pair on every screen.
 [What a theme must declare and draw, the symptom, which theme a machine boots with, the guest proof, reading a real machine's panel](references/boot-splash-theme-contract.md) (ORDER 715).
 
+## A style's limits come from the one source
+
+The menus, popups, tooltips and dialogs a style draws inside a window stand at the limits Stereo KWin gives that window for its screen (`stereo_depth_wayland_watch_limits`, `kde_stereo_depth_v1.depth_limits`): the person's settings built on the screen's display by libstereo-policy, never the settings read raw and never 10 and 4 of the style's own; until they arrive the window is flat, and a compositor that sends none is said once in the log.
+Stereo Union read kwinrc itself until +stereo3d2 (queue row 753), so on a screen whose factor is not 1 its menus stood off Stereo KWin's by a pixel or more.
+[The call, how a screen gets a factor other than 1, the rig row with an EDID on the virtual output (`scripts/display-factor/`), the measured red and green, and the traps](references/limits-from-the-one-source.md).
+
 ## Depth in a Qt Quick window that Stereo Union does not style
 
 A QML scene of its own (a splash, a layer-shell window, a program's own items) gives an item depth with `StereoDepth.depth` of `org.sparky.stereo` (stereo-layer 1.20.0): a fraction of the person's limits for the window's output, rounded to whole device pixels as Stereo KWin rounds its levels; the edition's Qt Quick then draws the window once per eye while Stereo KWin says its surface is awake.

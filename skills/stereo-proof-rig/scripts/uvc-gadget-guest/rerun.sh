@@ -1,8 +1,9 @@
 #!/bin/bash
-# Row 682, continuations 5 to 9: every boot of the hand-back, on a reviewer's own socket, prefix and output folder.
+# Row 682, continuations 5 to 10: every boot of the hand-back, on a reviewer's own socket, prefix and output folder.
 # usage: DOCKER_HOST=unix:///path/to/your.sock PREFIX=yours- OUT=/an/empty/folder bash rerun.sh [BOOT...]
-# BOOT is any of: published c8-streamoff c9 c9-closewatch (the default since continuation 9, in that order: the boots a
-# reviewer runs; about an hour and a quarter), and the earlier continuations' boots: smoke staged staged-closewatch c8
+# BOOT is any of: published c8-streamoff c10-stall-red c10 c10-stall c10-closewatch c10-oneprocessor (the default since
+# continuation 10, in that order: the boots a reviewer runs; about two hours), and the earlier continuations' boots: c9
+# c9-closewatch smoke staged staged-closewatch c8
 # c8-closewatch stage-c2 closewatch-c2 held probe-a passlog next closewatch-next probe-b (the staged and c8 boots install
 # the earlier stages over r1208a's own set: run them with TREE=/var/lib/sparky-lanes/sparky-repo-r1208a and an OUT of
 # their own, since the guest is built from TREE).
@@ -12,6 +13,14 @@
 #     its own) and a dropped frame said (dropped: red, the page 0.1.6 says nothing).
 #   c8-streamoff: stage-c8b (PipeWire +stereo3d8, the Camera page 0.1.7) over the published set, the stream-off's red
 #     control (the camera streams five seconds after its last program).
+#   c10-stall-red (continuation 10): stage-c8b with PipeWire's node.suspend-on-idle by a rule (rows/suspendidle.sh) and
+#     Kamoso in the never state under PipeWire's debug log (rows/stalllog.sh): the stall's red control, every Kamoso link
+#     after its first negotiating for seconds (read pw-stall.log.gz with continuation 10's stall-log.py); c10-stall: the same
+#     rows on stage-c10, the green (each link in well under a second).
+#   c10: stage-c10 (C10: PipeWire +stereo3d11 on both architectures, its AAC codec, the Camera page 0.1.8 whose hook makes
+#     the camera's node with node.suspend-on-idle) over the published set: every row of the c9 boot; c10-closewatch: a second
+#     camera and the kernel's memory checks (closewatch, unplug, convert); c10-oneprocessor: the stop's rows and Kamoso in a
+#     guest of one processor (GUEST_SMP=1), the proof that the stop does not depend on a program's speed.
 #   c9: stage-c9 (C9: PipeWire +stereo3d10 on both architectures, its AAC codec, the Camera page 0.1.8) over the published
 #     set: every row of the c8 boot, quickrestart and dropped; c9-closewatch: the same with a second camera and the kernel's
 #     memory checks (closewatch, unplug, convert).
@@ -42,13 +51,14 @@ export NEXT=${NEXT:-/var/lib/sparky-lanes/camera-mode-682/stage-c6}
 export C7=${C7:-/var/lib/sparky-lanes/camera-mode-682/stage-c7}
 export C8=${C8:-/var/lib/sparky-lanes/camera-mode-682/stage-c8b}
 export C9=${C9:-/var/lib/sparky-lanes/camera-mode-682/stage-c9}
+C10=${C10:-/var/lib/sparky-lanes/camera-mode-682/stage-c10}
 # the 32-bit client and its runtime packages (client32/x32-prepare.sh makes the folder from the i386 build); read by
 # rows/client32.sh only
 export X32=${X32:-/var/lib/sparky-lanes/camera-mode-682/c9/x32}
 PROBEB=${PROBEB:-/var/lib/sparky-lanes/camera-mode-682/c6/probe-b}
 # the whole kit first: every folder the guest reads, and every row the boots name (kit-check.sh)
 bash "$here/kit-check.sh" smoke probes modes rules page kamoso qtmeta convert unplug wpfallback client32 framesize streamoff \
-	quickrestart dropped kamosocap closewatch wpnode passlog || exit 2
+	quickrestart dropped kamosocap closewatch wpnode passlog suspendidle stalllog idlelog idlegaps || exit 2
 mkdir -p "$OUT/runs"
 export PREFIX IDS=$OUT/container-ids GUEST=$OUT/guest BASE=${PREFIX}base:testing-20261126
 docker image inspect "$BASE" >/dev/null 2>&1 ||
@@ -79,12 +89,18 @@ boot() { # boot NAME SET ROW...: one boot; its rows' verdicts printed; a boot th
 MEMCHECK="slub_debug=FZPU kfence.sample_interval=5 page_poison=1"
 # kamosocap last: at the largest mode its guest can run out of memory, and a guest out of memory runs no row after it
 ALL="probes:600 modes:900 rules:400 page:400 kamoso:400 qtmeta:300 convert:1800 unplug:300 wpfallback:600"
-for b in ${*:-published c8-streamoff c9 c9-closewatch}; do
+for b in ${*:-published c8-streamoff c10-stall-red c10 c10-stall c10-closewatch c10-oneprocessor}; do
 	case $b in
 	smoke) boot smoke published smoke:400 ;;
 	published) boot published published probes:600 modes:900 rules:400 page:400 kamoso:400 qtmeta:300 streamoff:300 quickrestart:600 dropped:300 ;;
 	# the stream-off's red control: stage-c8b over the published set (C9 points at stage-c8b for this boot only)
 	c8-streamoff) C9=$C8 boot c8-streamoff c9 streamoff:300 quickrestart:600 ;;
+	c10-stall-red) C9=$C8 boot c10-stall-red c9 suspendidle:120 stalllog:900 ;;
+	c10-stall) C9=$C10 boot c10-stall c9 stalllog:900 ;;
+	# shellcheck disable=SC2086
+	c10) C9=$C10 boot c10 c9 $ALL client32:300 framesize:300 idlelog:120 streamoff:300 quickrestart:600 dropped:300 kamosocap:1800 idlegaps:120 ;;
+	c10-closewatch) C9=$C10 CAMERAS=2 KERNEL_EXTRA="$MEMCHECK" boot c10-closewatch c9 closewatch:400 unplug:300 convert:1800 ;;
+	c10-oneprocessor) C9=$C10 GUEST_SMP=1 boot c10-oneprocessor c9 idlelog:120 streamoff:600 quickrestart:900 modes:1800 kamosocap:2700 idlegaps:180 ;;
 	# shellcheck disable=SC2086
 	c9) boot c9 c9 $ALL client32:300 framesize:300 streamoff:300 quickrestart:600 dropped:300 kamosocap:900 ;;
 	c9-closewatch) CAMERAS=2 KERNEL_EXTRA="$MEMCHECK" boot c9-closewatch c9 closewatch:400 unplug:300 convert:1800 ;;

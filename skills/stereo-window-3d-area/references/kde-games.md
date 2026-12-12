@@ -80,6 +80,19 @@ Capture both eyes before releasing the real callback and compare them with the p
 Then compare the entire field with an ordinary stereo run.
 Check the status bar separately since Stereo Union can already shift a difficulty selector.
 
+**A measurement passes while a coordinate disappears.**
+Look at both outside columns at the larger limits.
+In Kigo the grid and stones matched their predictions, but the row numbers began closer to the edge than the shift of the board.
+Compare the scene centre with the visible clip centre in scene coordinates.
+Move both columns inward by that absolute difference in both eyes, retaining the grid disparity.
+Use zero inset on the ordinary view. Check the ink of every digit in both columns.
+
+**The opposite edge appears at the side of the board.**
+KFourInLine uses a scene-sized texture brush. Filling beyond the scene tiles it.
+The abrupt change in the pale background lines identifies the repeat.
+Reflect the current brush around the exposed edge, as for Picmi's background item.
+Compare the newly exposed strip with the adjacent pixels in reverse order.
+
 **A stamp moves by more than its predicted shift.**
 In KTuberling the palette and the target are part of the same SVG.
 Replaying absolute pointer coordinates can pick a different stamp or hit a different point in the shifted playground.

@@ -1,0 +1,21 @@
+max
+wait 2
+in m:640,400 s:300 k:29+50 s:1200
+cap 0-opened
+state 0-opened
+in m:640,400 s:300
+in m:106,50 s:300 b:272 s:900
+in m:150,175 s:300 b:272 s:900
+in m:530,208 s:300 b:272 s:1200
+in m:768,275 s:300 b:272 s:2500
+cap 1-chosen
+state 1-chosen
+in m:640,400 s:300
+in m:106,50 s:300 b:272 s:900
+in m:150,175 s:300 b:272 s:900
+in m:530,208 s:300 b:272 s:1200
+in m:785,517 s:300 b:272 s:2500
+cap 2-after-save
+state 2-after-save
+wait 4
+cap 3-after-save-6s

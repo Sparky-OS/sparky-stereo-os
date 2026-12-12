@@ -1,8 +1,8 @@
 #!/bin/bash
 # The real-driver camera rig (row 682), in the guest at each boot, as root:
 # 1. the run's shared folders over 9p: kit (this rig's scripts folder), results (read-write), and read only each package set
-#    the host shares (stage, held, kamoso61, probe, next, c7, c8, c9, x32; whichever are there; x32 is read by a row, never
-#    installed);
+#    the host shares (stage, held, kamoso61, probe, next, c7, c8, c9, c12, x32, dbg; whichever are there; x32 and dbg are read
+#    by a row, never installed by the setup: dbg holds debug-symbol packages a row installs when it runs a program under gdb);
 # 2. the run's package set: /results/set.list names set folders, one per line; every .deb of amd64 or all in them whose
 #    package the image has installed is installed with dpkg, a later folder's build over an earlier one's;
 # 3. the camera: the gadget made and bound to the controller (guest/gadget.sh start), not plugged in yet;
@@ -20,7 +20,7 @@ for _ in $(seq 1 300); do tags | grep -qx results && break; sleep 0.1; done
 t=$(tags)
 mountpoint -q /results || mount -t 9p -o trans=virtio,version=9p2000.L,rw results /results
 mountpoint -q /kit || mount -t 9p -o trans=virtio,version=9p2000.L,ro kit /kit
-for s in stage held kamoso61 probe next c7 c8 c9 x32; do
+for s in stage held kamoso61 probe next c7 c8 c9 c12 x32 dbg; do
 	echo "$t" | grep -qx "$s" || continue
 	mkdir -p "/sets/$s"
 	mountpoint -q "/sets/$s" || mount -t 9p -o trans=virtio,version=9p2000.L,ro "$s" "/sets/$s"

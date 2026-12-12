@@ -1361,6 +1361,11 @@ Continuation 11 of row 682 (2026-12-12), Kamoso's recording loop and the 30 s fr
 - **PipeWire**'s GStreamer source (`src/gst/gstpipewiresrc.c`, Wim Taymans and the PipeWire contributors): PipeWire +stereo3d12 carries **Viorel Cernateanu**'s 97699d70 of PipeWire's master, "gstpipewiresrc: do not restart the stream when the running caps still fit" (2026-08-15), unchanged and under his name as its author; the other pipewiresrc commits since 1.6.12 were read (Barnabás Pőcze, Elliot Chen, Robert Rosengren, Daniel Scally, Wim Taymans).
 - **Kamoso** (Aleix Pol Gonzalez and Alex Fiestas, with the KDE contributors): Kamoso +stereo3d3 changes how the edition's own patch puts the video action back after a refused start; upstream's own record of a refused start, KDE bug 471472, is named in the patch. **Qt Quick Controls**' action and button code (`qquickabstractbutton.cpp`, `qquickaction.cpp`, The Qt Company) was read for why the action toggled, and **Kirigami**'s passive notifications (Marco Martin) for the error the loop printed.
 
+Continuation 12 of row 682 (2026-12-12), the crash of Kamoso's camera thread at the effect step, carries these projects' work (the edition's patches carry their own headers):
+
+- **PipeWire**'s GStreamer source and client node (`src/gst/gstpipewiresrc.c`, `src/gst/gstpipewirepool.c`, `src/modules/module-client-node/remote-node.c`, `src/pipewire/buffers.c`; Wim Taymans and the PipeWire contributors): PipeWire +stereo3d13 carries **Cryolitia PukNgae**'s open merge request 3117, "gst: copy borrowed MemPtr chunks before returning buffers" (commit 7e1c8a2e, 2026-11-13), with Cryolitia PukNgae as its author, adapted to 1.6.12; **Sanchayan Maity**'s bb1bb07f, "gstpipewiresrc: Handle stream being disconnected", which names the same crash and answers it with an opt-in flush, and **Viorel Cernateanu**'s 30ff8da1 and bf3951eb were read.
+- **GStreamer**'s `videoflip` (`gst/videofilter/gstvideoflip.c`, gst-plugins-good) and `gst_video_frame_copy()`: read where the camera thread faulted; not changed.
+
 These projects do not endorse the edition.
 
 ## Two views on Vulkan, followed and told (ORDER 573 and 574, 2026-11-15)

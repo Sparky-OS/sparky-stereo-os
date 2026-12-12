@@ -165,3 +165,18 @@ Check frontend startup before apt, fail visibly if it disappears, and keep refus
   **Cause:** omitting the normal mount/locale phase also omits rootMountPoint and localeConf.LANG.
   **Fix:** a test-only registration job supplies those values for an already copied disposable target; use the installed font shellprocess config byte for byte, start at the exec phase, and assert that the following marker job runs. Never supply an EULA answer. The isolated -c application directory also needs the installed qml and branding directories.
   **Found by:** the real Calamares log, upstream CommandList.cpp / locale/Global.cpp, and a successful actual font-job run ending with target Arial and completion: succeeded.
+
+## Scene data and processing profiles
+
+- **Symptom.** Searching for `spirula` returns dozens of packages named `spirula-studio-model-*`.
+  **Cause.** Each selects processing weights for a task such as feature matching.
+  **How found.** Compare `apt-cache show spirula-studio-model-flexglue` with the profile JSON under `/usr/share/sparky-install-models/profiles/` and the app center's `packagepages.py`.
+  The source declaration names a weights file and the card comes from `profile_entry`.
+  **Fix.** Inventory the package contents and the app center's catalogue before adding an example.
+  Count a scene only after opening the trained file or starting training on its source set.
+
+For data fetched on request, inspect the installed `actions/entry` download handler and the shared install notice reader.
+Check which front end shows the byte count, publisher, licence and metered warning before the transfer.
+Verify the publisher's file against a pinned digest in a temporary location before moving it into place.
+Exercise offline, metered, mismatched digest and successful requests separately.
+Check that a failed request leaves an existing good copy intact and that the default apt plan brings in no optional data or entry tools.

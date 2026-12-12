@@ -1606,6 +1606,8 @@ The **Consumer Technology Association**, **International Electrotechnical Commis
 ## Spirula Studio and its processing profiles
 
 Harry Chen and the Spirula Studio contributors.
+Daniel Campos Ramos created the generated toy duck study with OpenAI Codex assistance (ORDER 501, reused in the ORDER 750c tests).
+The sixteen source pictures and seed geometry are dedicated under CC0-1.0.
 Omar Cornut, Marcus Geelnard, Camilla Löwy, Duane Merrill, NVIDIA, Rich Geldreich, RAD Game Tools, Valve Software, Tenacious Software, Sean Barrett, Leon Merten Lohse, The Regents of the University of Michigan, Adobe and Google.
 Meta, IDEA Research, ZhengPeng, Zhao Xiaoming, Johan Edstedt, Computer Vision and Geometry Lab, Wei Yin, Mu Hu, Microsoft, HUAWEI Bayer Lab, Qwen, Richard Zhang, Phillip Isola, Alexei A. Efros, Eli Shechtman, Oliver Wang and Soumith Chintala.
 

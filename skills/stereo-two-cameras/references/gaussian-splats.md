@@ -437,6 +437,31 @@ At 1024 by 491 per eye, ordinary installed Vulkan captures without projection tr
 These samples measure the fit, not whole-application frame rate; GPU, concurrent load and first-use shader compilation affect the result.
 Both ordinary captures had more than 340,000 differing scene pixels and zero differing interface pixels.
 
+## Example scenes
+
+Start with the published source and binary packages.
+Read the fork revision in `debian/build-origin.json` and inspect that revision's Home screen, File menu and dialog history.
+In Spirula Studio at `27fbbcff`, `GuiApp.cpp` sends a selected model to `request_open_splat` and a prepared dataset folder to `request_open_dataset`.
+Keep those paths so opening an example respects a running training session.
+The ordinary pickers remember separate model and dataset folders.
+
+- **Symptom.** The generated folder contains a PLY but no trained model.
+  **Cause.** The input cloud and the trained model can both end in `.ply`.
+  **How found.** In the generated toy duck, `transforms.json` names `seed.ply`, whose vertex properties are XYZ and RGB only.
+  The viewer proof opened a separate `object.ply`.
+  **Fix.** Keep the calibrated inputs and the trainer's export separately.
+  Check the header for the trained attributes and open the export in the installed viewer.
+- **Symptom.** Opening a dataset under a read-only package directory selects an unwritable output path.
+  **Cause.** The trainer defaults to `outputs` under the dataset.
+  **How found.** Compare `GuiApp::open_dataset` with the path in the test launch.
+  **Fix.** Use a writable working copy and verify that an ordinary user can export a splat while the packaged inputs stay unchanged.
+
+The generated source has sixteen distinct 256 × 192 RGB views, sixteen calibrated poses and 5,326 seed points.
+The original proof used Vulkan for 300 steps with a cap of 6,000 splats and LPIPS disabled.
+Record the source hashes separately from each training result.
+For a candidate record its name, author, role, format, byte count, licence, redistribution clause, publisher URL and account requirement.
+Check the publisher's terms for each artifact before including it.
+
 ## A showcase without diagnostic marks
 
 Use the installed program and edition theme in a full private Plasma session, keeping Daniel's default limits and inactive-window translucency. Focus the model's window, leave About this System readable beside it, and capture the whole compositor pair. A procedural scene needs its generated inputs and credit, not outside media.

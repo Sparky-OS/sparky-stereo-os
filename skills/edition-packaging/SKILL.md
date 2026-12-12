@@ -29,6 +29,7 @@ description: >-
    A stage that holds packages without their sources, buildinfo, changes or records is made whole as [making a stage whole after the fact](references/making-a-stage-whole-after-the-fact.md) says: sources regenerated until their sums equal the records', rebuilds compared member by member.
 7. A package that downloads licensed data during installation follows [licensed data at install time](references/licensed-data-at-install.md): inspect consent, declare the download once, keep the data off the ISO and test refusal and retry.
    To audit completion, optional steps, swap and first login together, see [the installer ends truthfully](references/the-installer-ends-truthfully.md).
+   For a scene requested by the person, first [check what the app center offers](references/licensed-data-at-install.md#scene-data-and-processing-profiles).
    Separately selectable processing weights use [installed model profiles](references/installed-model-profiles.md), with publisher pins, ownership-aware purge and the shared consent route.
 8. Our Plasma workspace takes one more patch from the staged predecessor, with the file-by-file comparison: [one patch on a staged workspace](references/one-patch-successor-of-a-staged-workspace.md).
    One setting that runs through several KDE sources (a protocol, KWin, libkscreen, KScreen, KPipeWire, KRdp) is built as a stack, in the order the builds install each other, each on its newest generation: [a stack of dependent KDE sources](references/a-stack-of-dependent-kde-sources.md).

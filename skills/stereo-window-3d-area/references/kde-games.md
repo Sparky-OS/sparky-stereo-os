@@ -53,6 +53,37 @@ Keep the original two-argument symbol and Board layout for programs already usin
 | [Kapman](https://invent.kde.org/games/kapman/-/tree/v26.08.3/src) | MazeItem and the black view brush | ElementItem, including characters, pills and bonuses | QGraphicsTextItem |
 | [Bovo](https://invent.kde.org/games/bovo/-/tree/v26.08.3/src) | Theme background and grid | Marks, hints and move markers | Window controls |
 | [Skladnik](https://invent.kde.org/games/skladnik/-/tree/v26.08.3/src) | Walls, floor, targets and background | Player and boxes | SimpleTextItem |
+| [KGoldrunner](https://invent.kde.org/games/kgoldrunner/-/tree/v26.08.2/src) | Set, bricks including dug bricks, ladders and frame | Hero, enemies and gold | Title, lives, score, hint and replay labels |
+| [Granatier](https://invent.kde.org/games/granatier/-/tree/v26.08.2/src) | Arena, fixed walls and background | Players, destructible blocks, bonuses, bombs and explosions | Timer, arena name, sidebar and overlay |
+| [KBlocks](https://invent.kde.org/games/kblocks/-/tree/v26.08.3/src) | SVG background and playfield frame | Field cells | Next piece, messages and status bar |
+| [KSquares](https://invent.kde.org/games/ksquares/-/tree/v26.08.3/src) | Background brush, dots and dotted guides | Played lines, line indicators, highlights and claimed squares | Player status and controls |
+
+**A dug brick lifts with the runner while a nugget stays behind.**
+Check the arguments of KGrRenderer::getTileItem and getSpriteItem.
+A nugget is a tile, and the game animates a brick with the same sprite class as the actors.
+Mark HERO, ENEMY and NUGGET at both creation sites and read the mark from the board callback.
+One check on the runner and another on a nugget cover both factories.
+
+**A player's portrait moves inside the scoreboard.**
+Look at the icons as well as the text in Granatier's ready screen.
+InfoSidebar reuses the artwork of players and bonuses through ordinary KGameRenderedItem instances.
+The timer, sidebar background and arena name begin the game's information levels in scene order.
+Use that boundary to include every icon, dimming rectangle and score star in the screen layer.
+The scene order selects a role. Display Settings supplies the actual shifts.
+
+**An empty field passes a whole-window difference test.**
+In KBlocks the style already draws the checked Pause button differently in each eye.
+Start a single game with a known deal, pause before the first drop and let the notification fade.
+Compare the tool strip separately against the published eyes.
+Read the area stored in each KBlocksSvgItem to distinguish the live field from the preview.
+Test both and a fixed edge of the well.
+The enclosing graphics group contains all three.
+
+**The guides follow the played lines.**
+KSquares draws both as QGraphicsLineItem.
+Check the pen style when classifying them.
+The dotted guides belong with the fixed dots and the solid indicator belongs with the player's line.
+Use Quick Start to obtain actual played edges, then enlarge the board to isolate a vertical edge from the adjoining dots.
 
 **The move marker stays behind or disappears.**
 Follow the calls to Bovo's scene foreground painter.

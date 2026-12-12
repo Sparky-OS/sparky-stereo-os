@@ -2339,16 +2339,16 @@ The other games examined for their drawing paths credit the following authors in
 
 * [bomber](https://invent.kde.org/games/bomber) by John-Paul Stanford, Mehmet Emre.
 * [bovo](https://invent.kde.org/games/bovo) by Aron Boström.
-* [granatier](https://invent.kde.org/games/granatier) by Mathias Kraus.
+* [granatier](https://invent.kde.org/games/granatier) by Mathias Kraus. Arturo Silva drew the arena graphics. Its authors credit Thomas Gallinari, Pierre-Benoit Besse, Romain Castan, Alexandre Galinier and Nathalie Liesse for the Kapman base.
 * [kajongg](https://invent.kde.org/games/kajongg) by Wolfgang Rohdewald.
 * [kapman](https://invent.kde.org/games/kapman) by Alexandre Galinier, Nathalie Liesse, Ömer Fadıl USTA, Pierre-Benoit Besse, Romain Castan and Thomas Gallinari. Roney Gomes ported the sound to KgSound.
 * [katomic](https://invent.kde.org/games/katomic) by Andreas Wuest, Dmitry Suzdalev, Stephan Kulow, Cristian Tibirna.
 * [kblackbox](https://invent.kde.org/games/kblackbox) by Nicolas Roffet, Robert Cimrman.
-* [kblocks](https://invent.kde.org/games/kblocks) by Mauricio Piacentini, Dirk Leifeld, Zhongjie Cai.
+* [kblocks](https://invent.kde.org/games/kblocks) by Mauricio Piacentini, Dirk Leifeld, Zhongjie Cai. Julian Helfferich worked on KBlocksWin and the scene. Sean Wilson made the Egyptian theme and Johann Ollivier Lapeyre contributed Oxygen art.
 * [kbounce](https://invent.kde.org/games/kbounce) by Stefan Schimanski, Sandro Sigala, Benjamin Meyer, Tomasz Boczkowski.
 * [kbreakout](https://invent.kde.org/games/kbreakout) by Fela Winkelmolen, Eugene Trounev, Sean Wilson.
 * [kfourinline](https://invent.kde.org/games/kfourinline) by Martin Heni, Johann Ollivier Lapeyre, Eugene Trounev, Benjamin Meyer.
-* [kgoldrunner](https://invent.kde.org/games/kgoldrunner) by Ian Wadham, Marco Krüger.
+* [kgoldrunner](https://invent.kde.org/games/kgoldrunner) by Ian Wadham, Marco Krüger. Peter Wadham designed Initiation. The game credits Mauricio Piacentini, Maurizio Monge, Johann Ollivier Lapeyre, Eugene Trounev and Luciano Montanaro. Eugene Trounev made the Egyptian theme.
 * [kigo](https://invent.kde.org/games/kigo) by Sascha Peilicke (saschpe).
 * [killbots](https://invent.kde.org/games/killbots) by Parker Coates.
 * [kiriki](https://invent.kde.org/games/kiriki) by Albert Astals Cid.
@@ -2366,7 +2366,7 @@ The other games examined for their drawing paths credit the following authors in
 * [ksirk](https://invent.kde.org/games/ksirk) by Gaël de Chalendar aka Kleag, Nemanja Hirsl, Robin Doer, Albert Astals Cid, Michal Golunski (Polish translation), Anthony Rey, Benjamin Lucas, Benjamin Moreau, Gaël Clouet, Guillaume Pelouas, Joël Marco, Laurent Dang, Nicolas Linard, Vincent Sac.
 * [ksnakeduel](https://invent.kde.org/games/ksnakeduel) by Matthias Kiefer, Benjamin Meyer, Stas Verberkt.
 * [kspaceduel](https://invent.kde.org/games/kspaceduel) by Andreas Zehender, Branan Riley.
-* [ksquares](https://invent.kde.org/games/ksquares) by Matt Williams.
+* [ksquares](https://invent.kde.org/games/ksquares) by Matt Williams. Fela Winkelmolen contributed fixes and Tom Vincent Peters the hard AI. Paolo Capriotti and Stefan Majewsky wrote the line highlight animation.
 * [ksudoku](https://invent.kde.org/games/ksudoku) by Francesco Rossi, Johannes Bergmeier, Ian Wadham, Mick Kappenburg.
 * [ktuberling](https://invent.kde.org/games/ktuberling) by Albert Astals Cid, Éric Bischoff.
 * [kubrick](https://invent.kde.org/games/kubrick) by Ian Wadham.

@@ -85,6 +85,8 @@ Monado's correction is `u_compute_distortion_poly_3k` (`auxiliary/util/u_distort
 ## Where others stand (searched 2026-12-12)
 
 - **KWin:** non-desktop displays ignored since !378 (Xaver Hugl, 2020, KDE bug 419032 "kwin uses VR headset as monitor"), leasing since !662 (2021); !2619 (Vlad Zahorodnii, 2022, closed) and !8787 (Stanislav Aleksandrov, open since 2026-02-11) let desktop outputs be leased, the other direction; nothing lets a non-desktop output host the desktop. KDE bug 530004 (2026-12-07): a lease can include a CRTC still driving a desktop output.
+- **A VR desktop in KWin:** the draft "VR Mode" (!8671, Stanislav Aleksandrov, since 2026-01-18) puts KWin's windows and screens into a 3D scene through Qt Quick 3D Xr and an OpenXR runtime (Monado, WiVRn), which leases the headset and does its power-up and lens correction; it needs the runtime and the headset's tracking.
+  It is the other route to the same picture: a desktop handed to the runtime as one layer fixed in front of the eyes would be still, with every family's hardware code already in Monado.
 - **Mutter:** skips non-desktop displays since !1393 (2020), leases since !3746 (2024).
 - **wlroots:** "Don't expose non-desktop DRM outputs" (issue 1445, 2018), leasing since issue 1723.
 - **X11:** the X server's RandR `non-desktop` property is mutable (`randr/rroutput.c:117-122`, `randr/rrproperty.c:139-156`): `xrandr --output NAME --set non-desktop 0` turns the headset into an ordinary monitor, as the Arch wiki and a KDE forum user describe; the picture is then one flat desktop across both lenses.

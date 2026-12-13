@@ -170,3 +170,63 @@ For the tested red/cyan anaglyph twin, read the full static fixture's actual fil
 Each probe contains exactly 20 pixels in each channel, and all ten pairs of bounds equal the raw +60 stereo table.
 This measures the filter's two contributions; it does not turn a filtered scanout into an exported pair of eye buffers.
 Keep the before/after marked PNS pictures on the SBS and native-phone routes, with 1920-wide views and the mono source explicitly labelled as one picture repeated for viewing.
+
+## The phone reads back true but the eyes stay put, or the switch is missing
+
+Check the saved value, the advertised capability and the received picture independently.
+A virtual screen can store and apply an eye swap even when Display Settings has no switch for it.
+
+1. In the isolated rig, start PipeWire, WirePlumber and a fresh KWin.
+   Run [flat-headset-panel](../scripts/flat-headset-panel.c) as `flat-headset-panel test-panel 3840 1080 0 0` and keep it connected.
+   This asks for a split-eye screen through version 7.
+   Save the generated output configuration and use the replica setup above with a plain 1920×1080 source.
+2. Restart in the disposable home with the same panel name and the four settings below, one session per row.
+   Run [subdecl](../scripts/subdecl.c) with `--fullscreen` and check for its declaration and first presentation.
+   Receive the PipeWire node printed by the panel client.
+   Request exactly 3840×1080 and check the negotiated size before splitting the frame.
+   A receiver that preferred 1920×1080 in a range got that size even though the mode was 3840×1080.
+3. With the panel still present, keep the restored `kwinoutputconfig.json`, `kscreen-doctor -j` and `WAYLAND_DEBUG=client kscreen-doctor -o >outputs.txt 2>events.txt`.
+   Match the panel by connector name and check the replica source.
+   Follow the same `kde_output_device_v2` object from its `name` to both `stereo_swap_eyes` and `capabilities`.
+   The event must match `stereoSwapEyes` in the store and doctor JSON.
+   Independently require `capabilities & 0x40000` for the switch, including when the setting is off.
+4. Sample (500,350) in each 1920-wide half of frame eight, away from the moving bar.
+
+   | Source swap | Panel swap | Expected left | Expected right |
+   | --- | --- | --- | --- |
+   | off | off | red | blue |
+   | off | on | blue | red |
+   | off | off again | red | blue |
+   | on | off | red | blue |
+
+**How to tell the causes apart.**
+On +60 the target-only row restored true and stayed red/blue.
+The +63 patch for the phone (ORDER 762) shows why.
+Both `OutputScreenCastSource::copyStereoEyes` and `renderStereo` had selected by destination index alone.
+They now use the panel's swap once when choosing the source buffer or the scene eye.
+Check the stream log to see which path ran.
+
+On +78 the four received pairs matched this table on the virtual backend.
+The phone's swap event changed while its capability mask stayed `0x1822000`, missing bit 18.
+In `BackendOutput::initializeVirtualOutput` the split-eye branch omits `StereoSwapEyes`.
+The following network branch already adds it for screens without split eyes.
+The correction belongs in the split-eye capability list.
+A second exchange in the renderer would undo the working swap.
+KScreen +19 checks the capability in `OutputPanel.qml` and uses `stereoCompositionActive` separately to enable the checkbox.
+Rerun the table and inspect the actual control after a capability change.
+
+On +79 the one added flag in the split-eye branch brought the mask to `0x1862000` on the same fixture.
+Keep `splitEyePanelModeList` in KWin's virtual output properties test among the checks.
+It failed on +78 at the new assertion even with a working stream.
+
+To prove the control, open `kcmshell6 kcm_kscreen` in the private session with the replica connected.
+Use the page reporter and fake input from the headset rig.
+Select the phone's tab and check the enabled box labelled “Swap left and right eyes” (“Trocar os olhos esquerdo e direito” in Brazilian Portuguese).
+Click it, Apply and Keep.
+Record the page's outgoing `set_stereo_swap_eyes` request with the device name from **that client's** trace.
+Object numbers can differ between the page and a new doctor process.
+Read back the store and doctor, close the page so it cannot cover the witnesses, and capture the same panel's PipeWire node.
+Repeat from an initially checked box to prove the reverse direction.
+Both rows must preserve the replica source, panel mode and two equal eye rectangles.
+For timing, request `SPA_META_Header` explicitly and compare successive presentation timestamps.
+A 60 Hz mode alone says nothing about delivery jitter.

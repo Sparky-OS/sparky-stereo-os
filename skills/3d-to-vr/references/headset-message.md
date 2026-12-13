@@ -93,4 +93,26 @@ Run the looper again.
 Both actions then passed against the same application classes.
 Calling `performClick` alone would skip the touch policy this test needs to cover.
 
+## Qualify the whole CI command separately
+
+* **An offline app build works but the library asks for lint-gradle when assembling.**
+  Read the first failing task, such as `:cardboard-viewer:extractDebugAnnotations`.
+  The application target `:assembleDebug` packages the APK.
+  The unqualified task also prepares library archives.
+  Populate the library lint classpath before taking the build offline.
+* **The app tests have their runtime but the Cardboard tests still need Kotlin jars.**
+  Inspect `:cardboard-viewer:debugUnitTestRuntimeClasspath` in the dependency error.
+  Resolve the files of that configuration too, including the Kotlin JDK 7 and 8 compatibility jars.
+  If the separate dependency task says `Configuration with name 'implementation' not found`, check the root build's `projectsEvaluated` callback.
+  It reads all the embedded modules for the licence report.
+  Let Gradle configure all projects when resolving a single library.
+  A request for the entire raw configuration can still fail with ambiguous Android variants.
+  Register the test worker classpath as an input to a preparation task, so Gradle uses the test task’s artifact types.
+* **Lint reports camera permissions before the app report appears.**
+  Check which module wrote the XML.
+  At `484d01c5` the main manifest declares CAMERA and the separate Cardboard library manifest does not.
+  The library reports three MissingPermission errors in the QR scanner.
+  Run `:lintDebug` to inspect the application separately, check the XML because the app allows lint errors, and keep the all-module CI failure visible.
+  An application report cannot clear a library failure.
+
 Built on KDE Connect Android, Fabian Druschke's remote desktop work, FreeRDP and the headset tests of rows 740, 1034 and 1077.

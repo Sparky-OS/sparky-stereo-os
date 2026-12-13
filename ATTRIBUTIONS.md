@@ -850,6 +850,9 @@ Names are given as each project's README and history give them.
 
 **[Plasma Panel Colorizer](https://github.com/luisbocanegra/plasma-panel-colorizer)** (GPL-3.0; the edition's fork is [plasma-stereo-panel-colorizer](https://github.com/Sparky-OS/plasma-stereo-panel-colorizer)) is by Luis Bocanegra, its author and maintainer, with contributions from the people in its [contributors list](https://github.com/luisbocanegra/plasma-panel-colorizer/graphs/contributors): J0anJosep, Heimen Stoffels (Vistaus), mill413, chester-berkeley, qud0, smileyhead, novuskeylabs, kkkzbh, Vaithre, dinhkarate, blrain3, JustTNE, jerry2714, HeitorAugustoLN, Harald Sitter (hsitter), Ericferraz15, chun-awa and eggroll-bot.
 What it builds on is in its README's "Acknowledgements & useful resources".
+The unchanged applet and native extension in the package recipe come from [v8.3.0](https://github.com/luisbocanegra/plasma-panel-colorizer/tree/v8.3.0).
+
+**[RadioGlobe v0.3.1](https://github.com/rcspam/radioglobe/tree/v0.3.1)** (MIT) is by rcspam. Its licence also credits Akshar Patel for [Radio Atlas](https://github.com/AksharP5/omarchy-radio-atlas).
 
 ### Controller input
 

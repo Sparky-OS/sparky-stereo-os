@@ -324,6 +324,8 @@ Then the entry, in this order:
 2. Read the maker's installer and the program's update code, not only the documentation: find the place the program recognises as its own installation. Codex CLI updates itself (`codex update`) only from `~/.codex/packages/standalone/releases/VERSION-TARGET`; a copy anywhere else is "Other" and answers `Could not detect the Codex installation method`.
 3. Nothing of the tool goes into the package: no version, size, hash or address of a file. The row names the maker's way, the command, the verifier (a tool the entry brings) and the trust anchor that identifies the maker (an OpenPGP primary fingerprint the maker's own page names; a Sigstore workflow identity and issuer). A trust anchor is the maker's identity, not a pin of a release.
 4. When the card opens, read the maker's current release as the person and say its version and size, "read just now", with the metered notice. A card that cannot read it says why and keeps Install.
+   Read the release where the maker's own installer reads it, never through a code host's API: GitHub's API allows an address without a sign-in 60 requests an hour, an address is often shared by many people, and a refusal there is not the maker's answer. Codex CLI: OpenAI's installer reads `https://releases.openai.com/codex/channels/latest` (a release's own record is `releases/VERSION/release.json` on the same host). When the record names no size, ask a HEAD on the exact address of each file and use its Content-Length as the size said and as the download's bound. Count the requests a card and an install make, and to which hosts, and write them down.
+   Read every answer for what it is, in one place: the host not reached (curl's exit, no HTTP status), no such file (404, 410), this address refused or limited (403, 429; say the time to try again when Retry-After, RFC 9110 section 10.2.3, or a rate-limit reset names one), the host failing (500 and above), any other answer by its number, a certificate not trusted (curl 35, 60 and kin, never "check the internet connection"), a host that gives no size. So call curl without `--fail` and read `--write-out '%{http_code}'` and `--dump-header`.
 5. Install, as the person who asked (the app center runs as root through pkexec: drop to the user `PKEXEC_UID` names with `setpriv --reuid --regid --init-groups`, never run a file the person owns as root): read the release again, make a new private folder in their home, fetch each file with a size bound, check the maker's digest, verify the signature that covers it, then place it as the maker's installer does, then ask the tool its version. A failure at any step leaves nothing of the tool and says which step failed.
 6. Removal takes what the maker's own uninstall takes and leaves the person's settings and sign-in, and says so.
 7. Prove it through the app center's window, in two languages: install, the tool's answer for the person and for a second account (none: the copy is the person's), the place and its owner, the tool's own update run once (with the newest already out, place an older release by the same action and let the tool update itself), removal, and each failure made to happen, with its sentence and a picture.
@@ -331,9 +333,10 @@ Then the entry, in this order:
 Codex CLI, as verified on 2026-12-13 (OpenAI's releases 0.177.3 and 0.177.4 carry a Sigstore bundle for the package archive itself, not only for the single binary, so the archive is checked before it is unpacked):
 
 ```sh
-api=https://api.github.com/repos/openai/codex/releases/latest   # tag rust-vVERSION; assets carry size and sha256 digest
+channel=https://releases.openai.com/codex/channels/latest   # OpenAI's own host, as its installer reads it: tag rust-vVERSION, each asset's name, sha256 digest and address, no size
 target=x86_64-unknown-linux-musl
-# fetch codex-package-$target.tar.gz, its .sigstore and codex-package_SHA256SUMS; check each size and digest against the record
+# for codex-package-$target.tar.gz, its .sigstore and codex-package_SHA256SUMS: a HEAD on releases.openai.com/codex/releases/$VERSION/NAME
+# gives the size (said, and the bound with --max-filesize); fetch each, check its digest against the record
 grep -qx "$SHA256  codex-package-$target.tar.gz" codex-package_SHA256SUMS
 TUF_ROOT=$PWD/sigstore cosign verify-blob --new-bundle-format=false --bundle "codex-package-$target.tar.gz.sigstore" \
   --certificate-identity "https://github.com/openai/codex/.github/workflows/rust-release.yml@refs/tags/rust-v$VERSION" \
@@ -357,8 +360,20 @@ gpgv --status-fd 1 --keyring ./key.gpg manifest.json.sig manifest.json | grep -E
 The 0.1.24 entry this replaces (a pinned Codex CLI in `/opt/codex`, `maintainer/refresh_codex.py` at each round, "This copy stays at the version shown") never reached a round.
 Measured on it: the copy answers `Could not detect the Codex installation method` to `codex update`, so a person could not update it, and every new release needed a new package.
 
+Rows for a host's refusals need no request to the maker: a stand-in host inside the row's container.
+Map the maker's names to 127.0.0.1 (`docker create --add-host releases.openai.com:127.0.0.1 --add-host downloads.claude.ai:127.0.0.1 --network none`), make a test CA (`openssl req -x509 -addext basicConstraints=critical,CA:TRUE`) and a server certificate for both names signed by it (`openssl x509 -req -copy_extensions copy`, the names in subjectAltName), append the CA to the container's `/etc/ssl/certs/ca-certificates.crt` (curl run as the person reads that bundle), and start a small Python `http.server` over `ssl` on port 443 that answers every GET and HEAD with the case's status and headers: 403 with `x-ratelimit-remaining: 0` and `x-ratelimit-reset`, 429 with a `Retry-After` date, 503, 404, and for the untrusted case a self-signed certificate the container does not trust.
+About forty lines of Python and a dozen of shell do it; the row then installs through the window as a person would, and the sentence on the card names what the stand-in answered.
+
 ### Traps with frequently updated releases
 
+- **Symptom** The card says "Codex CLI: its maker offers no release for this computer at api.github.com now (latest)", although OpenAI offers it.
+  **Cause** The release was read through GitHub's API, which allows an address without a sign-in 60 requests an hour (`x-ratelimit-limit: 60`); when they were used up it answered 403, and curl's `--fail` turns every answer from 400 up into exit 22, which the entry said as a missing release.
+  **Fix** Read the release from the maker's own release host, as the maker's installer does (OpenAI: `releases.openai.com/codex/channels/latest`, and a HEAD for each file's size); drop `--fail` and say each HTTP answer for what it is, with the time to try again when the host names one.
+  **How found** The main session's review row failed on a card; reading the same address from the station gave `HTTP/2 403`, `x-ratelimit-remaining: 0` and the reset time, and OpenAI's installer (saved by the lane) reads its own host first.
+- **Symptom** A window row dies with exit 139 and a trace of thousands of `+` signs.
+  **Cause** A loop that wrote one-line case files (`source /rig/case-refused`) also wrote that line into `case-refused` itself, so the script sourced itself until bash ran out of stack.
+  **Fix** Write alias files for the other names only, and look at the target file after such a loop.
+  **How found** `bash -x` on the row showed the nesting depth growing on one `source` line.
 - **Symptom** `codex update` answers `Could not detect the Codex installation method. Please update manually`.
   **Cause** Codex's install context recognises its own update only for a copy under `$CODEX_HOME/packages/standalone/releases`; a system copy is "Other", for which no update action exists.
   **Fix** Place the release where OpenAI's installer places it, for the person; never in `/opt` or `/usr/bin`.

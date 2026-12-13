@@ -81,7 +81,7 @@ while IFS= read -r line; do
   esac
 done < "$steps"
 for log in "$out/$name".wl*.log; do
-  grep -E 'kde_stereo_content|set_content|get_subsurface|place_below|wp_viewport@[0-9]+\.set_destination' "$log" | grep -v -E 'wl_registry'
+  grep -E 'kde_stereo_content|set_content|get_subsurface|place_below|wp_viewport#[0-9]+\.set_destination' "$log" | grep -v -E 'wl_registry'
 done > "$out/$name.decl.txt"
 kill $pp 2>/dev/null; sleep 1; kill $kp 2>/dev/null; exec 7>&- 8<&-; kill $fp 2>/dev/null; wait 2>/dev/null
 [ ! -f "$file" ] || cp "$file" "$out/$name.final.${fixture##*.}"

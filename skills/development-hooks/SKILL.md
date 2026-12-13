@@ -180,3 +180,39 @@ It was then proved in live sessions on 2026-12-10 (`agy` 1.5.28, `agy --print --
 Not yet proved there: a question put to the person (`ask`), the desktop application, and a hook that records a tool's result (`PostToolUse`).
 A reader of another lab, given this page alone on 2026-11-12, answered four questions on adopting the hooks and adding one from the text, and listed thirty-three things the page did not say; its list became lines of this page.
 When you run them live, add what you find here.
+
+## Three guards through a Claude hook bridge
+
+For a workspace that already uses a translation plugin, keep its other handlers in place.
+Gemini contributed the Antigravity dialect and the bridge used for this replay.
+The kit's direct wiring remains available for a workspace without a bridge.
+
+1. Run `python3 hooks/tests/run.py guard_events` in the checkout.
+   Repeat with `TEST_HOOK_BRIDGE=/absolute/path/to/claude_hook_bridge.py python3 hooks/tests/run.py guard_events` using a trusted copy.
+   These [synthetic events](../../hooks/tests/test_guard_events.py) use temporary configurations and the bridge's global scope.
+   They exercise the refusal and the allowed control without running a container, copying files through the model or dispatching a worker.
+2. Give each plugin entry its own name and a grouped PreToolUse matcher.
+   Run the bridge with the project scope, then the hook program with `--dialect claude --config FILE`.
+   Test the actual project scope and paths separately.
+   The plugin directory is the handler's working directory.
+3. Match `run_command` for [container-guard](../../hooks/container-guard/README.md) and [disk-floors](../../hooks/disk-floors/README.md).
+   The bridge turns `CommandLine` into Bash's `command`.
+   Enable launch_bounds to check run and create.
+   Set below_floor to deny for the refusal test and use a synthetic high floor, then zero.
+   The disk hook covers selected shell writes such as recursive copies.
+4. Match `invoke_subagent|write_file|edit_file` for [brief-and-handback](../../hooks/brief-and-handback/README.md).
+   The Agent prompt must name the absolute queue brief.
+   Write the final report whole with the configured path and status.
+   Check the refusal text, fix only the missing section and replay.
+   Keep subagents disabled in an unattended worker even when the coordinator can dispatch.
+5. Before relying on the wiring, repeat the checks in a supervised session with inert inputs and verify which guard supplied each answer.
+
+**A missing section passes through the bridge.**
+A replay showed that a message translated to SendMessage does not become SubagentHandback in the Claude dialect.
+A whole Write carries both the path and the complete text.
+Use that event for a file handoff and keep a separate review check for shell writes, edits and exhausted refusal limits.
+
+**A broken target looks green.**
+An allowed decision can include a bridge failure reason.
+Replay once with a missing target in a temporary copy and inspect the reason and error log.
+Require the intended refusal followed by its allowed control before counting a guard as tested.

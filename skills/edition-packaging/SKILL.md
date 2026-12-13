@@ -278,6 +278,8 @@ Check that each task's package list exists (`apt-cache show`) and that no packag
 
 ## An upstream program from its release tag
 
+For [an independent Plasma add-on packaged unchanged from its release tag](references/plasma-release.md), check the installed plugin ID, bundled licences, QML imports and native components before testing the panel, desktop widget or wallpaper.
+
 A program with no Debian package (DisplayXR's OpenXR runtime, ORDER 58) is built from its release tag, with every source its build would download carried as a source component and its own packaging script reused where it can stage a finished build.
 A part Debian cannot build (a .NET program) is carried from upstream's release, checked by SHA-256, in a package of its own; `debian/copyright` comes from the tree's SPDX tags (`reuse lint --json`, [`scripts/reuse2dep5.py`](scripts/reuse2dep5.py)) plus the files REUSE cannot see.
 An OpenXR runtime joins the `openxr1-active-runtime` alternatives group Debian's Monado uses, never writing the loader's link itself; the edition builds its simulated display with one output, full side by side.

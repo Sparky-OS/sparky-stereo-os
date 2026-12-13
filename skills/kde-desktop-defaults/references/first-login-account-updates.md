@@ -50,6 +50,22 @@ The login rig of [`stereo-proof-rig`](../../stereo-proof-rig/SKILL.md) (a Plasma
 
 A run fails when `gtk_theme` ran, when any place held another theme's name at any moment, when any place ends on another name, or when a window resolved or drew another theme.
 
+Measured for row 1221 (each condition in its own containers, the render node given, the container on four processors or pinned to one):
+
+| Set | Look | Processors | First logins | `gtk_theme` ran and wrote Breeze | Breeze kept at the end | A window on another theme |
+| --- | --- | --- | --- | --- | --- | --- |
+| published | the edition's default | 4 | 16 | 16 | 0 | 0 |
+| published | the edition's default | 1 | 16 | 16 | 0 | 0 |
+| published | Breeze Dark | 4 | 16 | 16 | 0 | 0 |
+| published | Kubabbar Glass 9 | 4 | 16 | 16 | 0 | 0 |
+| with the file | the edition's default | 4 | 32 | 0 | 0 | 0 |
+| with the file | the edition's default | 1 | 32 | 0 | 0 | 0 |
+| with the file | Breeze Dark | 4 | 32 | 0 | 0 | 0 |
+| with the file | Breeze Dark | 1 | 32 | 0 | 0 | 0 |
+| with the file | Kubabbar Glass 9 | 4 | 16 | 0 | 0 | 0 |
+
+The published rows fail on the writes, not on the end state: in this rig the sync always wrote after the update, so the windows opened after the session settled were right; a GTK program started in the 0.1 to 1.3 s between the two writes drew Breeze.
+
 ## Traps
 
 - **Symptom:** the theme reads Breeze after some first logins and the look's theme after others; a second login is always right. **Cause:** KDE's `gtk_theme` update and the edition's sync both write at the first login, in no fixed order, and whichever writes last wins; at every later login the update is done and only the sync runs. **Fix:** the id declared done in `/etc/xdg/kconf_updaterc`. **Found by:** the watched row's process list at each change (Breeze written while `kconf_update` and `gtk_theme` were alive, 0.07 s after the sync's write) and `kconf_update`'s own log.
@@ -59,6 +75,7 @@ A run fails when `gtk_theme` ran, when any place held another theme's name at an
 - **Symptom:** `plasma-apply-colorscheme` run before the first login aborts (exit 134) with "could not connect to display". **Cause:** it starts a Qt GUI application. **Fix:** `QT_QPA_PLATFORM=offscreen`, inside `dbus-run-session`.
 - **Symptom:** GSettings values written in a test account land in another account's database. **Cause:** `dconf-service` is started by the session bus and takes the bus's environment, not the caller's. **Fix:** one `dbus-run-session` per test account, with that account's `HOME` and `XDG_CONFIG_HOME`.
 - **Symptom:** a GTK 3 probe written in Python never reports: `TypeError: Couldn't find foreign struct converter for 'cairo.Context'`. **Cause:** the `draw` handler needs `python3-gi-cairo`. **Fix:** wait for `map`, then a timeout.
+- **Symptom:** one capture of a fullscreen GTK 4 window in about thirty differs from the reference in 16 to 20 pixels, all in the bottom four rows at the screen's corners, 1 to 3 levels apart. **Cause:** the window's rounded corners blend with whatever lies behind the fullscreen window at that moment. **Fix:** compare the window above its bottom 8 rows (a theme differs over the widgets: about 10,600 to 12,600 pixels in the rig). **Found by:** listing each differing pixel's position and both colours.
 - **Symptom:** every capture is cancelled. **Cause:** no render node in the container ([the rig's trap](../../stereo-proof-rig/references/xwayland-death-and-opacity.md#traps)). **Fix:** give it one, bounded by `timeout`.
 
 ## Upstream

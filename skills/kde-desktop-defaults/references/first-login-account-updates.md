@@ -21,7 +21,7 @@ Read on Plasma 6.7.4, KDE Frameworks 6.32 and Debian's `kde-gtk-config` 4:6.7.4-
 - `kded6` (KDE Frameworks' `kded`, `src/kded.cpp`, v6.32.0): its `main()` registers its D-Bus names (`KDBusService`, line 573), loads its modules (`kded->recreate(true)`, line 589), then runs `kconf_update` once, synchronously, before its event loop (`runKonfUpdate()`, line 595; `QProcess::execute`, line 52).
 - `plasma_session` (plasma-workspace `startkde/plasma-session/startup.cpp`, the job list at lines 177 to 186) starts `kded6` with a job that ends when the name `org.kde.kded6` appears, then `ksmserver`, autostart phase 0 and phase 1. So the autostart programs of phase 1 (the edition's `sparky-stereo-gtk-sync` among them, `X-KDE-autostart-phase=1`) run while `kconf_update` is still working.
 - Measured in the login rig on the published set (64 first logins, three looks): `gtk_theme`'s Breeze reached GTK 3's file before the sync's theme in every run, 0.10 to 0.44 s before it at normal speed (median 0.23 s) and 0.70 to 1.28 s before it with the container on one processor.
-  The sync wrote last in all 64, so Breeze stood for that long and no longer; on another build of the look (with first-login steps of its own) the order flipped in 1 to 3 of 8 first logins and Breeze stayed. The order is not fixed by anything: only the result is.
+  The sync wrote last in all 64, so Breeze stood for that long and no longer; another watched row in the same rig (its watcher a `ps` scan every 20 ms, its session with more steps) saw the order flip in 1 to 3 of 8 first logins, and then Breeze stayed. Nothing fixes the order; a count that shows Breeze kept 0 times proves nothing about the race.
 
 ## What `gtk_theme` writes (kde-gtk-config `kconf_update/gtktheme.cpp`)
 

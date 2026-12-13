@@ -66,24 +66,24 @@ Keep these measurements separate from any proposed depth change.
 
 ## Traps in 0.13.5
 
-- **Symptom** — A previous translation patch rejects three metadata hunks.
-  **Cause** — The release changed the version in the surrounding context.
-  **Found by** — Diffing the two tags showed only a version bump in those files, but a different screen heading in both Tray.qml and pt_BR.po.
-  **Fix** — Refresh the context and replace the old heading in every language.
+- **Symptom**  A previous translation patch rejects three metadata hunks.
+  **Cause**  The release changed the version in the surrounding context.
+  **Found by**  Diffing the two tags showed only a version bump in those files, but a different screen heading in both Tray.qml and pt_BR.po.
+  **Fix**  Refresh the context and replace the old heading in every language.
   A screen exclusion now applies to every window on that screen.
-- **Symptom** — A clean build stops at `ENOENT` writing `tray/contents/code/logic.js`.
-  **Cause** — The archive has no such parent directory and `tools/qmljs.mjs` writes the file directly.
-  **Found by** — Compare the archive listing with the path in the Node stack trace.
-  **Fix** — From the source root run `mkdir -p kubik/tray/contents/code` before the build.
-- **Symptom** — The translation check passes, yet the plasmoid contains only Brazilian Portuguese.
-  **Cause** — The build command in `kubik/package.json` calls the compiler for one PO.
-  **Found by** — List the archive's `.mo` members and compare them to `kubik/tray/po/`.
-  **Fix** — Compile every PO before archiving, to `contents/locale/LANG/LC_MESSAGES/plasma_applet_io.github.dionatansimioni.kubik.mo` under the widget.
+- **Symptom**  A clean build stops at `ENOENT` writing `tray/contents/code/logic.js`.
+  **Cause**  The archive has no such parent directory and `tools/qmljs.mjs` writes the file directly.
+  **Found by**  Compare the archive listing with the path in the Node stack trace.
+  **Fix**  From the source root run `mkdir -p kubik/tray/contents/code` before the build.
+- **Symptom**  The translation check passes, yet the plasmoid contains only Brazilian Portuguese.
+  **Cause**  The build command in `kubik/package.json` calls the compiler for one PO.
+  **Found by**  List the archive's `.mo` members and compare them to `kubik/tray/po/`.
+  **Fix**  Compile every PO before archiving, to `contents/locale/LANG/LC_MESSAGES/plasma_applet_io.github.dionatansimioni.kubik.mo` under the widget.
   Inspect `src/manager/logic.ts` and `src/kwin/keys.ts` separately under `kubik/`.
   Both select English or Portuguese independently of the PO files.
-- **Symptom** — The diagnostics show `versão=?` and the tray logs `script null (ativo)` even though the script is running.
-  **Cause** — In the Debian 13 test environment, a directory called `kubik` in the current directory shadows the installed ID when querying KPackage.
-  **Found by** — After installing, run `kpackagetool6 -t KWin/Script --show kubik` from an empty directory, then create an empty child called `kubik` and repeat.
+- **Symptom**  The diagnostics show `versão=?` and the tray logs `script null (ativo)` even though the script is running.
+  **Cause**  In the Debian 13 test environment, a directory called `kubik` in the current directory shadows the installed ID when querying KPackage.
+  **Found by**  After installing, run `kpackagetool6 -t KWin/Script --show kubik` from an empty directory, then create an empty child called `kubik` and repeat.
   The second query reports missing metadata.
-  **Fix** — Start the session from the clean test account's home directory as upstream does.
+  **Fix**  Start the session from the clean test account's home directory as upstream does.
   Keep the source checkout elsewhere.

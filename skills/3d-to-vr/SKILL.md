@@ -28,6 +28,7 @@ For the stream's quality against the person's numbers (at least 60 Hz and at mos
 For the desktop's own windows in a tracked 3D room drawn by the compositor (windows as textures with one view per eye, the head from the phone's pose records, a pointer that aims a ray and clicks into a window), use [desktop windows in a tracked 3D scene](references/tracked-view-of-desktop-windows.md): the scene, the pose record replayed in a rig, the proofs against closed-form predictions, the window-stream route measured beside it, and the traps.
 
 For [what depth the Flat Headset's screen gets](references/flat-headset-depth.md) (10 and 4 at 1920 from the iPhone app, which sends no size; the headset kind with the panel's millimetres from the Android app, 82 and 33 on a 142 mm panel), its rule in KWin's source, a try of another depth for one session and the rig that measures both eyes without a phone, read that page.
+For [a message over the picture](references/headset-message.md), trace which codec delivered a frame before changing what the two eyes see.
 
 For reverse camera/sensor work, start with the [RDP sensor and emulator preflight](references/rdp-sensors-preflight.md).
 It distinguishes the embedding's build overrides from upstream defaults and checks the actual SDK, container and JDK before an endpoint test.

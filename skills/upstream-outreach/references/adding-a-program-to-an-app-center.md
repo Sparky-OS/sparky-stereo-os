@@ -324,6 +324,25 @@ sha256sum codex
 
 Require success before recording the executable hash. Keep the archive hash for the check before extraction. Recheck the bundle format and supported flags at each refresh.
 
+#### Refreshing the Codex CLI pin for a round
+
+At round preparation, give a separate container a writable copy of the AppCenter source. Keep the package build, apt sources of the target machine and personal accounts out of that container. The maintainer script needs Python 3.11 or newer, curl, CA certificates and Cosign with legacy bundle support and independently provisioned Sigstore trust material.
+
+From the source root, run the tests with networking disabled. Enable network access for the release check in a separate run. Use one of the two refresh commands, choosing an explicit tag for a reproducible check.
+
+```sh
+python3 -IB -m unittest discover -s maintainer -v
+python3 -IB maintainer/refresh_codex.py rust-v0.177.4
+# For the stable release currently advertised by GitHub
+python3 -IB maintainer/refresh_codex.py latest
+git diff -- stereo/main-entries.json stereo/vendor
+git status --short -- stereo/vendor
+```
+
+Check the exit code and the version printed by the verifier. An unchanged pin should have an empty diff. For a new release, inspect the new untracked JSON file too. The release tag, download address, exact byte count and SHA-256 must agree across the GitHub record, manifest and row. The second hash in the manifest belongs to the verified executable. The row's manifest hash covers the exact JSON bytes. Commit the new manifest, retired manifest and row together before building with the network off. No maintainer tool belongs in the installed package.
+
+The fast tests use small saved records and a verifier double. Check the verifier itself in the preparation container too. Save the two verified assets and record in temporary storage there, disconnect the network and replay from those files. Change only the expected tag in a copy of the record and its URLs while keeping the real signature. Require Cosign's identity mismatch and an unchanged source, then require the original record to verify. A missing trust root can make both trials fail.
+
 ### Traps with frequently updated releases
 
 - **Symptom** A valid single-file manifest fails validation before a network request.
@@ -346,3 +365,11 @@ Require success before recording the executable hash. Keep the archive hash for 
   **Cause** A complete button remains in an HTML comment.
   **Fix** Compare the inventory with the installed window and count visible links separately.
   **How found** The Chatbot source included Imaginer while the running Sparky 8 and 9 pages omitted it.
+- **Symptom** Cosign attempts to refresh trust metadata during an offline replay and even the valid signature fails.
+  **Cause** In Cosign 3.1.1 the legacy verifier can still look up trust keys with `--offline`. It refuses `--trusted-root` with `--new-bundle-format=false`.
+  **Fix** Provision the matching Fulcio chain, certificate transparency public key and Rekor public key from independently authenticated Sigstore trust data. For that legacy verifier set `SIGSTORE_ROOT_FILE`, `SIGSTORE_CT_LOG_PUBLIC_KEY_FILE` and `SIGSTORE_REKOR_PUBLIC_KEY` to the PEM file paths. Keep both transparency checks enabled.
+  **How found** A disconnected replay reported a TUF lookup failure. With locally provisioned keys it reported the other tag's identity mismatch and then verified the original signature.
+- **Symptom** A removal command prints a confirmation, yet the refreshed window only shows the absent state.
+  **Cause** The URI handler captures action output and opens a new process to draw the card.
+  **Fix** Pass a one-time removal result only on success. Use the same translated confirmation and entry note in the action and on the refreshed card. Opening a card later must never imply a removal just occurred.
+  **How found** Comparing the action output and the live page after removal exposed the missing handoff. Test a failed removal and an ordinary page open as controls.

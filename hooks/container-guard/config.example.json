@@ -4,6 +4,7 @@
   "paths": {
     "state": "state/hooks"
   },
+  "launch_bounds": null,
   "engines": ["docker", "podman"],
   "protected": ["reference-index", "registry-mirror"],
   "refuse_unfiltered_lists": true,

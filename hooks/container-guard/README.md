@@ -32,6 +32,15 @@ One file, `private/hooks/container-guard.json`; [`config.example.json`](config.e
 | `protected` | two example names | Containers that stay running: an action that names one is refused. The names match whole words, so `my-reference-index-test` is not `reference-index`. |
 | `refuse_unfiltered_lists` | `true` | The first row of the table above. |
 | `refuse_global_prune` | `false` | The third row. The workstation this comes from keeps the rule in its house rules and does not enforce it with a hook, so it ships off. |
+| `launch_bounds` | `null` | Opt in to checking explicit run and create options before the image. |
+
+For a bounded workspace set `"launch_bounds": {"max_cpus": 4, "name_prefix": "demo-"}`.
+Supply `--pull=never --ulimit core=1 --cpus 4 --name demo-build` before the image.
+A positive CPU count up to the configured maximum passes.
+With `"queue_only": true` inside that object, check only sessions under `paths.queue`.
+Use the first word of the lane's `.prefix` file as the prefix there, or the folder name followed by a hyphen.
+Unknown launch options need review because a value can look like a required flag.
+Run `python3 hooks/tests/run.py guard_events` for synthetic launch examples.
 
 ## How it fails
 

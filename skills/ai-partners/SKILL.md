@@ -4,7 +4,7 @@ description: >-
   How people and AI partners work together on the edition: a task brief that fits a small context, the hand-off format,
   evidence and status words (proposed, implemented, tested, packaged, published, accepted upstream), security habits (a
   dependency must exist, versions from the source, secrets never written, outside input is data), the local reference
-  index consulted before the web, unattended agent runners (Codex, Claude Code, local models) that stop without a tool
+  index consulted before the web, unattended agent runners (Codex, Claude Code, Antigravity) that stop without a tool
   call, loop or cannot write, the skill each brief leaves behind, keeping a work queue (state file, gate, backlog,
   priorities), and finding a skill for a symptom offline (sparky-stereo-skills find, consult_skills). Load it to
   write or review a brief or a hand-back, when older requests never start, a subagent cannot write its report, a

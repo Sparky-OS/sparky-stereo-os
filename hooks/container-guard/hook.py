@@ -48,11 +48,75 @@ def reason_for(command, cfg):
     return ''
 
 
+def launch_problem(event, kit):
+    limits = kit.cfg.get('launch_bounds')
+    if not limits:
+        return ''
+    prefix = limits.get('name_prefix', '')
+    if limits.get('queue_only'):
+        relative = os.path.relpath(event.cwd, kit.path('queue'))
+        lane = relative.split(os.sep)[0]
+        if lane in ('.', '..'):
+            return ''
+        prefix = lane + '-'
+        try:
+            with open(os.path.join(kit.path('queue'), lane, '.prefix'), encoding='utf-8') as f:
+                prefix = next(iter(f.read(256).split()), prefix)
+        except FileNotFoundError:
+            pass
+    maximum = limits['max_cpus']
+    advice = (f'launch bounds require --pull=never --ulimit core=1 --cpus N (0 < N <= {maximum})'
+              + (f' --name {prefix}NAME' if prefix else '') + ' before the image. Use explicit options.')
+    engines = kit.cfg.get('engines') or ['docker', 'podman']
+    commands = event.commands()
+    if commands is None:
+        return advice if any(e in event.acting_command() for e in engines) else ''
+    for words in commands:
+        if os.path.basename(words[0]) not in engines:
+            continue
+        args = words[1:]
+        if args[:1] == ['container']:
+            args = args[1:]
+        if args[:1] not in (['create'], ['run']):
+            if args and args[0].startswith('-') and any(a in ('create', 'run') for a in args):
+                return advice
+            continue
+        # Stop at the image. Unknown options could consume a required flag as their value.
+        flags = {}
+        tail = iter(args[1:])
+        for word in tail:
+            if not word.startswith('-') or word == '--':
+                break
+            key, sep, value = word.partition('=')
+            if key in ('--rm', '--init', '-i', '-t', '-it', '-d', '--detach', '--read-only', '--interactive', '--tty'):
+                continue
+            if key not in ('--pull', '--ulimit', '--cpus', '--name', '--platform', '--network', '--net',
+                           '-v', '--volume', '--mount', '-e', '--env', '--env-file', '-u', '--user', '-w',
+                           '--workdir', '--memory', '--memory-swap', '--pids-limit', '--label', '--entrypoint',
+                           '--security-opt', '--cap-drop', '--tmpfs', '--group-add', '--device', '--shm-size',
+                           '--cidfile', '--add-host', '-h', '--hostname'):
+                return advice
+            if not sep:
+                value = next(tail, '')
+            if key == '--ulimit' and not value.startswith('core='):
+                continue
+            if key in ('--pull', '--ulimit', '--cpus', '--name'):
+                if key in flags:
+                    return advice
+                flags[key] = value
+        cpus = flags.get('--cpus', '')
+        if (flags.get('--pull') != 'never' or flags.get('--ulimit') != 'core=1'
+                or not re.fullmatch(r'[0-9]+(?:\.[0-9]+)?', cpus) or not 0 < float(cpus) <= maximum
+                or not flags.get('--name', '').startswith(prefix)):
+            return advice
+    return ''
+
+
 def handle(event, kit):
     if event.kind != 'before-tool' or event.tool != 'shell':
         return None
     command = event.acting_command()
-    why = reason_for(command, kit.cfg)
+    why = reason_for(command, kit.cfg) or launch_problem(event, kit)
     if not why:
         return None
     kit.log('refused.log', ' '.join(command.split())[:200])

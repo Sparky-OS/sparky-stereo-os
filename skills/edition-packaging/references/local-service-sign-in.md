@@ -48,3 +48,22 @@ No helper was built in this check.
   Never reset a person's password to complete local sign-in.
   **How found** — Compared [session checks](https://gitlab.com/coolercontrol/coolercontrol/-/blob/5.1.2/coolercontrold/daemon/src/api/auth.rs) with [password storage](https://gitlab.com/coolercontrol/coolercontrol/-/blob/5.1.2/coolercontrold/daemon/src/auth/admin.rs).
   The separate grant function in the authentication module is compiled only for tests.
+
+## Separate everyday controls from administration
+
+List the method, matched route, current middleware, proposed privilege, reason and source line for each operation on the exact release being packaged.
+Follow handlers through to their effects, including writes triggered later by persisted settings.
+Retest that inventory when the upstream version changes.
+Keep password changes, issuing other credentials, plugin controls, root file choices, service stops and hazardous hardware changes behind their own administrator action.
+Check for privileged requests made automatically when the window opens.
+A prompt for a background refresh defeats a sign-in designed to ask nothing.
+Test denials through the daemon directly, even when the window hides a control.
+
+- **Symptom** — Reusing the desktop's write token gives an ordinary local session more power than the hardware controls need.
+  **Cause** — In [5.2.0's router](https://gitlab.com/coolercontrol/coolercontrol/-/blob/5.2.0/coolercontrold/daemon/src/api/router.rs), stress tests are write operations. Alert changes can schedule a shutdown and a file sensor can name a path for the root daemon to open.
+  **Fix** — Scope local access independently of the existing bearer tiers. Check typed payloads where one route serves both computed and file-backed sensors.
+  **How found** — Compared all 128 REST operations with 5.1.2 and followed the handlers into the alert controller and sensor repository.
+- **Symptom** — An upgrade test starts with no desktop token even though a password was set.
+  **Cause** — Provisioning is a separate step in the Qt client. A password set by an HTTP script alone misses that step.
+  **Fix** — Start the old window with a fresh home, enter a throwaway value through the form, then wait for the window to provision its token. Check the key's presence without displaying its value. Check file modes and attempt a read as a second UID before upgrading.
+  **How found** — Ran the packaged 5.1.2 window and daemon on an isolated display and checked the settings file and both daemon credential files after the dialog closed.

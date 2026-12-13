@@ -58,3 +58,18 @@ For bundled binaries, locate the corresponding source and build instructions bef
 * A visible globe can still be a flat image. On a virtual stereo output, record the active mode and both eyes with ScreenShot2. Compare several textured regions after horizontal alignment. If one displacement makes every region identical, report the plane shift. The [RadioGlobe globe](https://github.com/rcspam/radioglobe/tree/v0.3.1) drew its boundaries without a station connection. Its two views matched exactly after one translation.
 * A new panel colour does not exercise a native extension. Check the QML install path, the session log for a missing plugin and a feature that imports it. Keep the release test separate from any patched diagnostic run.
 * An undefined symbol in kscreen-doctor can come from mixing releases. Compare the installed libkf6screen SONAME and package version with libkscreen-bin and kscreen in the same archive. Use the matching library before reading the active mode.
+
+## Prove the payload in an installed guest
+
+Keep the tag checkout clean. Generate the source package from a verified archive in a separate directory and use `dpkg-source -x` on the resulting descriptor for the binary build. For the first upload, `dpkg-buildpackage -S -sa -us -uc` includes the original tarball in the source changes file. For Panel Colorizer v8.3.0, run `python3 ./kpac i18n --no-merge` in that extracted tree. Compare all tracked files under the applet root with the installed bytes or their exact readable copies in the matching Lean Code companion. Check the generated MO files separately.
+
+A pin can select the right candidate while the image retains an older or differently versioned installed package. Compare `apt-cache policy base-files` with `dpkg-query -W base-files` and check all overlapping package names against the signed edition index. Explicitly install the pinned candidate when preparing that disposable guest. Keep the signed indexes and the pool files they identify for the offline build.
+
+A clean-looking verification after `dpkg --unpack` can cover zero manifests. Require the configured state, the expected version and the manifest count as well as zero problems. For two installed runtime packages, run
+
+```sh
+dpkg-query -W -f='${Package} ${Status} ${Version}\n' plasma-widget-panel-colorizer plasma-widget-radioglobe
+dpkg-stereo --verify plasma-widget-panel-colorizer plasma-widget-radioglobe
+```
+
+Expect `install ok installed` for each and two checked manifests. Test the upgrade from a lower Debian revision in a separate disposable guest. Save the package file lists before purge and check every regular file and link for leftovers. Compare the package set and unrelated files against the guest before the test.

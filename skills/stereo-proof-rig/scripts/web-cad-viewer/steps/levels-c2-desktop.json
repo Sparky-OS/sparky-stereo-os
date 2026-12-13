@@ -1,0 +1,99 @@
+{
+ "desktop icons": {
+  "rect": [
+   0,
+   0,
+   110,
+   220
+  ]
+ },
+ "analog clock widget": {
+  "rect": [
+   130,
+   40,
+   330,
+   235
+  ]
+ },
+ "notes widget": {
+  "rect": [
+   120,
+   310,
+   330,
+   520
+  ]
+ },
+ "calculator widget": {
+  "rect": [
+   1700,
+   40,
+   1900,
+   340
+  ]
+ },
+ "calendar widget": {
+  "rect": [
+   1700,
+   430,
+   1900,
+   650
+  ]
+ },
+ "panel (clock and tray)": {
+  "rect": [
+   1700,
+   1030,
+   1900,
+   1075
+  ]
+ },
+ "browser tab strip and toolbar": {
+  "rect": [
+   380,
+   35,
+   1660,
+   110
+  ]
+ },
+ "Onshape header": {
+  "rect": [
+   440,
+   115,
+   1660,
+   160
+  ]
+ },
+ "Onshape feature list": {
+  "rect": [
+   445,
+   175,
+   670,
+   1000
+  ]
+ },
+ "Onshape view cube": {
+  "rect": [
+   1490,
+   200,
+   1665,
+   380
+  ]
+ },
+ "Onshape toolbar": {
+  "rect": [
+   720,
+   910,
+   1640,
+   1000
+  ]
+ },
+ "model (3D view)": {
+  "rect": [
+   820,
+   340,
+   1540,
+   900
+  ],
+  "scene": true
+ }
+}

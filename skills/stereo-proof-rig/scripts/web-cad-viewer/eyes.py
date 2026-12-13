@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-# eyes.py PAIR.png X0,Y0,X1,Y1 [--skip X0,Y0,X1,Y1 ...] [--map OUT.png] [--json OUT.json]
+# eyes.py PAIR.png X0,Y0,X1,Y1 [--skip X0,Y0,X1,Y1 ...] [--map OUT.png] [--json OUT.json] [--ui X0,Y0,X1,Y1]
+#         [--max-vertical V]
 # A full side by side capture (left eye first): inside the rectangle (left eye's pixels), the pixels that differ between
 # the eyes, and a block match of the left eye in the right eye along the same row (normalised cross correlation of
 # 15x15 blocks on an 8 px grid, shifts -24..+24 px (MAXS in the environment), parabola for the sub pixel; a block counts when its texture is
 # enough, its peak is above 0.9 and higher than any peak 3 px or more away by 0.03). Disparity is right minus left
 # (positive behind the screen, negative in front, 0 at the screen), in output pixels. The vertical shift of each
-# counted block is searched on its own (-3..+3 rows at the block's horizontal shift).
+# counted block is searched on its own (-3..+3 rows at the block's horizontal shift). --max-vertical V leaves out the
+# blocks whose vertical shift is V px or more (a block that reached the vertical search's bound of 3 is a false match on a
+# repeated pattern, such as a profile's evenly spaced grooves, not a vertical disparity), and says how many.
 import json, sys
 import numpy as np
 from PIL import Image
@@ -15,11 +18,13 @@ def parse(r): return [int(v) for v in r.split(",")]
 args = sys.argv[1:]
 pair = np.asarray(Image.open(args[0]).convert("RGB")).astype(np.float32)
 x0, y0, x1, y1 = parse(args[1])
-skips, mapout, jsonout, i = [], None, None, 2
+skips, mapout, jsonout, ui, maxv, i = [], None, None, None, None, 2
 while i < len(args):
     if args[i] == "--skip": skips.append(parse(args[i + 1])); i += 2
     elif args[i] == "--map": mapout = args[i + 1]; i += 2
     elif args[i] == "--json": jsonout = args[i + 1]; i += 2
+    elif args[i] == "--ui": ui = parse(args[i + 1]); i += 2
+    elif args[i] == "--max-vertical": maxv = float(args[i + 1]); i += 2
     else: raise SystemExit("unknown " + args[i])
 w = pair.shape[1] // 2
 L, R = pair[:, :w], pair[:, w:]
@@ -65,6 +70,14 @@ out = {"pair": args[0], "region": [x0, y0, x1, y1], "skips": skips,
        "pixels_differing_in_region": int((diff[reg] > 8).sum()), "pixels_in_region": int(reg.sum())}
 outside = ~reg; outside[:, :] = True; outside[y0:y1, x0:x1] = False
 out["pixels_differing_outside_rect"] = int((diff[outside] > 8).sum())
+if ui:
+    # the page's interface: inside the --ui rectangle, outside the 3D view's rectangle
+    m = np.zeros(diff.shape, bool); m[ui[1]:ui[3], ui[0]:ui[2]] = True; m[y0:y1, x0:x1] = False
+    out["ui_rect"] = ui; out["ui_pixels"] = int(m.sum()); out["ui_pixels_differing"] = int((diff[m] > 8).sum())
+if maxv is not None:
+    kept = [r for r in res if abs(r[3]) < maxv]
+    out["left_out_vertical"] = len(res) - len(kept)
+    res = kept
 if res:
     a = np.array(res)
     d = a[:, 2]; v = a[:, 3]

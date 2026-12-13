@@ -1,0 +1,11 @@
+# the 3D Canvas menu's flat line on a canvas without depth (three-nodepth), seen on screen; run once in English and once
+# with intl.locale.requested "pt-BR" appended to the browser line (menu-pt.txt)
+browser file:///demo/pages/three-nodepth.html intl.locale.requested='"pt-BR"'
+wait 3
+maximize sparky
+wait 6
+fake m:480,500 s:300 b:273 s:1200
+menukeys 3D
+wait 1
+chromejs menu return [...document.querySelectorAll('#context-canvas-stereo-view, #context-canvas-stereo-on, #context-canvas-stereo-off')].map(e => [e.id, e.getAttribute('label'), e.hidden, e.disabled, e.getAttribute('checked')])
+shot menu

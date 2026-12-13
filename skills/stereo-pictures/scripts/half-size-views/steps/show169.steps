@@ -1,0 +1,6 @@
+max
+wait 3
+shape 1-shown 16/9
+wait 2
+shape 2-later 16/9
+win 1

@@ -1,0 +1,22 @@
+# explore: what camera Onshape's viewer hands WebGL, and what the view cube's menu offers
+browser https://cad.onshape.com/publications/3d0f5263887b4d49719e5fcb/w/aa62b29dad20a1492c76f0bf/e/0b078535265c17a83ccf54db
+wait 3
+maximize sparky
+waitjs 40 return !!document.querySelector('canvas') && document.title.indexOf('Ultramicrotome') >= 0
+wait 10
+inject /webcad/recorder.js
+shot e0
+# close the publication notes (its x)
+fake m:1874,632 s:300 b:272 s:1500
+shot e1
+js canvas1 const c=document.querySelector('canvas');const r=c.getBoundingClientRect();return {w:c.width,h:c.height,x:r.x,y:r.y,cw:r.width,ch:r.height,sx:mozInnerScreenX,sy:mozInnerScreenY}
+# rotate: right button drag across the model
+fake m:1300,330 s:300 p:273 s:100 m:1320,332 s:50 m:1340,334 s:50 m:1360,336 s:50 m:1380,338 s:50 m:1400,340 s:100 r:273 s:1500
+shot e2
+js rec1 return document.documentElement.dataset.rec
+# the view cube's menu (the small arrow under the cube)
+fake m:1874,322 s:300 b:272 s:1500
+shot e3
+js menu1 return [...document.querySelectorAll('[role=menuitem],[role=menuitemcheckbox],li,.os-menu-item,button')].map(e=>(e.innerText||e.getAttribute('aria-label')||'').trim()).filter(t=>t && t.length<60 && /persp|ortho|view|section|edge|shaded|render/i.test(t)).slice(0,60)
+fake k:1 s:800
+shot e4

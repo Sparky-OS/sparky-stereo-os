@@ -1,0 +1,12 @@
+{"wallpaper (the Peaks surface)": {"rect": [700, 290, 1600, 435]},
+ "desktop icons": {"rect": [0, 0, 110, 220]},
+ "analog clock widget": {"rect": [150, 40, 350, 235]},
+ "calculator widget": {"rect": [1700, 40, 1900, 340]},
+ "panel (clock and tray)": {"rect": [1700, 1030, 1900, 1075]},
+ "browser tab strip and toolbar": {"rect": [40, 455, 1440, 530]},
+ "Onshape header": {"rect": [60, 540, 1440, 600]},
+ "Onshape feature list": {"rect": [60, 610, 330, 1000]},
+ "Onshape view cube": {"rect": [1280, 630, 1440, 780]},
+ "Onshape toolbar": {"rect": [400, 910, 1390, 985]},
+ "model (3D view)": {"rect": [640, 640, 1080, 900], "scene": true},
+ "volume pop-up, pinned (header)": {"rect": [1480, 580, 1900, 640]}}

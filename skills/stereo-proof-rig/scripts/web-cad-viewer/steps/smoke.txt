@@ -1,0 +1,12 @@
+# smoke: the Ultramicrotome publication linked by Onshape's own tech tip, on the 3D output; what loads, when, from where
+browser https://cad.onshape.com/publications/3d0f5263887b4d49719e5fcb/w/aa62b29dad20a1492c76f0bf/e/0b078535265c17a83ccf54db
+wait 4
+windows win-start
+maximize sparky
+wait 16
+shot t20
+js page-t20 const cs=[...document.querySelectorAll('canvas')].map(c=>{const r=c.getBoundingClientRect();let gl=null;try{gl=(c.width>300&&c.height>300)?(c.getContext('webgl2')?'webgl2':(c.getContext('webgl')?'webgl':null)):null}catch(e){gl='err'};return {w:c.width,h:c.height,x:r.x,y:r.y,cw:r.width,ch:r.height,id:c.id,cls:c.className,gl}});const btn=[...document.querySelectorAll('button,a')].map(b=>(b.innerText||'').trim()).filter(t=>/accept|reject|cookie|consent|agree|decline|necessary/i.test(t)).slice(0,20);return {title:document.title,url:location.href,ua:navigator.userAgent,dpr:devicePixelRatio,iw:innerWidth,ih:innerHeight,sx:mozInnerScreenX,sy:mozInnerScreenY,canvases:cs,consent:btn,text:document.body.innerText.slice(0,1500)}
+wait 20
+shot t40
+windows win-t40
+js page-t40 return {title:document.title,text:document.body.innerText.slice(0,3000)}

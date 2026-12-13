@@ -1,0 +1,40 @@
+# showcase: the edition's desktop as a person keeps it, Onshape's viewer in front and focused, the volume pinned, a menu open
+plasma var d = desktops()[0]; d.wallpaperPlugin = "org.sparky.stereoimage"; d.currentConfigGroup = ["Wallpaper", "org.sparky.stereoimage", "General"]; d.writeConfig("Image", "file:///usr/share/wallpapers/SparkyStereoOctavePeaks/"); d.reloadConfig(); d.addWidget("org.kde.plasma.analogclock", 135, 20, 230, 230); d.addWidget("org.kde.plasma.calculator", 1690, 30, 216, 320); print("ok " + d.widgets().length); 
+wait 2
+browser https://cad.onshape.com/publications/3d0f5263887b4d49719e5fcb/w/aa62b29dad20a1492c76f0bf/e/0b078535265c17a83ccf54db
+wait 3
+maximize sparky
+waitjs 40 return !!document.querySelector('canvas') && document.title.indexOf('Ultramicrotome') >= 0
+wait 10
+# the person closes the publication notes, turns on the viewer's own Perspective view and closes the publication's list
+fake m:1874,632 s:300 b:272 s:1500
+fake m:1874,322 s:300 b:272 s:1200
+clicktext Perspective view
+wait 3
+fake m:468,150 s:300 b:272 s:2000
+shot showcase-0-maximized
+geometry sparky 20 445 1430 560
+wait 4
+# the volume applet's pop-up, pinned
+fake m:1747,1048 s:400 b:272 s:2000
+pin pin-windows
+wait 1
+# the viewer's window takes the focus again (a click on the empty tab strip)
+fake m:900,461 s:400 b:272 s:800
+fake m:1180,860 s:600
+wait 2
+windows w1
+shot showcase-1-desktop
+# a menu two levels deep: the browser's context menu on the 3D view (Shift and the right button), then its 3D Canvas item
+fake kp:42 s:100 b:273 s:100 kr:42 s:1200
+menukeys 3D
+wait 1
+windows w2
+shot showcase-2-menu
+fake k:1 s:300 k:1 s:800
+# the viewer close: the window maximized, the pop-up still pinned
+maximize sparky
+wait 4
+fake m:1100,250 s:2500
+windows w3
+shot showcase-3-viewer

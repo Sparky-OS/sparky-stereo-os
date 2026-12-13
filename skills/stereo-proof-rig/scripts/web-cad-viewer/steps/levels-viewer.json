@@ -1,0 +1,67 @@
+{
+ "browser tab strip and toolbar": {
+  "rect": [
+   40,
+   8,
+   1900,
+   85
+  ]
+ },
+ "Onshape header": {
+  "rect": [
+   60,
+   95,
+   1900,
+   160
+  ]
+ },
+ "Onshape feature list": {
+  "rect": [
+   100,
+   170,
+   300,
+   1000
+  ]
+ },
+ "Onshape view cube": {
+  "rect": [
+   1740,
+   180,
+   1910,
+   340
+  ]
+ },
+ "Onshape toolbar": {
+  "rect": [
+   610,
+   935,
+   1450,
+   1000
+  ]
+ },
+ "panel (clock and tray)": {
+  "rect": [
+   1700,
+   1030,
+   1900,
+   1075
+  ]
+ },
+ "model (3D view)": {
+  "rect": [
+   760,
+   330,
+   1460,
+   930
+  ],
+  "scene": true
+ },
+ "volume pop-up, pinned (header)": {
+  "rect": [
+   1480,
+   596,
+   1900,
+   656
+  ]
+ }
+}

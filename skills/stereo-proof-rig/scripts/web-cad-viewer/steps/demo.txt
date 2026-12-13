@@ -1,0 +1,28 @@
+# the anaglyph method demonstration (anaglyph-demo/index.html, our own page and model), with the browser's own camera
+# hack off so the page's two cameras are the only ones; each view read from the canvas itself and captured
+browser file:///demo/index.html?view=left webgl.stereo-camera.enabled=false
+wait 3
+maximize sparky
+wait 2
+canvaspng demo-left
+js info-left return document.body.dataset.stereo
+navigate file:///demo/index.html?view=right
+wait 2
+canvaspng demo-right
+navigate file:///demo/index.html?view=anaglyph&matrix=copy
+wait 2
+canvaspng demo-copy
+js info-copy return document.body.dataset.stereo
+shot demo-copy-screen
+navigate file:///demo/index.html?view=anaglyph&matrix=dubois
+wait 2
+canvaspng demo-dubois
+js info-dubois return document.body.dataset.stereo
+shot demo-dubois-screen
+navigate file:///demo/index.html?view=2d
+wait 2
+canvaspng demo-2d
+navigate file:///demo/index.html?view=anaglyph&matrix=dubois&sunk=20&popped=8
+wait 2
+canvaspng demo-dubois-limits-doubled
+js info-doubled return document.body.dataset.stereo

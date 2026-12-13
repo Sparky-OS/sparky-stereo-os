@@ -7,7 +7,8 @@ description: >-
   (.pns), plain side by side and top and bottom, Android camera files, the MIME types, KImageFormats and KFileMetaData,
   Gwenview, digiKam, Showfoto, KolourPaint, sView, Spectacle's 3D capture, Dolphin thumbnails (ffmpegthumbnailer before
   KIO's plugins), tooltips and stereo icon themes, stereo SVG, the sparky-stereo-align and mark command-line tools. Load
-  it when a stereo photo shows as a flat pair, the eye order is wrong, a 3D video's thumbnail is flat or one-eyed, the
+  it when a stereo photo shows as a flat pair, the eye order is wrong, an unmarked half pair given side by side shows
+  narrow eyes, a 3D video's thumbnail is flat or one-eyed, the
   grid is 3D but the tooltip flat, a writer drops the mark or cannot save sTER or st3d, mark or align prints nothing and
   exits 0 on a missing input, or a file manager must show pairs only on a 3D screen.
 ---
@@ -182,6 +183,13 @@ Comparing only the declared and manual paths passed while both ignored the optio
 Save JPEG stereo through KImageFormats' `jps` writer after the person chooses to save.
 The [descriptor reference](references/jps-descriptor.md) lists all layouts, fields, defaults and refusals, with the primary specification.
 Check both the bytes and a reader round trip: an unmarked `.jps` can reopen correctly through the right-first fallback while containing no descriptor.
+
+## A packing chosen for an unmarked picture: half or full size views (row 747)
+
+A picture without a mark that the person gives "Side by side" or "Top and bottom" has a packing without a size, as a mark without one has (MP4's `st3d`): its views are half size (each shown as large as the whole frame) when the frame has a single picture's shape, 5:4 to 12:5, the layer's guess `stereo_policy_video_views_by_shape()`, and full size otherwise.
+The per-file menu's "Half size views" and "Full size views" (the players' words) correct a wrong guess for the file, kept beside its choice in the shared store; marked files, pairs by their shape alone and videos are shown as before.
+No eye is resampled: `Picture::oneViewSize()` is the size a view is shown at, the stereo surface's viewport destination, and a program that lays a pair out itself takes it instead of `left.size()`.
+The rule, the recipe for a program, the proof with fixtures that measure the shape, and the traps: [half or full size views](references/half-size-views.md).
 
 ## Stereo files that open anywhere (ORDER 644)
 

@@ -1,0 +1,7 @@
+max
+wait 3
+shape 1-pair 16/9
+in m:640,400 s:300 k:56+42+38 s:2500
+shape 2-left-only 16/9
+in m:640,400 s:300 k:56+42+32 s:2500
+shape 3-stereo-again 16/9

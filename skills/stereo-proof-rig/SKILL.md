@@ -113,6 +113,10 @@ An attractive ScreenShot2 pair does not prove which eye buffers a replica consum
 A program that signs in to a service (DriveSync and Google Drive) is proved in a real Plasma login with no network: the service's host names point at a local stand-in that speaks its protocol, the system store trusts a test authority, a stand-in NetworkManager gives the metered state, KDE Wallet is unlocked as pam_kwallet does, and AT-SPI with KWin's fake input drives the window: [`scripts/google-standin`](scripts/google-standin/README.md).
 The same rig signs in once through System Settings > Online Accounts and signon-ui with a test provider entry (only its client differs from the installed one), then measures the programs that ride on that sign-in (the program, KIO GDrive, KDE PIM).
 
+## GeoClue with a stand-in place, and a weather provider answered from recordings
+
+A widget that finds the computer's place (Weather Report, queue row 769) is proved in a real login with GeoClue on the container's own system bus (`/etc/geolocation` at a capital city, every other source off, its debug log kept), GeoClue's demo agent started by the session's autostart, and the provider's recorded answers over HTTPS on `127.0.0.1` for its host names; rows for GeoClue missing, refusing, without an agent and without a position, and for the provider empty or failing; a stall row (GeoClue stops itself right after it answered `CreateClient`, through a preload) that asks the shell over D-Bus once a second and captures the panel's clock with seconds; GeoClue started late, for rows that press "Try Again" and "Detect Again" through fake input: [`scripts/weather-location`](scripts/weather-location/README.md).
+
 ## A virtual camera without a camera
 
 A page, a player or a portal that lists cameras is proved with no real camera and no kernel module in `scripts/virtual-camera/`:

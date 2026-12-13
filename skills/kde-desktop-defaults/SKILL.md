@@ -159,6 +159,13 @@ Newcomers in Linus Tech Tips' Linux challenge and in Diolinux's videos struggled
 Appearance & Style → Themes → Weather Icons lets the person choose the look, panel colour, shade and hover animation. The hardware package sets the choice shown by Automatic.
 [The default writer, protected files, machine fixtures and live Apply proof](references/weather-icon-defaults.md).
 
+## The weather widget from the machine's location
+
+A Weather Report with no place chosen asks GeoClue once, at city accuracy, and the BBC's weather service for the place nearest to the position (kdeplasma-addons `+stereo3d5`, queue row 769); the place is kept, a place chosen by hand is never replaced, and every way the search can end is said in the widget.
+A widget runs in plasmashell's own thread: every D-Bus call it makes is asynchronous, or a silent service stops the whole desktop (found in review, by reading; the stall row proves it).
+GeoClue answers a Plasma program only while an agent of the session is registered: Debian's `geoclue-2.0` starts its demo agent in every desktop but GNOME.
+[What upstream has and what the edition adds, GeoClue's agent, the rig's stand-ins for GeoClue and the BBC, the rows and the traps](references/weather-from-location.md).
+
 ## The panel's opacity
 
 Every default layout of the edition's looks makes its panels translucent, a panel the person adds takes the look's default (`[Desktop][org.kde.plasma.desktop][Panel] Opacity` in its defaults, read by the edition's plasma-workspace), and an account whose panel opacity was never set gets it once through a one-time update of Plasma's desktop shell; every look's Plasma style offers the panel settings' Opacity choice (Adaptive, Opaque, Translucent), which a style without `[AdaptiveTransparency] enabled=true` turns off.

@@ -11,7 +11,7 @@ description: >-
   Monitor shows every GPU as one pie, a lock screen shows only its wallpaper, a video wallpaper keeps the old
   clip, wallpaper or video content must ship in a package, an applet reports zero without an error, a notebook starts at the wrong scale, two Welcome windows
   open, a webcam needs a page, a network folder must open in every program (mount), colour vision or contrast
-  needs checking, or a KDE patch needs CI.
+  needs checking, a first login gets Breeze (kconf_update) or a KDE patch needs CI.
 ---
 
 # KDE desktop defaults
@@ -65,6 +65,12 @@ Plasma Keyboard 6.7.4-2+stereo3d1 runs a second time as Fcitx 5's own keyboard (
 A new account's first login opens KDE's Welcome Center (Plasma Welcome) with the edition's pages first; its kded module opens it once, when `plasma-welcomerc` has no `LastSeenVersion`, and a value in `/etc/xdg/plasma-welcomerc` keeps it closed for everyone.
 Sparky Welcome's own first run is skipped by a unit condition there, and every one of its elements is on the Welcome Center's SparkyLinux page.
 [Where Plasma Welcome 6.7.4 takes a distribution's pages, the edition's `first-pages/` patch and `Distro.flag()`, a page with depth on a 3D screen (a `StereoPicture` in a Kirigami page needs stereo-layer 1.23.4), one window at the first login with the upgrade cases measured, the live session, what a tap does where the mouse keeps its click setting, the session proofs and the traps](references/first-run-welcome.md).
+
+## A default that KDE's one-time account updates write at a first login
+
+At a new account's first login `kded6` runs `kconf_update` while Plasma's autostart phase 1 runs the edition's own programs, so a KDE update that writes a setting "when the account has none yet" races the edition's writer of the same setting: kde-config-gtk-style's `gtk_theme` wrote Breeze into GTK 3, GTK 2, GSettings and xsettingsd in every first login measured, beside `sparky-stereo-gtk-sync` (queue row 1221).
+The package that owns the default declares that one id done for every account in `/etc/xdg/kconf_updaterc` (a conffile), which `kconf_update` reads below the account's own file: `[gtkconfig.upd]` `done=gtk_theme`; the file's other ids still run, and accounts that already logged in keep their own list.
+[Where kconf_update runs at a login, what `gtk_theme` writes and when, how an id is declared done and what that does to the rest, the watched row that shows who wrote a setting and when, the count that proves the race gone, why a GTK window cannot show Breeze against the look's theme under KDE's colour sync, and the traps](references/first-login-account-updates.md).
 
 ## Account defaults and displayed release name
 

@@ -34,8 +34,7 @@ A helper can authorize a local person through polkit, but the daemon must also h
 
 ## Traps found by reading CoolerControl 5.1.2
 
-These are source findings and acceptance criteria for a future integration.
-No helper was built in this check.
+The initial 5.1.2 audit established these constraints before integration.
 
 - **Symptom** — The tray can connect while the page still asks for a password.
   **Cause** — A bearer token works for health checks, but the page verifies an administrator session cookie.
@@ -67,3 +66,30 @@ Test denials through the daemon directly, even when the window hides a control.
   **Cause** — Provisioning is a separate step in the Qt client. A password set by an HTTP script alone misses that step.
   **Fix** — Start the old window with a fresh home, enter a throwaway value through the form, then wait for the window to provision its token. Check the key's presence without displaying its value. Check file modes and attempt a read as a second UID before upgrading.
   **How found** — Ran the packaged 5.1.2 window and daemon on an isolated display and checked the settings file and both daemon credential files after the dialog closed.
+
+## A root socket and a desktop window
+
+A service can issue a local credential even when its web interface knows only password sessions.
+Keep the issuer on a Unix socket below a daemon-owned runtime directory with mode 0700 and check the peer UID at each end.
+The root helper can expose the same parameterless method on two fixed system bus paths, each mapped to exactly one polkit action.
+Resolve the unique sender before authorization and check it again after the decision.
+Require an existing grant for that same subject before elevating it.
+Rotate the ticket on elevation so a copy of the old ticket cannot gain authority.
+Bound the lifetime and number of live grants.
+
+Use a new socket pair for each reply.
+Write one bounded packet, close the writing end and transfer only the reading descriptor in the directed reply.
+Never hand the window the privileged socket.
+Reject truncation, extra bytes, unexpected fields, a wrong service fingerprint or a changed destination.
+Keep the ticket in the native window, out of JavaScript, and bind both network clients to the verified HTTPS origin.
+For a page that asks for more authority, retry only a request explicitly challenged by the local middleware.
+Keep incorrect password responses separate from expired grants.
+
+- **Symptom** — The password prompt disappears, but an administrator dialog appears over Home.
+  **Cause** — A plugin scan ran during page initialization. Even after deferring it, mounting the stress-test panel enumerated drives and GPUs and fetched test status.
+  **Fix** — Ask for the plugin list on opening Plugins. On the local desktop, mount the stress-test panel only after the person opens it and polkit approves.
+  **How found** — The real Qt window in a seat fixture that allowed cooling only exposed the unexpected prompt. Traced the startup calls in App.vue and StressTestsCard.vue. After the change, the page opened, the session check passed and direct plugin and stress requests still returned 403.
+- **Symptom** — A dependency check passes for the original Debian package but stops after the Lean Code source conversion.
+  **Cause** — The generated Build-Depends also covered the bundled toolkit.
+  **Fix** — Check the converted control file in the builder image before running the offline build.
+  **How found** — Compared the two control files after dpkg-checkbuilddeps reported python3-yaml.

@@ -5,6 +5,8 @@
 #   browser URL [pref=value ...]   a new profile (network through the rig's allow-list proxy), Marionette on 2828
 #   wait S | shot NAME | fake STEP... | js NAME EXPR | chromejs NAME EXPR | waitjs S EXPR | windows NAME
 #   kwin JS | plasma JS | maximize | inject FILE (a script put into the page's own world) | log TEXT
+#   clicknow TEXT (a click on the element with that text, no wait after it) | timed NAME T... (shots NAME-T at T seconds
+#   after the end of the last js, fake or click step, the time each was taken in shots.jsonl as "after")
 # Results go to $CASE: NAME.png (ScreenShot2 CaptureScreen of Virtual-0: both eyes side by side on a 3D output),
 # shots.jsonl, NAME.json, steps.log (each step with its UTC time). Row 1207.
 import json, os, shlex, subprocess, sys, time
@@ -97,9 +99,17 @@ for (var i = 0; i < ws.length; i++) { var w = ws[i];
 print("@TAG@ " + JSON.stringify(out));
 """
 
+def shot(name, extra=None):
+    info, px = capture("CaptureScreen", ("Virtual-0",))
+    Image.fromarray(px).save(os.path.join(CASE, name + ".png"))
+    with open(os.path.join(CASE, "shots.jsonl"), "a") as f:
+        f.write(json.dumps({"name": name, "t": time.time(), **(extra or {}),
+                            **{k: (v if isinstance(v, (int, float, str, bool)) else str(v)) for k, v in info.items()}}) + "\n")
+
 def main():
     steps = [l.rstrip("\n") for l in open(sys.argv[1])]
     fake = Fake(); m = None; browser = None; servers = []
+    mark = time.time()
     for raw in steps:
         line = raw.strip()
         if not line or line.startswith("#"):
@@ -136,15 +146,23 @@ def main():
             elif word == "wait":
                 time.sleep(float(rest))
             elif word == "shot":
-                info, px = capture("CaptureScreen", ("Virtual-0",))
-                Image.fromarray(px).save(os.path.join(CASE, rest + ".png"))
-                with open(os.path.join(CASE, "shots.jsonl"), "a") as f:
-                    f.write(json.dumps({"name": rest, "t": time.time(), **{k: (v if isinstance(v, (int, float, str, bool)) else str(v)) for k, v in info.items()}}) + "\n")
+                shot(rest)
+            elif word == "timed":
+                name, *times = rest.split()
+                for t in times:
+                    delay = mark + float(t) - time.time()
+                    if delay > 0:
+                        time.sleep(delay)
+                    took = time.time() - mark
+                    shot("%s-%s" % (name, t), {"after": round(took, 3)})
+                    note("  %s-%s taken %.3f s after the action" % (name, t, took))
             elif word == "fake":
                 fake.run(rest.split())
+                mark = time.time()
             elif word in ("js", "chromejs"):
                 name, _, expr = rest.partition(" ")
                 v = m.js(expr, chrome=(word == "chromejs"))
+                mark = time.time()
                 json.dump(v, open(os.path.join(CASE, name + ".json"), "w"), indent=1)
                 note("  ->", json.dumps(v)[:400])
             elif word == "waitjs":
@@ -170,7 +188,7 @@ def main():
             elif word == "inject":
                 src = open(rest).read()
                 m.js("const s = document.createElement('script'); s.textContent = arguments[0]; document.documentElement.appendChild(s); s.remove(); return true;", [src])
-            elif word in ("clicktext", "hovertext", "recttext"):
+            elif word in ("clicktext", "hovertext", "recttext", "clicknow"):
                 # the visible element whose own text is TEXT (the smallest), found in the page, then a click or a hover
                 # through KWin's fake input at its centre on the screen (the page's CSS pixels are the output's here)
                 r = m.js("""const want = arguments[0]; let best = null;
@@ -183,7 +201,10 @@ def main():
                     steps2 = ["m:%d,%d" % (round(r["x"]), round(r["y"])), "s:400"]
                     if word == "clicktext":
                         steps2 += ["b:272", "s:1200"]
+                    elif word == "clicknow":
+                        steps2 += ["b:272"]
                     fake.run(steps2)
+                    mark = time.time()
             elif word == "clickjs":
                 # a page script returns {x, y} on the screen; a click there through KWin's fake input
                 r = m.js(rest)

@@ -1,0 +1,43 @@
+# continuation 3: which signal makes Onshape draw a new picture, least intrusive first. Onshape's default view at rest,
+# Perspective view on (its frame drawn with the views together), then one candidate every 3 s; the presents in each
+# window are counted from the log. The events are sent from the page's own world (not trusted: the browser's own would
+# be), except the real pointer move and the real resize, which go through KWin.
+browser https://cad.onshape.com/publications/3d0f5263887b4d49719e5fcb/w/aa62b29dad20a1492c76f0bf/e/0b078535265c17a83ccf54db
+wait 3
+maximize sparky
+waitjs 40 return !!document.querySelector('canvas') && document.title.indexOf('Ultramicrotome') >= 0
+wait 10
+fake m:1874,632 s:300 b:272 s:2500
+fake m:1874,322 s:300 b:272 s:1200
+clicknow Perspective view
+fake m:1915,1050 s:200
+wait 4
+log CAND none
+wait 3
+log CAND resize
+js s1 const w=(window.wrappedJSObject||window); w.dispatchEvent(new w.Event('resize')); return true
+wait 3
+log CAND visibilitychange
+js s2 const w=(window.wrappedJSObject||window); w.document.dispatchEvent(new w.Event('visibilitychange')); return w.document.visibilityState
+wait 3
+log CAND focus
+js s3 const w=(window.wrappedJSObject||window); w.dispatchEvent(new w.FocusEvent('focus')); return true
+wait 3
+log CAND blur-focus
+js s4 const w=(window.wrappedJSObject||window); w.dispatchEvent(new w.FocusEvent('blur')); w.dispatchEvent(new w.FocusEvent('focus')); return true
+wait 3
+log CAND pageshow
+js s5 const w=(window.wrappedJSObject||window); w.dispatchEvent(new w.PageTransitionEvent('pageshow', {persisted: false})); return true
+wait 3
+log CAND synthetic-pointermove
+js s6 const w=(window.wrappedJSObject||window); const c=[...w.document.querySelectorAll('canvas')].sort((a,b)=>b.width*b.height-a.width*a.height)[0]; const r=c.getBoundingClientRect(); const o={clientX:r.x+r.width*0.8,clientY:r.y+r.height*0.85,bubbles:true}; c.dispatchEvent(new w.PointerEvent('pointermove',o)); c.dispatchEvent(new w.MouseEvent('mousemove',o)); return [c.width,c.height]
+wait 3
+log CAND real-pointer-move
+fake m:1500,950 s:200 m:1501,950 s:200
+wait 3
+log CAND real-resize
+geometry sparky 0 0 1919 1040
+wait 1.5
+maximize sparky
+wait 3
+log CAND end

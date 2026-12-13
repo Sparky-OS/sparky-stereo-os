@@ -87,3 +87,45 @@ Keep these measurements separate from any proposed depth change.
   The second query reports missing metadata.
   **Fix**  Start the session from the clean test account's home directory as upstream does.
   Keep the source checkout elsewhere.
+
+## How the packaged switch works
+
+The Kubik recipe uses three quilt patches.
+The first carries metadata and tray messages, the second extends the manager and shortcut tables, and the last integrates the account switch and apt.
+For the second patch, test the actual esbuild output with Node.
+Compare translated labels, action names, key sequences and placeholder counts.
+Test both Qt locale forms, including `zh_TW` and `zh-Hant-TW`.
+In the binary package, check the menu command, manager dependencies, absence of an AppImage search path, nine compiled catalogues and the Lean Code manifest.
+
+Plasma's `PlasmoidRegistry::registerPlugin` checks `X-Plasma-DBusActivationService`.
+This lets the system tray know about the widget but wait for the person's session service before starting it.
+The account helper takes the bus name while the style is active.
+In the manager, turning the style off releases the name and restores the bindings.
+The tray switch and Meta+Y pause tiling within that style.
+
+Read and verify whole sequences through KGlobalAccel's `shortcutKeys` and `setForeignShortcutKeys`.
+The account saves its prior bindings and plugin options under `$XDG_STATE_HOME/kubik`.
+A file monitor handles package removal during the session.
+An account autostart entry and a copy of the undo code handle removal while signed out.
+Both disappear after restoration.
+The package manager never has to find the person's home directory.
+
+## Additional checks from the installed package
+
+- **Symptom**  The manager still asks GitHub after the tray preference is off.
+  **Cause**  The manager calls its own release query at startup. The windowed tray also checks regardless of the preference.
+  **Found by**  Follow the manager and tray completion handlers and the tray timer. Check the manager's log with no network.
+  **Fix**  Keep the disabled update control visible with the apt explanation and disconnect all three triggers.
+- **Symptom**  The offline compilation finishes and produces the HR package, then the link check stops for lack of an archive.
+  **Cause**  The link check resolves dependencies from a separate empty package database.
+  **Found by**  Trace the error to `lean.debhelper.link_gate` and inspect the gate's own APT logs.
+  **Fix**  Prepare the signed repository and its verified dependency closure before the build. Pass a file URI in `SPARKY_LC_ARCHIVE_CONFIG`, a local `SPARKY_LC_SIBLINGS_FILE` and a writable `SPARKY_LC_SCRATCH`.
+- **Symptom**  A second login in the same container loses the process environment before the probe can read it.
+  **Cause**  The old plasmashell is exiting while the new one starts.
+  **Found by**  The old process ID vanished from procfs before the second session had registered the shell.
+  **Fix**  Give the second login a new runtime directory and select the shell whose environment names that directory.
+
+For the level table, use the title glyphs of three distinct windows and record focus and stack order.
+Use a corner of the highlight, a tab label and the tray popup's own text for the other measurements.
+A uniform piece of a title bar can give the same score for every shift.
+Reject tied matches and compare each eye to the flat run after allowing for a floating window's changed position.

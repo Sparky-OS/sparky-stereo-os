@@ -93,7 +93,8 @@ def launch_problem(event, kit):
             if key not in ('--pull', '--ulimit', '--cpus', '--name', '--platform', '--network', '--net',
                            '-v', '--volume', '--mount', '-e', '--env', '--env-file', '-u', '--user', '-w',
                            '--workdir', '--memory', '--memory-swap', '--pids-limit', '--label', '--entrypoint',
-                           '--security-opt', '--cap-drop', '--tmpfs', '--group-add', '--device', '--shm-size'):
+                           '--security-opt', '--cap-drop', '--tmpfs', '--group-add', '--device', '--shm-size',
+                           '--cidfile', '--add-host', '-h', '--hostname'):
                 return advice
             if not sep:
                 value = next(tail, '')

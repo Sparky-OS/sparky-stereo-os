@@ -47,6 +47,10 @@ class Container(Recording):
                 self.replay('run_command', 'deny', 'launch bounds', CommandLine=f'{ENGINE} run {options} image')
         self.replay('run_command', 'allow', CommandLine=f'{ENGINE} run --rm {BOUNDS} image')
         self.replay('run_command', 'allow', CommandLine=f'echo {ENGINE} run image')
+        # the options a lane's own launchers pass beside the bounds
+        self.replay('run_command', 'allow',
+                    CommandLine=f'{ENGINE} run {BOUNDS} --cidfile /x/id --add-host repo.example:127.0.0.1 image')
+        self.replay('run_command', 'deny', 'launch bounds', CommandLine=f'{ENGINE} run {BOUNDS} --privileged image')
         self.replay('run_command', 'deny', 'launch bounds', CommandLine=f'{ENGINE} container create image')
         self.replay('run_command', 'allow', CommandLine=f'{ENGINE} create {BOUNDS.replace("cpus 4", "cpus=2")} image')
 

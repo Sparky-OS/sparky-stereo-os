@@ -373,3 +373,7 @@ The fast tests use small saved records and a verifier double. Check the verifier
   **Cause** The URI handler captures action output and opens a new process to draw the card.
   **Fix** Pass a one-time removal result only on success. Use the same translated confirmation and entry note in the action and on the refreshed card. Opening a card later must never imply a removal just occurred.
   **How found** Comparing the action output and the live page after removal exposed the missing handoff. Test a failed removal and an ordinary page open as controls.
+- **Symptom** After a pin refresh, the card promises Reinstall but offers only Install.
+  **Cause** The exact installation check compares the marker and files with the new pin. A previous managed version fails that check.
+  **Fix** Keep the exact check for installation success. For the card, check the previous ownership marker, command and link separately. Display the installed version beside the new offer, its download size and the Reinstall and Remove actions.
+  **How found** A fixture with a previous version in the marker lost its Reinstall link. Opening that fixture in the window and choosing Reinstall verified that the new pin replaced it.

@@ -52,3 +52,9 @@ For bundled binaries, locate the corresponding source and build instructions bef
    Test in a clean Plasma session in English and a second language.
    Capture a 2D control and both eyes on a 3D output, check the log for import failures and record what each view actually shows.
    Verify upgrade, package integrity and removal in the disposable guest.
+
+## Diagnose the picture
+
+* A visible globe can still be a flat image. On a virtual stereo output, record the active mode and both eyes with ScreenShot2. Compare several textured regions after horizontal alignment. If one displacement makes every region identical, report the plane shift. The [RadioGlobe globe](https://github.com/rcspam/radioglobe/tree/v0.3.1) drew its boundaries without a station connection. Its two views matched exactly after one translation.
+* A new panel colour does not exercise a native extension. Check the QML install path, the session log for a missing plugin and a feature that imports it. Keep the release test separate from any patched diagnostic run.
+* An undefined symbol in kscreen-doctor can come from mixing releases. Compare the installed libkf6screen SONAME and package version with libkscreen-bin and kscreen in the same archive. Use the matching library before reading the active mode.

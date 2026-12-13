@@ -31,7 +31,66 @@ A selected codec, a received offer and a picture submitted for display are three
   Install the platform under its exact `platforms;android-37.0` name with its local package metadata.
   Use the API specified by the Gradle build even if an older CI variable names another.
 * **Offline unit tests try to fetch an Android runtime.**
-  Follow [the Android preflight](rdp-sensors-preflight.md#unit-tests-with-no-network-row-1034-the-main-sessions-run-of-2026-12-06).
+  Follow [the Android preflight](rdp-sensors-preflight.md).
   Alternatively set the test worker's `robolectric.offline=true` and `robolectric.dependency.dir` to the directory holding the exact instrumented Android jars for the test SDKs.
+
+
+## Give the person the two answers
+
+Start the deadline on connection and expire it under the lock used to receive an offer.
+Wait for both the deadline and the first submitted picture, in either order.
+In `HeadsetActivity` the panel, waiting scene, link status and alignment mark belong to the picture area.
+That area takes the remaining height in a vertical layout.
+Put `HeadsetFallbackBar` below it, with two equal columns and a shared scroll position for large text.
+A tap in either half must have the same effect.
+The bar must leave the ordinary desktop touch path disabled.
+
+Keep H.264 records the confirmed link in the headset preferences under the paired computer's device ID or the independent connection's RDP certificate fingerprint.
+The per-session UUID and a changing IP address cannot identify a computer across sessions.
+Check for HEVC on the next connection even after Keep.
+Clear the answer when an HEVC offer arrives.
+A late offer after the deadline cannot change the picture already explained to the person.
+Go back returns a successful user stop with a separate update flag.
+The session activity disconnects on destruction.
+The caller shows the sentence about updating the computer's edition packages.
+A cancellation without an explanation can put the standalone viewer back into its reconnect loop.
+
+## Run the rows
+
+From the prepared Android build directory, run the following with the same dependencies and offline runtimes as the [preflight](rdp-sensors-preflight.md).
+
+```sh
+./gradlew :testDebugUnitTest --tests '*HeadsetNegotiationTest' --tests '*HeadsetVideoFailureTest' --tests '*HeadsetMessageLanguagesTest'
+```
+
+Check the bitmap submission count, the boundary between the notice and the two pictures, their matching labels, both button targets and the caller's status after returning.
+Repeat with a second computer, a changed link and an HEVC offer between two missing offers.
+Delete one translated action in a disposable checkout and check that the language test names it.
+These rows stand in for the desktop and the display callback.
+They cannot qualify a phone's decoder or a viewer's optics.
+
+## When lint reaches more than the unit tests
+
+* **Lint cannot expand FreeRDP although unit tests compiled.**
+  Read the absolute path in the extraction error.
+  The CI argument `-PbuildDir=lint` moves the input from `freerdp-core/build/downloads` to `freerdp-core/lint/downloads`.
+  Before an offline run, put a copy of the same verified archive in each and exclude only `:freerdp-core:downloadFreeRdp`.
+  Keep the patching task.
+* **CXX1300 reports missing CMake 3.22.1 although the app's CMake 4.1.2 is installed.**
+  Check the task path.
+  Lint also configures the included Media3 effect library, whose native build uses the Android plugin's default.
+  Install both SDK CMake packages side by side and leave the app's pin alone.
+
+## When the buttons look right but taps do nothing
+
+The first capture showed both actions in both eyes, yet the tests still found the bar after Keep and the activity still running after Go back.
+Check `isAttachedToWindow` before changing the button or the headset's touch policy.
+Measuring and drawing a detached hierarchy is enough for a picture.
+The click posted by touch release can still be waiting for a window.
+Attach the screen to a test activity and let the main looper run.
+Use `getLocationInWindow` on the button and dispatch down and up through the viewer at its centre.
+Run the looper again.
+Both actions then passed against the same application classes.
+Calling `performClick` alone would skip the touch policy this test needs to cover.
 
 Built on KDE Connect Android, Fabian Druschke's remote desktop work, FreeRDP and the headset tests of rows 740, 1034 and 1077.

@@ -129,3 +129,43 @@ For the level table, use the title glyphs of three distinct windows and record f
 Use a corner of the highlight, a tab label and the tray popup's own text for the other measurements.
 A uniform piece of a title bar can give the same score for every shift.
 Reject tied matches and compare each eye to the flat run after allowing for a floating window's changed position.
+
+## Recovery when the package is gone
+
+- **Symptom**  The manager names a directory or a key without saying what to do.
+  At the next login a notification shows the same unexplained token.
+  **Cause**  The switch returned internal identifiers and the manager supplied only a generic sentence.
+  **Found by**  Follow the error from the helper to the manager callback and to the notification in the saved copy.
+  **Fix**  Keep one translated message table in the helper that the account saves.
+  Name the conflicting installation folder or shortcut action and give the next step.
+  Check a manual installation before checking the enabled plugins so a person with both gets the uninstall instruction.
+  Remove the package between sessions and inspect the notification body on the private session bus.
+- **Symptom**  Removing a package can start undo while a switch operation still owns the lock.
+  **Cause**  Entering a Python file context closes the descriptor at block exit and never takes an advisory lock.
+  **Found by**  Compare the file monitor callback with the command handler and hold the same lock across package removal.
+  **Fix**  Use the same exclusive flock in both paths.
+  Recheck the program after acquiring the lock and release the lock in a finally block.
+  Keep the descriptor open until the watcher exits.
+- **Symptom**  A recovery job works in the usual home directory but its command is hard to verify for a quoted path.
+  **Cause**  The [Desktop Entry Exec rules](https://specifications.freedesktop.org/desktop-entry/latest/exec-variables.html) distinguish command argument quoting from key file string escaping.
+  **Found by**  Read the generated entry, then run a second Plasma login after removal with a space, double quote and percent in the state directory.
+  **Fix**  Quote the argument, escape the characters reserved inside double quotes and encode a literal percent as two percent signs.
+  Give that value to GLib.KeyFile for serialization.
+  Compare the shortcut lists before activation and after the second login, and check that the saved files are gone.
+
+To provoke a failed write in a disposable test session, deny only `org.kde.KGlobalAccel.setForeignShortcutKeys` on its private D-Bus session bus.
+Another action holding a sequence is an unreliable test because KDE may accept the reassignment.
+On activation the first denied action was Window Quick Tile Left.
+After signed-out removal the first failure came earlier in undo, when releasing Kubik: Focus Left.
+Check the action that actually failed in each message.
+
+## When a virtual session loses X11 helpers
+
+- **Symptom**  Four X11 helpers disappear after pointer motion even with no tiling package installed.
+  **Cause**  In the tested Qt 6.11.2 session, GDB stopped the session manager inside the XCB plugin's XInput2 device change path at `QInputDevice::seatName()`.
+  **Found by**  Record process IDs before and after moving the pointer, before launching any windows and before logout.
+  The same Xwayland process stayed up throughout.
+  **Fix for the rig**  Compare a fresh control with `QT_XCB_NO_XI2=1` in that disposable session only.
+  The four helpers kept their process IDs with Qt's core X11 input path.
+  Retain the original trace and state which input mode each row used.
+  Keep this setting out of the package and the installed desktop.

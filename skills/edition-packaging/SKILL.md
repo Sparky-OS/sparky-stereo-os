@@ -61,6 +61,7 @@ An app center row for a program the edition ships, its test, the package version
 21. A program of our own with a Zig core and a Qt editor, compiling outside libraries in (Stereo Werkkzeug): one main tarball and Debian's own sources of each library as components, the preserve plan Lean Code needs, the dh route in the build guest when no unconfined container is allowed, a clean build's missing Build-Depends, and the installed proof from the application menu: [a Zig core and a Qt editor](references/a-zig-core-and-a-qt-editor.md).
 14. An action with retained administrator authorization names a separate privileged entry point, as [privileged entry points](references/privileged-entry-points.md) explains.
     A program never restricts itself because a parent left an environment variable behind.
+    For a service with its own account, [check how the desktop session can sign in](references/local-service-sign-in.md) before packaging a polkit helper.
 
 20. A published package reads English in a localized session. Use [package translation coverage](references/package-translation-coverage.md) to count it, recover the shipped terms, and prove the localized upgrade.
 

@@ -1,0 +1,50 @@
+# A local service with an account of its own
+
+## Signing the person's session in through a polkit helper
+
+First establish whether the daemon can issue the credentials the whole window needs.
+Test the case of a second account on a machine where someone already changed the service password.
+A helper can authorize a local person through polkit, but the daemon must also have a supported way to recognize that authorization.
+
+1. Trace each client separately, including the embedded web page and the tray.
+   Compare the router's actual middleware for every method with the release's API description.
+   Include session renewal, token creation and revocation, password changes, and what remains valid after each.
+   If a fresh account needs an unknown password, stop at the design review.
+   Preserve the existing password, other people's sessions and the token store.
+2. For a daemon with a supported local sign-in, give the helper [one privileged operation](privileged-entry-points.md).
+   With system D-Bus, use the unique sender of the incoming call as the polkit subject and obtain the UID from the bus.
+   Never take a UID, session, destination, path, command or permission level from the request.
+   Let polkit determine session activity and locality.
+   Where the action allows an active local session, use `allow_active=yes` and require administrator authorization for both inactive and other subjects.
+   Reject a vanished caller or an authorization error.
+3. Authenticate the daemon before sending a credential.
+   A loopback address alone does not identify the service.
+   Use the daemon's supported private channel or verified transport with a fixed destination, no proxy or redirects, bounded responses and explicit timeouts.
+   Have the daemon serialize first-use initialization with changes to the password.
+   Distinguish an absent file from an unreadable one.
+4. Return credentials only to the authorized caller, for example through a private socket pair with one end transferred in the directed D-Bus reply.
+   Bind the result to the original connection and discard it on a switch.
+   Keep secrets out of arguments, environment, units, URLs, diagnostics, tracing and the journal.
+   Check storage protection from the first write, including temporary files, cookies and replacements.
+   Show a precise localized failure with a next step if any part fails.
+5. In an isolated session, reproduce the old prompt and then check actual page content, a session-only operation and the tray independently.
+   Cover a missing helper, stopped or unexpected daemon, denied caller, malformed reply, wrong or revoked token, expired cookie with a valid token, second UID, restart, reinstall and upgrade.
+   Verify the default is refused, an existing remote password still works, remote connections never receive local credentials, and a different UID cannot read the result.
+   Use throwaway values and check for leaks without printing them.
+
+## Traps found by reading CoolerControl 5.1.2
+
+These are source findings and acceptance criteria for a future integration.
+No helper was built in this check.
+
+- **Symptom** — The tray can connect while the page still asks for a password.
+  **Cause** — A bearer token works for health checks, but the page verifies an administrator session cookie.
+  **Fix** — Require a daemon-supported session grant before relying on the tray token.
+  **How found** — Followed [the Qt requests](https://gitlab.com/coolercontrol/coolercontrol/-/blob/5.1.2/coolercontrol/main_window.cpp) and [the page's login](https://gitlab.com/coolercontrol/coolercontrol/-/blob/5.1.2/coolercontrol-ui/src/stores/DeviceStore.ts) to [the router](https://gitlab.com/coolercontrol/coolercontrol/-/blob/5.1.2/coolercontrold/daemon/src/api/router.rs).
+- **Symptom** — A new account cannot provision itself after a password change.
+  **Cause** — Creating a token requires the session, signing in requires the current password, and the daemon keeps a verifier.
+  Even an authenticated password change checks the current password.
+  **Fix** — Design the local authorization path with the daemon first, including how someone sets the first remote password.
+  Never reset a person's password to complete local sign-in.
+  **How found** — Compared [session checks](https://gitlab.com/coolercontrol/coolercontrol/-/blob/5.1.2/coolercontrold/daemon/src/api/auth.rs) with [password storage](https://gitlab.com/coolercontrol/coolercontrol/-/blob/5.1.2/coolercontrold/daemon/src/auth/admin.rs).
+  The separate grant function in the authentication module is compiled only for tests.

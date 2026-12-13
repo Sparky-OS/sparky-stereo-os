@@ -2,8 +2,9 @@
 # SPDX-License-Identifier: MIT
 # Inside a rig container, as root: the system bus, GeoClue with a stand-in place, the BBC stand-in, then one real
 # startplasma-wayland login as the person (the skill's login-splash/login.sh) with this lane's probe.
-# Env: GEO=static|nosource|absent|refused|noagent (GeoClue answers London / runs with no source / is not installed /
-#      disallows Plasma by configuration / holds every client because no agent may register), BBC=ok|empty|fail|locatorfail|real|none (the stand-in's mode; real = the
+# Env: GEO=static|nosource|absent|refused|noagent|late|stall (GeoClue answers London / runs with no source / is not
+#      installed / disallows Plasma by configuration / holds every client because no agent may register / starts when the
+#      probe asks / stops itself right after giving the probe's widget a client, for STALL seconds), BBC=ok|empty|fail|locatorfail|real|none (the stand-in's mode; real = the
 #      network, no stand-in), ROUTE=1 (a default route through a veth pair so Qt says the network is up),
 #      LOGIN_LANG, PROBE (the probe script), CASE (/case).
 set -uo pipefail
@@ -12,6 +13,8 @@ OUT=/case
 mkdir -p "$OUT/sys"
 mkdir -p /run/dbus
 dbus-daemon --system --fork --nopidfile --print-address > "$OUT/sys/system-bus.txt" 2>&1
+# /run/wx769: the person's probe and GeoClue's preload leave their marks here (geoclue-on, arm, fired, continued)
+mkdir -p /run/wx769 && chmod 1777 /run/wx769
 case "${GEO:-static}" in
 absent)
 	rm -f /usr/share/dbus-1/system-services/org.freedesktop.GeoClue2.service ;;
@@ -30,8 +33,26 @@ absent)
 		if [ "${GEO:-static}" = refused ]; then printf '[org.kde.plasmashell]\nallowed=false\nsystem=false\nusers=\n'; fi
 	} > "$conf"
 	cp "$conf" "$OUT/sys/geoclue-rig.conf"
-	runuser -u geoclue -- env G_MESSAGES_DEBUG=all /usr/libexec/geoclue > "$OUT/sys/geoclue.log" 2>&1 &
+	case "${GEO:-static}" in
+	late)
+		# GeoClue not there at first (no D-Bus service file, not started); started when the probe asks for it
+		rm -f /usr/share/dbus-1/system-services/org.freedesktop.GeoClue2.service
+		( while [ ! -e /run/wx769/geoclue-on ]; do sleep 0.5; done
+		  date -u +%T.%3N > "$OUT/sys/geoclue-started.txt"
+		  exec runuser -u geoclue -- env G_MESSAGES_DEBUG=all /usr/libexec/geoclue > "$OUT/sys/geoclue.log" 2>&1 ) & ;;
+	stall)
+		# GeoClue stops itself (SIGSTOP) at the first DesktopId set after the probe arms it; continued STALL seconds later
+		runuser -u geoclue -- env G_MESSAGES_DEBUG=all STALL_DIR=/run/wx769 LD_PRELOAD=/rig-tools/geoclue-stall.so /usr/libexec/geoclue > "$OUT/sys/geoclue.log" 2>&1 &
+		( while [ ! -s /run/wx769/fired ]; do sleep 0.2; done
+		  sleep "${STALL:-40}"
+		  pid=$(pgrep -u geoclue -x geoclue)
+		  kill -CONT "$pid" && date -u +%T.%3N > /run/wx769/continued
+		  cp /run/wx769/fired /run/wx769/continued "$OUT/sys/" ) & ;;
+	*)
+		runuser -u geoclue -- env G_MESSAGES_DEBUG=all /usr/libexec/geoclue > "$OUT/sys/geoclue.log" 2>&1 & ;;
+	esac
 	for i in $(seq 50); do
+		[ "${GEO:-static}" = late ] && break
 		gdbus call --system --dest org.freedesktop.DBus --object-path /org/freedesktop/DBus --method org.freedesktop.DBus.NameHasOwner org.freedesktop.GeoClue2 2>/dev/null | grep -q true && break
 		sleep 0.1
 	done ;;
@@ -69,7 +90,7 @@ setpriv --reuid=1000 --regid=1000 "${groups[@]}" --reset-env -- env \
 	LIBGL_ALWAYS_SOFTWARE=1 ${__EGL_VENDOR_LIBRARY_FILENAMES:+__EGL_VENDOR_LIBRARY_FILENAMES=$__EGL_VENDOR_LIBRARY_FILENAMES} \
 	AFTER="${AFTER:-6}" PROBE_MORE="${PROBE_MORE:-}" CHOOSE="${CHOOSE:-0}" CHOOSE_DOWN="${CHOOSE_DOWN:-0}" OK_LABEL="${OK_LABEL:-OK}" OPEN_LABEL="${OPEN_LABEL:-Set location…}" \
 	QT_LINUX_ACCESSIBILITY_ALWAYS_ON=1 STEP="${STEP:-place}" SEED="${SEED:-}" WAIT="${WAIT:-40}" \
-	CONFIG_SEED="${CONFIG_SEED:-}" USER_SETUP="${USER_SETUP:-}" \
+	CONFIG_SEED="${CONFIG_SEED:-}" USER_SETUP="${USER_SETUP:-}" NOPRESS="${NOPRESS:-}" FAIL_TEXT="${FAIL_TEXT:-}" TRY_LABEL="${TRY_LABEL:-}" \
 	bash /rig-scripts/login-splash/login.sh || status=$?
 pkill -u geoclue geoclue 2>/dev/null
 cp /etc/hosts "$OUT/sys/hosts.txt"

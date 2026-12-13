@@ -287,3 +287,62 @@ The edition stays in step with main while retaining its own entries and stereo t
   **Cause:** the copied main index has no edition tabs of its own.
   **Fix:** keep the main category pages and their entries, but route the copied Home/index destination back to the edition dashboard that contains both its tabs and main's categories.
   **How found:** follow the installed Applications link and require a new dashboard process with the unchanged stereo sections.
+
+### When releases move often and the program updates itself
+
+Extend steps 2 to 6 above with the following checks. Record the date of the check and a first-party source for **each cell**. A desktop app, IDE and CLI from one publisher can have three different delivery channels.
+
+| Program, architecture | Delivery | Verification | Change rate | Ownership | First run |
+| --- | --- | --- | --- | --- | --- |
+| One row per product and platform | Debian candidate, publisher repository, archive or installer | Exactly which bytes the signature covers, trusted issuer or primary fingerprint, hash and size | Dates of the last few stable versions and what the live channel serves | Personal path, system path, updater in each context | Licence, terms at download or launch, account or plan |
+
+1. Run `apt-cache policy NAME` and search related package names on the target release. Record a publisher's signed apt channel separately. Adding a source changes the machine's future updates and needs its own decision.
+2. Check the maker's licence, download conditions, release metadata and update code. If a click constitutes acceptance, leave it to the person. Never sign in for a test. Check for an existing command and refuse to replace another installer's files.
+3. If a signed manifest covers the exact download, validate it with the independently checked key **before** using its fields. Require the correct platform, an allowed HTTPS origin and a version within the supported range. Check freshness and reject rollbacks. Use the authenticated size when available. Otherwise obtain the size for the exact URL, label it as reported and enforce a bound. Show the size and metered warning before the payload. Verify the payload against the authenticated hash.
+4. With an unsigned release digest, pin the version, URL, bytes and digest together at package review. Check the signature on the executable too when available. Repeat at each packaging round. A missing release must stop with an update instruction. Never switch to a rolling URL after a refusal. Without a published hash or signature, HTTPS alone cannot authenticate the release independently. Explain that limit and leave the download to the person.
+5. Trace how the program identifies the installer. Test the system path with two ordinary users. A personal updater may only recognise its own installation directory. For an AppCenter-owned copy, state how Reinstall gets a newer pin. Leave the executable, personal settings and sign-in untouched by wrappers or update patches. Record the installed hash and timestamp, force a bad reinstall and require both to survive.
+
+For example, [OpenAI's Codex CLI release](https://github.com/openai/codex/releases/tag/rust-v0.177.4) on 2026-12-13 published a GitHub asset digest for the Linux archive and a Sigstore bundle for the **extracted binary**. Read the tag's assets and compare the sizes and digests with the files in fresh work directories.
+
+```sh
+tag=rust-v0.177.4
+member=codex-x86_64-unknown-linux-musl
+curl -4fsS "https://api.github.com/repos/openai/codex/releases/tags/$tag" |
+  jq --arg m "$member" '.assets[] | select(.name == ($m+".tar.gz") or .name == ($m+".sigstore")) | {name,size,digest,browser_download_url}'
+```
+
+After both asset hashes match, check the single expected member, extract it without executable permission and verify the exact workflow and tag. This release used a legacy bundle. The following invocation worked with a verifier that supports that format and has the trusted root available.
+
+```sh
+test "$(tar -tzf "$member.tar.gz")" = "$member" || exit 1
+tar -xOzf "$member.tar.gz" "$member" >codex || exit 1
+cosign verify-blob --new-bundle-format=false --offline --bundle "$member.sigstore" \
+  --certificate-identity "https://github.com/openai/codex/.github/workflows/rust-release.yml@refs/tags/$tag" \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com codex || exit 1
+sha256sum codex
+```
+
+Require success before recording the executable hash. Keep the archive hash for the check before extraction. Recheck the bundle format and supported flags at each refresh.
+
+### Traps with frequently updated releases
+
+- **Symptom** A valid single-file manifest fails validation before a network request.
+  **Cause** The archive member includes the architecture name `x86_64`. The package identifier grammar excludes underscores.
+  **Fix** Allow underscores only in the single archive root while still rejecting separators, dots and empty names.
+  **How found** The manifest test failed in the listing function. Comparing the name expression with the verified tar listing isolated the character.
+- **Symptom** A signature reader fails looking for `messageSignature`.
+  **Cause** The release uses the earlier bundle containing `base64Signature`, `cert` and `rekorBundle`.
+  **Fix** Use the verifier's supported legacy format with the expected issuer and workflow identity.
+  **How found** Listing the verified bundle's top-level keys and checking the verifier's help identified the format. The verifier then printed `Verified OK`.
+- **Symptom** A checksum refusal test reports a damaged manifest instead.
+  **Cause** Changing a digest inside the test manifest also invalidates the catalogue's hash of that manifest.
+  **Fix** Update that outer hash only in the disposable fixture. Alternatively change one byte of the downloaded copy. Assert the exact refusal and the unchanged installation.
+  **How found** Following the manifest check before the archive check shows which branch each fixture exercises.
+- **Symptom** A download page and installer disagree about the current version or file type.
+  **Cause** The installer reads a separate platform manifest. A command that ends up as one executable can arrive in a compressed archive.
+  **Fix** Record both dated answers. Bind the size and digest to the actual download and inspect the installer's extraction step before designing the entry.
+  **How found** Comparing Google's Antigravity CLI download page with the Linux x64 installer and manifest showed a newer archive with a SHA-512 digest.
+- **Symptom** A category search counts an extra application.
+  **Cause** A complete button remains in an HTML comment.
+  **Fix** Compare the inventory with the installed window and count visible links separately.
+  **How found** The Chatbot source included Imaginer while the running Sparky 8 and 9 pages omitted it.

@@ -193,3 +193,20 @@ Check that a failed request leaves an existing good copy intact and that the def
   **Cause.** Adding the updated app center alone to the archive solver's siblings left the edition's own preferences out of the solve.
   **How found.** The failed solver trace named the Qt version. With the round's `sparky-stereo-apt` also supplied, `preferences.json` listed both policy files, the plan selected that exact Qt version and the same cached binaries passed the archive check.
   **Fix.** Supply the actual policy package alongside the client’s updated dependencies in `SPARKY_LC_SIBLINGS_FILE`. Check the selected URIs before restarting expensive builds.
+
+- **Symptom.** A second file has no direct page, no metered announcement or no explanation when its size differs.
+  **Cause.** The first example selected these paths by a particular entry ID and derived a translation key from that ID.
+  **How found.** Search the application code for the first ID and add a differently named row in `stereo/tests/entries.py`.
+  **Fix.** A `download` row with `size` selects the credited download path in `catalogue.credited_download`.
+  Supply the ID, name, section, page, version, URL, filename, SHA-256, exact byte count, author, documentation, licence and licence URL.
+  An optional `note` names a reusable translated sentence.
+  The media card, direct page, notice and action consume the row.
+  Unsized downloads retain the original archive flow.
+  Run `python3 tests/entries.py . -v` from the stereo source with python3-apt and the shared download reader available.
+- **Symptom.** The viewer can announce a different size or reject the file that the installer just verified.
+  **Cause.** A compiled copy of the catalogue facts can survive a change to the catalogue.
+  **How found.** Compare the literal credit, path and digest in the old chooser to the installed row.
+  **Fix.** Generate one small record per sized download with `catalogue.download_records` in the app center build.
+  Applications read `/usr/share/sparky/sparky-aptus-stereo-appcenter/downloads/ID.json`.
+  Check the record against the installed catalogue and verify the application reports a missing record.
+  The cache directory comes from the same constant used by the action.

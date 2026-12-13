@@ -437,6 +437,112 @@ At 1024 by 491 per eye, ordinary installed Vulkan captures without projection tr
 These samples measure the fit, not whole-application frame rate; GPU, concurrent load and first-use shader compilation affect the result.
 Both ordinary captures had more than 340,000 differing scene pixels and zero differing interface pixels.
 
+## Example scenes
+
+Start with the published source and binary packages.
+Read the fork revision in `debian/build-origin.json` and inspect that revision's Home screen, File menu and dialog history.
+In Spirula Studio at `27fbbcff`, `GuiApp.cpp` sends a selected model to `request_open_splat` and a prepared dataset folder to `request_open_dataset`.
+Keep those paths so opening an example respects a running training session.
+The ordinary pickers remember separate model and dataset folders.
+
+- **Symptom.** The generated folder contains a PLY but no trained model.
+  **Cause.** The input cloud and the trained model can both end in `.ply`.
+  **How found.** In the generated toy duck, `transforms.json` names `seed.ply`, whose vertex properties are XYZ and RGB only.
+  The viewer proof opened a separate `object.ply`.
+  **Fix.** Keep the calibrated inputs and the trainer's export separately.
+  Check the header for the trained attributes and open the export in the installed viewer.
+- **Symptom.** Opening a dataset under a read-only package directory selects an unwritable output path.
+  **Cause.** The trainer defaults to `outputs` under the dataset.
+  **How found.** Compare `GuiApp::open_dataset` with the path in the test launch.
+  **Fix.** Use a writable working copy and verify that an ordinary user can export a splat while the packaged inputs stay unchanged.
+
+The generated source has sixteen distinct 256 × 192 RGB views, sixteen calibrated poses and 5,326 seed points.
+The original proof used Vulkan for 300 steps with a cap of 6,000 splats and LPIPS disabled.
+Record the source hashes separately from each training result.
+For a candidate record its name, author, role, format, byte count, licence, redistribution clause, publisher URL and account requirement.
+Check the publisher's terms for each artifact before including it.
+
+### Opening and adding examples
+
+Home and the File menu both open the same example chooser.
+It uses the existing dataset and viewer requests.
+Exercise each route from a fresh session.
+
+- **Symptom.** A newcomer sees no examples on Home even though the File menu test passes.
+  **Cause.** The menu was the only caller of the chooser.
+  **How found.** Inspect the Home widget tree before opening File.
+  **Fix.** Give the Home button and the menu item separate widget IDs and use the same translated title.
+  Draw the modal once in the host window after the selected screen has drawn.
+  Click each entry and check that the same choices appear.
+
+The installed `/usr/share/spirula-studio/examples/duck.ply` is a new 300-step training with a cap of 6,000.
+It has 5,326 splats.
+Its sibling folder `duck/` holds the camera file, images and seed.
+Training preparation creates the first free `~/Spirula-Duck-N` and opens that copy.
+No network connection is needed for either action.
+
+For a packaged example, keep the data outside Git and put the checked archive in the Debian source closure.
+The composer takes `SPIRULA_DUCK` from a previous source package's `debian/duck.tar.xz`.
+When replacing it, update its digest, the package copyright, the translations, this attribution record and the chooser together.
+Check the hashes of all 18 inputs in the installed tree and the copy.
+A new training can differ from its predecessor even when the inputs match.
+
+For an external example use the [on-request data checks](../../edition-packaging/references/licensed-data-at-install.md#scene-data-and-processing-profiles).
+The chooser reads the installed Stereo APTus download record when it opens.
+The record is generated from the catalogue row for La Sarraz by mini99.
+It supplies the name, author, licence, byte count, cache path and SHA-256.
+The chooser opens the Stereo APTus card when the file is absent.
+Only a verified file at `/var/cache/sparky-aptus-stereo-appcenter/la-sarraz.ply` can be opened from this chooser.
+Test the initial view through the actual viewer before choosing a scene.
+A successful parse can still leave the viewer looking at an unrecognisable part of a scan.
+
+- **Symptom.** The duck opens cropped even though the installed program matches the previous viewer exactly.
+  **Cause.** For a standalone PLY, `SplatViewer.cpp` and `SceneFrame.h` use a radius of twice the median distance to the median centre and an opening distance of 1.25 times that radius.
+  Scaling the model scales the opening distance too.
+  The viewport binds saved views but waits for a slot click to recall one.
+  **How found.** Check both edges in both eyes before moving the camera.
+  Trace `attach_scene`, `reset_pose` and `bind_file_views`, then try the saved slot in the published viewer.
+  **Fix.** In a writable working copy, move eight wheel steps out and click empty slot 1.
+  Include the resulting `.spirula-views.json` beside the original PLY in the source archive.
+  On opening the installed duck, apply the saved pose immediately as its home view.
+  The published comparison must select that same slot explicitly.
+  Capture the new opening view without any input after choosing the model.
+  Compare the actual scene area in both eyes and measure the subject's clearances from its four edges.
+
+- **Symptom.** The first saved view fits the stereo capture but cuts off the bottom of the duck in 2D.
+  **Cause.** The old stereo test hid the log and set the UI scale, leaving a 868-pixel-high scene where a new session had 674 pixels.
+  **How found.** The last row of the 2D scene at y = 879 still contained duck pixels.
+  Using the old rectangle included the log as empty space.
+  **Fix.** Leave the log and UI scale at their defaults on both outputs.
+  Measure against the visible scene at x = 17 through 1901 and y = 206 through 879 in the maximised 1920 × 1080 test.
+  Recheck the rectangle if the layout changes.
+  Save the more distant pose and repeat the opening test on both outputs.
+
+### Installed checks
+
+On the published 3d6 viewer, open the staged PLY and choose slot 1.
+On 3d8, open the toy from Home without clicking a slot or scrolling.
+Compare both scene rectangles pixel by pixel, keeping the timestamped log outside them.
+Test the File menu on the ordinary 1920 × 1080 output.
+The duck is yellow and orange against a dark blue background.
+For a reproducible check, count pixels with red above 55 and red minus blue above 30, excluding the navigation widget at upper right.
+Inspect both eyes as well.
+
+In the installed comparison the 3840 × 1080 opening pair matched the published slot in every scene pixel of each eye.
+The left eye had 609, 112, 605 and 59 pixels of clearance at left, top, right and bottom.
+The right eye had 608, 112, 607 and 59 pixels.
+The single 1920 × 1080 view had 609, 112, 605 and 58 pixels.
+The eyes differed at 518,048 pixels inside the scene and nowhere outside.
+For 83 matched 48 × 48 patches the 10th, 50th and 90th percentiles of horizontal shift (right minus left) were −3.359, −2.243 and −0.903 display pixels.
+The median absolute vertical shift was 0.063 pixels.
+
+- **Symptom.** Waiting for the GUI progress counter to reach 300 timed out although the PLY had been written.
+  **Cause.** The last reported step index for a 300-step run is 299.
+  **How found.** The installed GUI reported `train_phase=done` and `step=299` while the training log recorded 300 completed steps.
+  **Fix.** Wait for completion, check the log count and inspect the exported Gaussian attributes.
+  The example test kept the existing first directory intact, compared all 18 copied files against the package and trained in the second directory.
+  The export held 5,326 splats and the package hashes stayed unchanged.
+
 ## A showcase without diagnostic marks
 
 Use the installed program and edition theme in a full private Plasma session, keeping Daniel's default limits and inactive-window translucency. Focus the model's window, leave About this System readable beside it, and capture the whole compositor pair. A procedural scene needs its generated inputs and credit, not outside media.

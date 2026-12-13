@@ -182,6 +182,9 @@ Keep upstream ownership and the edition's packaging/output responsibilities expl
 Turn repeated review preferences into documented style/check commands usable by humans and AI; the author still owns correctness.
 A question or invitation is not permission to open an unreviewed patch on every related project.
 
+For a long recorded talk turned into a digest for a standards group (a list mail summary first, tied to the group's own topics, one quotation at most, an invitation raised only as a question to whoever owns invitations, and a fuller closed version), follow [A digest of a long recorded talk for a standards group](references/digest-of-a-recorded-talk-for-a-standards-group.md).
+How far a transcript is trusted depends on who made it: a person's word-by-word review is the record of what was said; automatic captions are checked against the people's and projects' own records.
+
 When connecting to W3C, label individual input, Community Group work, an incubation proposal and an adopted standard accurately.
 Use cases and implementation evidence come first, then a specific specification gap or question; link the existing issue rather than inventing a mandate.
 A browser's missing WebXR session support does not prove it cannot display stereo images through another route.

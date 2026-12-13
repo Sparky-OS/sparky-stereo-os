@@ -51,3 +51,45 @@ The causes seen so far:
 - **Quote every heredoc that writes text** (`<<'EOF'`): an unquoted one ran backticked words as commands, twice on 2026-10-10.
 - **Every `apt-get`** in a script, container or virtual machine runs with `DEBIAN_FRONTEND=noninteractive` and `-y`.
 - **Never print a credential file, even through a filter that hides the secret.** A pattern that misses one line prints it; extract only what the task needs, such as host names.
+
+## A Google lane with Antigravity
+
+This recipe combines the [onboarding measurements](onboarding-a-new-partner.md) with offline runner tests using synthetic responses.
+Confirm the model name and response fields on the installed version before unattended use.
+
+1. Give one worker a workspace and hold an exclusive lock across all its rounds.
+   Wire a named workspace PreToolUse guard for every tool in `.agents/hooks.json`.
+   Refuse subagents, swarms, schedules and workflows.
+   Test the actual refusal in a supervised session.
+2. Start with `agy -p "$prompt" --model "$model" --mode accept-edits --settings "$settings" --sandbox --output-format json`.
+   Keep stdout and stderr separate.
+   Save the JSON `conversation_id` with the model and pass `--conversation "$id"` on subsequent rounds.
+   Reject a changed ID and surface missing or malformed output.
+3. Check both streams for a quota error, record the stated reset and stop for review.
+   A quota can arrive after files have changed.
+   Inspect the files before spending another round.
+   Treat nonempty `denied_actions`, a process error, a failed status and an empty answer as separate failures.
+4. Count PostToolUse events for that conversation in this round.
+   Clear the record before each invocation.
+   Report a round with no recorded calls and stop after two in succession.
+   Check the recorder itself before concluding the worker did nothing.
+5. Ask for a whole candidate report written with the file tool.
+   After the process exits, check the result, report status and required sections, then rename the candidate into place on the same filesystem.
+   Signal the stop only after the worker exits.
+   Have the reviewer rerun each measurement and inspect the failure paths.
+
+### Traps seen in review
+
+- **A successful status comes with no work.** A permission prompt ended the headless turn.
+  The denial list, empty answer and absent files exposed it.
+  Check the sandbox settings and grant only the intended work.
+  A hook's explicit refusal can leave the conversation running.
+- **An active round looks idle.** The Stop event's `NO_TOOL_CALL` describes the final model step.
+  Reading the lifecycle contract alongside a replay with earlier tools showed why a round needs its own count.
+- **A relaunch stops on an old report.** A watcher saw the final status before the worker ended and a late write restored the file.
+  Check the process lifetime against the report timestamps.
+  Publish once and wait for the runner to end before archiving the report.
+- **A green test changes a correct translation.** A bad check rejected a valid string.
+  Replaying a known-good catalogue exposed the mistake.
+  Keep the correct text and report the failing assertion.
+  Ask separately what the worker measured and what it was told, require byte counts for size limits and verify line numbers in the source file.

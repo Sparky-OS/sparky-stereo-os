@@ -290,6 +290,8 @@ The recipe, the coexistence rules with their specification clauses, the proof an
 
 [Lights and peripherals by detection](references/lights-and-peripherals.md): what Bazzite, CachyOS, Nobara and PikaOS ship, the table made from each tool's own device list, OpenRGB with the session, one owner per device (the iCUE LINK clash), the proof with recorded devices, the traps.
 
+[Our package over a maker's own .deb](references/our-package-over-a-makers-deb.md): what a maker's install scripts leave outside their package (OpenLinkHub's unit in `/etc`, its rules, its user), what apt and dpkg do when ours takes its place or its version is higher, telling the maker's file from the person's, the systemd guest in a container and its traps.
+
 ## Lessons from the lanes, October to November 2026
 
 [Adding a required language to the whole edition](references/adding-a-required-language.md): the audit, where language lists hide, the generator and test traps.

@@ -1,8 +1,8 @@
 # Our package over a maker's own .deb
 
 **For whoever packages a program for the edition that its maker also ships as a `.deb` of its own (a release asset, a PPA), and for whoever proves what happens on a machine that already has the maker's package.**
-Written on 2026-12-13 (queue row 766) with OpenLinkHub as the case: the maker's 57 release `.deb` files 0.4.1 to 0.9.7, its Launchpad PPA build 0.9.7-2, the edition's openlinkhub 0.9.4-2+lc1, Debian testing of that day with the edition's dpkg 1.23.11+stereo3d3 and apt 3.3.
-What is here is measured; the fix in the maintainer scripts is not built yet, because the version question at the end is open.
+Written on 2026-12-13 (queue row 766) with OpenLinkHub as the case: the maker's 57 release `.deb` files 0.4.1 to 0.9.7, its Launchpad PPA build 0.9.7-2, the edition's openlinkhub 0.9.4-2+lc1 and 0.9.4-3+lc1, sparky-stereo-apt 20261213.766.1, Debian testing of that day with the edition's dpkg 1.23.11+stereo3d3 and apt 3.3.
+Everything here is measured in the rig described below. The pin and the fix are as built in openlinkhub 0.9.4-3 and sparky-stereo-apt 20261213.766.1.
 
 ## Recipe
 
@@ -59,12 +59,57 @@ Traps met:
 - **Symptom:** the maker's service exits 127 at once. **Cause:** its program links `libpipewire-0.3.so.0` and its `.deb` depends only on `libudev-dev`. **Fix:** the rig carries `libpipewire-0.3-0t64`, as every desktop does.
 - **Symptom:** the PPA's `postinst` fails and the package stays half-configured. **Cause:** it calls `adduser`, which a minimal image lacks and a desktop has. **Fix:** `adduser` in the rig.
 - **Symptom:** the dashboard read back through the API is all `null`. **Cause:** the answer nests the settings one level down. **Fix:** `jq 'first(.. | objects | select(has("languageCode")))'`.
+- **Symptom:** after the problems engine's Repair the service runs but `systemctl is-enabled` says disabled. **Cause:** `deb-systemd-helper` refuses outside dpkg ("was not called from dpkg. Exiting.", exit 1) unless `DPKG_MAINTSCRIPT_PACKAGE` is set, so `was-enabled` reads false and nothing is enabled. **Fix:** the helper exports `DPKG_MAINTSCRIPT_PACKAGE=PACKAGE` when it is unset. **How found:** the row's `enabled=disabled` after the Repair, then `/usr/bin/deb-systemd-helper` lines 590 to 593.
+- **Symptom:** a row meant to make a maintainer script fail (a failing `cp` first in `DPkg::Path`) passes. **Cause:** the wrapper sat in `/tmp`, which the guest mounts with `--tmpfs /tmp`, mounted noexec by Docker; the shell skips a file it cannot execute and runs the real `cp`. **Fix:** put the failing tool on the guest's own file system (`/root/failing`). **How found:** the same `DPkg::Path` in a probe without the tmpfs printed the wrapper's path from a postinst.
+- **Symptom:** the settings made "in the maker's install" after it was installed over ours land in `/var/lib/openlinkhub`. **Cause:** the maker's postinst runs `systemctl start`, which does nothing while our old program still runs (its file deleted); until a restart our program answers the API. **Fix:** restart the service, as the next boot does, before making the maker's settings. **How found:** the round trip's carried copy held only the shipped file edited on disk.
+- **Symptom:** the package's sentences come out in English only, with `LANG=pt_BR.UTF-8` on the apt command. **Cause:** the rig's shell exports `LC_ALL=C.UTF-8`, which wins over `LANG` in the engine's lookup (LANGUAGE, LC_ALL, LC_MESSAGES, LANG). **Fix:** `env -u LC_ALL LANG=...`. **How found:** the engine's README, then the row's environment.
+- **Symptom:** an `apt-get dist-upgrade` ran on the host as the lane's user and was refused ("Unable to acquire the dpkg frontend lock"), from a script meant to run it in a container. **Cause:** a word with an apostrophe in a comment inside a single-quoted `bash -c '...'` closed the quote; the rest of the script became host commands. **Fix:** a container's steps go in a script file of their own, mounted read-only and run as `bash /rig/FILE` (no quoting of the host's shell reaches them). **How found:** the Portuguese lock error in the log, which no container prints, then the script's quotes counted. Nothing on the host changed (dpkg's status and apt's history untouched), because the lane has no root.
+- **Symptom:** the receipt rebuild of a standalone source (`requalify-script.sh`) stops with `source rebuild payload or controls differ from the initial recipe build`. **Cause:** the script compares its rebuild with the archives beside the descriptor; only the `.dsc` and the `.tar.xz` had been copied. **Fix:** copy the `.deb` files too. **How found:** `sparky-os/repo/rebuild-script-source.py`, the `original = out / binary.name` line.
 - **Not measurable here:** what Discover (PackageKit 1.4.1) offers for a pinned downgrade: `polkitd` does not start in an unprivileged container (`Failed at step USER`, status 217, and status 1 with its capability lines emptied), so `packagekitd` cannot load its backend. It needs a virtual machine or a test machine.
+
+## The one-package pin: the maker's newer package stays, nothing is downgraded
+
+The edition ranks its origin at 1001 (`/etc/apt/preferences.d/sparky-stereo` of sparky-stereo-apt), so a maker's newer package of the same name is downgraded to ours, and an unattended `apt-get -y` stops for it (above).
+For a name that only ours and the maker's packages carry, a specific record ranks ours at 500, in the same file, after the general record:
+
+```
+Package: openlinkhub
+Pin: release o=Sparky Stereo OS
+Pin-Priority: 500
+```
+
+apt_preferences(5): "The first specific-form record matching an available package version determines the priority of the package version. Failing that, the priority of the package is defined as the maximum of all priorities defined by generic-form records matching the version."
+At 500 apt's ordinary rule decides for that name: ours where there is none, ours over an older maker's package as an upgrade, a newer one the person installed left as it is.
+Every other package of ours keeps 1001.
+The rows that prove it (each a fresh guest with the edition's own apt package installed, a probe package with an update waiting):
+- the maker's 0.9.7 installed: `apt-get -s upgrade` and `dist-upgrade` plan only the probe; the unattended uplift exits 0 and the probe is upgraded; at a terminal there is no DOWNGRADING; `apt-cache policy` shows ours at 500 under a source at 1001;
+- the maker's 0.9.1 installed: ours is the candidate and the plan is `Inst openlinkhub [0.9.1] (0.9.4-...)`;
+- nothing installed: `apt-get install openlinkhub` installs ours;
+- two other packages of ours (the problems engine, PipeWire's library) still show 1001.
+
+**The machine that is already stuck.** With the older pin package and the maker's newer package, every unattended update stops with the downgrade error before the new pin can arrive: apt plans with the pins it has.
+At a terminal the person sees `DOWNGRADING: openlinkhub` and `Continue? [Y/n]`.
+The way out is one command, which installs only the new pin package and plans no downgrade: `sudo apt-get install sparky-stereo-apt` (measured: exit 0, the maker's package untouched, the next unattended update exits 0 and the probe is upgraded).
+The person who wants ours over a newer maker's package names its version (`sudo apt-get install openlinkhub=VERSION`); apt shows `DOWNGRADED` and asks.
+
+## The fix as built (openlinkhub 0.9.4-3)
+
+- **`preinst upgrade`**, when the installed `openlinkhub` is the maker's (`dpkg-query -L openlinkhub` lists `/opt/OpenLinkHub/OpenLinkHub`): copies into `/var/lib/.openlinkhub-carry` every file the program made in `/opt/OpenLinkHub` and every file of the maker's package whose MD5 differs from the one dpkg recorded (`dpkg-query --control-path openlinkhub md5sums`), never the program, the maker's scripts, rules and unit copy, the page's files or a log; each copy checked with `cmp`; all or nothing. A failure stops the upgrade (exit 1) with the reason, the maker's package stays installed with every file, the next update tries again.
+- **`/usr/libexec/openlinkhub/maker-leftovers configure`**, from the postinst:
+  - the unit and the rules in `/etc`: set aside into `/var/backups/openlinkhub/STAMP/PATH` with the enable links that point at them (systemd reloads right then, so a later step that stops leaves no stale unit), when the SHA-256 is in the helper's table of the maker's forms and the maker's program is gone; any other file at those names is the person's: left, and kept as a notice (`yours:unit`, `yours:rules`) that says what to do (move it away, then `sudo dpkg-reconfigure openlinkhub`, which clears the notice);
+  - the settings: the staging folder, or, when a leftover unit shows an earlier replacement that carried nothing (the published 0.9.4-2 did that), a copy of what is left in `/opt`; into `/var/lib/openlinkhub` when ours has no `config.json` there (the program writes it at its first start), by copying into a sibling folder, checking it with `diff -r`, giving it to the service's user and renaming it into place; a folder already there without `config.json` goes to the backups first. When ours has settings, they stay in use and the copy is kept as `/var/backups/openlinkhub/STAMP/carried-from-the-makers-package` with a notice (`two-settings`) whose Repair (`maker-leftovers take-carried DIR`) puts it in use and keeps the current settings in the backups; nothing is deleted;
+  - the service: Debian's own dh_installsystemd snippet (enable when `was-enabled`, a person's disable kept), unless the maker's program is on the computer (its own install) or a unit of the person's takes the name;
+  - a carry that cannot finish is kept (`carry`, Repair `maker-leftovers configure repair`) and the service is not started, so it never starts on empty settings that would then count as ours.
+- `/opt/OpenLinkHub` is only read; what is left there stays the person's.
+- Every sentence is the package's own, in ten languages (`debian/lang`, built into journal catalogs by `sparky-stereo-problems catalog` in `debian/rules`), said by `sparky-stereo-problems say` on the terminal and in the journal, or kept by `keep`. The preinst runs before the package's catalogs exist on the machine, so it carries its one sentence itself; `tests/messages.py` keeps it word for word with the language files.
+- `Depends` and `Build-Depends: sparky-stereo-problems (>= 0.2.5)`.
+
+The green rows (rig-only builds with the same scripts, then the real build): over the maker's 0.9.1 (set aside, carried with the person's edit of a shipped file, the service ours after the reboot, the API shows the same dashboard and profile); the maker's 0.9.7 kept, then chosen by version (carried); a fresh install (nothing set aside, no notice); a unit the person changed (left, notice, then the notice's own way out); the round trip (ours, the maker's 0.9.7 over it with new settings, a rig build above 0.9.7: ours kept, the copy kept, the Repair takes it); the preinst's copy failing (upgrade stopped, `/opt` byte for byte as before, the next update carries); the carry failing half-way (nothing in `/var/lib/openlinkhub`, the staging kept, the Repair finishes and starts the service); the station already repaired by hand (nothing touched against a restart control); the station before the repair (the published round's leftover unit set aside, the run-time files carried); the PPA build (kept, then chosen: carried, the service enabled again after its `prerm` had disabled it).
 
 ## Open
 
-- **The version.** As long as the maker publishes higher versions under the same name, ours either sorts above every one of them (an epoch, or following each release at once) or apt proposes a downgrade and unattended updates stop. This is a decision for the edition, not for the maintainer scripts.
-- **The fix in the maintainer scripts**, once the version is decided: in `preinst`, the person's edits to the maker's shipped files read while they are still there; in `postinst`, the maker's unit and rules set aside by checksum and by the missing program, the settings carried once and all or nothing into `/var/lib/openlinkhub` only when it has none of its own, enabling the service when the package it replaced was the maker's, and every case that cannot be finished said in the ten languages and kept through the problems engine.
+- **Following the maker's releases** (queue row 1200): when the edition's version passes a maker's release, the helper's table gains that release's unit form and rules (read as steps 1 to 4 of the recipe above say), or its leftovers are taken for the person's own.
+- **Discover's answer** to a pinned downgrade (PackageKit): to measure on a test machine or a virtual machine.
 
 ## Credits
 

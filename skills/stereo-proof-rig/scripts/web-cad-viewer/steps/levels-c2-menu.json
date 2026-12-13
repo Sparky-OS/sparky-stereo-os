@@ -1,0 +1,107 @@
+{
+ "desktop icons": {
+  "rect": [
+   0,
+   0,
+   110,
+   220
+  ]
+ },
+ "analog clock widget": {
+  "rect": [
+   130,
+   40,
+   330,
+   235
+  ]
+ },
+ "notes widget": {
+  "rect": [
+   120,
+   310,
+   330,
+   520
+  ]
+ },
+ "calendar widget": {
+  "rect": [
+   1700,
+   430,
+   1900,
+   650
+  ]
+ },
+ "panel (clock and tray)": {
+  "rect": [
+   1700,
+   1030,
+   1900,
+   1075
+  ]
+ },
+ "browser tab strip and toolbar": {
+  "rect": [
+   380,
+   35,
+   1660,
+   110
+  ]
+ },
+ "Onshape header": {
+  "rect": [
+   440,
+   115,
+   1660,
+   160
+  ]
+ },
+ "Onshape feature list": {
+  "rect": [
+   445,
+   175,
+   670,
+   1000
+  ]
+ },
+ "Onshape toolbar": {
+  "rect": [
+   720,
+   910,
+   1640,
+   1000
+  ]
+ },
+ "model (3D view)": {
+  "rect": [
+   820,
+   340,
+   1540,
+   900
+  ],
+  "scene": true
+ },
+ "calculator widget (left of the menus)": {
+  "rect": [
+   1730,
+   250,
+   1900,
+   340
+  ]
+ },
+ "context menu, level 1": {
+  "rect": [
+   1545,
+   300,
+   1715,
+   470
+  ]
+ },
+ "3D Canvas sub-menu, level 2": {
+  "rect": [
+   1352,
+   262,
+   1520,
+   345
+  ]
+ }
+}

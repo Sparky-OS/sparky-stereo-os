@@ -99,7 +99,7 @@ print("@TAG@ " + JSON.stringify(out));
 
 def main():
     steps = [l.rstrip("\n") for l in open(sys.argv[1])]
-    fake = Fake(); m = None; browser = None
+    fake = Fake(); m = None; browser = None; servers = []
     for raw in steps:
         line = raw.strip()
         if not line or line.startswith("#"):
@@ -215,6 +215,12 @@ def main():
                     idx = next((i for i, t in enumerate(items) if t and rest in t), None)
                     if idx is not None:
                         fake.run(["k:108", "s:120"] * (idx + 1) + ["k:106", "s:1200"])
+            elif word == "serve":
+                # a folder of local pages over HTTP on 127.0.0.1 (a built page that loads its assets by absolute path)
+                d, _, port = rest.partition(" ")
+                servers.append(subprocess.Popen([sys.executable, "-m", "http.server", port or "8750", "--bind", "127.0.0.1",
+                                                 "--directory", d], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
+                time.sleep(1)
             elif word == "log":
                 note("LOG", rest)
             else:
@@ -230,6 +236,8 @@ def main():
             browser.wait(15)
         except Exception:
             browser.kill()
+    for server in servers:
+        server.terminate()
     note("DONE")
 
 main()

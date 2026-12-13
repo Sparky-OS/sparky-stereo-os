@@ -1,0 +1,7 @@
+# system monitor widgets (half an hour at most, row 1207 continuation 2): the generic sensor applet and two of its presets
+# (CPU, memory), with ksystemstats running (WIDGETS=1); does a face draw?
+plasma var d = desktops()[0]; d.wallpaperPlugin = "org.sparky.stereoimage"; d.currentConfigGroup = ["Wallpaper", "org.sparky.stereoimage", "General"]; d.writeConfig("Image", "file:///usr/share/wallpapers/SparkyStereoOctavePeaks/"); d.reloadConfig(); d.addWidget("org.kde.plasma.systemmonitor.cpu", 120, 280, 320, 260); d.addWidget("org.kde.plasma.systemmonitor.memory", 120, 600, 320, 260); d.addWidget("org.kde.plasma.systemmonitor", 520, 280, 320, 260); print("ok " + d.widgets().length);
+wait 20
+shot sysmon-20s
+wait 20
+shot sysmon-40s

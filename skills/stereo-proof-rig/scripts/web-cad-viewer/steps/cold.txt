@@ -1,0 +1,9 @@
+# cold start: Onshape's default view opened, nothing touched; the log says when the camera route begins
+browser https://cad.onshape.com/publications/3d0f5263887b4d49719e5fcb/w/aa62b29dad20a1492c76f0bf/e/0b078535265c17a83ccf54db
+wait 3
+maximize sparky
+waitjs 40 return !!document.querySelector('canvas') && document.title.indexOf('Ultramicrotome') >= 0
+wait 12
+shot c00-as-opened
+fake m:1874,632 s:300 b:272 s:2500
+shot c01-notes-closed

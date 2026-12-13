@@ -1,0 +1,18 @@
+# order 2: one frame of Onshape's WebGL work with programs and depth test per run of draws, in Perspective view at rest
+# after a turn (not a picking frame), and in the default view after a zoom
+browser https://cad.onshape.com/publications/3d0f5263887b4d49719e5fcb/w/aa62b29dad20a1492c76f0bf/e/0b078535265c17a83ccf54db
+wait 3
+maximize sparky
+waitjs 40 return !!document.querySelector('canvas') && document.title.indexOf('Ultramicrotome') >= 0
+wait 10
+fake m:1874,632 s:300 b:272 s:2500
+inject /webcad/order.js
+wait 1
+fake m:1874,322 s:300 b:272 s:1200
+clicktext Perspective view
+fake s:3000
+fake m:1900,900 s:1500
+js arm1 document.documentElement.dataset.orderArm = '1'; return 1
+fake m:1300,330 s:300 p:273 s:100 m:1340,334 s:50 m:1380,338 s:100 r:273 s:200 m:1900,900 s:2500
+js order1 return document.documentElement.dataset.order
+shot o1-persp

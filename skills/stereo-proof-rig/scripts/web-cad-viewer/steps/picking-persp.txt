@@ -1,0 +1,21 @@
+# picking in perspective: Perspective view ticked, then a click on a part selects it and a click on the view cube's
+# Right face turns the view to Right
+browser https://cad.onshape.com/publications/3d0f5263887b4d49719e5fcb/w/aa62b29dad20a1492c76f0bf/e/0b078535265c17a83ccf54db
+wait 3
+maximize sparky
+waitjs 40 return !!document.querySelector('canvas') && document.title.indexOf('Ultramicrotome') >= 0
+wait 10
+fake m:1874,632 s:300 b:272 s:2500
+fake m:1874,322 s:300 b:272 s:1200
+clicktext Perspective view
+fake s:3000
+shot q00-persp-rest
+js q00-sel return [...document.querySelectorAll('[class*=selected], [aria-selected=true]')].filter(e => e.getBoundingClientRect().height > 0).map(e => (e.className + ' | ' + (e.innerText || '').trim()).slice(0, 120)).slice(0, 12)
+log click the upright post
+fake m:1375,540 s:300 b:272 s:2500
+shot q01-persp-part
+js q01-sel return [...document.querySelectorAll('[class*=selected], [aria-selected=true]')].filter(e => e.getBoundingClientRect().height > 0).map(e => (e.className + ' | ' + (e.innerText || '').trim()).slice(0, 120)).slice(0, 12)
+fake k:1 s:1500
+log the view cube's Right face
+fake m:1852,262 s:300 b:272 s:3000
+shot q02-persp-right

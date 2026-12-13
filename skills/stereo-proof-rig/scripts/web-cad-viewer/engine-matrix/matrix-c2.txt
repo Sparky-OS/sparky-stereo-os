@@ -1,0 +1,24 @@
+# continuation 2's pages: the drawn background with the overlay, then the page that draws only on a change and jumps
+browser file:///demo/pages/three-bg.html
+wait 3
+maximize sparky
+wait 6
+shot m-three-bg
+fake m:1900,600 s:300
+shot m-three-bg-2
+navigate file:///demo/pages/three-jump.html
+wait 6
+shot j0-load
+js j1 (window.wrappedJSObject || window).redraw(); return (window.wrappedJSObject || window).draws
+wait 2
+js j1b (window.wrappedJSObject || window).redraw(); return (window.wrappedJSObject || window).draws
+wait 2
+shot j1-settled
+js j2 (window.wrappedJSObject || window).jump(10); return (window.wrappedJSObject || window).draws
+wait 3
+shot j2-jump
+wait 3
+shot j2-jump-later
+js j3 (window.wrappedJSObject || window).redraw(); return (window.wrappedJSObject || window).draws
+wait 2
+shot j3-redrawn

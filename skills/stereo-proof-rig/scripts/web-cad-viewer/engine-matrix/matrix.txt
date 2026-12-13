@@ -1,0 +1,26 @@
+# the engine matrix: each four-box page in turn, both eyes captured; DEMO_DIR is the matrix folder (pages/, lib/)
+browser file:///demo/pages/three.html
+wait 3
+maximize sparky
+wait 6
+shot m-three
+navigate file:///demo/pages/aframe.html
+wait 8
+fake m:1900,600 s:300
+shot m-aframe
+navigate file:///demo/pages/babylon.html
+wait 8
+fake m:1900,600 s:300
+shot m-babylon
+navigate file:///demo/pages/playcanvas.html
+wait 8
+fake m:1900,600 s:300
+shot m-playcanvas
+navigate file:///demo/pages/x_ite.html
+wait 8
+fake m:1900,600 s:300
+shot m-x_ite
+navigate file:///demo/pages/x3dom.html
+wait 8
+fake m:1900,600 s:300
+shot m-x3dom

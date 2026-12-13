@@ -1,0 +1,14 @@
+# control: the route off (webgl.stereo-camera.enabled false): one picture in both eyes, no declaration
+browser https://cad.onshape.com/publications/3d0f5263887b4d49719e5fcb/w/aa62b29dad20a1492c76f0bf/e/0b078535265c17a83ccf54db webgl.stereo-camera.enabled=false
+wait 3
+maximize sparky
+waitjs 40 return !!document.querySelector('canvas') && document.title.indexOf('Ultramicrotome') >= 0
+wait 10
+fake m:1874,632 s:300 b:272 s:2500
+shot k00-default-rest
+fake m:1300,560 s:200 w:-15 s:150 w:-15 s:150 w:-15 s:2500
+shot k01-zoomin-rest
+fake m:1874,322 s:300 b:272 s:1200
+clicktext Perspective view
+fake s:3000
+shot k02-persp-rest

@@ -328,7 +328,7 @@ Then the entry, in this order:
 6. Removal takes what the maker's own uninstall takes and leaves the person's settings and sign-in, and says so.
 7. Prove it through the app center's window, in two languages: install, the tool's answer for the person and for a second account (none: the copy is the person's), the place and its owner, the tool's own update run once (with the newest already out, place an older release by the same action and let the tool update itself), removal, and each failure made to happen, with its sentence and a picture.
 
-Codex CLI, as verified on 2026-12-13 (OpenAI publishes a Sigstore bundle for the package archive itself since the 0.177 releases, not only for the single binary):
+Codex CLI, as verified on 2026-12-13 (OpenAI's releases 0.177.3 and 0.177.4 carry a Sigstore bundle for the package archive itself, not only for the single binary, so the archive is checked before it is unpacked):
 
 ```sh
 api=https://api.github.com/repos/openai/codex/releases/latest   # tag rust-vVERSION; assets carry size and sha256 digest

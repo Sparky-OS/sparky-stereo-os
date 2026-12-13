@@ -214,3 +214,19 @@ The correction belongs in the split-eye capability list.
 A second exchange in the renderer would undo the working swap.
 KScreen +19 checks the capability in `OutputPanel.qml` and uses `stereoCompositionActive` separately to enable the checkbox.
 Rerun the table and inspect the actual control after a capability change.
+
+On +79 the one added flag in the split-eye branch brought the mask to `0x1862000` on the same fixture.
+Keep `splitEyePanelModeList` in KWin's virtual output properties test among the checks.
+It failed on +78 at the new assertion even with a working stream.
+
+To prove the control, open `kcmshell6 kcm_kscreen` in the private session with the replica connected.
+Use the page reporter and fake input from the headset rig.
+Select the phone's tab and check the enabled box labelled “Swap left and right eyes” (“Trocar os olhos esquerdo e direito” in Brazilian Portuguese).
+Click it, Apply and Keep.
+Record the page's outgoing `set_stereo_swap_eyes` request with the device name from **that client's** trace.
+Object numbers can differ between the page and a new doctor process.
+Read back the store and doctor, close the page so it cannot cover the witnesses, and capture the same panel's PipeWire node.
+Repeat from an initially checked box to prove the reverse direction.
+Both rows must preserve the replica source, panel mode and two equal eye rectangles.
+For timing, request `SPA_META_Header` explicitly and compare successive presentation timestamps.
+A 60 Hz mode alone says nothing about delivery jitter.

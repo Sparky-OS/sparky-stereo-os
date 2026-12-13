@@ -8,6 +8,12 @@ Our contribution lies in making stereo 3D and deep colour a property of the open
 Names are given as each project gives them: in its about box, its copyright file or its Debian packaging, and for the people who reviewed our patches, as their public profiles show them.
 Contact details are left out on purpose.
 
+## Kubik
+
+[Dionatan Simioni](https://github.com/dionatansimioni/kubik) wrote Kubik, a tiling style for KDE Plasma, under GPL-3.0-or-later.
+The Google partner translated the tray and desktop entries into eight more languages.
+KDE's translation teams supplied the terminology for the tray, manager and keyboard shortcuts.
+
 ## X3D in the browser
 
 X_ITE: Holger Seelig and contributors, including Andreas Plesch, John Carlson, Simon Place and Glen Whitney.

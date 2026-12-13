@@ -27,6 +27,8 @@ Written on 2026-10-10 from the accepted Plasma 6.7.4 work; published on 2026-10-
 Check the edition's current package versions and KDE release before carrying these changes.
 The general [`sparky-stereo`](../sparky-stereo/SKILL.md) skill comes first; packages follow [`edition-packaging`](../edition-packaging/SKILL.md), and build storage [`system-housekeeping`](../system-housekeeping/SKILL.md).
 
+[Packaging a KWin script, effect, tray widget and manager together](references/kwin-script-suite.md) covers per-account activation, shortcuts, translation patches and login checks.
+
 ## Restart to UEFI setup from Leave
 
 On a UEFI machine, read login1's capability for the active desktop user.

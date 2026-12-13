@@ -1,0 +1,37 @@
+# section view, the edges overlay off and on (a two-level menu of the viewer), and a dialog: each eye
+browser https://cad.onshape.com/publications/3d0f5263887b4d49719e5fcb/w/aa62b29dad20a1492c76f0bf/e/0b078535265c17a83ccf54db
+wait 3
+maximize sparky
+waitjs 40 return !!document.querySelector('canvas') && document.title.indexOf('Ultramicrotome') >= 0
+wait 10
+fake m:1874,632 s:300 b:272 s:1500
+fake m:1874,322 s:300 b:272 s:1200
+clicktext Perspective view
+wait 3
+shot s0-persp-edges
+fake m:1874,322 s:300 b:272 s:1200
+hovertext Shaded with edges
+wait 1
+shot s1-menu-two-levels
+js menu-items return [...document.querySelectorAll('body *')].filter(e=>e.children.length===0 && /^(Shaded|Shaded with edges|Shaded without edges|Hidden edges removed|Hidden edges visible|Wireframe|Translucent)$/.test((e.innerText||'').trim())).map(e=>{const r=e.getBoundingClientRect();return [(e.innerText||'').trim(), Math.round(mozInnerScreenX+r.x), Math.round(mozInnerScreenY+r.y), Math.round(r.width), Math.round(r.height)]})
+clicktext Shaded without edges
+wait 3
+shot s2-shaded-no-edges
+fake m:1874,322 s:300 b:272 s:1200
+hovertext Shaded without edges
+wait 1
+recttext Shaded with edges
+fake m:1580,530 s:600 b:272 s:1500
+wait 3
+shot s3-edges-again
+fake m:1874,322 s:300 b:272 s:1200
+clicktext Section view…
+wait 2
+shot s4-section-dialog
+js dialog return [...document.querySelectorAll('body *')].filter(e=>{const r=e.getBoundingClientRect();return r.width>150&&r.height>80&&/section/i.test(e.innerText||'')&&(e.innerText||'').length<400}).slice(-3).map(e=>{const r=e.getBoundingClientRect();return {t:(e.innerText||'').trim().slice(0,200),x:Math.round(mozInnerScreenX+r.x),y:Math.round(mozInnerScreenY+r.y),w:Math.round(r.width),h:Math.round(r.height)}})
+fake m:1250,688 s:400 b:272 s:2500
+shot s5-section-face-picked
+fake k:28 s:2500
+shot s6-section-accepted
+wait 3
+shot s7-section-rest

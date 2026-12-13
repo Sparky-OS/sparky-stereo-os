@@ -60,3 +60,42 @@ Numbers: 60 prisms at 241 to 1336 units, predicted -27.6 to -23.2 px, measured w
 - **Marionette's script world is not the page's.** `window.requestAnimationFrame = ...` set from a script does not reach the page, `exportFunction` is undefined and the page's CSP (`script-src 'self'`) refuses an inline script; reading page properties works. Freeze with the page's own frame cap instead.
 - **Vertical disparity read as 0.7 px** is the integer row step of the matcher, not the picture: use a sub pixel step before calling it a defect.
 - **Large shifts break the simple prediction.** At convergence 1000 the same 60 prisms were predicted -17 to +26 px and measured -17 to +30, but the point by point error was 14 px rms (40 matches, ambiguous patches over a wide range): the range and sign agree, the 0.2 px agreement of the default plane is not shown there.
+
+## A commercial web CAD viewer read through a public link (row 1207, December 2026)
+
+Onshape's view-only viewer, opened from a link-shared publication (no account, no sign-in), unchanged, in the Stereo Browser 6.7.5 +stereo3d18 under Stereo KWin +stereo3d78, on a 1920x1080 virtual output in its side by side 3D twin and in 2D.
+The rig, its scripts and the rows are in [stereo-proof-rig, scripts/web-cad-viewer](../../stereo-proof-rig/scripts/web-cad-viewer/README.md).
+
+### How the page draws
+
+- One WebGL 2 canvas for the 3D view; everything else is HTML: the feature (instance) list, the publication list, the floating toolbar over the canvas, the view cube and its menu, dialogs such as Section view, the notes panel.
+- The camera reaches WebGL as two `mat4` uniforms, `uPMatrix` (projection) and `uMVMatrix` (model-view), and a twin pair `uPMatrix_fs`, `uMVMatrix_fs`; no uniform buffer holds a projection.
+- The default projection is **orthographic** (`uPMatrix` last row 0, 0, 0, 1); the view cube's menu has a "Perspective view" item that the person can tick.
+- About 12,000 draws a frame, all into the page's own framebuffers, then a copy to the canvas; the page draws on demand (when the view changes, a part is hovered, or graphics are refined), not every frame.
+- Network: the viewer loads from `cad.onshape.com` and `cad-usw2.onshape.com`, reports script errors to `jserrors.dev.onshape.com`, and asks for a bot-protection script on an `awswaf.com` host; with that refused the viewer still works.
+
+### What the two-camera route does with it
+
+| Row | Output | Onshape's view | What the capture holds |
+|---|---|---|---|
+| default view | 3D | orthographic | one picture: 0 of 1,054,725 canvas pixels differ between the eyes; log `present one view` |
+| default view | 2D | orthographic | one picture (the control) |
+| Perspective view ticked | 3D | perspective | a declared pair (`set_content`), `separation 0.0082 of the width (sunk 10.0 px, popped 4.0 px, view ratio 1.567)`, plane 1.056 from nearest 0.835 and farthest 1.434 |
+| at rest | 3D | perspective | right minus left -2.82 to +2.89 px (2nd and 98th percentile of 2,956 matched blocks), predicted -2.65 and +2.64 from the logged plane; vertical median -0.005 px |
+| rotated (right-button drag) | 3D | perspective | the pair follows: -2.28 to +2.20 px, vertical 0.005 px |
+| zoomed in, three wheel notches | 3D | perspective | median -17 px, 2nd percentile -44 px (in front; popped limit 4) for at least 12 s; the plane is read again only after the next rotation |
+| edges off, edges on | 3D | perspective | the same pair (-2.77 to +2.93 px and -2.82 to +2.90 px): the edges are drawn per eye with the faces |
+| section view | 3D | perspective | the cut model -0.83 to +3.04 px |
+| `webgl.stereo-camera.enabled` false | 3D | perspective | 0 differing canvas pixels, no declaration (the control that must fail) |
+
+Everything outside the 3D view is identical in both eyes: the feature list, the view cube (0 of 28,350 pixels), the view cube's two-level menu (0 of 65,856 and 0 of 30,450), the Section view dialog (0 of 21,120), the toolbar's buttons (the canvas shows between them).
+
+### Traps
+
+- **Symptom:** a CAD viewer stays flat in a 3D session, the log says `present one view: 0 draws per eye, N into the page's framebuffers`. **Cause:** its default projection is orthographic, and `ClassifyStereoCamera` (`dom/canvas/WebGLStereoCamera.h`) accepts only a perspective projection or a view-projection product whose last row is a unit vector. **Fix (ours, not built):** classify an axis-aligned orthographic projection (diagonal 3x3, last row 0, 0, 0, 1, a positive x and y scale and a negative z scale) and give each eye a shear about the screen plane, `x' = x + k (z_ndc - z0)`, fitted to the person's limits from the depth read, the shear already used for orthographic views in [qt-figure-octave.md](qt-figure-octave.md), [qt6-opengl-view-openscad.md](qt6-opengl-view-openscad.md) and [coin-quarter-view-freecad.md](coin-quarter-view-freecad.md); until then the viewer's own Perspective view gives a pair. **Found by:** a recorder put into the page's own world through a `<script>` element (the page's CSP allows inline scripts), counting the `uniformMatrix4fv` matrices by the shape of their last row.
+- **Symptom:** after a zoom the model stands far in front of the screen (median -17 px against a popped limit of 4) and stays there. **Cause:** the scene plane is read from the depth buffer at the first four presents and then at one present in 64; a page that draws on demand presents a few frames per change, so the plane of the first view is kept. **Fix (ours, not built):** read the depth again at the first present after the camera matrix changes, not by a count of presents. **Found by:** `MOZ_LOG=timestamp,sync,WebGLStereo:4`: no `scene plane` line between the zoom and the next rotation 17 s later.
+- **Symptom:** the pair is right but shallow: the model spans about 5.5 px of a 14 px budget (popped 4, sunk 10). **Cause:** the hack's separation puts a point at infinity at the sunk limit and its plane is `2 n f / (n + f)`, so a model whose depth range is small against its distance gets a small share; the immersive WebXR route already takes the fit of [browser-immersive-session-on-a-3d-screen.md](browser-immersive-session-on-a-3d-screen.md) (nearest pixel at the popped limit, farthest at the sunk limit). **Fix (ours, not built):** the same fit for the hack.
+- **Symptom:** a click meant for the empty 3D view selects an item in a side panel. **Cause:** the canvas element extends under the HTML panels, so its rectangle is not the visible 3D view. **Fix:** take click points from a capture, or from the window's own geometry.
+- **Symptom:** a menu item is not found by its text. **Cause:** the item says `Section view…` with U+2026. **Fix:** match the exact text the page shows.
+- **Symptom:** a right click on the viewer opens no menu. **Cause:** the right button rotates the model. **Fix:** Shift and the right button open the browser's context menu with its 3D Canvas item.
+- **Symptom:** a row reaches hosts nobody asked for. **Cause:** the browser's own background requests (filter lists, updates, DNS over HTTPS). **Fix:** an allow-list proxy as the only way out of the row's network, which refuses and logs them (`allowproxy.py`).

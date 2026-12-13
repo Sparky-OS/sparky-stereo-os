@@ -1,0 +1,25 @@
+# perspective: the person turns on Onshape's own "Perspective view" in the view cube's menu, then rotates and zooms
+browser https://cad.onshape.com/publications/3d0f5263887b4d49719e5fcb/w/aa62b29dad20a1492c76f0bf/e/0b078535265c17a83ccf54db
+wait 3
+maximize sparky
+waitjs 40 return !!document.querySelector('canvas') && document.title.indexOf('Ultramicrotome') >= 0
+wait 10
+inject /webcad/recorder.js
+fake m:1874,632 s:300 b:272 s:1500
+shot p0-ortho
+fake m:1874,322 s:300 b:272 s:1200
+shot p1-menu
+fake m:1749,507 s:300 b:272 s:2500
+shot p2-persp
+wait 3
+shot p3-persp-rest
+js rec-persp return document.documentElement.dataset.rec
+fake m:1300,330 s:300 p:273 s:100 m:1320,332 s:50 m:1340,334 s:50 m:1360,336 s:50 m:1380,338 s:50 m:1400,340 s:100 r:273 s:2500
+shot p4-rotated
+wait 3
+shot p5-rotated-rest
+fake m:1300,500 s:300 w:-15 s:200 w:-15 s:200 w:-15 s:2500
+shot p6-zoomed
+wait 3
+shot p7-zoomed-rest
+js rec-end return document.documentElement.dataset.rec

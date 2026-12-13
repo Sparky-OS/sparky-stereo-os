@@ -1,0 +1,26 @@
+# perspective, then zoom in and wait: does the scene plane follow an on-demand page?
+browser https://cad.onshape.com/publications/3d0f5263887b4d49719e5fcb/w/aa62b29dad20a1492c76f0bf/e/0b078535265c17a83ccf54db
+wait 3
+maximize sparky
+waitjs 40 return !!document.querySelector('canvas') && document.title.indexOf('Ultramicrotome') >= 0
+wait 10
+fake m:1874,632 s:300 b:272 s:1500
+fake m:1874,322 s:300 b:272 s:1200
+fake m:1749,507 s:300 b:272 s:3000
+log perspective on
+shot z0-persp
+fake m:1300,500 s:300 w:-15 s:200 w:-15 s:200 w:-15 s:2000
+log zoomed in
+shot z1-zoom-2s
+fake m:1250,520 s:500 m:1350,480 s:500 m:1300,500 s:2500
+shot z2-zoom-6s
+wait 6
+shot z3-zoom-12s
+log rotate a little after the zoom
+fake m:1300,330 s:300 p:273 s:100 m:1310,331 s:50 m:1320,332 s:50 m:1330,333 s:100 r:273 s:3000
+shot z4-rotate-after-zoom
+wait 6
+shot z5-rotate-after-zoom-9s
+fake m:1300,500 s:300 w:15 s:200 w:15 s:200 w:15 s:3000
+log zoomed back out
+shot z6-zoom-out

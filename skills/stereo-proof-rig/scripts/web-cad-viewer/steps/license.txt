@@ -1,0 +1,12 @@
+# the publication's own LICENSE.txt tab and its notes, read in the viewer (nothing downloaded or exported)
+browser https://cad.onshape.com/publications/3d0f5263887b4d49719e5fcb/w/aa62b29dad20a1492c76f0bf/e/0b078535265c17a83ccf54db
+wait 3
+maximize sparky
+waitjs 40 return !!document.querySelector('canvas') && document.title.indexOf('Ultramicrotome') >= 0
+wait 8
+js notes return document.body.innerText.slice(0, 6000)
+clicktext LICENSE.txt
+fake k:28 s:500
+wait 8
+shot license
+js license return document.body.innerText.slice(0, 8000)

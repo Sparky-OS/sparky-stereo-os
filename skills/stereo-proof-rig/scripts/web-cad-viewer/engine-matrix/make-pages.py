@@ -57,6 +57,21 @@ window.draws=0;window.redraw=()=>{r.render(s,c);window.draws++;};
 window.jump=(z)=>{c.position.set(0,0,z);c.updateMatrixWorld();window.redraw();};
 window.redraw();
 </script>""")
+# Continuation 3: the same on-demand page with the handler such pages have for a change of their window (three.js's
+# manual-rendering examples: the size set again, the camera's aspect, one draw). Its window gets the signal the browser
+# gives a frame left on screen with an old fit; window.resizes counts the events it saw. three-jump above is the same page
+# with the handler removed.
+pages["three-jump-resize"] = dict(head="", canvas='<canvas id="c" width="800" height="450"></canvas>', body="""<script type="module">
+import * as T from "../lib/three-0.187.0/package/build/three.module.js";
+""" + js_boxes + """
+const r=new T.WebGLRenderer({canvas:document.getElementById("c"),antialias:false});r.setPixelRatio(1);r.setSize(800,450,false);
+const s=new T.Scene();s.background=new T.Color(0x000000);const c=new T.PerspectiveCamera(45,800/450,0.1,1000);c.position.set(0,0,30);
+for(const [w,x,z,col] of BOXES){const m=new T.Mesh(new T.BoxGeometry(w,w,w),new T.MeshBasicMaterial({color:new T.Color(...col)}));m.position.set(x,0,z);s.add(m);}
+window.draws=0;window.resizes=0;window.redraw=()=>{r.render(s,c);window.draws++;};
+window.jump=(z)=>{c.position.set(0,0,z);c.updateMatrixWorld();window.redraw();};
+window.addEventListener("resize",()=>{window.resizes++;r.setSize(800,450,false);c.aspect=800/450;c.updateProjectionMatrix();window.redraw();});
+window.redraw();
+</script>""")
 # The boxes on a canvas made without a depth buffer: the route recognises the camera but has no depth to fit to, and the
 # 3D Canvas menu says so (row 1207: the menu's flat line seen in two languages).
 pages["three-nodepth"] = dict(head="", canvas='<canvas id="c" width="800" height="450"></canvas>', body="""<script type="module">

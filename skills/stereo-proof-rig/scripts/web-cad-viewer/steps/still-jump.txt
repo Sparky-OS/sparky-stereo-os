@@ -1,0 +1,23 @@
+# continuation 3: the page that draws only on a change, with the handler such pages have for a change of their window
+# (three-jump-resize): captures 0.2, 1 and 3 s after a jump in and a jump back out; the signal counted in the page
+# (resizes) and in the log; then the 3D Canvas menu
+browser file:///demo/pages/three-jump-resize.html
+wait 3
+maximize sparky
+wait 6
+js j0 const w=(window.wrappedJSObject||window); return {draws: w.draws, resizes: w.resizes}
+shot j0-load
+js j1 const w=(window.wrappedJSObject||window); w.redraw(); return {draws: w.draws, resizes: w.resizes}
+wait 2
+shot j1-settled
+js j2 const w=(window.wrappedJSObject||window); w.jump(10); return {draws: w.draws, resizes: w.resizes}
+timed j2 0.2 1 3
+js j2c const w=(window.wrappedJSObject||window); return {draws: w.draws, resizes: w.resizes}
+js j3 const w=(window.wrappedJSObject||window); w.jump(30); return {draws: w.draws, resizes: w.resizes}
+timed j3 0.2 1 3
+js j3c const w=(window.wrappedJSObject||window); return {draws: w.draws, resizes: w.resizes}
+fake m:480,500 s:300 b:273 s:1200
+menukeys 3D
+wait 1
+chromejs menu return [...document.querySelectorAll('#context-canvas-stereo-view, #context-canvas-stereo-on, #context-canvas-stereo-off')].map(e => [e.id, e.getAttribute('label'), e.hidden, e.disabled, e.getAttribute('checked')])
+shot menu

@@ -1,0 +1,30 @@
+# continuation 3: whether Onshape draws a new picture for a resize event at rest (its own drawing over long before), each
+# candidate in a window of 6 s whose presents are counted from the log; the events from the page's own world (not
+# trusted), the real resize through KWin
+browser https://cad.onshape.com/publications/3d0f5263887b4d49719e5fcb/w/aa62b29dad20a1492c76f0bf/e/0b078535265c17a83ccf54db
+wait 3
+maximize sparky
+waitjs 40 return !!document.querySelector('canvas') && document.title.indexOf('Ultramicrotome') >= 0
+wait 10
+fake m:1874,632 s:300 b:272 s:2500
+fake m:1915,1050 s:200
+wait 20
+log CAND none
+wait 6
+log CAND resize
+js s1 const w=(window.wrappedJSObject||window); w.dispatchEvent(new w.Event('resize')); return true
+wait 6
+log CAND none2
+wait 6
+log CAND resize2
+js s2 const w=(window.wrappedJSObject||window); w.dispatchEvent(new w.Event('resize')); return true
+wait 6
+log CAND visibilitychange
+js s3 const w=(window.wrappedJSObject||window); w.document.dispatchEvent(new w.Event('visibilitychange')); return w.document.visibilityState
+wait 6
+log CAND real-resize
+geometry sparky 0 0 1919 1040
+wait 1.5
+maximize sparky
+wait 6
+log CAND end

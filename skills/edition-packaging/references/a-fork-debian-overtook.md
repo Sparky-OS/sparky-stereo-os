@@ -104,6 +104,10 @@ Start every program that uses the library in the rig, on the published and the n
   **Cause:** the layout of the classes behind `TextAutoGenerateManager` changed between 2.1 and 2.3 under the same SONAME (KDE bug 527016 speaks of startup failures and memory corruption); a program compiled against the old headers cannot be saved by symbols alone.
   **Fix:** none in the library: the program is rebuilt against the new release (Debian rebuilt six KDE PIM packages for this reason); the restored symbol is not carried.
   **How found:** the program start row in the rig, then `gdb -batch -ex run -ex bt --args sieveeditor` in the same session.
+- **Symptom:** the station's `coredumpctl list` holds thirty records (SIGABRT of `akonadi_control` and `kactivitymanagerd`, one SIGSEGV of `sieveeditor`, COREFILE none) from rig sessions whose containers all ran with `--ulimit core=1`.
+  **Cause:** the lane's runner began its container command with `ulimit -c 0`, which lowers the limit to the one value for which the kernel still runs the host's piped crash helper (the same fault the deep-colour skill records); D-Bus started Akonadi and the activity manager in the session without a display, and they aborted.
+  **Fix:** never lower the core limit inside a container started with `--ulimit core=1`; read `coredumpctl list --since` the lane's start before handing back.
+  **How found:** the crash list, then `grep -rn 'ulimit -c'` over the lane's scripts.
 - **Symptom:** gpgv says `EXPKEYSIG` and `VALIDSIG` for the upstream tarball with the key in Debian's `debian/upstream/signing-key.asc`.
   **Cause:** Debian's packaging carries an older copy of the release key's self-signatures (the rebasing page met the same on Xwayland).
   **Fix:** the signature is valid; also compare the tarball with the release tag (`git archive TAG`, `diff -rq`), which here differed only by `debian/`.

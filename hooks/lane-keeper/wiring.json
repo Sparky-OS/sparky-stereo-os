@@ -1,0 +1,10 @@
+{
+  "claude": [
+    {"event": "PostToolUse", "matcher": "Agent|Task|SubagentHandback", "timeout": 20},
+    {"event": "SubagentStart", "timeout": 20},
+    {"event": "SubagentStop", "timeout": 30},
+    {"event": "StopFailure", "timeout": 20},
+    {"event": "PreCompact", "matcher": "auto|manual", "timeout": 20},
+    {"event": "UserPromptSubmit", "timeout": 20}
+  ]
+}

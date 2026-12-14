@@ -17,7 +17,7 @@ sys.path.insert(0, HOOKS)
 sys.path.insert(0, os.path.join(HOOKS, 'lib'))
 import install  # noqa: E402
 
-ALL = ['branch-keeper', 'brief-and-handback', 'container-guard', 'design-reading', 'disk-floors', 'outreach-guard', 'publish-check', 'queue-keeper', 'stereo-contract-guard']
+ALL = ['branch-keeper', 'brief-and-handback', 'container-guard', 'design-reading', 'disk-floors', 'lane-keeper', 'outreach-guard', 'publish-check', 'queue-keeper', 'stereo-contract-guard']
 
 
 def run(*args):
@@ -156,7 +156,8 @@ class Install(unittest.TestCase):
         r = run('wire', 'claude', self.ws)
         self.assertEqual(r.returncode, 0, r.stderr)
         hooks = json.loads(r.stdout)['hooks']
-        self.assertEqual(sorted(hooks), ['PostToolUse', 'PreToolUse', 'SessionStart', 'UserPromptSubmit'])
+        self.assertEqual(sorted(hooks), ['PostToolUse', 'PreCompact', 'PreToolUse', 'SessionStart', 'StopFailure',
+                                         'SubagentStart', 'SubagentStop', 'UserPromptSubmit'])
         by_matcher = {g.get('matcher'): [h['command'] for h in g['hooks']] for g in hooks['PreToolUse']}
         self.assertEqual(sorted(by_matcher), ['*', 'Agent|Task|Bash', 'Agent|Task|SubagentHandback', 'Bash', 'Edit|Write'])
         bash = ' '.join(by_matcher['Bash'])
@@ -167,7 +168,8 @@ class Install(unittest.TestCase):
         self.assertEqual(command, f"python3 {HOOKS}/design-reading/hook.py --config '{self.ws}/private/hooks/design-reading.json'")
         self.assertNotIn('matcher', hooks['UserPromptSubmit'][0])
         post = {g['matcher'] for g in hooks['PostToolUse']}
-        self.assertEqual(post, {'Agent|Task|Bash|Write|Edit', 'Bash', 'Read', 'mcp__reference__consult_knowledge'})
+        self.assertEqual(post, {'Agent|Task|Bash|Write|Edit', 'Agent|Task|SubagentHandback', 'Bash', 'Read',
+                                'mcp__reference__consult_knowledge'})
         queue = [h['command'] for g in hooks['PreToolUse'] if g['matcher'] == 'Agent|Task|Bash' for h in g['hooks']]
         self.assertEqual(len(queue), 1)
         self.assertIn('/queue-keeper/hook.py', queue[0])
@@ -214,7 +216,7 @@ class Install(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         data = json.loads(r.stdout)
         self.assertNotIn('hooks', data)
-        self.assertEqual(sorted(data), [f'sparky-stereo-{name}' for name in ALL])
+        self.assertEqual(sorted(data), [f'sparky-stereo-{name}' for name in ALL if name != 'lane-keeper'])  # Claude Code's events only
         bk = data['sparky-stereo-branch-keeper']
         self.assertIsInstance(bk['SessionStart'], list)
         self.assertNotIn('hooks', bk['SessionStart'][0])

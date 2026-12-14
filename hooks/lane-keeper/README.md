@@ -40,7 +40,7 @@ A failure inside the hook lets the action through and is written to `errors.log`
 
 ## Configuration
 
-`on.save_report`, `on.guard_stop`, `on.usage`, `on.compaction` switch each part; `report_name`, `usage_name`, `reminders`, `stop_reason`, `compaction_lines` (more lines for the summary) and `brief_pattern` are in `config.example.json`.
+`not_lanes` names the agent types that are never a lane even when their prompt names a brief (a reviewer, a search). `on.save_report`, `on.guard_stop`, `on.usage`, `on.compaction` switch each part; `report_name`, `usage_name`, `reminders`, `stop_reason`, `compaction_lines` (more lines for the summary) and `brief_pattern` are in `config.example.json`.
 
 ## Tests
 

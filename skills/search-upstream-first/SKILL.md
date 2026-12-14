@@ -72,7 +72,7 @@ Last-Update: <YYYY-MM-DD>
 ```
 
 Name the author and the commit in the recipe's credits and in the edition's ATTRIBUTIONS, with the name as upstream's records give it.
-The header carries the author's name without an address: the commit's URL in `Origin:` is the record, and the publish check refuses another person's address in our files, a carried patch's first line included.
+In the header we compose ourselves the author is named by name, and the commit's URL in `Origin:` is the record: we add no person's contact by our own hand. What the author published in their own patch stays as they wrote it: their sign-off lines and the copyright lines of the files the patch adds. The publish check asks about any address it meets; for an author's own published line the answer is to keep it.
 Read the publish check's exit code itself; piped through `tail` it shows two lines and the pipe's success.
 
 ## Where the rule came from

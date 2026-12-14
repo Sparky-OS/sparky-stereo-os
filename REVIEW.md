@@ -8,7 +8,7 @@ Report what would go wrong for a reader or a user, with file and line. Leave out
 - **Walk every rule against the diff.** A change to a skill, a hook or a tool is read against each rule that the same skill or its neighbours already teach; a fix that breaks a rule the page has taught for weeks is the most common fault here.
 - **A name must exist.** A package, path, command, flag, function or URL that the change names is checked at its source; a name written from recall is a finding.
 - **A claim carries its proof.** A measured number has its device and its command; a fix has a test that fails without it; "works" names what was run. Status words are exact: proposed, implemented, tested, packaged, published, accepted upstream.
-- **Public text is safe to publish.** No person's address or contact details (also inside a copied licence or a patch header), no host name, no private project or product name, no secret. People and projects are credited by the names in their own records.
+- **Public text is safe to publish.** We never write a person's contact details into our own text or code: an address learned from a mail, a list or a tracker stays private. What an author published in their own work stays as they wrote it (a sign-off line, a copyright line, the author line of their own patch). No host name, no private project or product name, no secret. People and projects are credited by the names in their own records.
 - **Plain words.** One sentence per line in prose; no dash in the middle of a sentence; a term is explained where a newcomer first meets it.
 
 ## Skills (`skills/`)

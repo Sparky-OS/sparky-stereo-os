@@ -63,6 +63,14 @@ class LaneKeeper(testkit.HookCase):
         self.assertFalse(os.path.exists(os.path.join(outside, 'REPORT.md')))
         self.assertFalse(os.path.exists(os.path.join(self.lane, 'REPORT.md')))
 
+    def test_a_reviewer_that_reads_the_brief_is_not_the_lane(self):
+        prompt = f'Read {os.path.join(self.lane, "BRIEF.md")} and the diff.'
+        self.run_hook(self.event('PostToolUse', 'Agent', {'prompt': prompt, 'subagent_type': 'sparky-reviewer'},
+                                 tool_response={'agentId': 'agent-1'}))
+        self.handback()
+        self.assertFalse(os.path.exists(os.path.join(self.lane, 'REPORT.md')))
+        self.assertIsNone(self.stop())
+
     def test_the_agent_is_found_in_a_text_response_too(self):
         self.dispatch(response='Async agent launched successfully.\nagentId: agent-1 (internal)')
         self.handback()

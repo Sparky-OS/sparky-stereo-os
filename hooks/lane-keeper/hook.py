@@ -186,6 +186,9 @@ def handle(event, kit):
         if event.kind == 'after-tool' and event.tool == 'dispatch' and not agent:
             started = agent_of_response(event.raw)
             lane = lane_of_text(kit, str(event.input.get('prompt') or ''))
+            kind = str(event.input.get('subagent_type') or '')
+            if kind in (cfg.get('not_lanes') or ['sparky-reviewer', 'Explore', 'Plan']):
+                return None  # a reviewer or a search reads a brief without being the lane
             if started and lane and inside_queue(kit, lane):
                 lanes.map[started] = {'lane': os.path.realpath(lane), 'since': kit.now, 'seen': kit.now,
                                       'handback': False, 'reminders': 0, 'guard': True}

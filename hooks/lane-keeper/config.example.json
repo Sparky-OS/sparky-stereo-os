@@ -15,6 +15,7 @@
   "usage_name": "usage.json",
   "reminders": 3,
   "brief_pattern": "(?:BRIEF[^/\\s\"'`]*|AGENTS|CONTINUATION[^/\\s\"'`]*)\\.md",
+  "not_lanes": ["sparky-reviewer", "Explore", "Plan"],
   "compaction_lines": [],
   "state_keep_days": 30
 }

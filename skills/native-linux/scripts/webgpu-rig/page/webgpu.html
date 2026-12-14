@@ -1,0 +1,119 @@
+<!doctype html><html><head><meta charset="utf-8"><title>webgpu-820</title>
+<style>html,body{margin:0;background:#202020;color:#eee;font:20px sans-serif}
+#c{position:fixed;left:100px;top:100px;width:256px;height:256px}
+#s{position:fixed;left:400px;top:100px;white-space:pre}</style></head>
+<body><canvas id="c" width="256" height="256"></canvas><div id="s">starting</div>
+<script>
+// Row 820's stand-in for a WebGPU page: every result is posted to the local server (127.0.0.1), one line each, and the
+// page says what it found. A red triangle on a blue background is drawn to the canvas and read back; a compute pass
+// writes out[i] = i*i + 7 for 65536 values and adds every i into one atomic, whose sum is 2147450880.
+const s = document.getElementById("s");
+const say = (t) => { s.textContent += "\n" + t; };
+const post = (k, v) => fetch("/result", { method: "POST", body: JSON.stringify({ k, v, t: Math.round(performance.now()) }) });
+function adapterInfo(a) {
+  const i = a.info || {};
+  const info = {};
+  for (const k of ["vendor", "architecture", "device", "description", "subgroupMinSize", "subgroupMaxSize", "isFallbackAdapter"]) info[k] = i[k];
+  const limits = {};
+  for (const k in a.limits) limits[k] = a.limits[k];
+  return { info, oldIsFallbackAdapter: a.isFallbackAdapter, features: [...a.features].sort(), limits };
+}
+async function main() {
+  await post("env", { ua: navigator.userAgent, secure: isSecureContext, gpuIn: "gpu" in navigator, gpuType: typeof navigator.gpu,
+    screen: [mozInnerScreenX, mozInnerScreenY, devicePixelRatio], canvasRect: document.getElementById("c").getBoundingClientRect() });
+  if (!navigator.gpu) { say("no navigator.gpu"); await post("done", { stage: "no navigator.gpu" }); return; }
+  let adapter = null, err = null;
+  try { adapter = await navigator.gpu.requestAdapter(); } catch (e) { err = e.name + ": " + e.message; }
+  if (!adapter) {
+    say("requestAdapter() gave " + (err || "null"));
+    await post("adapter", { adapter: null, error: err });
+    let fb = null; try { fb = await navigator.gpu.requestAdapter({ forceFallbackAdapter: true }); } catch (e) { fb = null; }
+    await post("fallbackAdapter", fb ? adapterInfo(fb) : null);
+    await post("done", { stage: "no adapter" }); return;
+  }
+  const ai = adapterInfo(adapter);
+  say("adapter: " + ai.info.vendor + " " + ai.info.architecture + " " + ai.info.description + " fallback=" + ai.info.isFallbackAdapter);
+  await post("adapter", ai);
+  let device;
+  try { device = await adapter.requestDevice(); } catch (e) { await post("device", { error: e.name + ": " + e.message }); await post("done", { stage: "no device" }); return; }
+  device.lost.then((l) => post("lost", { reason: l.reason, message: l.message }));
+  const errors = [];
+  device.addEventListener("uncapturederror", (e) => errors.push(e.error.message));
+  await post("device", { ok: true, label: device.label, maxBufferSize: device.limits.maxBufferSize });
+  say("device: ok");
+
+  // The triangle, drawn to the canvas and copied out of the same texture.
+  const canvas = document.getElementById("c");
+  const ctx = canvas.getContext("webgpu");
+  const format = navigator.gpu.getPreferredCanvasFormat();
+  ctx.configure({ device, format, alphaMode: "opaque", usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_SRC });
+  const mod = device.createShaderModule({ code: `
+    @vertex fn vs(@builtin(vertex_index) i: u32) -> @builtin(position) vec4f {
+      var p = array<vec2f, 3>(vec2f(0.0, 0.8), vec2f(-0.8, -0.8), vec2f(0.8, -0.8));
+      return vec4f(p[i], 0.0, 1.0);
+    }
+    @fragment fn fs() -> @location(0) vec4f { return vec4f(1.0, 0.0, 0.0, 1.0); }` });
+  const info = await mod.getCompilationInfo();
+  const pipe = device.createRenderPipeline({ layout: "auto", vertex: { module: mod, entryPoint: "vs" },
+    fragment: { module: mod, entryPoint: "fs", targets: [{ format }] }, primitive: { topology: "triangle-list" } });
+  const tex = ctx.getCurrentTexture();
+  const readBuf = device.createBuffer({ size: 256 * 256 * 4, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ });
+  const enc = device.createCommandEncoder();
+  const pass = enc.beginRenderPass({ colorAttachments: [{ view: tex.createView(), clearValue: { r: 0, g: 0, b: 1, a: 1 }, loadOp: "clear", storeOp: "store" }] });
+  pass.setPipeline(pipe); pass.draw(3); pass.end();
+  enc.copyTextureToBuffer({ texture: tex }, { buffer: readBuf, bytesPerRow: 256 * 4 }, [256, 256]);
+  device.queue.submit([enc.finish()]);
+  await readBuf.mapAsync(GPUMapMode.READ);
+  const px = new Uint8Array(readBuf.getMappedRange().slice(0));
+  readBuf.unmap();
+  const at = (x, y) => { const o = (y * 256 + x) * 4; const a = [px[o], px[o + 1], px[o + 2], px[o + 3]]; return format === "bgra8unorm" ? [a[2], a[1], a[0], a[3]] : a; };
+  let red = 0, blue = 0;
+  for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) { const [r, g, b] = at(x, y); if (r > 250 && g < 5 && b < 5) red++; else if (b > 250 && r < 5 && g < 5) blue++; }
+  const tri = { format, compileMessages: info.messages.length, centre: at(128, 128), corner: at(4, 4), topCorner: at(250, 4), redPixels: red, bluePixels: blue };
+  // The triangle covers half of the 0.8 by 0.8 square of the canvas: 0.5 * (0.8*256) * (0.8*256) = 20971.52 pixels.
+  tri.pass = tri.centre[0] > 250 && tri.centre[2] < 5 && tri.corner[2] > 250 && tri.corner[0] < 5 && Math.abs(red - 20972) < 300 && red + blue === 65536;
+  say("triangle: " + (tri.pass ? "ok" : "FAILED") + " red " + red + " blue " + blue);
+  await post("triangle", tri);
+
+  // The same canvas read through a 2D canvas, after it was presented.
+  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  try {
+    const c2 = document.createElement("canvas"); c2.width = 256; c2.height = 256;
+    const g = c2.getContext("2d"); g.drawImage(canvas, 0, 0);
+    await post("drawImage", { centre: Array.from(g.getImageData(128, 128, 1, 1).data), corner: Array.from(g.getImageData(4, 4, 1, 1).data) });
+  } catch (e) { await post("drawImage", { error: e.name + ": " + e.message }); }
+
+  // The compute pass with a known answer.
+  const N = 65536;
+  const cmod = device.createShaderModule({ code: `
+    @group(0) @binding(0) var<storage, read_write> outv: array<u32>;
+    @group(0) @binding(1) var<storage, read_write> total: atomic<u32>;
+    @compute @workgroup_size(64) fn main(@builtin(global_invocation_id) id: vec3u) {
+      let i = id.x;
+      if (i < ${N}u) { outv[i] = i * i + 7u; atomicAdd(&total, i); }
+    }` });
+  const cp = device.createComputePipeline({ layout: "auto", compute: { module: cmod, entryPoint: "main" } });
+  const outB = device.createBuffer({ size: N * 4, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC });
+  const sumB = device.createBuffer({ size: 4, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC });
+  const rOut = device.createBuffer({ size: N * 4, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ });
+  const rSum = device.createBuffer({ size: 4, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ });
+  const bg = device.createBindGroup({ layout: cp.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer: outB } }, { binding: 1, resource: { buffer: sumB } }] });
+  const ce = device.createCommandEncoder();
+  const cpass = ce.beginComputePass(); cpass.setPipeline(cp); cpass.setBindGroup(0, bg); cpass.dispatchWorkgroups(N / 64); cpass.end();
+  ce.copyBufferToBuffer(outB, 0, rOut, 0, N * 4); ce.copyBufferToBuffer(sumB, 0, rSum, 0, 4);
+  const t0 = performance.now();
+  device.queue.submit([ce.finish()]);
+  await Promise.all([rOut.mapAsync(GPUMapMode.READ), rSum.mapAsync(GPUMapMode.READ)]);
+  const ms = performance.now() - t0;
+  const ov = new Uint32Array(rOut.getMappedRange()); const sum = new Uint32Array(rSum.getMappedRange())[0];
+  let wrong = 0, firstWrong = null;
+  for (let i = 0; i < N; i++) { const want = (i * i + 7) >>> 0; if (ov[i] !== want) { wrong++; if (firstWrong === null) firstWrong = [i, ov[i], want]; } }
+  const comp = { n: N, wrong, firstWrong, sum, wantSum: 2147450880, sample: [ov[0], ov[1], ov[255], ov[65535]], ms: Math.round(ms * 10) / 10 };
+  comp.pass = wrong === 0 && sum === 2147450880;
+  say("compute: " + (comp.pass ? "ok" : "FAILED") + " sum " + sum);
+  await post("compute", comp);
+  await post("errors", errors);
+  await post("done", { stage: "all", pass: tri.pass && comp.pass });
+}
+main().catch((e) => { say("error: " + e); post("done", { stage: "exception", error: String(e) }); });
+</script></body></html>

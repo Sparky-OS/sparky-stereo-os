@@ -43,7 +43,7 @@ Every patch of the published series gets one row, with what changed and what a p
 | every engine said, server at the press (ORDER 72) | ported with three changes: the settings message a named child; Whisper unmarked and its failures said; Google's marking dropped | Whisper usable and its gaps said; Google gone from the list |
 | catalogues (pt_BR, eight languages) | ported: merged into the new catalogues | unchanged |
 | Vibe's language field | kept as it is | unchanged |
-| WhatsNewInfo's destructor (new: the WhatsNewInfo part of upstream's open merge request !62, Fabian Vogt) | carried, because 2.2.0 removed the symbol under the same SONAME and the Sieve editor Debian built against 2.1 did not start on 2.3.0 | the Sieve editor starts, as on the published build |
+| WhatsNewInfo's destructor (tried: the WhatsNewInfo part of upstream's open merge request !62, Fabian Vogt) | measured and not taken: the Sieve editor then crashed in `TextAutoGenerateManager`'s constructor instead of failing on the symbol | nothing gained; the program needs a rebuild |
 
 ## The proof by apt
 
@@ -67,8 +67,8 @@ The real upgrade and the real fresh install then ran with the same counts and an
 - on the published state: 146 files, no undefined symbol;
 - the old programs against the new libraries alone (what a partial upgrade gives): 32 undefined symbols in 22 files, the KDE PIM parts Debian rebuilt among them;
 - after the full upgrade, and with all 25 users testing has installed: 149 files, 3 still undefined, in two Debian packages Debian has not rebuilt (pim-sieve-editor's `libsieveeditor` needs `TextAddonsWidgets::WhatsNewInfo::~WhatsNewInfo()`, two of kdepim-addons' AI chat tool plugins need two TextAutoGenerateText symbols); testing and unstable both still had their 4:26.08.2-2 and 26.08.2-2.
-What to do with each such file: look for upstream's own restoration of the symbol first (here open merge request !62 restores `WhatsNewInfo`'s destructor among many; only that part was carried, since only it was needed and the whole request does not apply to 2.3.0); a symbol upstream removed on purpose (kdepim-addons needs `TextAutoGenerateTextToolBaseJob::requiredArguments()`, removed by 6eb7eb68d "Remove unused method") is the consumer's to follow, by a newer release or a patch, and goes with the round as a named follow-up.
-Then rerun the plans, the scan and the program starts on the final stage.
+An undefined symbol is only the visible part: upstream also changed class layouts under the same SONAME, so a program built against the old release can crash even when every symbol resolves (below, the trap of upstream's merge request !62). Each such package needs a rebuild against the new library, the edition's own or Debian's, and goes with the round as a named follow-up; a symbol upstream removed on purpose (kdepim-addons needs `TextAutoGenerateTextToolBaseJob::requiredArguments()`, removed by 6eb7eb68d "Remove unused method") may need a newer release of the consumer or a patch, not only a rebuild.
+Start every program that uses the library in the rig, on the published and the new build: the scan sees missing symbols, only a start sees a changed layout.
 
 ## Traps
 
@@ -100,6 +100,10 @@ Then rerun the plans, the scan and the program starts on the final stage.
   **Cause:** the negative revisions of every range apply to the whole bundle, so `^y` removed the second branch.
   **Fix:** `git bundle create B x y z --not BASE1 BASE2`, then fetch each branch from the bundle into an empty repository that has only the bases.
   **How found:** `git bundle list-heads`.
+- **Symptom:** with the missing destructor restored (the `WhatsNewInfo` part of upstream's open merge request !62, which reverts 2.2.0's bf7a37eb), the Sieve editor built against 2.1 no longer stops at `symbol lookup error ... _ZN17TextAddonsWidgets12WhatsNewInfoD1Ev` but crashes at start: `SIGSEGV` in `QAbstractItemModel::beginResetModel()` under `McpServerModel::setMcpServers()`, `McpServerManager::loadServers()`, `TextAutoGenerateManager::TextAutoGenerateManager()`, called from `SieveEditorMainWindow`.
+  **Cause:** the layout of the classes behind `TextAutoGenerateManager` changed between 2.1 and 2.3 under the same SONAME (KDE bug 527016 speaks of startup failures and memory corruption); a program compiled against the old headers cannot be saved by symbols alone.
+  **Fix:** none in the library: the program is rebuilt against the new release (Debian rebuilt six KDE PIM packages for this reason); the restored symbol is not carried.
+  **How found:** the program start row in the rig, then `gdb -batch -ex run -ex bt --args sieveeditor` in the same session.
 - **Symptom:** gpgv says `EXPKEYSIG` and `VALIDSIG` for the upstream tarball with the key in Debian's `debian/upstream/signing-key.asc`.
   **Cause:** Debian's packaging carries an older copy of the release key's self-signatures (the rebasing page met the same on Xwayland).
   **Fix:** the signature is valid; also compare the tarball with the release tag (`git archive TAG`, `diff -rq`), which here differed only by `debian/`.

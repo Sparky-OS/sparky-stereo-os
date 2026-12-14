@@ -37,8 +37,8 @@ Claude Code adds more frontmatter fields it acts on (`when_to_use`, `disable-mod
 
 | Assistant | System-wide skills | Register a local stdio server | Remove |
 | --- | --- | --- | --- |
-| Claude Code | `/etc/claude-code/.claude/skills` (managed) | `claude mcp add --scope user NAME -- COMMAND ARGS` (stored in `~/.claude.json`) | `claude mcp remove NAME` |
-| Codex | `/etc/codex/skills` (admin) | `codex mcp add NAME -- COMMAND ARGS` (`~/.codex/config.toml`, `[mcp_servers.NAME]`) | delete the table, or `enabled = false` |
+| Claude Code (read again 2026-12-14) | `/etc/claude-code/.claude/skills` (managed; it wins over the person's own `~/.claude/skills`); the person's Claude account syncs into `~/.claude/skills/synced` | `claude mcp add --scope user NAME -- COMMAND ARGS` (stored in `~/.claude.json`) | `claude mcp remove NAME` |
+| Codex (read again 2026-12-14) | `/etc/codex/skills` (admin; a name there and in the person's `~/.agents/skills` is listed twice); its own skills in `~/.codex/skills/.system` | `codex mcp add NAME -- COMMAND ARGS` (`~/.codex/config.toml`, `[mcp_servers.NAME]`) | delete the table, or `enabled = false` |
 | Gemini CLI | none documented | `gemini mcp add -s user NAME COMMAND ARGS` (`~/.gemini/settings.json`, `mcpServers`) | `gemini mcp remove -s user NAME` |
 | Antigravity (`agy`, read 2026-11-20; hooks 2026-12-09) | none documented; per user `~/.gemini/config/skills` (`skills.json` metadata when present) | `agy mcp add NAME COMMAND ARGS`, or `agy mcp add NAME URL` (`~/.gemini/config/mcp_config.json`); hooks in `.agents/hooks.json`, `~/.gemini/config/hooks.json` or a plugin `hooks/hooks.json` | `agy mcp remove NAME` |
 | OpenCode | none documented | `opencode mcp add NAME --global -- COMMAND ARGS` | delete the entry in its config |
@@ -50,6 +50,18 @@ Claude Code adds more frontmatter fields it acts on (`when_to_use`, `disable-mod
 
 Use the assistant's own command to register where it has one: it writes its own format, and its remove undoes it.
 A server name without underscores is safer (Gemini CLI splits tool names on the first underscore).
+
+### Per person, and who wins a name (read 2026-12-14, queue row 808)
+
+- **Claude Code** reads the person's skills from `~/.claude/skills/<name>/SKILL.md`, and a `<name>` there may be a symbolic link to a folder elsewhere (its documentation, "Skill folders also follow these rules").
+  For one name in two places: enterprise (managed) over personal, personal over project; a plugin's skill loads beside them as `/plugin:name`; a skill synced from the person's Claude account (downloaded into `~/.claude/skills/synced/` in a signed-in session) gives its short name to any local skill and command, and then runs only as `/anthropic-skills:<name>` (names compared without case).
+  So a package's skills reach a person through links in `~/.claude/skills`, never through the managed folder, and never under a name the account synced.
+  Offline and signed out, `claude -p hello --debug-file F` stops at "Not logged in" after loading the skills and writes `Loaded N unique skills (... user: N ...)` into F: a count, no names (2.1.346).
+- **Codex** reads `$HOME/.agents/skills` (user), `/etc/codex/skills` (admin) and `.agents/skills` from the working folder up; it follows symbolic links; two skills of one name are both listed (its documentation, "Build skills").
+  It writes skills of its own into `~/.codex/skills/.system` at its first session (imagegen, openai-docs, skill-creator, skill-installer and others in 0.177.4).
+  Offline and signed out, `codex debug prompt-input hello` prints the model-visible prompt as JSON: `### Skill roots` maps aliases to folders (numbered per session: `r0` is Codex's own `.system` when no other root exists) and `### Available skills` lists `- name: (file: rN/name/SKILL.md)`.
+- **A link that points nowhere** (its package removed) is skipped by both, with no line in their output: Codex lists nothing for it, Claude Code does not count it.
+- The edition links skill sets for each person with `sparky-stereo-skills` ([edition-packaging](../../edition-packaging/SKILL.md#the-skills-for-distribution-maintainers-and-their-partners), [a maker's collection of agent skills](../../edition-packaging/references/a-makers-collection-of-agent-skills.md)).
 
 ## What Debian ships
 

@@ -37,7 +37,8 @@ Block matching along rows gives a median over textured blocks; report the minimu
 
 ## Bino's own OpenGL stereo request, read in its author's sources (14 December 2026)
 
-Read on Martin Lambers's main branch ([marlam/bino](https://github.com/marlam/bino), head bc866bd of 13 December 2026), not run: the row that was to run it (row 819) stopped at its reconcile, because the default it was to measure had been reverted.
+Read on Martin Lambers's main branch ([marlam/bino](https://github.com/marlam/bino), head bc866bd of 13 December 2026).
+Both commits below were then built unchanged and run on every route and card, on the edition and on plain Debian testing: the rows, the recipe and the traps are in [upstream-opengl-stereo-default.md](upstream-opengl-stereo-default.md). In short, b7fb3e2's default got a stereo context by itself wherever Mesa draws the program on the edition (Wayland and X11, the AMD card and the RTX 3060 through zink) and fell back to red-cyan on plain Debian.
 The edition's own Bino is another program for this question: on a desktop that announces the stereo protocol it asks for no stereo buffers and hands its eyes over as a declared layer of its own; only where no such desktop answers does it ask for a quad buffer.
 
 | Bino | Default output | Stereo context asked | When the context has no stereo |

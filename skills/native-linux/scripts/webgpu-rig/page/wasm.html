@@ -1,0 +1,26 @@
+<!doctype html><html><head><meta charset="utf-8"><title>wasm-820</title>
+<style>html,body{margin:0;background:#202020;color:#eee;font:20px sans-serif}#s{margin:100px;white-space:pre}</style></head>
+<body><div id="s">starting</div>
+<script>
+// Row 820's WebAssembly checks: a module, a SIMD module, and a module compiled while it streams in (application/wasm).
+const s = document.getElementById("s");
+const post = (k, v) => fetch("/result", { method: "POST", body: JSON.stringify({ k, v, t: Math.round(performance.now()) }) });
+async function main() {
+  const r = {};
+  const addBytes = await (await fetch("add.wasm")).arrayBuffer();
+  const m = await WebAssembly.instantiate(addBytes);
+  r.module = { result: m.instance.exports.add(2, 40), want: 42 };
+  const simdBytes = await (await fetch("simd.wasm")).arrayBuffer();
+  r.simd = { validate: WebAssembly.validate(simdBytes), want: 44 };
+  try { r.simd.result = (await WebAssembly.instantiate(simdBytes)).instance.exports.simd(); } catch (e) { r.simd.error = e.name + ": " + e.message; }
+  try {
+    const st = await WebAssembly.instantiateStreaming(fetch("add.wasm"));
+    r.streaming = { result: st.instance.exports.add(20, 22), want: 42 };
+  } catch (e) { r.streaming = { error: e.name + ": " + e.message }; }
+  r.pass = r.module.result === 42 && r.simd.validate && r.simd.result === 44 && r.streaming.result === 42;
+  s.textContent = JSON.stringify(r, null, 1);
+  await post("wasm", r);
+  await post("done", { stage: "wasm", pass: r.pass });
+}
+main().catch((e) => { s.textContent = "error: " + e; post("done", { stage: "exception", error: String(e) }); });
+</script></body></html>

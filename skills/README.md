@@ -19,6 +19,7 @@ Any human contributor can run the same shell commands directly from the skill wi
 | Your task | Read next |
 | --- | --- |
 | Native toolkit, GLX/EGL/Vulkan or window integration | [native-linux](native-linux/SKILL.md), then [stereo-window-3d-area](stereo-window-3d-area/SKILL.md) |
+| WebGPU in the Stereo Browser: `navigator.gpu` undefined, `requestAdapter()` null, "WebGPU is disabled by blocklist.", what `gfx.webgpu.ignore-blocklist` skips, a proof in a session with a window | [native-linux](native-linux/SKILL.md), its [WebGPU reference](native-linux/references/browser-webgpu.md) |
 | Theme, Canvas Painter, StyleKit or KWin effects depth | [stereo-window-3d-area](stereo-window-3d-area/SKILL.md) and its [Qt/KDE depth reference](stereo-window-3d-area/references/qt-kde-depth.md) |
 | A scene with cameras and view-dependent rendering | [stereo-two-cameras](stereo-two-cameras/SKILL.md) |
 | Apply Dynamic Procedural Texture Rendering in a Web of Worlds browser demo and capture two WebXR views | [stereo-two-cameras](stereo-two-cameras/SKILL.md) |

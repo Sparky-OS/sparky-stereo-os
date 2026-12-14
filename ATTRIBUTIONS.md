@@ -2234,6 +2234,13 @@ The fix and its rig build on these people's work; names are as each project's ow
 - **QEMU** (Fabrice Bellard and the QEMU contributors): the guests, their serial ports and the restricted user networking of the rig.
 - **Debian**: the Debian Bluetooth Maintainers and Nobuhiro Iwamatsu (bluez), the Debian Qt/KDE Maintainers with Aurélien Couderc, Patrick Franz, Scarlett Moore and Benxi Yang (bluedevil and kdeconnect), whose source packages the edition's builds extend.
 
+## A phone's location for the desktop through KDE Connect (queue row 797)
+
+- **Daniels Šatcs** wrote the geolocation plugin the edition carries: [kdeconnect-kde merge request 1032](https://invent.kde.org/network/kdeconnect-kde/-/merge_requests/1032) (open, its head babf3970 of 24 October 2026, carried unchanged in its added lines) and the phone's half, [kdeconnect-android merge request 529](https://invent.kde.org/network/kdeconnect-android/-/merge_requests/529), whose packet form the rig's stand-in phone follows (its `GeolocationPlugin` and `NmeaTools`). His merged [merge request 1029](https://invent.kde.org/network/kdeconnect-kde/-/merge_requests/1029) makes a dropped link known sooner. The reviewers whose requests shaped the merge request's form are in its threads, which need an account to read; they are not named here until those threads are read.
+- **Albert Vaca Cintora** and the KDE Connect contributors: the protocol, the LAN link and the pairing the stand-in phone speaks.
+- **GeoClue** (Zeeshan Ali (Khattak) and the GeoClue contributors, credited above): its network NMEA source finds the plugin through **Avahi** (the Avahi developers, Lennart Poettering and Trent Lloyd among them, as Debian's copyright record names them) and turns the sentences into a position.
+- Row 796's rig (the GeoClue rows, the NMEA feeder and its plans, the watcher) and row 769's (the Weather Report placed from GeoClue, the BBC's recorded answers) are the base of the proof; the BBC's locator and weather answers for London were recorded once from BBC Weather's own service.
+
 ## Reading a computer's startup
 
 The **systemd contributors** supply the monotonic phase timestamps, logind session records, journal and full boot plot.

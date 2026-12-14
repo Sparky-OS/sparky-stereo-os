@@ -8,6 +8,9 @@
 #     nmea-avahi     the network NMEA source: avahi-daemon in the container, nmea-feed.py on TCP 10110, published as
 #                    _nmea-0183._tcp with avahi-publish-service (TXT from AVAHI_TXT, none when unset)
 #     ip             GeoClue's IP source, method ichnaea at its default URL (api.beacondb.net), answered by the stand-in
+#     nmea-kdeconnect  the network NMEA source with avahi-daemon in the container and no feeder: KDE Connect's geolocation
+#                    plugin serves TCP 10110 and publishes _nmea-0183._tcp itself, fed by a stand-in phone
+#                    (kdeconnect-phone.py; row 797)
 #     none           every source off
 #   The agent whitelist stays as installed: GeoClue 2.8.2 holds every CreateClient until an agent of the client's user
 #     has registered (gclue-service-manager.c, on_client_info_new_ready), even with an empty whitelist.
@@ -58,7 +61,7 @@ geo_sources_start() {
 			case "$part" in
 			static) printf '[static-source]\nenable=true\n' ;;
 			nmea-socket) printf '[network-nmea]\nenable=true\nnmea-socket=/run/ww796/nmea.sock\n' ;;
-			nmea-avahi) printf '[network-nmea]\nenable=true\n' ;;
+			nmea-avahi | nmea-kdeconnect) printf '[network-nmea]\nenable=true\n' ;;
 			nmea-tcp | nmea-file) ;;
 			ip) printf '[ip]\nenable=true\nmethod=ichnaea\n' ;;
 			none) ;;
@@ -90,6 +93,17 @@ geo_sources_start() {
 		avahi-publish-service "NMEA over TCP" _nmea-0183._tcp 10110 ${AVAHI_TXT:-} > "$out/avahi-publish.log" 2>&1 &
 		sleep 2
 		avahi-browse -r -t -p _nmea-0183._tcp > "$out/avahi-browse.txt" 2>&1 ;;
+	esac
+	case "+$GEO+" in *+nmea-kdeconnect+*)
+		# the plugin publishes the service through Avahi on this container's system bus; GeoClue connects to the host
+		# name the service resolves to, mapped to the container's address (no mDNS name lookup in a container)
+		printf '10.76.9.2 %s.local\n' "$(hostname)" >> /etc/hosts
+		mkdir -p /run/avahi-daemon
+		avahi-daemon --daemonize --no-chroot > "$out/avahi-daemon.log" 2>&1
+		for _ in $(seq 50); do avahi-browse -a -t -p > /dev/null 2>&1 && break; sleep 0.2; done
+		# the stand-in phones' own addresses: KDE Connect ignores an identity sent from a loopback address
+		ip addr add 10.76.9.11/24 dev ww796a && ip addr add 10.76.9.12/24 dev ww796a
+		ip -brief addr > "$out/addresses.txt" 2>&1 ;;
 	esac
 	case "+$GEO+" in *+nmea-tcp+*)
 		# for Qt Positioning's own nmea plugin (nmea.source=socket://127.0.0.1:10111); GeoClue does not see it

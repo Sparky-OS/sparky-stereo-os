@@ -2,8 +2,28 @@
 
 Every screenshot here was taken with the edition's Spectacle, which keeps both eyes.
 Each one is shown as a red-cyan anaglyph, so red-cyan glasses show it in 3D on any screen.
+A newer one may be shown in colour as the left eye sees it, with its red-cyan version linked beside it.
 Its MPO file holds both eyes as taken; GitHub cannot show an MPO, so the link downloads it, and it opens in 3D in the edition's photo programs on any of the registered outputs.
 Measurements are the distance between the eyes in pixels: positive pops in front of the screen, negative sinks behind it.
+
+## RadioGlobe with Marble's globe, a real 3D globe inside a desktop widget (14 December 2026)
+
+<img src="radioglobe-marble-day.jpg" width="99%" alt="The RadioGlobe widget on the desktop with Marble's satellite globe: the Earth by day with the radio stations as white dots on its surface, the station list beside it (the left eye's view, in colour)">
+
+<img src="radioglobe-marble-night.jpg" width="49%" alt="The same widget with Marble's night map: the Earth at night with the city lights and the stations (the left eye's view, in colour)"> <img src="radioglobe-marble-panel.jpg" width="49%" alt="The widget opened from the panel as a popup, with the globe by day (the left eye's view, in colour)">
+
+These three are shown in colour, as the left eye sees them.
+In 3D, with both eyes: [by day](https://raw.githubusercontent.com/Sparky-OS/sparky-stereo-os/main/docs/screenshots/radioglobe-marble-day.pns), [by night](https://raw.githubusercontent.com/Sparky-OS/sparky-stereo-os/main/docs/screenshots/radioglobe-marble-night.pns), [from the panel](https://raw.githubusercontent.com/Sparky-OS/sparky-stereo-os/main/docs/screenshots/radioglobe-marble-panel.pns) (marked PNG pairs; they open in 3D in the edition's photo programs).
+With red-cyan glasses: [by day](radioglobe-marble-day-anaglyph.jpg), [by night](radioglobe-marble-night-anaglyph.jpg), [from the panel](radioglobe-marble-panel-anaglyph.jpg).
+
+[RadioGlobe](https://github.com/rcspam/radioglobe) by rcspam is a Plasma widget that puts the world's radio stations on a globe.
+Here its globe is Marble's, KDE's virtual globe, as an option beside the widget's own: the satellite view by day or the Earth at night with the city lights, and on the edition a real 3D globe, drawn once for each eye.
+Only the globe has depth; the station list, the search and the player stay flat at the widget's own plane.
+The globe's front stands 4 px in front of the widget's plane, at the person's own depth limit, and the stations sit on its surface in both eyes.
+The stations in these pictures are test stations.
+Captured from the compositor in a test session, both eyes whole, not with Spectacle.
+Staged for the edition's next round; the Marble globe is being offered to RadioGlobe's author as an option.
+The maps are NASA's Blue Marble and Earth's city lights, as Marble ships them.
 
 ## Slay the Tire, a game with its own 3D mode (24 November 2026)
 

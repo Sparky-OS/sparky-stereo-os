@@ -413,6 +413,7 @@ A real `plasmashell` on the virtual Stereo KWin shows what a unit test with one 
 5. **The red and the green:** the same sessions on the old and the new KWin build (an image per build, or the new `libkwin.so` mounted over the packaged one), and a 2D output as the control: frames and pictures must not change there.
 6. **Seeing the level:** to learn why a level is what it is, mount a `libkwin` built with an environment-gated `qWarning` in `StereoDepth::level()` (caption, role flags, share `rank/count`, which other popped windows are on stage) and read `kwin.log`; remove it before the package.
    Only the built `libkwin.so.6.x` is replaced, and only in the throwaway container.
+7. **Every desktop element in one table:** `scripts/caption-overlay/probe.sh` is a `DESKTOP_PROBE` for `login-splash/login.sh` that opens one case per login (a window stack, a caption overlay as Kaption makes it, a menu and sub-menu, a tooltip, a notification, the volume on-screen display, the lock screen, a player's own subtitles) and `scripts/caption-overlay/levels.py` measures each element's separation; the cases, the expected levels and the traps are in [caption and subtitle overlays](../stereo-window-3d-area/references/caption-overlays.md) (row 822).
 
 Traps met in this rig:
 

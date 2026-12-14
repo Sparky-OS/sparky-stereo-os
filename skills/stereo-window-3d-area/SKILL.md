@@ -6,11 +6,12 @@ description: >-
   Stereo content in an ordinary Qt, KDE, GTK 4 or GTK 3 window or a Plasma widget, and depth of the desktop's own elements: a declared
   subsurface under a hole in the window, Stereo Union's depth values, the levels sunk, screen and popped within the person's
   limits, menus, popups, tooltips, select lists, notifications and dialogs at depth (xdg_popup), the 10 px popup
-  border, KWin's effects with their own depth, the boot splash at the person's limits, a 3D area at a fractional
-  scale. Load it when a popup menu at the screen edge looks cut or flat in 3D, a sub-menu sits behind its parent, a
+  border, KWin's effects with their own depth, the boot splash at the person's limits. Load
+  it when a popup menu at the screen edge looks cut or flat in 3D, a sub-menu sits behind its parent, a
   tooltip or select list is not popped, a dialog collapses to its title bar, a hidden top level kills the native
   child, a whole window is declared instead of its 3D area, an element's parallax must stay in its rectangle, the
-  boot splash ignores a lowered popped limit, or a 3D thumbnail shows the wallpaper or sits a pixel off at 125 %.
+  boot splash ignores a lowered popped limit, a 3D thumbnail sits a pixel off at 125 %, or a caption (Kaption) is
+  shifted between the eyes.
 ---
 
 # A 3D area inside an ordinary window
@@ -182,6 +183,13 @@ Okular's page view and Qt's print preview put the desk one step behind the windo
 A widget that shows a scene a program renders with two cameras (the RadioGlobe widget's Marble globe) gives the scene's item a declared full side-by-side subsurface under the widget's flat items, inside plasmashell, on the desktop and in a panel's popup; the list, the search and the player stay at the widget's plane.
 The library is shared with the whole shell (started once, `EBUSY` taken as started, never finished by a layer), the person's limits are read on the GUI thread because libstereo-declare keeps its state per thread, and the program says when it shows the scene flat.
 [The recipe, how to measure it in a real plasmashell, the numbers and seven traps](references/plasma-widget-3d-scene.md) (queue row 818).
+
+## Caption and subtitle overlays: the same in both eyes
+
+Daniel, 2026-11-22: "captions are subtitles, and thus, rendered the same on both eyes".
+A caption overlay (Kaption's layer surface) is known by the namespace its client gives it, the one thing wlr-layer-shell lets a client say about its purpose: a namespace on kwinrc `[StereoDepth] CaptionScopes` (default `kaption-overlay`) puts the surface at the screen, asleep and out of the pile; a surface of the same shape with another namespace (KRdp's `krdp-headset` line) keeps its role.
+Before KWin +stereo3d80 a caption was sunk at the first layer (-2) and dropped the active window under it into the pile (-4, the inactive windows two layers deeper).
+[How KWin knows one, the levels before, the proof rows with the rig's `caption-overlay` probe and nine traps](references/caption-overlays.md) (queue row 822).
 
 ## Lessons from the lanes, October to November 2026
 

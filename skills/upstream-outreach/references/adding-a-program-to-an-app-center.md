@@ -428,3 +428,91 @@ About forty lines of Python and a dozen of shell do it; the row then installs th
   **How found** Comparing the action output and the live page after removal; a failed removal and an ordinary page open are the controls.
 
 For a maker's archive that seldom changes (Betterbird, SenseCom), a pinned tree entry stays right; its own traps (an archive root with an underscore, a checksum fixture that also breaks the manifest hash, Reinstall after a pin moves) are in the section on a maker's archive above.
+
+## A maker's agent harness as an entry (row 809)
+
+Daniel, 2026-11-21: "we could, if sparkylinux have not shiped, also add this: https://github.com/deepseek-ai/deepseek-harness and the other open harness ... I only use official ones even with ollama".
+So an agent harness enters the app center only when the maker of the models it drives publishes it (or a foundation that maker handed it to), under a free licence, from the maker's own repository and release channel, and neither SparkyLinux's main app center nor the edition's already offers it.
+Read on 2026-12-14, that gave four entries through npm (DeepSeek Harness, Gemini CLI, Kimi Code CLI, Qwen Code), one maker whose way needs a second program (Mistral Vibe, through Astral's uv), and Codex CLI already offered.
+
+### Telling a maker's channel from a community one
+
+Check each of these at the source, with the date, and keep the saved answers beside the table:
+
+1. **The repository is the maker's.** It lives under the maker's own organisation (`deepseek-ai/`, `google-gemini/`, `QwenLM/`, `MoonshotAI/`, `xai-org/`, `zai-org/`), and the forge's record says `fork: false` and `archived: false` (`api.github.com/repos/OWNER/NAME`, one request each; git's own `ls-remote` costs no API request at all).
+   A repository of the same name elsewhere is a community one: `superagent-ai/grok-cli` says it is not affiliated with xAI, and an npm package `@guizmo-ai/zai-cli` is a fork of it.
+   A maker's own fork of another maker's harness is the maker's: Qwen Code began from Gemini CLI and is published by the Qwen team.
+2. **The licence comes from the LICENSE file**, not from the README or the package manifest: Qwen Code's npm manifest has no `license` field, its repository's LICENSE is Apache-2.0.
+   A repository with only a README, a changelog and a picture is not open source, however it is described (Google's `antigravity-cli`: no source, no licence on 2026-12-14); a licence that grants only installing and redistributing unmodified copies is not free (GitHub Copilot CLI's).
+3. **The release a person installs is the open code.** xAI's Grok Build tree is Apache-2.0 but stopped at 1.0.45 (its last sync, 2026-09-29), while `x.ai/cli` ships 1.0.112 with no checksum or signature: what a person would install is not shown to be under the free licence. No entry; say why.
+4. **The maker ships it for Linux.** Z.ai's ZCode (Apache-2.0) publishes desktop builds for macOS and Windows only and a source tree whose installer's address is a placeholder; no maker's release, no entry.
+5. **The repository is current.** Moonshot's `kimi-cli` is archived ("Legacy Python Kimi CLI ... Please use Kimi Code CLI"); the entry is for `MoonshotAI/kimi-code`.
+6. **The package's channel names the maker.** On npm: the package's scope is the maker's (`@deepseek-ai`, `@google`, `@qwen-code`, `@moonshot-ai`), its `repository` is the maker's repository, and where the maker publishes SLSA provenance (`dist.attestations`) its workflow is under that repository.
+
+Makers with nothing to list are said too (Meta's Muse Code has no repository and no licence; Microsoft's Amplifier is MIT but drives other makers' models).
+
+### What the entry says
+
+- **A preview state, in the entry's own sentence.** DeepSeek Harness's README says "developer preview ... THERE WILL BE COMPATIBILITY-BREAKING CHANGES" and its SAFETY.md that it "has not undergone a security audit"; npm's `latest` tag is a release candidate. The card says both.
+- **A window it serves on the loopback address, with its port and how it is let in.** `dsh web` serves `http://127.0.0.1:3080`, prints that address with a one-time token and opens the browser with it; the bare address answers 401 "Connect to this Host" and asks for the token; it rejects wildcard addresses. `qwen serve` (experimental) serves `http://127.0.0.1:4170` and, in Qwen's words, without authentication until `QWEN_SERVER_TOKEN` is set. The entry starts neither and changes no setting.
+- **What leaves the computer, in the Partners page's form** ("Sends what you write to ..."): each provider it reaches, and what it sends by itself (Gemini CLI's and Qwen Code's usage statistics, on by default; Kimi Code's device identifier and telemetry folder, measured at its first start).
+- **How it updates, as measured, never as the README hopes.** Gemini CLI's automatic update runs `npm install -g @google/gemini-cli@latest`; `qwen update` and `kimi update` only name the npm command that updates an npm copy, with or without a terminal; DeepSeek Harness has no update command.
+- **A command name another program already has.** Debian's `dsh` (the distributed shell) is in testing; the card names it when `/usr/bin/dsh` exists, since `~/.local/bin` comes first in the person's PATH.
+
+### The npm way (`maker: npm` in the edition's AppCenter)
+
+The copy goes where the person's own `npm install --global` puts a package, so that the tool's own update reaches it: the prefix their `~/.npmrc` names, else `~/.local`, written to `~/.npmrc` as npm's documentation advises for installing without the administrator (Debian's npm defaults to `/usr/local`, which a person cannot write), said on the card before and after.
+Before anything is fetched the card says the whole download, read from the registry: npm's own choice of versions (the `latest` tag when it satisfies a range, otherwise the highest version that does; node-semver's ranges), one abbreviated record per package name, a one-byte ranged GET for each tarball's length.
+The maker's `engines.node` is checked against the Node.js installed or offered by apt, and a mismatch is said with the maker's range and the version found.
+Install, as the person: the tarball against the registry's SHA-512, the registry's ECDSA signature of `NAME@VERSION:INTEGRITY` (openssl, the key the registry lists by id), the maker's SLSA provenance with cosign where the maker publishes one, then npm into a private folder with `--ignore-scripts`, a private cache and configuration and npm's registry named, then `npm audit signatures` in the staged package's folder, and only then the package moved into the prefix and its commands linked as npm links them.
+
+```sh
+# the registry's signature over the record, as npm audit signatures checks it
+printf '%s@%s:%s' "$NAME" "$VERSION" "$INTEGRITY" > signed
+openssl dgst -sha256 -verify key.pem -signature sig.der signed            # key: registry.npmjs.org/-/npm/v1/keys
+# the maker's build provenance for this very tarball (npm keeps the bundle)
+curl -sS "https://registry.npmjs.org/-/npm/v1/attestations/@qwen-code%2fqwen-code@$VERSION"   # the slsa.dev/provenance/v1 bundle
+cosign verify-blob-attestation --new-bundle-format --bundle provenance.json --type slsaprovenance1 \
+  --certificate-identity-regexp '^https://github\.com/QwenLM/qwen\-code/\.github/workflows/' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com package.tgz
+```
+
+### The proof without a sign-in
+
+Each entry, in the app center's own container, as an ordinary person: the card (two languages), the install, `COMMAND --version` (each answered with no sign-in, key or accepted terms), a second account that has nothing, the web window's first screen where there is one (fetched with the token the harness printed, the socket read from `/proc/net/tcp`), an earlier release placed by the same way and the tool's own update run, the removal (the settings folder kept), and each failure made to happen: no network, a Node.js too old, a changed byte, a command place that holds another program, a release the registry does not have.
+
+### Traps of a maker's harness
+
+- **Symptom** `npm install -g @deepseek-ai/dsh` ends with `ETARGET No matching version found for @deepseek-ai/dsh@*`, though the package exists.
+  **Cause** npm's manifest picker skips versions whose `engines.node` the running Node.js does not meet; every release needs Node.js `^24.22.3 || >=26.13.1` and Debian testing had 24.22.2 (sid 24.24.0, held back by age and a missing riscv64 build).
+  **Fix** Read `engines.node` from the release's manifest yourself and say it with the version found, before any download; the entry starts working the day Debian's Node.js meets it, with no change.
+  **How found** The same install on sid's Node.js placed `dsh 0.3.0-rc.2`; `qa.debian.org/excuses.php?package=nodejs` gave the reason for the wait.
+- **Symptom** `npm audit signatures` answers `EAUDITGLOBAL ... does not support global packages`.
+  **Cause** The verifier works on a project's tree.
+  **Fix** Stage the global install in a private prefix and run it in the staged package's folder; it then checks every dependency, but not the package itself, which gets its own registry signature and provenance check first.
+  **How found** The verifier's own error, then "audited 2 packages" for a package with two dependencies.
+- **Symptom** A HEAD on a registry tarball gives no length, so the size cannot be said before the download.
+  **Fix** A one-byte ranged GET (`--range 0-0`): `Content-Range: bytes 0-0/5854603`.
+- **Symptom** The first count of DeepSeek Harness's tree took 1,973 requests, 37.7 MB and 68 s.
+  **Cause** Two or three small requests per package (dist-tags, then a version manifest, then a version list).
+  **Fix** One compressed abbreviated record per package name, as npm reads it, all of a tree's level in one curl process (`--parallel`, HTTP/2): 720 requests, 13.2 MB, 18.5 s for 662 packages; Gemini CLI 13 requests in 1.3 s.
+- **Symptom** Kimi Code's tree counts 4 packages where npm places 3.
+  **Cause** The abbreviated record has `os` and `cpu` but no `libc`, so a musl build passes as well as the glibc one.
+  **Fix** Read the full manifest only of an optional package that passes `os` and `cpu`.
+- **Symptom** After `qwen update` the copy is still at the older version, and the command exited 0.
+  **Cause** For an npm copy `qwen update` and `kimi update` print "Run the following to update: npm install -g ..." instead of installing.
+  **Fix** The card says so and names the command; the row runs the tool's update and then the command it names.
+  **How found** The update row's version line, then the same command under `script -qec` (a terminal): the same answer.
+- **Symptom** npm 12 prints `npm warn install-scripts ... Run npm install -g --allow-scripts=...`.
+  **Cause** Since npm 12 install scripts run only when allowed; the maker's own `npx` or `npm install -g` runs none of them either on Debian's npm.
+  **Fix** Install with `--ignore-scripts` so that no code of the package runs before it is verified, and say on the card that none run.
+- **Symptom** `git grep` in a clone made with `--filter=blob:none` runs for minutes.
+  **Cause** It fetches every blob of the tree, one by one.
+  **Fix** Read the files you need with `git show HEAD:PATH`, after `git ls-tree -r --name-only HEAD` has listed them.
+- **Symptom** The app center's container cannot install: `sparky-aptus-appcenter Depends yad (>= 5.0~sparky6~0)`, and Debian's yad is 0.40.
+  **Cause** Paweł's app center needs SparkyLinux's own yad (14.2~sparky8~0-1 on 2026-12-14) and `spterm`, which the edition's tree does not carry.
+  **Fix** Read the two from SparkyLinux's archive with the index its InRelease signs (gpgv with SparkyLinux's key, the SHA-256 the index names); stand in, as empty packages, only for SparkyLinux packages the rows never use, and say which.
+  **How found** `apt-cache policy yad` on a system with SparkyLinux's sources: the candidate comes from `repo.sparkylinux.org tiamat/main`.
+- **Symptom** `libgtk-4-1 ... +stereo3d4+lc1 Depends libgstreamer-plugins-bad1.0-0 (>= 1:1.28.9) but none of the choices are installable`.
+  **Cause** The edition's GTK 4 builds on deb-multimedia's GStreamer.
+  **Fix** deb-multimedia over HTTPS in the rig, with its keyring, and `--allow-downgrades` where the edition's pin replaces a Debian build.

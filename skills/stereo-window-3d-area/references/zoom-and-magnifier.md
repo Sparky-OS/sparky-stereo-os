@@ -1,0 +1,44 @@
+# Zoom and Magnifier in stereo
+
+**For** whoever changes how Stereo KWin's Zoom or Magnifier draws on a 3D output, or any effect that paints the scene offscreen and enlarges it: where each eye's translation is applied, why an enlarged offscreen scene multiplies the parallax, the fix, the proof rows and their rig, and the traps met on the way (row 824, December 2026).
+
+Daniel, 2026-10-11: "Zoom: a magnifier mode ("Lupa", "Bring up") whose area comes toward the viewer; plain zoom keeps constant parallax."
+
+## Where each eye's translation is applied
+
+- **Windows, the pointer, shadows, the wallpaper:** `WorkspaceScene` gives each its level as a whole-pixel eye shift of the output (`StereoDepth::eyeShift`: left `p - p/2`, right `-(p/2)`, `p` from `StereoDepth::parallax(depth, the output's device width)`), applied as a translation of the window's paint data (`paintWindow`, `paintOverlay`, `drawStereoShadow` for each receiver, `wallpaperPlace` for the wallpaper's cut, `drawWindowPart` for the lock screen's wallpaper).
+- **The effects' own depth** (Fall Apart's pieces, any quad with a z): the shear `RenderViewport::setStereo(eye, depthScale)` puts into the projection, `depthScale = device width / (1920 * scale)`.
+- **The busy cursor's bounce:** its own whole-pixel shift in `StartupFeedbackEffect::paintScreen`.
+- **Zoom** (`ZoomEffect::paintScreen`) paints all of that into an offscreen texture of the output's size and draws the texture enlarged by the zoom; **the Magnifier** (`MagnifierEffect::paintScreen`) blitted a pointer-centred region of the eye's finished picture and drew it enlarged, with a black frame, at the same place in both eyes.
+
+## Why an enlarged offscreen scene multiplies the parallax
+
+Every shift is already in the offscreen picture, so the enlargement enlarges it: a level `p` shows `z * p` apart at the output.
+Measured on KWin +stereo3d80 in a real Plasma login (rig below), both cards, 100 % and 125 %, default limits (sunk 10, popped 4): a window one layer back -4, -8, -16 at 1x, 2x, 4x; the wallpaper -10, -20, -40; a notification 4, 8, 16.
+The Magnifier's frame stood at 0 at 2x and 4x, and the edge of a window inside the glass at -8 and -16 for its -4.
+Row 76 measured the same on +stereo3d64 (a flat witness 4, 8, 16).
+
+## The fix (KWin +stereo3d81)
+
+- `RenderViewport::setStereoMagnification(m)`: how many output pixels one pixel of this viewport becomes. The scene draws each level's shift `m` times smaller (`eyeOffset`: `shift / (scale * m)` logical; `eyeOffsetDevice` for the regions a shift moves; the wallpaper's cut `ceil(cut / m)`), the shear is divided by `m`, and the busy cursor's shift too. At `m = 1` every number is the one it was (`x / (s * 1.0) == x / s`), and a viewport with no eye has no shift: a 2D output does not change.
+- Zoom gives its offscreen viewport the output viewport's eye and depth scale and `m = zoom`; the enlargement and the pan stay one matrix for both eyes.
+- The Magnifier, on an eye of a 3D output, paints the scene of its source area again for that eye into a texture of its own **at the glass's resolution** (`paintStereoSource`: viewport scale `area * scale / source`, `m` the rounding left, about 1, the effects' depth scale converted to that viewport), then draws it and the frame shifted by the area's eye shift: `StereoDepth::parallax(poppedLimit(output) * Depth / 100, the output's width)`, the chain every popped element takes. `[Effect-magnifier] Depth`, 0 to 100, default 100, is the effect's own option in its kwinrc group, as Fall Apart's `Mode` and `DepthSpread` are. A frame on a 3D output paints every window while the glass is shown (`PAINT_SCREEN_TRANSFORMED`), so the second pass has every window to draw.
+- **What it gives:** Zoom keeps every level to within half the zoom in each eye (the trap below); the Magnifier is exact, the glass at the popped limit and every window in it at its own level on the glass's plane.
+
+## The proof rows
+
+1. **The autotest, red and green:** `testZoomMagnifierStereo` (KWin's `autotests/integration/effects/`), a 320 by 240 virtual output in full side by side, limits 96 and 60 at 1920 (16 and 10 px on that output, a layer of the pile 3), elements as windows of one flat colour, each eye's place the weighted centroid of its colour (exact over the blends of a filtered enlargement). Red on +80: 11 rows fail on AMD and the RTX 3060 (a layer -6 and -12 at 2x and 4x; the glass's frame 0 for 10 or 5; the window in the glass -6 for -3). Green: 17 of 17, the two exact Zoom checks recorded as `QEXPECT_FAIL`.
+2. **The rig, a real Plasma login per row:** `stereo-proof-rig/scripts/zoom-magnifier/` (`run-row.sh IMAGE CARD CASE SCALE VARIANT OUTDIR`; `zm-setup.sh` enables the effect before the login, `zm-probe.sh` drives it through its own global shortcuts over kglobalaccel's D-Bus and the pointer through KWin's fake input, `zm_levels.py` measures every capture). Cases: `zoom` (1x, then 2x and 4x with the pointer between two windows, on a notification, on the panel's left part, and moved 20 to the right), `zoom-menu`, `zoom-film` (a marked full side-by-side film in mpv), `mag` (2x and 4x with the glass over a window's edge, moved, and over the active window's edge), `2d-zoom`, `2d-mag`, `mixed-zoom`, `mixed-mag` (a 2D output beside a 3D one); variants `screen` (the Magnifier's Depth 0) and `limits` (20 behind, 8 in front).
+3. **2D:** the 2D rows' captures against the published KWin's, pixel for pixel, the clock named.
+4. **Every element at 1x:** row 822's desktop probe (`caption-overlay/probe.sh`) on the new build against the old.
+
+## Traps
+
+- **Symptom:** with the shifts divided by the zoom, a level of -3 still read -2 at 2x and -4 at 4x. **Cause:** in the offscreen picture, at the output's resolution, a window's edge is rasterised to whole pixels: an edge moved by half a pixel covers the same pixels (a fragment centre on the edge is in), so a shift of `p / z` can only show as a multiple of `z` at the output; texture filtering does not help at a flat window's edge. **Fix:** exact needs the eye drawn at the enlarged resolution, where every shift is whole; the Magnifier does that (`paintStereoSource`). Zoom does not: its pattern upscaler (xBRZ, on by default) and its pixel grid read the picture at the output's resolution, so drawing Zoom's eye larger would take their input away; that choice is open (row 824). **How found:** the green autotest's numbers, then the pattern of the rounding (-1 and +0.5 became -1 and 0; -0.5 and +0.25 became -1 and 0).
+- **Symptom:** the Magnifier's second pass drew windows clipped wrongly or not at all. **Cause (avoided):** a frame prepared for simple painting keeps each window's region and opaque region in the output's device pixels; a second `effects->paintScreen` on another viewport would clip and cull with them. **Fix:** the Magnifier asks for a generic frame (`PAINT_SCREEN_TRANSFORMED`) on a 3D output while it is shown; Zoom has always done so. **How found:** reading `WorkspaceScene::paintSimpleScreen` and `preparePaintSimpleScreen` before writing the pass.
+- **Symptom:** the Zoom and Magnifier settings are nowhere in KWin's tree. **Cause:** KWin merge request !7571 (2025) made both effects internal and moved their settings to plasma-desktop's Accessibility page (`kcms/access`, `ZoomMagnifier.qml`). **Fix:** an option a person sees there is a plasma-desktop change; the effect's own kwinrc group holds it meanwhile.
+- **Symptom:** a capture's region inside the glass matched at an odd shift (-15 at both 2x and 4x for a wallpaper that should be -20 and -40). **Cause:** beside a window's edge the wallpaper lies in the window's shadow, a smooth gradient with no level to match. **Fix:** measure a window's edge inside the glass, and a second window of another level, not the wallpaper next to a window. **How found:** the residuals in `levels.json`.
+- **Symptom:** the panel read -20 and -40 under Zoom on +80 at 100 % but 0 at 125 %. **Cause:** the panel's middle is translucent; the region matched the wallpaper behind it. **Fix:** measure the panel at 1x, or on its own icons.
+- **Symptom:** an autotest's two eyes were measured 0.5 px off its formula at every zoom. **Cause:** a pixel-index centroid lies half a pixel left of the continuous centre. **Fix:** write expectations in pixel centroids.
+- **Symptom:** a test unloads Zoom and the next test's Magnifier starts zoomed. **Cause:** both effects save the zoom into the shared `[Effect-zoom] InitialZoom` when unloaded and start from it. **Fix:** delete that key in `init()`.
+- **Symptom:** rig rows of another lane's copied scripts wrote into that lane's folder. **Cause:** row 822's `login-splash/run-case.sh` in its lane folder records each container's ID into a hard-coded `.container-ids` path. **Fix:** grep a copied rig for the other lane's paths before the first row; the skill's copy has no lane path.

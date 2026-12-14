@@ -2037,6 +2037,15 @@ Dictation in the programs built on KDE's speech-to-text library, with Vibe's eng
 - **Vibe** ([github.com/thewh1teagle/vibe](https://github.com/thewh1teagle/vibe), MIT): thewh1teagle; its `vibe-server`, run unchanged through its documented local API, is the engine.
 - **whisper.cpp and ggml** ([github.com/ggml-org/whisper.cpp](https://github.com/ggml-org/whisper.cpp), [github.com/ggml-org/ggml](https://github.com/ggml-org/ggml)): Georgi Gerganov and the ggml contributors; the speech inference inside `vibe-server`.
 
+## KDE PIM's three users rebuilt against ktextaddons 2.3.0 (queue rows 1229 and 1237, 2026-12-14)
+
+When Debian testing moved KDE PIM to ktextaddons 2.3.0 and left three of its users built on the old library, the edition rebuilt Debian's own sources of them, unchanged, against the new library. Names from each project's own records (the sources' copyright files and Debian's control); these projects do not endorse the edition.
+
+- **pim-sieve-editor** ([invent.kde.org/pim/pim-sieve-editor](https://invent.kde.org/pim/pim-sieve-editor); GPL, LGPL and the other licences its copyright file lists): Laurent Montel and the Sieve editor's authors.
+- **kdepim-addons** ([invent.kde.org/pim/kdepim-addons](https://invent.kde.org/pim/kdepim-addons); GPL, LGPL and BSD, as its copyright file lists): Laurent Montel, Allen Winter, Cornelius Schumacher, Daniel Vrátil and the other authors its copyright file names.
+- **libksieve** ([invent.kde.org/pim/libksieve](https://invent.kde.org/pim/libksieve); LGPL, GPL and the other licences its copyright file lists): Laurent Montel, Albert Astals Cid, Daniel Vrátil, David Faure, Jarosław Staniek, Sandro Knauß, Torgny Nyblom and Klarälvdalens Datakonsult AB.
+- **Their Debian packaging** (the Debian Qt/KDE Maintainers): Sandro Knauß and Patrick Franz for all three, with Michael Meskes and Sune Vuorela for pim-sieve-editor, and Maximiliano Curia's earlier work.
+
 ## Automatic subtitles in Kdenlive with Vibe (ORDER 74, 2026-11-25)
 
 - **Kdenlive** ([KDE's source](https://invent.kde.org/multimedia/kdenlive)). Jean-Baptiste Mardelle and Julius Künzel are named in the speech engine source headers. The timeline uses their engine interfaces and subtitle import. Erich Seifert contributed the autosave fix carried from [Kdenlive !1097](https://invent.kde.org/multimedia/kdenlive/-/merge_requests/1097).

@@ -187,7 +187,7 @@ def handle(event, kit):
             started = agent_of_response(event.raw)
             lane = lane_of_text(kit, str(event.input.get('prompt') or ''))
             kind = str(event.input.get('subagent_type') or '')
-            if kind in (cfg.get('not_lanes') or ['sparky-reviewer', 'Explore', 'Plan']):
+            if kind.rsplit(':', 1)[-1] in (cfg.get('not_lanes') or ['sparky-reviewer', 'Explore', 'Plan']):  # also a plugin's scoped name
                 return None  # a reviewer or a search reads a brief without being the lane
             if started and lane and inside_queue(kit, lane):
                 lanes.map[started] = {'lane': os.path.realpath(lane), 'since': kit.now, 'seen': kit.now,

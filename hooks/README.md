@@ -56,6 +56,8 @@ WORKSPACE/                    one folder for all the work; not a repository itse
 `private/` is where the lists live that make a check useful and must never be published: the names that are never named, the identities, the allowed addresses.
 The repository ships only examples of them.
 
+Two agent definitions that go with the hooks, and the whole kit as one Claude Code plugin: [agent definitions](../docs/agent-definitions.md).
+
 ## Adopt it
 
 ```sh

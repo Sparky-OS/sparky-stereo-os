@@ -6,6 +6,7 @@
   install.py check WORKSPACE                   read every configuration and say what each hook will enforce
   install.py wire TOOL WORKSPACE [--write FILE] [--only HOOK,...] [--on-failure block]
                                                print the wiring for claude, codex or antigravity; --write merges it into FILE
+  install.py plugin [--write]                  the hooks file of this repository as a Claude Code plugin (hooks/hooks.json)
   install.py unwire FILE                       take this folder's hooks out of a settings file
   install.py git REPOSITORY WORKSPACE          point a repository's git hooks at publish-check (prints the commands;
                                                --on-failure block adds the line that refuses an unchecked commit)
@@ -158,7 +159,24 @@ def command_for(name, workspace, tool):
     return ' '.join(shlex.quote(p) for p in parts)
 
 
-def wiring(tool, workspace, only=None, on_failure=None):
+PLUGIN_HOOKS = os.path.join(HOOKS, 'hooks.json')
+
+
+def plugin_hooks():
+    """The hooks file of this repository as a Claude Code plugin (hooks/hooks.json): every hook's Claude wiring, each
+    command run from the plugin's own folder and only in a shell where a workspace is named (SPARKY_WORKSPACE or
+    SPARKY_HOOKS_CONFIG_DIR), so that a person who installed the plugin and set no workspace up hears nothing."""
+    block = wiring('claude', '/WORKSPACE', from_examples=True)
+    for groups in block['hooks'].values():
+        for group in groups:
+            for handler in group['hooks']:
+                name = os.path.basename(os.path.dirname(shlex.split(handler['command'])[1]))
+                handler['command'] = ('if [ -n "${SPARKY_WORKSPACE:-}${SPARKY_HOOKS_CONFIG_DIR:-}" ]; then '
+                                      f'python3 "${{CLAUDE_PLUGIN_ROOT}}/hooks/{name}/hook.py"; fi')
+    return block
+
+
+def wiring(tool, workspace, only=None, on_failure=None, from_examples=False):
     """The tool's hooks block: every hook's wiring.json merged, one matcher group per event and matcher (or named hooks)."""
     workspace = os.path.abspath(os.path.expanduser(workspace))
     dialect = hookkit.DIALECTS[tool]
@@ -184,7 +202,11 @@ def wiring(tool, workspace, only=None, on_failure=None):
                 continue
             matcher = entry.get('matcher')
             if 'matcher_from_config' in entry:
-                values = load(workspace, name).get(entry['matcher_from_config']) or []
+                if from_examples:  # no workspace yet: the values every hook's example configuration ships
+                    with open(os.path.join(HOOKS, name, 'config.example.json'), encoding='utf-8') as f:
+                        values = json.load(f).get(entry['matcher_from_config']) or []
+                else:
+                    values = load(workspace, name).get(entry['matcher_from_config']) or []
                 if not values:
                     continue
                 matcher = '|'.join(values)
@@ -314,6 +336,8 @@ def main(argv=None):
     p.add_argument('--only', help='comma-separated hook names; default: every hook')
     p.add_argument('--on-failure', choices=['block', 'continue'],
                    help='what the tool does when a hook cannot start or times out (Claude Code\'s onFailure); default: the tool\'s own')
+    p = sub.add_parser('plugin', help='print the hooks file of this repository as a Claude Code plugin (hooks/hooks.json)')
+    p.add_argument('--write', action='store_true', help='write hooks/hooks.json')
     p = sub.add_parser('unwire', help='take this folder\'s hooks out of a settings file')
     p.add_argument('file')
     p = sub.add_parser('git', help='print the commands that point a repository\'s git hooks at publish-check')
@@ -346,6 +370,14 @@ def main(argv=None):
                 merge_into(a.write, block)
             else:
                 print(json.dumps(block, indent=2))
+        elif a.action == 'plugin':
+            text = json.dumps(plugin_hooks(), indent=2) + '\n'
+            if a.write:
+                with open(PLUGIN_HOOKS, 'w', encoding='utf-8') as f:
+                    f.write(text)
+                print(f'written: {PLUGIN_HOOKS}')
+            else:
+                sys.stdout.write(text)
         elif a.action == 'unwire':
             settings = read_settings(a.file)
             removed = strip_ours(settings)

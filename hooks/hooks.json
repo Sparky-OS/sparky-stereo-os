@@ -1,0 +1,236 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ -n \"${SPARKY_WORKSPACE:-}${SPARKY_HOOKS_CONFIG_DIR:-}\" ]; then python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/branch-keeper/hook.py\"; fi",
+            "timeout": 30
+          },
+          {
+            "type": "command",
+            "command": "if [ -n \"${SPARKY_WORKSPACE:-}${SPARKY_HOOKS_CONFIG_DIR:-}\" ]; then python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/brief-and-handback/hook.py\"; fi",
+            "timeout": 20
+          },
+          {
+            "type": "command",
+            "command": "if [ -n \"${SPARKY_WORKSPACE:-}${SPARKY_HOOKS_CONFIG_DIR:-}\" ]; then python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/design-reading/hook.py\"; fi",
+            "timeout": 20
+          },
+          {
+            "type": "command",
+            "command": "if [ -n \"${SPARKY_WORKSPACE:-}${SPARKY_HOOKS_CONFIG_DIR:-}\" ]; then python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/queue-keeper/hook.py\"; fi",
+            "timeout": 20
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ -n \"${SPARKY_WORKSPACE:-}${SPARKY_HOOKS_CONFIG_DIR:-}\" ]; then python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/branch-keeper/hook.py\"; fi",
+            "timeout": 30
+          },
+          {
+            "type": "command",
+            "command": "if [ -n \"${SPARKY_WORKSPACE:-}${SPARKY_HOOKS_CONFIG_DIR:-}\" ]; then python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/container-guard/hook.py\"; fi",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "if [ -n \"${SPARKY_WORKSPACE:-}${SPARKY_HOOKS_CONFIG_DIR:-}\" ]; then python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/disk-floors/hook.py\"; fi",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "if [ -n \"${SPARKY_WORKSPACE:-}${SPARKY_HOOKS_CONFIG_DIR:-}\" ]; then python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/outreach-guard/hook.py\"; fi",
+            "timeout": 20
+          },
+          {
+            "type": "command",
+            "command": "if [ -n \"${SPARKY_WORKSPACE:-}${SPARKY_HOOKS_CONFIG_DIR:-}\" ]; then python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/publish-check/hook.py\"; fi",
+            "timeout": 60
+          },
+          {
+            "type": "command",
+            "command": "if [ -n \"${SPARKY_WORKSPACE:-}${SPARKY_HOOKS_CONFIG_DIR:-}\" ]; then python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/stereo-contract-guard/hook.py\"; fi",
+            "timeout": 30
+          }
+        ]
+      },
+      {
+        "matcher": "Agent|Task|SubagentHandback",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ -n \"${SPARKY_WORKSPACE:-}${SPARKY_HOOKS_CONFIG_DIR:-}\" ]; then python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/brief-and-handback/hook.py\"; fi",
+            "timeout": 20
+          }
+        ]
+      },
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ -n \"${SPARKY_WORKSPACE:-}${SPARKY_HOOKS_CONFIG_DIR:-}\" ]; then python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/brief-and-handback/hook.py\"; fi",
+            "timeout": 20
+          },
+          {
+            "type": "command",
+            "command": "if [ -n \"${SPARKY_WORKSPACE:-}${SPARKY_HOOKS_CONFIG_DIR:-}\" ]; then python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/stereo-contract-guard/hook.py\"; fi",
+            "timeout": 30
+          }
+        ]
+      },
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ -n \"${SPARKY_WORKSPACE:-}${SPARKY_HOOKS_CONFIG_DIR:-}\" ]; then python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/design-reading/hook.py\"; fi",
+            "timeout": 20
+          }
+        ]
+      },
+      {
+        "matcher": "Agent|Task|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ -n \"${SPARKY_WORKSPACE:-}${SPARKY_HOOKS_CONFIG_DIR:-}\" ]; then python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/queue-keeper/hook.py\"; fi",
+            "timeout": 20
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ -n \"${SPARKY_WORKSPACE:-}${SPARKY_HOOKS_CONFIG_DIR:-}\" ]; then python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/branch-keeper/hook.py\"; fi",
+            "timeout": 30
+          }
+        ]
+      },
+      {
+        "matcher": "Read",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ -n \"${SPARKY_WORKSPACE:-}${SPARKY_HOOKS_CONFIG_DIR:-}\" ]; then python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/design-reading/hook.py\"; fi",
+            "timeout": 20
+          },
+          {
+            "type": "command",
+            "command": "if [ -n \"${SPARKY_WORKSPACE:-}${SPARKY_HOOKS_CONFIG_DIR:-}\" ]; then python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/outreach-guard/hook.py\"; fi",
+            "timeout": 20
+          }
+        ]
+      },
+      {
+        "matcher": "Agent|Task|SubagentHandback",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ -n \"${SPARKY_WORKSPACE:-}${SPARKY_HOOKS_CONFIG_DIR:-}\" ]; then python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/lane-keeper/hook.py\"; fi",
+            "timeout": 20
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__reference__consult_knowledge",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ -n \"${SPARKY_WORKSPACE:-}${SPARKY_HOOKS_CONFIG_DIR:-}\" ]; then python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/outreach-guard/hook.py\"; fi",
+            "timeout": 20
+          }
+        ]
+      },
+      {
+        "matcher": "Agent|Task|Bash|Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ -n \"${SPARKY_WORKSPACE:-}${SPARKY_HOOKS_CONFIG_DIR:-}\" ]; then python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/queue-keeper/hook.py\"; fi",
+            "timeout": 20
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ -n \"${SPARKY_WORKSPACE:-}${SPARKY_HOOKS_CONFIG_DIR:-}\" ]; then python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/design-reading/hook.py\"; fi",
+            "timeout": 20
+          },
+          {
+            "type": "command",
+            "command": "if [ -n \"${SPARKY_WORKSPACE:-}${SPARKY_HOOKS_CONFIG_DIR:-}\" ]; then python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/lane-keeper/hook.py\"; fi",
+            "timeout": 20
+          },
+          {
+            "type": "command",
+            "command": "if [ -n \"${SPARKY_WORKSPACE:-}${SPARKY_HOOKS_CONFIG_DIR:-}\" ]; then python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/queue-keeper/hook.py\"; fi",
+            "timeout": 20
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ -n \"${SPARKY_WORKSPACE:-}${SPARKY_HOOKS_CONFIG_DIR:-}\" ]; then python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/lane-keeper/hook.py\"; fi",
+            "timeout": 20
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ -n \"${SPARKY_WORKSPACE:-}${SPARKY_HOOKS_CONFIG_DIR:-}\" ]; then python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/lane-keeper/hook.py\"; fi",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "StopFailure": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ -n \"${SPARKY_WORKSPACE:-}${SPARKY_HOOKS_CONFIG_DIR:-}\" ]; then python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/lane-keeper/hook.py\"; fi",
+            "timeout": 20
+          }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "matcher": "auto|manual",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ -n \"${SPARKY_WORKSPACE:-}${SPARKY_HOOKS_CONFIG_DIR:-}\" ]; then python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/lane-keeper/hook.py\"; fi",
+            "timeout": 20
+          }
+        ]
+      }
+    ]
+  }
+}

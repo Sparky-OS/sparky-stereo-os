@@ -121,6 +121,8 @@ A vendor's web 3D viewer (Onshape's view-only publication, queue row 1207) is me
 
 A widget that finds the computer's place (Weather Report, queue row 769) is proved in a real login with GeoClue on the container's own system bus (`/etc/geolocation` at a capital city, every other source off, its debug log kept), GeoClue's demo agent started by the session's autostart, and the provider's recorded answers over HTTPS on `127.0.0.1` for its host names; rows for GeoClue missing, refusing, without an agent and without a position, and for the provider empty or failing; a stall row (GeoClue stops itself right after it answered `CreateClient`, through a preload) that asks the shell over D-Bus once a second and captures the panel's clock with seconds; GeoClue started late, for rows that press "Try Again" and "Detect Again" through fake input: [`scripts/weather-location`](scripts/weather-location/README.md).
 
+The same rig gives GeoClue known positions without a receiver (queue row 796): the static file at any place, a feeder of NMEA sentences with correct checksums through GeoClue's socket and through Avahi's `_nmea-0183._tcp` in one container, GeoClue's IP source and the widget's IP service answered by stand-ins on the loopback; GeoClue rows run without a desktop (`geoclue-case.sh`), Advanced Weather Widget rows in a seeded login (`aww-probe.sh`), Qt Positioning's plugins through a QML probe (`position-probe.qml`): [`scripts/weather-location`](scripts/weather-location/README.md).
+
 ## A virtual camera without a camera
 
 A page, a player or a portal that lists cameras is proved with no real camera and no kernel module in `scripts/virtual-camera/`:

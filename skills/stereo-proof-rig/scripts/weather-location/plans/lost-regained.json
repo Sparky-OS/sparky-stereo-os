@@ -1,0 +1,3 @@
+[{"seconds": 20, "lat": 48.8049, "lon": 2.1204, "alt": 130, "hdop": 0.9},
+ {"seconds": 30, "fix": false},
+ {"seconds": 900, "lat": 48.8656, "lon": 2.3212, "alt": 35, "hdop": 0.9}]

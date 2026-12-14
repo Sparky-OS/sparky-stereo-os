@@ -174,6 +174,7 @@ A Weather Report with no place chosen asks GeoClue once, at city accuracy, and t
 A widget runs in plasmashell's own thread: every D-Bus call it makes is asynchronous, or a silent service stops the whole desktop (found in review, by reading; the stall row proves it).
 GeoClue answers a Plasma program only while an agent of the session is registered: Debian's `geoclue-2.0` starts its demo agent in every desktop but GNOME.
 [What upstream has and what the edition adds, GeoClue's agent, the rig's stand-ins for GeoClue and the BBC, the rows and the traps](references/weather-from-location.md).
+A test gives GeoClue a known public place without GPS hardware (the static file, NMEA sentences through its socket or through Avahi, its IP source answered by a stand-in) and reads what a widget does with it: [a known position for GeoClue without hardware](references/geoclue-known-position.md), with the accuracy GeoClue reports for each source, what Qt Positioning's plugins pass on and what a widget cannot tell (queue row 796).
 
 ## The panel's opacity
 

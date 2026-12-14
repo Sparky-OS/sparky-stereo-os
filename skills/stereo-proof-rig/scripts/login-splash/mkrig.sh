@@ -19,7 +19,7 @@ docker run --name "$NAME" --pull=never --ulimit core=1 --platform linux/amd64 --
 	--mount "type=bind,src=$HTTPS_ONLY_APT,dst=/run/https-only-apt.sh,readonly" \
 	--mount "type=bind,src=$REPO,dst=/repo,readonly" --mount "type=bind,src=$CONF,dst=/aptconf,readonly" "${extra[@]}" \
 	--mount "type=bind,src=$LOGS,dst=/logs" -e "EXTRA_PACKAGES=${EXTRA_PACKAGES:-}" "$BASE_IMAGE" sh -c '
-set -e; ulimit -c 0; export DEBIAN_FRONTEND=noninteractive
+set -e; export DEBIAN_FRONTEND=noninteractive
 sh /run/https-only-apt.sh
 apt-get -y update > /logs/update0.txt 2>&1
 apt-get -y --no-install-recommends install ca-certificates gpg xz-utils > /logs/boot.txt 2>&1

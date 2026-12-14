@@ -13,8 +13,13 @@ jline() { python3 -I -c 'import json,sys; print(json.dumps(dict(zip(sys.argv[1::
 dev() { echo "/modules/kdeconnect/devices/${PHONE_ID[$1]}"; }
 devcall() { local name=$1; shift; "$qdbus" org.kde.kdeconnect "$(dev "$name")" "$@" 2>&1; }
 
+# asks the bus whether the name has an owner: a call to org.kde.kdeconnect itself would make D-Bus start a second
+# daemon by activation while the first is still starting, and that one's log goes to the bus's output, not ours
 kdc_wait_daemon() {
-	for _ in $(seq 150); do "$qdbus" org.kde.kdeconnect /modules/kdeconnect org.kde.kdeconnect.daemon.selfId > /dev/null 2>&1 && return 0; sleep 0.2; done
+	for _ in $(seq 150); do
+		[ "$("$qdbus" org.freedesktop.DBus / org.freedesktop.DBus.NameHasOwner org.kde.kdeconnect 2>/dev/null)" = true ] && return 0
+		sleep 0.2
+	done
 	return 1
 }
 
@@ -57,8 +62,17 @@ kdc_pair() {
 }
 
 # PLUGIN=on: the person turns the geolocation plugin on for each paired phone (it is off by default)
+# ALLOW_REMOTE=1: the person ticks "Allow other computers on the network to access geolocation" on the plugin's page
+# for each paired phone; the page writes the plugin's settings file (KdeConnectPluginConfig, QSettings INI), written
+# here the same way before the plugin loads
 kdc_plugin() {
-	local name
+	local name dir
+	if [ "${ALLOW_REMOTE:-0}" = 1 ]; then
+		for name in ${KDC_PAIRED:-}; do
+			dir=$HOME/.config/kdeconnect/${PHONE_ID[$name]}/kdeconnect_geolocation
+			mkdir -p "$dir" && printf '[General]\nallowRemote=true\n' > "$dir/config"
+		done
+	fi
 	if [ "${PLUGIN:-on}" = on ]; then
 		for name in ${KDC_PAIRED:-}; do devcall "$name" org.kde.kdeconnect.device.setPluginEnabled kdeconnect_geolocation true > /dev/null; done
 		sleep 2

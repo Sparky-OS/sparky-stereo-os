@@ -12,6 +12,15 @@ mkdir -p "$OUT/sys"
 trap 'chown -R 1000:1000 "$OUT"' EXIT
 . /rig/geo-sources.sh
 geo_sources_start || exit 2
+# FAR=1: the far end of the veth pair goes to the far consumer's network namespace (kdeconnect-case.sh), by its PID in
+# this row's PID namespace, so it connects from an address that is not one of this computer's own
+if [ "${FAR:-0}" = 1 ]; then
+	touch "$OUT/sys/veth-ready"
+	for _ in $(seq 300); do [ -s "$OUT/far/pid" ] && break; sleep 0.2; done
+	ip link set ww796b netns "$(cat "$OUT/far/pid")" && touch "$OUT/far/link-moved"
+	for _ in $(seq 100); do [ -e "$OUT/far/far-ready" ] && break; sleep 0.2; done
+	ip -brief addr > "$OUT/sys/addresses-after-far.txt" 2>&1
+fi
 # NO_AVAHI=1: Avahi stopped before KDE Connect starts (GeoClue cannot find the service; the plugin cannot publish it)
 if [ "${NO_AVAHI:-0}" = 1 ]; then
 	avahi-daemon --kill > "$OUT/sys/avahi-kill.log" 2>&1
@@ -35,7 +44,7 @@ plans=()
 while IFS= read -r kv; do plans+=("$kv"); done < <(env | grep '^PLAN_[A-Za-z0-9_]*=' || true)
 status=0
 setpriv --reuid=1000 --regid=1000 --clear-groups --reset-env -- env PATH=/usr/local/bin:/usr/bin:/bin OUT="$OUT" \
-	QT_QPA_PLATFORM=offscreen LANG="${KDC_LANG:-C.UTF-8}" PHONES="${PHONES:-}" PLAN="${PLAN:-/rig/plans/fix-trafalgar.json}" PAIR="${PAIR:-}" \
+	QT_QPA_PLATFORM=offscreen LANG="${KDC_LANG:-C.UTF-8}" ALLOW_REMOTE="${ALLOW_REMOTE:-0}" PHONES="${PHONES:-}" PLAN="${PLAN:-/rig/plans/fix-trafalgar.json}" PAIR="${PAIR:-}" \
 	PLUGIN="${PLUGIN:-on}" PREFERRED="${PREFERRED:-}" WATCH="${WATCH:-60}" ACTIONS="${ACTIONS:-}" LEVEL="${LEVEL:-8}" \
 	"${plans[@]}" dbus-run-session -- bash /rig/kdeconnect-person.sh || status=$?
 cp /etc/hosts "$OUT/sys/hosts.txt"

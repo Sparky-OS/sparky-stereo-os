@@ -4,7 +4,7 @@ description: >-
   Hooks of the edition's development cycle: small programs an AI tool or git runs by itself, in the repository's
   hooks folder (design-reading after a compaction or a long gap, brief-and-handback before a lane is dispatched or
   reports, outreach-guard before a pull request, comment, mail or push to a fork, publish-check, stereo-contract-guard,
-  disk-floors, container-guard, branch-keeper, queue-keeper), the default workspace layout (memory, partners queue, private, state), install.py
+  disk-floors, container-guard, branch-keeper, queue-keeper, lane-keeper), the default workspace layout (memory, partners queue, private, state), install.py
   init, check, wire and unwire for Claude Code and Codex, and how to add a hook: fail open and say so, state per
   session, a refusal that says what to do next, patterns that pass reads and our own repositories, tests that pipe an
   event in. Load it when a hook refuses a tool call (PreToolUse hook error, Required reading, Outreach guard, Lane brief
@@ -63,6 +63,7 @@ Run every command from the top folder of this repository's checkout; they need `
 | disk-floors | Before a command that fills a disk; while a floor is crossed | Free space in GiB against each folder's floor | [disk-floors](../../hooks/disk-floors/README.md) |
 | container-guard | Before a command that stops or removes containers | Refused when it would act on every container of a shared daemon, or on a protected service | [container-guard](../../hooks/container-guard/README.md) |
 | branch-keeper | Session start and after a compaction; before a removal, a new branch or a merge; after a merge | The branches outside main with their reasons and the work on no remote; a removal that would lose the only copy of work is refused; a new branch sees the branches with its number; `hook.py audit` prints the whole table | [branch-keeper](../../hooks/branch-keeper/README.md) |
+| lane-keeper | After a dispatch and a hand-back; when a lane's turn ends, fails on an API error or is compacted (Claude Code's `SubagentStop`, `StopFailure`, `PreCompact`) | A lane's report is written to its folder as `REPORT.md`; a lane that ends without a hand-back is told to hand back, then recorded in `.stopped`; a lane stopped by a usage limit is named at the coordinator's next prompt; tokens and time go to `usage.json`; a compaction keeps the brief | [lane-keeper](../../hooks/lane-keeper/README.md) |
 | queue-keeper | Session start and every prompt; before a dispatch or a launch command; after a dispatch; after a write to the journal | The requester's open requests oldest first, hand-backs waiting for a review and stale items in flight; a lane with no row, a finished item or a request that jumps its elders is refused; a started lane is marked in flight; an acceptance stays owed until its row changed | [queue-keeper](../../hooks/queue-keeper/README.md), practice in [keeping a work queue](../ai-partners/references/keeping-a-queue.md) |
 
 Every one ships switched on, as the edition uses them; `disk-floors` only tells, also under a floor, unless `below_floor` says `ask` or `deny`, and one part of `container-guard` (refusing a prune of everything) ships off.

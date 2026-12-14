@@ -5,6 +5,9 @@ A hook is a program that reads one event as JSON on stdin and writes one answer 
 Its logic works on a plain event and a plain answer.
 This module does the rest:
 - it turns a tool's own event into the plain one and the plain answer into the tool's own (a dialect per tool);
+  besides the four common events (session-start, prompt, before-tool, after-tool) Claude Code's SubagentStart,
+  SubagentStop, StopFailure and PreCompact are agent-start, agent-stop, stop-failure and before-compact: a "deny"
+  at agent-stop keeps the subagent running, and a context at before-compact is written as plain text;
 - it finds the hook's one configuration file and the folders of the workspace it names;
 - it keeps the hook's state, one file per session or agent, and its logs;
 - it makes every failure inside a hook fail open: the action goes ahead, the failure is written to errors.log,
@@ -43,7 +46,9 @@ LAYOUT = {
 DIALECTS = {
     'claude': {
         'events': {'SessionStart': 'session-start', 'UserPromptSubmit': 'prompt',
-                   'PreToolUse': 'before-tool', 'PostToolUse': 'after-tool'},
+                   'PreToolUse': 'before-tool', 'PostToolUse': 'after-tool',
+                   'SubagentStart': 'agent-start', 'SubagentStop': 'agent-stop',
+                   'StopFailure': 'stop-failure', 'PreCompact': 'before-compact'},
         'tools': {'Bash': 'shell', 'Read': 'read', 'Write': 'write', 'Edit': 'edit',
                   'Agent': 'dispatch', 'Task': 'dispatch', 'SubagentHandback': 'handback'},
         'can_ask': True,
@@ -937,10 +942,13 @@ def render(event, answer, ask_becomes='deny'):
             specific['additionalContext'] = context
         if len(specific) > 1:
             out['hookSpecificOutput'] = specific
+    elif event.kind == 'before-compact':
+        # Claude Code takes this event's plain stdout as instructions for the summary; JSON would be read as text.
+        return context or None
     else:
-        if decision == 'deny' and event.kind == 'prompt':
+        if decision == 'deny' and event.kind in ('prompt', 'agent-stop'):
             out['decision'], out['reason'] = 'block', reason
-        if context and event.kind in ('prompt', 'session-start', 'after-tool'):
+        if context and event.kind in ('prompt', 'session-start', 'after-tool', 'agent-start'):
             out['hookSpecificOutput'] = {'hookEventName': event.name, 'additionalContext': context}
     return out or None
 
@@ -976,7 +984,7 @@ def main(name, handle, argv=None):
         elif answer:
             out = render(event, answer, cfg.get('ask_becomes', 'deny'))
             if out:
-                sys.stdout.write(json.dumps(out))
+                sys.stdout.write(out if isinstance(out, str) else json.dumps(out))
     except Exception as e:  # fail open, and say so
         try:
             write_log(state_dir, 'errors.log', traceback.format_exc().replace('\n', ' | '))
@@ -993,6 +1001,6 @@ def main(name, handle, argv=None):
             else:
                 out = {}
             sys.stdout.write(json.dumps(out))
-        else:
+        elif event_name != 'PreCompact':  # that event's stdout becomes the summary's instructions: say nothing there
             sys.stdout.write(json.dumps({'systemMessage': notice}))
     return 0

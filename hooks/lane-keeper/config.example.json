@@ -1,0 +1,20 @@
+{
+  "enabled": true,
+  "workspace": "/path/to/your/workspace",
+  "paths": {
+    "queue": "partners/queue",
+    "state": "state/hooks"
+  },
+  "on": {
+    "save_report": true,
+    "guard_stop": true,
+    "usage": true,
+    "compaction": true
+  },
+  "report_name": "REPORT.md",
+  "usage_name": "usage.json",
+  "reminders": 3,
+  "brief_pattern": "(?:BRIEF[^/\\s\"'`]*|AGENTS|CONTINUATION[^/\\s\"'`]*)\\.md",
+  "compaction_lines": [],
+  "state_keep_days": 30
+}

@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<!--
+SPDX-License-Identifier: CC0-1.0
+A red-cyan anaglyph mode for a WebGL viewer, as a demonstration of the method (not any vendor's code or model).
+1. Two parallel cameras with shifted (off-axis) frustums, never toed in: awesome-stereoscopy, docs/stereo-camera-geometry.md,
+   section 4 (parallel rig with horizontal image translation) and section 2.1 (the display's limit, the scene's cameras).
+2. Their separation and the screen plane from the parallax budget (same document, section 3.2): the nearest point of the
+   model lands at the popped budget in front of the screen, the farthest at the sunk budget behind it.
+3. Each eye drawn into its own colour target; one final pass combines them with a 3x3 matrix per eye: the plain channel
+   copy, or Dubois's least-squares matrices (docs/anaglyph-math-and-matrices.md, sections 2.1 and 3), mixed in linear light.
+4. The viewer's own interface (the axis gizmo here, the HTML around) is drawn after the combine, once, in its own colours.
+Query: ?view=anaglyph|2d|left|right  &matrix=dubois|copy  &sunk=10&popped=4 (the display's limits, pixels of a screen
+1920 wide, scaled to the screen the page is on, never to the canvas)  &linear=1|0
+-->
+<html lang="en"><head><meta charset="utf-8"><title>Anaglyph mode for a WebGL viewer: method demonstration</title>
+<style>
+ body{margin:0;background:#202326;color:#e8e8e8;font:14px sans-serif}
+ header{padding:6px 10px;display:flex;gap:14px;align-items:center;background:#2c3035}
+ #wrap{position:relative;width:960px;height:540px;margin:10px}
+ canvas{display:block;width:960px;height:540px;background:#000}
+ #out{padding:4px 10px;font:12px monospace;white-space:pre}
+</style></head><body>
+<header><b>WebGL viewer: anaglyph mode (demonstration)</b>
+ <label>View <select id="v"><option>anaglyph</option><option>2d</option><option>left</option><option>right</option></select></label>
+ <label>Matrix <select id="m"><option value="dubois">Dubois (least squares)</option><option value="copy">Channel copy</option></select></label>
+</header>
+<p style="margin:8px 10px;max-width:940px">Drag to turn the model, scroll to zoom, and look through red-cyan glasses (red on the left eye).
+The method in five steps, with its measurements: <a style="color:#9cc8ff" href="https://github.com/Sparky-OS/sparky-stereo-os/blob/main/docs/proofs/onshape-in-stereo.md#an-anaglyph-mode-for-a-webgl-viewer-in-five-steps">the proof page</a>.
+The formulas and their sources: <a style="color:#9cc8ff" href="https://github.com/danielcamposramos/awesome-stereoscopy/blob/main/docs/stereo-camera-geometry.md">stereo camera geometry</a> and <a style="color:#9cc8ff" href="https://github.com/danielcamposramos/awesome-stereoscopy/blob/main/docs/anaglyph-math-and-matrices.md">anaglyph math and matrices</a>.
+This page is in the public domain (CC0).</p>
+<div id="wrap"><canvas id="c" width="960" height="540"></canvas></div>
+<div id="out"></div>
+<script>
+"use strict";
+const q = new URLSearchParams(location.search);
+const opt = { view: q.get("view") || "anaglyph", matrix: q.get("matrix") || "dubois",
+  sunk: +(q.get("sunk") || 10), popped: +(q.get("popped") || 4), linear: (q.get("linear") || "1") === "1" };
+document.getElementById("v").value = opt.view; document.getElementById("m").value = opt.matrix;
+const cv = document.getElementById("c");
+const gl = cv.getContext("webgl2", { antialias: false, preserveDrawingBuffer: true });
+const W = cv.width, H = cv.height;
+
+// --- small matrix helpers (column-major, as WebGL expects) ---
+function mul(a, b) { const r = new Float32Array(16);
+  for (let c = 0; c < 4; c++) for (let rr = 0; rr < 4; rr++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + rr] * b[c * 4 + k]; r[c * 4 + rr] = s; } return r; }
+function perspective(fovy, aspect, n, f) { const t = 1 / Math.tan(fovy / 2), r = new Float32Array(16);
+  r[0] = t / aspect; r[5] = t; r[10] = (f + n) / (n - f); r[11] = -1; r[14] = 2 * f * n / (n - f); return r; }
+function translate(x, y, z) { const r = new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, x,y,z,1]); return r; }
+function rotY(a) { const c = Math.cos(a), s = Math.sin(a); return new Float32Array([c,0,-s,0, 0,1,0,0, s,0,c,0, 0,0,0,1]); }
+function rotX(a) { const c = Math.cos(a), s = Math.sin(a); return new Float32Array([1,0,0,0, 0,c,s,0, 0,-s,c,0, 0,0,0,1]); }
+function xform(m, p) { return [0,1,2,3].map(i => m[i] * p[0] + m[4 + i] * p[1] + m[8 + i] * p[2] + m[12 + i]); }
+
+// --- the plain test model: a stepped block of three boxes, and two camera-facing marker squares at its nearest and farthest points ---
+function box(x0, y0, z0, x1, y1, z1, out) {
+  const P = [[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]];
+  const F = [[0,3,2,1,[0,0,-1]],[4,5,6,7,[0,0,1]],[0,4,7,3,[-1,0,0]],[1,2,6,5,[1,0,0]],[0,1,5,4,[0,-1,0]],[3,7,6,2,[0,1,0]]];
+  for (const [a,b,c,d,n] of F) for (const i of [a,b,c,a,c,d]) out.push(...P[i], ...n);
+}
+const model = [];
+box(-1.6,-0.9,-1.2, 1.6,-0.3, 1.2, model);   // base plate
+box(-1.6,-0.3,-1.2, 0.2, 0.5, 0.4, model);   // first step
+box(-1.6, 0.5,-1.2,-0.8, 1.2,-0.4, model);   // second step
+const modelVerts = []; for (let i = 0; i < model.length; i += 6) modelVerts.push([model[i], model[i+1], model[i+2]]);
+const NEAR_MARK = [1.15, -0.25, 1.25], FAR_MARK = [-1.25, 1.25, -1.25], MARK = 0.09;  // just outside the model's front and back corners
+
+function program(vs, fs) { const p = gl.createProgram();
+  for (const [t, s] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const sh = gl.createShader(t); gl.shaderSource(sh, s); gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh)); gl.attachShader(p, sh); }
+  gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); return p; }
+
+const litProg = program(`#version 300 es
+in vec3 pos; in vec3 nrm; uniform mat4 proj, view; out vec3 vn;
+void main(){ vn = nrm; gl_Position = proj * view * vec4(pos,1.0); }`,
+`#version 300 es
+precision highp float; in vec3 vn; uniform vec3 base; out vec4 o;
+void main(){ float l = 0.25 + 0.55 * max(dot(normalize(vn), normalize(vec3(0.4,0.8,0.6))), 0.0); o = vec4(base * l, 1.0); }`);
+const flatProg = program(`#version 300 es
+in vec3 pos; uniform mat4 proj, view; void main(){ gl_Position = proj * view * vec4(pos,1.0); }`,
+`#version 300 es
+precision highp float; uniform vec3 color; out vec4 o; void main(){ o = vec4(color,1.0); }`);
+const combineProg = program(`#version 300 es
+in vec2 p; out vec2 uv; void main(){ uv = p * 0.5 + 0.5; gl_Position = vec4(p,0.0,1.0); }`,
+`#version 300 es
+precision highp float; in vec2 uv; uniform sampler2D L, R; uniform mat3 AL, AR; uniform bool linearLight; out vec4 o;
+vec3 dec(vec3 c){ return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c)); }
+vec3 enc(vec3 c){ c = clamp(c, 0.0, 1.0); return mix(c * 12.92, 1.055 * pow(c, vec3(1.0/2.4)) - 0.055, step(0.0031308, c)); }
+void main(){ vec3 l = texture(L, uv).rgb, r = texture(R, uv).rgb;
+  if (linearLight) { o = vec4(enc(AL * dec(l) + AR * dec(r)), 1.0); } else { o = vec4(clamp(AL * l + AR * r, 0.0, 1.0), 1.0); } }`);
+
+function vbo(data) { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW); return b; }
+const modelBuf = vbo(model), quadBuf = vbo([-1,-1, 1,-1, 1,1, -1,-1, 1,1, -1,1]);
+
+function target() { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, W, H, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+  for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.NEAREST);
+  const d = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, d); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, W, H);
+  const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+  gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, d); return { t, f }; }
+const eyes = { left: target(), right: target() };
+
+// the matrices, rows = output R, G, B; columns = the eye's R, G, B (anaglyph-math-and-matrices.md 2.1 and 3.2)
+const MAT = { copy: { L: [1,0,0, 0,0,0, 0,0,0], R: [0,0,0, 0,1,0, 0,0,1] },
+  dubois: { L: [0.456,0.500,0.176, -0.040,-0.038,-0.016, -0.015,-0.021,-0.005], R: [-0.043,-0.088,-0.002, 0.378,0.734,-0.018, -0.072,-0.113,1.226] } };
+const colMajor3 = m => new Float32Array([m[0],m[3],m[6], m[1],m[4],m[7], m[2],m[5],m[8]]);
+
+let yaw = 0.55, pitch = 0.42, dist = 7.0; const FOVY = 40 * Math.PI / 180, NEARP = 0.1, FARP = 100;
+let drag = null;
+cv.addEventListener("pointerdown", e => { drag = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener("pointerup", () => drag = null);
+cv.addEventListener("pointermove", e => { if (!drag) return; yaw += (e.clientX - drag[0]) * 0.01; pitch += (e.clientY - drag[1]) * 0.01; drag = [e.clientX, e.clientY]; draw(); });
+cv.addEventListener("wheel", e => { e.preventDefault(); dist *= Math.exp(e.deltaY * 0.001); draw(); }, { passive: false });
+document.getElementById("v").onchange = e => { opt.view = e.target.value; draw(); };
+document.getElementById("m").onchange = e => { opt.matrix = e.target.value; draw(); };
+
+function stereoFit(view, P) {
+  // the depth range of what is drawn, from the model's own points (distance along the view axis)
+  let n = Infinity, f = 0;
+  for (const p of modelVerts.concat([NEAR_MARK, FAR_MARK])) { const z = -xform(view, p)[2]; n = Math.min(n, z); f = Math.max(f, z); }
+  // the budget in pixels of this canvas: the display's limits are pixels of a screen 1920 wide, so they are scaled to
+  // the screen this page is shown on, never to the canvas (one separation, tailored to the screen): a point at the sunk
+  // limit is the same number of screen pixels behind it whatever the size of the canvas
+  const screenPx = screen.width / 1920, perCanvasPx = W / cv.clientWidth;
+  const s = opt.sunk * screenPx * perCanvasPx, qq = opt.popped * screenPx * perCanvasPx;
+  const K = W / 2 * P[0];                      // pixels per unit of x/z
+  const e = (s + qq) / (K * (1 / n - 1 / f));  // separation: the span between nearest and farthest equals the budget (3.2)
+  const C = 1 / (1 / f + s / (K * e));         // screen plane: the farthest point lands at the sunk budget
+  return { n, f, e, C, K, s, q: qq };
+}
+
+function eyeMatrices(view, P, fit, eye) {        // parallel cameras, frustums shifted to share the window at C
+  const dx = eye === "left" ? -fit.e / 2 : fit.e / 2;
+  const V = mul(translate(-dx, 0, 0), view);
+  const Pe = new Float32Array(P); Pe[8] -= P[0] * dx / fit.C;
+  return { P: Pe, V };
+}
+
+function drawScene(P, V) {
+  gl.enable(gl.DEPTH_TEST); gl.clearColor(0.02, 0.02, 0.025, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.useProgram(litProg); gl.uniformMatrix4fv(gl.getUniformLocation(litProg, "proj"), false, P); gl.uniformMatrix4fv(gl.getUniformLocation(litProg, "view"), false, V);
+  gl.uniform3f(gl.getUniformLocation(litProg, "base"), 0.62, 0.64, 0.66);
+  gl.bindBuffer(gl.ARRAY_BUFFER, modelBuf);
+  const lp = gl.getAttribLocation(litProg, "pos"), ln = gl.getAttribLocation(litProg, "nrm");
+  gl.enableVertexAttribArray(lp); gl.vertexAttribPointer(lp, 3, gl.FLOAT, false, 24, 0);
+  gl.enableVertexAttribArray(ln); gl.vertexAttribPointer(ln, 3, gl.FLOAT, false, 24, 12);
+  gl.drawArrays(gl.TRIANGLES, 0, model.length / 6); gl.disableVertexAttribArray(ln);
+  // the two markers: white squares facing the camera (a square parallel to the image plane projects to a square, so its
+  // pixel centroid is its centre's projection)
+  gl.useProgram(flatProg); gl.uniformMatrix4fv(gl.getUniformLocation(flatProg, "proj"), false, P);
+  gl.uniform3f(gl.getUniformLocation(flatProg, "color"), 1, 1, 1);
+  for (const c of [NEAR_MARK, FAR_MARK]) {
+    const vc = xform(lastView, c);              // the marker's centre in the page camera's view space
+    const sq = [[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]].map(([a, b]) => [vc[0] + a * MARK, vc[1] + b * MARK, vc[2]]).flat();
+    const Vm = mul(V, invView);                  // view space of the page camera, moved to this eye
+    gl.uniformMatrix4fv(gl.getUniformLocation(flatProg, "view"), false, Vm);
+    const b = vbo(sq); const fp = gl.getAttribLocation(flatProg, "pos");
+    gl.enableVertexAttribArray(fp); gl.vertexAttribPointer(fp, 3, gl.FLOAT, false, 12, 0); gl.drawArrays(gl.TRIANGLES, 0, 6); gl.deleteBuffer(b);
+  }
+}
+
+function drawGizmo(view) {                         // the viewer's own interface: axes in the corner, drawn once, after the combine
+  gl.disable(gl.DEPTH_TEST); gl.viewport(W - 110, 10, 100, 100);
+  gl.useProgram(flatProg);
+  const P = new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]);
+  const R = new Float32Array(view); R[12] = 0; R[13] = 0; R[14] = 0;
+  gl.uniformMatrix4fv(gl.getUniformLocation(flatProg, "proj"), false, P);
+  gl.uniformMatrix4fv(gl.getUniformLocation(flatProg, "view"), false, mul(new Float32Array([0.8,0,0,0, 0,0.8,0,0, 0,0,0.8,0, 0,0,0,1]), R));
+  const fp = gl.getAttribLocation(flatProg, "pos");
+  for (const [d, col] of [[[1,0,0],[0.9,0.2,0.2]], [[0,1,0],[0.2,0.8,0.2]], [[0,0,1],[0.25,0.45,1]]]) {
+    const b = vbo([0,0,0, ...d]); gl.enableVertexAttribArray(fp); gl.vertexAttribPointer(fp, 3, gl.FLOAT, false, 12, 0);
+    gl.uniform3fv(gl.getUniformLocation(flatProg, "color"), col); gl.lineWidth(1); gl.drawArrays(gl.LINES, 0, 2); gl.deleteBuffer(b); }
+  gl.viewport(0, 0, W, H);
+}
+
+let lastView = null, invView = null;
+function draw() {
+  const view = mul(translate(0, 0, -dist), mul(rotX(pitch), rotY(-yaw)));
+  lastView = view; invView = inverseRigid(view);
+  const P = perspective(FOVY, W / H, NEARP, FARP);
+  const fit = stereoFit(view, P);
+  const pred = z => fit.K * fit.e * (1 / fit.C - 1 / z);   // right eye minus left eye, pixels of this canvas
+  const zN = -xform(view, NEAR_MARK)[2], zF = -xform(view, FAR_MARK)[2];
+  const info = { view: opt.view, matrix: opt.matrix, linear: opt.linear, canvas: [W, H], sunkPx: fit.s, poppedPx: fit.q,
+    nearest: fit.n, farthest: fit.f, separation: fit.e, screenPlane: fit.C, nearMarkerDistance: zN, farMarkerDistance: zF,
+    predictedNearMarker: pred(zN), predictedFarMarker: pred(zF), nearMarkerPx: proj(P, view, NEAR_MARK), farMarkerPx: proj(P, view, FAR_MARK) };
+  gl.viewport(0, 0, W, H);
+  if (opt.view === "2d") { gl.bindFramebuffer(gl.FRAMEBUFFER, null); drawScene(P, view); }
+  else {
+    for (const eye of ["left", "right"]) { const m = eyeMatrices(view, P, fit, eye); gl.bindFramebuffer(gl.FRAMEBUFFER, eyes[eye].f); drawScene(m.P, m.V); }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.disable(gl.DEPTH_TEST);
+    const M = opt.view === "left" ? { L: [1,0,0, 0,1,0, 0,0,1], R: [0,0,0, 0,0,0, 0,0,0] }
+            : opt.view === "right" ? { L: [0,0,0, 0,0,0, 0,0,0], R: [1,0,0, 0,1,0, 0,0,1] } : MAT[opt.matrix];
+    gl.useProgram(combineProg);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, eyes.left.t); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, eyes.right.t);
+    gl.uniform1i(gl.getUniformLocation(combineProg, "L"), 0); gl.uniform1i(gl.getUniformLocation(combineProg, "R"), 1);
+    gl.uniformMatrix3fv(gl.getUniformLocation(combineProg, "AL"), false, colMajor3(M.L));
+    gl.uniformMatrix3fv(gl.getUniformLocation(combineProg, "AR"), false, colMajor3(M.R));
+    gl.uniform1i(gl.getUniformLocation(combineProg, "linearLight"), opt.view === "anaglyph" && opt.linear ? 1 : 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf); const cp = gl.getAttribLocation(combineProg, "p");
+    gl.enableVertexAttribArray(cp); gl.vertexAttribPointer(cp, 2, gl.FLOAT, false, 8, 0); gl.drawArrays(gl.TRIANGLES, 0, 6);
+  }
+  drawGizmo(view);
+  document.body.dataset.stereo = JSON.stringify(info);
+  document.getElementById("out").textContent = `nearest ${fit.n.toFixed(3)}  farthest ${fit.f.toFixed(3)}  separation ${fit.e.toFixed(4)}  screen plane ${fit.C.toFixed(3)}  (scene units)\n` +
+    `predicted shift, right eye minus left: near marker ${pred(zN).toFixed(2)} px (in front), far marker ${pred(zF).toFixed(2)} px (behind)`;
+}
+function proj(P, view, p) { const c = xform(P, xform(view, p)); return [(c[0] / c[3] * 0.5 + 0.5) * W, (1 - (c[1] / c[3] * 0.5 + 0.5)) * H]; }
+function inverseRigid(m) { const r = new Float32Array(16);
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) r[j * 4 + i] = m[i * 4 + j];
+  for (let i = 0; i < 3; i++) r[12 + i] = -(r[i] * m[12] + r[4 + i] * m[13] + r[8 + i] * m[14]); r[15] = 1; return r; }
+draw();
+</script></body></html>

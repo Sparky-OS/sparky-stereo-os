@@ -14,5 +14,8 @@ The recipe, what it measured and its traps: [browser-webgpu.md](../../references
 | `page/wasm.html`, `make-wasm.py` | a module, a SIMD module (hand assembled) and a streamed module |
 | `summary.py ROWDIR...` | one block per row: what the page got, the feature log, the preferences, about:support's default adapter |
 | `check-screen.py ROWDIR...` | the triangle's pixels where the compositor shows the canvas |
+| `make-package-layer.sh` | a built browser package installed by apt over the published-set image, no network, apt's plan kept |
+| `upgrade.sh OUTDIR`, `upgrade-inside.sh` | the upgrade by apt from the published tree to the built packages, with four profiles read before and after |
+| `prefprobe.py read\|set-true\|set-false` | through Marionette: set `dom.webgpu.enabled` as about:config does, print its state, quit cleanly |
 
 `capture.py` and `marionette.py` are stereo-proof-rig's ([scripts](../../../stereo-proof-rig/scripts)), mounted read only by `run-row.sh`.

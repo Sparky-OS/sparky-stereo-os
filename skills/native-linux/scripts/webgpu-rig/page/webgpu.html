@@ -82,6 +82,18 @@ async function main() {
     const g = c2.getContext("2d"); g.drawImage(canvas, 0, 0);
     await post("drawImage", { centre: Array.from(g.getImageData(128, 128, 1, 1).data), corner: Array.from(g.getImageData(4, 4, 1, 1).data) });
   } catch (e) { await post("drawImage", { error: e.name + ": " + e.message }); }
+  // The same canvas through two other copies a page may use: toDataURL and createImageBitmap.
+  const viaImage = async (src) => {
+    const c2 = document.createElement("canvas"); c2.width = 256; c2.height = 256;
+    const g = c2.getContext("2d"); g.drawImage(src, 0, 0);
+    return { centre: Array.from(g.getImageData(128, 128, 1, 1).data), corner: Array.from(g.getImageData(4, 4, 1, 1).data) };
+  };
+  try {
+    const img = new Image(); img.src = canvas.toDataURL("image/png"); await img.decode();
+    await post("toDataURL", await viaImage(img));
+  } catch (e) { await post("toDataURL", { error: e.name + ": " + e.message }); }
+  try { await post("createImageBitmap", await viaImage(await createImageBitmap(canvas))); }
+  catch (e) { await post("createImageBitmap", { error: e.name + ": " + e.message }); }
 
   // The compute pass with a known answer.
   const N = 65536;

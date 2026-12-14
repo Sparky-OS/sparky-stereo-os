@@ -25,6 +25,9 @@ apt-cache policy sparky-stereo-browser kwin-wayland mesa-vulkan-drivers libvulka
 apt-get -y --no-install-recommends install sparky-stereo-browser kwin-wayland mesa-vulkan-drivers libvulkan1 vulkan-tools \
     libegl1 libgl1-mesa-dri dbus dbus-bin python3 python3-gi gir1.2-glib-2.0 python3-numpy python3-pil fonts-dejavu-core \
     ca-certificates procps libkscreen-bin
+# The whole image on the published set and today's Debian, so that an upgrade proof made from it shows only what the
+# packages under test bring (a base image older than the index made the plan pull libc6, dpkg and others).
+apt-get -y dist-upgrade > /rigout/dist-upgrade.txt 2>&1
 # A package that installs the edition's own source would reach the network; the rig uses the read-only tree only.
 rm -f /etc/apt/sources.list.d/sparky-stereo.sources
 # The packaged kwin_wayland carries a file capability a container refuses; a copy without it starts.

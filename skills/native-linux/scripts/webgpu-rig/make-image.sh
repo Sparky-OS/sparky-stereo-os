@@ -4,7 +4,8 @@
 # Kept with docker commit, never built from a context. Usage: make-image.sh
 # Env: DOCKER_HOST (your socket), REPO (the published tree: its real path, not a symlink), APTX (the published
 # sparky-stereo-apt unpacked with dpkg-deb -x), WORK (an empty scratch folder for the logs), HTTPS_APT (the build
-# repository's tools/https-only-apt.sh), IMAGE (default webgpu-rig:pub), BASE (default: the digest below).
+# repository's tools/https-only-apt.sh), IMAGE (default webgpu-rig:pub), BASE (default: the digest below), LOG_DIR
+# (container-ids; default WORK).
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd -P)
 : "${DOCKER_HOST:?your Docker socket}" "${REPO:?the published tree}" "${APTX:?sparky-stereo-apt unpacked}" "${WORK:?a scratch folder}" "${HTTPS_APT:?tools/https-only-apt.sh of the build repository}"
@@ -18,6 +19,7 @@ docker run --name "$NAME" --pull=never --ulimit core=1 --cpus 4 --platform linux
     -v "$REPO":/repo:ro -v "$APTX":/aptx:ro -v "$HERE":/rig:ro -v "$WORK/rigout":/rigout \
     -v /etc/ssl/certs/ca-certificates.crt:/run/host-ca.crt:ro -v "$HTTPS_APT":/run/https-only-apt.sh:ro \
     "$BASE" sh -c 'sh /run/https-only-apt.sh && bash /rig/image-inside.sh' > "$WORK/rigout/image-build.log" 2>&1 || status=$?
+docker inspect -f '{{.Id}}' "$NAME" >> "${LOG_DIR:-$WORK}/container-ids"
 echo "container exit status: $status"
 [ "$status" = 0 ] && docker commit --change 'CMD ["/bin/bash"]' --change 'USER 1000:1000' "$NAME" "$IMAGE"
 docker rm "$NAME" > /dev/null

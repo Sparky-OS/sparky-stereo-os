@@ -6,7 +6,8 @@ description: >-
   runner and the missing program through command-not-found, HideMissing, the proof in a fresh container, the upstream
   offer. Load it when a program should gain a stereo action, an integration must switch itself on when the program is
   present and hide when it is missing without losing its options, stereo-display-info says not announced when the probe
-  failed, or a pack's Enhances or Depends is in question.
+  failed, a pack's Enhances or Depends is in question, or an adopted Plasma widget's change is offered back to its
+  author (optional where he checks, in its own files, his default kept).
 ---
 
 # One more program, integrated
@@ -164,6 +165,17 @@ Then the stereo proof of the general skill for anything that changes what a pers
 
 Check the project's stance on AI before anything (OBS discourages it, Krita has a moratorium, Blender has a published policy, KDE had none adopted in October 2026); find who owns the code in its own records; draft the heads-up as [`upstream-outreach`](../upstream-outreach/SKILL.md) says; the main session and Daniel send it.
 A pack that only calls a program's command line, as these two do, needs no message to its authors.
+
+## An adopted widget's change offered back: optional, in its own files
+
+When the edition adopts another author's Plasma widget and wants it to do more (RadioGlobe by rcspam gaining Marble's globe, queue row 818), the change is made so that its author can take it: his conditions came first, in his words on his tracker ("I can't maintain two globe engines side by side").
+- **Optional where his checks are.** The new module is probed where the widget probes its others (RadioGlobe's `Requirements.qml`), only when it is needed and outside the list of missing modules, so a system without it shows exactly the release.
+- **In files of its own.** The new part is its own QML file with the interface of the part it stands beside (`MarbleGlobe.qml` beside `Globe.qml`), reusing the widget's own helpers; elsewhere the change is only where the choice is made, loaded with a `Loader` whose `active` is true only when the part is chosen and present.
+- **His default stays upstream; ours comes from our package.** The widget keeps his default; the edition's default is a patch in our package (`debian/patches/edition-defaults.patch`), never in the branch offered to him. A hidden key (`defaultGlobe`) beside the person's own (`globe`, empty until they choose) lets a distribution set the default and still tell the person's choice from it, so a missing module after a person's choice is said and a missing module under the distribution's default simply shows his widget.
+- **His style and his gate.** His lint and format files, his tests run with and without the module (the edition's run: node, qmllint with no new warning, qmlformat, 312 QML tests), his commit style without a tool trailer when his commits carry none, the new sentences in his `po` with the translation's review state said, and the AI help said once in the pull request text.
+- **Prepared, not sent:** the pull request is a draft in the lane folder (English and the author's language); the main session and Daniel send it.
+- **Traps met:** a `Loader` bound to a property the tests' fake root lacks stays active (`undefined` leaves the default, true), so bind `=== true`; radio buttons in one form are one exclusive set unless each choice has its `ButtonGroup`; a backed-up setting needs its `cfg_` property on the backup page too (the author's own test says so); a property read off a `QtObject` made at run time draws a qmllint warning, so carry the answer in a declared property such as `objectName`.
+The Plasma side of a scene in a widget: [stereo-window-3d-area, a real 3D scene inside a Plasma widget](../stereo-window-3d-area/references/plasma-widget-3d-scene.md).
 
 ## A program's AI: partners, local and at providers
 

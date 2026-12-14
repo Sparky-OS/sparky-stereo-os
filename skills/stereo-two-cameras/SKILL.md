@@ -7,7 +7,8 @@ description: >-
   zero-parallax plane, the maths for orthographic and perspective cameras, VTK programs, quad buffer and Vulkan routes,
   state restoration, eye-private effects, infinity, 2D items over the scene, and the closed-form prediction a capture is
   measured against. Load it when a globe, plot, molecule, CAD model or game scene shows vertical disparity, the wrong
-  sign, a flat second eye, a swapped eye, or when the disparity must be predicted and measured.
+  sign, a flat second eye, a swapped eye, a separation of zero although the depth limits arrived (Marble's Qt Quick
+  globe in a Plasma widget), or when the disparity must be predicted and measured or fitted to the person's limits.
 ---
 
 # One world, two cameras
@@ -119,6 +120,17 @@ A game on GLUT and plib's scene graph whose stereo started only with a variable 
 ## An OpenSceneGraph game on SDL (a racing game whose engine has quad-buffer stereo and whose game never asked for it)
 
 A game on OpenSceneGraph and SDL that draws no pair of its own (Speed Dreams): which case it is when the engine has stereo and the game does not use it, "Enable 3D" in the game's own Display options on its existing key, the first start at the screen's mode with saved choices kept through the game's own update rule, OpenSceneGraph's off-axis eyes fitted each frame from the depth after the right eye with the screen plane free, the HUD drawn once for both eyes, the hold on its fonts answered from upstream's tree (and a project's no-AI rule read before anything), the proof and the traps (SDL on Wayland, a first-start language screen, KWin's fake input): [references/osg-sdl-game.md](references/osg-sdl-game.md).
+
+## Marble's Qt Quick item: a scene fitted to the person's limits
+
+Marble draws its globe once per eye by turning the view about the globe's centre (the orbit of the table above), so the zero-parallax plane is the globe's centre: the near side stands in front, the limb at the plane, and the sky, where the view shows it, at infinity.
+One function gives the separation for its widget and its Qt Quick item alike, `MarbleMap::stereoSeparation(sunk, popped)`, with the person's limits in pixels of the view: the largest angle for which every pixel stays inside them.
+- **The orthographic globe:** the nearest point's disparity is `2R·sin(h/2)` and the sky's is the same, behind, so `h = 2·asin(min(popped, sunk when the sky shows) / 2R)`. A globe of radius 188 px at the shipped limits (popped 4) gets 1.219°, as the item's debug line printed.
+- **The vertical perspective:** `VerticalPerspectiveProjection::stereoParallax()` gives the nearest point's parallax `2·Rp·sin` and infinity's `2·(P−1)·Rp·sin` per unit of the half angle's sine, and the same rule takes the smaller.
+- **No setting:** the separation is not a slider; a small and a large globe get the same parallax on the screen, and a live change of the limits redraws.
+- **Measured** (row 818, a real plasmashell, the RadioGlobe widget): the nearest pixel 4.0 px in front of the window's plane for radii of 132, 343 and 392 px, 8.0 px with the limits doubled, the limb 0, vertical shift 0, the station marks at the surface's parallax within 0.33 px.
+- **Marks on the surface are part of the scene:** the widget's stations are a Marble layer (`surfacePoints`), drawn by `paintStereo()` in each eye at their place on the globe, never a flat overlay over the pair.
+The Plasma side (the declared surface in a widget, the limits on the GUI thread, the traps): [stereo-window-3d-area, a real 3D scene inside a Plasma widget](../stereo-window-3d-area/references/plasma-widget-3d-scene.md).
 
 ## Reading a web 3D project before it goes on a list
 

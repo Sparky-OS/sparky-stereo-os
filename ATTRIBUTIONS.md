@@ -661,7 +661,8 @@ Existing KWin, libkscreen, Qt and FFmpeg credits above also apply.
 
 | Program | Licence | What we changed | Credit |
 |---|---|---|---|
-| [Marble](https://apps.kde.org/marble/) | LGPL-2.1-or-later | The globe from one world and two cameras | Torsten Rahn, Inge Wallin, Bernhard Beschow, Dennis Nienhüser, Pino Toscano and the many Marble authors |
+| [Marble](https://apps.kde.org/marble/) | LGPL-2.1-or-later | The globe from one world and two cameras; since queue row 818 its Qt Quick item's pair, fitted to the person's limits, for the RadioGlobe widget | Torsten Rahn, Inge Wallin, Carlos Licea, Jens-Michael Hoffmann, Bernhard Beschow, Adam Dabrowski, Dennis Nienhüser, Pino Toscano and the many Marble authors |
+| Marble's Earth maps shown by the RadioGlobe widget (Blue Marble and the city lights, in `marble-qt-data`) | Public domain | Shown as installed, by day and by night | Blue Marble: NASA Goddard Space Flight Center Earth Observatory; the Earth at night: Marc Imhoff of NASA GSFC, Christopher Elvidge of NOAA NGDC, and Craig Mayhew and Robert Simmon of NASA GSFC; as Marble's own map files credit them |
 | Marble's map themes of the Moon and the planets (`sparky-stereo-marble-planets`) | Public domain | The Moon, Mercury, Venus, Mars and moons of Jupiter and Saturn installed for the stereo globe, as Marble's own map catalogue offers them | NASA, NASA/JPL-Caltech, NASA/SDIO and the Space Science Institute, courtesy of the USGS Astrogeology Research Program, as each theme's record states; the themes as KDE's Marble catalogue packages them |
 | [KAlgebra](https://apps.kde.org/kalgebra/) and [Analitza](https://invent.kde.org/education/analitza) | GPL-2.0-or-later | The 3D plot drawn once per eye | Aleix Pol Gonzalez, Carl Schwan; KAlgebra also Swapnil Tripathi; Analitza also Percy Camilo Triveño Aucahuasi and Pino Toscano |
 | [Kalzium](https://apps.kde.org/kalzium/) and [Avogadro](https://avogadro.cc/) | GPL-2.0-or-later, BSD-3-Clause | Molecules in stereo; why Kalzium drew no molecule with Avogadro 2 (KDE bug 463018) | Kalzium: Carsten Niehaus, Andreas Cord-Landwehr, Marcus D. Hanwell, Inge Wallin and others. Avogadro: Geoff Hutchison, Marcus D. Hanwell and Kitware |
@@ -864,6 +865,7 @@ What it builds on is in its README's "Acknowledgements & useful resources".
 The unchanged applet and native extension in the package recipe come from [v8.3.0](https://github.com/luisbocanegra/plasma-panel-colorizer/tree/v8.3.0).
 
 **[RadioGlobe v0.3.1](https://github.com/rcspam/radioglobe/tree/v0.3.1)** (MIT) is by rcspam. Its licence also credits Akshar Patel for [Radio Atlas](https://github.com/AksharP5/omarchy-radio-atlas).
+Since queue row 818 the edition builds it from his `main` after v0.3.1 with Marble's globe added in files of its own, the change prepared for his review; his README credits [Natural Earth](https://www.naturalearthdata.com/) for the country borders (public domain).
 
 ### Controller input
 

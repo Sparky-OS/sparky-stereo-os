@@ -3,7 +3,7 @@ metadata:
   requires-packages: qt6-base-dev
 name: stereo-window-3d-area
 description: >-
-  Stereo content in an ordinary Qt, KDE, GTK 4 or GTK 3 window, and depth of the desktop's own elements: a declared
+  Stereo content in an ordinary Qt, KDE, GTK 4 or GTK 3 window or a Plasma widget, and depth of the desktop's own elements: a declared
   subsurface under a hole in the window, Stereo Union's depth values, the levels sunk, screen and popped within the person's
   limits, menus, popups, tooltips, select lists, notifications and dialogs at depth (xdg_popup), the 10 px popup
   border, KWin's effects with their own depth, the boot splash at the person's limits, a 3D area at a fractional
@@ -176,6 +176,12 @@ The desktop's loading screen is the first user: [kde-desktop-defaults, the loadi
 A widget that paints several surfaces itself (a document viewer's desk and its pages) declares rectangles at their own depth with `_q_stereo_depth_rects`, in steps of the person's element limit, which Stereo KWin hands out (`element_limit`, version 7 of `kde_stereo_content_v1`); the edition's Qt Widgets then paints the window once per eye whatever style draws it.
 Okular's page view and Qt's print preview put the desk one step behind the window and the paper at its plane.
 [The design, the chain, how a program declares, the study of Calligra Words and LibreOffice, the proof and the traps](references/paper-depth.md) (queue row 121).
+
+## A real 3D scene inside a Plasma widget
+
+A widget that shows a scene a program renders with two cameras (the RadioGlobe widget's Marble globe) gives the scene's item a declared full side-by-side subsurface under the widget's flat items, inside plasmashell, on the desktop and in a panel's popup; the list, the search and the player stay at the widget's plane.
+The library is shared with the whole shell (started once, `EBUSY` taken as started, never finished by a layer), the person's limits are read on the GUI thread because libstereo-declare keeps its state per thread, and the program says when it shows the scene flat.
+[The recipe, how to measure it in a real plasmashell, the numbers and seven traps](references/plasma-widget-3d-scene.md) (queue row 818).
 
 ## Lessons from the lanes, October to November 2026
 

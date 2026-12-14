@@ -1,7 +1,10 @@
-# Weather Report from the machine's location, in a real Plasma login
+# Weather widgets from the machine's location, in a real Plasma login
 
 The rig of queue row 769: a real `startplasma-wayland` login (`../login-splash/login.sh`) in which GeoClue runs on a private system bus with a stand-in place, and the BBC's weather service is answered by its own recorded answers over HTTPS.
 Recipe, rows and traps: [kde-desktop-defaults, the weather widget from the machine's location](../../../kde-desktop-defaults/references/weather-from-location.md).
+
+Extended in queue row 796 with GeoClue fed a known position without hardware (the static file at any place, NMEA sentences through GeoClue's socket and through Avahi, its IP source answered by a stand-in), rows of GeoClue alone, QML probes of Qt Positioning's plugins, and the Advanced Weather Widget in a login.
+Recipe, rows and traps: [kde-desktop-defaults, a known position for GeoClue without hardware](../../../kde-desktop-defaults/references/geoclue-known-position.md).
 
 ## Files
 
@@ -17,12 +20,23 @@ Recipe, rows and traps: [kde-desktop-defaults, the weather widget from the machi
 | `weathercfg.py` | every Weather Report's `WeatherStation` settings from an applets file, one line per widget |
 | `atspi-texts.py` | the shown texts of an AT-SPI dump, or the screen centre of a named object (`--window` adds the dialog's client origin from `../kwin_windows.py`) |
 | `user-setup.sh` | `USER_SETUP`: the widget's own log categories, so a row shows which weather service each request went to |
+| `geo-sources.sh` | sourced as root: GeoClue with the row's sources (`GEO_SOURCES`: `static` at `STATIC_PLACE` "LAT LON ALT ACCURACY", underscores for spaces; `nmea-socket`, `nmea-avahi` with `AVAHI_TXT`, `ip`; `nmea-tcp` and `nmea-file` for Qt's own plugin; `none`; joined with `+`), the feeder with `PLAN`, the location services' stand-ins (`STANDINS`, host names in `STANDIN_HOSTS`) on the loopback with a test authority; `root.sh` uses it when `GEO_SOURCES` or `STANDINS` is set |
+| `nmea-feed.py` | a stand-in GPS receiver: GGA and RMC once a second with correct checksums, from a plan of steps (a fix, a straight move, no fix, a wrong checksum), served on a Unix socket, on TCP or written as a file; every sentence logged |
+| `plans/*.json` | the feeder's plans: a fix at Versailles (HDOP 0.9 and 7), at Canberra, moving from Versailles to Paris, a fix lost and regained, wrong checksums, a fix that comes after 90 s |
+| `geo-standins.py`, `standins/*.json` | ipwho.is, GeoClue's IP source (the Ichnaea API at `api.beacondb.net`) and Nominatim's reverse lookup on `127.0.0.1:443`, answering only from the configuration's public places; each request logged without its body |
+| `gclue-watch.py` | a GeoClue client over D-Bus: every position with its accuracy, altitude, speed, heading and description as JSON lines |
+| `geoclue-row.sh`, `geoclue-case.sh IMAGE OUTDIR VAR=VALUE...` | one GeoClue row without a desktop, in its own container with no network: GeoClue's demo agent as the person, then `gclue-watch.py` (`WATCH`, `LEVEL`), `where-am-i` (`WHEREAMI=1`) and the QML probe (`QML_PROBE`); `RUN_MOUNTS` mounts a GeoClue built with a fix |
+| `position-probe.qml` | what a QML `PositionSource` gets from a plugin (`geoclue2`, `nmea` with `nmea.source`, or none named), with `horizontalAccuracy`; `update` calls `update()` as the Advanced Weather Widget does; needs `qml-qt6` |
+| `aww-user-setup.sh`, `aww-probe.sh` | the Advanced Weather Widget rows: the author's release installed in the account (`WIDGET=author`, `WIDGET_DIR`) or the edition's package (`WIDGET=fork`), the log categories that name each tier; `STEP=awwsetup` adds the widget with automatic detection on (the seed home), `STEP=awwrow` reads its saved place once a second for `PROBE_SECONDS`, captures at `SHOT_AT` (seconds, commas) and at the end |
+| `allowlist-proxy.py` | an HTTPS proxy (CONNECT only) for a row on an internal network: only the hosts named, at most one request per interval to each, every request logged |
 
 ## Run
 
-1. An image with the published round, `plasma-widgets-addons`, `geoclue-2.0`, `plasma-integration`, `qml6-module-org-kde-desktop`, `at-spi2-core`, `gir1.2-atspi-2.0`, `iproute2` and the locales to read (`../login-splash/mkrig.sh` with `EXTRA_PACKAGES`); a second image with the staged packages installed by apt over it.
+1. An image with the published round, `plasma-widgets-addons`, `geoclue-2.0`, `plasma-integration`, `qml6-module-org-kde-desktop`, `at-spi2-core`, `gir1.2-atspi-2.0`, `iproute2` and the locales to read (`../login-splash/mkrig.sh` with `EXTRA_PACKAGES`); a second image with the staged packages installed by apt over it. For the row 796 rows add `geoclue-2-demo`, `libqt6positioning6-plugins`, `qml6-module-qtpositioning`, `qml-qt6`, `avahi-daemon`, `avahi-utils`, `python3-gi`, `openssl`, `procps` and the widget (`stereo-advanced-weather-widget`, which also brings the QML modules the author's release needs).
 2. The provider's answers for one public place, recorded once: the locator by position and by name (with and without `auto=true`), the observation and the aggregated forecast, as `rec-*.json` in `RECORDINGS` (`bbc-standin.py` names the files it serves).
 3. The fake input client built into a folder mounted at `/rig-tools/fi` (`../build-fakeinput.sh`) for the settings rows.
 4. For the stall rows, `geoclue-stall.so` built into the same `/rig-tools` folder.
 5. `CARD=amd RECORDINGS=... ROWS_UTC=... bash case.sh IMAGE OUT STEP=place GEO=static BBC=ok WAIT=30`; then read `OUT/login/probe/texts.txt`, `appletsrc.txt`, `OUT/sys/bbc-requests.jsonl` and `OUT/sys/geoclue.log`.
 6. The stall row: `CASE_TIMEOUT=280 ... bash case.sh IMAGE OUT PROBE=/rig/buttons.sh STEP=stall GEO=stall STALL=40 BBC=ok`; the button rows: `PROBE=/rig/buttons.sh STEP=tryagain GEO=late BBC=ok` (or `detectagain`); read `OUT/login/probe/steps.txt`, `shell-calls.txt` and `weather-widgets.txt`.
+7. A GeoClue row (row 796): `NAME_PREFIX=... bash geoclue-case.sh IMAGE OUT GEO_SOURCES=nmea-socket PLAN=/rig/plans/fix-versailles.json WATCH=25 WHEREAMI=1`; read `OUT/watch.jsonl`, `OUT/where-am-i.txt`, `OUT/sys/geoclue.log` and `OUT/sys/nmea-sent.jsonl`.
+8. An Advanced Weather Widget row: a seed login first (`PROBE=/rig/aww-probe.sh STEP=awwsetup WIDGET=author WIDGET_DIR=/aww USER_SETUP=/rig/aww-user-setup.sh GEO_SOURCES=none BBC=none`, the release mounted at `/aww` with `RUN_MOUNTS`), then each row with `CONFIG_SEED` set to the seed's home and its `GEO_SOURCES`; the fork's `scripts/tests/location/run-all.sh` runs every row and writes `RESULTS.md`.

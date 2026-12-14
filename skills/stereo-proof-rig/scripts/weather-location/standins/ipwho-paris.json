@@ -1,0 +1,49 @@
+{
+ "ipwho": {
+  "lat": 48.8566,
+  "lon": 2.3522,
+  "city": "Paris",
+  "region": "Île-de-France",
+  "country": "France",
+  "country_code": "FR"
+ },
+ "ichnaea": null,
+ "nominatim": [
+  {
+   "lat": 48.8566,
+   "lon": 2.3522,
+   "radius_km": 12,
+   "city": "Paris",
+   "state": "Île-de-France",
+   "country": "France",
+   "country_code": "fr"
+  },
+  {
+   "lat": 48.8049,
+   "lon": 2.1204,
+   "radius_km": 5,
+   "city": "Versailles",
+   "state": "Île-de-France",
+   "country": "France",
+   "country_code": "fr"
+  },
+  {
+   "lat": -35.2809,
+   "lon": 149.13,
+   "radius_km": 30,
+   "city": "Canberra",
+   "state": "Australian Capital Territory",
+   "country": "Australia",
+   "country_code": "au"
+  },
+  {
+   "lat": 51.5074,
+   "lon": -0.1278,
+   "radius_km": 30,
+   "city": "London",
+   "state": "England",
+   "country": "United Kingdom",
+   "country_code": "gb"
+  }
+ ]
+}

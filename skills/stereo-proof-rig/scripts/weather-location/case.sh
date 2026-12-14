@@ -6,7 +6,7 @@
 # Env: RECORDINGS (folder of the provider's recorded answers, rec-*.json), RIG_SCRIPTS (the stereo-proof-rig scripts folder,
 # default ..), CARD=amd|nvidia (KWin's render node; RENDER_GROUP for nvidia) or none (no ScreenShot2: KWin falls back to
 # QPainter), RUN_MOUNTS="SRC:DST[:ro] ...", ROWS_UTC (a file the row's UTC start and end are appended to), CONTAINER_IDS
-# (a file the container's id is appended to before it is removed), CASE_TIMEOUT (seconds, default 240).
+# (a file the container's id is appended to before it is removed), CASE_TIMEOUT (seconds, default 240), NETWORK.
 # BBC=real takes Docker's bridge network; every other row runs with --network none.
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -15,6 +15,8 @@ IMG=$1; OUT=$(mkdir -p "$2" && cd "$2" && pwd); shift 2
 envs=(); for kv in "$@"; do envs+=(-e "$kv"); done
 net=(--network none)
 case " $* " in *" BBC=real "*) net=(--network bridge) ;; esac
+# NETWORK: a Docker network of the caller's (an internal one whose only way out is allowlist-proxy.py)
+if [ -n "${NETWORK:-}" ]; then net=(--network "$NETWORK"); fi
 gpu=()
 case "${CARD:-amd}" in
 amd) node=/dev/dri/renderD128; gpu=(--device "$node" --group-add "$(stat -c %g "$node")" -e "RENDER_GID=$(stat -c %g "$node")") ;;

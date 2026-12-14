@@ -8,14 +8,29 @@
 #      network, no stand-in), ROUTE=1 (a default route through a veth pair so Qt says the network is up),
 #      LOGIN_LANG, PROBE (the probe script), CASE (/case).
 set -uo pipefail
-ulimit -c 0
+# no inner ulimit -c: the container runs with --ulimit core=1, and a limit lowered to 0 here would let a crash reach the host's core helper
 OUT=/case
 mkdir -p "$OUT/sys"
 mkdir -p /run/dbus
 dbus-daemon --system --fork --nopidfile --print-address > "$OUT/sys/system-bus.txt" 2>&1
 # /run/wx769: the person's probe and GeoClue's preload leave their marks here (geoclue-on, arm, fired, continued)
 mkdir -p /run/wx769 && chmod 1777 /run/wx769
+# NO_QT_GEOCLUE2=1: a system without Qt Positioning's GeoClue 2 plugin (only its nmea and positionpoll plugins left)
+if [ "${NO_QT_GEOCLUE2:-0}" = 1 ]; then rm -f /usr/lib/x86_64-linux-gnu/qt6/plugins/position/libqtposition_geoclue2.so; fi
+if [ -n "${GEO_SOURCES:-}" ]; then
+	# row 796: GeoClue with a known source of position (the static file at a chosen place, NMEA through its socket or
+	# through Avahi, its IP source answered by a stand-in), and the location services' stand-ins (geo-sources.sh)
+	export OUT GEO="$GEO_SOURCES"
+	. /rig/geo-sources.sh
+	geo_sources_start
+	GEO=custom
+elif [ -n "${STANDINS:-}" ]; then
+	export OUT
+	. /rig/geo-sources.sh
+	geo_standins_start
+fi
 case "${GEO:-static}" in
+custom) ;;
 absent)
 	rm -f /usr/share/dbus-1/system-services/org.freedesktop.GeoClue2.service ;;
 *)
@@ -57,7 +72,7 @@ absent)
 		sleep 0.1
 	done ;;
 esac
-if [ "${ROUTE:-1}" = 1 ]; then
+if [ "${ROUTE:-1}" = 1 ] && ! ip route | grep -q '^default'; then
 	ip link add wx769a type veth peer name wx769b && ip addr add 10.76.9.2/24 dev wx769a && ip link set wx769a up && ip link set wx769b up \
 		&& ip route add default via 10.76.9.1 dev wx769a
 	ip route > "$OUT/sys/routes.txt" 2>&1
@@ -91,6 +106,8 @@ setpriv --reuid=1000 --regid=1000 "${groups[@]}" --reset-env -- env \
 	AFTER="${AFTER:-6}" PROBE_MORE="${PROBE_MORE:-}" CHOOSE="${CHOOSE:-0}" CHOOSE_DOWN="${CHOOSE_DOWN:-0}" OK_LABEL="${OK_LABEL:-OK}" OPEN_LABEL="${OPEN_LABEL:-Set location…}" \
 	QT_LINUX_ACCESSIBILITY_ALWAYS_ON=1 STEP="${STEP:-place}" SEED="${SEED:-}" WAIT="${WAIT:-40}" \
 	CONFIG_SEED="${CONFIG_SEED:-}" USER_SETUP="${USER_SETUP:-}" NOPRESS="${NOPRESS:-}" FAIL_TEXT="${FAIL_TEXT:-}" TRY_LABEL="${TRY_LABEL:-}" \
+	WIDGET="${WIDGET:-}" WIDGET_DIR="${WIDGET_DIR:-}" WIDGET_INSTALL="${WIDGET_INSTALL:-0}" PROBE_SECONDS="${PROBE_SECONDS:-}" SHOT_AT="${SHOT_AT:-}" \
+	${https_proxy:+https_proxy=$https_proxy} ${no_proxy:+no_proxy=$no_proxy} \
 	bash /rig-scripts/login-splash/login.sh || status=$?
 pkill -u geoclue geoclue 2>/dev/null
 cp /etc/hosts "$OUT/sys/hosts.txt"

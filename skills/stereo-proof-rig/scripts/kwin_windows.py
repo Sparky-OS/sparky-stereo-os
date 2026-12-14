@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-"""kwin-windows.py KWINLOG: print KWin's own view of its windows as one JSON line (ORDER 249 rig).
+"""kwin-windows.py KWINLOG: print KWin's own view of its windows as one JSON line (ORDER 249 rig; role flags added for row 822).
 
 Loads a small KWin script through org.kde.kwin.Scripting that prints every window of workspace.stackingOrder
 (caption, class, frame and client geometry, full screen, popup, transient, active, opacity), reads its line back
@@ -24,7 +24,9 @@ for (var i = 0; i < ws.length; i++) {
             cg: [w.clientGeometry.x, w.clientGeometry.y, w.clientGeometry.width, w.clientGeometry.height],
             fs: w.fullScreen, popup: w.popupWindow, transient: w.transient, active: w.active, normal: w.normalWindow,
             utility: w.utility, tooltip: w.tooltip, x11: w.x11Client !== undefined ? w.x11Client : null, opacity: w.opacity,
-            hidden: w.hidden, deleted: w.deleted});
+            hidden: w.hidden, deleted: w.deleted, rn: String(w.resourceName), dock: w.dock, desk: w.desktopWindow,
+            notif: w.notification, osd: w.onScreenDisplay, splash: w.splash, menu: w.popupMenu || w.dropdownMenu || w.menu,
+            above: w.keepAbove, below: w.keepBelow});
 }
 print("%s " + JSON.stringify(out));
 """ % tag)

@@ -1,0 +1,10 @@
+{
+  "name": "sparky-stereo",
+  "description": "The Sparky Stereo OS contributor kit: the skills for stereo 3D and deep colour work on Linux, the hooks that keep the house rules while the edition is built, and two agent definitions (a lane and a read-only reviewer).",
+  "version": "0.3.0",
+  "author": {"name": "Sparky Stereo OS contributors"},
+  "homepage": "https://github.com/Sparky-OS/sparky-stereo-os",
+  "repository": "https://github.com/Sparky-OS/sparky-stereo-os",
+  "license": "GPL-2.0-or-later",
+  "keywords": ["stereo-3d", "kde", "debian", "packaging", "hooks"]
+}

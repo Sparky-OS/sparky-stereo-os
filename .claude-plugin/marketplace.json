@@ -1,0 +1,14 @@
+{
+  "name": "sparky-stereo-os",
+  "description": "The Sparky Stereo OS contributor kit for Claude Code: skills, hooks and agent definitions.",
+  "owner": {
+    "name": "Sparky-OS"
+  },
+  "plugins": [
+    {
+      "name": "sparky-stereo",
+      "source": "./",
+      "description": "Skills, hooks and agent definitions for work on Sparky Stereo OS and the programs it changes."
+    }
+  ]
+}

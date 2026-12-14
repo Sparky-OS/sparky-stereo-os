@@ -333,5 +333,31 @@ class Install(unittest.TestCase):
         self.assertFalse(os.path.exists(os.path.join(self.tmp, 'some repo')))
 
 
+class Plugin(unittest.TestCase):
+    """This repository as a Claude Code plugin: its hooks file is what the installer writes."""
+
+    def test_the_plugins_hooks_file_is_in_step_with_the_wiring(self):
+        with open(os.path.join(HOOKS, 'hooks.json'), encoding='utf-8') as f:
+            shipped = json.load(f)
+        self.assertEqual(shipped, install.plugin_hooks(), 'run: python3 hooks/install.py plugin --write')
+
+    def test_a_plugin_hook_is_silent_without_a_workspace(self):
+        for groups in install.plugin_hooks()['hooks'].values():
+            for group in groups:
+                for handler in group['hooks']:
+                    self.assertIn('SPARKY_WORKSPACE', handler['command'])
+                    self.assertIn('${CLAUDE_PLUGIN_ROOT}/hooks/', handler['command'])
+                    self.assertNotIn('/WORKSPACE', handler['command'])
+
+    def test_the_manifest_and_the_marketplace_name_the_same_plugin(self):
+        root = os.path.dirname(HOOKS)
+        with open(os.path.join(root, '.claude-plugin', 'plugin.json'), encoding='utf-8') as f:
+            manifest = json.load(f)
+        with open(os.path.join(root, '.claude-plugin', 'marketplace.json'), encoding='utf-8') as f:
+            market = json.load(f)
+        self.assertEqual([p['name'] for p in market['plugins']], [manifest['name']])
+        self.assertEqual(market['plugins'][0]['source'], './')
+
+
 if __name__ == '__main__':
     unittest.main()

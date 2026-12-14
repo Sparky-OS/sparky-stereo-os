@@ -36,6 +36,8 @@ Redo the recipe on the new main, prove the source is the same, rebuild, and reru
 
 ## A carried Debian source following Debian's new version
 
+When Debian's move already breaks the published edition (its consumers rebuilt against a new upstream release of the source), read [a fork Debian testing overtook](a-fork-debian-overtook.md) first.
+
 Learned on PipeWire, Debian's 1.6.9-2 to 1.6.12-1 with our two patches (queue row 935, 2026-12-04).
 The fork follows Debian testing's version: Debian's packaging kept, the small series on top, the version `DEBIAN+stereo3dN+lc1`, and the i386 twins and the packages pinned to it (here the AAC codec, skill `audio`, references/aac-codec.md) moved in the same round.
 

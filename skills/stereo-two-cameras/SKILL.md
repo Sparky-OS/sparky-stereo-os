@@ -132,6 +132,10 @@ One function gives the separation for its widget and its Qt Quick item alike, `M
 - **Marks on the surface are part of the scene:** the widget's stations are a Marble layer (`surfacePoints`), drawn by `paintStereo()` in each eye at their place on the globe, never a flat overlay over the pair.
 The Plasma side (the declared surface in a widget, the limits on the GUI thread, the traps): [stereo-window-3d-area, a real 3D scene inside a Plasma widget](../stereo-window-3d-area/references/plasma-widget-3d-scene.md).
 
+## Surveying a game for stereo, without building it
+
+Which games have depth, which already draw a pair, where each engine builds its cameras (ioquake3, DarkPlaces, Cube 2, Irrlicht, OpenSceneGraph, SDL and fixed-function OpenGL, wgpu), how to tell parallel axes from toe-in in code and which route follows, with the eight greps, the traps (a grep that reports zero because its flag is an encoding, sound code counted as stereo, an engine's stereo plumbing the game never switches on, a bot wall in front of a forge) and the order to read a project's AI rule: [references/surveying-a-game-for-stereo.md](references/surveying-a-game-for-stereo.md).
+
 ## Reading a web 3D project before it goes on a list
 
 Which licence, which AI position, whether it can be built from source, which stereo field it has (or none) and whether a native program can sit inside the browser are read from the project's own repository, not from its web page: the recipe, the read-only commands and the traps (NOASSERTION, a bulk licence folder, source-available viewers, code search that lags) are in [references/reading-a-web-3d-project.md](references/reading-a-web-3d-project.md).

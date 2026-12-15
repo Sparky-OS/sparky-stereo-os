@@ -7,7 +7,8 @@ Each window is found by its flat colour (rig-edge magenta, rig-across cyan: R, B
 column of that colour in a row, its right side the column after the last one, each the median over the rows, in device pixels.
 Where each side should be is the window's client area from KWin's windows (windows-scene.json, logical pixels) taken through the
 zoom: a logical x shows at -int(P * (z - 1)) + z * x on the whole desktop (proportional tracking, P the pointer), less the left
-side of the output, times the scale.
+side of the output, times the scale; at a fractional scale a side lies on a part of a device pixel (1202 x 1.25 = 1502.5) and a
+flat drawing puts it on the whole pixel half up (1503) before the zoom enlarges it, so that is where it is expected.
 
 - On the 2D output (Virtual-1, one picture): each side's offset from that place is the eye shift the output shows there (0 when
   it shows no eye). rig-across's left part comes from the 3D output's area, its right part from the 2D output's own.
@@ -69,7 +70,9 @@ for c in captures:
         rows = (max(0, int(top)), min(img.shape[0], int(bottom)))
         if rows[1] - rows[0] < 4:
             continue
-        left, right = (tx + z * x - out0) * scale, (tx + z * (x + cw) - out0) * scale
+        # a side drawn flat lands on the whole device pixel nearest it in the scene's picture (half up), then the zoom moves it
+        left = tx * scale + z * np.floor(x * scale + 0.5) - out0 * scale
+        right = tx * scale + z * np.floor((x + cw) * scale + 0.5) - out0 * scale
         width = EYE if c['output'] == 'Virtual-0' else img.shape[1]
         expect = {'left': round(left, 2) if 0 < left < width else None, 'right': round(right, 2) if 0 < right < width else None}
         cols = (max(0, int(left) - 80), min(width, int(right) + 80))

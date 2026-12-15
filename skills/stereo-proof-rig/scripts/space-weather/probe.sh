@@ -1,0 +1,83 @@
+#!/bin/bash
+# SPDX-License-Identifier: MIT
+# The space weather rows' DESKTOP_PROBE (queue row 857), inside the person's real Plasma session once the desktop is up:
+# 1. the person's sparky-stereo-weatherrc (LOOK, SW_ENABLED, SW_LEVEL, SW_METERED, SW_REFRESH), as the Weather Icons page
+#    writes it;
+# 2. the service run as its timer or "Update now" runs it (the rig has no systemd user instance), when FETCH=1 and the
+#    service is installed; with UNMETER_AT=N the stand-in NetworkManager turns unmetered N seconds later and the service
+#    runs again, as its next tick would;
+# 3. Weather Report on the desktop and in the panel with the row's public place chosen (the BBC stand-in answers for it);
+# 4. after AFTER seconds a capture of the screen, every text plasmashell shows (AT-SPI), the service's cache and log.
+# STALL=N: NOAA's stand-in answers after N seconds; the service is started in the background while the shell is asked
+# once a second (shell-calls.txt: time, ok or FAILED, seconds), so the widget's own drawing is measured during the stall.
+set -u
+P=$CASE/probe; mkdir -p "$P"
+qdbus=/usr/lib/qt6/bin/qdbus
+script() { "$qdbus" org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$1"; }
+for i in $(seq 100); do script 'print(desktops().length)' > "$P/ready.txt" 2>&1 && break; sleep 0.2; done
+date -u +%FT%T.%3NZ > "$P/t0.txt"
+{
+	printf '[Weather]\nLook=%s\n[SpaceWeather]\n' "$LOOK"
+	[ -n "${SW_ENABLED:-}" ] && printf 'Enabled=%s\n' "$SW_ENABLED"
+	[ -n "${SW_LEVEL:-}" ] && printf 'Level=%s\n' "$SW_LEVEL"
+	[ -n "${SW_METERED:-}" ] && printf 'Metered=%s\n' "$SW_METERED"
+	[ -n "${SW_REFRESH:-}" ] && printf 'Refresh=%s\n' "$SW_REFRESH"
+} > "$HOME/.config/sparky-stereo-weatherrc"
+cp "$HOME/.config/sparky-stereo-weatherrc" "$P/weatherrc.txt"
+SERVICE=/usr/libexec/sparky-stereo-spaceweather
+fetch() { if [ -x "$SERVICE" ]; then "$SERVICE" "$@" >> "$P/service.txt" 2>&1; echo "exit $? at $(date -u +%T)" >> "$P/service.txt"; else echo "not installed" >> "$P/service.txt"; fi; }
+if [ "${FETCH:-1}" = 1 ] && [ -z "${STALL:-}" ]; then fetch --now; fi
+if [ -n "${UNMETER_AT:-}" ]; then
+	sleep "$UNMETER_AT"; echo unmetered > /run/sw857/nm; sleep 1
+	# the next tick of the timer: nothing asked for, the downloads were due
+	python3 - "$HOME/.cache/sparky-stereo-spaceweather/state.json" <<'PY'
+import json, sys
+p = sys.argv[1]
+try:
+    d = json.load(open(p))
+except OSError:
+    d = {}
+d.pop('next', None)
+json.dump(d, open(p, 'w'))
+PY
+	fetch
+fi
+case "$PLACE" in
+tromso) name='Tromsø' ;; reykjavik) name='Reykjavík' ;; brasilia) name='Brasília' ;; ushuaia) name='Ushuaia' ;; *) name=$PLACE ;;
+esac
+script 'function set(w) { w.currentConfigGroup = ["WeatherStation"]; w.writeConfig("provider", "bbcukmet");
+w.writeConfig("placeInfo", "'"$name"'|sw857-'"$PLACE"'"); w.writeConfig("placeDisplayName", "'"$name"'"); w.writeConfig("automaticLocation", false); w.reloadConfig(); }
+var d = desktops()[0]; var w = d.addWidget("org.kde.plasma.weather", 560, 120, 520, 420); set(w); print("desktop " + w.id);
+var p = panels()[0]; var v = p.addWidget("org.kde.plasma.weather"); set(v); print("panel " + v.id);' > "$P/added.txt" 2>&1
+if [ -n "${STALL:-}" ]; then
+	sleep 6
+	echo "slow:$STALL" > /run/sw857/mode
+	fetch --now &
+	f=$!
+	for i in $(seq $(( STALL + 5 ))); do
+		t=$(date +%s.%N)
+		if timeout 3 "$qdbus" org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript 'print(1)' > /dev/null 2>&1; then r=ok; else r=FAILED; fi
+		printf '%s %s %.3f\n' "$(date -u +%T)" "$r" "$(python3 -c "import time; print(time.time() - $t)")" >> "$P/shell-calls.txt"
+		sleep 1
+	done
+	wait $f
+fi
+sleep "${AFTER:-8}"
+date -u +%FT%T.%3NZ > "$P/t1.txt"
+python3 /rig-scripts/login-splash/shot.py Virtual-0 "$P/screen.png" > "$P/shot.json" 2> "$P/shot-errors.txt"
+python3 /rig-scripts/system-monitor/atspi_dump.py plasmashell "$P/atspi.json" > "$P/atspi.txt" 2>&1
+python3 -c '
+import json, sys
+d = json.load(open(sys.argv[1]))
+seen = []
+for o in d["objects"]:
+    for k in ("name", "text"):
+        v = (o.get(k) or "").strip()
+        if v and o.get("showing") and v not in seen:
+            seen.append(v)
+open(sys.argv[2], "w").write("\n".join(seen) + "\n")' "$P/atspi.json" "$P/texts.txt" 2>> "$P/atspi.txt"
+script 'var out = []; var all = desktops().concat(panels()); for (var i = 0; i < all.length; ++i) { var ws = all[i].widgets("org.kde.plasma.weather"); for (var j = 0; j < ws.length; ++j) { var g = ws[j].geometry; out.push(all[i].formFactor + " " + ws[j].id + " " + g.x + "," + g.y + " " + g.width + "x" + g.height); } } print(out.join("\n"));' > "$P/widgets.txt" 2>&1
+script 'var p = panels()[0]; print(p.location + " " + p.height);' > "$P/panel.txt" 2>&1
+cp -r "$HOME/.cache/sparky-stereo-spaceweather" "$P/cache" 2>/dev/null
+cp "$HOME/.config/plasma-org.kde.plasma.desktop-appletsrc" "$P/appletsrc.txt" 2>/dev/null
+exit 0

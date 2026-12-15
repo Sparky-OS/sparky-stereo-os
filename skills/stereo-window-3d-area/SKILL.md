@@ -195,7 +195,7 @@ Before KWin +stereo3d80 a caption was sunk at the first layer (-2) and dropped t
 ## Zoom and the Magnifier: the enlargement keeps every level
 
 An effect that paints the scene offscreen and enlarges it (Zoom, the Magnifier) enlarges every eye shift with it: on KWin +stereo3d80 a level of -4 showed -8 at 2x and -16 at 4x, and the Magnifier's glass stood at the screen.
-Since +stereo3d81 a `RenderViewport` carries the enlargement (`setStereoMagnification`) and the scene draws each level that many times closer; the Magnifier paints each eye's source at the glass's resolution and stands at the person's popped limit (`[Effect-magnifier] Depth`); Zoom keeps each level to within half the zoom per eye, exact being open (its upscaler reads the picture at the output's resolution).
+Since +stereo3d81 a `RenderViewport` carries the enlargement (`setStereoMagnification`) and the scene draws each level that many times closer; the Magnifier paints each eye's source at the glass's resolution and stands at the person's popped limit (`[Effect-magnifier] Depth`, 0 to 100, default 100); Zoom keeps each level to within half the zoom per eye (measured: 0 px off at 2x, 1 px at 4x; its upscaler reads the picture at the output's resolution), and beside a 2D output each output draws the other's area for its own eye, so the 2D one shows no eye shift.
 [Where each eye's translation is applied, why the offscreen picture multiplied it, the fix, the autotest and the rig rows (`stereo-proof-rig/scripts/zoom-magnifier/`), and the traps](references/zoom-and-magnifier.md) (queue row 824).
 
 ## Lessons from the lanes, October to November 2026

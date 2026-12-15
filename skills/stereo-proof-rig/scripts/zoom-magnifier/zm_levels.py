@@ -141,6 +141,23 @@ for c in captures:
             if m:
                 el[name] = m
 
+        # each eye's own edges: the enlargement is the same in both eyes (the active window's width), and a pan moves both alike
+        def columns(eye, rgb, f):
+            if not f:
+                return None
+            y0, y1 = int(max(0, zy(f[1] + 0.25 * f[3]))), int(min(h, zy(f[1] + 0.85 * f[3])))
+            if y1 - y0 < 8:
+                return None
+            mask = (np.abs(eye[y0:y1] - np.array(rgb)) <= 40).all(axis=2)
+            cols = np.where(mask.sum(axis=0) >= 8)[0]
+            if not len(cols):
+                return None
+            return [int(cols[0]), int(cols[-1])]
+
+        for name, rgb, f in (('active-columns', (0, 200, 0), green), ('inactive-1-columns', (0, 0, 255), blue)):
+            lc, rc = columns(left, rgb, f), columns(right, rgb, f)
+            if lc and rc:
+                el[name] = {'left_eye': lc, 'right_eye': rc, 'widths': [lc[1] - lc[0] + 1, rc[1] - rc[0] + 1]}
         edge('inactive-1', blue, 'right')
         edge('active', green, 'left')
         edge('inactive-2', orange, 'right')

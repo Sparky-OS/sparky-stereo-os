@@ -16,6 +16,9 @@
 #              active one (the glass over that window's edge), moved 20 to the right, and on the active window's left side
 #   2d-zoom, 2d-mag   zoom and mag's captures at P1 (2x) on an output that does not show 3D
 #   mixed-zoom, mixed-mag   a 3D output and a 2D output beside it: the effect at 2x with the pointer on the 2D output, then on the 3D one
+#   beside-zoom   the same two outputs, the three windows and two more of the pile: a magenta one near the 3D output's right side
+#              and a cyan one across both outputs; 1x, then 2x and 4x with the pointer on the 3D output (P1: the 2D output shows
+#              the magenta window and, at 2x, the cyan one) and on the 2D output (PB: the 3D output shows the cyan window whole)
 set -u
 export WAYLAND_DISPLAY=wayland-0 QT_QPA_PLATFORM=wayland
 R=/rig-scripts
@@ -158,6 +161,24 @@ mag)
 		pointer "$p1x" "$p1y"; shortcut view_zoom_in; zoom=2
 		pointer "$p1x" "$p1y"; shot z2-p1
 	fi ;;
+beside-zoom)
+	three
+	start python3 $R/caption-overlay/rig_clients.py window rig-edge 255 0 255 400 300
+	sleep 1.5
+	start python3 $R/caption-overlay/rig_clients.py window rig-across 0 255 255 400 300
+	sleep 2
+	# the active window raised again over the two new ones, which stand in the pile behind it
+	place_js rig-inactive-1 0.28 0.30 0.16 0.30 rig-inactive-2 0.08 0.12 0.12 0.15 rig-active 0.56 0.30 0.16 0.30 \
+		rig-edge 0.78 0.38 0.08 0.16 rig-across 0.94 0.40 0.1225 0.18
+	sleep 1.5
+	windows scene
+	pbx=$(px "$lw" 1.1458); pby=$((lh / 2))
+	pointer "$p1x" "$p1y"; shot z1-p1
+	for step in 2 4; do
+		shortcut view_zoom_in; zoom=$step
+		pointer "$p1x" "$p1y"; shot "z$step-p1"
+		pointer "$pbx" "$pby"; shot "z$step-pb"
+	done ;;
 2d-mag|mixed-mag)
 	three
 	windows scene

@@ -63,6 +63,15 @@ A `contrib-<project>` skill declares the packages that make it relevant (`metada
 - **Find the right person in the project's own records:** who wrote and keeps the code (its git history, metadata, maintainers file), not a guess. For a theme, its metadata names the author.
 - **Get every fact about people exact:** names, roles and companies from their own pages. A wrong title in a first note costs more than a missing one.
 - **Check the project's stance on AI** before choosing between a proposal, an issue only, or keeping the work in our fork.
+- **Read how the project itself records AI help, in its commits.**
+  A project with no written rule often shows its practice in its history: `git log -100 --format=%b | grep -i -E '^(co-authored-by|assisted-by|generated-by):' | sort | uniq -c`.
+  Where its own maintainers' commits carry such a line, our commit carries the same kind of line, naming the model that actually did the work; where they carry none and no rule asks, it is `Assisted-by: MODEL`.
+  The opening post's one sentence then stays general (made with AI partners, checked and answered for by the person), since the commit names the model.
+
+  **Symptom:** a change ready for a project whose maintainers put `Co-authored-by: Cursor` on a third of their commits had no record of assistance in its own commit, and its text said "the project states no rule on AI".
+  **Cause:** only the rule files were read (README, CONTRIBUTING, the agent instructions); the brief said "no tool trailer unless the project's rules ask for one".
+  **Fix:** the trailer added in the project's own form; the tree compared equal to the tested one; the fork's CI run again on the new hash, since an amended message is a new commit.
+  **How found:** Daniel asked for a provenance review before the first issue was opened; the project's last sixty commits were then read for trailers (Halogen, row 860).
 - **Some projects refuse AI work outright, reports included.** XScreenSaver 6.17 ships an `AGENTS.md` saying it "does not want AI contributions of any kind", and its author's site turns robots away; send nothing there. A bug in the version a distribution carries goes to that distribution's tracker, which for Debian's XScreenSaver is also what its packaging asks.
 - **Read the project's reporting rules before the report.**
   The practical guide ([Securing Open Source in the Age of AI](https://openssf.org/resources/securing-open-source-in-the-age-of-ai-a-practical-guide/), OpenSSF with CNCF, May 2026), "Respect the Reporting Guidelines of the Project", asks to "learn about the community to identify the right people and formats for reporting", and adds that random "drive-bys" are not welcome, above all at the scale AI tools make possible.

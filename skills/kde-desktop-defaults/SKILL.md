@@ -177,6 +177,11 @@ GeoClue answers a Plasma program only while an agent of the session is registere
 A test gives GeoClue a known public place without GPS hardware (the static file, NMEA sentences through its socket or through Avahi, its IP source answered by a stand-in) and reads what a widget does with it: [a known position for GeoClue without hardware](references/geoclue-known-position.md), with the accuracy GeoClue reports for each source, what Qt Positioning's plugins pass on and what a widget cannot tell (queue row 796).
 A computer without a receiver gets a real fix from a paired phone through KDE Connect's geolocation plugin (Daniels Šatcs's merge request 1032, carried): the plugin's parts and port, how GeoClue takes the sentences, what the edition says when the sharing does not work, a stand-in phone that pairs inside a rig, the rows and the traps: [a phone's location for the desktop through KDE Connect](references/phone-location-through-kde-connect.md) (queue row 797).
 
+## Live public data behind an icon
+
+An icon that says something live (the Sun's flares, an aurora over the person's place) reads a cache that one small service fills from a public feed; the terms, cadence, size, conditional requests and the lookup of a place in a downloaded grid, without sending the place, were measured for NOAA and NASA space weather (queue row 857, study only).
+[Reading a feed's terms and cadence, the measured facts of 2026-12-15, the place-without-sending method, the metered and offline rules, the traps](references/live-public-data-behind-an-icon.md).
+
 ## The panel's opacity
 
 Every default layout of the edition's looks makes its panels translucent, a panel the person adds takes the look's default (`[Desktop][org.kde.plasma.desktop][Panel] Opacity` in its defaults, read by the edition's plasma-workspace), and an account whose panel opacity was never set gets it once through a one-time update of Plasma's desktop shell; every look's Plasma style offers the panel settings' Opacity choice (Adaptive, Opaque, Translucent), which a style without `[AdaptiveTransparency] enabled=true` turns off.

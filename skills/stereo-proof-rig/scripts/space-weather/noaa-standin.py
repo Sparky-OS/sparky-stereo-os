@@ -11,6 +11,9 @@ study's samples, so no test ever reaches the agency. CONTROL_DIR/mode picks the 
   slow:N     the answer after N seconds
   html       200 with an HTML page instead of JSON
   south      fresh, with the four cells around Ushuaia (54.8 S, 68.3 W) set to 40: a southern value
+CONTROL_DIR/xray, when present, holds "CLASS AGE": the X-ray file then says that class (current_class) measured AGE minutes
+before the request (time_tag), for the Sun's states (B quiet, C active, M flaring while fresh); without it the sample's
+class B3.5, measured now.
 A matching If-None-Match or If-Modified-Since gets 304 with no body. Every request is one JSON line in
 CONTROL_DIR/requests.jsonl: time, client address, method, path, HTTP version, every header, the answer's status and
 bytes on the wire.
@@ -57,14 +60,25 @@ def generation():
 		return ''
 
 
+def xray():
+	try:
+		cls, age = open(os.path.join(CONTROL, 'xray')).read().split()
+		return cls, int(age)
+	except (OSError, ValueError):
+		return None
+
+
 def body_for(kind, current):
 	now = datetime.now(timezone.utc).replace(second=0, microsecond=0)
-	key = (kind, current, generation())
+	key = (kind, current, generation(), xray() if kind == 'flare' else None)
 	with lock:
 		if key not in bodies:
 			if kind == 'flare':
 				data = json.loads(FLARE)
 				data[0]['time_tag'] = iso(now)
+				if xray():
+					data[0]['current_class'] = xray()[0]
+					data[0]['time_tag'] = iso(now - timedelta(minutes=xray()[1]))
 				body = json.dumps(data).encode()
 			elif current == 'sample':
 				body = GRID

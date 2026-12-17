@@ -1,8 +1,8 @@
 #!/bin/bash
 # SPDX-License-Identifier: MIT
 # The space weather rows' DESKTOP_PROBE (queue row 857), inside the person's real Plasma session once the desktop is up:
-# 1. the person's sparky-stereo-weatherrc (LOOK, SW_ENABLED, SW_LEVEL, SW_METERED, SW_REFRESH), as the Weather Icons page
-#    writes it;
+# 1. the person's sparky-stereo-weatherrc (LOOK, PANEL_ICON, SW_ENABLED, SW_SUN, SW_LEVEL, SW_METERED, SW_REFRESH), as the
+#    Weather Icons page writes it;
 # 2. the service run as its timer or "Update now" runs it (the rig has no systemd user instance), when FETCH=1 and the
 #    service is installed; with UNMETER_AT=N the stand-in NetworkManager turns unmetered N seconds later and the service
 #    runs again, as its next tick would; with METER_AFTER=1 it turns metered after the first download and "Update now" runs;
@@ -24,8 +24,11 @@ script() { "$qdbus" org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluat
 for i in $(seq 100); do script 'print(desktops().length)' > "$P/ready.txt" 2>&1 && break; sleep 0.2; done
 date -u +%FT%T.%3NZ > "$P/t0.txt"
 {
-	printf '[Weather]\nLook=%s\n[SpaceWeather]\n' "$LOOK"
+	printf '[Weather]\nLook=%s\n' "$LOOK"
+	[ -n "${PANEL_ICON:-}" ] && printf 'PanelIcon=%s\n' "$PANEL_ICON"
+	printf '[SpaceWeather]\n'
 	[ -n "${SW_ENABLED:-}" ] && printf 'Enabled=%s\n' "$SW_ENABLED"
+	[ -n "${SW_SUN:-}" ] && printf 'Sun=%s\n' "$SW_SUN"
 	[ -n "${SW_LEVEL:-}" ] && printf 'Level=%s\n' "$SW_LEVEL"
 	[ -n "${SW_METERED:-}" ] && printf 'Metered=%s\n' "$SW_METERED"
 	[ -n "${SW_REFRESH:-}" ] && printf 'Refresh=%s\n' "$SW_REFRESH"

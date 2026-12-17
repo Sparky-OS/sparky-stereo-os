@@ -1,7 +1,7 @@
 #!/bin/bash
 # SPDX-License-Identifier: MIT
 # Inside the rig container, as root: the system bus with the stand-in NetworkManager (NM=unmetered|metered|offline|none), NOAA's
-# host on 127.0.0.1 (NOAA_MODE: noaa-standin.py's modes), the BBC's on 127.0.0.2 (PLACE, CONDITION, WHEN), one test
+# host on 127.0.0.1 (NOAA_MODE: noaa-standin.py's modes; XRAY="CLASS AGE"), the BBC's on 127.0.0.2 (PLACE, CONDITION, WHEN), one test
 # authority for both, a default route so Qt says the network is up, then the person's login with probe.sh.
 set -uo pipefail
 OUT=/case
@@ -24,6 +24,8 @@ cp "$d/ca.crt" /usr/local/share/ca-certificates/sw857-rig.crt
 update-ca-certificates > /dev/null 2>&1
 printf '127.0.0.1 services.swpc.noaa.gov\n127.0.0.2 weather-broker-cdn.api.bbci.co.uk open.live.bbc.co.uk\n' >> /etc/hosts
 echo "${NOAA_MODE:-fresh}" > /run/sw857/mode && chmod 666 /run/sw857/mode
+# XRAY="CLASS AGE": the X-ray class NOAA's stand-in reports, measured AGE minutes ago (the Sun's states)
+if [ -n "${XRAY:-}" ]; then echo "$XRAY" > /run/sw857/xray && chmod 666 /run/sw857/xray; fi
 python3 -I /rig/noaa-standin.py /pkgtests/fixtures /run/sw857 "$d/leaf.crt" "$d/leaf.key" > "$OUT/sys/noaa-standin.log" 2>&1 &
 python3 -I /rig/bbc-synth.py "$d/leaf.crt" "$d/leaf.key" "$OUT/sys/bbc-requests.jsonl" "$d/bbc-ready" "${PLACE:-tromso}" "${CONDITION:-Clear Sky}" "${WHEN:-night}" > "$OUT/sys/bbc-synth.log" 2>&1 &
 for i in $(seq 50); do [ -e "$d/bbc-ready" ] && [ -e /run/sw857/standin-ready ] && break; sleep 0.1; done
@@ -46,6 +48,7 @@ setpriv --reuid=1000 --regid=1000 "${groups[@]}" --reset-env -- env \
 	CASE="$CASE" DESKTOP_PROBE=/rig/probe.sh NOSHOT=1 MODES="${MODES:-2d}" SETTLE="${SETTLE:-2}" LOGIN_LANG="${LOGIN_LANG:-C.UTF-8}" \
 	LIBGL_ALWAYS_SOFTWARE=1 ${__EGL_VENDOR_LIBRARY_FILENAMES:+__EGL_VENDOR_LIBRARY_FILENAMES=$__EGL_VENDOR_LIBRARY_FILENAMES} \
 	QT_LINUX_ACCESSIBILITY_ALWAYS_ON=1 PLACE="${PLACE:-tromso}" LOOK="${LOOK:-RealWeather}" SW_ENABLED="${SW_ENABLED:-}" \
+	SW_SUN="${SW_SUN:-}" PANEL_ICON="${PANEL_ICON:-}" \
 	SW_LEVEL="${SW_LEVEL:-}" SW_METERED="${SW_METERED:-}" SW_REFRESH="${SW_REFRESH:-}" FETCH="${FETCH:-1}" STALL="${STALL:-}" \
 	AFTER="${AFTER:-8}" UNMETER_AT="${UNMETER_AT:-}" METER_AFTER="${METER_AFTER:-}" PAGE="${PAGE:-0}" PAGE_WAIT="${PAGE_WAIT:-8}" \
 	HOVER="${HOVER:-0}" HOVER_AT="${HOVER_AT:-}" HOVER_MS="${HOVER_MS:-}" PAGE_ACTION="${PAGE_ACTION:-}" \

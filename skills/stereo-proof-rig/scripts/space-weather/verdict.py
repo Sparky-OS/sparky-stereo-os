@@ -10,6 +10,10 @@ EXPECT (a '+' stands for a space):
   sd=switch-on       after the page's action: StartUnit on the timer, then a run of the service that exits 0
   sd=button          after the page's action: StartUnit on the service by the page, then a run that exits 0
   requests-after=N   NOAA's stand-in answered exactly N requests after the page's action
+  icon=NAME          the best match at the widget's place is NAME (RMS below 8) in every eye, desktop and panel; on a 3D
+                     output both eyes find NAME's own views at the same position, so the pair's separation is unchanged
+  desktop=NAME, panel=NAME   the same for one region
+  tip=WORDS          the panel icon's tooltip, read during the hover, holds WORDS
 """
 import json
 import os
@@ -43,6 +47,30 @@ def aurora(suffix):
 	return seen
 
 
+def icon(region, name):
+	rows = [json.loads(l) for l in (lines(os.path.join(P, 'match-%s.jsonl' % region)) or []) if l.startswith('{"name')]
+	eyes = sorted({r['eye'] for r in rows})
+	if not eyes:
+		return ['%s: no capture matched' % region], []
+	bad, seen, pos = [], [], {}
+	for eye in eyes:
+		mine = [r for r in rows if r['eye'] == eye]
+		top = min(mine, key=lambda r: r['rms'])
+		own = min((r for r in mine if r['name'] == name), key=lambda r: r['rms'], default=None)
+		other = min((r['rms'] for r in mine if r['name'] != top['name']), default=None)
+		seen.append('%s/%s %s %dpx rms %.2f (next %s)' % (region, eye, top['name'], top['size'], top['rms'], 'n/a' if other is None else '%.2f' % other))
+		if top['name'] != name or top['rms'] >= 8:
+			bad.append('%s/%s shows %s (rms %.2f), not %s' % (region, eye, top['name'], top['rms'], name))
+		if own:
+			pos[eye] = (own['x'], own['y'], own['size'])
+	if 'left' in pos and 'right' in pos:
+		dx, dy = pos['right'][0] - pos['left'][0], pos['right'][1] - pos['left'][1]
+		seen.append('%s eyes at the same place: dx %d dy %d' % (region, dx, dy))
+		if dx or dy or pos['left'][2] != pos['right'][2]:
+			bad.append('%s: %s found %d px apart between the eyes (its own pair would be at 0)' % (region, name, dx))
+	return bad, seen
+
+
 action_t0 = lines(os.path.join(P, 'action-t0.txt'))
 action_t0 = when(action_t0[0]) if action_t0 else None
 calls = [json.loads(l) for l in (lines(os.path.join(P, 'systemd.jsonl')) or [])]
@@ -58,6 +86,17 @@ for item in expect:
 		facts.append('%s %s' % (key, ' '.join('%s:%s' % (k, 'n/a' if v is None else round(v, 2)) for k, v in sorted(seen.items()))))
 		if (value == 'yes') != all(shown.values()) or (value == 'no' and any(shown.values())):
 			bad.append('%s=%s, aurora RMS %s' % (key, value, seen))
+	elif key in ('icon', 'desktop', 'panel'):
+		for region in (('desktop', 'panel') if key == 'icon' else (key,)):
+			b, f = icon(region, value)
+			bad += b
+			facts += f
+	elif key == 'tip':
+		texts = lines(os.path.join(P, 'hover-texts.txt')) or []
+		if not any(value in t for t in texts):
+			bad.append('tooltip missing: %s' % value)
+		else:
+			facts.append('tooltip "%s"' % value)
 	elif key in ('text', 'textafter'):
 		texts = lines(os.path.join(P, 'page-texts.txt' if key == 'text' else 'page-texts-after.txt')) or []
 		if not any(value in t for t in texts):

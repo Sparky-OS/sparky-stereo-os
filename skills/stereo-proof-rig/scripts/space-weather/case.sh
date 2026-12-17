@@ -5,12 +5,14 @@
 # the study's samples, the BBC's weather broker answered for a public place), then the person's startplasma-wayland login
 # with probe.sh. A core limit of exactly 1 suppresses the piped core helper (stereo-proof-rig, the crash trap).
 # Env: PKG_TESTS (the sparky-stereo-spaceweather source's tests folder: noaa-standin.py and the fixtures), RIG_SCRIPTS
-# (default ..), CARD=amd|nvidia|none, ROWS_UTC, CONTAINER_IDS, CASE_TIMEOUT (default 240), NAME_PREFIX.
+# (default ..), CARD=amd|nvidia|none, ROWS_UTC, CONTAINER_IDS, CASE_TIMEOUT (default 240), NAME_PREFIX, RIG_BIN.
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 RIG=${RIG_SCRIPTS:-$(cd "$HERE/.." && pwd)}
 IMG=$1; OUT=$(mkdir -p "$2" && cd "$2" && pwd); shift 2
 envs=(); for kv in "$@"; do envs+=(-e "$kv"); done
+# RIG_BIN: a folder with fakeinput (../build-fakeinput.sh), mounted as /rig-bin for the HOVER rows
+bin=(); if [ -n "${RIG_BIN:-}" ]; then bin=(--mount "type=bind,src=$RIG_BIN,dst=/rig-bin,readonly"); fi
 gpu=()
 case "${CARD:-amd}" in
 amd) node=/dev/dri/renderD128; gpu=(--device "$node" --group-add "$(stat -c %g "$node")" -e "RENDER_GID=$(stat -c %g "$node")") ;;
@@ -23,7 +25,7 @@ status=0
 docker run --name "$name" --pull=never --ulimit core=1 --network none --cap-add SYS_NICE --cap-add NET_ADMIN --cpus 4 \
 	"${gpu[@]}" --mount "type=bind,src=$HERE,dst=/rig,readonly" --mount "type=bind,src=$RIG,dst=/rig-scripts,readonly" \
 	--mount "type=bind,src=${PKG_TESTS:?the sparky-stereo-spaceweather tests folder},dst=/pkgtests,readonly" \
-	--mount "type=bind,src=$OUT,dst=/case" "${envs[@]}" "$IMG" timeout "${CASE_TIMEOUT:-240}" bash /rig/root.sh > "$OUT/container.log" 2>&1 || status=$?
+	--mount "type=bind,src=$OUT,dst=/case" "${bin[@]}" "${envs[@]}" "$IMG" timeout "${CASE_TIMEOUT:-240}" bash /rig/root.sh > "$OUT/container.log" 2>&1 || status=$?
 end=$(date -u +%FT%TZ)
 if [ -n "${CONTAINER_IDS:-}" ]; then docker inspect -f '{{.Id}}' "$name" >> "$CONTAINER_IDS" 2>/dev/null || true; fi
 docker rm "$name" > /dev/null 2>&1 || true

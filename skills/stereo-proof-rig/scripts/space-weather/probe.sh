@@ -80,6 +80,35 @@ for o in d["objects"]:
 open(sys.argv[2], "w").write("\n".join(seen) + "\n")' "$P/atspi.json" "$P/texts.txt" 2>> "$P/atspi.txt"
 script 'var out = []; var all = desktops().concat(panels()); for (var i = 0; i < all.length; ++i) { var ws = all[i].widgets("org.kde.plasma.weather"); for (var j = 0; j < ws.length; ++j) { var g = ws[j].geometry; out.push(all[i].formFactor + " " + ws[j].id + " " + g.x + "," + g.y + " " + g.width + "x" + g.height); } } print(out.join("\n"));' > "$P/widgets.txt" 2>&1
 script 'var p = panels()[0]; print(p.location + " " + p.height);' > "$P/panel.txt" 2>&1
+# which card drew: KWin's own renderer lines
+"$qdbus" org.kde.KWin /KWin org.kde.KWin.supportInformation 2>/dev/null | grep -i -E '^(OpenGL (vendor|renderer|version) string|Compositing Type|Platform)' > "$P/kwin-renderer.txt"
+# HOVER=1: the panel icon's loop. The pointer rests on an empty stretch of the panel, moves onto the icon (HOVER_AT, logical pixels)
+# without a button, stays HOVER_MS and leaves; two captures at rest, six during the hover, the tooltip's texts, one after.
+# Needs /rig-bin/fakeinput (../build-fakeinput.sh) and one connected client for the whole hover.
+if [ "${HOVER:-0}" = 1 ] && [ -x /rig-bin/fakeinput ]; then
+	read -r hx hy <<< "${HOVER_AT:-1891 1052}"
+	shot() { echo "$1 start $(date -u +%T.%3N)" >> "$P/hover-times.txt"; python3 /rig-scripts/login-splash/shot.py Virtual-0 "$P/$1.png" >> "$P/hover-shots.jsonl" 2>> "$P/shot-errors.txt"; echo "$1 end $(date -u +%T.%3N)" >> "$P/hover-times.txt"; }
+	echo "input start $(date -u +%T.%3N)" > "$P/hover-times.txt"
+	# the resting point is an empty stretch of the panel (the clock beside the icon opens a tooltip of its own)
+	WAYLAND_DISPLAY=wayland-0 /rig-bin/fakeinput "m:$((hx - 900)),$hy" s:3000 "m:$hx,$hy" "s:${HOVER_MS:-8000}" "m:$((hx - 900)),$hy" s:2500 > "$P/hover-input.txt" 2>&1 &
+	h=$!
+	sleep 0.4; shot rest-1; sleep 0.2; shot rest-2
+	sleep 2.8
+	for k in 1 2 3 4 5 6; do shot "hover-$k"; sleep 0.3; done
+	python3 /rig-scripts/system-monitor/atspi_dump.py plasmashell "$P/hover-atspi.json" > "$P/hover-atspi.txt" 2>&1
+	python3 -c '
+import json, sys
+d = json.load(open(sys.argv[1]))
+seen = []
+for o in d["objects"]:
+    for k in ("name", "text"):
+        v = (o.get(k) or "").strip()
+        if v and o.get("showing") and v not in seen:
+            seen.append(v)
+open(sys.argv[2], "w").write("\n".join(seen) + "\n")' "$P/hover-atspi.json" "$P/hover-texts.txt" 2>> "$P/hover-atspi.txt"
+	wait "$h"
+	shot leave
+fi
 # PAGE=1: the Weather Icons page opened as a person opens it, its texts read through AT-SPI
 if [ "${PAGE:-0}" = 1 ]; then
 	WAYLAND_DISPLAY=wayland-0 QT_QPA_PLATFORM=wayland kcmshell6 kcm_sparkystereo_weather > "$P/page.log" 2>&1 &

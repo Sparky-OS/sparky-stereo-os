@@ -1,6 +1,6 @@
 #!/bin/bash
 # SPDX-License-Identifier: MIT
-# Inside the rig container, as root: the system bus with the stand-in NetworkManager (NM=unmetered|metered|offline), NOAA's
+# Inside the rig container, as root: the system bus with the stand-in NetworkManager (NM=unmetered|metered|offline|none), NOAA's
 # host on 127.0.0.1 (NOAA_MODE: noaa-standin.py's modes), the BBC's on 127.0.0.2 (PLACE, CONDITION, WHEN), one test
 # authority for both, a default route so Qt says the network is up, then the person's login with probe.sh.
 set -uo pipefail
@@ -13,7 +13,8 @@ cat > /etc/dbus-1/system.d/sw857-standins.conf <<'XML'
 XML
 dbus-daemon --system --fork --nopidfile
 echo "${NM:-unmetered}" > /run/sw857/nm && chmod 666 /run/sw857/nm
-python3 -I /rig/fake-nm.py /run/sw857/nm > "$OUT/sys/fake-nm.log" 2>&1 &
+# NM=none: no NetworkManager on the bus at all (a computer without it)
+[ "${NM:-unmetered}" = none ] || python3 -I /rig/fake-nm.py /run/sw857/nm > "$OUT/sys/fake-nm.log" 2>&1 &
 d=$(mktemp -d)
 openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj "/CN=sw857 rig test authority" -keyout "$d/ca.key" -out "$d/ca.crt" > /dev/null 2>&1
 openssl req -newkey rsa:2048 -nodes -subj "/CN=services.swpc.noaa.gov" -keyout "$d/leaf.key" -out "$d/leaf.csr" > /dev/null 2>&1
@@ -47,6 +48,7 @@ setpriv --reuid=1000 --regid=1000 "${groups[@]}" --reset-env -- env \
 	QT_LINUX_ACCESSIBILITY_ALWAYS_ON=1 PLACE="${PLACE:-tromso}" LOOK="${LOOK:-RealWeather}" SW_ENABLED="${SW_ENABLED:-}" \
 	SW_LEVEL="${SW_LEVEL:-}" SW_METERED="${SW_METERED:-}" SW_REFRESH="${SW_REFRESH:-}" FETCH="${FETCH:-1}" STALL="${STALL:-}" \
 	AFTER="${AFTER:-8}" UNMETER_AT="${UNMETER_AT:-}" PAGE="${PAGE:-0}" PAGE_WAIT="${PAGE_WAIT:-8}" \
+	HOVER="${HOVER:-0}" HOVER_AT="${HOVER_AT:-}" HOVER_MS="${HOVER_MS:-}" \
 	bash /rig-scripts/login-splash/login.sh || status=$?
 cp /run/sw857/requests.jsonl "$OUT/sys/noaa-requests.jsonl" 2>/dev/null
 chown -R 1000:1000 "$OUT"

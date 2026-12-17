@@ -569,6 +569,25 @@ A tax authority's program is the maker's own file that changes every year (a new
   Where the file system refuses the exchange, two renames with `-T` in direct sequence, the signals held, the old one going back if the second fails.
   **How found** Reading the first fix's cut-off rows.
   What was tried: overlayfs (all three images), see the report for the others.
+- **Symptom** Where the exchange is refused, the first of the two renames fails and the script says "The new edition took the place of the earlier one" and "Installed".
+  **Cause** `mv -T OLD previous && { …; }` followed by the next line: when the first `mv` fails nothing stops the script.
+  **Fix** Each rename is tested on its own: the first failing says that the new edition could not be moved into place and that the earlier one is as it was, and exits 1.
+  **How found** The main session's reading of the continuation-2 code; red with a wrapper first in the person's PATH that makes that `mv` fail.
+- **Symptom** The two-rename path cut between the renames (SIGKILL, power), or its give-back rename failing too, loses the working edition.
+  **Cause** The working edition is then in the work folder as `previous` and the year has no folder; the exit trap, `TemporaryDirectory` or the next install deletes the work folder.
+  **Fix** A failed give-back keeps the work folder and the sentence names its path.
+  Before any work folder is deleted under the lock, install and removal put a `previous` whose year has no folder back in its place, with its menu entry.
+  Nothing else of the old `recover` returns.
+  **How found** The main session's reading; red with a SIGKILL between the renames in both trees, then the next install.
+- **Symptom** Two app centers on one machine do not see each other.
+  **Cause** Our package depends on SparkyLinux's app center, so both install into the same folder: one wrote the record as JSON, the other as key=value lines (the shell runs a record to read it), and the lock and work-folder names differed.
+  **Fix** One record (`.aptus-receita`, key=value, read as text), one lock (`.aptus-lock`) and one work-folder name (`.aptus.*`) for both.
+  **How found** The main session's reading; an install by one, then `installed`, reinstall and removal by the other, in both directions.
+- **Symptom** A process the maker's installer leaves behind keeps the lock.
+  **Cause** In a shell the lock descriptor (9) is inherited by every child, so an orphaned installer holds the lock after the script was killed.
+  **Fix** Descriptor 9 is closed (`9>&-`) for the installer, the downloads, the Java test and `ldd`.
+  In Python the descriptor is not inherited (`os.open` is close-on-exec and `subprocess` closes descriptors); a unit test leaves a child behind and takes the lock again.
+  **How found** The main session's reading; red with a background `sleep` started by the installer and the script killed.
 - **Symptom** Two installs or an install and a removal at once.
   **Fix** `flock -n` on a file in the base folder: the second says that another installation is running and changes nothing; the lock file's inode is compared with the path's after the lock, and the file goes with an empty base folder.
   A work folder left by a killed run (about 400 MB) is deleted by the next install, under the lock.

@@ -10,7 +10,7 @@ It appears with `gfx.webrender.compositor` on (the edition's default) on Wayland
 3. For that draw `compute_external_surface_dependencies` called `resolve_image(..., is_composited = true)` for every surface, so `wr_renderer_lock_external_image` took the Wayland branch added by Mozilla's Bug 1959975, `Lock(channel, nullptr)`: no GL context, texture 0. The surface is filled from texture 0: black for RGB, green for YUV (the same lock that was the green video of ORDER 471).
 4. Past that, Wayland has no request for a sampling filter: `NativeLayerWayland::SetSamplingFilter` only stores it, so a surface the compositor scales is scaled with the compositor's own filter, never nearest.
 
-## The fix (Sparky-OS/waterfox branch order482)
+## The fix (Sparky-OS/stereo-waterfox branch order482)
 
 - `compute_external_surface_dependencies` resolves for direct compositing only when the surface has an external image attached.
 - `CompositorCapabilities::supports_sampling_filter`, false for the Wayland native compositor (`RenderCompositorNative::GetCompositorCapabilities`): a pixelated image that is scaled on its way to the screen is not promoted (`SamplingFilterUnsupported`), so WebRender draws it in the tiles with `GL_NEAREST`. Unscaled, it is still promoted.

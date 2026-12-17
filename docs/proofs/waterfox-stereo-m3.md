@@ -36,5 +36,5 @@ The full results, the before and after sheets for every case, and the protocol l
 
 ## The code and the package
 
-- The browser's branch: [Sparky-OS/waterfox, `stereo3d`](https://github.com/Sparky-OS/waterfox/tree/stereo3d), and its packaging: [`stereo3d-packaging`](https://github.com/Sparky-OS/waterfox/tree/stereo3d-packaging).
+- The browser's branch: [Sparky-OS/stereo-waterfox, `stereo3d`](https://github.com/Sparky-OS/stereo-waterfox/tree/stereo3d), and its packaging: [`stereo3d-packaging`](https://github.com/Sparky-OS/stereo-waterfox/tree/stereo3d-packaging).
 - Package: sparky-stereo-browser 6.7.5-0+stereo3d3.

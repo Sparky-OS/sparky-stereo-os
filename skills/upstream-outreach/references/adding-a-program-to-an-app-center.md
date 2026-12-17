@@ -550,10 +550,49 @@ A tax authority's program is the maker's own file that changes every year (a new
   **Fix** A sentence of its own naming the host, the code and the hour from `Retry-After` or `X-RateLimit-Reset` ("that is the host's limit, not a missing release"). Proved with a TLS stand-in for the host (a CA of the rig added only inside the container).
 - **Symptom** gov.br's `resolveuid` links (the installation instructions' PDF) answer 403 to a generic client.
   **Fix** Not worked around: the PDF was not read, and the card does not claim anything from it. The installer's own behaviour was measured instead.
-- **Symptom** A person with a working program (the year of a tax return, in the filing season) reinstalls it and the new edition does not start; both trees had deleted the working one before the first answer, so nothing was left.
-  **Cause** The swap renamed the old folder aside and deleted it right after the new one was in place, and the failure path removed only the new one; and the old folder sat in the run's own temporary folder, which the exit trap (or the person closing the terminal between the two renames) deletes.
-  **Fix** The working edition is put aside under a name beside the folder (`.aptus-previous-<year>`, not in the temporary folder) and deleted only after the new edition's first answer passed; a failed answer, a failed move, SIGTERM or the terminal closing puts it back with its mark and menu entry and the sentence says the earlier one was kept; a killed process (SIGKILL, power) is recovered by the next call of the tool (the report action in the SparkyLinux tree, constructing the maker in ours), unless a live pid in `.aptus-busy` says an install is still running. Red first on the milestone's own commits: a unit test (a second install of the same year whose Java exits 7) and a window row with a stand-in installer that is the real program's tree (so SERPRO's signature still verifies) with its `jre/bin/java` replaced by a stub.
-  **How found** The brief's continuation read both swap paths; the milestone's proofs had only ever installed over nothing.
+- **Symptom** A person with a working program (the year of a tax return, in the filing season) reinstalls it and the new edition does not start, and nothing is left.
+  **Cause** Both trees swapped first and tested after: the old folder was moved aside and the new one put in its place before the new Java had answered, so any failure had to undo a swap.
+  **Fix** Test first, swap last.
+  The new edition is installed in the work folder beside the base folder, and its signature is checked there.
+  Its own Java is run there (`java -Djava.awt.headless=true -version`) and the libraries of its window are looked up there (`ldd` on `libawt_xawt.so`).
+  Only then does it take its place, and a failure before that leaves the person's program untouched, so the sentence is only that nothing was changed, and it is true.
+  The same Java answers in the work folder and after the move (the install4j folder runs from any place; measured).
+  **How found** The first fix of this trap (continuation 1) put the old folder aside and had an undo and a recover; the main session's review and an independent reviewer found the holes in that undo, which the first fix had created.
+  Cut while the old folder was deleted, the next call took the half-deleted aside folder (its mark still in it) for a working edition and put it over the good new one.
+  Two installs at once deleted each other's aside folder and busy file, and `mv` onto an existing folder puts one inside the other and returns 0.
+  A busy pid reused after a reboot stopped the recovery.
+  The sentence "the earlier edition is back" was printed before it was.
+  Red first, on those commits: a unit test and a row for each case, then the same rows green.
+- **Symptom** Two things must change places and a cut between two renames loses one.
+  **Cause** Two renames are two kernel calls.
+  **Fix** `mv --exchange -T NEW OLD` (coreutils 9.5 or newer: 9.7 on Debian 13, 9.12 on testing) or `renameat2` with `RENAME_EXCHANGE` in Python, one kernel call; the old edition is then in the work folder, which is deleted.
+  Where the file system refuses the exchange, two renames with `-T` in direct sequence, the signals held, the old one going back if the second fails.
+  **How found** Reading the first fix's cut-off rows.
+  What was tried: overlayfs (all three images), see the report for the others.
+- **Symptom** Two installs or an install and a removal at once.
+  **Fix** `flock -n` on a file in the base folder: the second says that another installation is running and changes nothing; the lock file's inode is compared with the path's after the lock, and the file goes with an empty base folder.
+  A work folder left by a killed run (about 400 MB) is deleted by the next install, under the lock.
+  **How found** The review of the continuation-1 fix.
+- **Symptom** A page naming an older year, with no word, from a transfer cut off after HTTP 200.
+  **Cause** The script accepted the status without the curl exit code (18, 28, 56).
+  **Fix** Any non-zero curl is a failure with its own sentence.
+  **How found** The main session's reading of `ask`; the stand-in host serves a page whose Content-Length says more than it sends.
+- **Symptom** "Does not match what SERPRO signed" when `openssl` or the certificate store is missing.
+  **Cause** One sentence for two facts.
+  **Fix** Two sentences: it does not match, and it could not be checked (which says nothing about the file).
+  **How found** The main session's reading; red with `openssl` hidden.
+- **Symptom** The card claims a check the code does not make.
+  **Cause** The signature's date and revocation are not checked (`-no_check_time`, no revocation list), and only this page said so.
+  **Fix** One clause where the signature is described: both cards, the README and the pull request text.
+  **How found** The main session's reading.
+- **Symptom** The terminal closed during the download, the Java test or the deletion.
+  **Cause** SIGHUP goes to the whole process group.
+  **Fix** SparkyLinux's tree: `trap 'exit 1' HUP INT TERM` and an EXIT trap deleting the work folder; with test first, swap last the person's program is complete at every moment.
+  Our tree: SIGHUP and SIGTERM end the process through `sys.exit` and the work folder is deleted by its `finally`.
+  SIGKILL and power leave a work folder, deleted by the next install.
+  **How found** Rows with `kill -HUP` to the process group at the three moments (see the report).
+- **Symptom** Earlier traps of this section that lacked a cause or a way of being found: the `jarsigner` one (cause: the maker signs only the launcher archive; found by unpacking), the `-purpose any` one (found by the first failure), the desktop files naming the staging folder (found by reading them).
+  The 403 and 429 sentence and the PDF behind `resolveuid`: cause not known beyond the host's own limit and bot rule; found by the stand-in host and by the first fetch.
 - **Symptom** `flatpak install` of the community package failed in the lane's unprivileged container at `apply_extra`: `bwrap: No permissions to create a new namespace`.
   **Cause** The rig, not the package; Flathub's extra-data step needs a user namespace.
   **Fix** None in the rig; the Flathub way was compared from its manifest (source, pin, permissions, commit dates against the maker's version dates) and not run past that step.

@@ -12,8 +12,14 @@ EXPECT (a '+' stands for a space):
   requests-after=N   NOAA's stand-in answered exactly N requests after the page's action
   icon=NAME          the best match at the widget's place is NAME (RMS below 8) in every eye, desktop and panel; on a 3D
                      output both eyes find NAME's own views at the same position, so the pair's separation is unchanged
+                     (with placeas=, at the offset the reference row's own icon has there instead)
   desktop=NAME, panel=NAME   the same for one region
-  tip=WORDS          the panel icon's tooltip, read during the hover, holds WORDS
+  placeas=ROW        on a 3D output, the offset between the eyes of each region's icon equals the offset of the best
+                     match at the same place in ROW (a path, e.g. the published set's capture under /refrows): a desktop
+                     widget stands at its own depth, so its icon is not at 0; the panel's is
+  tip=WORDS          the panel icon's tooltip holds WORDS: a label of plasmashell's accessibility tree during the hover
+                     (hover-atspi.json) that was not there before it (atspi.json); Plasma's tooltip window is not marked
+                     "showing", so its label is taken in any state and its box is said
   notpanel=A,B       no eye's best match in the panel is A or B with an error below 8 (a one-colour drawing cannot be
                      matched on its opaque pixels: a flat patch of its colour matches it)
   samepanelas=ROW    the panel icon's box (x 1874 to 1909, y 1036 to 1067 of each eye) is the same, within 8 levels, as in
@@ -51,6 +57,20 @@ def aurora(suffix):
 	return seen
 
 
+def offset(probe, region, name=None):
+	"""the right eye's position minus the left eye's of NAME (or of each eye's best match), with the sizes"""
+	rows = [json.loads(l) for l in (lines(os.path.join(probe, 'match-%s.jsonl' % region)) or []) if l.startswith('{"name')]
+	pos = {}
+	for eye in ('left', 'right'):
+		mine = [r for r in rows if r['eye'] == eye and (name is None or r['name'] == name)]
+		if mine:
+			best = min(mine, key=lambda r: r['rms'])
+			pos[eye] = (best['x'], best['y'], best['size'], best['name'])
+	if len(pos) < 2:
+		return None
+	return pos['right'][0] - pos['left'][0], pos['right'][1] - pos['left'][1], pos['left'][2] == pos['right'][2], pos['left'][3]
+
+
 def icon(region, name):
 	rows = [json.loads(l) for l in (lines(os.path.join(P, 'match-%s.jsonl' % region)) or []) if l.startswith('{"name')]
 	eyes = sorted({r['eye'] for r in rows})
@@ -69,12 +89,20 @@ def icon(region, name):
 			pos[eye] = (own['x'], own['y'], own['size'])
 	if 'left' in pos and 'right' in pos:
 		dx, dy = pos['right'][0] - pos['left'][0], pos['right'][1] - pos['left'][1]
-		seen.append('%s eyes at the same place: dx %d dy %d' % (region, dx, dy))
-		if dx or dy or pos['left'][2] != pos['right'][2]:
-			bad.append('%s: %s found %d px apart between the eyes (its own pair would be at 0)' % (region, name, dx))
+		want = (0, 0, 'its own pair at the same place')
+		if REF:
+			ref = offset(os.path.join(REF, 'login', 'probe'), region)
+			if ref is None:
+				bad.append('%s: no pair matched in the reference %s' % (region, REF))
+				return bad, seen
+			want = (ref[0], ref[1], '%s there in %s' % (ref[3], os.path.basename(REF.rstrip('/'))))
+		seen.append('%s eyes dx %d dy %d (%s: dx %d dy %d)' % (region, dx, dy, want[2], want[0], want[1]))
+		if (dx, dy) != want[:2] or pos['left'][2] != pos['right'][2]:
+			bad.append('%s: %s at dx %d dy %d between the eyes, %s at dx %d dy %d' % (region, name, dx, dy, want[2], want[0], want[1]))
 	return bad, seen
 
 
+REF = next((i.partition('=')[2] for i in expect if i.startswith('placeas=')), None)
 action_t0 = lines(os.path.join(P, 'action-t0.txt'))
 action_t0 = when(action_t0[0]) if action_t0 else None
 calls = [json.loads(l) for l in (lines(os.path.join(P, 'systemd.jsonl')) or [])]
@@ -120,11 +148,22 @@ for item in expect:
 			if diff > 8:
 				bad.append('panel box eye %d differs from %s by %d' % (e, value, diff))
 	elif key == 'tip':
-		texts = lines(os.path.join(P, 'hover-texts.txt')) or []
-		if not any(value in t for t in texts):
+		def labels(name):
+			try:
+				objs = json.load(open(os.path.join(P, name)))['objects']
+			except (OSError, ValueError, KeyError):
+				return None
+			return [o for o in objs if value in ((o.get('name') or '') + '\n' + (o.get('text') or ''))]
+		during, before = labels('hover-atspi.json'), labels('atspi.json')
+		if during is None:
+			bad.append('tooltip: no accessibility dump during the hover')
+		elif not during:
 			bad.append('tooltip missing: %s' % value)
+		elif before:
+			bad.append('tooltip: "%s" was already there before the hover' % value)
 		else:
-			facts.append('tooltip "%s"' % value)
+			o = during[0]
+			facts.append('tooltip "%s" (%s at %s, showing %s, only during the hover)' % ((o.get('name') or o.get('text')).replace('\n', ' / '), o.get('role'), o.get('box'), o.get('showing')))
 	elif key in ('text', 'textafter'):
 		texts = lines(os.path.join(P, 'page-texts.txt' if key == 'text' else 'page-texts-after.txt')) or []
 		if not any(value in t for t in texts):
@@ -159,6 +198,8 @@ for item in expect:
 				bad.append('expected StartUnit on the %s after the action, then a run that exits 0: %d StartUnit, %d runs, %d clean exits' % (unit[1:], len(started), len(later), len(ok)))
 			elif value == 'button' and started[0]['caller'] != 'kcmshell6':
 				bad.append('StartUnit by %s, not the page' % started[0]['caller'])
+	elif key == 'placeas':
+		pass
 	elif key == 'requests-after':
 		requests = [json.loads(l) for l in (lines(os.path.join(R, 'sys', 'noaa-requests.jsonl')) or [])]
 		after = [r for r in requests if action_t0 and when(r['time']) >= action_t0.replace(microsecond=0)]

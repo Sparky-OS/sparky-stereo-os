@@ -14,6 +14,12 @@ Contact details are left out on purpose.
 The Google partner translated the tray and desktop entries into eight more languages.
 KDE's translation teams supplied the terminology for the tray, manager and keyboard shortcuts.
 
+## The Walk
+
+[Dionatan Simioni](https://github.com/dionatansimioni/the_walk) wrote The Walk, a walk in the Swiss Alps in one web page with its own WebGPU renderer and a WebGL2 twin, under MIT.
+Its stereoscopic mode (half side by side and anaglyph, row 1261) and the skill reference `stereo-two-cameras/references/a-web-page-with-its-own-renderer.md` are built on his renderer.
+The anaglyph uses Eric Dubois' least-squares red-cyan matrices (2001).
+
 ## X3D in the browser
 
 X_ITE: Holger Seelig and contributors, including Andreas Plesch, John Carlson, Simon Place and Glen Whitney.

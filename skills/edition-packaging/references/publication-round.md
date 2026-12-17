@@ -1870,7 +1870,7 @@ It ran the morning after a storm had stopped the station.
 
 ## Lessons from the same preparation two days later (queue row 1258, 17 December 2026)
 
-The preparation stopped on 15 December at 04:42 UTC on the account's usage limit, its work done but the hand-back; the main session resumed it on 17 December at 04:58 UTC with a continuation: live Debian again, everything that depends on the view again, the candidate's whole report, the hand-back.
+The preparation's session ended on 15 December at 04:42 UTC with its work done but the hand-back; the main session resumed it on 17 December at 04:58 UTC with a continuation: live Debian again, everything that depends on the view again, the candidate's whole report, the hand-back.
 
 ### A Debian library transition during the pause: a published source of ours rebuilt in the binNMU form
 - **Symptom:** none of the usual checks says anything: `debian-users-unmet.py` names only the designed NVIDIA rows, the exact pins pass, the rig's machines plan no removal. Yet the published `libspa-0.2-libcamera` (PipeWire +stereo3d13, on the image's names list) `Depends: libcamera0.7 (>= 0.7.2)`, and Debian testing replaced libcamera 0.7 by 0.8 on 17 December (index 02:10:12) and rebuilt its own PipeWire as the binNMU `1.6.12-1+b1`; on today's archives `apt-get -s install libspa-0.2-libcamera` says "Depends: libcamera0.7 (>= 0.7.2) but it is not installable".

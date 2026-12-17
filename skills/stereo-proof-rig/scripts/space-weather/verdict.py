@@ -14,6 +14,10 @@ EXPECT (a '+' stands for a space):
                      output both eyes find NAME's own views at the same position, so the pair's separation is unchanged
   desktop=NAME, panel=NAME   the same for one region
   tip=WORDS          the panel icon's tooltip, read during the hover, holds WORDS
+  notpanel=A,B       no eye's best match in the panel is A or B with an error below 8 (a one-colour drawing cannot be
+                     matched on its opaque pixels: a flat patch of its colour matches it)
+  samepanelas=ROW    the panel icon's box (x 1874 to 1909, y 1036 to 1067 of each eye) is the same, within 8 levels, as in
+                     the row ROW beside this one (its folder next to this row's)
 """
 import json
 import os
@@ -91,6 +95,30 @@ for item in expect:
 			b, f = icon(region, value)
 			bad += b
 			facts += f
+	elif key == 'notpanel':
+		rows = [json.loads(l) for l in (lines(os.path.join(P, 'match-panel.jsonl')) or []) if l.startswith('{"name')]
+		for eye in sorted({r['eye'] for r in rows}):
+			top = min((r for r in rows if r['eye'] == eye), key=lambda r: r['rms'])
+			facts.append('panel/%s best %s rms %.2f' % (eye, top['name'], top['rms']))
+			if top['name'] in value.split(',') and top['rms'] < 8:
+				bad.append('panel/%s shows %s (rms %.2f)' % (eye, top['name'], top['rms']))
+	elif key == 'samepanelas':
+		import numpy as np
+		from PIL import Image
+		other = os.path.join(os.path.dirname(os.path.abspath(R)), value, 'login', 'probe', 'screen.png')
+		mine = os.path.join(P, 'screen.png')
+		if not (os.path.exists(other) and os.path.exists(mine)):
+			bad.append('samepanelas: a capture is missing (%s)' % other)
+			continue
+		a, b = [np.asarray(Image.open(f).convert('RGB')).astype(int) for f in (mine, other)]
+		eyes = 2 if a.shape[1] >= 3800 else 1
+		for e in range(eyes):
+			w = a.shape[1] // eyes
+			box = lambda m: m[1036:1068, e * w + 1874:e * w + 1910]
+			diff = int(np.abs(box(a) - box(b)).max())
+			facts.append('panel box eye %d against %s: largest difference %d' % (e, value, diff))
+			if diff > 8:
+				bad.append('panel box eye %d differs from %s by %d' % (e, value, diff))
 	elif key == 'tip':
 		texts = lines(os.path.join(P, 'hover-texts.txt')) or []
 		if not any(value in t for t in texts):

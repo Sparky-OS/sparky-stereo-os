@@ -232,3 +232,5 @@ Read the traps before a change to this part, and add the next lesson there as yo
 For the Craft Apps' shared rules, bots, and response clock, read [Craft contribution practice](references/craft-apps.md).
 
 For a test of a vendor's closed program that ends in a summary to the vendor (two lists, ours and theirs, facts without a severity), read [trying a vendor's closed program](../edition-packaging/references/trying-a-vendors-closed-program.md).
+
+[Giving languages to a Compose app whose texts are in the code](references/translating-a-compose-app.md): the recipe for an app with no string resources and an engine module of its own (inventory by a literal scanner, resources and the per-app language list, one accessor, engine messages by key, English proved unchanged by pixel compare, red and green in the new language, pictures at the largest font), with its traps (TV Calibrator for Android, row 906).

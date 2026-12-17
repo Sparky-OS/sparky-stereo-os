@@ -79,6 +79,12 @@ The programs the sweep tried (Blender, ParaView, FreeCAD, Jmol, RasMol, Gwyddion
 
 ---
 
+## TV Calibrator and its Android port, in Brazilian Portuguese (row 906)
+
+- **TV Calibrator** is [Slidebean](https://github.com/slidebean/tv-calibrator)'s app for the iPhone; the method, the test patterns and the English texts are theirs. Code under CC BY-NC 4.0, credit line "TV Calibrator by Slidebean".
+- **The Android port** is [tv-calibrator-android](https://github.com/saqlain1020/tv-calibrator-android) by **saqlain1020** (the commit's author is Saqlain Riaz), unofficial and not tied to Slidebean. The translation work is done on top of that one commit and offered to its author as it stands.
+- **Plain-words checks** for the Portuguese glossary were not made against any maker's manual yet; no manual is credited.
+
 ## In memoriam: Luis Carlos de Alencar, "Cau"
 
 **Luis Carlos de Alencar**, "Cau", was Daniel's master on Linux.

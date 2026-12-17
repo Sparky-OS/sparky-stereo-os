@@ -231,7 +231,7 @@ def handle(event, kit):
                     target = os.path.join(lane, f'{root}-handback-{time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())}{ext}')
                 write_atomic(target, message.rstrip('\n') + '\n')
                 entry['report'] = target
-                kit.log('lanes.log', f'{stamp()} {os.path.basename(lane)} report saved as {os.path.basename(target)} ({len(message)} characters)')
+                kit.log('lanes.log', f'{os.path.basename(lane)} report saved as {os.path.basename(target)} ({len(message)} characters)')
             entry['handback'] = True
             return None
 
@@ -244,7 +244,7 @@ def handle(event, kit):
             if entry.get('reminders', 0) >= limit:
                 entry['stopped'] = f'ended its turn {limit + 1} times without a hand-back'
                 write_atomic(os.path.join(lane, '.stopped'), json.dumps({'when': stamp(), 'why': entry['stopped']}) + '\n')
-                kit.log('lanes.log', f'{stamp()} {os.path.basename(lane)} {entry["stopped"]}')
+                kit.log('lanes.log', f'{os.path.basename(lane)} {entry["stopped"]}')
                 return None
             entry['reminders'] = entry.get('reminders', 0) + 1
             return kit.deny(cfg.get('stop_reason') or (
@@ -259,7 +259,7 @@ def handle(event, kit):
             write_atomic(os.path.join(lane, '.stopped'), json.dumps(
                 {'when': stamp(), 'why': entry['stopped'], 'error': error,
                  'details': str(event.raw.get('error_details') or '')[:400]}) + '\n')
-            kit.log('lanes.log', f'{stamp()} {os.path.basename(lane)} {entry["stopped"]}')
+            kit.log('lanes.log', f'{os.path.basename(lane)} {entry["stopped"]}')
             return None
 
         if event.kind == 'before-compact' and kit.on('compaction'):

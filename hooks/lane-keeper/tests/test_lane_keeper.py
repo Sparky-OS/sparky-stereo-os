@@ -103,6 +103,19 @@ class LaneKeeper(testkit.HookCase):
         self.assertEqual(record['error'], 'rate_limit')
         self.assertIn('rate_limit', self.added_context(self.run_hook(self.event('UserPromptSubmit', prompt='x'))))
 
+    def test_each_line_of_the_log_carries_one_time(self):
+        self.dispatch()
+        self.run_hook(self.event('StopFailure', agent='agent-1', error='rate_limit', error_details='429'))
+        self.run_hook(self.event('SubagentStart', agent='agent-1'))
+        for _ in range(4):
+            self.stop()
+        self.run_hook(self.event('SubagentStart', agent='agent-1'))
+        self.handback()
+        lines = self.log('lanes.log').splitlines()
+        self.assertEqual(len(lines), 3)
+        for line in lines:
+            self.assertRegex(line, r'^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ demo-lane ')
+
     def test_tokens_and_time_are_written_each_answer_counted_once(self):
         transcript = os.path.join(self.tmp, 'agent-1.jsonl')
         usage = {'input_tokens': 10, 'output_tokens': 5, 'cache_read_input_tokens': 100, 'cache_creation_input_tokens': 7}

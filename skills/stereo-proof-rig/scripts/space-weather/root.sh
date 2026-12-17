@@ -47,7 +47,7 @@ setpriv --reuid=1000 --regid=1000 "${groups[@]}" --reset-env -- env \
 	LIBGL_ALWAYS_SOFTWARE=1 ${__EGL_VENDOR_LIBRARY_FILENAMES:+__EGL_VENDOR_LIBRARY_FILENAMES=$__EGL_VENDOR_LIBRARY_FILENAMES} \
 	QT_LINUX_ACCESSIBILITY_ALWAYS_ON=1 PLACE="${PLACE:-tromso}" LOOK="${LOOK:-RealWeather}" SW_ENABLED="${SW_ENABLED:-}" \
 	SW_LEVEL="${SW_LEVEL:-}" SW_METERED="${SW_METERED:-}" SW_REFRESH="${SW_REFRESH:-}" FETCH="${FETCH:-1}" STALL="${STALL:-}" \
-	AFTER="${AFTER:-8}" UNMETER_AT="${UNMETER_AT:-}" PAGE="${PAGE:-0}" PAGE_WAIT="${PAGE_WAIT:-8}" \
+	AFTER="${AFTER:-8}" UNMETER_AT="${UNMETER_AT:-}" METER_AFTER="${METER_AFTER:-}" PAGE="${PAGE:-0}" PAGE_WAIT="${PAGE_WAIT:-8}" \
 	HOVER="${HOVER:-0}" HOVER_AT="${HOVER_AT:-}" HOVER_MS="${HOVER_MS:-}" \
 	bash /rig-scripts/login-splash/login.sh || status=$?
 cp /run/sw857/requests.jsonl "$OUT/sys/noaa-requests.jsonl" 2>/dev/null

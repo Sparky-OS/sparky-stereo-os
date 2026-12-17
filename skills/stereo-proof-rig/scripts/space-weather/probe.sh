@@ -5,7 +5,7 @@
 #    writes it;
 # 2. the service run as its timer or "Update now" runs it (the rig has no systemd user instance), when FETCH=1 and the
 #    service is installed; with UNMETER_AT=N the stand-in NetworkManager turns unmetered N seconds later and the service
-#    runs again, as its next tick would;
+#    runs again, as its next tick would; with METER_AFTER=1 it turns metered after the first download and "Update now" runs;
 # 3. Weather Report on the desktop and in the panel with the row's public place chosen (the BBC stand-in answers for it);
 # 4. after AFTER seconds a capture of the screen, every text plasmashell shows (AT-SPI), the service's cache and log.
 # PAGE=1: the Weather Icons page opened (kcmshell6) after the capture and its texts read through AT-SPI.
@@ -29,6 +29,11 @@ SERVICE=$(sed -n "s/^ExecStart=//p" /usr/lib/systemd/user/sparky-stereo-spacewea
 SERVICE=${SERVICE:-/nonexistent}
 fetch() { if [ -x "$SERVICE" ]; then "$SERVICE" "$@" >> "$P/service.txt" 2>&1; echo "exit $? at $(date -u +%T)" >> "$P/service.txt"; else echo "not installed" >> "$P/service.txt"; fi; }
 if [ "${FETCH:-1}" = 1 ] && [ -z "${STALL:-}" ]; then fetch --now; fi
+# METER_AFTER=1: data first, then the connection turns metered and "Update now" runs: the held state over dated data
+if [ -n "${METER_AFTER:-}" ]; then
+	echo metered > /run/sw857/nm; sleep 1
+	fetch --now
+fi
 if [ -n "${UNMETER_AT:-}" ]; then
 	sleep "$UNMETER_AT"; echo unmetered > /run/sw857/nm; sleep 1
 	# the next tick of the timer: nothing asked for, the downloads were due

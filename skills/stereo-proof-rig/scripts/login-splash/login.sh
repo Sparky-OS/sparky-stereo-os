@@ -41,7 +41,9 @@ for o in sorted(d[\"outputs\"], key=lambda o: o[\"name\"]):
         mode = [m for m in o[\"modes\"] if not m.get(\"stereo3D\")][0][\"id\"]
     print(\"output.%s.mode.%s\" % (o[\"name\"], mode))
     if scale != \"1\": print(\"output.%s.scale.%s\" % (o[\"name\"], scale))
-" "'"${MODEA[*]}"'" "'"${SCALE:-1}"'"))
+    # outputs side by side with no gap at their scale, left to right in their order (row 824: KWin keeps the unscaled place)
+    if scale != \"1\" and len(d[\"outputs\"]) > 1: print(\"output.%s.position.%d,0\" % (o[\"name\"], round(i * int(sys.argv[3]) / float(scale))))
+" "'"${MODEA[*]}"'" "'"${SCALE:-1}"'" "'"$W"'"))
 echo "${args[@]}" > "'"$CASE"'/setup-args.txt"
 WAYLAND_DISPLAY=setup kscreen-doctor "${args[@]}" > "$XDG_RUNTIME_DIR/kd.log" 2>&1; sleep 1.5
 WAYLAND_DISPLAY=setup kscreen-doctor -o 2>/dev/null | sed "s/\x1b\[[0-9;]*m//g" | grep -E "Output:|Modes|Scale" > "'"$CASE"'/outputs.txt"

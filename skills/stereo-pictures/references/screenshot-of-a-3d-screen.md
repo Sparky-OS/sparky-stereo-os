@@ -113,6 +113,8 @@ Keep defective unmarked pairs only in explicitly named disposable scratch; deliv
 
 KWin order772-kwin adds `stereoOutput` to ScreenShot2 version 7. It says whether a captured output composes two eyes. `stereo` keeps its pixel-pair meaning. Spectacle must follow the mode for its default: a declared pair on an ordinary 2D output is a mono export by default, with stereo offered as an option. Equal eyes in a 3D mode remain a pair.
 
+`CaptureWorkspace` followed the mode alone until KWin +stereo3d81: with no output in 3D it returned a declared window's two views (an output twice its width beside the others) and said `stereo: false`. Since +81 it says `stereo` whenever its picture holds two eyes, as the other captures do, and with no output in 3D such a workspace is a left-first pair whose right eye is each output's own right view; beside a 3D output a 2D output still shows one picture in both eyes (`testScreenshotReply`, row 824).
+
 The plugin-only plain build passes 34 new real-DBus QtTest rows, including a mono monitor at either side of a stereo workspace, and all 16 unchanged screenshot tests. All 32 fresh-session probes pass; each of the 16 2D-only raw images is byte-identical to its +60 baseline. This establishes KWin reply behavior, not a corrected Spectacle package.
 
 Upstream ScreenShot3 is KWin MR10307, commit 5be042886b6404b220bc92df4707fe59d30f09be, the counterpart required by Spectacle dda3c729. It is a memfd transport port, not the stereo repair. The plain branch carries Xaver Hugl's ad655ed7 and Vlad Zahorodnii's dc8d2b7f context-restoration fixes with their author credit.

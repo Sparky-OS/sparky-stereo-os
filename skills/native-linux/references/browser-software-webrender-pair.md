@@ -20,7 +20,7 @@ A piece without stereo is work to build: find where the declaration is lost and 
 
 Video was never affected: a YCbCr buffer's descriptor already carried its mark.
 
-## The fix (Sparky-OS/waterfox branch order616, browser +stereo3d15)
+## The fix (Sparky-OS/stereo-waterfox branch order616, browser +stereo3d15)
 
 - `SetStereoMode` returns the pair's mark for any front buffer (0 for one picture) and still writes it into a DMABuf.
 - `Present` hands it to `PushRemoteTexture`, whose readback branch passes it to `RemoteTextureOwnerClient::PushTexture`, which calls `TextureHost::SetStereoMark` on the new host.

@@ -3,15 +3,15 @@ metadata:
   requires-packages: qt6-base-dev
 name: stereo-window-3d-area
 description: >-
-  Stereo content in an ordinary Qt, KDE, GTK 4 or GTK 3 window or a Plasma widget, and depth of the desktop's own elements: a declared
+  Stereo content in a Qt, KDE, GTK 4 or GTK 3 window or a Plasma widget, and depth of the desktop's own elements: a declared
   subsurface under a hole in the window, Stereo Union's depth values, the levels sunk, screen and popped within the person's
   limits, menus, popups, tooltips, select lists, notifications and dialogs at depth (xdg_popup), the 10 px popup
   border, KWin's effects with their own depth, the boot splash at the person's limits. Load
   it when a popup menu at the screen edge looks cut or flat in 3D, a sub-menu sits behind its parent, a
   tooltip or select list is not popped, a dialog collapses to its title bar, a hidden top level kills the native
   child, a whole window is declared instead of its 3D area, an element's parallax must stay in its rectangle, the
-  boot splash ignores a lowered popped limit, a 3D thumbnail sits a pixel off at 125 %, or a caption (Kaption) is
-  shifted between the eyes.
+  boot splash ignores a lowered popped limit, a 3D thumbnail sits a pixel off at 125 %, a caption (Kaption) is
+  shifted between the eyes, or Zoom breaks depth.
 ---
 
 # A 3D area inside an ordinary window
@@ -112,6 +112,7 @@ How a theme designer meets them is on [For theme designers](../../docs/for-theme
   - Sheet: the dialog starts from its parent's plane at the popped value; a dialog over a dialog is the limit, and a third stays bound to the second.
   - Glide: sunk to the screen on opening, the reverse on closing.
   - Zoom: a magnifier mode whose area comes toward the viewer; plain zoom keeps a constant parallax.
+    Built in KWin +stereo3d81 ([Zoom and Magnifier in stereo](references/zoom-and-magnifier.md)): the Magnifier's glass at the popped limit with the windows in it at their own levels, exactly; Zoom keeps each level to within half the zoom in each eye.
   - Dragging: one step up by default, with an option from flat to popped, and only ever up.
     Over a popped window the dragged window rises to its level and comes back down after leaving it; dropped there, it keeps that plane.
   - Flip Switch made stereo.
@@ -190,6 +191,12 @@ Daniel, 2026-11-22: "captions are subtitles, and thus, rendered the same on both
 A caption overlay (Kaption's layer surface) is known by the namespace its client gives it, the one thing wlr-layer-shell lets a client say about its purpose: a namespace on kwinrc `[StereoDepth] CaptionScopes` (default `kaption-overlay`) puts the surface at the screen, asleep and out of the pile; a surface of the same shape with another namespace (KRdp's `krdp-headset` line) keeps its role.
 Before KWin +stereo3d80 a caption was sunk at the first layer (-2) and dropped the active window under it into the pile (-4, the inactive windows two layers deeper).
 [How KWin knows one, the levels before, the proof rows with the rig's `caption-overlay` probe and nine traps](references/caption-overlays.md) (queue row 822).
+
+## Zoom and the Magnifier: the enlargement keeps every level
+
+An effect that paints the scene offscreen and enlarges it (Zoom, the Magnifier) enlarges every eye shift with it: on KWin +stereo3d80 a level of -4 showed -8 at 2x and -16 at 4x, and the Magnifier's glass stood at the screen.
+Since +stereo3d81 a `RenderViewport` carries the enlargement (`setStereoMagnification`) and the scene draws each level that many times closer; the Magnifier paints each eye's source at the glass's resolution and stands at the person's popped limit (`[Effect-magnifier] Depth`, 0 to 100, default 100); Zoom keeps each level to within half the zoom per eye (measured: at most 1 px off at 2x, 2 px at 4x; its upscaler reads the picture at the output's resolution), and beside a 2D output each output draws the other's area for its own eye, so the 2D one shows no eye shift.
+[Where each eye's translation is applied, why the offscreen picture multiplied it, the fix, the autotest and the rig rows (`stereo-proof-rig/scripts/zoom-magnifier/`), and the traps](references/zoom-and-magnifier.md) (queue row 824).
 
 ## Lessons from the lanes, October to November 2026
 

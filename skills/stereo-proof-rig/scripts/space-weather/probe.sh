@@ -8,7 +8,13 @@
 #    runs again, as its next tick would; with METER_AFTER=1 it turns metered after the first download and "Update now" runs;
 # 3. Weather Report on the desktop and in the panel with the row's public place chosen (the BBC stand-in answers for it);
 # 4. after AFTER seconds a capture of the screen, every text plasmashell shows (AT-SPI), the service's cache and log.
-# PAGE=1: the Weather Icons page opened (kcmshell6) after the capture and its texts read through AT-SPI.
+# PAGE=1: the Weather Icons page opened (kcmshell6) after the capture and its texts read through AT-SPI; PAGE_ACTION=
+# update-now presses its "Update now", switch-on ticks "Show the aurora over the weather widgets' place" and presses Apply,
+# as a person does, then the page, the screen and the shell's texts are read again (PAGE_ACTION_WAIT seconds later).
+# SYSTEMD=standin (default): the person's systemd played by fake-systemd.py on the session bus (the rig has no user
+# instance): it runs the service on StartUnit and plays its timer, enabled at login (first run SD_LOGIN_START seconds
+# after it starts, default 60 as OnStartupSec; then every SD_TICK, default 300 as OnUnitActiveSec); every call and run in
+# systemd.jsonl. SYSTEMD=none: no systemd on the bus. OBSERVE=N: N more seconds before the end, to see what repeats.
 # STALL=N: NOAA's stand-in answers after N seconds; the service is started in the background while the shell is asked
 # once a second (shell-calls.txt: time, ok or FAILED, seconds), so the widget's own drawing is measured during the stall.
 set -u
@@ -27,6 +33,12 @@ date -u +%FT%T.%3NZ > "$P/t0.txt"
 cp "$HOME/.config/sparky-stereo-weatherrc" "$P/weatherrc.txt"
 SERVICE=$(sed -n "s/^ExecStart=//p" /usr/lib/systemd/user/sparky-stereo-spaceweather.service 2>/dev/null)
 SERVICE=${SERVICE:-/nonexistent}
+if [ "${SYSTEMD:-standin}" = standin ]; then
+	exec_arg=(); [ -x "$SERVICE" ] && exec_arg=(--exec "$SERVICE" --journal "$P/service.txt")
+	python3 -I /rig/fake-systemd.py "$P/systemd.jsonl" "${exec_arg[@]}" --login-start "${SD_LOGIN_START:-60}" \
+		--tick "${SD_TICK:-300}" > "$P/fake-systemd.log" 2>&1 &
+	for i in $(seq 50); do grep -q '"ready"' "$P/systemd.jsonl" 2> /dev/null && break; sleep 0.1; done
+fi
 fetch() { if [ -x "$SERVICE" ]; then "$SERVICE" "$@" >> "$P/service.txt" 2>&1; echo "exit $? at $(date -u +%T)" >> "$P/service.txt"; else echo "not installed" >> "$P/service.txt"; fi; }
 if [ "${FETCH:-1}" = 1 ] && [ -z "${STALL:-}" ]; then fetch --now; fi
 # METER_AFTER=1: data first, then the connection turns metered and "Update now" runs: the held state over dated data
@@ -131,8 +143,41 @@ for o in d["objects"]:
         if v and v not in seen:
             seen.append(v)
 open(sys.argv[2], "w").write("\n".join(seen) + "\n")' "$P/page-atspi.json" "$P/page-texts.txt" 2>> "$P/page-atspi.txt"
+	if [ -n "${PAGE_ACTION:-}" ]; then
+		A=/rig-scripts/variety-defaults/atspi.py
+		date -u +%FT%T.%3NZ > "$P/action-t0.txt"
+		case "$PAGE_ACTION" in
+		update-now) python3 "$A" press kcmshell6 button "Update now" > "$P/action.txt" 2>&1; echo "pressed Update now: $?" >> "$P/action.txt" ;;
+		switch-on)
+			python3 "$A" press kcmshell6 "check box" "Show the aurora over the weather widgets' place" > "$P/action.txt" 2>&1
+			echo "ticked the aurora: $?" >> "$P/action.txt"; sleep 1
+			python3 "$A" press kcmshell6 button Apply >> "$P/action.txt" 2>&1; echo "pressed Apply: $?" >> "$P/action.txt" ;;
+		esac
+		sleep "${PAGE_ACTION_WAIT:-10}"
+		python3 /rig-scripts/login-splash/shot.py Virtual-0 "$P/page-after.png" >> "$P/shot.json" 2>> "$P/shot-errors.txt"
+		python3 /rig-scripts/system-monitor/atspi_dump.py kcmshell6 "$P/page-atspi-after.json" > "$P/page-atspi-after.txt" 2>&1
+		python3 -c '
+import json, sys
+d = json.load(open(sys.argv[1]))
+seen = []
+for o in d["objects"]:
+    for k in ("name", "text"):
+        v = (o.get(k) or "").strip()
+        if v and v not in seen:
+            seen.append(v)
+open(sys.argv[2], "w").write("\n".join(seen) + "\n")' "$P/page-atspi-after.json" "$P/page-texts-after.txt" 2>> "$P/page-atspi-after.txt"
+	fi
 	kill "$k" 2>/dev/null
+	if [ -n "${PAGE_ACTION:-}" ]; then
+		# the page closed, the widgets as the person sees them now
+		sleep 1.5
+		python3 /rig-scripts/login-splash/shot.py Virtual-0 "$P/screen-after.png" >> "$P/shot.json" 2>> "$P/shot-errors.txt"
+		date -u +%FT%T.%3NZ > "$P/t2.txt"
+	fi
 fi
+sleep "${OBSERVE:-0}"
 cp -r "$HOME/.cache/sparky-stereo-spaceweather" "$P/cache" 2>/dev/null
 cp "$HOME/.config/plasma-org.kde.plasma.desktop-appletsrc" "$P/appletsrc.txt" 2>/dev/null
+# the probe reached its end: case.sh tells a finished row from one stopped on the way
+date -u +%FT%T.%3NZ > "$P/done.txt"
 exit 0

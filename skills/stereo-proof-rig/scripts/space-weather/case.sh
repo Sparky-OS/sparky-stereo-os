@@ -5,7 +5,10 @@
 # the study's samples, the BBC's weather broker answered for a public place), then the person's startplasma-wayland login
 # with probe.sh. A core limit of exactly 1 suppresses the piped core helper (stereo-proof-rig, the crash trap).
 # Env: PKG_TESTS (the sparky-stereo-spaceweather source's tests folder: noaa-standin.py and the fixtures), RIG_SCRIPTS
-# (default ..), CARD=amd|nvidia|none, ROWS_UTC, CONTAINER_IDS, CASE_TIMEOUT (default 240), NAME_PREFIX, RIG_BIN.
+# (default ..), CARD=amd|nvidia|none, ROWS_UTC, CONTAINER_IDS, CASE_TIMEOUT (default 240), NAME_PREFIX, RIG_BIN,
+# VERDICT (a program given OUTDIR that prints the row's one-line verdict, PASS or FAIL first, and exits 0 on PASS).
+# The last line printed is the row's verdict: "VERDICT ROW: PASS ...", "VERDICT ROW: FAIL ..." or, when the probe never
+# reached its end, "VERDICT ROW: FAIL did not finish"; the exit status follows it.
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 RIG=${RIG_SCRIPTS:-$(cd "$HERE/.." && pwd)}
@@ -30,4 +33,17 @@ end=$(date -u +%FT%TZ)
 if [ -n "${CONTAINER_IDS:-}" ]; then docker inspect -f '{{.Id}}' "$name" >> "$CONTAINER_IDS" 2>/dev/null || true; fi
 docker rm "$name" > /dev/null 2>&1 || true
 if [ -n "${ROWS_UTC:-}" ]; then printf '%s %s %s card=%s image=%s status=%s %s\n' "$start" "$end" "$(basename "$OUT")" "${CARD:-amd}" "$IMG" "$status" "$*" >> "$ROWS_UTC"; fi
-exit "$status"
+row=$(basename "$OUT")
+if [ ! -e "$OUT/login/probe/done.txt" ]; then
+	echo "VERDICT $row: FAIL did not finish (container status $status; the probe never reached its end: $OUT/container.log)"
+	exit 3
+fi
+if [ -z "${VERDICT:-}" ]; then
+	echo "VERDICT $row: finished, container status $status, no check given (VERDICT): $OUT"
+	exit "$status"
+fi
+verdict_status=0
+line=$("$VERDICT" "$OUT" 2> "$OUT/verdict-errors.txt") || verdict_status=$?
+echo "VERDICT $row: ${line:-FAIL the check printed nothing ($OUT/verdict-errors.txt)}"
+[ "$status" = 0 ] || verdict_status=$status
+exit "$verdict_status"

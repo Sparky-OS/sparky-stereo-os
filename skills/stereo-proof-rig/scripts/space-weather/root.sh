@@ -48,7 +48,9 @@ setpriv --reuid=1000 --regid=1000 "${groups[@]}" --reset-env -- env \
 	QT_LINUX_ACCESSIBILITY_ALWAYS_ON=1 PLACE="${PLACE:-tromso}" LOOK="${LOOK:-RealWeather}" SW_ENABLED="${SW_ENABLED:-}" \
 	SW_LEVEL="${SW_LEVEL:-}" SW_METERED="${SW_METERED:-}" SW_REFRESH="${SW_REFRESH:-}" FETCH="${FETCH:-1}" STALL="${STALL:-}" \
 	AFTER="${AFTER:-8}" UNMETER_AT="${UNMETER_AT:-}" METER_AFTER="${METER_AFTER:-}" PAGE="${PAGE:-0}" PAGE_WAIT="${PAGE_WAIT:-8}" \
-	HOVER="${HOVER:-0}" HOVER_AT="${HOVER_AT:-}" HOVER_MS="${HOVER_MS:-}" \
+	HOVER="${HOVER:-0}" HOVER_AT="${HOVER_AT:-}" HOVER_MS="${HOVER_MS:-}" PAGE_ACTION="${PAGE_ACTION:-}" \
+	PAGE_ACTION_WAIT="${PAGE_ACTION_WAIT:-10}" SYSTEMD="${SYSTEMD:-standin}" SD_LOGIN_START="${SD_LOGIN_START:-60}" \
+	SD_TICK="${SD_TICK:-300}" OBSERVE="${OBSERVE:-0}" \
 	bash /rig-scripts/login-splash/login.sh || status=$?
 cp /run/sw857/requests.jsonl "$OUT/sys/noaa-requests.jsonl" 2>/dev/null
 chown -R 1000:1000 "$OUT"

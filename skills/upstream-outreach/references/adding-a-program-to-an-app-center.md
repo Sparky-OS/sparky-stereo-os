@@ -516,3 +516,43 @@ Each entry, in the app center's own container, as an ordinary person: the card (
 - **Symptom** `libgtk-4-1 ... +stereo3d4+lc1 Depends libgstreamer-plugins-bad1.0-0 (>= 1:1.28.9) but none of the choices are installable`.
   **Cause** The edition's GTK 4 builds on deb-multimedia's GStreamer.
   **Fix** deb-multimedia over HTTPS in the rig, with its keyring, and `--allow-downgrades` where the edition's pin replaces a Debian build.
+
+## A government's yearly program (row 892, the Receita Federal's IRPF)
+
+A tax authority's program is the maker's own file that changes every year (a new edition each March, corrections inside the season), is not in Debian, and has no checksum or signature next to it. The entry is the same for every program of that maker: a table row, not a new mechanism.
+
+### Recipe
+1. **Read the maker's page, not memory.** The Receita's download page lists every year's Linux link (`IRPF<year>Linux-x86_64v<version>.sh.bin`, `.bin` for 2022 and older). The entry reads the page when the person asks, takes the newest (year, version) its pattern matches, and sends a HEAD to that exact address for the size. Nothing of the year, version, size or hash is written into the package (Daniel, 2026-12-13: "what's the point of a pinned version like this? never requested this."). The next March needs no change in either app center.
+2. **Prefer the maker's own installer over a repackaging.** Flathub's and Arch's packages carry the maker's multiplatform zip, pinned by their own hash and 12 to 64 hours (Flathub) or days (AUR) behind the maker's corrections, with one application ID per year on Flathub. The Receita's installer (install4j, `sh FILE -q -dir DIR`) runs unattended as the person, shows no terms screen, brings its own Java 17 (no Java dependency, no "RFB recomenda Java 17" dialog) and updates itself from the maker's record.
+3. **Install for the person, never as root.** Per-person folder under `~/.local/share/<maker>/<program><year>`, a menu entry of our own (marked `X-Sparky-APTus=<key>`), the installer run with a minimal environment and no DISPLAY, into a staging folder beside the final one, moved into place only after every check. Packages the entry needs (openssl for the check, the window libraries) are installed by the entry's action at install time, never an app center Depends.
+4. **Check what can be checked and say what cannot.** Size from the HEAD bounds the download. The installer detects a damaged file itself (exit 1, "O arquivo de instalação está corrompido", rolls back). After it ran, `irpf.jar` (and the updater jar) is checked against the maker's signature (see the traps). The card says the maker publishes no checksum, and that the rest of the program's files carry no signature.
+5. **One folder per year, side by side.** A rectification needs last year's program. Install adds the newest year; Uninstall removes only folders carrying our marker and our menu entries. The person's declarations and the program's records (`~/ProgramasRFB`, `~/.rfb`, `~/.irpf`, `~/.receitanet`, `~/.java`) are never listed, moved or deleted.
+6. **Proof without a person's data.** The program is started to its first window and closed; the removal row first makes a made-up file in the declarations folder and shows it is still there after removal and after the reinstall. No CPF, no declaration, no gov.br.
+
+### Traps
+- **Symptom** `jarsigner` is not on the image, and the installer itself is not signed.
+  **Cause** Only the launcher archive `irpf.jar` and the updater jar carry a SERPRO signature (certificate "SERVICO FEDERAL DE PROCESSAMENTO DE DADOS (SERPRO)", GlobalSign GCC R45 EV CodeSigning CA 2020); the installer, the bundled Java and the other jars carry none.
+  **Fix** `receitajar.py` (Stereo) and `aptus-receita-jar` (SparkyLinux's tree) do the check with openssl and hashlib: the PKCS#7 block verified against the system's CA bundle, the signer's name compared, the signature file's digest of the manifest, every section's digest, every file's digest, and no loose file in the jar.
+  **How found** Unpacking the 110 MB installer's `.install4j` folder and the jar's `META-INF`: 41 entries in `irpf.jar`, all covered; the updater jar (29 entries) passes too.
+- **Symptom** `openssl cms -verify` says "unsuitable certificate purpose" on a valid code-signing chain.
+  **Cause** The default purpose is S/MIME; the certificate is for code signing; and its time stamp is not read, so the certificate's own validity (to 2028-01-14) would matter on the day of the check.
+  **Fix** `-purpose any -no_check_time`, the signer's name compared by the code, the date said as not checked.
+- **Symptom** Every section digest of a correct jar mismatched.
+  **Cause** The manifest's sections were split after the line ends were normalised; a signature file's digests cover the raw bytes with their CRLF.
+  **Fix** Split on the raw bytes.
+  **How found** The first green run of the test's real jar failed while a one-byte-changed jar failed too: both failed, so the control was not a control.
+- **Symptom** A GUI program has no `--version`; "it starts" is not provable by a command.
+  **Fix** The bundled `jre/bin/java -Djava.awt.headless=true -version` and `ldd` on `libawt_xawt.so` (no "not found") after the placement, with a failure removing the placement and saying why; the proof row starts the launcher in a virtual display and photographs the first window.
+- **Symptom** The installed tree's desktop files name the staging folder.
+  **Cause** The installer writes absolute paths into `.install4j/*.desktop`.
+  **Fix** The entry writes its own menu entry (copying only `StartupWMClass`); the installed tree, moved by rename, starts (proved).
+- **Symptom** `curl` 403 or 429 from the maker's host with a reset time in the headers.
+  **Fix** A sentence of its own naming the host, the code and the hour from `Retry-After` or `X-RateLimit-Reset` ("that is the host's limit, not a missing release"). Proved with a TLS stand-in for the host (a CA of the rig added only inside the container).
+- **Symptom** gov.br's `resolveuid` links (the installation instructions' PDF) answer 403 to a generic client.
+  **Fix** Not worked around: the PDF was not read, and the card does not claim anything from it. The installer's own behaviour was measured instead.
+- **Symptom** `flatpak install` of the community package failed in the lane's unprivileged container at `apply_extra`: `bwrap: No permissions to create a new namespace`.
+  **Cause** The rig, not the package; Flathub's extra-data step needs a user namespace.
+  **Fix** None in the rig; the Flathub way was compared from its manifest (source, pin, permissions, commit dates against the maker's version dates) and not run past that step.
+
+### What this does not prove
+The real March rollover (a new year appearing on the Receita's page) has only been simulated by the program's table and the new-year test, not observed. The Receita's installer has no checksum to compare, so its authenticity rests on the TLS connection, the announced size and the signature of the launcher archive. Receitanet (a `.deb`), the capital-gain, rural-land and rural-asset programs (each a Java program of its own) and the web-only Carnê-Leão were studied but are not entries.

@@ -37,7 +37,7 @@ def pair(name, size):
     w, h, rows, info = png.Reader(filename=path).asRGBA()
     a = np.array([np.array(r, dtype=np.float64) for r in rows]).reshape(h, w, 4)
     a /= 257.0 if info['bitdepth'] == 16 else 1.0
-    pad = 15 - ((size - 1) % 16)
+    pad = 7 - ((size - 1) % 8)  # sTER: the right view starts at a multiple of 8 columns (22 px: 2)
     return a[:, :size], a[:, size + pad:size + pad + size]
 
 
@@ -60,19 +60,29 @@ for name in names:
             if size > view.shape[0] or size > view.shape[1]:
                 continue
             mask = (t[..., 3] > 0.98 * 255).astype(np.float64)
+            expected = t[..., :3]
+            how = 'opaque'
+            if mask.sum() < 30:
+                # a soft, thin icon (the Photoreal look's small night icons have no opaque pixel): composite it over the
+                # region's median colour (a panel is uniform) and compare where it covers more than 30 %
+                alpha = t[..., 3:] / 255.0
+                bg = np.median(view.reshape(-1, 3), axis=0)
+                expected = t[..., :3] * alpha + bg * (1 - alpha)
+                mask = (t[..., 3] > 0.3 * 255).astype(np.float64)
+                how = 'over-median'
             n = mask.sum()
             if n < 4:
                 continue
             ssd = np.zeros((view.shape[0] - size + 1, view.shape[1] - size + 1))
             for c in range(3):
                 i = view[..., c]
-                tc = t[..., c] * mask
-                ssd += correlate(i * i, mask) - 2 * correlate(i, tc) + (tc * t[..., c]).sum()
+                tc = expected[..., c] * mask
+                ssd += correlate(i * i, mask) - 2 * correlate(i, tc) + (tc * expected[..., c]).sum()
             pos = np.unravel_index(np.argmin(ssd), ssd.shape)
             rms = float(np.sqrt(max(ssd[pos], 0) / (3 * n)))
             row = {'name': name, 'size': size, 'eye': ['left', 'right'][e] if eyes == 2 else 'flat',
                    'x': int(pos[1]) + (crop[0] if crop else 0), 'y': int(pos[0]) + (crop[1] if crop else 0),
-                   'rms': round(rms, 2), 'opaque_pixels': int(n)}
+                   'rms': round(rms, 2), 'pixels': int(n), 'compared': how}
             print(json.dumps(row))
             if best[e] is None or rms < best[e]['rms']:
                 best[e] = row

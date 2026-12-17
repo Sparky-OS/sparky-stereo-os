@@ -8,6 +8,7 @@
 #    runs again, as its next tick would;
 # 3. Weather Report on the desktop and in the panel with the row's public place chosen (the BBC stand-in answers for it);
 # 4. after AFTER seconds a capture of the screen, every text plasmashell shows (AT-SPI), the service's cache and log.
+# PAGE=1: the Weather Icons page opened (kcmshell6) after the capture and its texts read through AT-SPI.
 # STALL=N: NOAA's stand-in answers after N seconds; the service is started in the background while the shell is asked
 # once a second (shell-calls.txt: time, ok or FAILED, seconds), so the widget's own drawing is measured during the stall.
 set -u
@@ -24,7 +25,8 @@ date -u +%FT%T.%3NZ > "$P/t0.txt"
 	[ -n "${SW_REFRESH:-}" ] && printf 'Refresh=%s\n' "$SW_REFRESH"
 } > "$HOME/.config/sparky-stereo-weatherrc"
 cp "$HOME/.config/sparky-stereo-weatherrc" "$P/weatherrc.txt"
-SERVICE=/usr/libexec/sparky-stereo-spaceweather
+SERVICE=$(sed -n "s/^ExecStart=//p" /usr/lib/systemd/user/sparky-stereo-spaceweather.service 2>/dev/null)
+SERVICE=${SERVICE:-/nonexistent}
 fetch() { if [ -x "$SERVICE" ]; then "$SERVICE" "$@" >> "$P/service.txt" 2>&1; echo "exit $? at $(date -u +%T)" >> "$P/service.txt"; else echo "not installed" >> "$P/service.txt"; fi; }
 if [ "${FETCH:-1}" = 1 ] && [ -z "${STALL:-}" ]; then fetch --now; fi
 if [ -n "${UNMETER_AT:-}" ]; then
@@ -78,6 +80,25 @@ for o in d["objects"]:
 open(sys.argv[2], "w").write("\n".join(seen) + "\n")' "$P/atspi.json" "$P/texts.txt" 2>> "$P/atspi.txt"
 script 'var out = []; var all = desktops().concat(panels()); for (var i = 0; i < all.length; ++i) { var ws = all[i].widgets("org.kde.plasma.weather"); for (var j = 0; j < ws.length; ++j) { var g = ws[j].geometry; out.push(all[i].formFactor + " " + ws[j].id + " " + g.x + "," + g.y + " " + g.width + "x" + g.height); } } print(out.join("\n"));' > "$P/widgets.txt" 2>&1
 script 'var p = panels()[0]; print(p.location + " " + p.height);' > "$P/panel.txt" 2>&1
+# PAGE=1: the Weather Icons page opened as a person opens it, its texts read through AT-SPI
+if [ "${PAGE:-0}" = 1 ]; then
+	WAYLAND_DISPLAY=wayland-0 QT_QPA_PLATFORM=wayland kcmshell6 kcm_sparkystereo_weather > "$P/page.log" 2>&1 &
+	k=$!
+	sleep "${PAGE_WAIT:-8}"
+	python3 /rig-scripts/login-splash/shot.py Virtual-0 "$P/page.png" >> "$P/shot.json" 2>> "$P/shot-errors.txt"
+	python3 /rig-scripts/system-monitor/atspi_dump.py kcmshell6 "$P/page-atspi.json" > "$P/page-atspi.txt" 2>&1
+	python3 -c '
+import json, sys
+d = json.load(open(sys.argv[1]))
+seen = []
+for o in d["objects"]:
+    for k in ("name", "text"):
+        v = (o.get(k) or "").strip()
+        if v and v not in seen:
+            seen.append(v)
+open(sys.argv[2], "w").write("\n".join(seen) + "\n")' "$P/page-atspi.json" "$P/page-texts.txt" 2>> "$P/page-atspi.txt"
+	kill "$k" 2>/dev/null
+fi
 cp -r "$HOME/.cache/sparky-stereo-spaceweather" "$P/cache" 2>/dev/null
 cp "$HOME/.config/plasma-org.kde.plasma.desktop-appletsrc" "$P/appletsrc.txt" 2>/dev/null
 exit 0

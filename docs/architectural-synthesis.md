@@ -223,7 +223,7 @@ These projects are at different stages. For example, the edition's recorded chil
 | [glfw](https://github.com/Sparky-OS/glfw), [SDL](https://github.com/Sparky-OS/SDL), [fltk](https://github.com/Sparky-OS/fltk), [freeglut](https://github.com/Sparky-OS/freeglut) | Shared window and graphics-context support. |
 | [source-sdk-2013](https://github.com/Sparky-OS/source-sdk-2013) | Source-engine stereo work, including the Half-Life 2 path. |
 | [KHARVOX](https://github.com/Sparky-OS/KHARVOX) | Fork of CactusVRStudios' DOOM (2016) VR conversion mod, used for the desktop stereo demonstration. |
-| [waterfox-stereo](https://github.com/Sparky-OS/waterfox-stereo) | Browser-side stereo and WebXR development. |
+| [stereo-waterfox](https://github.com/Sparky-OS/stereo-waterfox) | Browser-side stereo and WebXR development. |
 | [flat-headset](https://github.com/Sparky-OS/flat-headset) | Android phone as an untracked stereo desktop screen; [APK and development instructions](https://github.com/Sparky-OS/flat-headset/tree/main/apk). |
 | [stereodroid](https://github.com/Sparky-OS/stereodroid) | Planned phone-headset work with tracking through ALVR and PhoneVR. |
 | [OpenVR-ArduinoHMD](https://github.com/Sparky-OS/OpenVR-ArduinoHMD) | DIY headset driver fork; Linux compatibility work is a starting point, not a qualified end-to-end headset output. |

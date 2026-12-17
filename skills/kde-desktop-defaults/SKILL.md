@@ -179,8 +179,8 @@ A computer without a receiver gets a real fix from a paired phone through KDE Co
 
 ## Live public data behind an icon
 
-An icon that says something live (the Sun's flares, an aurora over the person's place) reads a cache that one small service fills from a public feed; the terms, cadence, size, conditional requests and the lookup of a place in a downloaded grid, without sending the place, were measured for NOAA and NASA space weather (queue row 857, study only).
-[Reading a feed's terms and cadence, the measured facts of 2026-12-15, the place-without-sending method, the metered and offline rules, the traps](references/live-public-data-behind-an-icon.md).
+An icon that says something live (the Sun's flares, an aurora over the person's place) reads a cache that one small service fills from a public feed; the terms, cadence, size, conditional requests and the lookup of a place in a downloaded grid, without sending the place, were measured for NOAA and NASA space weather (queue row 857's study), then built for the aurora over Weather Report's place (row 857: the user service `sparky-stereo-spaceweather`, its QML lookup, the Space weather group on the Weather Icons page).
+[Reading a feed's terms and cadence, the measured facts of 2026-12-15, the place-without-sending method, the metered and offline rules, the build with its stand-in server and NetworkManager, its proof rows and the traps](references/live-public-data-behind-an-icon.md).
 
 ## The panel's opacity
 

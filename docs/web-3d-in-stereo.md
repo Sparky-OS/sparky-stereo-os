@@ -103,7 +103,7 @@ On Sparky Stereo OS a page never makes anaglyph or side by side itself: the syst
 ## 5. Step two: Sparky Stereo OS, any 3D screen
 
 On the edition, a program hands the desktop its two views once, as full side by side (left view first, each view at its own resolution), and the desktop's compositor, Stereo KWin, turns that into whatever each screen needs ([house formats](house-formats.md), [KWin's design](https://invent.kde.org/danielcamposramos/kwin/-/blob/stereo3d/STEREO3D.md)).
-In the browser, you never touch that: the edition's browser, `sparky-stereo-browser` ([Sparky-OS/waterfox, `stereo3d`](https://github.com/Sparky-OS/waterfox/tree/stereo3d)), does the handing over.
+In the browser, you never touch that: the edition's browser, `sparky-stereo-browser` ([Sparky-OS/stereo-waterfox, `stereo3d`](https://github.com/Sparky-OS/stereo-waterfox/tree/stereo3d)), does the handing over.
 
 ```mermaid
 flowchart LR
@@ -115,7 +115,7 @@ flowchart LR
 ```
 
 **Route A: a plain WebGL page, unchanged.**
-Draw your scene with one camera, as today, and the browser draws it once per eye from that camera: parallel axes, off-axis frustums, never toe-in ([dom/canvas/WebGLStereoCamera.h](https://github.com/Sparky-OS/waterfox/blob/stereo3d/dom/canvas/WebGLStereoCamera.h)).
+Draw your scene with one camera, as today, and the browser draws it once per eye from that camera: parallel axes, off-axis frustums, never toe-in ([dom/canvas/WebGLStereoCamera.h](https://github.com/Sparky-OS/stereo-waterfox/blob/stereo3d/dom/canvas/WebGLStereoCamera.h)).
 - **On for every site in the edition's browser:** right-click the page, **3D Canvas**: Off or On, kept per site, and **Display Configuration**, KDE's page where your depth limits are (the browser has no depth setting of its own: the depth is your limit). Choose Off for a site to draw it with one camera again.
 - **What it needs from your page:** the camera reaches the GPU as a `mat4` uniform, the projection or the view-projection product, which three.js, Babylon.js and PlayCanvas all do.
 - **Post-processing** (bloom, an effect composer) gets a render target per eye, so effects drawn from the scene are stereo too.

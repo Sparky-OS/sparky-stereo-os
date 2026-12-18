@@ -381,7 +381,7 @@ Cada partição tinha seus motivos, e cada motivo tem hoje uma resposta mais atu
 | `/tmp` com limite de tamanho próprio | Na beta 1, `/tmp` é uma pasta no sistema de arquivos raiz; `sudo systemctl enable tmp.mount` o transforma em um sistema de arquivos na memória (tmpfs) a partir da próxima inicialização, limitado à metade da RAM e vazio a cada início. |
 | `/home` preservado entre reinstalações | Continua sendo uma escolha válida; o particionamento manual do instalador cria essa partição (abaixo). |
 | Cotas por pasta | Cotas de projeto do ext4 limitam uma árvore de pastas sem precisar de partição própria. |
-| Partição de swap | Opcional; o Sparky Stereo OS configura swap compactado na memória (zram) por conta própria onde isso ajuda: com 8 GB de RAM ou menos, ou em armazenamento lento. |
+| Partição de swap | Opcional; uma área de swap criada pelo instalador fica desligada e só é ligada quando a memória está acabando (o Cushion Swap File), e a hibernação precisa que ela seja pelo menos do tamanho da RAM. O Sparky Stereo OS não configura swap comprimido na memória (zram); o Stereo APTus o instala se você quiser. |
 
 O Windows faz do mesmo jeito: uma partição C: para o sistema, os programas e os usuários, ao lado de algumas pequenas partições ocultas (a partição de sistema EFI, a partição reservada da Microsoft e a partição de recuperação).
 O Sparky Stereo OS entra nesse esquema com uma partição própria e compartilha a partição de sistema EFI com o Windows.

@@ -1,0 +1,119 @@
+#!/bin/bash
+# Row 888: the person's session as uid 1000, grown from the Cast lane's tests/loopback/session.sh (row 81): a session bus,
+# PipeWire and WirePlumber, a headless Stereo KWin with one screen, the Throw daemon, then the rows (scenario.py).
+# Continuation 2: the greens (ROWS=green, nomark) run the daemon installed at /usr with KWin's own permission checks on,
+# as an installed daemon has them; the red (ROWS=red) runs milestone 1's prototype from /tools, where no desktop file
+# names it, so with KWin's checks off (a red that fails with the checks off fails with them on too). Every line the
+# daemon and KWin log carries its UTC time (QT_MESSAGE_PATTERN), so a switch can be put against the stream's bytes.
+# The person's choices for two fixture sets are written before the daemon starts: a mode the set does not list
+# (chosen-mode) and a codec a television is not thrown in (chosen-codec).
+# Usage: session.sh OUT_DIR
+set -u
+OUT=${1:?out dir}
+export XDG_RUNTIME_DIR=$OUT/run HOME=$OUT/home LANG=C.UTF-8
+mkdir -p "$XDG_RUNTIME_DIR" "$HOME/.config"
+printf '[Daemon]\nAutolock=false\nLockOnResume=false\n' > "$HOME/.config/kscreenlockerrc"
+chmod 700 "$XDG_RUNTIME_DIR"
+if [ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ]; then
+    exec dbus-run-session -- bash "$0" "$@"
+fi
+read -r MODE_ID CODEC_ID <<< "$(python3 -I /scripts/dlna-rig/fixture.py --uuid chosen-mode chosen-codec)"
+# continuation 3: the codec chosen is written as the program names it (hevc), so the sentence names the codec
+printf '[Device][%s]\nMode=3840x2160@30\n\n[Device][%s]\nCodec=hevc\n' "$MODE_ID" "$CODEC_ID" > "$HOME/.config/sparky-stereo-throwrc"
+export QT_MESSAGE_PATTERN='%{time yyyy-MM-ddThh:mm:ss.zzz}Z %{if-category}%{category}: %{endif}%{message}'
+pipewire > "$OUT/pipewire.log" 2>&1 &
+for i in $(seq 1 50); do [ -S "$XDG_RUNTIME_DIR/pipewire-0" ] && break; sleep 0.1; done
+wireplumber > "$OUT/wireplumber.log" 2>&1 &
+python3 -I /recipe/tests/loopback/notifications.py "$OUT/notifications.jsonl" > "$OUT/notifications.log" 2>&1 &
+sleep 1
+if [ "${ROWSET:-all}" = twoenc ] || [ "${ROWSET:-all}" = remake ] || [ "${ROWSET:-all}" = resize ]; then
+    # step 5 (twoenc) and the NVENC remake alone (remake): no daemon; KWin's checks off, since no desktop file names the harness (it measures KPipeWire, not permissions)
+    CHECKS=1
+    {
+        echo "rig scripts: ${RIG_COMMIT:-unknown}"
+        sha256sum /scripts/twoenc/* /build2/twoenc-build/twoenc /build2/eyes-client 2> /dev/null
+    } > "$OUT/rig.txt"
+    echo "${RIG_COMMIT:-}" > "$OUT/kwin.log"
+    KWIN_WAYLAND_NO_PERMISSION_CHECKS=1 QT_LOGGING_RULES='kwin_screencast.debug=true;kwin_core.debug=false' \
+        kwin_wayland --virtual --output-count 1 --width 1280 --height 720 --socket=w0 >> "$OUT/kwin.log" 2>&1 &
+    for i in $(seq 1 100); do [ -S "$XDG_RUNTIME_DIR/w0" ] && break; sleep 0.1; done
+    export WAYLAND_DISPLAY=w0
+    sleep 2
+    echo "rows $ROWS, rowset $ROWSET, encoder ${ENCODER:-libx264}: no daemon, KWin permission checks off" > "$OUT/session.txt"
+    bash /scripts/twoenc/session-$ROWSET.sh "$OUT"
+    RC=$?
+    echo "$ROWSET exit $RC" >> "$OUT/session.txt"
+    kill $(jobs -p) 2> /dev/null
+    wait 2> /dev/null
+    exit $RC
+fi
+if [ "$ROWS" = red ] || [ "$ROWS" = swapred ]; then
+    DAEMON=/tools/lib/x86_64-linux-gnu/libexec/sparky-stereo-throwd
+    CLI=/tools/bin/sparky-stereo-throw
+    CHECKS=1
+    export XDG_DATA_DIRS=/tools/share:/usr/share
+else
+    DAEMON=/usr/lib/x86_64-linux-gnu/libexec/sparky-stereo-throwd
+    CLI=/usr/bin/sparky-stereo-throw
+    CHECKS=
+fi
+{
+    echo "rig scripts: ${RIG_COMMIT:-unknown}"
+    sha256sum /scripts/dlna-rig/*.sh /scripts/dlna-rig/*.py /scripts/readback.py /scripts/eyes.py /scripts/hide-registry.c /build2/hide-registry.so 2> /dev/null
+} > "$OUT/rig.txt"
+echo "${RIG_COMMIT:-}" > "$OUT/kwin.log"
+echo "${RIG_COMMIT:-}" > "$OUT/throwd.log"
+if [ -n "$CHECKS" ]; then
+    KWIN_WAYLAND_NO_PERMISSION_CHECKS=1 QT_LOGGING_RULES='kwin_screencast.debug=true;kwin_core.debug=false' \
+        kwin_wayland --virtual --output-count 1 --width 1280 --height 720 --socket=w0 >> "$OUT/kwin.log" 2>&1 &
+else
+    QT_LOGGING_RULES='kwin_screencast.debug=true;kwin_core.debug=false' \
+        kwin_wayland --virtual --output-count 1 --width 1280 --height 720 --socket=w0 >> "$OUT/kwin.log" 2>&1 &
+fi
+for i in $(seq 1 100); do [ -S "$XDG_RUNTIME_DIR/w0" ] && break; sleep 0.1; done
+export WAYLAND_DISPLAY=w0
+sleep 2
+# row U1 (ROWSET unreadable): the daemon alone gets scripts/hide-registry.c, which hides KWin's output device registry from it
+PRELOAD=
+[ "${ROWSET:-all}" = unreadable ] && PRELOAD=/build2/hide-registry.so
+# row F1 (ROWSET remakefail, continuation 3): one video encoder open fails while the marker exists (scripts/fail-open.c)
+[ "${ROWSET:-all}" = remakefail ] && PRELOAD=/build2/fail-open.so
+export FAIL_OPEN_MARKER="$OUT/ctl/fail-next-video-open"
+# GDB=1: the daemon under gdb, which prints every thread's stack if a signal stops it (the rig keeps --ulimit core=1, so
+# no core is written); gdb's own lines go to the daemon's log
+GDBRUN=()
+[ -n "${GDB:-}" ] && GDBRUN=(gdb -q -batch -ex "set pagination off" -ex "set disable-randomization off" \
+    -ex "handle SIGPIPE nostop noprint pass" -ex "handle SIG32 SIG33 SIG34 SIG35 nostop noprint pass" -ex run \
+    -ex "info registers rip" -ex "thread apply all bt" -ex kill --args)
+LD_PRELOAD=$PRELOAD KPIPEWIRE_FORCE_ENCODER=${ENCODER:-libx264} QT_LOGGING_RULES="org.sparky.throw.debug=true;kpipewire_record_logging.debug=true" "${GDBRUN[@]}" "$DAEMON" >> "$OUT/throwd.log" 2>&1 &
+COPY=$!
+for i in $(seq 1 150); do dbus-send --session --print-reply --dest=org.freedesktop.DBus / org.freedesktop.DBus.NameHasOwner string:org.sparky.Throw 2> /dev/null | grep -q true && break; sleep 0.2; done
+OWNER=$(dbus-send --session --print-reply --dest=org.freedesktop.DBus /org/freedesktop/DBus org.freedesktop.DBus.GetConnectionUnixProcessID \
+    string:org.sparky.Throw 2> /dev/null | awk '/uint32/ {print $2}')
+echo "rows $ROWS, rowset ${ROWSET:-all}, encoder ${ENCODER:-libx264}, network ${NET:-start}: daemon $DAEMON (pid $COPY, owner of org.sparky.Throw: pid ${OWNER:-none}), command $CLI, KWin permission checks $([ -n "$CHECKS" ] && echo off || echo on)" > "$OUT/session.txt"
+echo "${OWNER:-}" > "$OUT/daemon.pid"
+PARENT=$(awk '{print $4}' "/proc/${OWNER:-0}/stat" 2> /dev/null)
+if [ "${OWNER:-}" != "$COPY" ] && ! { [ -n "${GDB:-}" ] && [ "$PARENT" = "$COPY" ]; }; then
+    echo "refusing to run the rows: org.sparky.Throw is not owned by this session's daemon" >> "$OUT/session.txt"
+    kill $(jobs -p) 2> /dev/null
+    wait 2> /dev/null
+    exit 99
+fi
+# the session's daemon is watched to the end: if it dies, D-Bus starts another (without the session's environment), and
+# rows after that would be answered by it; the death is written down and the run fails
+(
+    while kill -0 "$OWNER" 2> /dev/null; do sleep 0.5; done
+    echo "the session's daemon (pid $OWNER) is gone $(date -u +%Y-%m-%dT%H:%M:%S.%NZ)" >> "$OUT/times.txt"
+) &
+python3 -I /scripts/dlna-rig/scenario.py "$OUT" "$CLI" "$ROWS"
+RC=$?
+echo "scenario exit $RC" >> "$OUT/session.txt"
+if kill -0 "$OWNER" 2> /dev/null; then
+    echo "the session's daemon (pid $OWNER) was alive at the end of the rows" >> "$OUT/session.txt"
+else
+    echo "FAIL: the session's daemon (pid $OWNER) died during the rows ($(grep "is gone" "$OUT/times.txt" | tail -1)); later rows were answered by another" >> "$OUT/session.txt"
+    RC=1
+fi
+kill $(jobs -p) 2> /dev/null
+wait 2> /dev/null
+exit $RC

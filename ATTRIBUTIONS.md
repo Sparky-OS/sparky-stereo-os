@@ -20,6 +20,14 @@ KDE's translation teams supplied the terminology for the tray, manager and keybo
 Its stereoscopic mode (half side by side and anaglyph, row 1261) and the skill reference `stereo-two-cameras/references/a-web-page-with-its-own-renderer.md` are built on his renderer.
 The anaglyph uses Eric Dubois' least-squares red-cyan matrices (2001).
 
+## Repairing a machine that does not start
+
+The live session carries the tools of SparkyLinux's Rescue edition (queue row 890); nothing of them is rebuilt here.
+[SparkyLinux](https://sparkylinux.org) and Paweł "pavroo" Pijanowski made the Rescue edition, its menu (`sparky-obmenu-rescue`, GPL-3+) and Sparky Chrooter (GPL-3, 2015 to 2025, with the translators named in its copyright file), and carry Boot-Repair in their repository.
+Yann Mrn wrote Boot-Repair (GPL-3.0+, with a part under MIT).
+Petter Nordahl-Hagen wrote chntpw, the Offline NT Password and Registry Editor (GPL-2), which Javier Fernandez-Sanguino Peña packaged for Debian.
+Neil Brown wrote mdadm (GPL-2+); its Debian packaging is by Daniel Baumann, Felix Lechner, Martin F. Krafft and Mario Joussen, as its copyright file names them.
+
 ## X3D in the browser
 
 X_ITE: Holger Seelig and contributors, including Andreas Plesch, John Carlson, Simon Place and Glen Whitney.

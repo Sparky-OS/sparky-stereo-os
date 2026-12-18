@@ -39,6 +39,7 @@ Sparky Stereo OS, a edição de Daniel Ramos do SparkyLinux (de Paweł "pavroo" 
 <a id="why-one-format-full-side-by-side-at-any-resolution"></a>**Os programas descrevem cada imagem; a área de trabalho a adapta a cada tela.** No estéreo, as duas vistas viajam juntas num único buffer no formato full side by side. A extensão HDR proposta preserva a descrição de cor da imagem e as informações de reconstrução por meio dessa mesma divisão do trabalho.
 [Em detalhe](docs/edition-in-detail.pt-BR.md#how-it-works)
 
+<a id="more-about-the-edition"></a>
 ## Mais sobre a edição
 
 - <a id="who-builds-it"></a>[Quem constrói](docs/edition-in-detail.pt-BR.md#who-builds-it)

@@ -1,6 +1,6 @@
 # Sparky Stereo OS 자세히 보기
 
-[English](edition-in-detail.md) · [Português](edition-in-detail.pt-BR.md) · [Polski](edition-in-detail.pl.md) · [Français](edition-in-detail.fr.md) · [日本語](edition-in-detail.ja.md) · [한국어](edition-in-detail.ko.md) · [简体中文](edition-in-detail.zh-CN.md) · [繁體中文](edition-in-detail.zh-TW.md)
+[English](edition-in-detail.md) · [Português](edition-in-detail.pt-BR.md) · [Polski](edition-in-detail.pl.md) · [Français](edition-in-detail.fr.md) · [Deutsch](edition-in-detail.de.md) · [Español](edition-in-detail.es.md) · [日本語](edition-in-detail.ja.md) · [한국어](edition-in-detail.ko.md) · [简体中文](edition-in-detail.zh-CN.md) · [繁體中文](edition-in-detail.zh-TW.md)
 
 **대상:** 전체 그림을 알고 싶은 분. 첫 페이지의 모든 섹션 전문을 그림, 측정값, 크레딧, 링크와 함께 담았습니다.
 [첫 페이지로 돌아가기](../README.ko.md)
@@ -49,7 +49,7 @@ Sparky Stereo OS는 헤드셋을 다시 3D 화면으로 바꿔 줍니다: 3D 게
 - **VR 게임:** Half-Life 2와 DOOM (2016)이 VR 모드를 통해 3D 화면에 도달합니다.
 
 <a id="who-builds-it"></a>
-## 누가 만듭니다
+## 만드는 사람들
 
 Brasília의 favela 출신 Daniel, 현재까지 세 명의 인간 기여자: Jeromy Streets는 Plasma용 비디오 배경화면([org.kde.video](https://github.com/Sparky-OS/org.kde.video))을 만들었고 이제 Sparky-OS에서 유지 관리자로 함께하며, Eff (effcol)는 iZ3D의 코드를 [wiz3D](https://github.com/Sparky-OS/wiz3D)로 살려내고 여기서 유지 관리하며, Pedro F. Albanese (pedroalbanese)는 [Sparky CA](https://github.com/Sparky-OS/sparky-ca)가 의존하는 Ed521 서명 라이브러리의 저자로, 여기서 Daniel과 함께 Sparky CA를 유지 관리합니다.
 Linux의 스테레오는 수년간 자원봉사자를 기다렸습니다: 이전 시도는 리뷰어에게 3D 디스플레이가 없어서 중단되었고, 작업은 커널, Mesa, KWin, FFmpeg, 플레이어 및 웹 표준에 걸쳐 있습니다.
@@ -65,6 +65,8 @@ Linux의 스테레오는 수년간 자원봉사자를 기다렸습니다: 이전
 Daniel은 Milton Ponson과 함께 W3C [절차적 기억 지식 표현 커뮤니티 그룹 (PM-KR)](https://www.w3.org/community/pm-kr/)의 의장입니다.
 우리의 보고서 [Linux와 웹의 스테레오 3D](https://www.w3.org/publications/spec-generator/?type=respec&url=https://raw.githubusercontent.com/w3c-cg/pm-kr/main/reports/source/stereo-3d-adoption-report.html)가 개별 제안으로 있으며, 그룹이 논의할 입력 자료입니다: 어떤 기존 사양이 이미 3D를 지원하는지, Linux와 웹이 채택하지 않은 것은 무엇인지, 브라우저에 필요한 것은 무엇인지.
 이는 2026년 10월 13일 W3C 미디어 및 엔터테인먼트 관심 그룹에서의 우리 발표 주제이기도 합니다 ([슬라이드](talks/2026-10-13-w3c-me-ig.md)).
+W3C의 TPAC 2026에서 Daniel은 일곱 개 분과 세션에 서면 의견을 제출했습니다 ([보고서](https://github.com/w3c-cg/pm-kr/blob/main/talks/2026-10-30-tpac-2026-report/README.md)); Web of Worlds 세션의 후속 기록은 그의 [해당 세션 제출 자료](https://github.com/w3c-cg/pm-kr/blob/main/talks/2026-10-30-tpac-web-of-worlds/README.md)를 "in-depth analysis"로 꼽았으며, 이 세션의 다음 단계는 W3C, Metaverse Standards Forum, Khronos의 공동 워크숍입니다.
+TPAC 이후 나온 우리의 두 번째 보고서 [Stereo 3D after TPAC 2026: Closed Stacks Retreated, Open Standards Stayed](https://www.w3.org/publications/spec-generator/?type=respec&url=https://raw.githubusercontent.com/w3c-cg/pm-kr/main/reports/source/stereo-3d-closed-stacks-open-standards.html)는 헤드셋과 3D TV 시장을 수치로 살펴보고, 닫힌 스택이 물러난 반면 공개 표준이 남은 이유를 사례별로 보여 주며, 그 이후 우리가 열어 온 작업을 정리합니다; 이는 Daniel의 개인 보고서이지 그룹 보고서가 아닙니다.
 W3C 계정으로 그룹 가입은 무료이며, 도움을 환영합니다: 여러분의 디스플레이에서 테스트하고, 보고서를 검토하거나, 사용 사례를 가져오세요.
 
 <a id="create"></a>
@@ -136,7 +138,7 @@ PhotoCraft와 FilmCraft는 3D와 함께 게시되어 있습니다. 그 작업과
 <a id="the-stereo-desktop-new-frontiers-for-theme-design"></a>
 ## 스테레오 데스크톱: 테마 디자인의 새로운 지평
 
-**처음으로 사용 가능한 데스크톱에서 테마가 무엇이 튀어나오고 무엇이 들어가는지 결정합니다, 외모뿐이 아니라.**
+**스테레오 데스크톱에서는 외형뿐 아니라 무엇이 튀어나오고 무엇이 들어가는지도 테마가 결정합니다.**
 수십 년 동안 그림자, 베벨과 돌출된 버튼은 그럴듯한 모양이었을 뿐입니다; 스테레오 데스크톱에서는 실제이고 부드럽습니다: 몇 픽셀, 사용자가 선택한 한도 내에서 (시스템 설정, "3D Depth").
 
 - **사용하는 것은 튀어나옵니다:** 메뉴, 도구 설명, 알림 및 대화 상자가 사용자 쪽으로 나오고, 작업 중인 창은 화면에 머뭅니다. *구축되었으며 2026년 10월 13일 3D TV에서 확인했습니다 ([맨 위 그림](#seen-in-3d)).*
@@ -145,7 +147,7 @@ PhotoCraft와 FilmCraft는 3D와 함께 게시되어 있습니다. 그 작업과
 - **배경화면을 3D로:** 배경화면인 3D 사진은 자체 팝과 깊이를 유지하며, 모든 창보다 훨씬 뒤에 있습니다. *구축됨.* 다음은 Jeromy Streets의 비디오 배경화면과 함께 3D 비디오 배경화면입니다. *예정됨.*
 - **3D 화면 보호기:** 기본 별밭 화면 보호기와 스테레오 화면 보호기를 실제 3D로. *구축됨.*
 - **3D 사진과 아이콘:** 3D 사진은 Dolphin의 미리보기와 사진 뷰어에서 3D로 표시됩니다. *구축됨.* 각 눈에 한 개씩 그린 한 쌍의 아이콘은 에디션 고유의 모습인 Stereo Oxygen의 일부입니다. *예정됨.*
-- **실제로 튀어나오고 들어가는 효과:** 닫히는 창은 조각으로 사용자 쪽으로 날아가거나 화면 뒤로 들어가 바닥에 튕길 수 있습니다. *우리 KWin 브랜치에 구축되었으며 다음 패키지에 제공됩니다.* 3D로 부채꼴로 펼쳐지는 창 전환기와 실제 3D의 Desktop Cube도 예정되어 있습니다. *예정됨.*
+- **실제로 튀어나오고 들어가는 효과:** 닫히는 창은 조각으로 사용자 쪽으로 날아가거나 화면 뒤로 들어가 바닥에 튕길 수 있습니다. *우리 KWin 브랜치에 구축되었으며 다음 패키지에 제공됩니다.* 3D로 부채꼴로 펼쳐지는 창 전환기와 실제 3D의 Desktop Cube. *예정됨.*
 - **전원을 켠 순간부터 3D:** 부트 스플래시와 로그인 화면이 주 화면에 저장한 3D 모드를 따릅니다. *구축됨.*
 
 **그리고 이것은 여전히 정상적인 2D 데스크톱입니다.**
@@ -211,11 +213,12 @@ HandBrake, mpv, Qt Multimedia 및 PeerTube 같은 프로젝트는 우리 작업�
 ## 문서
 
 [VR 엔진에서 3D 화면으로 가는 공식](formula.md), [실제 TV에서의 첫 KWin 실행](first-runs/kwin-2026-10-01/README.md), 2026년 10월 13일의 [W3C 발표 슬라이드](talks/2026-10-13-w3c-me-ig.md); 모든 페이지는 [docs](./)에 있습니다.
+[용어집](glossary.md): 파일에서 화면까지 이 에디션이 사용하는 모든 이름과 여기에서의 의미, 이를 정의하는 페이지, 그리고 같은 개념을 쓰는 각 형식과 인터페이스에서의 이름을 담았습니다.
 
 <a id="tools"></a>
 ## 도구
 
-[vkms-stereo-bench](../tools/vkms-stereo-bench/README.md)는 가상 화면에서 3D 모드를 점검하고, [hibernate-bench](../tools/hibernate-bench/README.md)는 Secure Boot 상태의 절전 복구를 점검합니다; 둘 다 가상 머신에서입니다.
+[vkms-stereo-bench](../tools/vkms-stereo-bench/README.md)는 가상 화면에서 3D 모드를 점검하고, [hibernate-bench](../tools/hibernate-bench/README.md)는 Secure Boot 상태의 최대 절전 모드를 점검합니다; 둘 다 가상 머신에서입니다.
 
 <a id="the-base-three-open-lists"></a>
 ## 기반: 세 개의 열린 목록
@@ -241,9 +244,9 @@ Sparky Stereo OS, Daniel Ramos (Capitain Jack)의 SparkyLinux 에디션 (Paweł 
 
 **특별 감사:**
 - **David Fattal**, Leia의 공동 창립자이자 DisplayXR의 유지 관리자, 격려와 시간과 노력, 그리고 그가 만든 3D 화면들에서 우리 데스크톱을 테스트한 것에 대해.
-- **Milton Ponson**과 **Christoph Dorn**, W3C PM-KR 그룹에서 Daniel의 대변인, 그 그룹의 모든 구성원, 그리고 W3C의 **Dave Raggett**, **Ian Jacobs**, **Chris Needham**, 이 작업을 위한 문을 열어 준 분들.
+- **Milton Ponson**과 **Christoph Dorn**, W3C PM-KR 그룹에서 Daniel의 든든한 조력자, 그 그룹의 모든 구성원, 그리고 W3C의 **Dave Raggett**, **Ian Jacobs**, **Chris Needham**, 이 작업을 위한 문을 열어 준 분들.
 - **Tim Berners-Lee**와 층층이 인터넷을 만들어 모두에게 내어 준 모든 사람.
-- **Foottroller** 팀, Linux에서 발을 리듬 장치로 쓰는 VR 걷기를 열어 준 것에 대해.
+- **Foottroller** 팀, Linux에서 두 발로 VR 속을 걷는 길을 열어 준 것에 대해.
 - **Eric Allard**, *Short Circuit*에서 Johnny 5를 살아 있게 만든 공학자; 영화 작가 **S. S. Wilson**과 **Brent Maddock**; 그리고 **El DeBarge**, **Peter Wolf**, **Ina Wolf**, **David Shire**의 음악, 이 에디션을 만드는 동안 여러 번 들려 주었습니다.
 
 **인용:** [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23309024.svg)](https://doi.org/10.5281/zenodo.23309024)

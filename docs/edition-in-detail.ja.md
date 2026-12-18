@@ -1,6 +1,6 @@
 # Sparky Stereo OS の詳細
 
-[English](edition-in-detail.md) · [Português](edition-in-detail.pt-BR.md) · [Polski](edition-in-detail.pl.md) · [Français](edition-in-detail.fr.md) · [日本語](edition-in-detail.ja.md) · [한국어](edition-in-detail.ko.md) · [简体中文](edition-in-detail.zh-CN.md) · [繁體中文](edition-in-detail.zh-TW.md)
+[English](edition-in-detail.md) · [Português](edition-in-detail.pt-BR.md) · [Polski](edition-in-detail.pl.md) · [Français](edition-in-detail.fr.md) · [Deutsch](edition-in-detail.de.md) · [Español](edition-in-detail.es.md) · [日本語](edition-in-detail.ja.md) · [한국어](edition-in-detail.ko.md) · [简体中文](edition-in-detail.zh-CN.md) · [繁體中文](edition-in-detail.zh-TW.md)
 
 **対象：** 全体像を知りたい方。トップページの各セクションの全文を、画像、測定値、クレジット、リンクとともに掲載しています。
 [トップページに戻る](../README.ja.md)
@@ -90,6 +90,8 @@ DanielはMilton Ponsonとともに、W3Cの[Procedural Memory Knowledge Represen
 私たちの報告書[Linuxとウェブにおけるステレオ3D](https://www.w3.org/publications/spec-generator/?type=respec&url=https://raw.githubusercontent.com/w3c-cg/pm-kr/main/reports/source/stereo-3d-adoption-report.html)は、個人提案として公開した、グループでの議論のための資料です。
 既存のどの仕様がすでに3Dを扱っているか、Linuxやウェブが何を採用してこなかったか、ブラウザーには何が必要かを扱っています。
 2026年10月13日にW3CのMedia and Entertainment Interest Groupで行った発表も、この内容です（[スライド](talks/2026-10-13-w3c-me-ig.md)）。
+W3CのTPAC 2026では、Danielが7つのブレイクアウトセッションに書面による意見を提出しました（[報告書](https://github.com/w3c-cg/pm-kr/blob/main/talks/2026-10-30-tpac-2026-report/README.md)）。Web of Worldsセッションのフォローアップでは、Danielによる[同セッションへの提出資料](https://github.com/w3c-cg/pm-kr/blob/main/talks/2026-10-30-tpac-web-of-worlds/README.md)が「in-depth analysis」として取り上げられ、同セッションの次のステップはW3C、Metaverse Standards Forum、Khronosによるワークショップとなっています。
+TPAC後に公開した2本目の報告書[Stereo 3D after TPAC 2026: Closed Stacks Retreated, Open Standards Stayed](https://www.w3.org/publications/spec-generator/?type=respec&url=https://raw.githubusercontent.com/w3c-cg/pm-kr/main/reports/source/stereo-3d-closed-stacks-open-standards.html)では、ヘッドセットと3Dテレビの市場を数値で示し、閉じたスタックが後退する一方でオープンな標準が残った理由を事例ごとに分析し、その後私たちが開いた取り組みを一覧にしています。これはDanielの個人報告書であり、グループの報告書ではありません。
 W3Cアカウントがあれば無料でグループに参加できます。
 お使いのディスプレイでのテスト、報告書のレビュー、利用事例の提供を歓迎します。
 
@@ -205,7 +207,7 @@ Danielが2014年から2016年にLG Optimus 3Dで撮影した3D写真とオリジ
 <a id="the-stereo-desktop-new-frontiers-for-theme-design"></a>
 ## ステレオデスクトップ：テーマデザインの新しい領域
 
-**見た目だけでなく、何が飛び出し、何が奥に沈むかを、初めてテーマで決められます。**
+**ステレオデスクトップでは、見た目だけでなく、何が飛び出し、何が奥に沈むかをテーマで決められます。**
 何十年もの間、影、面取り、盛り上がったボタンは見かけだけの表現でした。
 ステレオデスクトップでは本当の奥行きになり、利用者が選んだ範囲の数ピクセルで穏やかに表現します（KDE システム設定の「3D Depth」）。
 
@@ -307,6 +309,7 @@ HandBrake、mpv、Qt Multimedia、PeerTubeなどが、私たちの作業から�
 
 [VRエンジンから3Dディスプレイへ表示する方法](formula.md)、[実機のテレビでKWinを初めて動かした記録](first-runs/kwin-2026-10-01/README.md)、2026年10月13日の[W3C発表スライド](talks/2026-10-13-w3c-me-ig.md)があります。
 すべてのページは[docs](./)にあります。
+[用語集](glossary.md)：ファイルから画面に至るまでこのエディションが用いるすべての名称について、ここでの意味、定義しているページ、同じくその概念を持つ各形式やインターフェースでの名称をまとめています。
 
 <a id="tools"></a>
 ## ツール

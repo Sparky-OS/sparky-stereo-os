@@ -1,6 +1,6 @@
 # Experimente no seu PC com Windows
 
-🇨🇦 [English](try-on-windows.en.md) · 🇩🇪 [Deutsch](try-on-windows.de.md) · 🇧🇷 [Português](try-on-windows.pt-BR.md) · 🇲🇽 [Español](try-on-windows.es.md)
+🇨🇦 [English](try-on-windows.en.md) · 🇧🇷 [Português](try-on-windows.pt-BR.md) · 🇵🇱 [Polski](try-on-windows.pl.md) · 🇫🇷 [Français](try-on-windows.fr.md) · 🇩🇪 [Deutsch](try-on-windows.de.md) · 🇲🇽 [Español](try-on-windows.es.md) · 🇯🇵 [日本語](try-on-windows.ja.md) · 🇰🇷 [한국어](try-on-windows.ko.md) · 🇨🇳 [简体中文](try-on-windows.zh-CN.md) · 🇭🇰 [繁體中文](try-on-windows.zh-TW.md)
 
 **Para** quem tem um PC com Windows e um pendrive: veja o desktop 3D na sua própria tela em dez passos, sem instalar nada e sem mudar o Windows.
 
@@ -58,6 +58,7 @@ Esta é a beta 1: qualquer pessoa pode experimentar, e o link do download é dad
 **O que você acabou de fazer:** rodou um sistema completo a partir do pendrive.
 Nada foi gravado nos seus discos, e o pendrive não guarda nada da sessão.
 
+<a id="when-you-want-more"></a>
 ## Quando quiser mais
 
 Uma página de cada vez:
@@ -67,6 +68,7 @@ Uma página de cada vez:
 - **Instalar ao lado do Windows:** [instale ao lado do Windows](beta1-dev-kit.pt-BR.md#instale-ao-lado-do-windows).
 - **O que ainda não funciona tão bem:** [o que esta beta ainda não faz tão bem](beta1-dev-kit.pt-BR.md#o-que-esta-beta-ainda-não-faz-tão-bem).
 
+<a id="why-step-1-comes-first"></a>
 ## Por que o passo 1 vem primeiro
 
 A criptografia pode estar ligada sem que ninguém a tenha escolhido: a Microsoft descreve a Criptografia do Dispositivo como um recurso que liga o BitLocker automaticamente na unidade do sistema ([Device Encryption in Windows](https://support.microsoft.com/en-us/windows/device-encryption-in-windows-cf7e2b6f-3e70-4882-9532-18633605b7df)).

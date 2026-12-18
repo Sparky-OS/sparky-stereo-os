@@ -1,6 +1,6 @@
 # Auf dem eigenen Windows-PC ausprobieren
 
-🇨🇦 [English](try-on-windows.en.md) · 🇩🇪 [Deutsch](try-on-windows.de.md) · 🇧🇷 [Português](try-on-windows.pt-BR.md) · 🇲🇽 [Español](try-on-windows.es.md)
+🇨🇦 [English](try-on-windows.en.md) · 🇧🇷 [Português](try-on-windows.pt-BR.md) · 🇵🇱 [Polski](try-on-windows.pl.md) · 🇫🇷 [Français](try-on-windows.fr.md) · 🇩🇪 [Deutsch](try-on-windows.de.md) · 🇲🇽 [Español](try-on-windows.es.md) · 🇯🇵 [日本語](try-on-windows.ja.md) · 🇰🇷 [한국어](try-on-windows.ko.md) · 🇨🇳 [简体中文](try-on-windows.zh-CN.md) · 🇭🇰 [繁體中文](try-on-windows.zh-TW.md)
 
 **Für** alle mit einem Windows-PC und einem USB-Stick: den 3D-Desktop in zehn Schritten auf dem eigenen Bildschirm sehen, ohne etwas zu installieren und ohne Windows zu verändern.
 
@@ -58,6 +58,7 @@ Dies ist Beta 1: Jeder darf sie ausprobieren, den Download-Link gibt es auf Anfr
 **Was Sie gerade getan haben:** Sie haben ein vollständiges System vom Stick ausgeführt.
 Auf Ihre Festplatten wurde nichts geschrieben, und der Stick merkt sich nichts aus der Sitzung.
 
+<a id="when-you-want-more"></a>
 ## Wenn Sie mehr möchten
 
 Eine Seite nach der anderen, jeweils in [der ausführlichen Anleitung](beta1-install-classic-linux.de.md):
@@ -67,6 +68,7 @@ Eine Seite nach der anderen, jeweils in [der ausführlichen Anleitung](beta1-ins
 - **Neben Windows installieren:** [was zuerst in Windows zu tun ist](beta1-install-classic-linux.de.md#7-neben-windows-installieren), dann das Installationsprogramm.
 - **Was noch nicht geht:** [bekannte Probleme von Beta 1](beta1-install-classic-linux.de.md#9-bekannte-probleme-von-beta-1).
 
+<a id="why-step-1-comes-first"></a>
 ## Warum Schritt 1 zuerst kommt
 
 Die Verschlüsselung kann eingeschaltet sein, ohne dass jemand sie gewählt hat: Microsoft beschreibt die Geräteverschlüsselung als Funktion, die BitLocker für das Betriebssystemlaufwerk automatisch einschaltet ([Device Encryption in Windows](https://support.microsoft.com/en-us/windows/device-encryption-in-windows-cf7e2b6f-3e70-4882-9532-18633605b7df)).

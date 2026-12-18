@@ -19,13 +19,13 @@ Sparky Stereo OSは、Paweł "pavroo" PijanowskiによるSparkyLinuxを基にDan
 
 **状況：テスター向けのベータ1です。** 3Dテレビ、赤・シアンの眼鏡を使った普通のモニター、安価なビューアーに入れたAndroidスマートフォンでテスト済みです。裸眼3Dディスプレイとスタンドアロンヘッドセットは作業中です。
 
-**次のステップ：お使いのWindows PCで、USBメモリから、何もインストールせずに試してみてください：** [1ページ、10ステップ（英語）](docs/guides/try-on-windows.en.md)
+**次のステップ：お使いのWindows PCで、USBメモリから、何もインストールせずに試してみてください：** [1ページ、10ステップ](docs/guides/try-on-windows.ja.md)。
 <br>ダウンロードの申し込みと、お持ちの3D機器のご連絡は、あなたの言語でどうぞ： [🇨🇦](https://github.com/Sparky-OS/sparky-stereo-os/issues/26) [🇧🇷](https://github.com/Sparky-OS/sparky-stereo-os/issues/25) [🇵🇱](https://github.com/Sparky-OS/sparky-stereo-os/issues/27) [🇫🇷](https://github.com/Sparky-OS/sparky-stereo-os/issues/80) [🇩🇪](https://github.com/Sparky-OS/sparky-stereo-os/issues/153) [🇲🇽](https://github.com/Sparky-OS/sparky-stereo-os/issues/351) [🇯🇵](https://github.com/Sparky-OS/sparky-stereo-os/issues/81) [🇰🇷](https://github.com/Sparky-OS/sparky-stereo-os/issues/83) [🇨🇳](https://github.com/Sparky-OS/sparky-stereo-os/issues/84) [🇭🇰](https://github.com/Sparky-OS/sparky-stereo-os/issues/85)
 
 - <a id="science-and-engineering"></a>**[科学と工学](docs/edition-in-detail.ja.md#science-and-engineering)：** Marbleの地球儀、KAlgebraのグラフ、Kalziumの分子を3Dで表示します。3Dモデルと回路基板は開発中です。スキャンもできます。部品、現場、標本を撮った動画から3Dモデルを作ります。
 - <a id="create"></a>**[制作](docs/edition-in-detail.ja.md#create)：** 3Dとディープカラー（各色8ビットではなく16ビット）で絵を描き、3D写真や動画を編集します。物や場所をスキャンできます。撮った動画から、中を歩き回れる3Dモデルを作ります。
 - <a id="watch-and-play"></a>**[鑑賞とゲーム](docs/edition-in-detail.ja.md#watch-and-play)：** 3Dの映画、写真、ゲームをウィンドウ内や全画面で楽しめます。
-- <a id="vr-is-also-a-stereo-monitor"></a>**[VRもステレオモニター](docs/edition-in-detail.ja.md#vr-is-also-a-stereo-monitor):** ヘッドセットも、ビューアーに入れたスマートフォンも、このデスクトップの3D画面になります。
+- <a id="vr-is-also-a-stereo-monitor"></a>**[VRもステレオモニター](docs/edition-in-detail.ja.md#vr-is-also-a-stereo-monitor)：** ヘッドセットも、ビューアーに入れたスマートフォンも、このデスクトップの3D画面になります。
 - <a id="for-developers"></a>**[開発](docs/edition-in-detail.ja.md#for-developers)：** プログラムを一度3Dに対応させれば、デスクトップが各画面に合わせます。
 - **[ほかのディストリビューションでは？](docs/other-distributions.md)** 私たちがほかのディストリビューション向けのパッケージを作らない理由と、そのメンテナーが修正を取り入れる方法を説明します。
 
@@ -42,6 +42,7 @@ Sparky Stereo OSは、Paweł "pavroo" PijanowskiによるSparkyLinuxを基にDan
 提案中のHDR拡張は、同じ役割分担を通じて、画像の色情報と再構成情報を保持します。
 [詳しく](docs/edition-in-detail.ja.md#how-it-works)
 
+<a id="more-about-the-edition"></a>
 ## このエディションについてさらに
 
 - <a id="who-builds-it"></a>[制作している人](docs/edition-in-detail.ja.md#who-builds-it)

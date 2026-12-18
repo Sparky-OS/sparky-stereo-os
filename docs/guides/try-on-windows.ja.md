@@ -71,7 +71,7 @@ Sparky Stereo OS は USB メモリから起動し、USB メモリとメモリ（
 <a id="why-step-1-comes-first"></a>
 ## なぜステップ 1 が最初なのか
 
-誰も選んでいなくても暗号化が有効になっていることがあります。Microsoft は英語の原文で「Device Encryption is a Windows feature that enables BitLocker encryption automatically for the Operating System drive and fixed drives」と説明しています（[Device Encryption in Windows](https://support.microsoft.com/en-us/windows/device-encryption-in-windows-cf7e2b6f-3e70-4882-9532-18633605b7df)）。
+誰も選んでいなくても暗号化が有効になっていることがあります：「デバイス暗号化は、オペレーティング システム ドライブと固定ドライブに対して BitLocker 暗号化を自動的に有効にする Windows の機能です」（[Windows でのデバイスの暗号化](https://support.microsoft.com/ja-jp/windows/device-encryption-in-windows-cf7e2b6f-3e70-4882-9532-18633605b7df)）。
 Windows は暗号化されたディスクのキーをマザーボード上のチップに保存しており、キーを保存したときと同じ方法で PC が起動した場合にのみそのキーを解放します。
 Microsoft（英語原文）：「By default, BitLocker provides integrity protection for Secure Boot by utilizing the TPM PCR[7] measurement」（[BitLocker countermeasures](https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/countermeasures)）。
 Microsoft が回復を起動する事象として挙げているものには、「Changes to the boot manager」および「On devices with TPM 1.2, changing the BIOS or firmware boot device order」が含まれます（[BitLocker recovery overview](https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/recovery-overview)）。

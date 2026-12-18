@@ -71,7 +71,7 @@ Jedna strona naraz, każda w [obszernym przewodniku (po angielsku)](beta1-instal
 <a id="why-step-1-comes-first"></a>
 ## Dlaczego krok 1 jest pierwszy
 
-Szyfrowanie może być włączone, nawet jeśli nikt go nie wybierał: Microsoft opisuje szyfrowanie urządzenia słowami w oryginale angielskim "Device Encryption is a Windows feature that enables BitLocker encryption automatically for the Operating System drive and fixed drives" ([Device Encryption in Windows](https://support.microsoft.com/en-us/windows/device-encryption-in-windows-cf7e2b6f-3e70-4882-9532-18633605b7df)).
+Szyfrowanie może być włączone, nawet jeśli nikt go nie wybierał: "Szyfrowanie urządzeń to funkcja systemu Windows, która automatycznie włącza szyfrowanie funkcją BitLocker dla dysku z systemem operacyjnym i dysków stałych" ([Szyfrowanie urządzeń w systemie Windows](https://support.microsoft.com/pl-pl/windows/device-encryption-in-windows-cf7e2b6f-3e70-4882-9532-18633605b7df)).
 Windows przechowuje klucz zaszyfrowanego dysku w układzie na płycie głównej i udostępnia go tylko wtedy, gdy komputer uruchamia się tak samo jak w chwili zapisania klucza.
 Microsoft, w oryginale angielskim: "By default, BitLocker provides integrity protection for Secure Boot by utilizing the TPM PCR[7] measurement" ([BitLocker countermeasures](https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/countermeasures)).
 Wśród zdarzeń wymienionych przez Microsoft jako wywołujące odzyskiwanie znajdują się "Changes to the boot manager" oraz "On devices with TPM 1.2, changing the BIOS or firmware boot device order" ([BitLocker recovery overview](https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/recovery-overview)).

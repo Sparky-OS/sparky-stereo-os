@@ -71,7 +71,7 @@ Sparky Stereo OS는 USB 메모리에서 시작되며 USB 메모리와 메모리(
 <a id="why-step-1-comes-first"></a>
 ## 1단계가 먼저 오는 이유
 
-아무도 선택하지 않았는데도 암호화가 켜져 있을 수 있습니다: Microsoft 영어 원문은 장치 암호화를 "Device Encryption is a Windows feature that enables BitLocker encryption automatically for the Operating System drive and fixed drives"라고 설명합니다([Device Encryption in Windows](https://support.microsoft.com/en-us/windows/device-encryption-in-windows-cf7e2b6f-3e70-4882-9532-18633605b7df)).
+아무도 선택하지 않았는데도 암호화가 켜져 있을 수 있습니다: "장치 암호화는 운영 체제 드라이브와 고정 드라이브에 대해 자동으로 BitLocker 암호화를 사용하도록 설정하는 Windows 기능입니다"([Windows의 장치 암호화](https://support.microsoft.com/ko-kr/windows/device-encryption-in-windows-cf7e2b6f-3e70-4882-9532-18633605b7df)).
 Windows는 암호화된 디스크의 키를 메인보드의 칩에 보관하며, 키가 저장될 때와 같은 방식으로 PC가 시작될 때만 그 키를 내어 줍니다.
 Microsoft(영어 원문): "By default, BitLocker provides integrity protection for Secure Boot by utilizing the TPM PCR[7] measurement"([BitLocker countermeasures](https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/countermeasures)).
 Microsoft가 복구를 시작하는 사건으로 나열한 항목에는 "Changes to the boot manager"와 "On devices with TPM 1.2, changing the BIOS or firmware boot device order"가 포함됩니다([BitLocker recovery overview](https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/recovery-overview)).

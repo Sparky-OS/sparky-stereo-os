@@ -71,7 +71,7 @@ Sparky Stereo OS 从 U 盘启动，并从 U 盘和内存中运行。
 <a id="why-step-1-comes-first"></a>
 ## 为什么第 1 步要放在最前面
 
-即使没人主动开启，磁盘加密也可能已经处于开启状态：Microsoft 英文原文这样描述设备加密：“Device Encryption is a Windows feature that enables BitLocker encryption automatically for the Operating System drive and fixed drives”（[Device Encryption in Windows](https://support.microsoft.com/en-us/windows/device-encryption-in-windows-cf7e2b6f-3e70-4882-9532-18633605b7df)）。
+即使没人主动开启，磁盘加密也可能已经处于开启状态：“设备加密是一项 Windows 功能，可自动为操作系统驱动器和固定驱动器启用 BitLocker 加密”（[Windows 中的设备加密](https://support.microsoft.com/zh-cn/windows/device-encryption-in-windows-cf7e2b6f-3e70-4882-9532-18633605b7df)）。
 Windows 会把加密磁盘的密钥保存在主板上的芯片里，并且只有在电脑按照保存密钥时的相同方式启动时才会释放它。
 Microsoft（英文原文）：“By default, BitLocker provides integrity protection for Secure Boot by utilizing the TPM PCR[7] measurement”（[BitLocker countermeasures](https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/countermeasures)）。
 在 Microsoft 列出的触发恢复的事件中，包括“Changes to the boot manager”和“On devices with TPM 1.2, changing the BIOS or firmware boot device order”（[BitLocker recovery overview](https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/recovery-overview)）。

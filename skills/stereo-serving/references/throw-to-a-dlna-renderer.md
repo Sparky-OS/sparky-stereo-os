@@ -104,6 +104,7 @@ gmediarender -I tv0 -u 8f0a1c2e-0888-4d1a-9e2f-00000000a888 -f "Software TV" \
 Two containers, both `--network none` (a discovery test never runs on a Docker network or the host's): the set's side (gmediarender and the fixture) and the session's side, joined by a veth pair whose far end is moved into the set's namespace (`ip link add pc0 type veth peer name tv0 netns 1`, the set's container sharing its process namespace through `--pid container:`).
 The session's side: `--cap-add NET_ADMIN --cap-add NET_RAW --cap-add SYS_NICE`, the NVIDIA card through CDI (`--device nvidia.com/gpu=0 --group-add 44 --group-add 125`), a session bus, PipeWire, WirePlumber, `kwin_wayland --virtual` with its permission checks on (as for an installed daemon), the daemon, the rows.
 The stream is captured on `pc0` and read back by a parser that shares nothing with the writer: MPEG-TS, PES, H.264 Annex B, every SEI of payload type 45 field by field, picture times from the PTS and from arrival; a decoded frame's two halves are named by colour.
+A tool that names the profile says "Constrained Baseline" for libx264's stream: KPipeWire asks for Main, and x264 signals the lowest profile its tools use (no B-frames here), `profile_idc` 66 with `constraint_set0_flag` and `constraint_set1_flag` set, which says the stream obeys Main's constraints (H.264 V16 7.4.2.1.1, p.76); NVENC writes 77 (read from the SPS of runs g8-x264 and g7-nvenc).
 
 Rows (one per behaviour; the lane's `scenario.py` prints each claim, what it expected and what it measured, then a verdict):
 

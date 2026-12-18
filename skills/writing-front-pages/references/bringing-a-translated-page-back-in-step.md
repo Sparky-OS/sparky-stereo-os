@@ -414,6 +414,21 @@ Left in English, the names fail the person whose device is in their own language
    Control names leak into demo buttons, accessibility labels and literals the code passes into a placeholder (`Red`, `Blue`, `Gain`); list those for a code change.
 7. **Let the person say which language their device's menu is in.**
    With the app in another language than English, neither form is right for everybody; one question while the device is added, kept with that device, settles it.
+8. **Look for the names that never reached the text files.**
+   Menu paths, mode names, checklist lines and control names are often plain words in the program's code (a `when` or `switch` over the makers), so a pass over the catalogue cannot see them.
+   Grep the code for them before the first batch, give each a key, and translate them with the same table of names.
+9. **Read the code that composes and splits these texts before writing the form check.**
+   List every sentence a name is put into (`On the TV, open %1$s`, `%1$s › 10 or 20 Point`, `Gain and %1$s`) and every separator the program splits on.
+   The check then requires each separator the splitter looks for, and a reader reads each fragment inside every sentence that carries it.
+10. **A fragment stays a bare noun phrase.**
+   No article, no verb, no final stop; in Japanese and Korean it ends in the name with its parentheses, so the particle of the carrying sentence can follow.
+11. **Each language's own way around the parentheses.**
+   Full-width parentheses where that language's texts use them, none of the other kind in the same text; in Korean no space before them and a particle that agrees with the Korean word, not with the English; a label quoted in a Polish sentence stays in its menu form behind a noun (`opcję ...`).
+   A word that is the same in both languages is not doubled (`Gain` in French) and is listed as unchanged.
+12. **A vendor's page of the country the file speaks for.**
+   Spanish for Latin America and for Spain name the same Apple TV path differently (`Configuración › Video y audio › Ajustar contenido` against `Ajustes › Vídeo y audio › Hacer coincidir con contenido`); decide by the file's own words (`video` or `vídeo`, `computadora` or `ordenador`) before fetching.
+13. **A line composed from two named parts closes with one pair of parentheses.**
+   Where the program joins a path and a further step, join the parts in the language first and the English parts after them (`LOCAL › LOCAL (ENGLISH › ENGLISH)`), which needs the two halves kept apart in the code.
 
 ### Traps when naming another product's screen texts
 
@@ -433,6 +448,26 @@ Left in English, the names fail the person whose device is in their own language
   **Cause:** a form check compares a translation with its English; it cannot see that the English path is of an older system version, or that the translator's wording is not the maker's.
   **Fix:** a reader looks each name up at the makers' own pages, and what could not be read is said as not proven.
   **How it was found:** a maker check contradicted three names the translator had marked as the maker's own, the vendor's path among them.
+- **Symptom:** a checklist line with two settings shows as one row, the second setting inside the first one's value, in Japanese and Chinese only.
+  **Cause:** the program splits such a line on ASCII `", "` before it splits each part on `": "`, and the translation used the language's own comma (`、`, `，`).
+  **Fix:** keep every separator the splitter looks for, in every language; the separator is consumed and never shown.
+  **How it was found:** a reader ran the program's split over every text; the brief and its form check had named only the colon.
+- **Symptom:** a sentence tells the person to "open" a setting that is a switch.
+  **Cause:** the path was rebuilt into prose with the verb that fits a menu, and its last entry is the switch itself.
+  **Fix:** use the verb the vendor's own page uses for that entry (switch on, turn on).
+  **How it was found:** two readers flagged it in two languages; the same construction was then found in all ten.
+- **Symptom:** a note under the question promises names "the way your device shows them", and most names are the translator's.
+  **Cause:** the English was written before anyone knew how many names could be proved.
+  **Fix:** a sentence shown to a person promises only what the table can keep; the English in parentheses is the safety net, so say that or say nothing.
+  **How it was found:** a reader compared the note with the table's own `translated` rows.
+- **Symptom:** a control's name reads as a word of another trade (a transliterated `Tint` that means a cosmetic; a `tuner` that is the broadcast receiver in a TV menu).
+  **Cause:** a new name was translated alone, without looking at the word the table already gives the same control under another English label.
+  **Fix:** look the control up in the table by what it is, not by its English label, and reuse that word.
+  **How it was found:** both second readers proposed the same replacement independently.
+- **Symptom:** a path reads as if a list sat inside a menu entry (`... › White Balance › 2 Point › 10 or 20 Point`).
+  **Cause:** a hint in the source's own parentheses was turned into a path step, and the program then composes that path into a longer one.
+  **Fix:** before a hint becomes a step, read where the program reuses the path; where it composes it, the code needs the path without the hint.
+  **How it was found:** a reader followed each path into the code that composes it.
 
 ## Credit
 
@@ -444,3 +479,4 @@ The section on adding sentences to a translated catalogue was written by Gemini 
 The section on bringing a catalogue to one voice was drafted by Gemini from row 793c, the app center's and Hardware Setup's catalogues, the same day; six of its traps come from that row's review, found by Claude readers (claude-opus-5-5, claude-sonnet-5-5).
 Steps 9 to 13 of the one-voice section and their traps were written by Gemini from rows 793d, 793e and 793f, three passes over the same two catalogues, the same day, and merged at review by Claude (claude-fable-5-2).
 The section on naming another product's screen texts was written by Gemini from row 906d, the television menu names of TV Calibrator in Brazilian Portuguese, the same day; its steps 2, 3, 4 and 7 and its last two traps come from that row's review: a maker check by a Claude reader (claude-sonnet-5-5), the vendor's and two makers' pages read by Claude (claude-fable-5-2), and the question to the person from Daniel Campos Ramos.
+Steps 8 to 13 of the section on another product's screen texts and its last five traps come from rows 906e and 906f, the same names in eight more languages and the names found in the app's code: drafted by Gemini the same day, with the comma, verb, note and composed-path traps found at review by Claude readers (claude-opus-5-5, claude-sonnet-5-5) and merged by Claude (claude-fable-5-2).

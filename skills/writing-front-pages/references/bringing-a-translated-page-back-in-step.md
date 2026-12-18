@@ -317,6 +317,21 @@ This pass changes only the chosen word, the form of address and the grammar that
    The `Name[xx]` of the program's `.desktop` file, the window title and the sentences that tell the person to open it say the same words.
 7. **Give the second readers a sheet per language** with the English, the old and the new sentence of every change; a reader of 138 changed sentences finds a stray edit in a diff, not in a file.
 8. **Keep what was not changed on a list:** suspected meaning faults, unclear English and splits outside the term list go into `DOUBTS.md` for a later pass.
+9. **A sentence that names a button carries the button's own text, letter for letter, in the catalogue's own quotation marks.**
+   Read the button's text from the catalogue that owns it (the program's own `install`, `remove` or `repair` key, the desktop's `.po` file) into a lookup table before editing.
+   A translator turns a bare button name into a conjugated verb (`und reparieren Sie dann`, `depois repare`) or a verbal noun (`Die Reparatur`, `Naprawa`), and the person cannot match the sentence to the screen.
+   Supply a neutral verb in front of the quoted label (`wählen Sie „Reparieren“`, `pulse «Reparar»`, `utilisez « Réparer »`, `użyj „Napraw”`), which also keeps an inflecting language from declining the label.
+   Read the quotation marks from a neighbour line that already quotes something, and check every language in the same pass, not one script family.
+10. **Quote button names in the English source first.**
+    `Reinstall reads...` and `Repair downloads...` are read as ordinary prose; `“Repair” downloads...` is not.
+11. **Read the substituted sentence before placing and spacing a whole-sentence `%s`.**
+    Keep `%s` between the two sentences where the English has it.
+    European languages and Korean take one space on each side; Japanese and both Chinese variants end both sentences with full-width `。` and take none.
+12. **Count the English clauses of every safety and no-change sentence.**
+    "It was left as it is and nothing was changed" loses its second half, or the program's name, when a translator compresses it into one clause.
+13. **Replace a jarring second-person pronoun with words the file already carries.**
+    Korean `당신` and Japanese `あなた` read as abrupt in software notices.
+    Count the words the file uses for the person first (`사용자`, `본인`; `ご自身`, `お使いの`, `アカウント`), prefer leaving the pronoun out, and keep the verb's register in step with an honorific noun.
 
 ### Traps when bringing a catalogue to one voice
 
@@ -353,6 +368,72 @@ This pass changes only the chosen word, the form of address and the grammar that
   **Fix:** the check compares such characters with the input line; nobody strips quotes from an embedded command to pass a check.
   **How it was found:** the translator kept the line and reported the contradiction.
 
+- **Symptom:** a sentence tells the person to use Repair or Install, the screen shows a verb (`Reparieren`, `Napraw`) and the sentence writes a noun (`Die Reparatur`, `Naprawa`) or a conjugated verb (`repare`, `réparez`); in other languages the button is quoted in five files and bare in four.
+  **Cause:** the English wrote the button names without quotation marks, and an earlier pass asked for the marks in one group of languages only.
+  **Fix:** quote the names in English, then test with a word-boundary check that the button's exact text stands in every sentence that names it, in every language.
+  **How it was found:** the sentences were compared with the catalogue's own button keys across all nine languages.
+- **Symptom:** eight of nine translations say only that the existing copy was left as it is, and one drops the program's name.
+  **Cause:** two English clauses were compressed into one.
+  **Fix:** verify clause by clause; where the single clause already used the word for "unchanged", rewrite the first half before adding the second, so the two do not repeat one root.
+  **How it was found:** the translator's own list of doubts, verified in every language in the next pass.
+- **Symptom:** a rewritten Japanese sentence introduces `ユーザー`, a word the catalogue never uses, or pairs an honorific subject with a plain verb.
+  **Cause:** a textbook equivalent was substituted without counting the catalogue's own vocabulary.
+  **Fix:** grep the catalogue for the words it uses for the person before rewriting a pronoun.
+  **How it was found:** `ユーザー` stood 0 times in both Japanese catalogues, `ご自身` 17 times.
+- **Symptom:** Japanese and Chinese strings show two stray gaps around an inserted sentence (`。 ...。 ...`), or a space after a full-width full stop.
+  **Cause:** the English spaces around `%s` and after `. ` were copied.
+  **Fix:** grep the Japanese and Chinese files for `。 ` in the form check, and read the substituted sentence before spacing `%s`.
+  **How it was found:** the inserted sentence was read beside its neighbours in the three languages.
+- **Symptom:** one Japanese catalogue spells a loanword two ways (`エントリ` and `エントリー`), and the neighbours `フォルダー` and `ドライバー` point to the wrong one.
+  **Cause:** the file writes `-er` and `-or` loanwords with the long mark and `-ry` nouns (`レジストリ`, `ライブラリ`, `リポジトリ`) without it.
+  **Fix:** compare endings within the same class of word, across the file, its sibling catalogue and the desktop's own.
+  **How it was found:** every such ending was counted in the three sources.
+- **Symptom:** after a noun changes in the first sentence of a key, the second sentence still refers back to it with the old noun.
+  **Cause:** the second sentence repeats the short noun where English says "they".
+  **Fix:** when a noun changes in a key of several sentences, read every following sentence of that key for it.
+  **How it was found:** two neighbouring keys were read side by side.
+
+## Naming another product's own screen texts in a translation
+
+An app or a guide that walks a person through the menus of another device (a television, a streaming box, a console) names what that device shows.
+Left in English, the names fail the person whose device is in their own language; translated alone, they fail the person whose device is in English or words it differently.
+
+1. **The name in the reader's language first, the English in parentheses.**
+   A path stands whole in the language, then whole in English in one pair of parentheses (`Imagem › Configurações avançadas › Cor › Balanço de branco (Picture › Advanced Settings › Colour › White Balance)`).
+   A single setting, mode or value carries its English beside it (`Desligado (Off)`), the first time only within one text.
+2. **A name is "the maker's" only after the maker's own page in that country's language was read.**
+   Makers word the same English label differently in one country, and one maker differently between models (Sony's Brazilian help pages say `Ajustes avançados` on one model and `Configurações avançadas` on another for the advanced picture settings), and a translator's recall of them is wrong often enough to matter: of 71 Portuguese names, 25 were confirmed at a maker, 6 were contradicted and 40 could not be read anywhere.
+   Keep a table per language (`english`, the local name, `makers`, `basis` = `maker`, `translated` or `unchanged`, how sure) and say in the work's own description how many names were proved, so owners of those devices can correct the rest.
+3. **A maker that keeps the English name is followed.**
+   Trademarks (`Dolby Vision`, `HDR10+`, `Filmmaker Mode`) and names a maker's own page in that language leaves in English stay as written, without parentheses.
+4. **A vendor that documents the path is quoted, not translated.**
+   Apple's support article on matching the dynamic range prints the Apple TV path in each language (`support.apple.com/LOCALE/102277`); read it per language and give the translator the words as input.
+5. **Rebuild the source's own parentheses first.**
+   Where the English has `(or Expert)` or a hint in parentheses, turn it into prose, so every pair of parentheses holds only the English reference name.
+6. **Sweep outside the menu keys and into the code.**
+   Control names leak into demo buttons, accessibility labels and literals the code passes into a placeholder (`Red`, `Blue`, `Gain`); list those for a code change.
+7. **Let the person say which language their device's menu is in.**
+   With the app in another language than English, neither form is right for everybody; one question while the device is added, kept with that device, settles it.
+
+### Traps when naming another product's screen texts
+
+- **Symptom:** a checklist line no longer splits into its label and its value, or shows a stray colon.
+  **Cause:** the app splits such strings on ASCII `": "`.
+  **Fix:** keep exactly one `": "`, between the name with its parentheses and the value with its parentheses.
+  **How it was found:** the app's localisation notes were read before the checklist strings were edited.
+- **Symptom:** a value quoted after a feminine setting name clashes in gender (`Cor viva está desligado`).
+  **Cause:** a device reuses one value word for settings of both genders, and prose wants agreement.
+  **Fix:** frame the setting with a noun that agrees (`o ajuste ... está em Desligado (Off)`).
+  **How it was found:** the assembled sentence was read with its substitutions in place.
+- **Symptom:** a name is doubled (`Modo Filmmaker (Filmmaker)`), or nested parentheses appear on a narrow screen.
+  **Cause:** the English in parentheses was added to a name that was already the English, or to a sentence that kept its own parentheses.
+  **Fix:** a name the device shows unchanged takes no parentheses; check mechanically that no text nests them.
+  **How it was found:** a second reading of every changed text beside its English.
+- **Symptom:** the form check passes every text, and the path it names does not exist on the device.
+  **Cause:** a form check compares a translation with its English; it cannot see that the English path is of an older system version, or that the translator's wording is not the maker's.
+  **Fix:** a reader looks each name up at the makers' own pages, and what could not be read is said as not proven.
+  **How it was found:** a maker check contradicted three names the translator had marked as the maker's own, the vendor's path among them.
+
 ## Credit
 
 First written by Gemini (gemini-4-neon-high through Antigravity) from the work itself, 2026-12-18; the anchor rule and the last three traps were added at review by Claude (claude-fable-5-2).
@@ -361,3 +442,5 @@ The section on reading another model's translation as the second model was writt
 The section on a program that carries its own catalogue was written by Gemini from row 907b, the Spirula Studio capture guide, the same day; its last two traps come from that row's review, found by Claude readers (claude-opus-5-5, claude-sonnet-5-5).
 The section on adding sentences to a translated catalogue was written by Gemini from row 793b, the OpenLogi sentences of the app center, the same day; its traps come from that row's review, found by Claude readers (claude-opus-5-5, claude-sonnet-5-5).
 The section on bringing a catalogue to one voice was drafted by Gemini from row 793c, the app center's and Hardware Setup's catalogues, the same day; six of its traps come from that row's review, found by Claude readers (claude-opus-5-5, claude-sonnet-5-5).
+Steps 9 to 13 of the one-voice section and their traps were written by Gemini from rows 793d, 793e and 793f, three passes over the same two catalogues, the same day, and merged at review by Claude (claude-fable-5-2).
+The section on naming another product's screen texts was written by Gemini from row 906d, the television menu names of TV Calibrator in Brazilian Portuguese, the same day; its steps 2, 3, 4 and 7 and its last two traps come from that row's review: a maker check by a Claude reader (claude-sonnet-5-5), the vendor's and two makers' pages read by Claude (claude-fable-5-2), and the question to the person from Daniel Campos Ramos.

@@ -387,7 +387,7 @@ Jede dieser Partitionen hatte ihre Gründe, und für jeden Grund gibt es heute e
 | `/tmp` mit eigener Größengrenze | In Beta 1 ist `/tmp` ein Verzeichnis im Wurzeldateisystem; `sudo systemctl enable tmp.mount` macht es ab dem nächsten Start zu einem Dateisystem im Arbeitsspeicher (tmpfs), auf die Hälfte des RAMs begrenzt und bei jedem Start leer. |
 | `/home` über Neuinstallationen hinweg behalten | Weiterhin sinnvoll; die manuelle Partitionierung des Installationsprogramms legt es an (siehe unten). |
 | Quotas pro Verzeichnis | Projekt-Quotas von ext4 begrenzen einen Verzeichnisbaum ohne eigene Partition. |
-| Swap-Partition | Optional; ein Swap-Bereich, den das Installationsprogramm anlegt, bleibt aus und wird nur eingeschaltet, wenn der Arbeitsspeicher knapp wird (die Cushion Swap File), und der Ruhezustand braucht ihn mindestens so groß wie den Arbeitsspeicher. Sparky Stereo OS richtet keinen komprimierten Swap im Arbeitsspeicher (zram) ein; Stereo APTus installiert ihn, wenn Sie ihn möchten. |
+| Swap-Partition | Optional; ein Swap-Bereich, den das Installationsprogramm anlegt, bleibt aus und wird nur eingeschaltet, wenn der Arbeitsspeicher knapp wird (das Cushion Swap File), und für den Ruhezustand muss er mindestens so groß wie der Arbeitsspeicher sein. Sparky Stereo OS richtet keinen komprimierten Swap im Arbeitsspeicher (zram) ein; Stereo APTus installiert ihn, wenn Sie ihn möchten. |
 
 Windows macht es genauso: eine Partition C: für System, Programme und Benutzer, daneben einige kleine verborgene Partitionen (EFI-Systempartition, Microsoft-reservierte Partition, Wiederherstellungspartition).
 Sparky Stereo OS fügt sich mit einer eigenen Partition in diese Aufteilung ein und teilt sich die EFI-Systempartition mit Windows.

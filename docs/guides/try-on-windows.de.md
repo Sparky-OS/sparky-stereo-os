@@ -26,8 +26,8 @@ Dies ist Beta 1: Jeder darf sie ausprobieren, den Download-Link gibt es auf Anfr
    **Prüfen:** Jedes Zeichen stimmt überein. Wenn nicht, laden Sie die Datei erneut herunter.
 5. **Auf einen USB-Stick mit mindestens 8 GB schreiben.**
    Alles auf dem Stick wird gelöscht.
-   Wählen Sie in [Rufus](https://rufus.ie), einem kostenlosen Windows-Programm zum Beschreiben von USB-Sticks, den Stick und die Datei, klicken Sie auf START und wählen Sie auf Nachfrage „Im DD-Abbild-Modus schreiben“ ([Rufus Schritt für Schritt](beta1-install-classic-linux.de.md#rufus-im-dd-abbild-modus)).
-   Rufus selbst wurde in unseren Tests nicht ausgeführt; der DD-Abbild-Modus erzeugt dieselbe exakte Kopie wie das getestete Werkzeug.
+   Wählen Sie in [Rufus](https://rufus.ie), einem kostenlosen Windows-Programm zum Beschreiben von USB-Sticks, den Stick und die Datei, klicken Sie auf START und wählen Sie auf Nachfrage „Im DD-Image-Modus schreiben“ ([Rufus Schritt für Schritt](beta1-install-classic-linux.de.md#rufus-in-dd-image-mode)).
+   Rufus selbst wurde in unseren Tests nicht ausgeführt; der DD-Image-Modus erzeugt dieselbe exakte Kopie wie das getestete Werkzeug.
 6. **Neu starten und den Stick wählen.**
    Drücken Sie beim Einschalten die Taste für das einmalige Startmenü (F12 oder F11 bei vielen PCs, F8 bei ASUS-Boards, manchmal Esc) und wählen Sie den Eintrag des Sticks, der mit „UEFI:“ beginnt.
 7. **„Sparky Stereo OS (live, Deutsch)“ wählen.**

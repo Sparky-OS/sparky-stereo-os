@@ -174,3 +174,42 @@ Scripts beside this page, in [../scripts/](../scripts/): `merge-into-catalogue.p
 * **Symptom:** one verb for the same thing in the reviewed language, two in the translation ("TV comparadas" beside "Ajustado em"). **Cause:** the translators took each text alone. **Fix:** list the texts that share a word with `grep` over the catalogue, one verb, and change them in one commit with the reason in a table; read the screen where both stand (Settings, camera profile). **Found:** the Spanish and Portuguese settings pictures.
 * **Symptom:** after `stop`, the next language is refused ("a step is still running: wait first") or reads the old run's result. **Cause:** the Mac script's `stop` shuts the simulator down; it does not end an `xcodebuild` step already running, and a driver started while a step runs is refused and then reads that step's files. **Fix:** kill your own driver by pid, wait for the running step to write its exit file, fetch its pictures under its own tag, note it in the times log, then start the next one. **Found:** a restarted driver logged an END and a START for runs that never ran.
 * **Symptom:** the walk at the largest text size fails with `Failed to determine hittability of "Red" Button: Activation point invalid and no suggested hit points based on element frame`, exit 65, though the screen is fine. **Cause:** a chip or button pushed outside the window by the big text has no activation point, and asking `isHittable` of it is itself reported as a failure. **Fix:** ask the frame first (its middle inside the window) and call `isHittable` only then. **Found:** English failed at demo screen 12 at the largest size; Polish failed on a Cancel button in the same way, until the check was put in the one helper every tap goes through.
+
+## A handful of interface texts (row 1285, a view list of five entries)
+
+Small batches of five to ten interface strings (such as one toolbar selector) fail in different ways from whole applications.
+Each text sits next to existing controls with very little room, so a wrong part of speech, an unintended metaphor or a term that drifts from the neighbour control stands out immediately.
+
+### What you need beside the English
+
+1. **A context note per string.**
+   English words like "View" or "Zoomed in" are ambiguous in isolation: "View" can be a noun or a verb, and "Zoomed in" can be read as a command ("Zoom in") or as a state.
+   The note needs to say where the control sits, what part of speech is required, what the control does not mean (for example, that a narrower angle is not making objects larger) and which literals (such as `(90°)`) must stay.
+2. **The already-shipped strings from the same bar or dialog in every target language.**
+   Reading the existing strings shows the exact nouns already chosen for "scene", "view" and "screen", the form of address (`tú`, `vous`, `Sie`, `Ty`, polite Korean and Japanese), and the local punctuation and bracket style (full-width brackets in Chinese and Japanese where the existing strings use full-width punctuation).
+   Extending a shipped bar means matching its vocabulary rather than restyling it.
+3. **A short disproof list.**
+   Naming the four or five concrete mistakes that break the list (a verb for a noun, a command for a state, a step that does not clearly extend the previous one, a physical metaphor turning into a GUI term) lets both the translator and the reviewer check every language quickly.
+
+### Traps
+
+- **Symptom:** An automated consistency check warns that the second step of a pair ("Zoomed in more") does not reuse the first step's word ("Zoomed in") in French, German, Polish and both Chinese scripts.
+  **Cause:** The checker took the first two characters of the first string (`stem[:2]`) and matched them case-sensitively inside the second string.
+  Languages that place a comparative word before the shared word lowercase the shared word (`Zoomée` to `Plus zoomée`, `Herangezoomt` to `Weiter herangezoomt`, `Zbliżenie` to `Większe zbliżenie`), and Chinese strings that carry a leading state marker (`已拉近` to `进一步拉近`) shift the shared stem past character 0.
+  **Fix:** Keep the natural, orthographically correct translation and record the warning and its cause in the doubts file instead of twisting the wording to silence the check.
+  In future checkers, compare lowercase tokens or the shared content stem rather than raw `stem[:2]`.
+  **Found by:** Running `python3 -I tools/check.py` against all nine language files and inspecting line 36 of the checker.
+- **Symptom:** "Zoomed in" drifts into "enlarged" (`Ampliada`, `Vergrößert`, `Powiększenie`, `拡大`, `확대`, `放大`) or into an imperative command (`Zoom avant`, `Heranzoomen`, `Przybliż`, `ズームイン`).
+  **Cause:** Browser menus routinely label the zoom-in button with an enlargement noun or an imperative verb, which is the wrong meaning when a dropdown lists viewing states and must not promise that objects grow larger.
+  **Fix:** Choose a state form (prepositional phrase, past participle, camera-framing noun or explicit state marker) and check every language against both tests: does it name a state rather than an action, and does it avoid promising larger or closer objects?
+  **Found by:** Reviewing candidate wordings for each of the nine languages side by side against the design rule before writing the catalogues.
+- **Symptom:** A physical metaphor like "Screen as a window" risks reading as a program's window on the screen ("windowed mode" or "window on screen").
+  **Cause:** European languages reuse one word (`janela`, `ventana`, `fenêtre`, `Fenster`, `okno`) for both a window in a wall and a GUI window.
+  **Fix:** In European languages keep the explicit comparison ("as a window", with the indefinite article where it clarifies the metaphor, such as `Tela como uma janela`, `Pantalla como una ventana`, `Écran comme une fenêtre`).
+  In East Asian languages use the dedicated word for a physical window (`窓` rather than `ウィンドウ` in Japanese, `창문` rather than `창` in Korean, `窗户` rather than `窗口` in Simplified Chinese, `窗戶` rather than `視窗` in Traditional Chinese).
+  **Found by:** Reading each language's four dropdown entries together as a user sees them during a 3D session.
+
+- **Symptom:** a batch that passed its form check and the translator's own reading still had 5 wrong texts of 45 (the label read as "viewing angle" in both Chinese variants, a step missing its "already" marker, a Korean entry reading as "screen like a pane").
+  **Cause:** the translator checks each language against the English; nobody had read the list as its own speaker does.
+  **Fix:** two independent readers for Japanese, Korean and both Chinese variants, each given the notes and the disproof list and not the other's answer; apply only what both propose, record where they disagree and which wording was kept.
+  **Found by:** comparing the two readers' tables side by side (queue row 1285, the Stereo Browser's view list).

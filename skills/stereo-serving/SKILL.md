@@ -1,13 +1,13 @@
 ---
 metadata:
-  requires-packages: minidlna | gerbera | rygel
+  requires-packages: minidlna | gerbera | rygel | sparky-stereo-throw
 name: stereo-serving
 description: >-
   Serve or stream stereo media to another device (DLNA and UPnP renderers, Universal Media Server, Jellyfin, VLC's sout,
   PeerTube, casting, a 3D television's own player) in exactly the frame format that device takes, at its raster,
   declared (half side by side, half top and bottom, frame packing, the H.264 SEI, MPEG-2 JP3D), never in the desktop's
   internal format; renderer profiles, FFmpeg's stereo3d filter and metadata filters, eye order and subtitles; Throw to a
-  Chromecast or Cast device as a KWin output. Load it when a TV fed over the network shows two squeezed pictures, never
+  Chromecast, Cast device or DLNA television as a KWin output. Load it when a TV fed over the network shows two squeezed pictures, never
   switches to 3D, swaps the eyes, loses the mark in a transcode, a device profile is outranked by the generic one, or a
   thrown output offers no 3D formats or a format chosen while throwing never reaches the stream.
 ---
@@ -115,6 +115,7 @@ The service listens on the network and accepts a URL from any device on it; whet
 - **PeerTube**: transcoding profiles for 3D uploads (our merged #7816).
 - **Kdenlive, HandBrake and FFmpeg presets** that export for a named device: same rule, the device's format.
 - **Throw to a Cast device** (queue row 81, `sparky-stereo-throw`): the device is one more of Stereo KWin's outputs, made by the screencast protocol's version 7 request, so its frame is that output's own 3D format at the device's raster; the daemon finds the device, speaks the Cast channel and serves the output's stream. What ships, how KWin +stereo3d66 makes such an output a screen like the others (its 3D formats, eye swap and kept choice, its stream per format, "Throw to" in the window menu) and the tests that hold each, the channel as a recipe, the software receiver as the fixture, the device table, the loopback proof and the traps met: [`references/throw-to-a-cast-device.md`](references/throw-to-a-cast-device.md).
+- **Throw to a DLNA television** (queue row 888, the same daemon and page): the set is found by SSDP, its Sink read with `GetProtocolInfo`, sent H.264 in MPEG-TS with the DLNA live answer and driven with `SetAVTransportURI` and `Play`; the network screen's 3D format and eye swap are read from KWin's output devices and written by the encoder as the frame packing SEI, so the set's own player switches to 3D. The recipe as far as the first proof goes, the format-to-SEI table with which encoder writes which, gmediarender as the fixture, the container proof and fourteen traps: [`references/throw-to-a-dlna-renderer.md`](references/throw-to-a-dlna-renderer.md).
 - **Not this skill:**
   - The phone headset over KRdp (Flat Headset): it is one of Stereo KWin's outputs, see [`3d-to-vr`](../3d-to-vr/SKILL.md).
   - Anything a program hands the desktop: see [`sparky-stereo`](../sparky-stereo/SKILL.md).

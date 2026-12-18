@@ -104,6 +104,7 @@ The recipe, the checks and the traps: [Adding a planned capability to every fron
 When a language joins after the others, translate from today's English page, settle the glossary before the first sentence, and put the language in the row where its group ends.
 Every anchor the English headings make must still resolve, the call for testers follows the English call as it stands, and a cold reader reads the first screen in that language.
 The recipe, the two scripts and the traps: [Adding a front-page language after the fact](references/adding-a-front-page-language.md).
+When the English page has moved on and its translations have not: [Bringing a translated page back in step](references/bringing-a-translated-page-back-in-step.md), with the order of the comparison, the anchors to keep and the traps.
 
 ## An organisation's front page for several products
 

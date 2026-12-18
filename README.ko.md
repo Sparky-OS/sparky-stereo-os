@@ -18,7 +18,7 @@ Sparky Stereo OS는 Daniel Ramos의 SparkyLinux 에디션(Paweł "pavroo" Pijano
 
 **상태: 테스터용 베타 1입니다.** 3D TV, 적청 안경을 쓴 일반 모니터, 저렴한 뷰어에 넣은 Android 휴대폰에서 테스트했습니다. 무안경 디스플레이와 독립형 헤드셋은 진행 중입니다.
 
-**다음 단계: 사용 중인 Windows PC에서 USB 메모리로, 아무것도 설치하지 않고 사용해 보세요:** [한 페이지, 열 단계(영어)](docs/guides/try-on-windows.en.md)
+**다음 단계: 사용 중인 Windows PC에서 USB 메모리로, 아무것도 설치하지 않고 사용해 보세요:** [한 페이지, 열 단계](docs/guides/try-on-windows.ko.md).
 <br>다운로드를 요청하고 여러분의 3D 장비를 알려 주세요. 원하는 언어로: [🇨🇦](https://github.com/Sparky-OS/sparky-stereo-os/issues/26) [🇧🇷](https://github.com/Sparky-OS/sparky-stereo-os/issues/25) [🇵🇱](https://github.com/Sparky-OS/sparky-stereo-os/issues/27) [🇫🇷](https://github.com/Sparky-OS/sparky-stereo-os/issues/80) [🇩🇪](https://github.com/Sparky-OS/sparky-stereo-os/issues/153) [🇲🇽](https://github.com/Sparky-OS/sparky-stereo-os/issues/351) [🇯🇵](https://github.com/Sparky-OS/sparky-stereo-os/issues/81) [🇰🇷](https://github.com/Sparky-OS/sparky-stereo-os/issues/83) [🇨🇳](https://github.com/Sparky-OS/sparky-stereo-os/issues/84) [🇭🇰](https://github.com/Sparky-OS/sparky-stereo-os/issues/85)
 
 - <a id="science-and-engineering"></a>**[과학 및 공학](docs/edition-in-detail.ko.md#science-and-engineering):** Marble의 지구본, KAlgebra의 그래프, Kalzium의 분자를 3D로; 3D 모델과 회로 기판은 진행 중입니다. 스캔: 부품, 현장, 표본을 찍은 비디오가 3D 모델이 됩니다.
@@ -39,9 +39,10 @@ Sparky Stereo OS는 Daniel Ramos의 SparkyLinux 에디션(Paweł "pavroo" Pijano
 <a id="why-one-format-full-side-by-side-at-any-resolution"></a>**프로그램은 각 그림을 설명하고, 데스크톱은 각 화면에 맞게 조정합니다.** 스테레오에서는 두 보기가 하나의 풀 사이드 바이 사이드 버퍼에서 함께 이동합니다. 제안된 HDR 확장은 같은 작업 분배를 통해 그림의 색상 설명과 복구 정보를 유지합니다.
 [자세히](docs/edition-in-detail.ko.md#how-it-works)
 
+<a id="more-about-the-edition"></a>
 ## 에디션에 대해 더 알아보기
 
-- <a id="who-builds-it"></a>[누가 만듭니다](docs/edition-in-detail.ko.md#who-builds-it)
+- <a id="who-builds-it"></a>[만드는 사람들](docs/edition-in-detail.ko.md#who-builds-it)
 - <a id="where-it-is-going"></a>[진행 방향](docs/edition-in-detail.ko.md#where-it-is-going)
 - <a id="seen-in-3d"></a>[3D로 보기](docs/edition-in-detail.ko.md#seen-in-3d)
 - <a id="for-theme-designers-and-customizers"></a>[테마 디자이너와 커스터마이저를 위해](docs/edition-in-detail.ko.md#for-theme-designers-and-customizers)

@@ -1,6 +1,6 @@
 # Sparky Stereo OS 詳細介紹
 
-[English](edition-in-detail.md) · [Português](edition-in-detail.pt-BR.md) · [Polski](edition-in-detail.pl.md) · [Français](edition-in-detail.fr.md) · [日本語](edition-in-detail.ja.md) · [한국어](edition-in-detail.ko.md) · [简体中文](edition-in-detail.zh-CN.md) · [繁體中文](edition-in-detail.zh-TW.md)
+[English](edition-in-detail.md) · [Português](edition-in-detail.pt-BR.md) · [Polski](edition-in-detail.pl.md) · [Français](edition-in-detail.fr.md) · [Deutsch](edition-in-detail.de.md) · [Español](edition-in-detail.es.md) · [日本語](edition-in-detail.ja.md) · [한국어](edition-in-detail.ko.md) · [简体中文](edition-in-detail.zh-CN.md) · [繁體中文](edition-in-detail.zh-TW.md)
 
 **適合**想了解全貌的讀者：首頁每一節的完整內容，包括圖片、測量數據、致謝和連結。
 [返回首頁](../README.zh-TW.md)
@@ -65,6 +65,8 @@ Linux 上的立體顯示苦等志願者多年：早期的嘗試之所以停滯�
 Daniel 與 Milton Ponson 共同主持 W3C [Procedural Memory Knowledge Representation Community Group (PM-KR)](https://www.w3.org/community/pm-kr/)。
 我們的報告[Stereo 3D on Linux and the Web](https://www.w3.org/publications/spec-generator/?type=respec&url=https://raw.githubusercontent.com/w3c-cg/pm-kr/main/reports/source/stereo-3d-adoption-report.html)以個人提案的形式放在那裡，供小組討論：哪些既有規格已經支援 3D、Linux 與網路從未採納什麼，以及瀏覽器需要什麼。
 這也是我們 2026 年 10 月 13 日在 W3C Media and Entertainment Interest Group 演講的主題（[投影片](talks/2026-10-13-w3c-me-ig.md)）。
+在 W3C 的 TPAC 2026 上，Daniel 向七場分組討論提交了書面意見（[報告](https://github.com/w3c-cg/pm-kr/blob/main/talks/2026-10-30-tpac-2026-report/README.md)）；Web of Worlds 討論的後續紀錄將他[為該場討論提交的意見](https://github.com/w3c-cg/pm-kr/blob/main/talks/2026-10-30-tpac-web-of-worlds/README.md)列為「in-depth analysis」，而該場討論的下一步是由 W3C、Metaverse Standards Forum 與 Khronos 共同舉辦的研討會。
+在 TPAC 之後，我們的第二份報告 [Stereo 3D after TPAC 2026: Closed Stacks Retreated, Open Standards Stayed](https://www.w3.org/publications/spec-generator/?type=respec&url=https://raw.githubusercontent.com/w3c-cg/pm-kr/main/reports/source/stereo-3d-closed-stacks-open-standards.html) 衡量了頭戴顯示器與 3D 電視市場，逐例說明為何封閉堆疊退場而開放標準留了下來，並列出此後我們展開的工作；這是 Daniel 的個人報告，不是小組報告。
 只要有 W3C 帳號就能免費加入小組，也歡迎幫忙：在你的顯示器上測試、審閱報告，或提出你的使用情境。
 
 <a id="create"></a>
@@ -89,7 +91,7 @@ PhotoCraft 與 FilmCraft 已帶 3D 發布；我們正在把這項工作連同 Li
 本版本在它支援的每一種螢幕上，以每眼一個視圖的方式用 3D 顯示模型；這項工作在[我們的分支](https://github.com/Sparky-OS/spirula-studio)中。
 有了掃描結果，就可以用 [StorySplat](#stories) 講述它的故事：它用這類 3D 掃描建構導覽，並以 3D 顯示。
 
-每個程式的完整說明：[Programs](#programs-the-edition-changes-for-stereo-3d-and-deep-colour)。
+每個程式的完整說明：[程式](#programs-the-edition-changes-for-stereo-3d-and-deep-colour)。
 
 <a id="for-theme-designers-and-customizers"></a>
 ### 給主題設計者與客製化愛好者
@@ -105,7 +107,7 @@ PhotoCraft 與 FilmCraft 已帶 3D 發布；我們正在把這項工作連同 Li
 - **掃描：**用 Spirula Studio 把拍攝零件、現場或標本的影片變成 3D 模型（[掃描](#scan)）。
 - **從工程師桌面到客戶手中，全程全彩：**同一個模型可以在工程師桌上的裸視 3D 螢幕上以深度呈現（搭配 [DisplayXR](https://displayxr.org)，進行中）、在團隊或訓練課程用的 3D 電視或投影機上呈現，以及在每位工作者與客戶自己手機上的紙板觀看器中呈現（[Flat Headset](https://github.com/Sparky-OS/flat-headset)）。從頭到尾都是開放的，沒有人被綁在單一顯示器廠商上。
 
-每個程式的完整說明：[Programs](#programs-the-edition-changes-for-stereo-3d-and-deep-colour)。
+每個程式的完整說明：[程式](#programs-the-edition-changes-for-stereo-3d-and-deep-colour)。
 
 <a id="watch-and-play"></a>
 ## 觀看與遊玩
@@ -117,7 +119,7 @@ PhotoCraft 與 FilmCraft 已帶 3D 發布；我們正在把這項工作連同 Li
 - **遊戲：**視窗中的 DOOM (2016) 與 Half-Life 2，兩者都透過 VR 模式（[公式](formula.md)）；Windows 遊戲 [Slay the Tire](https://store.steampowered.com/app/5379690/Slay_the_Tire/?utm_source=web-github-com&utm_medium=press&utm_campaign=launch_2026) 則透過它自己的並排 3D 模式。
 - **為遊戲調校的核心：**本版本執行附上我們立體修補的 Linux 7.3。它的新排程器在作者自己的測試中，把一款遊戲在較舊 CPU 上的最低幀率從 4 提升到 29 fps（[數字](https://lore.kernel.org/all/20260511113104.563854162@infradead.org/)），而且能讓視訊記憶體不多的 AMD 顯示卡把遊戲記憶體留在卡上（[這項變更](https://pixelcluster.dev/VRAM-Mgmt-fixed/)）。
 
-每個程式的收穫與驗證方式：[Programs](#programs-the-edition-changes-for-stereo-3d-and-deep-colour)。
+每個程式的收穫與驗證方式：[程式](#programs-the-edition-changes-for-stereo-3d-and-deep-colour)。
 
 <a id="seen-in-3d"></a>
 ### 以 3D 一睹為快
@@ -136,7 +138,7 @@ PhotoCraft 與 FilmCraft 已帶 3D 發布；我們正在把這項工作連同 Li
 <a id="the-stereo-desktop-new-frontiers-for-theme-design"></a>
 ## 立體桌面：主題設計的新疆界
 
-**史上第一次，主題能決定什麼浮出、什麼下沉，而不只是東西看起來怎麼樣。**
+**在立體桌面上，主題能決定什麼浮出、什麼下沉，而不只是東西看起來怎麼樣。**
 幾十年來，陰影、斜角與立體按鈕都只是裝個樣子；在立體桌面上，這是真的，而且很節制：只有幾個像素，界限由你決定（系統設定中的「3D Depth」）。
 
 - **你在用的東西會浮出：**選單、工具提示、通知與對話框向你浮出，而你工作的視窗停在螢幕平面。*已完成，2026 年 10 月 13 日在 3D 電視上見證（[頁首的那張圖](#seen-in-3d)）。*
@@ -186,7 +188,7 @@ PhotoCraft 與 FilmCraft 已帶 3D 發布；我們正在把這項工作連同 Li
 <a id="programs-the-edition-changes-for-stereo-3d-and-deep-colour"></a>
 ## 本版本為立體 3D 與高色深修改的程式
 
-3D 為每個程式帶來什麼，從電影、照片到地球儀與分子：[Programs](programs.md)。
+3D 為每個程式帶來什麼，從電影、照片到地球儀與分子：[程式](programs.md)。
 每個程式是如何修改與驗證的，按領域分類（顯示路徑、影片、科學與工程、影像、模擬器、系統，以及尚未完成的部分）：[詳細的 Programs](programs-in-detail.md)。
 
 <a id="our-branches-on-kdes-gitlab"></a>
@@ -211,6 +213,7 @@ HandBrake、mpv、Qt Multimedia 與 PeerTube 等專案已經合併了我們工�
 ## 文件
 
 [從 VR 引擎到 3D 顯示器的公式](formula.md)、[KWin 第一次在真實電視上執行](first-runs/kwin-2026-10-01/README.md)，以及 2026 年 10 月 13 日的 [W3C 演講投影片](talks/2026-10-13-w3c-me-ig.md)；所有頁面都在 [docs](./) 中。
+[詞彙表](glossary.md)：本版本從檔案到螢幕所使用的每一個名稱，各自附上在這裡的意思、定義它的頁面，以及它在同樣使用該概念的各種格式與介面中的名稱。
 
 <a id="tools"></a>
 ## 工具

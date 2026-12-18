@@ -18,13 +18,13 @@ Sparky Stereo OS 是 Daniel Ramos 的 SparkyLinux 版本（SparkyLinux 由 Pawe�
 
 **狀態：beta 1，供測試者使用。**已在 3D 電視、配紅青眼鏡的一般螢幕，以及裝在平價觀看器中的 Android 手機上測試；裸眼 3D 顯示器和獨立式頭戴顯示器仍在進行中。
 
-**下一步：在你的 Windows 電腦上用 USB 隨身碟試用，無需安裝任何東西：**[一頁，十個步驟（英文）](docs/guides/try-on-windows.en.md)
+**下一步：在你的 Windows 電腦上用 USB 隨身碟試用，無需安裝任何東西：**[一頁，十個步驟](docs/guides/try-on-windows.zh-TW.md)。
 <br>索取下載連結，並用你的語言告訴我們你的 3D 裝備： [🇨🇦](https://github.com/Sparky-OS/sparky-stereo-os/issues/26) [🇧🇷](https://github.com/Sparky-OS/sparky-stereo-os/issues/25) [🇵🇱](https://github.com/Sparky-OS/sparky-stereo-os/issues/27) [🇫🇷](https://github.com/Sparky-OS/sparky-stereo-os/issues/80) [🇩🇪](https://github.com/Sparky-OS/sparky-stereo-os/issues/153) [🇲🇽](https://github.com/Sparky-OS/sparky-stereo-os/issues/351) [🇯🇵](https://github.com/Sparky-OS/sparky-stereo-os/issues/81) [🇰🇷](https://github.com/Sparky-OS/sparky-stereo-os/issues/83) [🇨🇳](https://github.com/Sparky-OS/sparky-stereo-os/issues/84) [🇭🇰](https://github.com/Sparky-OS/sparky-stereo-os/issues/85)
 
 - <a id="science-and-engineering"></a>**[科學與工程](docs/edition-in-detail.zh-TW.md#science-and-engineering)：**Marble 的地球儀、KAlgebra 的函數圖、Kalzium 的分子，都是 3D；3D 模型與電路板正在進行中。掃描：把拍攝零件、現場或標本的影片變成 3D 模型。
 - <a id="create"></a>**[創作](docs/edition-in-detail.zh-TW.md#create)：**以 3D 與高色深繪畫（每種顏色 16 位元，而不是 8 位元），並編輯 3D 照片與影片。掃描物體或場所：把拍攝它的影片變成可以在其中走動的 3D 模型。
 - <a id="watch-and-play"></a>**[觀看與遊玩](docs/edition-in-detail.zh-TW.md#watch-and-play)：**3D 電影、照片與遊戲，可在視窗中或全螢幕觀看。
-- <a id="vr-is-also-a-stereo-monitor"></a>**[VR 也是一種立體螢幕](docs/edition-in-detail.zh-TW.md#vr-is-also-a-stereo-monitor):** 頭戴顯示器，或裝在觀看器中的手機，同樣是這個桌面的 3D 螢幕。
+- <a id="vr-is-also-a-stereo-monitor"></a>**[VR 也是一種立體螢幕](docs/edition-in-detail.zh-TW.md#vr-is-also-a-stereo-monitor)：**頭戴顯示器，或裝在觀看器中的手機，同樣是這個桌面的 3D 螢幕。
 - <a id="for-developers"></a>**[開發](docs/edition-in-detail.zh-TW.md#for-developers)：**只要讓程式 3D 化一次，桌面就會為每種螢幕調整它。
 - **[其他發行版？](docs/other-distributions.md)** 我們為何不替它們打包，以及其他發行版的維護者如何採用我們的修正。
 
@@ -39,6 +39,7 @@ Sparky Stereo OS 是 Daniel Ramos 的 SparkyLinux 版本（SparkyLinux 由 Pawe�
 <a id="why-one-format-full-side-by-side-at-any-resolution"></a>**程式描述每張影像；桌面為每種螢幕調整它。**在立體模式下，兩個視角的畫面一起放在同一個完整左右並排的緩衝區中傳遞。提議的 HDR 擴充則是在同樣的分工下，保留影像的色彩描述與重建資訊。
 [詳細內容](docs/edition-in-detail.zh-TW.md#how-it-works)
 
+<a id="more-about-the-edition"></a>
 ## 關於本版本的更多內容
 
 - <a id="who-builds-it"></a>[誰在打造它](docs/edition-in-detail.zh-TW.md#who-builds-it)

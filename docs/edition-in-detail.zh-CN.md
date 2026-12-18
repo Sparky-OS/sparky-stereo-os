@@ -1,11 +1,11 @@
 # Sparky Stereo OS 详细介绍
 
-[English](edition-in-detail.md) · [Português](edition-in-detail.pt-BR.md) · [Polski](edition-in-detail.pl.md) · [Français](edition-in-detail.fr.md) · [日本語](edition-in-detail.ja.md) · [한국어](edition-in-detail.ko.md) · [简体中文](edition-in-detail.zh-CN.md) · [繁體中文](edition-in-detail.zh-TW.md)
+[English](edition-in-detail.md) · [Português](edition-in-detail.pt-BR.md) · [Polski](edition-in-detail.pl.md) · [Français](edition-in-detail.fr.md) · [Deutsch](edition-in-detail.de.md) · [Español](edition-in-detail.es.md) · [日本語](edition-in-detail.ja.md) · [한국어](edition-in-detail.ko.md) · [简体中文](edition-in-detail.zh-CN.md) · [繁體中文](edition-in-detail.zh-TW.md)
 
 **适合**想了解全貌的读者：首页每一节的完整内容，包括图片、测量数据、致谢和链接。
 [返回首页](../README.zh-CN.md)
 
-**在你现有的 2D 和 3D 设备上以 3D 方式创作和探索：绘图，编辑照片和视频，研究分子和地球仪，然后看电影、玩游戏。**
+**在你已有的屏幕上以 3D 方式创作和探索：绘图，编辑照片和视频，研究分子和地球仪，然后看电影、玩游戏。**
 3D 电视可以使用，任何普通显示器配上便宜的红青眼镜也可以，现在一台兼容的 Android 手机放进便宜的观片盒也能使用：这是一套[可通过 USB 使用的立体桌面](https://github.com/Sparky-OS/flat-headset/blob/main/docs/usb-desktop-2026-10-19.md)，已在旧硬件上测试。
 Sparky Stereo OS 是 Daniel Ramos 的 SparkyLinux 发行版（SparkyLinux 由 Paweł "pavroo" Pijanowski 制作），是一个带有全新 Stereo KDE Plasma 桌面的 Linux 系统。
 
@@ -65,6 +65,8 @@ Linux 上的立体显示已经等待志愿者多年：早期尝试停滞，是�
 Daniel 和 Milton Ponson 共同主持 W3C [Procedural Memory Knowledge Representation Community Group (PM-KR)](https://www.w3.org/community/pm-kr/)。
 我们的报告 [Stereo 3D on Linux and the Web](https://www.w3.org/publications/spec-generator/?type=respec&url=https://raw.githubusercontent.com/w3c-cg/pm-kr/main/reports/source/stereo-3d-adoption-report.html) 在那里作为个人提案，是小组讨论的输入：哪些既有规范已经支持 3D，Linux 和网页从未采用什么，以及浏览器还需要什么。
 它也是我们在 2026 年 10 月 13 日 W3C Media and Entertainment Interest Group 演讲的主题（[幻灯片](talks/2026-10-13-w3c-me-ig.md)）。
+在 W3C TPAC 2026 上，Daniel 向七场分组讨论提交了书面意见（[报告](https://github.com/w3c-cg/pm-kr/blob/main/talks/2026-10-30-tpac-2026-report/README.md)）；Web of Worlds 讨论的后续纪要将他[为该场讨论提交的意见](https://github.com/w3c-cg/pm-kr/blob/main/talks/2026-10-30-tpac-web-of-worlds/README.md)列为“in-depth analysis”，该场讨论的下一步是由 W3C、Metaverse Standards Forum 与 Khronos 联合举办的研讨会。
+TPAC 之后，我们的第二份报告[Stereo 3D after TPAC 2026: Closed Stacks Retreated, Open Standards Stayed](https://www.w3.org/publications/spec-generator/?type=respec&url=https://raw.githubusercontent.com/w3c-cg/pm-kr/main/reports/source/stereo-3d-closed-stacks-open-standards.html)衡量了头显与 3D 电视市场，逐例说明为什么封闭栈退场而开放标准留了下来，并列出了此后我们启动的工作；这是 Daniel 的个人报告，不是小组报告。
 使用 W3C 账号加入小组免费，欢迎帮助：在你的显示器上测试、审阅报告，或带上你的使用场景。
 
 <a id="create"></a>
@@ -136,7 +138,7 @@ PhotoCraft 和 FilmCraft 已带 3D 发布；我们正在把这项工作连同 Li
 <a id="the-stereo-desktop-new-frontiers-for-theme-design"></a>
 ## 立体桌面：主题设计的新边界
 
-**这是第一次，主题不只决定外观，还决定什么浮出、什么沉入。**
+**在立体桌面上，主题不只决定外观，还决定什么浮出、什么沉入。**
 几十年来，阴影、斜边和凸起按钮都只是装样子；在立体桌面上，这是真的，而且是温和的：每个只有几像素，在你选择的范围内（系统设置，"3D 深度"）。
 
 - **你使用的东西会浮出：**菜单、工具提示、通知和对话框朝你浮现，你正在工作的窗口保持在屏幕上。*已构建，并已在 2026 年 10 月 13 日在 3D 电视上看到（[顶部图片](#seen-in-3d)）。*
@@ -211,6 +213,7 @@ HandBrake、mpv、Qt Multimedia 和 PeerTube 等项目已经合并了我们工�
 ## 文档
 
 [VR 引擎到 3D 显示器的公式](formula.md)，[KWin 在真实电视上的首次运行](first-runs/kwin-2026-10-01/README.md)，以及 2026 年 10 月 13 日的[W3C 演讲幻灯片](talks/2026-10-13-w3c-me-ig.md)；每一页都在[docs](./)中。
+[术语表](glossary.md)：本发行版从文件到屏幕所用的每一个名称，包含它在这里的含义、定义它的页面，以及它在同样使用该概念的各种格式和接口中的名称。
 
 <a id="tools"></a>
 ## 工具
@@ -241,7 +244,7 @@ Sparky Stereo OS，Daniel Ramos（Capitain Jack）的 SparkyLinux 发行版（Sp
 
 **特别感谢：**
 - **David Fattal**，Leia 联合创始人和 DisplayXR 维护者，感谢他的鼓励、时间和努力，也感谢他在自己制造的 3D 显示器上测试我们的桌面。
-- **Milton Ponson** 和 **Christoph Dorn**，Daniel 在 W3C PM-KR 小组中的代表，该小组的每位成员，以及 W3C 的 **Dave Raggett**、**Ian Jacobs** 和 **Chris Needham**，是他们为这项工作打开了门。
+- **Milton Ponson** 和 **Christoph Dorn**，Daniel 在 W3C PM-KR 小组中的左膀右臂，该小组的每位成员，以及 W3C 的 **Dave Raggett**、**Ian Jacobs** 和 **Chris Needham**，是他们为这项工作打开了门。
 - **Tim Berners-Lee**，以及所有一层一层建成互联网，并把它交给所有人的人。
 - **Foottroller** 团队，感谢他们为 Linux 打开了用双脚走进 VR 的大门。
 - **Eric Allard**，让 Johnny 5 在 *Short Circuit* 中活过来的工程师；这部电影的编剧 **S. S. Wilson** 和 **Brent Maddock**；以及它的音乐作者 **El DeBarge**、**Peter Wolf**、**Ina Wolf** 和 **David Shire**，在这版系统制作期间反复播放。

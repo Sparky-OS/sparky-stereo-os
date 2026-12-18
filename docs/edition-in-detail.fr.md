@@ -1,6 +1,6 @@
 # Sparky Stereo OS en détail
 
-[English](edition-in-detail.md) · [Português](edition-in-detail.pt-BR.md) · [Polski](edition-in-detail.pl.md) · [Français](edition-in-detail.fr.md) · [日本語](edition-in-detail.ja.md) · [한국어](edition-in-detail.ko.md) · [简体中文](edition-in-detail.zh-CN.md) · [繁體中文](edition-in-detail.zh-TW.md)
+[English](edition-in-detail.md) · [Português](edition-in-detail.pt-BR.md) · [Polski](edition-in-detail.pl.md) · [Français](edition-in-detail.fr.md) · [Deutsch](edition-in-detail.de.md) · [Español](edition-in-detail.es.md) · [日本語](edition-in-detail.ja.md) · [한국어](edition-in-detail.ko.md) · [简体中文](edition-in-detail.zh-CN.md) · [繁體中文](edition-in-detail.zh-TW.md)
 
 **Pour** les lecteurs qui veulent la vue d'ensemble : chaque section de la page d'accueil en entier, avec ses images, ses mesures, ses crédits et ses liens.
 [Retour à la page d'accueil](../README.fr.md)
@@ -27,7 +27,6 @@ Quelques pixels chacun, dans les limites que vous choisissez.
 
 **En cours de développement :** l'[APK de développement de Flat Headset et les instructions de mise à jour du PC correspondantes](https://github.com/Sparky-OS/flat-headset/tree/main/apk) sont disponibles, et une ISO de développement pour les testeurs démarre désormais sur les PC récents avec Secure Boot activé, sur les anciens PC à BIOS et sur les machines UEFI 32 bits ; l'ISO finale de l'édition stéréo est encore en préparation ([où cela va](#where-it-is-going)).
 
-<a id="create"></a>
 - **[Créer](#create) :** peindre en 3D et en couleurs profondes (16 bits par couleur au lieu de 8), et retoucher des photos et des vidéos 3D.
 - **[Science et ingénierie](#science-and-engineering) :** le globe de Marble, les tracés de KAlgebra et les molécules de Kalzium en 3D ; les modèles 3D et les circuits imprimés sont en cours.
 - **[Regarder et jouer](#watch-and-play) :** des films, des photos et des jeux 3D, dans une fenêtre ou en plein écran.
@@ -35,7 +34,7 @@ Quelques pixels chacun, dans les limites que vous choisissez.
 - **[Une autre distribution ?](other-distributions.md)** Pourquoi nous n'empaqueterons pas pour elle, et comment ses mainteneurs peuvent adopter nos corrections.
 
 **Prochaine étape : parlez-nous de votre matériel 3D** et soyez informé au premier signal.
-<br>Signez-vous dans votre langue : [🇨🇦](https://github.com/Sparky-OS/sparky-stereo-os/issues/26) [🇧🇷](https://github.com/Sparky-OS/sparky-stereo-os/issues/25) [🇵🇱](https://github.com/Sparky-OS/sparky-stereo-os/issues/27) [🇫🇷](https://github.com/Sparky-OS/sparky-stereo-os/issues/80) [🇩🇪](https://github.com/Sparky-OS/sparky-stereo-os/issues/153) [🇲🇽](https://github.com/Sparky-OS/sparky-stereo-os/issues/351) [🇯🇵](https://github.com/Sparky-OS/sparky-stereo-os/issues/81) [🇰🇷](https://github.com/Sparky-OS/sparky-stereo-os/issues/83) [🇨🇳](https://github.com/Sparky-OS/sparky-stereo-os/issues/84) [🇭🇰](https://github.com/Sparky-OS/sparky-stereo-os/issues/85)
+<br>Inscrivez-vous dans votre langue : [🇨🇦](https://github.com/Sparky-OS/sparky-stereo-os/issues/26) [🇧🇷](https://github.com/Sparky-OS/sparky-stereo-os/issues/25) [🇵🇱](https://github.com/Sparky-OS/sparky-stereo-os/issues/27) [🇫🇷](https://github.com/Sparky-OS/sparky-stereo-os/issues/80) [🇩🇪](https://github.com/Sparky-OS/sparky-stereo-os/issues/153) [🇲🇽](https://github.com/Sparky-OS/sparky-stereo-os/issues/351) [🇯🇵](https://github.com/Sparky-OS/sparky-stereo-os/issues/81) [🇰🇷](https://github.com/Sparky-OS/sparky-stereo-os/issues/83) [🇨🇳](https://github.com/Sparky-OS/sparky-stereo-os/issues/84) [🇭🇰](https://github.com/Sparky-OS/sparky-stereo-os/issues/85)
 
 <a id="vr-is-also-a-stereo-monitor"></a>
 ### La VR est aussi un écran stéréo
@@ -66,6 +65,8 @@ L'édition est la preuve fonctionnelle, et ce qu'elle découvre retourne aux nor
 Daniel préside le [Groupe communautaire Procedural Memory Knowledge Representation (PM-KR) du W3C](https://www.w3.org/community/pm-kr/) avec Milton Ponson.
 Notre rapport [La 3D stéréo sur Linux et le Web](https://www.w3.org/publications/spec-generator/?type=respec&url=https://raw.githubusercontent.com/w3c-cg/pm-kr/main/reports/source/stereo-3d-adoption-report.html) est là comme une proposition individuelle, entrée de discussion pour le groupe : quelles spécifications établies portent déjà la 3D, ce que Linux et le web n'ont jamais adopté, et ce qu'un navigateur devrait avoir.
 C'est aussi le sujet de notre exposé dans l'Interest Group Médias et Divertissement du W3C le 13 octobre 2026 ([les diapositives](talks/2026-10-13-w3c-me-ig.md)).
+Lors du TPAC 2026 du W3C, Daniel a apporté une contribution écrite à sept sessions parallèles ([le rapport](https://github.com/w3c-cg/pm-kr/blob/main/talks/2026-10-30-tpac-2026-report/README.md)) ; le suivi de la session Web of Worlds a cité sa [contribution pour cette session](https://github.com/w3c-cg/pm-kr/blob/main/talks/2026-10-30-tpac-web-of-worlds/README.md) comme une « in-depth analysis », et la prochaine étape de la session est un atelier du W3C, du Metaverse Standards Forum et de Khronos.
+Après le TPAC, notre second rapport, [Stereo 3D after TPAC 2026: Closed Stacks Retreated, Open Standards Stayed](https://www.w3.org/publications/spec-generator/?type=respec&url=https://raw.githubusercontent.com/w3c-cg/pm-kr/main/reports/source/stereo-3d-closed-stacks-open-standards.html), mesure les marchés des casques et des téléviseurs 3D, montre au cas par cas pourquoi les piles fermées ont reculé tandis que les normes ouvertes sont restées, et énumère ce que nous avons ouvert depuis ; c'est le rapport individuel de Daniel, pas un rapport du groupe.
 L'inscription au groupe est gratuite avec un compte W3C, et l'aide est bienvenue : testez sur votre écran, relisez le rapport, ou apportez votre cas d'usage.
 
 <a id="create"></a>
@@ -137,7 +138,7 @@ Des lunettes rouge-cyan les montrent en 3D ici ; les fichiers MPO s'ouvrent en 3
 <a id="the-stereo-desktop-new-frontiers-for-theme-design"></a>
 ## Le bureau stéréo : de nouvelles frontières pour la conception des thèmes
 
-**Pour la première fois, un thème décide de ce qui ressort et de ce qui plonge, et pas seulement de la manière dont les choses sont rendues.**
+**Sur le bureau stéréo, un thème décide de ce qui ressort et de ce qui plonge, et pas seulement de la manière dont les choses sont rendues.**
 Depuis des décennies, les ombres, les biseaux et les boutons en relief ne faisaient qu'en avoir l'air ; sur le bureau stéréo c'est réel, et doux : quelques pixels, dans les limites que vous choisissez (Configuration du système, "Profondeur 3D").
 
 - **Ce que vous utilisez ressort :** les menus, les info-bulles, les notifications et les dialogues avancent vers vous, et la fenêtre dans laquelle vous travaillez reste à l'écran. *Construit, et vu sur un téléviseur 3D le 13 octobre 2026 ([l'image en haut](#seen-in-3d)).*
@@ -211,6 +212,7 @@ Ce que les personnes qui travaillent avec la stéréo en ont dit, en public et a
 ## Documents
 
 [La formule du moteur VR vers écran 3D](formula.md), [les premières exécutions de KWin sur de vrais téléviseurs](first-runs/kwin-2026-10-01/README.md) et [les diapositives de l'exposé du W3C](talks/2026-10-13-w3c-me-ig.md) du 13 octobre 2026 ; chaque page est dans [docs](./).
+[Le glossaire](glossary.md) : chaque nom que porte l'édition du fichier à l'écran, avec ce qu'il signifie ici, la page qui le définit et son nom dans chaque format et chaque interface qui le porte aussi.
 
 <a id="tools"></a>
 ## Outils
@@ -243,7 +245,6 @@ Tout ce sur quoi s'appuie cette édition, par nom : [ATTRIBUTIONS.md](../ATTRIBU
 - **David Fattal**, cofondateur de Leia et mainteneur de DisplayXR, pour ses encouragements, son temps et son effort, et pour avoir testé notre bureau sur les écrans 3D qu'il construit.
 - **Milton Ponson** et **Christoph Dorn**, les relais de Daniel dans le groupe PM-KR du W3C, chaque membre de ce groupe, et **Dave Raggett**, **Ian Jacobs** et **Chris Needham** du W3C, qui lui a ouvert ses portes à ce travail.
 - **Tim Berners-Lee** et tout le monde qui a construit Internet, couche par couche, et l'a rendu disponible.
-
 - L'équipe **Foottroller**, pour avoir ouvert la porte à la marche en VR avec ses propres pieds sous Linux.
 - **Eric Allard**, l'ingénieur qui a donné vie à Johnny 5 dans *Short Circuit* ; les scénaristes du film, **S. S. Wilson** et **Brent Maddock** ; et sa musique, par **El DeBarge**, **Peter Wolf**, **Ina Wolf** et **David Shire**, jouée de nombreuses fois pendant la construction de cette édition.
 
@@ -251,7 +252,7 @@ Tout ce sur quoi s'appuie cette édition, par nom : [ATTRIBUTIONS.md](../ATTRIBU
 
 **Étoilez le :** [![GitHub stars](https://img.shields.io/github/stars/Sparky-OS/sparky-stereo-os?style=flat-square&logo=github&label=Stars)](https://github.com/Sparky-OS/sparky-stereo-os/stargazers) ⭐ Si Sparky Stereo OS vous est utile, une étoile aide d'autres personnes à le trouver.
 
-**Sponsor Daniel :** [![Sponsor Daniel](https://img.shields.io/badge/Sponsor-danielcamposramos-EA4AAA?style=flat-square&logo=githubsponsors)](https://github.com/sponsors/danielcamposramos) [![Donnez à SparkyLinux](https://img.shields.io/badge/Donate-SparkyLinux-2777AD?style=flat-square)](https://sparkylinux.org/donate/) Sponsoriser Daniel finance cette édition, et un don à SparkyLinux soutient la distribution de Paweł, la base sur laquelle elle est construite.
+**Soutenez-le :** [![Sponsor Daniel](https://img.shields.io/badge/Sponsor-danielcamposramos-EA4AAA?style=flat-square&logo=githubsponsors)](https://github.com/sponsors/danielcamposramos) [![Donnez à SparkyLinux](https://img.shields.io/badge/Donate-SparkyLinux-2777AD?style=flat-square)](https://sparkylinux.org/donate/) Sponsoriser Daniel finance cette édition, et un don à SparkyLinux soutient la distribution de Paweł, la base sur laquelle elle est construite.
 
 <a href="https://sourceforge.net/p/sparkyos/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://sourceforge.net/sflogo.php?type=18&amp;group_id=3189517"><img alt="SparkyOS sur SourceForge" src="https://sourceforge.net/sflogo.php?type=17&amp;group_id=3189517" width="200"></picture></a>
 

@@ -18,13 +18,13 @@ Sparky Stereo OS, l'édition de Daniel Ramos de SparkyLinux (par Paweł « pavro
 
 **État : bêta 1, pour les testeurs.** Testé sur des téléviseurs 3D, sur des écrans ordinaires avec des lunettes rouge-cyan et sur un téléphone Android dans une visionneuse peu coûteuse ; les écrans sans lunettes et les casques autonomes sont en cours.
 
-**Étape suivante : essayez-le sur votre PC Windows, depuis une clé USB, sans rien installer :** [une page, dix étapes (en anglais)](docs/guides/try-on-windows.en.md).
+**Étape suivante : essayez-le sur votre PC Windows, depuis une clé USB, sans rien installer :** [une page, dix étapes](docs/guides/try-on-windows.fr.md).
 <br>Demandez le téléchargement et parlez-nous de votre matériel 3D, dans votre langue : [🇨🇦](https://github.com/Sparky-OS/sparky-stereo-os/issues/26) [🇧🇷](https://github.com/Sparky-OS/sparky-stereo-os/issues/25) [🇵🇱](https://github.com/Sparky-OS/sparky-stereo-os/issues/27) [🇫🇷](https://github.com/Sparky-OS/sparky-stereo-os/issues/80) [🇩🇪](https://github.com/Sparky-OS/sparky-stereo-os/issues/153) [🇲🇽](https://github.com/Sparky-OS/sparky-stereo-os/issues/351) [🇯🇵](https://github.com/Sparky-OS/sparky-stereo-os/issues/81) [🇰🇷](https://github.com/Sparky-OS/sparky-stereo-os/issues/83) [🇨🇳](https://github.com/Sparky-OS/sparky-stereo-os/issues/84) [🇭🇰](https://github.com/Sparky-OS/sparky-stereo-os/issues/85)
 
 - <a id="science-and-engineering"></a>**[Science et ingénierie](docs/edition-in-detail.fr.md#science-and-engineering) :** le globe de Marble, les tracés de KAlgebra et les molécules de Kalzium en 3D ; les modèles 3D et les circuits imprimés sont en cours. Le scan 3D : une vidéo d'une pièce, d'un site ou d'un spécimen devient un modèle 3D.
 - <a id="create"></a>**[Créer](docs/edition-in-detail.fr.md#create) :** peindre en 3D et en couleurs profondes (16 bits par couleur au lieu de 8), et retoucher des photos et des vidéos 3D. Scanner un objet ou un lieu : une vidéo devient un modèle 3D dans lequel on peut se déplacer.
 - <a id="watch-and-play"></a>**[Regarder et jouer](docs/edition-in-detail.fr.md#watch-and-play) :** des films, des photos et des jeux 3D, dans une fenêtre ou en plein écran.
-- <a id="vr-is-also-a-stereo-monitor"></a>**[La VR est aussi un écran stéréo](docs/edition-in-detail.fr.md#vr-is-also-a-stereo-monitor):** un casque, ou un téléphone dans une visionneuse, est aussi un écran 3D pour ce bureau.
+- <a id="vr-is-also-a-stereo-monitor"></a>**[La VR est aussi un écran stéréo](docs/edition-in-detail.fr.md#vr-is-also-a-stereo-monitor) :** un casque, ou un téléphone dans une visionneuse, est aussi un écran 3D pour ce bureau.
 - <a id="for-developers"></a>**[Développer](docs/edition-in-detail.fr.md#for-developers) :** rendez votre programme 3D une seule fois ; le bureau l'adapte à chaque écran.
 - **[Une autre distribution ?](docs/other-distributions.md)** Pourquoi nous n'empaqueterons pas pour elle, et comment ses mainteneurs peuvent adopter nos corrections.
 
@@ -39,6 +39,7 @@ Sparky Stereo OS, l'édition de Daniel Ramos de SparkyLinux (par Paweł « pavro
 <a id="why-one-format-full-side-by-side-at-any-resolution"></a>**Les programmes décrivent chaque image ; le bureau l'adapte à chaque écran.** En stéréo, les deux vues voyagent ensemble dans un seul tampon côte à côte complet. L'extension HDR proposée préserve la description des couleurs de l'image et les informations de reconstruction à travers ce même partage du travail.
 [En détail](docs/edition-in-detail.fr.md#how-it-works)
 
+<a id="more-about-the-edition"></a>
 ## En savoir plus sur l'édition
 
 - <a id="who-builds-it"></a>[Qui le construit](docs/edition-in-detail.fr.md#who-builds-it)
@@ -61,7 +62,7 @@ Tout ce sur quoi s'appuie cette édition, par nom : [ATTRIBUTIONS.md](ATTRIBUTIO
 
 **Citez-le :** [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23309024.svg)](https://doi.org/10.5281/zenodo.23309024)
 
-**Sponsor Daniel :** [![Sponsor Daniel](https://img.shields.io/badge/Sponsor-danielcamposramos-EA4AAA?style=flat-square&logo=githubsponsors)](https://github.com/sponsors/danielcamposramos) [![Donnez à SparkyLinux](https://img.shields.io/badge/Donate-SparkyLinux-2777AD?style=flat-square)](https://sparkylinux.org/donate/) Sponsoriser Daniel finance cette édition, et un don à SparkyLinux soutient la distribution de Paweł, la base sur laquelle elle est construite.
+**Soutenez-le :** [![Sponsor Daniel](https://img.shields.io/badge/Sponsor-danielcamposramos-EA4AAA?style=flat-square&logo=githubsponsors)](https://github.com/sponsors/danielcamposramos) [![Donnez à SparkyLinux](https://img.shields.io/badge/Donate-SparkyLinux-2777AD?style=flat-square)](https://sparkylinux.org/donate/) Sponsoriser Daniel finance cette édition, et un don à SparkyLinux soutient la distribution de Paweł, la base sur laquelle elle est construite.
 
 [En détail](docs/edition-in-detail.fr.md#credit)
 

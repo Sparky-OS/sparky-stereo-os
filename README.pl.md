@@ -18,7 +18,7 @@ Sparky Stereo OS, edycja SparkyLinux autorstwa Daniela Ramosa (twórcą SparkyLi
 
 **Stan: beta 1, dla testerów.** Przetestowano na telewizorach 3D, na zwykłych monitorach z okularami czerwono-cyjanowymi i na telefonie z systemem Android w niedrogich goglach; wyświetlacze bez okularów i samodzielne zestawy są w toku.
 
-**Następny krok: wypróbuj go na swoim komputerze z Windows, z pendrive'a, bez instalowania czegokolwiek:** [jedna strona, dziesięć kroków (po angielsku)](docs/guides/try-on-windows.en.md).
+**Następny krok: wypróbuj go na swoim komputerze z Windows, z pendrive'a, bez instalowania czegokolwiek:** [jedna strona, dziesięć kroków](docs/guides/try-on-windows.pl.md).
 <br>Poproś o plik do pobrania i opowiedz nam o swoim sprzęcie 3D, w swoim języku: [🇨🇦](https://github.com/Sparky-OS/sparky-stereo-os/issues/26) [🇧🇷](https://github.com/Sparky-OS/sparky-stereo-os/issues/25) [🇵🇱](https://github.com/Sparky-OS/sparky-stereo-os/issues/27) [🇫🇷](https://github.com/Sparky-OS/sparky-stereo-os/issues/80) [🇩🇪](https://github.com/Sparky-OS/sparky-stereo-os/issues/153) [🇲🇽](https://github.com/Sparky-OS/sparky-stereo-os/issues/351) [🇯🇵](https://github.com/Sparky-OS/sparky-stereo-os/issues/81) [🇰🇷](https://github.com/Sparky-OS/sparky-stereo-os/issues/83) [🇨🇳](https://github.com/Sparky-OS/sparky-stereo-os/issues/84) [🇭🇰](https://github.com/Sparky-OS/sparky-stereo-os/issues/85)
 
 - <a id="science-and-engineering"></a>**[Nauka i inżynieria](docs/edition-in-detail.pl.md#science-and-engineering):** globus w Marble, wykresy w KAlgebra i cząsteczki w Kalzium w 3D; trwają prace nad modelami 3D i płytkami drukowanymi. Skanowanie: nagranie wideo części, terenu lub okazu zamienia się w model 3D.
@@ -39,6 +39,7 @@ Sparky Stereo OS, edycja SparkyLinux autorstwa Daniela Ramosa (twórcą SparkyLi
 <a id="why-one-format-full-side-by-side-at-any-resolution"></a>**Programy opisują każdy obraz; pulpit dostosowuje go do każdego ekranu.** W stereoskopii oba widoki są przesyłane razem w jednym buforze full side by side. Proponowane rozszerzenie HDR zachowuje opis kolorów obrazu i informacje potrzebne do jego rekonstrukcji dzięki temu samemu podziałowi pracy.
 [Szczegóły](docs/edition-in-detail.pl.md#how-it-works)
 
+<a id="more-about-the-edition"></a>
 ## Więcej o edycji
 
 - <a id="who-builds-it"></a>[Kto to tworzy](docs/edition-in-detail.pl.md#who-builds-it)

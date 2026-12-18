@@ -1,6 +1,6 @@
 # Sparky Stereo OS em detalhe
 
-[English](edition-in-detail.md) · [Português](edition-in-detail.pt-BR.md) · [Polski](edition-in-detail.pl.md) · [Français](edition-in-detail.fr.md) · [日本語](edition-in-detail.ja.md) · [한국어](edition-in-detail.ko.md) · [简体中文](edition-in-detail.zh-CN.md) · [繁體中文](edition-in-detail.zh-TW.md)
+[English](edition-in-detail.md) · [Português](edition-in-detail.pt-BR.md) · [Polski](edition-in-detail.pl.md) · [Français](edition-in-detail.fr.md) · [Deutsch](edition-in-detail.de.md) · [Español](edition-in-detail.es.md) · [日本語](edition-in-detail.ja.md) · [한국어](edition-in-detail.ko.md) · [简体中文](edition-in-detail.zh-CN.md) · [繁體中文](edition-in-detail.zh-TW.md)
 
 **Para** quem quer o quadro completo: cada seção da página inicial por inteiro, com suas imagens, medições, créditos e links.
 [Voltar à página inicial](../README.pt-BR.md)
@@ -65,6 +65,8 @@ A edição é a prova em funcionamento, e o que ela descobre volta para os padr�
 Daniel preside o [Procedural Memory Knowledge Representation Community Group (PM-KR)](https://www.w3.org/community/pm-kr/) do W3C com Milton Ponson.
 Nosso relatório [Estéreo 3D no Linux e na Web](https://www.w3.org/publications/spec-generator/?type=respec&url=https://raw.githubusercontent.com/w3c-cg/pm-kr/main/reports/source/stereo-3d-adoption-report.html) está lá como uma proposta individual, material para discussão no grupo: quais especificações estabelecidas já comportam 3D, o que o Linux e a web nunca adotaram e do que um navegador precisaria.
 Também é o assunto da nossa apresentação no Media and Entertainment Interest Group do W3C em 13 de outubro de 2026 ([slides](talks/2026-10-13-w3c-me-ig.md)).
+No TPAC 2026 do W3C, Daniel levou contribuições por escrito para sete sessões temáticas ([o relatório](https://github.com/w3c-cg/pm-kr/blob/main/talks/2026-10-30-tpac-2026-report/README.md)); o acompanhamento da sessão Web of Worlds listou sua [contribuição para aquela sessão](https://github.com/w3c-cg/pm-kr/blob/main/talks/2026-10-30-tpac-web-of-worlds/README.md) como uma "in-depth analysis", e o próximo passo da sessão é um workshop do W3C, do Metaverse Standards Forum e da Khronos.
+Depois do TPAC, nosso segundo relatório, [Stereo 3D after TPAC 2026: Closed Stacks Retreated, Open Standards Stayed](https://www.w3.org/publications/spec-generator/?type=respec&url=https://raw.githubusercontent.com/w3c-cg/pm-kr/main/reports/source/stereo-3d-closed-stacks-open-standards.html), mede os mercados de headsets e de TVs 3D, mostra caso a caso por que as pilhas fechadas recuaram enquanto os padrões abertos permaneceram e lista o que abrimos desde então; é um relatório individual de Daniel, não um relatório do grupo.
 Participar do grupo é gratuito com uma conta W3C, e toda ajuda é bem-vinda: teste na sua tela, revise o relatório ou traga seu caso de uso.
 
 <a id="create"></a>
@@ -136,7 +138,7 @@ As imagens desta página são capturas de tela feitas com o Spectacle da ediçã
 <a id="the-stereo-desktop-new-frontiers-for-theme-design"></a>
 ## A área de trabalho estéreo: novas fronteiras para o design de temas
 
-**Pela primeira vez, um tema decide o que vem para a frente e o que vai para o fundo, além da aparência das coisas.**
+**Na área de trabalho estéreo, um tema decide o que vem para a frente e o que vai para o fundo, não apenas a aparência das coisas.**
 Por décadas, sombras, chanfros e botões em relevo apenas davam essa impressão; na área de trabalho estéreo isso é real e suave: alguns pixels, dentro dos limites que você escolhe (Configurações do sistema, "Profundidade 3D").
 
 - **O que você usa vem para a frente:** menus, dicas, notificações e caixas de diálogo avançam na sua direção, e a janela em que você trabalha fica no plano da tela. *Implementado e visto numa TV 3D em 13 de outubro de 2026 ([a imagem no topo](#seen-in-3d)).*
@@ -210,6 +212,7 @@ O que pessoas que trabalham com estéreo disseram sobre o projeto, em público e
 ## Documentos
 
 [A fórmula do motor VR para a tela 3D](formula.md), [as primeiras execuções do KWin em TVs reais](first-runs/kwin-2026-10-01/README.md) e [os slides da apresentação no W3C](talks/2026-10-13-w3c-me-ig.md) de 13 de outubro de 2026; todas as páginas estão em [docs](./).
+[O glossário](glossary.md): cada nome que a edição carrega do arquivo até a tela, cada um com o que significa aqui, a página que o define e o nome que tem em cada formato e interface que também o possui.
 
 <a id="tools"></a>
 ## Ferramentas

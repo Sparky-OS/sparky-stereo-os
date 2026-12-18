@@ -15,6 +15,7 @@ Alles in dieser Anleitung wurde mit dem Abbild von Beta 1 in virtuellen Maschine
 Was sich dort nicht prüfen ließ, ist als nicht getestet gekennzeichnet.
 Die bekannten Probleme von Beta 1 stehen am Ende.
 
+<a id="contents"></a>
 ## Inhalt
 
 1. [Abbild herunterladen und prüfen](#1-abbild-herunterladen-und-prüfen)
@@ -28,6 +29,7 @@ Die bekannten Probleme von Beta 1 stehen am Ende.
 9. [Bekannte Probleme von Beta 1](#9-bekannte-probleme-von-beta-1)
 10. [Fehler melden](#10-fehler-melden)
 
+<a id="1-download-and-check-the-image"></a>
 ## 1. Abbild herunterladen und prüfen
 
 Den Download-Link bekommen Betatester: fragen Sie im [Betatester-Thema](https://github.com/Sparky-OS/sparky-stereo-os/issues/153) danach.
@@ -59,6 +61,7 @@ sha512sum sparky-stereo-os-9-mashtabba-beta1-x86_64.iso
 
 Weicht eine Prüfsumme ab, laden Sie die Datei erneut herunter.
 
+<a id="2-the-live-usb-what-it-is-for"></a>
 ## 2. Der Live-Stick: wofür er da ist
 
 Der Stick ist ein vollständiges System, das vom USB-Stick und aus dem Arbeitsspeicher läuft und an Ihren Festplatten nichts verändert, solange Sie das Installationsprogramm nicht starten.
@@ -77,6 +80,7 @@ Was sich in der Live-Sitzung ausprobieren lässt:
 - 3D-Fotos in Gwenview, 3D-Videos in mpv und Bino sowie die 3D-Bildschirmschoner und Hintergrundbilder;
 - Ihre Grafikkarten und Bildschirme: welche Karte welchen Bildschirm ansteuert und ob die 3D-Formate dort richtig ankommen.
 
+<a id="3-writing-the-stick"></a>
 ## 3. Den Stick beschreiben
 
 Sie brauchen einen USB-Stick mit mindestens 8 GB.
@@ -92,6 +96,7 @@ Drei Wege kommen in Frage: Rufus und Ventoy unter Windows, Ventoy und dd unter L
 | Ventoy (Linux) | Ventoy 1.1.18 mit Secure-Boot-Unterstützung | Getestet: BIOS, UEFI sowie UEFI mit Secure Boot |
 | Ventoy (Windows) | dasselbe Ventoy, unter Windows geschrieben | Derselbe Stick wie oben, daher dasselbe Ergebnis zu erwarten; unter Windows nicht ausgeführt |
 
+<a id="rufus-in-dd-image-mode"></a>
 ### Rufus im DD-Abbild-Modus
 
 1. Rufus starten und unter Laufwerk den Stick wählen.
@@ -135,6 +140,7 @@ Drücken Sie die Eingabetaste, wählen Sie „Enroll key from disk“, öffnen S
 Dann Continue, Yes und Reboot.
 Danach zeigt das Ventoy-Menü das Abbild an; wählen Sie es und dann „Boot in normal mode“, und es folgt das eigene Menü des Sticks.
 
+<a id="dd-on-linux"></a>
 ### dd unter Linux
 
 ```
@@ -144,8 +150,10 @@ sudo dd if=sparky-stereo-os-9-mashtabba-beta1-x86_64.iso of=/dev/sdX bs=4M statu
 
 Ersetzen Sie `/dev/sdX` durch den ganzen Stick (nicht durch eine Partition wie `/dev/sdX1`) und prüfen Sie das zweimal mit `lsblk`: dd schreibt auf jedes Gerät, das man ihm nennt.
 
+<a id="4-booting-the-stick"></a>
 ## 4. Vom Stick starten
 
+<a id="choosing-the-stick"></a>
 ### Den Stick auswählen
 
 Die meisten Firmwares öffnen beim Einschalten mit einer Taste ein einmaliges Startmenü: F8 bei ASUS-Boards, F11 oder F12 bei vielen anderen, manchmal Esc.
@@ -167,6 +175,7 @@ Das Menü bietet:
 | Safe graphics (nomodeset) | Für einen Bildschirm, der mit dem normalen Eintrag schwarz bleibt |
 | Copy ToRAM | Kopiert zuerst das ganze Abbild in den Arbeitsspeicher und läuft dann ohne Stick |
 
+<a id="boards-with-their-own-management-controller"></a>
 ### Boards mit eigenem Management-Controller
 
 Server- und Workstation-Boards mit Management-Controller (BMC) haben einen eigenen kleinen VGA-Chip.
@@ -180,6 +189,7 @@ Sehen Sie in den CSM-Einstellungen nach: „Boot Option filter“ sollte UEFI zu
 Sobald der Desktop läuft, legt Sparky Stereo OS ihn auf die Grafikkarte, an der Bildschirme hängen, auch wenn die Firmware zuerst die VGA des Management-Controllers gewählt hat.
 Das wurde mit nachgebildeten Kartenanordnungen getestet, nicht auf einem Board mit Management-Controller.
 
+<a id="graphics-cards"></a>
 ### Grafikkarten
 
 Die Live-Sitzung wählt den Grafiktreiber selbst und sagt das in einer Benachrichtigung:
@@ -191,6 +201,7 @@ Die Live-Sitzung wählt den Grafiktreiber selbst und sagt das in einer Benachric
 
 Um selbst zu wählen, bearbeiten Sie den Menüeintrag mit `e`, hängen an die Zeile, die mit `linux` beginnt, `sparky.gpu=nvidia` oder `sparky.gpu=nouveau` an und starten mit F10.
 
+<a id="secure-boot-and-the-sparky-stereo-os-key"></a>
 ### Secure Boot und der Schlüssel von Sparky Stereo OS
 
 Mit eingeschaltetem Secure Boot startet der Stick über Debians signiertes shim und Debians signiertes GRUB, die jeder Secure-Boot-Rechner akzeptiert.
@@ -223,6 +234,7 @@ Verpassen Sie den Moment, schließt sich der MokManager, und der Rechner zeigt u
 
 Die Bildschirme des MokManagers sind auf Englisch; die Anleitung nennt die Einträge so, wie sie dort stehen.
 
+<a id="way-1-from-the-live-session-with-mokutil"></a>
 #### Weg 1: aus der Live-Sitzung mit mokutil
 
 Starten Sie die Live-Sitzung (mit Secure Boot läuft sie zu diesem Zeitpunkt mit Debians Kernel), öffnen Sie Konsole und geben Sie ein:
@@ -245,6 +257,7 @@ Der MokManager erscheint vor dem Startmenü des Sticks.
 | ![Passwort](images/beta1/mok-mokutil-6-password.png) | Das Einmal-Passwort aus mokutil eingeben. |
 | ![Neustart](images/beta1/mok-mokutil-7-reboot.png) | Reboot wählen. |
 
+<a id="way-2-from-the-sticks-menu"></a>
 #### Weg 2: aus dem Startmenü des Sticks
 
 Wählen Sie im Startmenü des Sticks „Enrol the Sparky Stereo OS key (MokManager, Secure Boot)“.
@@ -267,11 +280,13 @@ In der Live-Sitzung meldet `mokutil --sb-state` dann „SecureBoot enabled“, u
 Der Schlüssel bleibt in der Firmware des Rechners registriert.
 Ein installiertes Sparky Stereo OS verwendet denselben Schlüssel, Sie registrieren ihn also einmal pro Rechner.
 
+<a id="secure-boot-off"></a>
 #### Secure Boot aus
 
 Bei ausgeschaltetem Secure Boot startet der Stick den Kernel der Edition direkt, und es muss nichts registriert werden.
 Dasselbe gilt, wenn der Stick im BIOS-Modus (CSM) startet.
 
+<a id="5-the-3d-desktop-in-the-live-session"></a>
 ## 5. Der 3D-Desktop in der Live-Sitzung
 
 ![Die Live-Sitzung](images/beta1/live-desktop.jpg)
@@ -283,6 +298,7 @@ Schließen Sie beide, wenn Sie sie gelesen haben.
 
 Die Bildschirmfotos in diesem Abschnitt stammen aus einer englischen Live-Sitzung; in der deutschen Sitzung sind die Menüs von KDE deutsch, die neuen 3D-Einträge aber noch englisch.
 
+<a id="where-the-3d-formats-are"></a>
 ### Wo die 3D-Formate zu finden sind
 
 Öffnen Sie in den Systemeinstellungen die Seite Anzeige-Einrichtung.
@@ -319,8 +335,9 @@ Eine Anzeige, die eigene [HDMI®](https://www.hdmi.org/resource/brand)-3D-Modi m
 Sie werden nie automatisch gewählt; wählt man einen, schaltet die Anzeige selbst auf 3D um.
 Die virtuellen Maschinen des Tests haben keine solche Anzeige, daher fehlen diese Einträge auf den Bildern.
 
-Jede Änderung fragt „Anzeigeeinstellungen beibehalten?“ und wird nach 10 Sekunden von selbst zurückgenommen, wenn Sie nicht auf Beibehalten klicken.
+Jede Änderung fragt „Anzeigeeinstellungen beibehalten?“ und wird nach 15 Sekunden von selbst zurückgenommen, wenn Sie nicht auf Beibehalten klicken.
 
+<a id="two-screens-as-one-3d-pair"></a>
 ### Zwei Bildschirme als 3D-Paar
 
 Doppelprojektion, Spiegelaufbauten und Beamsplitter-Monitore mit zwei Panels zeigen jedes Auge auf einem eigenen Bildschirm.
@@ -341,10 +358,12 @@ Beide Bildschirme eines Paars müssen an derselben Grafikkarte hängen und diese
 In Beta 1 wurde das Stereopaar nicht an echter Hardware getestet.
 In der Test-VM hingen die beiden Bildschirme an zwei getrennten virtuellen Karten, und das Paar wurde wie erwartet abgelehnt; berichten Sie bitte, wie es sich mit Ihrer Ausrüstung verhält.
 
+<a id="depth-on-the-desktop"></a>
 ### Tiefe auf dem Desktop
 
 In den Systemeinstellungen legt die Seite 3D Depth fest, wie weit hervorgehobene Elemente (Menüs, Tooltips) aus dem Bildschirm treten und wie weit der Hintergrund dahinter zurückweicht.
 
+<a id="6-from-one-partition-per-folder-to-one-partition"></a>
 ## 6. Von einer Partition je Verzeichnis zu einer Partition
 
 Die klassische Aufteilung gab jedem Systemverzeichnis seine eigene Partition:
@@ -380,8 +399,10 @@ Wer trotzdem ein eigenes `/home` möchte, wählt im Installationsprogramm Manuel
 
 ![Manuelle Partitionierung](images/beta1/installer-manual-partitioning.jpg)
 
+<a id="7-installing-beside-windows"></a>
 ## 7. Neben Windows installieren
 
+<a id="in-windows-first"></a>
 ### Zuerst in Windows
 
 1. Platz schaffen: In der Datenträgerverwaltung (Rechtsklick auf die Start-Schaltfläche) mit der rechten Maustaste auf die Partition C: klicken, Volume verkleinern wählen und mindestens 30 GB frei lassen, gern mehr.
@@ -393,6 +414,7 @@ Wer trotzdem ein eigenes `/home` möchte, wählt im Installationsprogramm Manuel
 
 Der freie Platz bleibt unformatiert; das Installationsprogramm nutzt ihn.
 
+<a id="the-installer"></a>
 ### Das Installationsprogramm
 
 Starten Sie die Live-Sitzung im UEFI-Modus, am besten mit dem Eintrag „live, Deutsch“, schließen Sie die Willkommensfenster und doppelklicken Sie auf dem Desktop auf Sparky Installer.
@@ -434,6 +456,7 @@ In den Test-VMs dauerte die Installation etwa 20 Minuten.
 
 Meldet es „Alles erledigt“, starten Sie neu und ziehen den Stick ab.
 
+<a id="what-the-installer-sets-up-for-dual-boot"></a>
 ### Was das Installationsprogramm für den Doppelstart einrichtet
 
 - Das Startmenü listet zuerst Sparky Stereo OS, dann dessen erweiterte Optionen und zwei Speichertests, dann den Windows Boot Manager, mit 5 Sekunden Wartezeit.
@@ -457,6 +480,7 @@ und in Sparky Stereo OS:
 sudo timedatectl set-local-rtc 0
 ```
 
+<a id="8-after-the-installation"></a>
 ## 8. Nach der Installation
 
 ![Der erste Start](images/beta1/de-first-start.jpg)
@@ -468,6 +492,7 @@ Die Paketquelle der Edition, `repo.sparkyos.org`, ist noch nicht öffentlich.
 Aktualisierungen von Debian, SparkyLinux und deb-multimedia funktionieren wie gewohnt.
 Bis die Paketquelle der Edition online geht, meldet `apt update` diese Quelle als nicht erreichbar; diese Meldung kann vorerst übergangen werden.
 
+<a id="9-known-issues-of-beta-1"></a>
 ## 9. Bekannte Probleme von Beta 1
 
 - 32-Bit-UEFI (ia32-Firmware, meist ältere Tablets und kleine Notebooks) startet das Abbild nicht.
@@ -479,6 +504,7 @@ Bis die Paketquelle der Edition online geht, meldet `apt update` diese Quelle al
 - Die GRUB-Menüs zeigen noch das blaue Hintergrundbild von SparkyLinux.
 - Ältere NVIDIA-Karten (Pascal und davor) laufen mit nouveau (Abschnitt 4).
 
+<a id="10-reporting-what-you-find"></a>
 ## 10. Fehler melden
 
 Fehler bitte im Tracker der Edition melden: https://github.com/Sparky-OS/sparky-stereo-os/issues

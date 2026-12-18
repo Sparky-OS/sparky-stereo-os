@@ -41,16 +41,16 @@ This is beta 1: anyone may try it, and the download link is given on request (st
 
    ![The live session](images/beta1/live-desktop.jpg)
 
-   **If the text is too small to read:** right-click the desktop, choose Configure Display Settings, and raise Scale.
+   **If the text is too small to read:** right-click the desktop, choose Display Configuration, and raise Scale.
 9. **Switch on 3D for your screen.**
-   Right-click the desktop and choose Configure Display Settings.
+   Right-click the desktop and choose Display Configuration.
    With red-cyan glasses on any monitor: tick Anaglyph (the name of the red-cyan kind of 3D), click Apply, and pick the resolution marked "(anaglyph, modern screens)".
    With a 3D TV, projector or monitor: tick "Other stereo formats", click Apply, and pick your screen's format in the Refresh rate list.
    Without either, the desktop stays an ordinary 2D desktop.
 
    ![Display Configuration with the two switches](images/beta1/display-settings.jpg)
 
-   **Check:** the question "Keep display configuration?" appears; click Keep if the picture is right, or wait ten seconds and it goes back by itself.
+   **Check:** the question "Keep display configuration?" appears; click Keep if the picture is right, or wait fifteen seconds and it goes back by itself.
 10. **Look around, then shut down and pull the stick.**
     Open a 3D photo in Gwenview or a 3D film in Bino or mpv, and move a window over another to see the desktop's own depth.
     When you shut down and remove the stick, Windows starts as it did before.

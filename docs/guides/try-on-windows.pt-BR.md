@@ -41,16 +41,16 @@ Esta é a beta 1: qualquer pessoa pode experimentar, e o link do download é dad
 
    ![A sessão ao vivo](images/beta1/live-desktop.jpg)
 
-   **Se as letras estiverem pequenas demais:** clique com o botão direito no desktop, escolha Configure Display Settings e aumente Scale.
+   **Se as letras estiverem pequenas demais:** clique com o botão direito no desktop, escolha Display Configuration (Configurações da tela) e aumente Scale (Escala).
 9. **Ligue o 3D na sua tela.**
-   Abra "System Settings" e "Display Configuration".
-   Com óculos vermelho e ciano em qualquer monitor: ligue "Anaglyph" (o nome do 3D em vermelho e ciano), clique em Apply e escolha a resolução marcada com "(anaglyph, modern screens)".
-   Com uma TV 3D, um projetor 3D ou um monitor 3D: ligue "Other stereo formats", clique em Apply e escolha o formato da sua tela na lista da taxa de atualização.
+   Clique com o botão direito no desktop e escolha Display Configuration (Configurações da tela).
+   Com óculos vermelho e ciano em qualquer monitor: marque Anaglyph (Anáglifo, o nome do 3D em vermelho e ciano), clique em Apply (Aplicar) e escolha a resolução marcada com "(anaglyph, modern screens)".
+   Com uma TV 3D, um projetor 3D ou um monitor 3D: marque "Other stereo formats" (Outros formatos estéreo), clique em Apply (Aplicar) e escolha o formato da sua tela na lista Refresh rate (Taxa de atualização).
    Sem nenhum dos dois, o desktop continua um desktop 2D comum.
 
    ![Controles Anaglyph e Other stereo formats na configuração de tela](images/beta1/display-settings.jpg)
 
-   **Confira:** aparece a pergunta sobre manter a configuração da tela; confirme se a imagem estiver certa, ou espere dez segundos e ela volta sozinha.
+   **Confira:** aparece a pergunta "Keep display configuration?" (Manter a configuração da tela?); clique em Keep (Manter) se a imagem estiver certa, ou espere quinze segundos e a tela volta sozinha ao que era.
 10. **Explore, depois desligue e tire o pendrive.**
     Abra uma foto 3D no Gwenview ou um filme 3D no Bino ou no mpv, e passe uma janela por cima de outra para ver a profundidade do próprio desktop.
     Depois de desligar e tirar o pendrive, o Windows inicia como antes.
@@ -71,7 +71,7 @@ Uma página de cada vez:
 <a id="why-step-1-comes-first"></a>
 ## Por que o passo 1 vem primeiro
 
-A criptografia pode estar ligada sem que ninguém a tenha escolhido: a Microsoft descreve a Criptografia do Dispositivo como um recurso que liga o BitLocker automaticamente na unidade do sistema ([Device Encryption in Windows](https://support.microsoft.com/en-us/windows/device-encryption-in-windows-cf7e2b6f-3e70-4882-9532-18633605b7df)).
+A criptografia pode estar ligada sem que ninguém a tenha escolhido: "A Criptografia do Dispositivo é um recurso do Windows que permite a criptografia do BitLocker automaticamente para a unidade do sistema operacional e unidades fixas" ([Criptografia do dispositivo no Windows](https://support.microsoft.com/pt-br/windows/device-encryption-in-windows-cf7e2b6f-3e70-4882-9532-18633605b7df)).
 O Windows guarda a chave de um disco criptografado em um chip da placa-mãe e só a libera enquanto o PC inicia do mesmo jeito de quando a chave foi guardada.
 A Microsoft, no original em inglês: "By default, BitLocker provides integrity protection for Secure Boot by utilizing the TPM PCR[7] measurement" ([BitLocker countermeasures](https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/countermeasures)).
 Entre os eventos que a Microsoft lista como causa da recuperação estão "Changes to the boot manager" e "On devices with TPM 1.2, changing the BIOS or firmware boot device order" ([BitLocker recovery overview](https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/recovery-overview)).

@@ -41,16 +41,16 @@ Sparky Stereo OS는 USB 메모리에서 시작되며 USB 메모리와 메모리(
 
    ![라이브 세션](images/beta1/live-desktop.jpg)
 
-   **글자가 너무 작아서 읽기 어려우면:** 데스크톱을 마우스 오른쪽 버튼으로 클릭하고 Configure Display Settings(디스플레이 설정)를 선택한 다음 Scale(비율)을 높이세요.
+   **글자가 너무 작아서 읽기 어려우면:** 데스크톱을 마우스 오른쪽 버튼으로 클릭하고 Display Configuration(디스플레이 설정)을 선택한 다음 Scale(비율)을 높이세요.
 9. **화면에 맞게 3D를 켜세요.**
-   데스크톱을 마우스 오른쪽 버튼으로 클릭하고 Configure Display Settings(디스플레이 설정)를 선택하세요.
+   데스크톱을 마우스 오른쪽 버튼으로 클릭하고 Display Configuration(디스플레이 설정)을 선택하세요.
    모든 모니터에서 적청 안경을 쓰는 경우: Anaglyph(애너글리프, 적청 방식 3D의 이름)에 체크하고 Apply(적용)를 클릭한 뒤 "(anaglyph, modern screens)" 표시가 있는 해상도를 선택하세요.
    3D TV, 프로젝터 또는 3D 모니터를 쓰는 경우: "Other stereo formats"(기타 스테레오 형식)에 체크하고 Apply(적용)를 클릭한 뒤 Refresh rate(화면 주사율) 목록에서 화면의 형식을 선택하세요.
    둘 다 없으면 데스크톱은 일반 2D 데스크톱으로 유지됩니다.
 
    ![두 스위치가 있는 디스플레이 설정](images/beta1/display-settings.jpg)
 
-   **확인:** "Keep display configuration?"(디스플레이 설정을 유지하시겠습니까?) 질문이 나타납니다. 화면이 올바르면 Keep(유지)을 클릭하고, 그렇지 않으면 10초 기다리면 자동으로 되돌아갑니다.
+   **확인:** "Keep display configuration?"(디스플레이 설정을 유지하시겠습니까?) 질문이 나타납니다. 화면이 올바르면 Keep(유지)을 클릭하고, 그렇지 않으면 15초 기다리면 자동으로 되돌아갑니다.
 10. **둘러본 뒤 시스템을 종료하고 USB 메모리를 빼세요.**
     Gwenview에서 3D 사진을 열거나 Bino 또는 mpv에서 3D 영화를 열고, 한 창을 다른 창 위로 움직여 데스크톱 자체의 깊이를 확인해 보세요.
     시스템을 종료하고 USB 메모리를 빼면 Windows가 이전처럼 시작됩니다.
@@ -71,7 +71,7 @@ Sparky Stereo OS는 USB 메모리에서 시작되며 USB 메모리와 메모리(
 <a id="why-step-1-comes-first"></a>
 ## 1단계가 먼저 오는 이유
 
-아무도 선택하지 않았는데도 암호화가 켜져 있을 수 있습니다: Microsoft 영어 원문은 장치 암호화를 "Device Encryption is a Windows feature that enables BitLocker encryption automatically for the Operating System drive and fixed drives"라고 설명합니다([Device Encryption in Windows](https://support.microsoft.com/en-us/windows/device-encryption-in-windows-cf7e2b6f-3e70-4882-9532-18633605b7df)).
+아무도 선택하지 않았는데도 암호화가 켜져 있을 수 있습니다: "장치 암호화는 운영 체제 드라이브와 고정 드라이브에 대해 자동으로 BitLocker 암호화를 사용하도록 설정하는 Windows 기능입니다"([Windows의 장치 암호화](https://support.microsoft.com/ko-kr/windows/device-encryption-in-windows-cf7e2b6f-3e70-4882-9532-18633605b7df)).
 Windows는 암호화된 디스크의 키를 메인보드의 칩에 보관하며, 키가 저장될 때와 같은 방식으로 PC가 시작될 때만 그 키를 내어 줍니다.
 Microsoft(영어 원문): "By default, BitLocker provides integrity protection for Secure Boot by utilizing the TPM PCR[7] measurement"([BitLocker countermeasures](https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/countermeasures)).
 Microsoft가 복구를 시작하는 사건으로 나열한 항목에는 "Changes to the boot manager"와 "On devices with TPM 1.2, changing the BIOS or firmware boot device order"가 포함됩니다([BitLocker recovery overview](https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/recovery-overview)).

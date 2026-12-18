@@ -41,16 +41,16 @@ To jest beta 1: każdy może ją wypróbować, a odnośnik do pobrania jest prze
 
    ![Sesja live](images/beta1/live-desktop.jpg)
 
-   **Jeśli tekst jest za mały do czytania:** kliknij prawym przyciskiem myszy pulpit, wybierz Configure Display Settings (Ustawienia wyświetlacza) i zwiększ Scale (Skala).
+   **Jeśli tekst jest za mały do czytania:** kliknij prawym przyciskiem myszy pulpit, wybierz Display Configuration (Ustawienia wyświetlacza) i zwiększ Scale (Skala).
 9. **Włącz 3D dla swojego ekranu.**
-   Kliknij prawym przyciskiem myszy pulpit i wybierz Configure Display Settings (Ustawienia wyświetlacza).
+   Kliknij prawym przyciskiem myszy pulpit i wybierz Display Configuration (Ustawienia wyświetlacza).
    Z okularami czerwono-cyjanowymi na dowolnym monitorze: zaznacz Anaglyph (Anaglif, nazwa rodzaju 3D w kolorach czerwonym i cyjanowym), kliknij Apply (Zastosuj) i wybierz rozdzielczość oznaczoną "(anaglyph, modern screens)".
    Z telewizorem 3D, projektorem lub monitorem 3D: zaznacz "Other stereo formats" (Inne formaty stereoskopowe), kliknij Apply (Zastosuj) i wybierz format swojego ekranu na liście Refresh rate (Odświeżanie).
    Bez żadnego z nich pulpit pozostaje zwykłym pulpitem 2D.
 
    ![Ustawienia wyświetlania z dwoma przełącznikami](images/beta1/display-settings.jpg)
 
-   **Sprawdź:** pojawi się pytanie "Keep display configuration?" (Zachować ustawienia wyświetlania?); kliknij Keep (Zachowaj), jeśli obraz jest poprawny, albo poczekaj dziesięć sekund, a ustawienie cofnie się samo.
+   **Sprawdź:** pojawi się pytanie "Keep display configuration?" (Zachować ustawienia wyświetlania?); kliknij Keep (Zachowaj), jeśli obraz jest poprawny, albo poczekaj piętnaście sekund, a ustawienie cofnie się samo.
 10. **Rozejrzyj się, a potem wyłącz komputer i wyjmij pendrive.**
     Otwórz zdjęcie 3D w Gwenview albo film 3D w Bino lub mpv i przesuń jedno okno nad drugie, aby zobaczyć głębię samego pulpitu.
     Gdy wyłączysz komputer i wyjmiesz pendrive, Windows uruchomi się tak jak wcześniej.
@@ -71,7 +71,7 @@ Jedna strona naraz, każda w [obszernym przewodniku (po angielsku)](beta1-instal
 <a id="why-step-1-comes-first"></a>
 ## Dlaczego krok 1 jest pierwszy
 
-Szyfrowanie może być włączone, nawet jeśli nikt go nie wybierał: Microsoft opisuje szyfrowanie urządzenia słowami w oryginale angielskim "Device Encryption is a Windows feature that enables BitLocker encryption automatically for the Operating System drive and fixed drives" ([Device Encryption in Windows](https://support.microsoft.com/en-us/windows/device-encryption-in-windows-cf7e2b6f-3e70-4882-9532-18633605b7df)).
+Szyfrowanie może być włączone, nawet jeśli nikt go nie wybierał: "Szyfrowanie urządzeń to funkcja systemu Windows, która automatycznie włącza szyfrowanie funkcją BitLocker dla dysku z systemem operacyjnym i dysków stałych" ([Szyfrowanie urządzeń w systemie Windows](https://support.microsoft.com/pl-pl/windows/device-encryption-in-windows-cf7e2b6f-3e70-4882-9532-18633605b7df)).
 Windows przechowuje klucz zaszyfrowanego dysku w układzie na płycie głównej i udostępnia go tylko wtedy, gdy komputer uruchamia się tak samo jak w chwili zapisania klucza.
 Microsoft, w oryginale angielskim: "By default, BitLocker provides integrity protection for Secure Boot by utilizing the TPM PCR[7] measurement" ([BitLocker countermeasures](https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/countermeasures)).
 Wśród zdarzeń wymienionych przez Microsoft jako wywołujące odzyskiwanie znajdują się "Changes to the boot manager" oraz "On devices with TPM 1.2, changing the BIOS or firmware boot device order" ([BitLocker recovery overview](https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/recovery-overview)).

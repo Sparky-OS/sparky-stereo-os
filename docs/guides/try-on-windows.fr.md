@@ -41,16 +41,16 @@ Il s'agit de la bêta 1 : tout le monde peut l'essayer, et le lien de téléchar
 
    ![La session live](images/beta1/live-desktop.jpg)
 
-   **Si le texte est trop petit pour être lu :** faites un clic droit sur le bureau, choisissez Configure Display Settings (Configurer les paramètres d'affichage) et augmentez Scale (Échelle).
+   **Si le texte est trop petit pour être lu :** faites un clic droit sur le bureau, choisissez Display Configuration (Configuration d'affichage) et augmentez Scale (Échelle).
 9. **Activez la 3D pour votre écran.**
-   Faites un clic droit sur le bureau et choisissez Configure Display Settings (Configurer les paramètres d'affichage).
+   Faites un clic droit sur le bureau et choisissez Display Configuration (Configuration d'affichage).
    Avec des lunettes rouge-cyan sur n'importe quel écran : cochez Anaglyph (Anaglyphe, le nom de la 3D en rouge et cyan), cliquez sur Apply (Appliquer) et choisissez la résolution marquée « (anaglyph, modern screens) ».
    Avec un téléviseur, un projecteur ou un écran 3D : cochez « Other stereo formats » (Autres formats stéréo), cliquez sur Apply (Appliquer) et choisissez le format de votre écran dans la liste Refresh rate (Taux de rafraîchissement).
    Sans l'un ni l'autre, le bureau reste un bureau 2D ordinaire.
 
    ![Configuration de l'affichage avec les deux interrupteurs](images/beta1/display-settings.jpg)
 
-   **Vérifiez :** la question « Keep display configuration? » (Conserver la configuration de l'affichage ?) apparaît ; cliquez sur Keep (Conserver) si l'image est correcte, ou attendez dix secondes et l'affichage revient de lui-même.
+   **Vérifiez :** la question « Keep display configuration? » (Conserver la configuration de l'affichage ?) apparaît ; cliquez sur Keep (Conserver) si l'image est correcte, ou attendez quinze secondes et l'affichage revient de lui-même.
 10. **Explorez, puis éteignez le PC et retirez la clé USB.**
     Ouvrez une photo 3D dans Gwenview ou un film 3D dans Bino ou mpv, et déplacez une fenêtre par-dessus une autre pour voir la profondeur propre au bureau.
     Lorsque vous éteignez l'ordinateur et retirez la clé USB, Windows démarre comme avant.
@@ -71,7 +71,7 @@ Une page à la fois, chacune dans le [guide détaillé (en anglais)](beta1-insta
 <a id="why-step-1-comes-first"></a>
 ## Pourquoi l'étape 1 vient en premier
 
-Le chiffrement peut être activé sans que personne ne l'ait choisi : Microsoft, dans l'original en anglais : « Device Encryption is a Windows feature that enables BitLocker encryption automatically for the Operating System drive and fixed drives » ([Device Encryption in Windows](https://support.microsoft.com/en-us/windows/device-encryption-in-windows-cf7e2b6f-3e70-4882-9532-18633605b7df)).
+Le chiffrement peut être activé sans que personne ne l'ait choisi : « Le chiffrement de l’appareil est une fonctionnalité Windows qui active automatiquement le chiffrement BitLocker pour le lecteur du système d’exploitation et les lecteurs fixes » ([Chiffrement d’appareil dans Windows](https://support.microsoft.com/fr-fr/windows/device-encryption-in-windows-cf7e2b6f-3e70-4882-9532-18633605b7df)).
 Windows conserve la clé d'un disque chiffré dans une puce de la carte mère et ne la libère que tant que le PC démarre de la même façon qu'au moment où la clé a été enregistrée.
 Microsoft, dans l'original en anglais : « By default, BitLocker provides integrity protection for Secure Boot by utilizing the TPM PCR[7] measurement » ([BitLocker countermeasures](https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/countermeasures)).
 Parmi les événements que Microsoft énumère comme déclenchant la récupération figurent « Changes to the boot manager » et « On devices with TPM 1.2, changing the BIOS or firmware boot device order » ([BitLocker recovery overview](https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/recovery-overview)).

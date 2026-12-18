@@ -41,16 +41,16 @@ Sparky Stereo OS 從 USB 隨身碟啟動，並從隨身碟與記憶體中執行�
 
    ![Live 工作階段](images/beta1/live-desktop.jpg)
 
-   **如果文字太小不好閱讀：**在桌面按右鍵，選擇 Configure Display Settings（顯示設定），並調高 Scale（比例）。
+   **如果文字太小不好閱讀：**在桌面按右鍵，選擇 Display Configuration（顯示器設定），並調高 Scale（比例）。
 9. **為你的螢幕開啟 3D。**
-   在桌面按右鍵並選擇 Configure Display Settings（顯示設定）。
+   在桌面按右鍵並選擇 Display Configuration（顯示器設定）。
    在任何螢幕上配戴紅青眼鏡：勾選 Anaglyph（紅青立體，即紅青式 3D 的名稱），點擊 Apply（套用），並選擇標記「(anaglyph, modern screens)」的解析度。
    使用 3D 電視、投影機或 3D 螢幕：勾選「Other stereo formats」（其他立體格式），點擊 Apply（套用），並在 Refresh rate（更新頻率）清單中選擇你螢幕的格式。
    兩者都沒有的話，桌面會維持為一般的 2D 桌面。
 
    ![帶有兩個開關的顯示設定](images/beta1/display-settings.jpg)
 
-   **檢查：**畫面會出現「Keep display configuration?」（保留顯示器設定嗎？）的詢問；如果畫面正確，請點擊 Keep（保留），或等待十秒讓它自動回復。
+   **檢查：**畫面會出現「Keep display configuration?」（保留顯示器設定嗎？）的詢問；如果畫面正確，請點擊 Keep（保留），或等待十五秒讓它自動回復。
 10. **四處看看，然後關機並拔出隨身碟。**
     在 Gwenview 中開啟一張 3D 照片，或在 Bino 或 mpv 中開啟一部 3D 電影，並將一個視窗移到另一個視窗上方，看看桌面本身的深度。
     關機並拔出隨身碟後，Windows 會和以前一樣啟動。
@@ -71,7 +71,7 @@ Sparky Stereo OS 從 USB 隨身碟啟動，並從隨身碟與記憶體中執行�
 <a id="why-step-1-comes-first"></a>
 ## 為什麼步驟 1 排在最前面
 
-即使沒有人主動選擇，加密也可能已經開啟：Microsoft 英文原文如此說明裝置加密：「Device Encryption is a Windows feature that enables BitLocker encryption automatically for the Operating System drive and fixed drives」（[Device Encryption in Windows](https://support.microsoft.com/en-us/windows/device-encryption-in-windows-cf7e2b6f-3e70-4882-9532-18633605b7df)）。
+即使沒有人主動選擇，加密也可能已經開啟：「裝置加密是一項 Windows 功能，可自動為作業系統磁碟機和固定磁碟機啟用 BitLocker 加密」（[Windows 中的裝置加密](https://support.microsoft.com/zh-tw/windows/device-encryption-in-windows-cf7e2b6f-3e70-4882-9532-18633605b7df)）。
 Windows 會將已加密磁碟的金鑰保存在主機板的晶片中，只有在 PC 以儲存金鑰當時的相同方式啟動時才會釋放金鑰。
 Microsoft（英文原文）：「By default, BitLocker provides integrity protection for Secure Boot by utilizing the TPM PCR[7] measurement」（[BitLocker countermeasures](https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/countermeasures)）。
 Microsoft 列出的觸發修復的事件包括「Changes to the boot manager」與「On devices with TPM 1.2, changing the BIOS or firmware boot device order」（[BitLocker recovery overview](https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/recovery-overview)）。

@@ -41,16 +41,16 @@ Dies ist Beta 1: Jeder darf sie ausprobieren, den Download-Link gibt es auf Anfr
 
    ![Die Live-Sitzung](images/beta1/live-desktop.jpg)
 
-   **Wenn die Schrift zu klein ist:** Öffnen Sie in den Systemeinstellungen die Seite Anzeige-Einrichtung und erhöhen Sie die Skalierung.
+   **Wenn die Schrift zu klein ist:** Klicken Sie mit der rechten Maustaste auf den Desktop, wählen Sie Anzeige-Einrichtung und erhöhen Sie die Skalierung.
 9. **3D für Ihren Bildschirm einschalten.**
-   Öffnen Sie in den Systemeinstellungen die Seite Anzeige-Einrichtung.
+   Klicken Sie mit der rechten Maustaste auf den Desktop und wählen Sie Anzeige-Einrichtung.
    Mit einer Rot-Cyan-Brille an jedem Monitor: Schalter Anaglyph einschalten (so heißt das Rot-Cyan-Verfahren), auf Anwenden klicken und die Auflösung mit dem Zusatz „(anaglyph, modern screens)“ wählen.
-   Mit einem 3D-Fernseher, 3D-Projektor oder 3D-Monitor: „Other stereo formats“ einschalten, auf Anwenden klicken und in der Liste Bildwiederholrate das Format Ihres Bildschirms wählen.
+   Mit einem 3D-Fernseher, 3D-Projektor oder 3D-Monitor: „Other stereo formats“ (Weitere Stereoformate) einschalten, auf Anwenden klicken und in der Liste Bildwiederholrate das Format Ihres Bildschirms wählen.
    Ohne beides bleibt der Desktop ein gewöhnlicher 2D-Desktop.
 
    ![Anzeige-Einrichtung mit den beiden Schaltern](images/beta1/display-settings.jpg)
 
-   **Prüfen:** Die Frage „Anzeigeeinstellungen beibehalten?“ erscheint; klicken Sie auf Beibehalten, wenn das Bild stimmt, oder warten Sie zehn Sekunden, dann wird die Änderung von selbst zurückgenommen.
+   **Prüfen:** Die Frage „Anzeigeeinstellungen beibehalten?“ erscheint; klicken Sie auf Beibehalten, wenn das Bild stimmt, oder warten Sie fünfzehn Sekunden, dann wird die Änderung von selbst zurückgenommen.
 10. **Umsehen, dann herunterfahren und den Stick abziehen.**
     Öffnen Sie ein 3D-Foto in Gwenview oder einen 3D-Film in Bino oder mpv, und schieben Sie ein Fenster über ein anderes, um die Tiefe des Desktops selbst zu sehen.
     Nach dem Herunterfahren und dem Abziehen des Sticks startet Windows wie zuvor.
@@ -71,7 +71,7 @@ Eine Seite nach der anderen, jeweils in [der ausführlichen Anleitung](beta1-ins
 <a id="why-step-1-comes-first"></a>
 ## Warum Schritt 1 zuerst kommt
 
-Die Verschlüsselung kann eingeschaltet sein, ohne dass jemand sie gewählt hat: Microsoft beschreibt die Geräteverschlüsselung als Funktion, die BitLocker für das Betriebssystemlaufwerk automatisch einschaltet ([Device Encryption in Windows](https://support.microsoft.com/en-us/windows/device-encryption-in-windows-cf7e2b6f-3e70-4882-9532-18633605b7df)).
+Die Verschlüsselung kann eingeschaltet sein, ohne dass jemand sie gewählt hat: „Die Geräteverschlüsselung ist ein Windows-Feature, das die automatische BitLocker-Verschlüsselung für das Betriebssystemlaufwerk und die Festplattenlaufwerke aktiviert“ ([Geräteverschlüsselung in Windows](https://support.microsoft.com/de-de/windows/device-encryption-in-windows-cf7e2b6f-3e70-4882-9532-18633605b7df)).
 Windows bewahrt den Schlüssel einer verschlüsselten Festplatte in einem Chip auf der Hauptplatine auf und gibt ihn nur frei, wenn der PC so startet wie zu dem Zeitpunkt, als der Schlüssel abgelegt wurde.
 Microsoft, im englischen Original: „By default, BitLocker provides integrity protection for Secure Boot by utilizing the TPM PCR[7] measurement“ ([BitLocker countermeasures](https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/countermeasures)).
 Zu den Ereignissen, die laut Microsoft die Wiederherstellung auslösen, gehören „Changes to the boot manager“ und „On devices with TPM 1.2, changing the BIOS or firmware boot device order“ ([BitLocker recovery overview](https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/recovery-overview)).

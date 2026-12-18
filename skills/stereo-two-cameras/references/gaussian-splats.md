@@ -581,3 +581,69 @@ Keep the original compositor PNG and a marked left-first `.pns`; do not crop pri
   Multi-output runtime behavior was not captured in this checkpoint; actual surface-output selection needs its own shared-layer correction and two-output proof.
   Keep output selection and unit conversion in the shared layer.
   See [the shared depth-limit API](../../native-linux/references/depth-limits-declare.md) for the screen units.
+
+## Trying a guide's claims in the installed program
+
+Row 907 step 2 ran every numbered claim of a written guide ("how to capture and train a scene with Spirula Studio") against the published package, `2026.11.12-1+stereo3d8+lc1` from the round's pool, one capture each: 23 true as written, 8 true with a correction, 5 not tried here (3 need a model download, 1 needs 360 footage, 1 needs larger photos), none false as a whole.
+The guide and its first list of claims are the Gemini lane's (gemini-4-neon-high, row 907 step 1); the reading of the published source for exact control names, the `#if 0` check and the habit of listing every claim in a TO-TRY file come from its skill draft and are kept here with its credit.
+The method is Andrey Lebrov's, the tutorials Olli Huttunen's, the program Harry Chen's, the La Sarraz scene mini99's.
+
+### Recipe
+
+1. Unpack the round's `.dsc` (`dpkg-source -x`) and read the draft's bold names against the source's i18n catalogue; list the names that are not found, with the claim each belongs to.
+   A literal search misses menu paths (`File > Open an example...` is two catalogue strings), list headings and composed labels (a preset is drawn as `Name (id)`, `GuiApp.cpp` composes it); count those as found by their pieces.
+2. One rig image from a Debian testing base: the program from the pool (file source, round key), `kwin_wayland --virtual` with Stereo KWin, `ffmpeg`, the stereo-proof-rig scripts (`capture.py` through ScreenShot2, `build-fakeinput.sh`), the NVIDIA card with `--device nvidia.com/gpu=0` (CDI mounts the host's files, nothing of NVIDIA's is installed).
+   Add `systemsettings` and the edition's `kscreen` when an entry opens Display Settings.
+3. Drive the program with its own GUI automation: `SS_GUI_AUTOMATION=1` opens a loopback HTTP server; widgets are addressed by their catalogue names, so a test says `click('start_training')` and reads `train_phase`.
+   Fake input (evdev keys) is needed only for the GTK file chooser.
+4. Make the inputs locally: the packaged example, a textured synthetic scene (below), a clip from `ffmpeg`.
+   Originals are checksummed before and after Create Dataset (the program must not touch them; it did not).
+5. One entry, one capture, one line of `RESULTS.tsv`; read each default from a fresh account's window, never from the source.
+   A second reading of the source is for the doubts only.
+6. Bound every run (`timeout`, at most 2,000 steps), log UTC before and after each run on the card, and read the program's own log for `Training complete. Steps: N Time:` rather than the GUI step counter.
+
+### Traps
+
+- **Symptom.** The launcher refuses to start in the container: the chosen GPU is unavailable.
+  **Cause.** "Automatic" reads the host's PCI list and picks a card the container does not have.
+  **Fix.** Fix the GPU to the NVIDIA card in the wrapper (`Primary GPU` setting), a rig step, not a program change.
+  **How found.** The launcher's own message; the same program starts at once with the card fixed.
+- **Symptom.** Vulkan finds no NVIDIA device, or EGL falls to Mesa only.
+  **Cause.** The EGL vendor list decides which Vulkan ICD is used.
+  **Fix.** `__EGL_VENDOR_LIBRARY_FILENAMES=50_mesa.json:10_nvidia.json`.
+  **How found.** `vulkaninfo` listed llvmpipe only until the order was changed.
+- **Symptom.** The GTK folder chooser returns `/data/photos/frame_` instead of the folder.
+  **Cause.** The location bar completes the common prefix of the files inside while the path is typed.
+  **Fix.** Type the path, wait, press Delete, then Enter.
+  **How found.** The dataset then said "Cannot identify frame source" and the typed text, read back from the field, ended in the shared prefix.
+- **Symptom.** Create Dataset on the packaged 16 views, enlarged or sharpened, ends with 0 of 16 registered.
+  **Cause.** 256 x 192 renders of a smooth toy give about 900 features and 119 pairs with too few points.
+  **Fix.** Make a scene with texture (ray-cast textured planes and spheres, 24 views at 1024 x 768, `rig/make-scene.py`); it registered 24 of 24 at 0.23 px, and a clip made from it gave 23 of 23.
+  **How found.** The log's `[map] initialization failed` line with its counts.
+- **Symptom.** A hover tooltip never appears in a capture.
+  **Cause.** The automation moves no real pointer, so Dear ImGui's hover delay never ends.
+  **Fix.** None here; the entry is "cannot be tried here" with the string's source line.
+- **Symptom.** The Trainer's 3D view is empty after training.
+  **Cause.** Seen with the default `center` of `camera focus` on every GL route tried; not settled.
+  **Fix.** Set `center` to `point cloud median` and press `Reset view` before capturing; the first failing capture goes to FAULTS.md as seen.
+  **How found.** Zink, X11 and llvmpipe GL gave the same empty view, so the rig's GL route was not the cause.
+- **Symptom.** "Image resolution" is not in the widget tree.
+  **Cause.** The tree lists only widgets in view; the sidebar was scrolled.
+  **Fix.** Scroll the sidebar to the section first.
+- **Symptom.** A model entry cannot proceed.
+  **Cause.** The `spirula-studio-model-*` packages are 8 KB installers that download the weights at install time, and some buttons ("Get the geometry model", "Get the model", "Get the dense matching model") download as well.
+  **Fix.** Mark the entry "cannot be tried here: needs a download"; try the controls' presence only.
+  **How found.** The package's `XB-Sparky-Install-Download-Source` field.
+- **Symptom.** A shell test reports 24 failures of `sha256sum -c`.
+  **Cause.** The shell is in Portuguese; `grep -vc OK` counted `SUCESSO`.
+  **Fix.** Set `LC_ALL=C` for checks that read a tool's words.
+
+### Measured on this card
+
+NVIDIA GeForce RTX 3060 (12 GiB), Vulkan build, the packaged duck (16 views, 256 x 192), default `3dgs`: 2,000 steps took 42.2 s and 35.4 s in two runs (step 424 at 19 s, 8 ms a step), 132k splats, PSNR 40.4, SSIM 0.991; 300 steps took 17 to 23 s.
+The 24-view synthetic scene at 1024 x 768: 600 steps in 23.4 s.
+Create Dataset: 12.6 s for the 24 photos, 13.2 s for the 12 s clip (23 frames kept).
+The program's own memory bar (used / peak forecast / total) for 300 steps on the duck: 0.36 / 1.17 / 12.00 GiB at defaults, 0.19 / 1.01 at Color detail 0, 0.07 / 0.90 at Max splats 150,000; Image resolution 1/2 moved nothing at these sizes (0.37 / 1.19 to 0.37 / 1.20 on the scene).
+Saved `.ply` size by Color detail: 0 gives 6.8 MB (17 properties), 3 gives 24.8 MB (62), 4 gives 35.6 MB (89).
+`Stop and Save` at step 1257 then `Resume Training...` on the `.tar` ran the remaining 743 steps in 8.75 s; a run that finished its last step is refused ("NOT resumable").
+In the stereo session the viewer's 3D area differs between the eyes by 2 px at a 1920 px output, the menus and panels by 0; `Enable 3D` starts unticked.

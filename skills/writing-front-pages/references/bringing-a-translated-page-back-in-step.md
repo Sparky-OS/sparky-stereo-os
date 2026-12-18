@@ -263,9 +263,44 @@ When a program embeds its own multi-language message headers (for example `SS_MS
   **Fix:** Read the drawing code for each kind of list the guide names. In Spirula Studio 2026.11.12 the training options compose `translation (value)` through one function (`choice_display`), the viewport's centre list shows the translation alone, and both preset pickers compose `Name (id)`, each from its own screen's table.
   **How it was found:** Two readers read the published source beside the translator's list of doubts; the translator's reading was right in all three cases and had been marked as unverified, which is what made the check cheap.
 
+## Adding sentences to a message catalogue that is already translated
+
+When a program's catalogue (a JSON file per language, or a shell file of `LOCALnnn="text"` lines) gains new sentences beside translated ones, the new sentences take the neighbours' words; they do not bring fresh ones.
+
+1. **Count the neighbours' words before drafting.**
+   For each term of the batch (maker, release, signature, package, app center, Repair, the program's own name, metered connection, a closing sentence such as "Nothing was installed.") list every neighbour key that has it and count each rendering per language.
+   Take the most frequent one in that file, and write every split and every suspected neighbour fault into `DOUBTS.md`; the neighbours are not edited in the same task.
+2. **Keep the causes apart.**
+   Where the program tells failures apart (the checker could not run, the download could not be read, the package is not what its maker published), each sentence keeps its own boundary: "this says nothing about the package" never becomes "the download may be damaged", and "do not install it" is never softened.
+3. **Two English words, one word in the language.**
+   Where "release" and "version" are the same word (`Version`, `versión`, `versão`, `版本`), a sentence that sets one against the other takes the file's second word for the release, the one a neighbour already uses for that noun, and the choice goes into `DOUBTS.md`.
+4. **A shell catalogue line is shell.**
+   No ASCII `"`, `$`, backtick or backslash inside the text, the same number of `%s` as the English, and every file passes `bash -n` and is sourced once.
+5. **Each placeholder as often as the English has it,** and a pronoun the English uses for two things in one sentence is replaced by the two nouns.
+
+### Traps when adding sentences to a translated catalogue
+
+- **Symptom:** the form check refuses a correct Chinese sentence with "the fixed name 'Logitech' is gone".
+  **Cause:** the check's list of names that stay as written was one list for every language, and the Chinese neighbours write that brand in Chinese characters (罗技, 羅技).
+  **Fix:** before a name goes on the list, grep it in every language's neighbour file; a name the neighbours localise gets its per-language form in the check.
+  **How it was found:** the translator listed the neighbours as suspected errors; two readers read the neighbours by number and found the rule wrong, not the files.
+- **Symptom:** "1 packages" in four languages.
+  **Cause:** the English hard-codes a plural beside a count that can be 1, and the translations follow it.
+  **Fix:** the count-neutral form in every language, the English included ("packages: {count}"); Polish needed it anyway.
+  **How it was found:** a reader asked what the count can be, and the source answers `len(found['packages'])`.
+- **Symptom:** "not listed exactly once" reads as "listed more than once" or "only once is it not listed" in Japanese and Korean, and "a 64-digit checksum" reads as "a 64-bit checksum" in Simplified Chinese.
+  **Cause:** a negation over "exactly once" changes scope in those languages, and 位 is both "digit" and "bit".
+  **Fix:** turn the sentence round ("the entry for the file is not exactly one") and say "hexadecimal digits" in the English too.
+  **How it was found:** the second of two independent readers; the first had kept the structure.
+- **Symptom:** a translated sentence shows English words inside it.
+  **Cause:** the program builds a part of the sentence itself in English (two names joined by " or ", a stand-in such as "no address") and hands it to the translated sentence as a placeholder.
+  **Fix:** in the program: each such part is a catalogue sentence of its own.
+  **How it was found:** a reader followed each placeholder to the line that fills it.
+
 ## Credit
 
 First written by Gemini (gemini-4-neon-high through Antigravity) from the work itself, 2026-12-18; the anchor rule and the last three traps were added at review by Claude (claude-fable-5-2).
 The drift-list trap and the section on long guides were written by Gemini from row 1290 the same day; the traps on a control's own component and on a number a page states come from that row's review, found by a Claude reader (claude-opus-5-5).
 The section on reading another model's translation as the second model was written by Gemini from row 1292, the German long guide, the same day.
 The section on a program that carries its own catalogue was written by Gemini from row 907b, the Spirula Studio capture guide, the same day; its last two traps come from that row's review, found by Claude readers (claude-opus-5-5, claude-sonnet-5-5).
+The section on adding sentences to a translated catalogue was written by Gemini from row 793b, the OpenLogi sentences of the app center, the same day; its traps come from that row's review, found by Claude readers (claude-opus-5-5, claude-sonnet-5-5).

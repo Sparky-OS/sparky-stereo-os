@@ -27,7 +27,7 @@ What the entry trusts is the maker's public key, which is a trust anchor, not a 
 1. **Find the newest release the way the maker's own installer does.** Read the maker's installer first (OpenLogi: `packaging/linux/install.sh` in its repository). It reads where `https://github.com/OWNER/NAME/releases/latest` redirects (`.../releases/tag/vX.Y.Z`), takes the tag, refuses anything outside a strict grammar (`^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z]+([.-][0-9A-Za-z]+)*)?$`), and builds the asset names from it. There is no API call and no token. Do the same: HEAD without following the redirect, read `Location`.
 2. **Say the size before the install button.** `HEAD` of the asset gives `content-length`; the signature (326 B) and `SHA256SUMS` (about 1.5 KB) are fetched later. `actions/entry size ID` prints the size sentence plus the shared metered notice and exits 1 with the reason on stderr when the maker cannot be read (Hardware Setup's plan and the page both call it).
 3. **Download as an account with no rights, verify as root on copies.** The network is read by the person (or `nobody`) into a folder only that account can write; root copies the three files into a private 0700 folder and verifies the copies, so a file swapped after the check is not the one installed. The copy opens each file with `O_NOFOLLOW | O_NONBLOCK`, accepts a regular file only (`fstat`) and reads at most the announced size plus one byte: the account owns its folder, so a link, a named pipe or an endless file may stand where the package should be, and a plain `cat` or `open` of a pipe waits for ever with root's install held (see the trap below).
-4. **Verify in the maker's order:** minisign signature with the pinned key, then exactly one 64-hex `SHA256SUMS` entry for the exact file name (the maker's installer's own rule: `HASH  name`, two spaces; a `*` before the name is another line shape and is not accepted), then the file's SHA-256 compared in the code (`hashlib`, not a `sha256sum -c` subprocess), then the `.deb`'s `Package` and `Architecture` fields against the row and the release. Only then `apt-get -y --no-remove --no-install-recommends --no-allow-unauthenticated install PATH`.
+4. **Verify in the maker's order:** minisign signature with the pinned key, then exactly one 64-hex `SHA256SUMS` entry for the exact file name (the maker's installer's own rule: `HASH  name`, two spaces; a `*` before the name is another line shape and is not accepted), then the file's SHA-256 compared in the code (`hashlib`, not a `sha256sum -c` subprocess), then the `.deb`'s `Package` and `Architecture` fields against the row and the release, then its `Version` (equal to the release's, or the release's followed by `-`, `+` or `~`; this one is our rule, marked ours). Three causes, three sentences: the checker could not run (minisign's status other than 1, or the program not there), the signature does not match (status 1), the SHA-256 does not match `SHA256SUMS`. Only then `apt-get -y --no-remove --no-install-recommends --no-allow-unauthenticated install PATH`.
 5. **A newer copy already installed stays.** The maker's own update (or the person's) can put a version above the release found now; `dpkg --compare-versions` decides, the entry says so in the person's language and installs nothing.
 6. **Removal is `apt-get -y remove PACKAGE`.** The maker's settings in the person's home are never touched; a row proves it with a settings file that is still there after the removal (state `config-files` in dpkg is normal).
 7. **A program that must go with Hardware Setup installs through the entry's own action,** never through a second downloader: the plan runs `actions/entry ID install` (with `--metered-ok` only when the person chose it), reads the package back with `dpkg-query`, clears the problem it kept, or keeps it and names the failure ([the Logitech recipe](../../drivers/references/logitech-detection.md)).
@@ -77,7 +77,7 @@ The package recipe copies the new module (`install -m644 "$WORK/source/signeddeb
 
 When minisign is absent, `tools.staged_command` downloads its apt-authenticated dependency closure into the standard apt cache, extracts the exact planned package versions and native/all architectures into a private temporary directory, and invokes that verifier with its extracted libraries.
 It does not run maintainer scripts or install those packages before vendor authentication.
-The checker and its libraries stay in apt's cache and are extracted again at the next install; nothing of them is installed. On an image without libsodium (the status file edited so that apt's own view lacks it) the staged closure carried libsodium26 and the tool ran: a missing library is not a fault of this route.
+The checker and its libraries stay in apt's cache (`apt-get clean` empties it) and are extracted again at the next install, from the archives of the plan only (a cache file beside them is not read); nothing of them is installed. The folders of an install (`aptus-verifier-*`, `aptus-signed-deb-*`) are removed when it ends; one that a killed install left is removed by the next install, when no running process holds it, and said in one line. On an image without libsodium (the status file edited so that apt's own view lacks it) the staged closure carried libsodium26 and the tool ran: a missing library is not a fault of this route.
 An entry that fails verification must leave both `dpkg-query` state and `dpkg.log` unchanged, including when the verifier was initially absent.
 Do not replace apt's authenticated archive owner with a second downloader for Debian dependencies.
 
@@ -196,7 +196,7 @@ A build tree commit that is amended afterwards makes the record name a commit no
 
 ## Trap: Hardware Setup Depends on the app center that already Depends on Hardware Setup
 
-**Symptom:** removing Stereo APTus (a person's right) takes Hardware Setup with it, or apt reports a loop when both are installed together.
+**Symptom:** removing Stereo APTus (a person's right) takes Hardware Setup with it, or the two packages depend on each other in a circle (Debian Policy 7.2: a circle of `Depends` is to be broken somewhere; no log of this lane shows apt reporting one, the cycle was read in the two control files).
 **Cause:** the app center's control file names `sparky-stereo-hardware` in `Depends`; the first draft of the Logitech step added the app center to Hardware Setup's `Depends` as well.
 **Fix:** Hardware Setup `Recommends` the app center and `Breaks` its versions without the entry (`sparky-aptus-stereo-appcenter (<< 0.1.29)`); without the app center the plan's line is kept as a problem that says to install Stereo APTus (its own sentence, not the failed-install sentence). The proof is apt's own: `apt-get -s remove sparky-aptus-stereo-appcenter` lists that package alone, and the upgrade from the published round lists two `Inst` lines and no `Remv`.
 **How found:** the review read both control files; the removal simulation was the check that the fix held.
@@ -225,6 +225,34 @@ A build tree commit that is amended afterwards makes the record name a commit no
 ## Trap: the plan window's language is the system's, not the session's
 
 **Symptom:** a window built by the root run shows Portuguese for a person whose session is Portuguese, or English for a system set to English, whichever the code read.
-**Cause:** the window is drawn by the program run as root through the menu (`remsu`); it reads `/etc/default/locale` the way the SparkyLinux scripts do, and the person's session language is not visible to it. The size sentence from `actions/entry size` has to be asked in the same language (`LC_ALL=<code>.UTF-8 LANGUAGE=`).
+**Cause:** the window is drawn by the program run as root through the menu (`remsu`); it reads `/etc/default/locale` the way the SparkyLinux scripts do, and uses the computer's language, not the person's session (pkexec keeps `LANG`, `LANGUAGE`, `LC_ALL` and `LC_MESSAGES` of the person's session, so the session's language is visible to it; taking `/etc/default/locale` instead is our choice, because the window is drawn for the computer, and it is marked ours). The size sentence from `actions/entry size` has to be asked in the same language (`LC_ALL=<code>.UTF-8 LANGUAGE=`).
 **Fix:** one function (`window_language`) gives the code for both the window's strings and the entry's sentence; rows for en, pt_BR, a language without a window file (pt_PT: English) and a system/session pair that differ.
 **How found:** the review asked which language source the note used; the code had two.
+
+## Trap: a checker's failure told as a forged package
+
+**Symptom:** the person is told "the download does not match what its maker signed" when the checker never ran (a library missing, the program not found, a crash, a public key it could not read).
+**Cause:** the code took every non-zero exit of minisign as "signature rejected". minisign 0.12 (read by running it, the manual lists no statuses) exits 1 only for "Signature verification failed" or a signature made by another key; 2 for an error before any check (a file that is not a signature, a missing file, a key that is not base64, no arguments); 127 when a library is missing (the loader's message on stderr); a shell reports 139 for a crash.
+**Fix:** status 0 is verified, status 1 is "does not match", anything else (and any `OSError`) is "the checker could not run", with the checker's first line of words or "killed by signal N", and the sentence says nothing was installed and that it says nothing about the package. A SHA-256 that differs has its own sentence. One unit test per cause, with a script standing in for the checker (`exit 2`, `exit 127`, `kill -SEGV $$`, and no program at all); the row on an image without minisign puts the image's libsodium aside and lets a `dpkg-deb` stand-in delete the extracted one after staging, so the staged checker has no library, and expects the "could not run" sentence, exit not 0, nothing installed.
+**How found:** the second review read `verify()` and asked what each exit meant; a run of the real program over seven cases (`evidence/c2/minisign-exits.log` of the lane) gave the table above.
+
+## Trap: a translation replaced by a placeholder
+
+**Symptom:** a sentence that existed in nine languages is English in nine languages after a change, and no test fails.
+**Cause:** the new text needed one more `%s`; the nine files were overwritten with the English sentence "to be translated" instead of adding the argument to the existing translation. The language test counted the places and not the words.
+**Fix:** restore the translation from the earlier commit (`git show COMMIT:path`) and add the new sentence after it as its own sentence (the `%s`), English until the translators have it; a test that the nine start with their own words and are not English, with a red kept on the replaced files.
+**How found:** `git diff EARLIER HEAD -- lang/pt_BR` showed the Portuguese gone.
+
+## Trap: a test that spies on a path the code does not take
+
+**Symptom:** "drawing the page asks the maker nothing" passed while a planted request was made.
+**Cause:** the spy replaced a function the page does not call, and nothing proved that the spy could see a request.
+**Fix:** spy on the real path (here `makers.run_as` and `subprocess.Popen` for the maker's program), add a control that makes one request and expects the spy to see it, and keep a red from a mutated copy with one call planted. If the code the brief names does not exist (the category page is a static file, no function of ours draws it), say so and watch the function that does exist (the state the pages read).
+**How found:** the review planted nothing and noticed the test never named the real request function.
+
+## Trap: a signed older release under a newer name
+
+**Symptom:** the entry installs a program older than the release it announced.
+**Cause:** only the package is signed; `SHA256SUMS` is not, so an attacker (or a mistake) can serve an older, correctly signed `.deb` under the newer release's file name with a `SHA256SUMS` line that matches it.
+**Fix:** read the package's own `Version` after the signature and the digest and refuse unless it equals the release's version or follows it with `-`, `+` or `~`; both versions are said. Unit test: a real older signed package under the newer name.
+**How found:** the second review asked what ties the signed bytes to the tag.

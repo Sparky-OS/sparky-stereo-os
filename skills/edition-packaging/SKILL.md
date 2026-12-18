@@ -65,6 +65,7 @@ An app center row for a program the edition ships, its test, the package version
     For a service with its own account, [check how the desktop session can sign in](references/local-service-sign-in.md) before packaging a polkit helper.
 
 20. A published package reads English in a localized session. Use [package translation coverage](references/package-translation-coverage.md) to count it, recover the shipped terms, and prove the localized upgrade.
+22. A patched KDE Gear program (Kamoso) moves to Debian's next Gear release: [a patched Gear program on a new upstream](references/a-patched-gear-program-on-a-new-upstream.md) has the seven steps (reconcile each patch by `offset` and `fuzz`, one more patch for a change of behaviour, commit the recipe before the build, a test red on the unpatched source, the file-by-file compare) and the trap of a link gate that solves the published predecessor against a newer Debian library without the edition's pins.
 
 **Check freshness first.**
 Written on 2026-10-07; the developer tasks and the skills package on 2026-10-16; provenance, Paweł's formula, rebuilt packages, the repository and the ISO on 2026-10-23, from rules dated 2026-10-02 to 2026-10-22; pins by architecture and the packages that are not ours on 2026-10-31; the i386 blocks, the order of pin files and the conversion to conffiles on 2026-11-01.
@@ -309,6 +310,8 @@ The recipe, the coexistence rules with their specification clauses, the proof an
 Read the traps before a change to this part, and add the next lesson there as you work ([ai-partners, skills as you go](../ai-partners/SKILL.md#skills-as-you-go)).
 
 HDMI®, HDMI® High-Definition Multimedia Interface and the HDMI® Logo are trademarks or registered trademarks of HDMI Licensing Administrator, Inc.
+
+A package of ours that apt cannot newly install because Debian testing replaced the library generation it names, the source unchanged: [a rebuild for a Debian library transition](references/a-rebuild-for-a-debian-library-transition.md) (version number, gate predecessor and index, proof of the red).
 
 [Debian Frameworks transitions](references/frameworks-transition.md) gives the whole-set measurement and successor recipe, with five source-preparation traps.
 

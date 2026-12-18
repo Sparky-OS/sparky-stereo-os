@@ -516,3 +516,118 @@ Each entry, in the app center's own container, as an ordinary person: the card (
 - **Symptom** `libgtk-4-1 ... +stereo3d4+lc1 Depends libgstreamer-plugins-bad1.0-0 (>= 1:1.28.9) but none of the choices are installable`.
   **Cause** The edition's GTK 4 builds on deb-multimedia's GStreamer.
   **Fix** deb-multimedia over HTTPS in the rig, with its keyring, and `--allow-downgrades` where the edition's pin replaces a Debian build.
+
+## A government's yearly program (row 892, the Receita Federal's IRPF)
+
+A tax authority's program is the maker's own file that changes every year (a new edition each March, corrections inside the season), is not in Debian, and has no checksum or signature next to it. The entry is the same for every program of that maker: a table row, not a new mechanism.
+
+### Recipe
+1. **Read the maker's page, not memory.** The Receita's download page lists every year's Linux link (`IRPF<year>Linux-x86_64v<version>.sh.bin`, `.bin` for 2022 and older). The entry reads the page when the person asks, takes the newest (year, version) its pattern matches, and sends a HEAD to that exact address for the size. Nothing of the year, version, size or hash is written into the package (Daniel, 2026-12-13: "what's the point of a pinned version like this? never requested this."). The next March needs no change in either app center.
+2. **Prefer the maker's own installer over a repackaging.** Flathub's and Arch's packages carry the maker's multiplatform zip, pinned by their own hash and 12 to 64 hours (Flathub) or days (AUR) behind the maker's corrections, with one application ID per year on Flathub. The Receita's installer (install4j, `sh FILE -q -dir DIR`) runs unattended as the person, shows no terms screen, brings its own Java 17 (no Java dependency, no "RFB recomenda Java 17" dialog) and updates itself from the maker's record.
+3. **Install for the person, never as root.** Per-person folder under `~/.local/share/<maker>/<program><year>`, a menu entry of our own (marked `X-Sparky-APTus=<key>`), the installer run with a minimal environment and no DISPLAY, into a staging folder beside the final one, moved into place only after every check. Packages the entry needs (openssl for the check, the window libraries) are installed by the entry's action at install time, never an app center Depends.
+4. **Check what can be checked and say what cannot.** Size from the HEAD bounds the download. The installer detects a damaged file itself (exit 1, "O arquivo de instalação está corrompido", rolls back). After it ran, `irpf.jar` (and the updater jar) is checked against the maker's signature (see the traps). The card says the maker publishes no checksum, and that the rest of the program's files carry no signature.
+5. **One folder per year, side by side.** A rectification needs last year's program. Install adds the newest year; Uninstall removes only folders carrying our marker and our menu entries. The person's declarations and the program's records (`~/ProgramasRFB`, `~/.rfb`, `~/.irpf`, `~/.receitanet`, `~/.java`) are never listed, moved or deleted.
+6. **Proof without a person's data.** The program is started to its first window and closed; the removal row first makes a made-up file in the declarations folder and shows it is still there after removal and after the reinstall. No CPF, no declaration, no gov.br.
+
+### Traps
+- **Symptom** `jarsigner` is not on the image, and the installer itself is not signed.
+  **Cause** Only the launcher archive `irpf.jar` and the updater jar carry a SERPRO signature (certificate "SERVICO FEDERAL DE PROCESSAMENTO DE DADOS (SERPRO)", GlobalSign GCC R45 EV CodeSigning CA 2020); the installer, the bundled Java and the other jars carry none.
+  **Fix** `receitajar.py` (Stereo) and `aptus-receita-jar` (SparkyLinux's tree) do the check with openssl and hashlib: the PKCS#7 block verified against the system's CA bundle, the signer's name compared, the signature file's digest of the manifest, every section's digest, every file's digest, and no loose file in the jar.
+  **How found** Unpacking the 110 MB installer's `.install4j` folder and the jar's `META-INF`: 41 entries in `irpf.jar`, all covered; the updater jar (29 entries) passes too.
+- **Symptom** `openssl cms -verify` says "unsuitable certificate purpose" on a valid code-signing chain.
+  **Cause** The default purpose is S/MIME; the certificate is for code signing; and its time stamp is not read, so the certificate's own validity (to 2028-01-14) would matter on the day of the check.
+  **Fix** `-purpose any -no_check_time`, the signer's name compared by the code, the date said as not checked.
+- **Symptom** Every section digest of a correct jar mismatched.
+  **Cause** The manifest's sections were split after the line ends were normalised; a signature file's digests cover the raw bytes with their CRLF.
+  **Fix** Split on the raw bytes.
+  **How found** The first green run of the test's real jar failed while a one-byte-changed jar failed too: both failed, so the control was not a control.
+- **Symptom** A GUI program has no `--version`; "it starts" is not provable by a command.
+  **Fix** The bundled `jre/bin/java -Djava.awt.headless=true -version` and `ldd` on `libawt_xawt.so` (no "not found") after the placement, with a failure removing the placement and saying why; the proof row starts the launcher in a virtual display and photographs the first window.
+- **Symptom** The installed tree's desktop files name the staging folder.
+  **Cause** The installer writes absolute paths into `.install4j/*.desktop`.
+  **Fix** The entry writes its own menu entry (copying only `StartupWMClass`); the installed tree, moved by rename, starts (proved).
+- **Symptom** `curl` 403 or 429 from the maker's host with a reset time in the headers.
+  **Fix** A sentence of its own naming the host, the code and the hour from `Retry-After` or `X-RateLimit-Reset` ("that is the host's limit, not a missing release"). Proved with a TLS stand-in for the host (a CA of the rig added only inside the container).
+- **Symptom** gov.br's `resolveuid` links (the installation instructions' PDF) answer 403 to a generic client.
+  **Fix** Not worked around: the PDF was not read, and the card does not claim anything from it. The installer's own behaviour was measured instead.
+- **Symptom** A person with a working program (the year of a tax return, in the filing season) reinstalls it and the new edition does not start, and nothing is left.
+  **Cause** Both trees swapped first and tested after: the old folder was moved aside and the new one put in its place before the new Java had answered, so any failure had to undo a swap.
+  **Fix** Test first, swap last.
+  The new edition is installed in the work folder beside the base folder, and its signature is checked there.
+  Its own Java is run there (`java -Djava.awt.headless=true -version`) and the libraries of its window are looked up there (`ldd` on `libawt_xawt.so`).
+  Only then does it take its place, and a failure before that leaves the person's program untouched, so the sentence is only that nothing was changed, and it is true.
+  The same Java answers in the work folder and after the move (the install4j folder runs from any place; measured).
+  **How found** The first fix of this trap (continuation 1) put the old folder aside and had an undo and a recover; the main session's review and an independent reviewer found the holes in that undo, which the first fix had created.
+  Cut while the old folder was deleted, the next call took the half-deleted aside folder (its mark still in it) for a working edition and put it over the good new one.
+  Two installs at once deleted each other's aside folder and busy file, and `mv` onto an existing folder puts one inside the other and returns 0.
+  A busy pid reused after a reboot stopped the recovery.
+  The sentence "the earlier edition is back" was printed before it was.
+  Red first, on those commits: a unit test and a row for each case, then the same rows green.
+- **Symptom** Two things must change places and a cut between two renames loses one.
+  **Cause** Two renames are two kernel calls.
+  **Fix** `mv --exchange -T NEW OLD` (coreutils 9.5 or newer: 9.7 on Debian 13, 9.12 on testing) or `renameat2` with `RENAME_EXCHANGE` in Python, one kernel call; the old edition is then in the work folder, which is deleted.
+  Where the file system refuses the exchange, two renames with `-T` in direct sequence, the signals held, the old one going back if the second fails.
+  **How found** Reading the first fix's cut-off rows.
+  What was tried: overlayfs (all three images), see the report for the others.
+- **Symptom** Where the exchange is refused, the first of the two renames fails and the script says "The new edition took the place of the earlier one" and "Installed".
+  **Cause** `mv -T OLD previous && { …; }` followed by the next line: when the first `mv` fails nothing stops the script.
+  **Fix** Each rename is tested on its own: the first failing says that the new edition could not be moved into place and that the earlier one is as it was, and exits 1.
+  **How found** The main session's reading of the continuation-2 code; red with a wrapper first in the person's PATH that makes that `mv` fail.
+- **Symptom** The two-rename path cut between the renames (SIGKILL, power), or its give-back rename failing too, loses the working edition.
+  **Cause** The working edition is then in the work folder as `previous` and the year has no folder; the exit trap, `TemporaryDirectory` or the next install deletes the work folder.
+  **Fix** A failed give-back keeps the work folder and the sentence names its path.
+  Before any work folder is deleted under the lock, install and removal put a `previous` whose year has no folder back in its place, with its menu entry.
+  Nothing else of the old `recover` returns.
+  When the give-back cannot be done a second time (the next install), the install stops there with the path, deletes nothing and installs nothing; a removal goes on, and discards by the list of placed files only.
+  **How found** The main session's reading; red with a SIGKILL between the renames in both trees, then the next install.
+- **Rule for every entry: what the entry did not place is the person's** (Daniel, 2026-12-17: "user data is always kept, unless asked to delete").
+  **Symptom** A file the person saved inside the program's own folder (a receipt's PDF, a copy of a declaration) was deleted with the folder by a reinstall, a removal or the clean-up of a work folder.
+  **Cause** The folder was deleted whole; nothing said which files the entry had placed.
+  **Fix** Write a list of the placed files (`.aptus-placed`, NUL-separated, read by both app centers) once the edition is verified, and delete only by it: a reinstall copies what is not listed into the new edition before the swap (verified, same place, same bytes; a file of the new edition's name keeps both, the person's as `NAME.yours`); a removal deletes the listed files and leaves a folder that still holds the person's files with a mark (`.aptus-kept`) and its path said, and a later install of that year takes it up; a work folder's stale `previous` gives its unlisted files to the year's folder before it goes. With the list missing or unreadable nothing is deleted and the path is said.
+  **How found** The main session's rule after continuation 3; red first with a file in the folder and in a sub-folder through reinstall, removal, removal by the other app center and install again, comparing checksums.
+  **Trap inside it: a second, older `rm -rf` of a folder that can hold an edition.** The clean-up of a work folder took an edition left there with no year folder for "a stage cut before its swap" and deleted it whole, with the person's file in it; the edition was there because its list was missing, kept on purpose, and the next removal or install (after a removal the year has no folder) deleted it. **Fix** every deletion of a folder that can hold an edition goes by `discard` (the list), never `rm -rf` or `rmtree`; read each one that is left and say what it can hold. **How found** The main session's reproducers (a kept edition without its list, then two removals, then a removal and an install).
+  **Trap: a removal that deleted nothing must not say it removed the program.** With the list missing `discard` deletes nothing; the menu entry, the saved options and the closing sentence still said "removed", and the program was still there. **Fix** tell "gone, or only the person's files left" from "nothing deleted": in the second case the menu entry and the options stay, the sentence says the program was not removed and where it is, and the exit code is a failure; with two years, say each, and keep the options while any program is left. **Trap: say cleared only after looking** (the options' folder was read only and the sentence said cleared). **Also: the open program is told before the download**, not after some hundred megabytes (checked again before the swap).
+- **Rule: the program's saved options are cleared by a reinstall and a removal, the data never** (Daniel, 2026-12-17: wipe the saved options so a bug in them is cleared, keep the declarations and data).
+  **Cause of the trap** An entry that deletes "the program's records" or nothing at all: the first loses data, the second keeps a damaged options file that stops the program starting.
+  **Fix** Read from the real program which file is an option: for the IRPF only its own node in Java's preferences, `~/.java/.userPrefs/serpro/ppgd/irpf` (keys CacheNILigado and CacheNIMsgInicial, read by PlataformaIRPFPGD from `getIRPFPreferences`). Everything else, whatever it holds, is data: `~/ProgramasRFB` (declarations, receipts, release_properties.xml, logs), `~/.rfb`, `~/.irpf` (the updater's working folder), the Receitanet node `br/gov/serpro/receitanet`, install4j's `com/install4j` registry and Java's fonts cache, which other programs share. The options go only after the new edition is in place (or the program is gone), never while the program is open (the entry refuses with a sentence and changes nothing), and a failed try leaves them.
+  **How found** Running the real installer and program in the rig and listing what each wrote in the home folder (evidence/continuation-4/inspect), and reading the classes that use `java.util.prefs`.
+  **What the program's own updater writes (measured, continuation 5):** at the first start the real IRPF 2026 1.5 rewrote one file of its own folder, `lib/resources/links.xml` (22112 to 22264 bytes), which is in the list of placed files, and nothing else; the list of what is not placed stayed empty. It unpacks in `~/.irpf/tmp_IRPF2026` (data) and writes `ProgramasRFB/IRPF2026/aplicacao/dados/release_properties.xml` (data). A version update (jupar: `update.xml` with `<file>` and `<destination>` entries, zip named `IRPF2026-@.zip`, and a delete action) was not offered at the time (pkgver equal), so a version update is read from the classes only, not run. The jars the program loads are the 101 named, one by one, in `irpf.jar`'s `Class-Path` (`lib/` and `lib-modulos/`, none loaded whole; the launcher runs `java -jar irpf.jar` and install4j's class path holds only its own runtime and launcher jars), so a jar the updater added under a new name and a reinstall carries over would stand unused beside the installer's, not loaded; the cost is that a removal would call such a file "a file of yours". Not built for.
+- **Symptom** Two app centers on one machine do not see each other.
+  **Cause** Our package depends on SparkyLinux's app center, so both install into the same folder: one wrote the record as JSON, the other as key=value lines (the shell runs a record to read it), and the lock and work-folder names differed.
+  **Fix** One record (`.aptus-receita`, key=value, read as text), one lock (`.aptus-lock`) and one work-folder name (`.aptus.*`) for both.
+  **How found** The main session's reading; an install by one, then `installed`, reinstall and removal by the other, in both directions.
+- **Symptom** A process the maker's installer leaves behind keeps the lock.
+  **Cause** In a shell the lock descriptor (9) is inherited by every child, so an orphaned installer holds the lock after the script was killed.
+  **Fix** Descriptor 9 is closed (`9>&-`) for the installer, the downloads, the Java test and `ldd`.
+  In Python the descriptor is not inherited (`os.open` is close-on-exec and `subprocess` closes descriptors); a unit test leaves a child behind and takes the lock again.
+  **How found** The main session's reading; red with a background `sleep` started by the installer and the script killed.
+- **Symptom** Two installs or an install and a removal at once.
+  **Fix** `flock -n` on a file in the base folder: the second says that another installation is running and changes nothing; the lock file's inode is compared with the path's after the lock, and the file goes with an empty base folder.
+  A work folder left by a killed run (about 400 MB) is deleted by the next install, under the lock.
+  **How found** The review of the continuation-1 fix.
+- **Symptom** A page naming an older year, with no word, from a transfer cut off after HTTP 200.
+  **Cause** The script accepted the status without the curl exit code (18, 28, 56).
+  **Fix** Any non-zero curl is a failure with its own sentence.
+  **How found** The main session's reading of `ask`; the stand-in host serves a page whose Content-Length says more than it sends.
+- **Symptom** "Does not match what SERPRO signed" when `openssl` or the certificate store is missing.
+  **Cause** One sentence for two facts.
+  **Fix** Two sentences: it does not match, and it could not be checked (which says nothing about the file).
+  **How found** The main session's reading; red with `openssl` hidden.
+- **Symptom** The card claims a check the code does not make.
+  **Cause** The signature's date and revocation are not checked (`-no_check_time`, no revocation list), and only this page said so.
+  **Fix** One clause where the signature is described: both cards, the README and the pull request text.
+  **How found** The main session's reading.
+- **Symptom** The terminal closed during the download, the Java test or the deletion.
+  **Cause** SIGHUP goes to the whole process group.
+  **Fix** SparkyLinux's tree: `trap 'exit 1' HUP INT TERM` and an EXIT trap deleting the work folder; with test first, swap last the person's program is complete at every moment.
+  Our tree: SIGHUP and SIGTERM end the process through `sys.exit` and the work folder is deleted by its `finally`.
+  SIGKILL and power leave a work folder, deleted by the next install.
+  **How found** Rows with `kill -HUP` to the process group at the three moments (see the report).
+- **Symptom** Earlier traps of this section that lacked a cause or a way of being found: the `jarsigner` one (cause: the maker signs only the launcher archive; found by unpacking), the `-purpose any` one (found by the first failure), the desktop files naming the staging folder (found by reading them).
+  The 403 and 429 sentence and the PDF behind `resolveuid`: cause not known beyond the host's own limit and bot rule; found by the stand-in host and by the first fetch.
+- **Symptom** `flatpak install` of the community package failed in the lane's unprivileged container at `apply_extra`: `bwrap: No permissions to create a new namespace`.
+  **Cause** The rig, not the package; Flathub's extra-data step needs a user namespace.
+  **Fix** None in the rig; the Flathub way was compared from its manifest (source, pin, permissions, commit dates against the maker's version dates) and not run past that step.
+
+### What this does not prove
+The real March rollover (a new year appearing on the Receita's page) has only been simulated by the program's table and the new-year test, not observed. The Receita's installer has no checksum to compare, so its authenticity rests on the TLS connection, the announced size and the signature of the launcher archive. Receitanet (a `.deb`), the capital-gain, rural-land and rural-asset programs (each a Java program of its own) and the web-only Carnê-Leão were studied but are not entries.

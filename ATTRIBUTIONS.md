@@ -20,6 +20,14 @@ KDE's translation teams supplied the terminology for the tray, manager and keybo
 Its stereoscopic mode (half side by side and anaglyph, row 1261) and the skill reference `stereo-two-cameras/references/a-web-page-with-its-own-renderer.md` are built on his renderer.
 The anaglyph uses Eric Dubois' least-squares red-cyan matrices (2001).
 
+## Repairing a machine that does not start
+
+The live session carries the tools of SparkyLinux's Rescue edition (queue row 890); nothing of them is rebuilt here.
+[SparkyLinux](https://sparkylinux.org) and Paweł "pavroo" Pijanowski made the Rescue edition, its menu (`sparky-obmenu-rescue`, GPL-3+) and Sparky Chrooter (GPL-3, 2015 to 2025, with the translators named in its copyright file), and carry Boot-Repair in their repository.
+Yann Mrn wrote Boot-Repair (GPL-3.0+, with a part under MIT).
+Petter Nordahl-Hagen wrote chntpw, the Offline NT Password and Registry Editor (GPL-2), which Javier Fernandez-Sanguino Peña packaged for Debian.
+Neil Brown wrote mdadm (GPL-2+); its Debian packaging is by Daniel Baumann, Felix Lechner, Martin F. Krafft and Mario Joussen, as its copyright file names them.
+
 ## X3D in the browser
 
 X_ITE: Holger Seelig and contributors, including Andreas Plesch, John Carlson, Simon Place and Glen Whitney.
@@ -2448,3 +2456,8 @@ The other games examined for their drawing paths credit the following authors in
   The collection credits the US Department of Agriculture for Citrus Fruits and Eric Pouhier for Castle of Maintenon.
 * [picmi](https://invent.kde.org/games/picmi) by Jakob Gruber. Gruber also created the Picmi theme.
 * [skladnik](https://invent.kde.org/games/skladnik) by Shlomi Fish, Lukasz Kalamlacki and Anders Widell. Friedrich W. H. Kossebau wrote the ground and text items. David W. Skinner contributed the levels.
+
+## Kamoso's effect names in 2D (row 873, 2026-12-17)
+
+- **Kamoso** (GPL 2.0 or later; Aleix Pol Gonzalez and Alex Fiestas, with the KDE contributors) 26.12.0 and Debian's packaging of it (Debian Qt/KDE Maintainers): the edition's Kamoso +stereo3d1 moves onto them with its nine earlier patches unchanged and one more, which shows each gallery tile's name in 2D and gives the tile an accessible name.
+- **The gallery rig** (`grid-probe.cpp`, the virtual two-lens camera and the Kamoso session) is the earlier partner's from queue row 61 (stereo-integrations-61), extended here with the tile's label rectangle, line count and accessible name, ten languages at two scales and a compare of two galleries tile by tile.

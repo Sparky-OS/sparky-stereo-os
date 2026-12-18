@@ -1,0 +1,987 @@
+{
+ "a-key-entrance": {
+  "21.6": {
+   "vertical_deg": 21.6,
+   "horizontal_deg_one_eye": 37.46,
+   "person_1_75_m_at_3_m_px": 1651.0,
+   "person_share_of_screen_height": 1.529,
+   "fit": {
+    "nearest_m": 6.5689,
+    "farthest_m": 13.1099,
+    "sunk_px": 10.0,
+    "popped_px": 4.0
+   },
+   "predicted_px": {
+    "infinity": 24.06,
+    "nearest": -4.0,
+    "farthest": 10.0
+   },
+   "blocks": {
+    "count": 3834,
+    "largest": 10.216,
+    "smallest": -8.762,
+    "far_cluster": 9.993,
+    "far_cluster_blocks": 2006,
+    "near_cluster": -8.762,
+    "near_cluster_blocks": 1,
+    "at_smallest": [
+     160,
+     240
+    ],
+    "far_minus_prediction": -0.007,
+    "smallest_minus_nearest_prediction": -4.762
+   },
+   "red": null,
+   "green": null,
+   "eyes_apart_m": 0.065111,
+   "verdict": {
+    "measure_inline (far cluster against the fit's farthest pixel)": "not within 0.5 px",
+    "key_anchor": "panel within 0.5 px of its prediction; 1 block(s) past the popped limit"
+   },
+   "screen_plane_m": 7.661,
+   "key_anchor": {
+    "row": "a-key-entrance-m1",
+    "union_behind_eyes_m": 0.0972,
+    "panel_rect_left_eye_px": [
+     434.5,
+     684.4,
+     1213.1,
+     908.5
+    ],
+    "panel_depth_from_eyes_m": 12.2468,
+    "panel_predicted_px": 9.009,
+    "panel_match": {
+     "shift": 9.007,
+     "score": 0.994,
+     "second_shift": 22,
+     "second_score": 0.407,
+     "template_px": [
+      771,
+      216
+     ]
+    },
+    "panel_measured_px": 9.007,
+    "panel_minus_prediction": -0.002,
+    "panel_past_sunk_limit_px": -0.993,
+    "near_blocks_past_popped": [
+     {
+      "block": [
+       160,
+       240
+      ],
+      "shift": -8.762,
+      "profile_32": {
+       "best_shift": -9,
+       "best_score": 0.958,
+       "second_shift": -6,
+       "second_score": 0.896
+      },
+      "around_96x64": {
+       "best_shift": 5,
+       "best_score": 0.897,
+       "second_shift": 8,
+       "second_score": 0.673
+      }
+     }
+    ],
+    "scene_without_panel_and_keyring": {
+     "blocks": 3074,
+     "far_cluster": 9.994,
+     "far_cluster_blocks": 1869,
+     "largest": 10.216,
+     "near_cluster": -8.762,
+     "near_cluster_blocks": 1,
+     "smallest": -8.762
+    },
+    "blocks_total": 3834,
+    "verdict": "panel within 0.5 px of its prediction; 1 block(s) past the popped limit"
+   }
+  },
+  "45": {
+   "vertical_deg": 45.0,
+   "horizontal_deg_one_eye": 72.73,
+   "person_1_75_m_at_3_m_px": 760.0,
+   "person_share_of_screen_height": 0.704,
+   "fit": {
+    "nearest_m": 2.9466,
+    "farthest_m": Infinity,
+    "sunk_px": 10.0,
+    "popped_px": 4.0
+   },
+   "predicted_px": {
+    "infinity": 10.0,
+    "nearest": -4.0
+   },
+   "blocks": {
+    "count": 3672,
+    "largest": 7.449,
+    "smallest": -3.977,
+    "far_cluster": 6.89,
+    "far_cluster_blocks": 1853,
+    "near_cluster": -3.545,
+    "near_cluster_blocks": 23,
+    "at_smallest": [
+     1664,
+     1040
+    ],
+    "far_minus_prediction": -3.11,
+    "smallest_minus_nearest_prediction": 0.023
+   },
+   "red": null,
+   "green": null,
+   "eyes_apart_m": 0.031643,
+   "verdict": {
+    "measure_inline (far cluster against the fit's farthest pixel)": "not within 0.5 px",
+    "key_anchor": "panel within 0.5 px of its prediction; 0 block(s) past the popped limit"
+   },
+   "screen_plane_m": 4.1251999999999995,
+   "key_anchor": {
+    "row": "a-key-entrance-a45",
+    "union_behind_eyes_m": 0.0216,
+    "panel_rect_left_eye_px": [
+     718.2,
+     606.1,
+     1074.6,
+     708.7
+    ],
+    "panel_depth_from_eyes_m": 12.3224,
+    "panel_predicted_px": 6.652,
+    "panel_match": {
+     "shift": 6.713,
+     "score": 0.762,
+     "second_shift": 1,
+     "second_score": 0.327,
+     "template_px": [
+      349,
+      95
+     ]
+    },
+    "panel_measured_px": 6.713,
+    "panel_minus_prediction": 0.061,
+    "panel_past_sunk_limit_px": -3.287,
+    "near_blocks_past_popped": [],
+    "scene_without_panel_and_keyring": {
+     "blocks": 3561,
+     "far_cluster": 6.888,
+     "far_cluster_blocks": 1949,
+     "largest": 7.141,
+     "near_cluster": -3.545,
+     "near_cluster_blocks": 23,
+     "smallest": -3.977
+    },
+    "blocks_total": 3672,
+    "verdict": "panel within 0.5 px of its prediction; 0 block(s) past the popped limit"
+   }
+  },
+  "64": {
+   "vertical_deg": 64.0,
+   "horizontal_deg_one_eye": 96.01,
+   "person_1_75_m_at_3_m_px": 504.0,
+   "person_share_of_screen_height": 0.467,
+   "fit": {
+    "nearest_m": 1.9532,
+    "farthest_m": Infinity,
+    "sunk_px": 10.0,
+    "popped_px": 4.0
+   },
+   "predicted_px": {
+    "infinity": 10.0,
+    "nearest": -4.0
+   },
+   "blocks": {
+    "count": 3845,
+    "largest": 8.214,
+    "smallest": -3.783,
+    "far_cluster": 7.935,
+    "far_cluster_blocks": 1007,
+    "near_cluster": -3.259,
+    "near_cluster_blocks": 53,
+    "at_smallest": [
+     240,
+     1040
+    ],
+    "far_minus_prediction": -2.065,
+    "smallest_minus_nearest_prediction": 0.217
+   },
+   "red": null,
+   "green": null,
+   "eyes_apart_m": 0.031643,
+   "verdict": {
+    "measure_inline (far cluster against the fit's farthest pixel)": "not within 0.5 px",
+    "key_anchor": "panel within 0.5 px of its prediction; 0 block(s) past the popped limit"
+   },
+   "screen_plane_m": 2.7345,
+   "key_anchor": {
+    "row": "a-key-entrance-a64",
+    "union_behind_eyes_m": 0.0143,
+    "panel_rect_left_eye_px": [
+     798.1,
+     583.8,
+     1034.2,
+     651.7
+    ],
+    "panel_depth_from_eyes_m": 12.3297,
+    "panel_predicted_px": 7.782,
+    "panel_match": {
+     "shift": 7.967,
+     "score": 0.748,
+     "second_shift": 4,
+     "second_score": 0.351,
+     "template_px": [
+      228,
+      60
+     ]
+    },
+    "panel_measured_px": 7.967,
+    "panel_minus_prediction": 0.185,
+    "panel_past_sunk_limit_px": -2.033,
+    "near_blocks_past_popped": [],
+    "scene_without_panel_and_keyring": {
+     "blocks": 3728,
+     "far_cluster": 7.934,
+     "far_cluster_blocks": 940,
+     "largest": 8.214,
+     "near_cluster": -3.259,
+     "near_cluster_blocks": 53,
+     "smallest": -3.783
+    },
+    "blocks_total": 3845,
+    "verdict": "panel within 0.5 px of its prediction; 0 block(s) past the popped limit"
+   }
+  },
+  "90": {
+   "vertical_deg": 90.0,
+   "horizontal_deg_one_eye": 121.28,
+   "person_1_75_m_at_3_m_px": 315.0,
+   "person_share_of_screen_height": 0.292,
+   "fit": {
+    "nearest_m": 1.2373,
+    "farthest_m": Infinity,
+    "sunk_px": 10.0,
+    "popped_px": 4.0
+   },
+   "predicted_px": {
+    "infinity": 10.0,
+    "nearest": -4.0
+   },
+   "blocks": {
+    "count": 3816,
+    "largest": 9.151,
+    "smallest": -3.805,
+    "far_cluster": 8.721,
+    "far_cluster_blocks": 105,
+    "near_cluster": -3.281,
+    "near_cluster_blocks": 66,
+    "at_smallest": [
+     1648,
+     1040
+    ],
+    "far_minus_prediction": -1.279,
+    "smallest_minus_nearest_prediction": 0.195
+   },
+   "red": null,
+   "green": null,
+   "eyes_apart_m": 0.032077,
+   "verdict": {
+    "measure_inline (far cluster against the fit's farthest pixel)": "not within 0.5 px",
+    "key_anchor": "panel within 0.5 px of its prediction; 0 block(s) past the popped limit"
+   },
+   "screen_plane_m": 1.7322,
+   "key_anchor": {
+    "row": "a-key-entrance-a90",
+    "union_behind_eyes_m": 0.0091,
+    "panel_rect_left_eye_px": [
+     857.0,
+     567.3,
+     1004.5,
+     609.8
+    ],
+    "panel_depth_from_eyes_m": 12.3349,
+    "panel_predicted_px": 8.596,
+    "panel_match": {
+     "shift": 9.085,
+     "score": 0.404,
+     "second_shift": 5,
+     "second_score": 0.343,
+     "template_px": [
+      139,
+      35
+     ]
+    },
+    "panel_measured_px": 9.085,
+    "panel_minus_prediction": 0.489,
+    "panel_past_sunk_limit_px": -0.915,
+    "near_blocks_past_popped": [],
+    "scene_without_panel_and_keyring": {
+     "blocks": 3772,
+     "far_cluster": 8.7,
+     "far_cluster_blocks": 80,
+     "largest": 9.151,
+     "near_cluster": -3.281,
+     "near_cluster_blocks": 66,
+     "smallest": -3.805
+    },
+    "blocks_total": 3816,
+    "verdict": "panel within 0.5 px of its prediction; 0 block(s) past the popped limit"
+   }
+  }
+ },
+ "a-key-interface": {
+  "21.6": {
+   "vertical_deg": 21.6,
+   "horizontal_deg_one_eye": 36.88,
+   "person_1_75_m_at_3_m_px": 1651.0,
+   "person_share_of_screen_height": 1.529,
+   "fit": {
+    "nearest_m": 1.822,
+    "farthest_m": 1.855,
+    "sunk_px": 10.0,
+    "popped_px": 4.0
+   },
+   "predicted_px": {
+    "infinity": 783.043,
+    "nearest": -4.0,
+    "farthest": 10.001
+   },
+   "blocks": {
+    "count": 512,
+    "largest": 23.5,
+    "smallest": -4.095,
+    "far_cluster": 23.5,
+    "far_cluster_blocks": 3,
+    "near_cluster": -3.997,
+    "near_cluster_blocks": 346,
+    "at_smallest": [
+     624,
+     336
+    ],
+    "far_minus_prediction": 13.499,
+    "smallest_minus_nearest_prediction": -0.095
+   },
+   "red": null,
+   "green": null,
+   "eyes_apart_m": 0.506556,
+   "verdict": {
+    "measure_inline (far cluster against the fit's farthest pixel)": "not within 0.5 px",
+    "key_anchor": "panel within 0.5 px of its prediction, 643.766 px past the sunk limit; 0 block(s) past the popped limit"
+   },
+   "screen_plane_m": 1.8313,
+   "key_anchor": {
+    "row": "a-key-interface-m1",
+    "union_behind_eyes_m": 1.2613,
+    "panel_rect_left_eye_px": [
+     57.5,
+     699.6,
+     917.8,
+     947.2
+    ],
+    "panel_depth_from_eyes_m": 11.0827,
+    "panel_predicted_px": 653.653,
+    "panel_match": {
+     "shift": 653.766,
+     "score": 0.889,
+     "second_shift": 668,
+     "second_score": 0.396,
+     "template_px": [
+      852,
+      239
+     ]
+    },
+    "panel_measured_px": 653.766,
+    "panel_minus_prediction": 0.113,
+    "panel_past_sunk_limit_px": 643.766,
+    "near_blocks_past_popped": [],
+    "scene_without_panel_and_keyring": {
+     "blocks": 510,
+     "far_cluster": 23.433,
+     "far_cluster_blocks": 1,
+     "largest": 23.433,
+     "near_cluster": -3.997,
+     "near_cluster_blocks": 346,
+     "smallest": -4.095
+    },
+    "blocks_total": 512,
+    "verdict": "panel within 0.5 px of its prediction, 643.766 px past the sunk limit; 0 block(s) past the popped limit"
+   }
+  },
+  "45": {
+   "vertical_deg": 45.0,
+   "horizontal_deg_one_eye": 72.73,
+   "person_1_75_m_at_3_m_px": 760.0,
+   "person_share_of_screen_height": 0.704,
+   "fit": {
+    "nearest_m": 1.485,
+    "farthest_m": 3.335,
+    "sunk_px": 10.0,
+    "popped_px": 4.0
+   },
+   "predicted_px": {
+    "infinity": 21.238,
+    "nearest": -4.0,
+    "farthest": 10.0
+   },
+   "blocks": {
+    "count": 1161,
+    "largest": 19.055,
+    "smallest": -4.214,
+    "far_cluster": 19.005,
+    "far_cluster_blocks": 17,
+    "near_cluster": -3.96,
+    "near_cluster_blocks": 280,
+    "at_smallest": [
+     1856,
+     384
+    ],
+    "far_minus_prediction": 9.005,
+    "smallest_minus_nearest_prediction": -0.214
+   },
+   "red": null,
+   "green": null,
+   "eyes_apart_m": 0.028748,
+   "verdict": {
+    "measure_inline (far cluster against the fit's farthest pixel)": "not within 0.5 px",
+    "key_anchor": "panel within 0.5 px of its prediction, 8.114 px past the sunk limit; 0 block(s) past the popped limit"
+   },
+   "screen_plane_m": 1.7647,
+   "key_anchor": {
+    "row": "a-key-interface-a45",
+    "union_behind_eyes_m": 0.0197,
+    "panel_rect_left_eye_px": [
+     712.5,
+     606.1,
+     1068.8,
+     708.6
+    ],
+    "panel_depth_from_eyes_m": 12.3243,
+    "panel_predicted_px": 18.197,
+    "panel_match": {
+     "shift": 18.114,
+     "score": 0.85,
+     "second_shift": 27,
+     "second_score": 0.408,
+     "template_px": [
+      349,
+      95
+     ]
+    },
+    "panel_measured_px": 18.114,
+    "panel_minus_prediction": -0.083,
+    "panel_past_sunk_limit_px": 8.114,
+    "near_blocks_past_popped": [],
+    "scene_without_panel_and_keyring": {
+     "blocks": 1114,
+     "far_cluster": 2.057,
+     "far_cluster_blocks": 117,
+     "largest": 2.432,
+     "near_cluster": -3.96,
+     "near_cluster_blocks": 280,
+     "smallest": -4.214
+    },
+    "blocks_total": 1161,
+    "verdict": "panel within 0.5 px of its prediction, 8.114 px past the sunk limit; 0 block(s) past the popped limit"
+   }
+  },
+  "64": {
+   "vertical_deg": 64.0,
+   "horizontal_deg_one_eye": 96.01,
+   "person_1_75_m_at_3_m_px": 504.0,
+   "person_share_of_screen_height": 0.467,
+   "fit": {
+    "nearest_m": 1.4475,
+    "farthest_m": 3.395,
+    "sunk_px": 10.0,
+    "popped_px": 4.0
+   },
+   "predicted_px": {
+    "infinity": 20.406,
+    "nearest": -4.0,
+    "farthest": 10.0
+   },
+   "blocks": {
+    "count": 2319,
+    "largest": 18.053,
+    "smallest": -4.108,
+    "far_cluster": 17.991,
+    "far_cluster_blocks": 31,
+    "near_cluster": -3.995,
+    "near_cluster_blocks": 653,
+    "at_smallest": [
+     1648,
+     512
+    ],
+    "far_minus_prediction": 7.991,
+    "smallest_minus_nearest_prediction": -0.108
+   },
+   "red": null,
+   "green": null,
+   "eyes_apart_m": 0.040879,
+   "verdict": {
+    "measure_inline (far cluster against the fit's farthest pixel)": "not within 0.5 px",
+    "key_anchor": "panel within 0.5 px of its prediction, 7.794 px past the sunk limit; 0 block(s) past the popped limit"
+   },
+   "screen_plane_m": 1.7312,
+   "key_anchor": {
+    "row": "a-key-interface-a64",
+    "union_behind_eyes_m": 0.0186,
+    "panel_rect_left_eye_px": [
+     793.2,
+     583.8,
+     1029.4,
+     651.8
+    ],
+    "panel_depth_from_eyes_m": 12.3254,
+    "panel_predicted_px": 17.539,
+    "panel_match": {
+     "shift": 17.794,
+     "score": 0.676,
+     "second_shift": 12,
+     "second_score": 0.355,
+     "template_px": [
+      228,
+      60
+     ]
+    },
+    "panel_measured_px": 17.794,
+    "panel_minus_prediction": 0.255,
+    "panel_past_sunk_limit_px": 7.794,
+    "near_blocks_past_popped": [],
+    "scene_without_panel_and_keyring": {
+     "blocks": 2282,
+     "far_cluster": 9.996,
+     "far_cluster_blocks": 388,
+     "largest": 10.015,
+     "near_cluster": -3.995,
+     "near_cluster_blocks": 653,
+     "smallest": -4.108
+    },
+    "blocks_total": 2319,
+    "verdict": "panel within 0.5 px of its prediction, 7.794 px past the sunk limit; 0 block(s) past the popped limit"
+   }
+  },
+  "90": {
+   "vertical_deg": 90.0,
+   "horizontal_deg_one_eye": 121.28,
+   "person_1_75_m_at_3_m_px": 315.0,
+   "person_share_of_screen_height": 0.292,
+   "fit": {
+    "nearest_m": 1.1859,
+    "farthest_m": 3.4486,
+    "sunk_px": 10.0,
+    "popped_px": 4.0
+   },
+   "predicted_px": {
+    "infinity": 17.338,
+    "nearest": -4.0,
+    "farthest": 10.0
+   },
+   "blocks": {
+    "count": 3745,
+    "largest": 15.037,
+    "smallest": -3.665,
+    "far_cluster": 14.984,
+    "far_cluster_blocks": 13,
+    "near_cluster": -3.024,
+    "near_cluster_blocks": 11,
+    "at_smallest": [
+     1520,
+     1040
+    ],
+    "far_minus_prediction": 4.984,
+    "smallest_minus_nearest_prediction": 0.335
+   },
+   "red": null,
+   "green": null,
+   "eyes_apart_m": 0.046861,
+   "verdict": {
+    "measure_inline (far cluster against the fit's farthest pixel)": "not within 0.5 px",
+    "key_anchor": "panel within 0.5 px of its prediction, 4.914 px past the sunk limit; 0 block(s) past the popped limit"
+   },
+   "screen_plane_m": 1.4595,
+   "key_anchor": {
+    "row": "a-key-interface-a90",
+    "union_behind_eyes_m": 0.0133,
+    "panel_rect_left_eye_px": [
+     853.7,
+     567.4,
+     1001.2,
+     609.8
+    ],
+    "panel_depth_from_eyes_m": 12.3307,
+    "panel_predicted_px": 15.286,
+    "panel_match": {
+     "shift": 14.914,
+     "score": 0.56,
+     "second_shift": 19,
+     "second_score": 0.405,
+     "template_px": [
+      139,
+      35
+     ]
+    },
+    "panel_measured_px": 14.914,
+    "panel_minus_prediction": -0.372,
+    "panel_past_sunk_limit_px": 4.914,
+    "near_blocks_past_popped": [],
+    "scene_without_panel_and_keyring": {
+     "blocks": 3726,
+     "far_cluster": 9.964,
+     "far_cluster_blocks": 1597,
+     "largest": 10.029,
+     "near_cluster": -3.024,
+     "near_cluster_blocks": 11,
+     "smallest": -3.665
+    },
+    "blocks_total": 3745,
+    "verdict": "panel within 0.5 px of its prediction, 4.914 px past the sunk limit; 0 block(s) past the popped limit"
+   }
+  }
+ },
+ "a-sample": {
+  "21.6": {
+   "vertical_deg": 21.6,
+   "horizontal_deg_one_eye": 37.47,
+   "person_1_75_m_at_3_m_px": 1651.0,
+   "person_share_of_screen_height": 1.529,
+   "fit": {
+    "nearest_m": 4.1485,
+    "farthest_m": Infinity,
+    "sunk_px": 10.0,
+    "popped_px": 4.0
+   },
+   "predicted_px": {
+    "infinity": 10.0,
+    "nearest": -4.0
+   },
+   "blocks": {
+    "count": 4068,
+    "largest": 10.262,
+    "smallest": -2.699,
+    "far_cluster": 10.0,
+    "far_cluster_blocks": 1676,
+    "near_cluster": -2.128,
+    "near_cluster_blocks": 22,
+    "at_smallest": [
+     1840,
+     1040
+    ],
+    "far_minus_prediction": -0.0,
+    "smallest_minus_nearest_prediction": 1.301
+   },
+   "red": null,
+   "green": null,
+   "eyes_apart_m": 0.020516,
+   "verdict": "within 0.5 px",
+   "screen_plane_m": 5.8079
+  },
+  "45": {
+   "vertical_deg": 45.0,
+   "horizontal_deg_one_eye": 72.73,
+   "person_1_75_m_at_3_m_px": 760.0,
+   "person_share_of_screen_height": 0.704,
+   "fit": {
+    "nearest_m": 0.5598,
+    "farthest_m": Infinity,
+    "sunk_px": 10.0,
+    "popped_px": 4.0
+   },
+   "predicted_px": {
+    "infinity": 10.0,
+    "nearest": -4.001
+   },
+   "blocks": {
+    "count": 3840,
+    "largest": 10.295,
+    "smallest": -4.011,
+    "far_cluster": 9.992,
+    "far_cluster_blocks": 2562,
+    "near_cluster": -3.431,
+    "near_cluster_blocks": 36,
+    "at_smallest": [
+     1024,
+     960
+    ],
+    "far_minus_prediction": -0.008,
+    "smallest_minus_nearest_prediction": -0.01
+   },
+   "red": null,
+   "green": null,
+   "eyes_apart_m": 0.006012,
+   "verdict": "within 0.5 px",
+   "screen_plane_m": 0.7837999999999999
+  },
+  "64": {
+   "vertical_deg": 64.0,
+   "horizontal_deg_one_eye": 96.01,
+   "person_1_75_m_at_3_m_px": 504.0,
+   "person_share_of_screen_height": 0.467,
+   "fit": {
+    "nearest_m": 0.4873,
+    "farthest_m": Infinity,
+    "sunk_px": 10.0,
+    "popped_px": 4.0
+   },
+   "predicted_px": {
+    "infinity": 10.0,
+    "nearest": -4.0
+   },
+   "blocks": {
+    "count": 3476,
+    "largest": 10.314,
+    "smallest": -3.222,
+    "far_cluster": 9.998,
+    "far_cluster_blocks": 2330,
+    "near_cluster": -2.887,
+    "near_cluster_blocks": 27,
+    "at_smallest": [
+     1008,
+     992
+    ],
+    "far_minus_prediction": -0.002,
+    "smallest_minus_nearest_prediction": 0.778
+   },
+   "red": null,
+   "green": null,
+   "eyes_apart_m": 0.007894,
+   "verdict": "within 0.5 px",
+   "screen_plane_m": 0.6822
+  },
+  "90": {
+   "vertical_deg": 90.0,
+   "horizontal_deg_one_eye": 121.28,
+   "person_1_75_m_at_3_m_px": 315.0,
+   "person_share_of_screen_height": 0.292,
+   "fit": {
+    "nearest_m": 0.3996,
+    "farthest_m": Infinity,
+    "sunk_px": 10.0,
+    "popped_px": 4.0
+   },
+   "predicted_px": {
+    "infinity": 10.0,
+    "nearest": -4.002
+   },
+   "blocks": {
+    "count": 3127,
+    "largest": 10.242,
+    "smallest": -3.272,
+    "far_cluster": 9.999,
+    "far_cluster_blocks": 2299,
+    "near_cluster": -3.0,
+    "near_cluster_blocks": 31,
+    "at_smallest": [
+     848,
+     992
+    ],
+    "far_minus_prediction": -0.001,
+    "smallest_minus_nearest_prediction": 0.73
+   },
+   "red": null,
+   "green": null,
+   "eyes_apart_m": 0.010361,
+   "verdict": "within 0.5 px",
+   "screen_plane_m": 0.5595
+  }
+ },
+ "a-xrtilt": {
+  "21.6": {
+   "vertical_deg": 21.6,
+   "horizontal_deg_one_eye": 37.47,
+   "person_1_75_m_at_3_m_px": 1651.0,
+   "person_share_of_screen_height": 1.529,
+   "fit": {
+    "nearest_m": 1.5,
+    "farthest_m": Infinity,
+    "sunk_px": 10.0,
+    "popped_px": 4.0
+   },
+   "predicted_px": {
+    "infinity": 10.0,
+    "nearest": -4.0
+   },
+   "blocks": {
+    "count": 447,
+    "largest": 10.018,
+    "smallest": -4.025,
+    "far_cluster": 10.008,
+    "far_cluster_blocks": 13,
+    "near_cluster": -4.0,
+    "near_cluster_blocks": 37,
+    "at_smallest": [
+     896,
+     432
+    ],
+    "far_minus_prediction": 0.008,
+    "smallest_minus_nearest_prediction": -0.025
+   },
+   "red": {
+    "measured_px": -4.0,
+    "predicted_px": -4.0,
+    "rows_used": [
+     170,
+     170
+    ]
+   },
+   "green": {
+    "measured_px": 9.5,
+    "predicted_px": 9.86,
+    "rows_used": [
+     102,
+     102
+    ]
+   },
+   "eyes_apart_m": 0.007418,
+   "verdict": "within 0.5 px",
+   "screen_plane_m": 2.1
+  },
+  "45": {
+   "vertical_deg": 45.0,
+   "horizontal_deg_one_eye": 72.73,
+   "person_1_75_m_at_3_m_px": 760.0,
+   "person_share_of_screen_height": 0.704,
+   "fit": {
+    "nearest_m": 1.5,
+    "farthest_m": Infinity,
+    "sunk_px": 10.0,
+    "popped_px": 4.0
+   },
+   "predicted_px": {
+    "infinity": 10.0,
+    "nearest": -4.0
+   },
+   "blocks": {
+    "count": 264,
+    "largest": 10.021,
+    "smallest": -4.03,
+    "far_cluster": 9.995,
+    "far_cluster_blocks": 26,
+    "near_cluster": -3.992,
+    "near_cluster_blocks": 27,
+    "at_smallest": [
+     928,
+     576
+    ],
+    "far_minus_prediction": -0.005,
+    "smallest_minus_nearest_prediction": -0.03
+   },
+   "red": {
+    "measured_px": -4.0,
+    "predicted_px": -4.0,
+    "rows_used": [
+     78,
+     78
+    ]
+   },
+   "green": {
+    "measured_px": 10.0,
+    "predicted_px": 9.86,
+    "rows_used": [
+     46,
+     46
+    ]
+   },
+   "eyes_apart_m": 0.016108,
+   "verdict": "within 0.5 px",
+   "screen_plane_m": 2.1
+  },
+  "64": {
+   "vertical_deg": 64.0,
+   "horizontal_deg_one_eye": 96.01,
+   "person_1_75_m_at_3_m_px": 504.0,
+   "person_share_of_screen_height": 0.467,
+   "fit": {
+    "nearest_m": 1.5,
+    "farthest_m": Infinity,
+    "sunk_px": 10.0,
+    "popped_px": 4.0
+   },
+   "predicted_px": {
+    "infinity": 10.0,
+    "nearest": -4.0
+   },
+   "blocks": {
+    "count": 379,
+    "largest": 10.011,
+    "smallest": -4.013,
+    "far_cluster": 9.993,
+    "far_cluster_blocks": 12,
+    "near_cluster": -3.989,
+    "near_cluster_blocks": 14,
+    "at_smallest": [
+     928,
+     560
+    ],
+    "far_minus_prediction": -0.007,
+    "smallest_minus_nearest_prediction": -0.013
+   },
+   "red": {
+    "measured_px": -4.0,
+    "predicted_px": -4.0,
+    "rows_used": [
+     52,
+     52
+    ]
+   },
+   "green": {
+    "measured_px": 10.0,
+    "predicted_px": 9.86,
+    "rows_used": [
+     32,
+     32
+    ]
+   },
+   "eyes_apart_m": 0.024301,
+   "verdict": "within 0.5 px",
+   "screen_plane_m": 2.1
+  },
+  "90": {
+   "vertical_deg": 90.0,
+   "horizontal_deg_one_eye": 121.28,
+   "person_1_75_m_at_3_m_px": 315.0,
+   "person_share_of_screen_height": 0.292,
+   "fit": {
+    "nearest_m": 1.5,
+    "farthest_m": Infinity,
+    "sunk_px": 10.0,
+    "popped_px": 4.0
+   },
+   "predicted_px": {
+    "infinity": 10.0,
+    "nearest": -4.0
+   },
+   "blocks": {
+    "count": 236,
+    "largest": 10.008,
+    "smallest": -4.011,
+    "far_cluster": 9.984,
+    "far_cluster_blocks": 12,
+    "near_cluster": -3.982,
+    "near_cluster_blocks": 13,
+    "at_smallest": [
+     912,
+     528
+    ],
+    "far_minus_prediction": -0.016,
+    "smallest_minus_nearest_prediction": -0.011
+   },
+   "red": {
+    "measured_px": -4.0,
+    "predicted_px": -4.0,
+    "rows_used": [
+     32,
+     32
+    ]
+   },
+   "green": {
+    "measured_px": 10.0,
+    "predicted_px": 9.86,
+    "rows_used": [
+     20,
+     20
+    ]
+   },
+   "eyes_apart_m": 0.038889,
+   "verdict": "within 0.5 px",
+   "screen_plane_m": 2.1
+  }
+ }
+}

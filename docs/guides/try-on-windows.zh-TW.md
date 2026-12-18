@@ -41,16 +41,16 @@ Sparky Stereo OS 從 USB 隨身碟啟動，並從隨身碟與記憶體中執行�
 
    ![Live 工作階段](images/beta1/live-desktop.jpg)
 
-   **如果文字太小不好閱讀：**在桌面按右鍵，選擇 Configure Display Settings（顯示設定），並調高 Scale（比例）。
+   **如果文字太小不好閱讀：**在桌面按右鍵，選擇 Display Configuration（顯示器設定），並調高 Scale（比例）。
 9. **為你的螢幕開啟 3D。**
-   在桌面按右鍵並選擇 Configure Display Settings（顯示設定）。
+   在桌面按右鍵並選擇 Display Configuration（顯示器設定）。
    在任何螢幕上配戴紅青眼鏡：勾選 Anaglyph（紅青立體，即紅青式 3D 的名稱），點擊 Apply（套用），並選擇標記「(anaglyph, modern screens)」的解析度。
    使用 3D 電視、投影機或 3D 螢幕：勾選「Other stereo formats」（其他立體格式），點擊 Apply（套用），並在 Refresh rate（更新頻率）清單中選擇你螢幕的格式。
    兩者都沒有的話，桌面會維持為一般的 2D 桌面。
 
    ![帶有兩個開關的顯示設定](images/beta1/display-settings.jpg)
 
-   **檢查：**畫面會出現「Keep display configuration?」（保留顯示器設定嗎？）的詢問；如果畫面正確，請點擊 Keep（保留），或等待十秒讓它自動回復。
+   **檢查：**畫面會出現「Keep display configuration?」（保留顯示器設定嗎？）的詢問；如果畫面正確，請點擊 Keep（保留），或等待十五秒讓它自動回復。
 10. **四處看看，然後關機並拔出隨身碟。**
     在 Gwenview 中開啟一張 3D 照片，或在 Bino 或 mpv 中開啟一部 3D 電影，並將一個視窗移到另一個視窗上方，看看桌面本身的深度。
     關機並拔出隨身碟後，Windows 會和以前一樣啟動。

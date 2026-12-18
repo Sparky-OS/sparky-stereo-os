@@ -279,7 +279,7 @@ Close them when you have read them.
 
 ### Where the 3D formats are
 
-Open System Settings, Display Configuration (or right-click the desktop and choose Configure Display Settings).
+Open System Settings, Display Configuration (or right-click the desktop and choose Display Configuration).
 Each screen has two switches, both off by default:
 
 - Anaglyph: red and cyan, for any screen and a pair of anaglyph glasses.
@@ -312,7 +312,7 @@ A display that announces its own [HDMI®](https://www.hdmi.org/resource/brand) 3
 They are never chosen automatically; choosing one switches the display to 3D by itself.
 The virtual machines of the tests have no such display, so these entries are not in the screenshots.
 
-Every change asks "Keep display configuration?" and goes back by itself after 10 seconds unless you click Keep.
+Every change asks "Keep display configuration?" and goes back by itself after 15 seconds unless you click Keep.
 
 ### Two screens as one 3D pair
 

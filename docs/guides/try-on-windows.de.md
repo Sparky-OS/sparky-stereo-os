@@ -50,7 +50,7 @@ Dies ist Beta 1: Jeder darf sie ausprobieren, den Download-Link gibt es auf Anfr
 
    ![Anzeige-Einrichtung mit den beiden Schaltern](images/beta1/display-settings.jpg)
 
-   **Prüfen:** Die Frage „Anzeigeeinstellungen beibehalten?“ erscheint; klicken Sie auf Beibehalten, wenn das Bild stimmt, oder warten Sie zehn Sekunden, dann wird die Änderung von selbst zurückgenommen.
+   **Prüfen:** Die Frage „Anzeigeeinstellungen beibehalten?“ erscheint; klicken Sie auf Beibehalten, wenn das Bild stimmt, oder warten Sie fünfzehn Sekunden, dann wird die Änderung von selbst zurückgenommen.
 10. **Umsehen, dann herunterfahren und den Stick abziehen.**
     Öffnen Sie ein 3D-Foto in Gwenview oder einen 3D-Film in Bino oder mpv, und schieben Sie ein Fenster über ein anderes, um die Tiefe des Desktops selbst zu sehen.
     Nach dem Herunterfahren und dem Abziehen des Sticks startet Windows wie zuvor.

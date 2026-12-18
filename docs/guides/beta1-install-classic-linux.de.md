@@ -335,7 +335,7 @@ Eine Anzeige, die eigene [HDMI®](https://www.hdmi.org/resource/brand)-3D-Modi m
 Sie werden nie automatisch gewählt; wählt man einen, schaltet die Anzeige selbst auf 3D um.
 Die virtuellen Maschinen des Tests haben keine solche Anzeige, daher fehlen diese Einträge auf den Bildern.
 
-Jede Änderung fragt „Anzeigeeinstellungen beibehalten?“ und wird nach 10 Sekunden von selbst zurückgenommen, wenn Sie nicht auf Beibehalten klicken.
+Jede Änderung fragt „Anzeigeeinstellungen beibehalten?“ und wird nach 15 Sekunden von selbst zurückgenommen, wenn Sie nicht auf Beibehalten klicken.
 
 <a id="two-screens-as-one-3d-pair"></a>
 ### Zwei Bildschirme als 3D-Paar

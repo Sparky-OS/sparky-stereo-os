@@ -41,16 +41,16 @@ To jest beta 1: każdy może ją wypróbować, a odnośnik do pobrania jest prze
 
    ![Sesja live](images/beta1/live-desktop.jpg)
 
-   **Jeśli tekst jest za mały do czytania:** kliknij prawym przyciskiem myszy pulpit, wybierz Configure Display Settings (Ustawienia wyświetlacza) i zwiększ Scale (Skala).
+   **Jeśli tekst jest za mały do czytania:** kliknij prawym przyciskiem myszy pulpit, wybierz Display Configuration (Ustawienia wyświetlacza) i zwiększ Scale (Skala).
 9. **Włącz 3D dla swojego ekranu.**
-   Kliknij prawym przyciskiem myszy pulpit i wybierz Configure Display Settings (Ustawienia wyświetlacza).
+   Kliknij prawym przyciskiem myszy pulpit i wybierz Display Configuration (Ustawienia wyświetlacza).
    Z okularami czerwono-cyjanowymi na dowolnym monitorze: zaznacz Anaglyph (Anaglif, nazwa rodzaju 3D w kolorach czerwonym i cyjanowym), kliknij Apply (Zastosuj) i wybierz rozdzielczość oznaczoną "(anaglyph, modern screens)".
    Z telewizorem 3D, projektorem lub monitorem 3D: zaznacz "Other stereo formats" (Inne formaty stereoskopowe), kliknij Apply (Zastosuj) i wybierz format swojego ekranu na liście Refresh rate (Odświeżanie).
    Bez żadnego z nich pulpit pozostaje zwykłym pulpitem 2D.
 
    ![Ustawienia wyświetlania z dwoma przełącznikami](images/beta1/display-settings.jpg)
 
-   **Sprawdź:** pojawi się pytanie "Keep display configuration?" (Zachować ustawienia wyświetlania?); kliknij Keep (Zachowaj), jeśli obraz jest poprawny, albo poczekaj dziesięć sekund, a ustawienie cofnie się samo.
+   **Sprawdź:** pojawi się pytanie "Keep display configuration?" (Zachować ustawienia wyświetlania?); kliknij Keep (Zachowaj), jeśli obraz jest poprawny, albo poczekaj piętnaście sekund, a ustawienie cofnie się samo.
 10. **Rozejrzyj się, a potem wyłącz komputer i wyjmij pendrive.**
     Otwórz zdjęcie 3D w Gwenview albo film 3D w Bino lub mpv i przesuń jedno okno nad drugie, aby zobaczyć głębię samego pulpitu.
     Gdy wyłączysz komputer i wyjmiesz pendrive, Windows uruchomi się tak jak wcześniej.

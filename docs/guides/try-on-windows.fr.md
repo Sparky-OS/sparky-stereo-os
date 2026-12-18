@@ -41,16 +41,16 @@ Il s'agit de la bêta 1 : tout le monde peut l'essayer, et le lien de téléchar
 
    ![La session live](images/beta1/live-desktop.jpg)
 
-   **Si le texte est trop petit pour être lu :** faites un clic droit sur le bureau, choisissez Configure Display Settings (Configurer les paramètres d'affichage) et augmentez Scale (Échelle).
+   **Si le texte est trop petit pour être lu :** faites un clic droit sur le bureau, choisissez Display Configuration (Configuration d'affichage) et augmentez Scale (Échelle).
 9. **Activez la 3D pour votre écran.**
-   Faites un clic droit sur le bureau et choisissez Configure Display Settings (Configurer les paramètres d'affichage).
+   Faites un clic droit sur le bureau et choisissez Display Configuration (Configuration d'affichage).
    Avec des lunettes rouge-cyan sur n'importe quel écran : cochez Anaglyph (Anaglyphe, le nom de la 3D en rouge et cyan), cliquez sur Apply (Appliquer) et choisissez la résolution marquée « (anaglyph, modern screens) ».
    Avec un téléviseur, un projecteur ou un écran 3D : cochez « Other stereo formats » (Autres formats stéréo), cliquez sur Apply (Appliquer) et choisissez le format de votre écran dans la liste Refresh rate (Taux de rafraîchissement).
    Sans l'un ni l'autre, le bureau reste un bureau 2D ordinaire.
 
    ![Configuration de l'affichage avec les deux interrupteurs](images/beta1/display-settings.jpg)
 
-   **Vérifiez :** la question « Keep display configuration? » (Conserver la configuration de l'affichage ?) apparaît ; cliquez sur Keep (Conserver) si l'image est correcte, ou attendez dix secondes et l'affichage revient de lui-même.
+   **Vérifiez :** la question « Keep display configuration? » (Conserver la configuration de l'affichage ?) apparaît ; cliquez sur Keep (Conserver) si l'image est correcte, ou attendez quinze secondes et l'affichage revient de lui-même.
 10. **Explorez, puis éteignez le PC et retirez la clé USB.**
     Ouvrez une photo 3D dans Gwenview ou un film 3D dans Bino ou mpv, et déplacez une fenêtre par-dessus une autre pour voir la profondeur propre au bureau.
     Lorsque vous éteignez l'ordinateur et retirez la clé USB, Windows démarre comme avant.

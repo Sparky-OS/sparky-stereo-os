@@ -41,16 +41,16 @@ Sparky Stereo OS는 USB 메모리에서 시작되며 USB 메모리와 메모리(
 
    ![라이브 세션](images/beta1/live-desktop.jpg)
 
-   **글자가 너무 작아서 읽기 어려우면:** 데스크톱을 마우스 오른쪽 버튼으로 클릭하고 Configure Display Settings(디스플레이 설정)를 선택한 다음 Scale(비율)을 높이세요.
+   **글자가 너무 작아서 읽기 어려우면:** 데스크톱을 마우스 오른쪽 버튼으로 클릭하고 Display Configuration(디스플레이 설정)을 선택한 다음 Scale(비율)을 높이세요.
 9. **화면에 맞게 3D를 켜세요.**
-   데스크톱을 마우스 오른쪽 버튼으로 클릭하고 Configure Display Settings(디스플레이 설정)를 선택하세요.
+   데스크톱을 마우스 오른쪽 버튼으로 클릭하고 Display Configuration(디스플레이 설정)을 선택하세요.
    모든 모니터에서 적청 안경을 쓰는 경우: Anaglyph(애너글리프, 적청 방식 3D의 이름)에 체크하고 Apply(적용)를 클릭한 뒤 "(anaglyph, modern screens)" 표시가 있는 해상도를 선택하세요.
    3D TV, 프로젝터 또는 3D 모니터를 쓰는 경우: "Other stereo formats"(기타 스테레오 형식)에 체크하고 Apply(적용)를 클릭한 뒤 Refresh rate(화면 주사율) 목록에서 화면의 형식을 선택하세요.
    둘 다 없으면 데스크톱은 일반 2D 데스크톱으로 유지됩니다.
 
    ![두 스위치가 있는 디스플레이 설정](images/beta1/display-settings.jpg)
 
-   **확인:** "Keep display configuration?"(디스플레이 설정을 유지하시겠습니까?) 질문이 나타납니다. 화면이 올바르면 Keep(유지)을 클릭하고, 그렇지 않으면 10초 기다리면 자동으로 되돌아갑니다.
+   **확인:** "Keep display configuration?"(디스플레이 설정을 유지하시겠습니까?) 질문이 나타납니다. 화면이 올바르면 Keep(유지)을 클릭하고, 그렇지 않으면 15초 기다리면 자동으로 되돌아갑니다.
 10. **둘러본 뒤 시스템을 종료하고 USB 메모리를 빼세요.**
     Gwenview에서 3D 사진을 열거나 Bino 또는 mpv에서 3D 영화를 열고, 한 창을 다른 창 위로 움직여 데스크톱 자체의 깊이를 확인해 보세요.
     시스템을 종료하고 USB 메모리를 빼면 Windows가 이전처럼 시작됩니다.

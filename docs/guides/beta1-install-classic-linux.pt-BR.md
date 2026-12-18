@@ -295,7 +295,7 @@ Feche as duas janelas depois de lê-las.
 <a id="where-the-3d-formats-are"></a>
 ### Onde estão os formatos 3D
 
-Abra System Settings (Configurações do sistema) e Display Configuration (Configurações da tela); ou clique com o botão direito no desktop e escolha Configure Display Settings (Configurar opções de exibição).
+Abra System Settings (Configurações do sistema) e Display Configuration (Configurações da tela); ou clique com o botão direito no desktop e escolha Display Configuration (Configurações da tela).
 Cada tela tem dois controles, ambos desligados por padrão:
 
 - Anaglyph (Anáglifo): vermelho e ciano, para qualquer tela e um par de óculos anáglifos.
@@ -328,7 +328,7 @@ Uma tela que anuncia os próprios modos [HDMI®](https://www.hdmi.org/resource/b
 Eles nunca são escolhidos automaticamente; escolher um deles coloca a tela em 3D por conta própria.
 As máquinas virtuais dos testes não têm uma tela assim, por isso essas entradas não aparecem nas capturas de tela.
 
-Cada alteração pergunta "Keep display configuration?" (Manter a configuração da tela?) e volta sozinha após 10 segundos se você não clicar em Keep (Manter).
+Cada alteração pergunta "Keep display configuration?" (Manter a configuração da tela?) e volta sozinha após 15 segundos se você não clicar em Keep (Manter).
 
 <a id="two-screens-as-one-3d-pair"></a>
 ### Duas telas como um par 3D

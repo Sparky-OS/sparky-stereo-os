@@ -41,16 +41,16 @@ Esta é a beta 1: qualquer pessoa pode experimentar, e o link do download é dad
 
    ![A sessão ao vivo](images/beta1/live-desktop.jpg)
 
-   **Se as letras estiverem pequenas demais:** clique com o botão direito no desktop, escolha Configure Display Settings (Configurar opções de exibição) e aumente Scale (Escala).
+   **Se as letras estiverem pequenas demais:** clique com o botão direito no desktop, escolha Display Configuration (Configurações da tela) e aumente Scale (Escala).
 9. **Ligue o 3D na sua tela.**
-   Clique com o botão direito no desktop e escolha Configure Display Settings (Configurar opções de exibição).
+   Clique com o botão direito no desktop e escolha Display Configuration (Configurações da tela).
    Com óculos vermelho e ciano em qualquer monitor: marque Anaglyph (Anáglifo, o nome do 3D em vermelho e ciano), clique em Apply (Aplicar) e escolha a resolução marcada com "(anaglyph, modern screens)".
    Com uma TV 3D, um projetor 3D ou um monitor 3D: marque "Other stereo formats" (Outros formatos estéreo), clique em Apply (Aplicar) e escolha o formato da sua tela na lista Refresh rate (Taxa de atualização).
    Sem nenhum dos dois, o desktop continua um desktop 2D comum.
 
    ![Controles Anaglyph e Other stereo formats na configuração de tela](images/beta1/display-settings.jpg)
 
-   **Confira:** aparece a pergunta "Keep display configuration?" (Manter a configuração da tela?); clique em Keep (Manter) se a imagem estiver certa, ou espere dez segundos e ela volta sozinha.
+   **Confira:** aparece a pergunta "Keep display configuration?" (Manter a configuração da tela?); clique em Keep (Manter) se a imagem estiver certa, ou espere quinze segundos e a tela volta sozinha ao que era.
 10. **Explore, depois desligue e tire o pendrive.**
     Abra uma foto 3D no Gwenview ou um filme 3D no Bino ou no mpv, e passe uma janela por cima de outra para ver a profundidade do próprio desktop.
     Depois de desligar e tirar o pendrive, o Windows inicia como antes.

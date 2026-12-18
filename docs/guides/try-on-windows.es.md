@@ -42,16 +42,16 @@ Esta es la beta 1: cualquiera puede probarla, y el enlace de descarga se entrega
 
    ![La sesión en vivo](images/beta1/live-desktop.jpg)
 
-   **Si el texto es demasiado pequeño para leerlo:** haga clic con el botón derecho en el escritorio, elija Configure Display Settings (configurar las preferencias de la pantalla) y aumente Scale (escalar).
+   **Si el texto es demasiado pequeño para leerlo:** haga clic con el botón derecho en el escritorio, elija Display Configuration (configuración de la pantalla) y aumente Scale (escalar).
 9. **Active el 3D para su pantalla.**
-   Haga clic con el botón derecho en el escritorio y elija Configure Display Settings.
+   Haga clic con el botón derecho en el escritorio y elija Display Configuration.
    Con gafas rojo-cian en cualquier monitor: marque Anaglyph (anaglifo, el nombre del 3D en rojo y cian), haga clic en Apply (aplicar) y elija la resolución marcada con "(anaglyph, modern screens)".
    Con un televisor, un proyector o un monitor 3D: marque "Other stereo formats" (otros formatos estéreo), haga clic en Apply y elija el formato de su pantalla en la lista Refresh rate (velocidad de refresco).
    Sin ninguno de los dos, el escritorio sigue siendo un escritorio 2D común.
 
    ![La configuración de la pantalla con los dos interruptores](images/beta1/display-settings.jpg)
 
-   **Compruebe:** aparece la pregunta "Keep display configuration?" (¿mantener la configuración de la pantalla?); haga clic en Keep (mantener) si la imagen es correcta, o espere diez segundos y la pantalla vuelve sola a como estaba.
+   **Compruebe:** aparece la pregunta "Keep display configuration?" (¿mantener la configuración de la pantalla?); haga clic en Keep (mantener) si la imagen es correcta, o espere quince segundos y la pantalla vuelve sola a como estaba.
 10. **Explore, y después apague y retire la memoria USB.**
     Abra una foto 3D en Gwenview o una película 3D en Bino o en mpv, y pase una ventana por encima de otra para ver la profundidad propia del escritorio.
     Cuando apague y retire la memoria USB, Windows arranca como antes.

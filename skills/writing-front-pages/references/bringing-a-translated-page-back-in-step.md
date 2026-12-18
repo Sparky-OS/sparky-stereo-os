@@ -99,7 +99,62 @@ Compare in this order, from cheapest mechanical signal to sentence-by-sentence m
   **Fix:** A number a page states about a program (a wait, a count, a size) is read at that program's source or measured, in the English first. No check that compares the translations with the English can see this fault, because they all agree.
   **How it was found:** The same reader read the published source tarball of the edition's KScreen.
 
-## Translating a long step-by-step guide` before `## Credit` (and adding row 1290 to `## Credit`).
+## Translating a long step-by-step guide` before `## Reading another model's translation as the second model` right before `## Credit` in `skills/writing-front-pages/references/bringing-a-translated-page-back-in-step.md` (and note the credit line for row 1292).
+
+---
+
+## Reading another model's translation as the second model
+
+When another partner already translated a long guide and your task is a full second-model reading, you extend and correct that page rather than translating it again.
+Work in this order:
+
+1. **Map inbound links before renaming any heading.**
+   Search the whole documentation tree for links pointing to the translated file with a fragment (`FILE.LANG.md#...`).
+   Sibling pages outside your task scope may still link to a translated heading slug; if fixing an interface label in a heading changes that slug, keep an explicit `<a id="old-translated-slug"></a>` beside the English `<a id>` so inbound links keep resolving until the sibling page is updated.
+2. **Verify every interface label at its program's own source file first, by component.**
+   - Third-party tools: read the program's own translation file (Rufus `rufus.loc`, remembering `b "en-US"` inheritance when a key is omitted in the target language; Ventoy `languages.json`; Calamares `calamares_<lang>.ts`).
+   - KDE and the edition: query the installed `.mo` catalogues under `/usr/share/locale/<lang>/LC_MESSAGES/`, `.qm` files (`/usr/lib/qt6/bin/lconvert -if qm -of po`), `.desktop` files (`Name[<lang>]=`), and Qt plugin metadata (`qtplugininfo6 -f full .../kcm_*.so`) for the exact component that draws the control.
+   - Screenshots: open the localised screenshots shipped with the guide (`de-installer-*.jpg`, `boot-menu-uefi.jpg`, `display-settings.jpg`) to confirm exact on-screen punctuation, ellipsis, and which strings were untranslated in that release.
+   - Windows: verify against saved vendor pages in that language; leave any unverified Windows label as written and record it in `DOUBTS.md`.
+3. **Run the mechanical structural diff before reading prose.**
+   Compare fenced code blocks (byte for byte for non-Mermaid blocks), inline backtick spans after stripping fences, heading levels, explicit `<a id>` sets and duplicates, same-page link targets, external URLs, image counts, numbers, and em/en dashes.
+4. **Read sentence by sentence in a single structured table (`READING.md`).**
+   Record every omission, addition, meaning shift, interface label (whether it matches or differs), grammar or orthography error, address shift (for example German `Sie` mixed with impersonal infinitives or `Wer ...` inside numbered steps), and terminology inconsistency against sibling pages of the edition (for example `hohe Farbtiefe` vs `erhöhte Farbtiefe`).
+   Check safety steps word for word: watch for dropped actions (`and repeat`) and added softening words (`einfach`, `also`).
+   Keep intentional language-specific additions whose facts verify (such as notes explaining English-only firmware screens or a misleading localised installer string), and remove translator disclaimers.
+5. **Check the English source against the same program files.**
+   Whenever a program's own file or screenshot contradicts a fact stated in the English page, do not silently diverge in the translation; log the English file, line, and contradicting source in `ENGLISH-FAULTS.md`.
+6. **Inspect your own zero-context diff and rerun both structural invariants and the form check.**
+   A full-file rewrite can introduce a one-letter typo on an untouched line; reading `diff -U0` line by line catches it before hand-back.
+
+### Traps when reading another model's translation
+
+- **Symptom:** Correcting a heading from a translator's guess (`### Rufus im DD-Abbild-Modus`) to the program's real German term (`### Rufus im DD-Image-Modus`) breaks the link checker on an untouched sibling page.
+  **Cause:** `try-on-windows.de.md` (outside the task's write scope) linked to `#rufus-im-dd-abbild-modus` instead of the stable English `<a id="rufus-in-dd-image-mode"></a>`.
+  **Fix:** Search all pages for inbound `#fragment` links before editing any heading; when a heading must change and its caller is out of scope, place `<a id="old-slug"></a>` beside the English `<a id>` and list the sibling page as a follow-up in `DOUBTS.md`.
+  **How it was found:** Grepping `input/pages/` for `beta1-install-classic-linux.de.md#` before editing heading line 100.
+
+- **Symptom:** A German translation writes `DD-Abbild-Modus`, `ISO-Abbild-Modus`, `Willkommenscenter`, and `Rechnername ... Ziffern`, and all four sound like natural German prose.
+  **Cause:** Fluent translation from English prose rather than from each program's own translation file. Rufus's `de-DE` section in `rufus.loc` uses `DD-Image` (`MSG_095`) and `ISO-Image` (`MSG_036`), producing `Im DD-Image-Modus schreiben` (`MSG_277`); KDE's `plasma-welcome.mo` and `org.kde.plasma-welcome.desktop` call Welcome Center `Begrüßungsassistent`; Calamares's `calamares_de.ts` calls the host field `Computername` (`Page_UserSetup`) and validates it with `Es sind nur Buchstaben, Zahlen, Unter- und Bindestriche erlaubt.` (`Config.cpp:317`).
+  **Fix:** Never accept a natural-sounding UI term on sight during a second reading; look up every single UI noun and message in its owning `.loc`, `.json`, `.ts`, `.mo`, `.qm`, `.desktop`, or plugin metadata file.
+  **How it was found:** Automated extraction across `rufus-en-US-and-de-DE.loc`, `ventoy-english-and-german.json`, `calamares_de.ts`, `/usr/share/locale/de/LC_MESSAGES/*.mo`, and `/usr/share/applications/*.desktop`.
+
+- **Symptom:** Searching `kcm_kwinstereodepth.so` with `strings` or `readelf -p .qtmetadata` returns nothing for the German page title of `3D Depth`.
+  **Cause:** Qt 6 stores plugin metadata as CBOR and the section name differs from older Qt 5 layouts.
+  **Fix:** Query the plugin directly with `qtplugininfo6 -f full /usr/lib/x86_64-linux-gnu/qt6/plugins/plasma/kcms/systemsettings/kcm_*.so`, which prints the decoded JSON including `Name[de]` (`3D-Tiefe`, `Anzeige-Einrichtung`).
+  **How it was found:** Running `readelf -p .qtmetadata` (no such section) and switching to `qtplugininfo6 -f full`.
+
+- **Symptom:** A translator's note quoting a German installer summary line (`Erstelle fat32 Partition /dev/vda1 mit Einhängepunkt /boot/efi`) misses its trailing ellipsis (`...`).
+  **Cause:** The line was transcribed loosely instead of read from `calamares_de.ts` (`FillGlobalStorageJob.cpp:280`: `'Erstelle %3 Partition <strong>%1</strong> mit Einhängepunkt <strong>%2</strong>%4...'`) and the actual screenshot (`de-installer-summary.jpg`).
+  **Fix:** Check every quoted on-screen string against both the `.ts`/`.mo` catalogue and the screenshot that accompanies that step.
+  **How it was found:** Comparing `calamares_de.ts` line 1772 with `images/beta1/de-installer-summary.jpg`.
+
+- **Symptom:** A key-enrolment safety step reads smoothly in German (`starten Sie den Stick einfach noch einmal`), yet weakens the English instruction (`start the stick again and repeat`).
+  **Cause:** An earlier translator dropped the second verb (`and repeat`) and inserted a colloquial filler (`einfach`), and the same pattern appeared in numbered lists switching between `Sie`, `Wer ...`, and infinitives (`also nicht wählen`).
+  **Fix:** Compare every safety sentence clause by clause against the English for dropped verbs and inserted softeners (`einfach`, `also`), and grep for `Wer `, `man `, and numbered list lines (`^\d+\.`) to enforce uniform `Sie` address in user actions.
+  **How it was found:** Line-by-line safety and address audit of `beta1-install-classic-linux.de.md` against `beta1-install-classic-linux.en.md`.
+
+## Credit` (and adding row 1290 to `## Credit`).
 
 ---
 
@@ -164,3 +219,4 @@ A 500-line install guide mixes prose, safety steps, shell commands, Mermaid diag
 
 First written by Gemini (gemini-4-neon-high through Antigravity) from the work itself, 2026-12-18; the anchor rule and the last three traps were added at review by Claude (claude-fable-5-2).
 The drift-list trap and the section on long guides were written by Gemini from row 1290 the same day; the traps on a control's own component and on a number a page states come from that row's review, found by a Claude reader (claude-opus-5-5).
+The section on reading another model's translation as the second model was written by Gemini from row 1292, the German long guide, the same day.

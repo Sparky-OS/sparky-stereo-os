@@ -275,7 +275,7 @@ When a program's catalogue (a JSON file per language, or a shell file of `LOCALn
 3. **Two English words, one word in the language.**
    Where "release" and "version" are the same word (`Version`, `versión`, `versão`, `版本`), a sentence that sets one against the other takes the file's second word for the release, the one a neighbour already uses for that noun, and the choice goes into `DOUBTS.md`.
 4. **A shell catalogue line is shell.**
-   No ASCII `"`, `$`, backtick or backslash inside the text, the same number of `%s` as the English, and every file passes `bash -n` and is sourced once.
+   No ASCII `"`, `$`, backtick or backslash inside the text beyond what the English line itself carries (a command ending in `\"\"` keeps it byte for byte), the same number of `%s` as the English, and every file passes `bash -n` and is sourced once.
 5. **Each placeholder as often as the English has it,** and a pronoun the English uses for two things in one sentence is replaced by the two nouns.
 
 ### Traps when adding sentences to a translated catalogue
@@ -297,6 +297,62 @@ When a program's catalogue (a JSON file per language, or a shell file of `LOCALn
   **Fix:** in the program: each such part is a catalogue sentence of its own.
   **How it was found:** a reader followed each placeholder to the line that fills it.
 
+## Bringing a translated catalogue to one voice
+
+After several batches by several hands, one window can show two words for the same thing and two forms of address.
+This pass changes only the chosen word, the form of address and the grammar that follows from them.
+
+1. **Map every term to its English key before counting.**
+   A split is a fault only where the English uses one word.
+   Where the English itself has two (`exit` and `exit status`, `maker` and `vendor`, `release` and `version`, `build` and `release`, `home folder` and `folder`), the language keeps two.
+2. **Choose in a fixed order.**
+   Two English words keep two words; then the desktop's own word, quoted by line from its installed catalogue (`msgunfmt` of the `.mo` files); then the more frequent rendering in our files.
+   The form of address follows the desktop's catalogue by count (`Sie`, `usted`, `vous`, `-십시오`, `您`).
+3. **Read every line the desktop has for the term, not the first hit.**
+   A catalogue can carry a mistranslation or a typo on one line and the right word on its neighbours.
+   Where the desktop itself is split, the count in our own files decides.
+4. **Write only the changed sentences,** each whole, and a table of terms per language with the count and the line behind each choice.
+5. **Follow the chosen word through the sentence:** the article in front of it, its case after a verb or a preposition, and every participle that agrees with a subject whose gender changed.
+6. **The program's own name is checked at its launcher too.**
+   The `Name[xx]` of the program's `.desktop` file, the window title and the sentences that tell the person to open it say the same words.
+7. **Give the second readers a sheet per language** with the English, the old and the new sentence of every change; a reader of 138 changed sentences finds a stray edit in a diff, not in a file.
+8. **Keep what was not changed on a list:** suspected meaning faults, unclear English and splits outside the term list go into `DOUBTS.md` for a later pass.
+
+### Traps when bringing a catalogue to one voice
+
+- **Symptom:** the form check refuses to translate the program's own untranslated name, to lower a capital or to replace a loanword ("the name 'Hardware' was in the sentence and is gone").
+  **Cause:** the check protected every ASCII word that the English and the old translation shared, so an untranslated title or a borrowed word counted as a fixed name.
+  **Fix:** protect only technical tokens (a word with a digit, a dot, a slash or an inner dash: commands, packages, paths, files); the translator keeps the input on a refused line and reports the rule.
+  **How it was found:** the translator stopped on 33 lines in three languages and named the rule instead of bending the text.
+- **Symptom:** ten French lines read "relancez Configuration du matériel".
+  **Cause:** the pass capitalised the program's name and dropped the article in front of it, although 27 lines of the same file keep it.
+  **Fix:** a change of capital does not change the article; count the article forms of the name before and after.
+  **How it was found:** a reader compared the changed lines with the unchanged majority.
+- **Symptom:** thirteen Polish lines say "otwórz Konfiguracja sprzętu".
+  **Cause:** the name was unified in the nominative everywhere, and Polish needs the accusative after the verb and the locative after "w".
+  **Fix:** in an inflecting language the chosen name is written in each case the sentences need; grep the name after each verb and preposition.
+  **How it was found:** the translator had listed the lines as a doubt; the reader wrote them out.
+- **Symptom:** a participle disagrees with its subject ("Wydanie ... jest pobierane ... i sprawdzana").
+  **Cause:** the chosen word changed the subject's gender, and only the first of two participles was changed with it.
+  **Fix:** after a noun changes, read to the end of its sentence.
+  **How it was found:** a word diff of old against new.
+- **Symptom:** "build" and "release" became one word in a sentence that has both.
+  **Cause:** the term table had counted the language's word for "build" as a stray rendering of "release" without reading the English of that key.
+  **Fix:** step 1, key by key.
+  **How it was found:** two independent readers, each from the English.
+- **Symptom:** the term table cites the desktop's catalogue for a word, and the cited lines are our own.
+  **Cause:** the reference was extracted from the installed catalogues of a program we patch, so it held our own added sentences beside the desktop team's.
+  **Fix:** extract the reference from the desktop's unpatched package, or mark our own lines in it; a citation counts only on the desktop team's lines.
+  **How it was found:** a reader recognised the cited sentence as the edition's.
+- **Symptom:** after the pass the menu says one name and 49 sentences another.
+  **Cause:** the pass ran over the two catalogues and not over the launcher file, which carries the program's name in each language.
+  **Fix:** step 6.
+  **How it was found:** a reader read the installed and the staged `.desktop` file.
+- **Symptom:** a changed line fails the check for a backslash although only a verb ending changed.
+  **Cause:** the English line itself ends in a command with escaped quotes.
+  **Fix:** the check compares such characters with the input line; nobody strips quotes from an embedded command to pass a check.
+  **How it was found:** the translator kept the line and reported the contradiction.
+
 ## Credit
 
 First written by Gemini (gemini-4-neon-high through Antigravity) from the work itself, 2026-12-18; the anchor rule and the last three traps were added at review by Claude (claude-fable-5-2).
@@ -304,3 +360,4 @@ The drift-list trap and the section on long guides were written by Gemini from r
 The section on reading another model's translation as the second model was written by Gemini from row 1292, the German long guide, the same day.
 The section on a program that carries its own catalogue was written by Gemini from row 907b, the Spirula Studio capture guide, the same day; its last two traps come from that row's review, found by Claude readers (claude-opus-5-5, claude-sonnet-5-5).
 The section on adding sentences to a translated catalogue was written by Gemini from row 793b, the OpenLogi sentences of the app center, the same day; its traps come from that row's review, found by Claude readers (claude-opus-5-5, claude-sonnet-5-5).
+The section on bringing a catalogue to one voice was drafted by Gemini from row 793c, the app center's and Hardware Setup's catalogues, the same day; six of its traps come from that row's review, found by Claude readers (claude-opus-5-5, claude-sonnet-5-5).

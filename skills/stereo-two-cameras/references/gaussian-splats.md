@@ -685,6 +685,7 @@ The plan that came out of it reuses the fitter, the limits and the route of this
    Read both: LichtFeld's 34 ports became 83 packages.
 2. Write a table of two columns, the port and the Debian names that could carry it (the `-dev` package and the source package), one line per port; add a line for each library the tree carries itself (LichtFeld's `external/`).
 3. In a throwaway Debian testing container with deb-multimedia, NVIDIA's CUDA repository (its keyring mounted) and the edition's pool as a `file:` source, run `apt-cache madison NAME` for each name and keep the version and the origin of each line.
+   Then read each found package's `Homepage` (`apt-cache show NAME`) against the port's upstream: a package of the same short name can be another library (trap below).
 4. Sort each port: present with at least vcpkg's version; present but older (both versions written); absent from testing and from unstable.
 5. For each absent or older one, write what the package would do: build against Debian's anyway when the program accepts it, carry a component source of the edition's package, make a package of ours, or use an upstream switch that leaves the feature out.
 6. A port with the project's own overlay patches stays with the program (LichtFeld's RmlUi 6.3 carries six of them).
@@ -713,6 +714,10 @@ Debian testing has Python 3.14 only, where vcpkg builds 3.12, and no CUDA toolki
   **Cause.** apt reads the pattern as an extended regular expression, where `\|` is a literal bar, not "or".
   **Fix.** Write `'robin-hood|robin-map'`, or one search per word; a search that found nothing is repeated with a word known to exist before "absent" is written.
   **How found.** The same container answered `robin|zlib-ng` with `robin-map-dev` and `robin-hood\|robin-map` with nothing.
+- **Symptom.** A port maps to a Debian package of the same name whose version is far from vcpkg's (`volk` 1.4.341.0 against `libvolk-dev` 3.3.0).
+  **Cause.** Another library with the same short name: Debian's `libvolk-dev` is GNU Radio's VOLK ("vector optimized function headers"); Vulkan's meta-loader is `libvulkan-volk-dev` (source `vulkan-volk`, 1.4.357.0 in testing on 18 December 2026).
+  **Fix.** Name each Debian package by its `Homepage` and `Source` fields, never by its name alone, and search the description too (`apt-cache search 'meta-loader for Vulkan'`).
+  **How found.** The version gap, then `apt-cache show libvolk-dev`; checking every other mapped package's `Homepage` the same way found no other case.
 - **Symptom.** `dpkg -i` of deb-multimedia's keyring package fails in a bare Debian image.
   **Cause.** It depends on `gpgv`, which the image lacks.
   **Fix.** Unpack it with `dpkg-deb -x` and name the keyring file in the source's `Signed-By`.

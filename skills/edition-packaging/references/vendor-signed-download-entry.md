@@ -21,13 +21,13 @@ The pin is superseded; the sections below say which parts of the first design st
 
 ## A release verified by its signature, without a version pin
 
-The test for "no pin": `grep -rn -i -e '0\.9\.0' -e 21742764 -e a53d485b stereo/ ../sparky-os/packages/sparky-aptus-stereo-appcenter` finds no version, size or hash of the maker's release in the app center, its package recipe or its tests (a test builds its own fixture release and key, and asserts the old pin's values are absent).
+The test for "no pin" is a rule, not a grep of one release's values (that grep matches the test's own assertions, and says nothing about the next release): the entry's row, the maker's class, the entry's code and every sentence of every language hold no version number (`\d+\.\d+\.\d+`), no 64-hex digest and no count of five digits or more; a control test shows the rule finds each of the three in a made-up body, and a mutated copy of the source (a version in a comment, a digest in a sentence) fails it (`stereo/tests/signeddeb.py`, class `Nothing`). A test builds its own fixture release and key.
 What the entry trusts is the maker's public key, which is a trust anchor, not a pin of a release: a rotation of the key shows the signature sentence until the key in `main-entries.json` is updated.
 
 1. **Find the newest release the way the maker's own installer does.** Read the maker's installer first (OpenLogi: `packaging/linux/install.sh` in its repository). It reads where `https://github.com/OWNER/NAME/releases/latest` redirects (`.../releases/tag/vX.Y.Z`), takes the tag, refuses anything outside a strict grammar (`^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z]+([.-][0-9A-Za-z]+)*)?$`), and builds the asset names from it. There is no API call and no token. Do the same: HEAD without following the redirect, read `Location`.
 2. **Say the size before the install button.** `HEAD` of the asset gives `content-length`; the signature (326 B) and `SHA256SUMS` (about 1.5 KB) are fetched later. `actions/entry size ID` prints the size sentence plus the shared metered notice and exits 1 with the reason on stderr when the maker cannot be read (Hardware Setup's plan and the page both call it).
-3. **Download as an account with no rights, verify as root on copies.** The network is read by the person (or `nobody`) into a folder only that account can write; root copies the three files into a private 0700 folder and verifies the copies, so a file swapped after the check is not the one installed.
-4. **Verify in the maker's order:** minisign signature with the pinned key, then exactly one 64-hex `SHA256SUMS` entry for the exact file name, then `sha256sum -c`. Only then `apt-get -y --no-remove --no-install-recommends --no-allow-unauthenticated install PATH`.
+3. **Download as an account with no rights, verify as root on copies.** The network is read by the person (or `nobody`) into a folder only that account can write; root copies the three files into a private 0700 folder and verifies the copies, so a file swapped after the check is not the one installed. The copy opens each file with `O_NOFOLLOW | O_NONBLOCK`, accepts a regular file only (`fstat`) and reads at most the announced size plus one byte: the account owns its folder, so a link, a named pipe or an endless file may stand where the package should be, and a plain `cat` or `open` of a pipe waits for ever with root's install held (see the trap below).
+4. **Verify in the maker's order:** minisign signature with the pinned key, then exactly one 64-hex `SHA256SUMS` entry for the exact file name (the maker's installer's own rule: `HASH  name`, two spaces; a `*` before the name is another line shape and is not accepted), then the file's SHA-256 compared in the code (`hashlib`, not a `sha256sum -c` subprocess), then the `.deb`'s `Package` and `Architecture` fields against the row and the release. Only then `apt-get -y --no-remove --no-install-recommends --no-allow-unauthenticated install PATH`.
 5. **A newer copy already installed stays.** The maker's own update (or the person's) can put a version above the release found now; `dpkg --compare-versions` decides, the entry says so in the person's language and installs nothing.
 6. **Removal is `apt-get -y remove PACKAGE`.** The maker's settings in the person's home are never touched; a row proves it with a settings file that is still there after the removal (state `config-files` in dpkg is normal).
 7. **A program that must go with Hardware Setup installs through the entry's own action,** never through a second downloader: the plan runs `actions/entry ID install` (with `--metered-ok` only when the person chose it), reads the package back with `dpkg-query`, clears the problem it kept, or keeps it and names the failure ([the Logitech recipe](../../drivers/references/logitech-detection.md)).
@@ -72,18 +72,18 @@ The package recipe copies the new module (`install -m644 "$WORK/source/signeddeb
 3. Check the actual apt frontend and dpkg locks before starting the action.
 4. Fetch only HTTPS, including redirects, with bounded curl timeouts. Compare the package's byte size with the announced `content-length`; its digest comes from the verified `SHA256SUMS` entry.
 5. Invoke minisign with the pinned public key and detached signature. Refuse a rejected signature with a localized sentence.
-6. Only after authentication, let the existing tools owner install minisign if needed, then use `apt-get --no-remove --no-install-recommends --no-allow-unauthenticated install PATH`.
+6. Only after authentication, `apt-get --no-remove --no-install-recommends --no-allow-unauthenticated install PATH`. minisign is never installed (since 0.1.30): the tools owner's `ensure` would install it as a tool of the entry and record it, and the row on an image without minisign showed `dpkg -s minisign` installed afterwards; the notice before the install says the checker is used from where it is fetched and not installed (`tools_staged`).
 7. Remove with ordinary `apt-get remove openlogi`; do not create a separate uninstall path.
 
 When minisign is absent, `tools.staged_command` downloads its apt-authenticated dependency closure into the standard apt cache, extracts the exact planned package versions and native/all architectures into a private temporary directory, and invokes that verifier with its extracted libraries.
 It does not run maintainer scripts or install those packages before vendor authentication.
-The normal tools installation then reuses the apt cache; it does not download them twice.
+The checker and its libraries stay in apt's cache and are extracted again at the next install; nothing of them is installed. On an image without libsodium (the status file edited so that apt's own view lacks it) the staged closure carried libsodium26 and the tool ran: a missing library is not a fault of this route.
 An entry that fails verification must leave both `dpkg-query` state and `dpkg.log` unchanged, including when the verifier was initially absent.
 Do not replace apt's authenticated archive owner with a second downloader for Debian dependencies.
 
 ## Tests and build qualification
 
-The 0.1.18 candidate's suite (`signed-deb.py`, with `OPENLOGI_FIXTURE_DIR` pointing to the vendor's release files, kept outside the repository) is superseded by `stereo/tests/signeddeb.py` (28 tests, no network, no vendor file: it generates its own minisign key and fake release).
+The 0.1.18 candidate's suite (`signed-deb.py`, with `OPENLOGI_FIXTURE_DIR` pointing to the vendor's release files, kept outside the repository) is superseded by `stereo/tests/signeddeb.py` (38 tests since 0.1.30, no network, no vendor file: it generates its own minisign key and fake release).
 The 0.1.29 suites run one file at a time with `python3 -I -B stereo/tests/NAME.py` in a container with `--network none`, with `SPARKY_INSTALL_DOWNLOADS_LIB` pointing at the build tree's `sparky-stereo-apt/install-downloads` and `APTUS_BUILD_SH` at the package's `build.sh` (without them `store.py` fails for the missing variable, as on master).
 The 0.1.18 suite covered the authentic file, a tampered file, a newly generated wrong key, failed network, an unsupported architecture, ten-language entry metadata, a real frontend lock in a fresh process, the shared size/metered notice and unsupported-architecture page rendering.
 Expected: removing the signed-deb owner fails the old-tree run (red: `StopIteration: openlogi` in the catalogue lookup on master's source) and omitting native apt initialization fails the lock regression.
@@ -127,7 +127,7 @@ The corrected clone contained `stereo/VERSION` 0.1.16.
 
 **Symptom:** a first draft of the entry fetched the release as root, so the maker's host (and any redirect) wrote files into a root-owned place before anything was checked.
 **Cause:** the entry's action runs as root because apt needs it, and everything inside it inherited that.
-**Fix:** the network step runs as `nobody` (setpriv, `--clear-groups`) writing into a folder that only it can write; root reads the files back with `cat`, writes its own copies into a 0700 folder and verifies the copies. The verification never trusts the folder the network wrote.
+**Fix:** the network step runs as `nobody` (setpriv, `--clear-groups`) writing into a folder that only it can write; root reads each file back with the bounded, link-refusing, regular-file-only open described above (never `cat`), writes its own copies into a 0700 folder and verifies the copies. The verification never trusts the folder the network wrote. The account is the person when one is named (`SPARKY_APTUS_PERSON`, `PKEXEC_UID`, `SUDO_UID`) and `nobody` when none is: the row with `PKEXEC_UID` naming an ordinary account logged that every curl ran as that account in a folder it owns (mode 0700, parent root 0711).
 **How found:** review of the design against the maker's installer, which runs as the person and uses sudo only for apt.
 
 ## Trap: the rig's builder image lacks what the edition's recipes need
@@ -147,7 +147,7 @@ A build tree commit that is amended afterwards makes the record name a commit no
 
 ## Trap: a container writes files the lane cannot remove
 
-**Symptom:** `rm -rf work/rebuild-hardware` answers "Permissão negada" and the next rebuild stops on the leftover folder.
+**Symptom:** `rm -rf work/rebuild-hardware` answers "Permission denied" (in the language of the account) and the next rebuild stops on the leftover folder.
 **Cause:** the build ran as root inside the container with a bind mount.
 **Fix:** remove such a folder with a container that mounts its parent (`docker run --rm -v WORK:/w IMAGE rm -rf /w/rebuild-hardware`) and let the rebuild script do that itself.
 **How found:** the rebuild's own error lines.
@@ -155,7 +155,7 @@ A build tree commit that is amended afterwards makes the record name a commit no
 ## Trap: Hardware Setup rows run the maker's maintainer script on the host's devices
 
 **Symptom:** the maker's `postinst` runs `udevadm trigger --subsystem-match=hidraw` and fails with "Failed to write 'change' to /sys/devices/.../hidraw1/uevent: Read-only file system" inside the container, and the install ends half-configured; before that it fails with "Failed to connect to udev via varlink" because no udevd runs.
-**Cause:** a container sees the host's `/sys`; `trigger` addresses the host's real devices (a USB device of the station, in the lane's case), which a lane must not touch.
+**Cause:** a container sees the host's `/sys`; `trigger` addresses the host's real devices (a USB device of the machine that runs the container), which a lane must not touch.
 **Fix:** start `systemd-journald` and a private `systemd-udevd --daemon` (the problems engine writes to the journal; the postinst reloads rules), and replace `udevadm` in the rig with a shim that does nothing for `trigger` and passes everything else to the real binary kept under another name. The shim's copy of the real binary must not be copied again at the next start (a committed image then holds the shim as "the real one" and the daemon loops forever).
 **How found:** the postinst's error text; a row that hung for six minutes with `ps` showing the shim running as the daemon.
 
@@ -165,3 +165,66 @@ A build tree commit that is amended afterwards makes the record name a commit no
 **Cause:** the row must begin from the problem state the no-network row left, not from a fresh container.
 **Fix:** `docker commit` the container of the no-network row and start the next row from that image; assert the problem is kept before the run and gone after.
 **How found:** writing the assertion that the problem exists first.
+
+## Trap: a named pipe where the downloaded package should be holds root's install
+
+**Symptom:** the install never ends and nothing is said; `ps` shows root's process in `open` of a file under the reader's folder.
+**Cause:** the account that reads the network owns its folder and can leave a FIFO named `openlogi-v...deb`; root's `open(path)` for reading blocks until a writer comes (`O_NOFOLLOW` alone does not help; a symbolic link answers `ELOOP`, uncaught, instead of the entry's sentence).
+**Fix:** `os.open(path, O_RDONLY | O_NOFOLLOW | O_NONBLOCK)` inside `try/except OSError` (the entry's "could not be verified" sentence), `os.fstat(...)` and `S_ISREG`, then `read(size + 1)`. The test puts a FIFO and a link in the place of the package under a `SIGALRM` guard of ten seconds, so that a regression fails the test and does not hang it.
+**How found:** the review asked what stands where the package should be; the first run of the new test without the change hung until its guard ("still waiting after 10 s") and the link test died on the uncaught `OSError`.
+
+## Trap: a test that looks at the assembled copy proves nothing about the source
+
+**Symptom:** a test of "the card is in both page trees" passed with the card removed from the pages.
+**Cause:** the test built an assembled temporary copy of the app center and looked for the page trees beside it; the folder was not there, the loop had nothing to read and no assertion ran.
+**Fix:** one module variable names the unassembled source (`ORIGINAL`), the test asserts the pages exist before it reads them, and a mutated copy of the source (the card cell deleted, then moved after the table body) is run once to see the test fail; keep the failing output.
+**How found:** the reviewer read the test, not its result; the first mutated copy still passed.
+
+## Trap: a test of "nothing is written" that greps for the values it asserts
+
+**Symptom:** the "no pin" test could not fail and the report said it proved the absence.
+**Cause:** the grep for the old release's version, size and hash found only the test's own assertions, and compared nothing about the next release.
+**Fix:** the rule above (patterns, not values, over the row, the class, the code and every language), with a control and a mutated source (see the section on the rule). A report sentence that says a test "fails without the change" is checked against a kept failing output.
+**How found:** the review of the report's sentence against the test.
+
+## Trap: a new sentence in the app center's English file only fails the entries suite
+
+**Symptom:** `tests/entries.py` fails on `test_catalogues` ("Items in the second set but not the first": the new keys, naming the first language file that lacks them).
+**Cause:** the ten required languages (en, pl, pt_BR, fr, de, es, ja, ko, zh_CN, zh_TW) must hold every key of English; the eleven older page languages may lack a key and read English. A lane that is told not to translate still has to put the key in the nine files.
+**Fix:** the English sentence as a placeholder in the nine files, listed in the hand-back for the translators; run the whole set of suites (not one file) after a language change.
+**How found:** the whole run, after the first suite of the change had passed.
+
+## Trap: Hardware Setup Depends on the app center that already Depends on Hardware Setup
+
+**Symptom:** removing Stereo APTus (a person's right) takes Hardware Setup with it, or apt reports a loop when both are installed together.
+**Cause:** the app center's control file names `sparky-stereo-hardware` in `Depends`; the first draft of the Logitech step added the app center to Hardware Setup's `Depends` as well.
+**Fix:** Hardware Setup `Recommends` the app center and `Breaks` its versions without the entry (`sparky-aptus-stereo-appcenter (<< 0.1.29)`); without the app center the plan's line is kept as a problem that says to install Stereo APTus (its own sentence, not the failed-install sentence). The proof is apt's own: `apt-get -s remove sparky-aptus-stereo-appcenter` lists that package alone, and the upgrade from the published round lists two `Inst` lines and no `Remv`.
+**How found:** the review read both control files; the removal simulation was the check that the fix held.
+
+## Trap: a kept problem outlives the plan that made it
+
+**Symptom:** a notice "OpenLogi could not be installed" stays in the problems list after the person installed OpenLogi from the app center's own button, unplugged the device, or installed Solaar.
+**Cause:** the problem is kept by the step that failed, and cleared only when that step runs again and succeeds; a plan that no longer has the step never runs it.
+**Fix:** after the entries are applied, a kept `plan-ID` problem of an entry the plan does not carry is cleared (`sparky-stereo-problems list`, then `clear`), and the clearing is said in the log. One row per way it goes stale (installed by the button, device gone, Solaar there).
+**How found:** the review asked what clears it; the row with the problem pre-kept failed on the unchanged package.
+
+## Trap: a message printed with printf and more arguments than places
+
+**Symptom:** the held-download problem showed its sentence twice, the second time with the next argument in it.
+**Cause:** the problems engine's `render_message` calls `printf "$text\n" "$@"`; bash reuses the template while arguments remain.
+**Fix:** hand each message exactly as many arguments as it has `%s` (the language test counts them: every language holds the same count as English), and put the text that varies (the size sentence read from the entry) in one argument.
+**How found:** the first run of the held row printed the sentence twice.
+
+## Trap: a metered row needs a busctl in place of the real one, for every program of the run
+
+**Symptom:** a row that puts a `busctl` shim first in `PATH` still sees the real answer in the app center's action.
+**Cause:** the action sets its own `PATH` (`/usr/sbin:/usr/bin:/sbin:/bin`) before it asks NetworkManager.
+**Fix:** replace `/usr/bin/busctl` itself in the rig (keep the real one as `busctl.real`): `u 1` for metered, `u 2` for not, a failing script for "NetworkManager does not answer"; three rows and the run's log lines (held with its size; goes on; says it could not tell and goes on).
+**How found:** the first "not metered" row still printed the unreadable-state sentence.
+
+## Trap: the plan window's language is the system's, not the session's
+
+**Symptom:** a window built by the root run shows Portuguese for a person whose session is Portuguese, or English for a system set to English, whichever the code read.
+**Cause:** the window is drawn by the program run as root through the menu (`remsu`); it reads `/etc/default/locale` the way the SparkyLinux scripts do, and the person's session language is not visible to it. The size sentence from `actions/entry size` has to be asked in the same language (`LC_ALL=<code>.UTF-8 LANGUAGE=`).
+**Fix:** one function (`window_language`) gives the code for both the window's strings and the entry's sentence; rows for en, pt_BR, a language without a window file (pt_PT: English) and a system/session pair that differ.
+**How found:** the review asked which language source the note used; the code had two.

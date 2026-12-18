@@ -262,7 +262,7 @@ That digest is v5.6.0 (the registry `gcr.io/openssf/scorecard`, which older inst
 A score is a measurement of the repository, not a gate: some checks (required reviews, signed releases, branch protection) change how people work, and those are Daniel's to switch on.
 On a fork, Scorecard mostly measures upstream's code and settings, so a fork's low score is not ours to fix.
 
-For an unmodified vendor release with minisign signatures, [vendor-signed download entries](references/vendor-signed-download-entry.md) records the pinned key, release verification, refusal requirements and the stale local-branch trap.
+For an unmodified vendor release with minisign signatures, [vendor-signed download entries](references/vendor-signed-download-entry.md) records the maker's key as the trust anchor, the release verified by signature without a version pin, refusal requirements, and the traps: the stale local branch, an accepted branch carried onto a moved master, the builder image, an incomplete build record.
 For a blank task bar or launcher icon, check [installed application artwork](references/application-icons.md) against the actual theme index and all three visible icon locations.
 
 ## Proof before shipping

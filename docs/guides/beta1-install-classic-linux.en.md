@@ -279,7 +279,7 @@ Close them when you have read them.
 
 ### Where the 3D formats are
 
-Open System Settings, Display Configuration (or right-click the desktop and choose Configure Display Settings).
+Open System Settings, Display Configuration (or right-click the desktop and choose Display Configuration).
 Each screen has two switches, both off by default:
 
 - Anaglyph: red and cyan, for any screen and a pair of anaglyph glasses.
@@ -312,7 +312,7 @@ A display that announces its own [HDMI®](https://www.hdmi.org/resource/brand) 3
 They are never chosen automatically; choosing one switches the display to 3D by itself.
 The virtual machines of the tests have no such display, so these entries are not in the screenshots.
 
-Every change asks "Keep display configuration?" and goes back by itself after 10 seconds unless you click Keep.
+Every change asks "Keep display configuration?" and goes back by itself after 15 seconds unless you click Keep.
 
 ### Two screens as one 3D pair
 
@@ -362,7 +362,7 @@ Each partition had its reasons, and each reason has a newer answer:
 | `/tmp` with its own size limit | In beta 1, `/tmp` is a folder on the root file system; `sudo systemctl enable tmp.mount` makes it a memory file system (tmpfs) from the next start, limited to half the RAM and empty at every start. |
 | `/home` kept across reinstalls | Still a valid choice; the installer's manual partitioning creates it (below). |
 | Quotas per folder | ext4 project quotas limit a folder tree without its own partition. |
-| swap partition | Optional; Sparky Stereo OS sets up compressed swap in memory (zram) by itself where it helps: with 8 GB of RAM or less, or on slow storage. |
+| swap partition | Optional; a swap area the installer creates stays off and is switched on only when memory runs low (the Cushion Swap File), and hibernation needs it to be at least as large as the RAM. Sparky Stereo OS sets up no compressed swap in memory (zram); Stereo APTus installs it if you want it. |
 
 Windows does it the same way: one C: partition for the system, the programs and the users, next to a few small hidden partitions (the EFI system partition, the Microsoft reserved partition, the recovery partition).
 Sparky Stereo OS joins that layout with one partition of its own and shares the EFI system partition with Windows.

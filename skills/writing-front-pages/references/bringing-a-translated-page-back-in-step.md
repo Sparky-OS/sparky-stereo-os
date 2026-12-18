@@ -84,7 +84,280 @@ Compare in this order, from cheapest mechanical signal to sentence-by-sentence m
   **Fix:** A proposal about an interface word is checked against the program's own translation before it is applied, whoever makes it.
   **How it was found:** `catalogue-terms.py` for KDE's words and Rufus's `rufus.loc` for its buttons.
 
+- **Symptom:** A drift list written in an earlier round flags items that are already fixed in the current input tree, or flags intentional language-specific adaptations as errors.
+  **Cause:** A later commit already fixed structural items (such as the 10-language bar and explicit `<a id>` anchors), and some differences exist on purpose for that language (a German live boot entry `live, Deutsch`, German installer screenshots, or a Portuguese quick start pointing at an existing Portuguese guide).
+  **Fix:** Diff each item of the earlier drift list against today's input file before editing, and separate real drift from intentional language-specific adaptations before patching.
+  **How it was found:** Comparing the earlier drift list line by line against `docs/guides/try-on-windows.{de,pt-BR}.md` at `main` `34608bb5`.
+
+- **Symptom:** A page tells the reader to right-click the desktop and choose "Configure Display Settings", and its German translation calls that entry "Anzeige einrichten"; the menu itself says "Display Configuration" ("Anzeige-Einrichtung").
+  **Cause:** Two components lead to the same page under different names. The desktop's right-click entry is `Display Configuration`, in `plasma_containmentactions_contextmenu` (plasma-workspace, `containmentactions/contextmenu/menu.cpp`). `Configure Display Settings…`, with the ellipsis character, is the button of the display applet in the system tray (`plasma_applet_org.kde.kscreen`). The English page had the applet's name for the menu entry, so every translation looked that name up and found a real catalogue word for the wrong control.
+  **Fix:** Before a label is looked up, find which component draws the control (search the source for the action) and take the msgid from that component's catalogue; a hit in some catalogue only proves the string exists somewhere. Correct the English page first, then every language from the same catalogue. To query the applet's string, type the ellipsis exactly or search the `.mo` by substring.
+  **How it was found:** A second reader read `menu.cpp` and the strings of the installed `org.kde.contextmenu.so`; KDE's source at the tags v6.0.0 and v6.4.0 showed when the entry was renamed. The translating lane had met both strings in the catalogues and taken the applet's.
+
+- **Symptom:** Every language of a page says a display change goes back "after ten seconds"; a person waits the ten seconds and the screen stays wrong for five more.
+  **Cause:** The number was written from recall in the English page and translated faithfully ten times. KScreen's `kcm/ui/main.qml` has `revertCountdown: 15`, at Plasma 6.0 already.
+  **Fix:** A number a page states about a program (a wait, a count, a size) is read at that program's source or measured, in the English first. No check that compares the translations with the English can see this fault, because they all agree.
+  **How it was found:** The same reader read the published source tarball of the edition's KScreen.
+
+- **Symptom:** A drift list written in an earlier round flags items that are already fixed in the current input tree, or flags intentional language-specific adaptations as errors.
+  **Cause:** A later commit already fixed structural items (such as the 10-language bar and explicit `<a id>` anchors), and some differences exist on purpose for that language (a German live boot entry `live, Deutsch`, German installer screenshots, or a Portuguese quick start pointing at an existing Portuguese guide).
+  **Fix:** Diff each item of the earlier drift list against today's input file before editing, and separate real drift from intentional language-specific adaptations before patching.
+  **How it was found:** Comparing `input/DRIFT-quick-starts-de-pt-BR.md` line by line against `input/pages/docs/guides/try-on-windows.{de,pt-BR}.md` at `main` `34608bb5`.
+
+- **Symptom:** Searching installed KDE catalogues with `catalogue-terms.py LANG 'Configure Display Settings'` returns nothing, even though the desktop right-click menu is translated on screen.
+  **Cause:** The real msgid in `plasma_applet_org.kde.kscreen.mo` ends with a Unicode horizontal ellipsis (`Configure Display Settings…`), while `plasma_containmentactions_contextmenu.mo` carries `Display Configuration` (a different string).
+  **Fix:** Query with the exact ellipsis (`'Configure Display Settings…'`) or inspect the domain's `.mo` catalog by substring (`plasma_applet_org.kde.kscreen`, `kcm_kscreen`, `kcm_kwinstereodepth`, `plasma-welcome`, `systemsettings`) before assuming a string is untranslated or guessing its wording.
+  **How it was found:** Inspecting `/usr/share/locale/{de,pt_BR,es}/LC_MESSAGES/plasma_applet_org.kde.kscreen.mo` while bringing `try-on-windows.{de,pt-BR}.md` and `beta1-install-classic-linux.pt-BR.md` into step.
+
+## Translating a long step-by-step guide
+
+A 500-line install guide mixes prose, safety steps, shell commands, Mermaid diagrams, tables of UI labels, and dozens of screenshots. Work in this order:
+
+1. **Inventory the structure of the English source before writing a sentence.**
+   Extract every heading and its GitHub slug, every fenced code block, every inline backtick span, every image path, every link, and every number.
+   Count them per section so you have a mechanical baseline to check against after translating.
+2. **Build the interface-term glossary first, by source priority.**
+   - First: the desktop's and edition's own installed `.mo` catalogues (`kcm_kscreen`, `kcm_kwinstereodepth`, `plasma_applet_org.kde.kscreen`, `plasma_containmentactions_contextmenu`, `plasma_shell_org.kde.plasma.desktop`, `plasma-welcome`, `systemsettings`, `sparky-stereo-welcome`). Check exact 3D format names too (`checkerboard` is `tabuleiro de xadrez` in `pt_BR`, not `xadrez`).
+   - Second: vendor support pages in that language (Microsoft's localised page, saved beside the work) for Windows features, page titles, and verbatim quotations.
+   - Third: existing translated pages of the same edition (`README.<LANG>.md`, `docs/edition-in-detail.<LANG>.md`, `try-on-windows.<LANG>.md`, `beta1-dev-kit.<LANG>.md`). Where an existing page disagrees with the installed KDE catalogue (for example `Central de Boas-vindas` vs KDE's `Centro de boas vindas`), follow the catalogue and record the mismatch in `DOUBTS.md`.
+   - Fourth: unverified third-party UI strings (Rufus, Ventoy, Calamares when its `.qm` is not installed, Windows Control Panel dialogs not fetched from Microsoft). Keep the on-screen English label first, put the translated meaning in brackets, and list every unverified term in `DOUBTS.md`.
+3. **Preserve every stable anchor and link rule.**
+   - Place `<a id="english-slug"></a>` directly above every translated H2/H3/H4 heading whose slug differs from English; omit a duplicate `<a id>` above a heading whose name is identical to English (such as `### Ventoy`, which already generates `#ventoy`).
+   - Point every same-page link (including the Contents table) at the English `<a id>` slugs, not translated heading slugs.
+   - Point links to other edition pages at the translated page where one exists in the repository, and at the English page otherwise; swap the beta-tester issue link to that language's tester thread.
+   - Reuse the English screenshots when no screenshots exist in the target language; never borrow another translation's localised screenshots (`de-*`).
+4. **Translate safety sections whole and exact, and keep source fidelity.**
+   BitLocker recovery key, Secure Boot, MOK enrolment, and disk partitioning steps keep every warning, timeout, command, and fingerprint verbatim.
+   If the English source still describes an older image behaviour (such as beta 1's automatic zram row after a later policy change), translate the English faithfully as it stands and flag the source row in your report rather than silently diverging from the English.
+5. **Check Mermaid diagrams, code blocks, numbers, dashes and neutral address by script.**
+   - Keep Mermaid node IDs ASCII and quote any translated label that contains parentheses, colons, or accents (`FW["Firmware com Secure Boot"]`).
+   - Strip fenced code blocks before comparing inline backticks so fenced blocks do not break backtick pairing in the diff script.
+   - Compare section-by-section non-blank line counts, non-Mermaid code blocks (byte for byte), inline backtick lists, image lists, number counts (accounting only for intentional changes like the tester issue number or a digit repeated inside a translated UI gloss such as `"View key 0" (Ver chave 0)`), and em/en dashes (`[—–]`).
+   - In languages with grammatical gender (such as Brazilian Portuguese), grep for gendered reader adjectives (`mesmo`, `conectado`, `pronto`, `seguro`, `obrigado`) and keep the address neutral (`você`).
+
+### Traps specific to long guides
+
+- **Symptom:** A regex extracting `` `...` `` inline code spans across a long guide reports bogus differences in every section with a fenced code block.
+  **Cause:** A naive `` `[^`]+` `` regex matches across triple-backtick fences (` ``` `) and treats the prose between two fences as inline code.
+  **Fix:** Remove fenced blocks (`re.sub(r'```.*?```', '', text, flags=re.S)`) first, compare non-Mermaid fenced blocks byte for byte, and only then extract single-line inline spans `` `([^`\n]+)` ``.
+  **How it was found:** Running the first structural diff between `beta1-install-classic-linux.en.md` and `beta1-install-classic-linux.de.md`.
+
+- **Symptom:** A translated long guide carries a translator disclaimer at the bottom or extra notes inside installer tables that the English source does not have.
+  **Cause:** During the initial translation of a long guide, the translator added explanatory notes for localised screenshots (such as a misleading German Calamares string) and a draft disclaimer at the end, which later drifted against the "no sentence of your own" rule.
+  **Fix:** Keep all translation caveats and uncertainties in `DOUBTS.md` and the hand-back report, never inside the published Markdown page; if a localised screenshot genuinely needs an explanation, track it explicitly in the drift list so a reviewer decides whether to fold it into the English source too.
+  **How it was found:** Section-by-section line-count and prose audit of `beta1-install-classic-linux.de.md` against `beta1-install-classic-linux.en.md`.
+
+- **Symptom:** `kcm_kscreen.mo` uses a longer or more specific term than a translator's guess (`tabuleiro de xadrez` instead of `xadrez` for `checkerboard`; `Configuração com espelho` instead of `montagem com espelho` for `Mirror rig`).
+  **Cause:** `catalogue-terms.py` matches exact msgids, so a format word that appears only inside parameterized strings (`%1 (3D checkerboard, left eye first)`) returns nothing when queried as bare `checkerboard`.
+  **Fix:** Search the domain's `.mo` file by case-insensitive substring in addition to exact-msgid lookup so parameterized 3D mode strings are found.
+  **How it was found:** Substring inspection of `/usr/share/locale/pt_BR/LC_MESSAGES/kcm_kscreen.mo` during the second-pass review of `beta1-install-classic-linux.pt-BR.md`.
+
+## Reading another model's translation as the second model
+
+When another partner already translated a long guide and your task is a full second-model reading, you extend and correct that page rather than translating it again.
+Work in this order:
+
+1. **Map inbound links before renaming any heading.**
+   Search the whole documentation tree for links pointing to the translated file with a fragment (`FILE.LANG.md#...`).
+   Sibling pages outside your task scope may still link to a translated heading slug; if fixing an interface label in a heading changes that slug, keep an explicit `<a id="old-translated-slug"></a>` beside the English `<a id>` so inbound links keep resolving until the sibling page is updated.
+2. **Verify every interface label at its program's own source file first, by component.**
+   - Third-party tools: read the program's own translation file (Rufus `rufus.loc`, remembering `b "en-US"` inheritance when a key is omitted in the target language; Ventoy `languages.json`; Calamares `calamares_<lang>.ts`).
+   - KDE and the edition: query the installed `.mo` catalogues under `/usr/share/locale/<lang>/LC_MESSAGES/`, `.qm` files (`/usr/lib/qt6/bin/lconvert -if qm -of po`), `.desktop` files (`Name[<lang>]=`), and Qt plugin metadata (`qtplugininfo6 -f full .../kcm_*.so`) for the exact component that draws the control.
+   - Screenshots: open the localised screenshots shipped with the guide (`de-installer-*.jpg`, `boot-menu-uefi.jpg`, `display-settings.jpg`) to confirm exact on-screen punctuation, ellipsis, and which strings were untranslated in that release.
+   - Windows: verify against saved vendor pages in that language; leave any unverified Windows label as written and record it in `DOUBTS.md`.
+3. **Run the mechanical structural diff before reading prose.**
+   Compare fenced code blocks (byte for byte for non-Mermaid blocks), inline backtick spans after stripping fences, heading levels, explicit `<a id>` sets and duplicates, same-page link targets, external URLs, image counts, numbers, and em/en dashes.
+4. **Read sentence by sentence in a single structured table (`READING.md`).**
+   Record every omission, addition, meaning shift, interface label (whether it matches or differs), grammar or orthography error, address shift (for example German `Sie` mixed with impersonal infinitives or `Wer ...` inside numbered steps), and terminology inconsistency against sibling pages of the edition (for example `hohe Farbtiefe` vs `erhöhte Farbtiefe`).
+   Check safety steps word for word: watch for dropped actions (`and repeat`) and added softening words (`einfach`, `also`).
+   Keep intentional language-specific additions whose facts verify (such as notes explaining English-only firmware screens or a misleading localised installer string), and remove translator disclaimers.
+5. **Check the English source against the same program files.**
+   Whenever a program's own file or screenshot contradicts a fact stated in the English page, do not silently diverge in the translation; log the English file, line, and contradicting source in `ENGLISH-FAULTS.md`.
+6. **Inspect your own zero-context diff and rerun both structural invariants and the form check.**
+   A full-file rewrite can introduce a one-letter typo on an untouched line; reading `diff -U0` line by line catches it before hand-back.
+
+### Traps when reading another model's translation
+
+- **Symptom:** Correcting a heading from a translator's guess (`### Rufus im DD-Abbild-Modus`) to the program's real German term (`### Rufus im DD-Image-Modus`) breaks the link checker on an untouched sibling page.
+  **Cause:** `try-on-windows.de.md` (outside the task's write scope) linked to `#rufus-im-dd-abbild-modus` instead of the stable English `<a id="rufus-in-dd-image-mode"></a>`.
+  **Fix:** Search all pages for inbound `#fragment` links before editing any heading; when a heading must change and its caller is out of scope, place `<a id="old-slug"></a>` beside the English `<a id>` and list the sibling page as a follow-up in `DOUBTS.md`.
+  **How it was found:** Grepping `input/pages/` for `beta1-install-classic-linux.de.md#` before editing heading line 100.
+
+- **Symptom:** A German translation writes `DD-Abbild-Modus`, `ISO-Abbild-Modus`, `Willkommenscenter`, and `Rechnername ... Ziffern`, and all four sound like natural German prose.
+  **Cause:** Fluent translation from English prose rather than from each program's own translation file. Rufus's `de-DE` section in `rufus.loc` uses `DD-Image` (`MSG_095`) and `ISO-Image` (`MSG_036`), producing `Im DD-Image-Modus schreiben` (`MSG_277`); KDE's `plasma-welcome.mo` and `org.kde.plasma-welcome.desktop` call Welcome Center `Begrüßungsassistent`; Calamares's `calamares_de.ts` calls the host field `Computername` (`Page_UserSetup`) and validates it with `Es sind nur Buchstaben, Zahlen, Unter- und Bindestriche erlaubt.` (`Config.cpp:317`).
+  **Fix:** Never accept a natural-sounding UI term on sight during a second reading; look up every single UI noun and message in its owning `.loc`, `.json`, `.ts`, `.mo`, `.qm`, `.desktop`, or plugin metadata file.
+  **How it was found:** Automated extraction across `rufus-en-US-and-de-DE.loc`, `ventoy-english-and-german.json`, `calamares_de.ts`, `/usr/share/locale/de/LC_MESSAGES/*.mo`, and `/usr/share/applications/*.desktop`.
+
+- **Symptom:** Searching `kcm_kwinstereodepth.so` with `strings` or `readelf -p .qtmetadata` returns nothing for the German page title of `3D Depth`.
+  **Cause:** Qt 6 stores plugin metadata as CBOR and the section name differs from older Qt 5 layouts.
+  **Fix:** Query the plugin directly with `qtplugininfo6 -f full /usr/lib/x86_64-linux-gnu/qt6/plugins/plasma/kcms/systemsettings/kcm_*.so`, which prints the decoded JSON including `Name[de]` (`3D-Tiefe`, `Anzeige-Einrichtung`).
+  **How it was found:** Running `readelf -p .qtmetadata` (no such section) and switching to `qtplugininfo6 -f full`.
+
+- **Symptom:** A translator's note quoting a German installer summary line (`Erstelle fat32 Partition /dev/vda1 mit Einhängepunkt /boot/efi`) misses its trailing ellipsis (`...`).
+  **Cause:** The line was transcribed loosely instead of read from `calamares_de.ts` (`FillGlobalStorageJob.cpp:280`: `'Erstelle %3 Partition <strong>%1</strong> mit Einhängepunkt <strong>%2</strong>%4...'`) and the actual screenshot (`de-installer-summary.jpg`).
+  **Fix:** Check every quoted on-screen string against both the `.ts`/`.mo` catalogue and the screenshot that accompanies that step.
+  **How it was found:** Comparing `calamares_de.ts` line 1772 with `images/beta1/de-installer-summary.jpg`.
+
+- **Symptom:** A key-enrolment safety step reads smoothly in German (`starten Sie den Stick einfach noch einmal`), yet weakens the English instruction (`start the stick again and repeat`).
+  **Cause:** An earlier translator dropped the second verb (`and repeat`) and inserted a colloquial filler (`einfach`), and the same pattern appeared in numbered lists switching between `Sie`, `Wer ...`, and infinitives (`also nicht wählen`).
+  **Fix:** Compare every safety sentence clause by clause against the English for dropped verbs and inserted softeners (`einfach`, `also`), and grep for `Wer `, `man `, and numbered list lines (`^\d+\.`) to enforce uniform `Sie` address in user actions.
+  **How it was found:** Line-by-line safety and address audit of `beta1-install-classic-linux.de.md` against `beta1-install-classic-linux.en.md`.
+
+## Translating a guide for a program that carries its own catalogue
+
+When a program embeds its own multi-language message headers (for example `SS_MSG(id, EN("..."), DE("..."), ...)` tables in C++ source headers) rather than system `.mo` files, translate a user guide in this order:
+
+1. **Extract and look up every UI string before writing a sentence.**
+   List every bold control name, menu path piece (` > `), composed label (`Name (id)`), status substring, and dropdown value in the English source, and query the program's catalogue first (using a small lookup script rather than loading multi-megabyte headers into context).
+   Never translate an interface label from recall, even when the English looks like an ordinary word (`native`, `Blend`, `MoGe-2 base`, `Pen`, `Propagate`).
+2. **Disambiguate duplicate English texts by component file and message id.**
+   When the same English text appears more than once in the catalogue with different translations (such as `Play`, `Pause`, `Browse...`, `Frames`, `Features`, `Render`, `Stop`), match the file and id prefix to the exact screen the sentence describes (`SourcePreview.h:pause` on the video trimmer vs `Gui.h:pause` on the trainer; `Dataset.h:view_frames` on the preview tab bar vs `Dataset.h:step_frames`).
+   Record every multi-hit choice in `CHOICES.md` (English string, chosen `file:id`, and screen reason) and check that the translated file contains the chosen id's exact string, not merely any hit with the same English.
+3. **Check composed strings and dropdown formatting comments in the headers.**
+   Read the lookup tables and comments beside preset and choice definitions, not only the string literals:
+   - Presets composed as `Name (id)` take the localized `Name` from the table and keep the CLI/config `id` verbatim.
+   - Dropdown values that map to config keys (`choice_basic`, `choice_off`, `choice_mild`) may be rendered by the GUI as `"<translation> (<value>)"` while identifiers (`3dgs`, `fps`, `px`, `PSNR`, `SSIM`) stay untranslated; read the header's own rule before deciding whether to translate a backticked value.
+   - When an English acronym inside a UI label (`OOM risk`) is expanded into plain local words by the target catalogue (`Riesgo de falta de memoria`, `Risque de saturation`), do not leave a parenthetical explaining an English acronym that never appears on that screen.
+4. **Handle a required language the program lacks without inventing fake UI labels.**
+   Verify the program's language table (`Languages.h` or equivalent).
+   If a required edition language is absent (so the program shows English in that locale), keep every control name and program value in English exactly as the screen shows it, add one plain sentence near the top stating that the program's interface is in English, and optionally put a short native gloss in brackets on a control's first appearance.
+5. **Preserve catalogue quirks in the guide and report them separately.**
+   If the program's own catalogue has an inconsistency (such as `360 camera` translated differently on two screens, or a Portuguese catalogue mixing `Câmara` and `Câmera`), write what the program actually shows so the reader can find the button, and record the catalogue fault in `DOUBTS.md` rather than silently fixing it in the guide.
+6. **Keep photography and domain prose idiomatic, and verify structure mechanically.**
+   Use the domain's real menu and magazine terms (for example German `kurze Verschlusszeit`, not `schnelle Verschlusszeit`; Polish `krótki czas naświetlania`; Traditional Chinese `動態模糊`), avoid mid-sentence em/en dashes, keep one sentence per line, and run both the lane's form checker and a stricter check against the chosen screen-specific message ids before hand-back.
+
+### Traps when translating against a program's own catalogue
+
+- **Symptom:** The form checker passes, yet the guide names the wrong button text on screen (for example Spanish `Pausar` on the video trimmer when the trimmer shows `Pausa`, or Chinese `帧` on a preview tab that shows `画面`).
+  **Cause:** A generic checker accepts any catalogue entry matching the English string; when an English word appears in multiple headers with different translations, picking the first lookup hit puts another screen's translation into the guide.
+  **Fix:** Resolve every multi-hit English string by its header and id prefix (`SourcePreview.h`, `Dataset.h:view_*`, `Gui.h:opt_*`, `Gui.h:compare_pane_*`), split occurrences that belong to different screens, and run a second check against the exact chosen `file:id` table.
+  **How it was found:** Auditing all 110 exact-match bold strings in the Spirula Studio capture guide against `input/catalog/*.h`, which turned up 19 English strings with differing translations across headers (including `Pause` on two different screens).
+
+- **Symptom:** A translated control name looks visually identical to the catalogue, yet the checker reports it missing.
+  **Cause:** Subtle punctuation differences inside the catalogue itself: Unicode ellipsis `…` vs ASCII `...`, German space before `…` (`Durchsuchen …` in `Dataset.h:browse`), and French mixing typographic apostrophe `’` (`Examples.h:example_train`, `Stereo.h:display_settings`) with ASCII `'` (`Gui.h:home_new_dataset`).
+  **Fix:** Generate a per-language verbatim lookup sheet straight from the headers with a script and copy every control string byte for byte rather than typing it manually.
+  **How it was found:** Inspecting `Dataset.h:browse`, `Examples.h:example_train`, and `Stereo.h:display_settings` in `input/catalog/` before drafting `guide.de.md` and `guide.fr.md`.
+
+- **Symptom:** The English guide refers to one preset name "on both screens" (`360 camera (360-camera)`), and translating it once leaves one of the two screens mismatched in six languages.
+  **Cause:** Both `Dataset.h:preset_ds_360` and `Train.h:preset_360_camera` share the English text `"360 camera"` and id `"360-camera"`, but translate differently in German, Japanese, Korean, Portuguese (`Câmara 360` vs `Câmera 360`), Simplified Chinese, and Traditional Chinese.
+  **Fix:** Look up composed preset names across every screen header that defines presets; where two screens disagree in a language, name both in the same clause and record the catalogue mismatch in `DOUBTS.md`.
+  **How it was found:** Querying `360 camera` across all headers in `input/catalog/` and inspecting `Dataset.h:kDatasetPresetText` alongside `Train.h:kPresetText`.
+
+- **Symptom:** A translator leaves backticked option values (`basic`, `off`, `mild`, `moderate`, `strong`) untranslated because they are code spans, or translates them without the English key and breaks CLI/config recognition.
+  **Cause:** Assuming backticks always mean untranslated identifiers without reading the catalogue header's comments. In Spirula Studio (`TrainFields.h:8662-8670`), ordinary-word choices have `choice_*` entries and render in the GUI as `"<translation> (<value>)"`, while identifiers like `3dgs` stay untranslated.
+  **Fix:** Search the catalogue for every backticked value and read the header comments around the choice lookup table; match the GUI's `"<translation> (<value>)"` format inside the single backtick span so the inline-code count stays unchanged and the reader sees what the dropdown shows.
+  **How it was found:** Reading `TrainFields.h` lines 8658-8700 and 9020-9048 while checking `basic`, `off`, `mild`, `moderate`, `strong`, and `point cloud median`.
+
+- **Symptom:** Adding inline native glosses in brackets for a language the program lacks introduces em dashes in the middle of a sentence or splits a CJK translation into two sentences on one line.
+  **Cause:** Drafting bracketed glosses quickly with em dash separators in Polish, and naturally splitting long English semicolon sentences into two shorter Japanese or Korean sentences without inserting a newline after `。` or `.`.
+  **Fix:** Run a mechanical audit after `check.py` for `[—–]` dashes and mid-line sentence endings (`。`, `다. `, `요. `, `. [A-Z]`) across all target files; replace dashes with colons or commas and place every sentence on its own line (indenting list continuations).
+  **How it was found:** Running a post-translation structural audit over all nine `out/guide.<LANG>.md` files, which caught 10 em dashes in `out/guide.pl.md`, 12 two-sentence lines in `out/guide.ja.md`, and 8 in `out/guide.ko.md`.
+
+- **Symptom:** The form check passes, yet a reader of the Korean or Chinese guide sees literal `**` around a control name or a list label.
+  **Cause:** CommonMark closes `**` only when the marker is right-flanking. A bold label that ends in a full-width colon and is followed directly by a character (`**简而言之：**在`), or a bold control name that ends in `…` or `)` and is followed directly by a Korean particle (`**찾아보기…**로`), cannot close. A check that looks for words with a pattern never renders, so it cannot see this.
+  **Fix:** Put the punctuation outside the bold (`**简而言之**：在`); in Korean put a noun after the control name (`**찾아보기…** 버튼으로`, `**파일 > 학습 재개…** 메뉴로`). Give every translation lane a render check beside the form check: [`tools/check-bold.py`](../../../tools/check-bold.py) parses each page whole as CommonMark and fails on any `**` left in the text (the whole page, never one line at a time: a bold part may run over two source lines, and a line-by-line check reported eight good Japanese paragraphs). The same trap, for an app's texts, is in [translating a SwiftUI app](../../upstream-outreach/references/translating-a-swiftui-app.md).
+  **How it was found:** One of two independent readers rendered the nine guides with markdown-it-py: 19 lines in Korean and both Chinese variants, none in Japanese or the European languages. The same check then found the fault in 104 places on nine published Chinese and Korean pages of the edition, confirmed in GitHub's own rendering of one of them; they were repaired by a script that asserts the text without its marks is unchanged, with `<strong>` where a Korean control name must keep its own ellipsis inside the bold before a particle.
+
+- **Symptom:** The catalogue cannot say whether a list on screen shows the translated word alone or `translation (value)`, and a comment in a header is the only lead.
+  **Cause:** How a control composes its text is in the code that draws it, not in the catalogue.
+  **Fix:** Read the drawing code for each kind of list the guide names. In Spirula Studio 2026.11.12 the training options compose `translation (value)` through one function (`choice_display`), the viewport's centre list shows the translation alone, and both preset pickers compose `Name (id)`, each from its own screen's table.
+  **How it was found:** Two readers read the published source beside the translator's list of doubts; the translator's reading was right in all three cases and had been marked as unverified, which is what made the check cheap.
+
+## Adding sentences to a message catalogue that is already translated
+
+When a program's catalogue (a JSON file per language, or a shell file of `LOCALnnn="text"` lines) gains new sentences beside translated ones, the new sentences take the neighbours' words; they do not bring fresh ones.
+
+1. **Count the neighbours' words before drafting.**
+   For each term of the batch (maker, release, signature, package, app center, Repair, the program's own name, metered connection, a closing sentence such as "Nothing was installed.") list every neighbour key that has it and count each rendering per language.
+   Take the most frequent one in that file, and write every split and every suspected neighbour fault into `DOUBTS.md`; the neighbours are not edited in the same task.
+2. **Keep the causes apart.**
+   Where the program tells failures apart (the checker could not run, the download could not be read, the package is not what its maker published), each sentence keeps its own boundary: "this says nothing about the package" never becomes "the download may be damaged", and "do not install it" is never softened.
+3. **Two English words, one word in the language.**
+   Where "release" and "version" are the same word (`Version`, `versión`, `versão`, `版本`), a sentence that sets one against the other takes the file's second word for the release, the one a neighbour already uses for that noun, and the choice goes into `DOUBTS.md`.
+4. **A shell catalogue line is shell.**
+   No ASCII `"`, `$`, backtick or backslash inside the text beyond what the English line itself carries (a command ending in `\"\"` keeps it byte for byte), the same number of `%s` as the English, and every file passes `bash -n` and is sourced once.
+5. **Each placeholder as often as the English has it,** and a pronoun the English uses for two things in one sentence is replaced by the two nouns.
+
+### Traps when adding sentences to a translated catalogue
+
+- **Symptom:** the form check refuses a correct Chinese sentence with "the fixed name 'Logitech' is gone".
+  **Cause:** the check's list of names that stay as written was one list for every language, and the Chinese neighbours write that brand in Chinese characters (罗技, 羅技).
+  **Fix:** before a name goes on the list, grep it in every language's neighbour file; a name the neighbours localise gets its per-language form in the check.
+  **How it was found:** the translator listed the neighbours as suspected errors; two readers read the neighbours by number and found the rule wrong, not the files.
+- **Symptom:** "1 packages" in four languages.
+  **Cause:** the English hard-codes a plural beside a count that can be 1, and the translations follow it.
+  **Fix:** the count-neutral form in every language, the English included ("packages: {count}"); Polish needed it anyway.
+  **How it was found:** a reader asked what the count can be, and the source answers `len(found['packages'])`.
+- **Symptom:** "not listed exactly once" reads as "listed more than once" or "only once is it not listed" in Japanese and Korean, and "a 64-digit checksum" reads as "a 64-bit checksum" in Simplified Chinese.
+  **Cause:** a negation over "exactly once" changes scope in those languages, and 位 is both "digit" and "bit".
+  **Fix:** turn the sentence round ("the entry for the file is not exactly one") and say "hexadecimal digits" in the English too.
+  **How it was found:** the second of two independent readers; the first had kept the structure.
+- **Symptom:** a translated sentence shows English words inside it.
+  **Cause:** the program builds a part of the sentence itself in English (two names joined by " or ", a stand-in such as "no address") and hands it to the translated sentence as a placeholder.
+  **Fix:** in the program: each such part is a catalogue sentence of its own.
+  **How it was found:** a reader followed each placeholder to the line that fills it.
+
+## Bringing a translated catalogue to one voice
+
+After several batches by several hands, one window can show two words for the same thing and two forms of address.
+This pass changes only the chosen word, the form of address and the grammar that follows from them.
+
+1. **Map every term to its English key before counting.**
+   A split is a fault only where the English uses one word.
+   Where the English itself has two (`exit` and `exit status`, `maker` and `vendor`, `release` and `version`, `build` and `release`, `home folder` and `folder`), the language keeps two.
+2. **Choose in a fixed order.**
+   Two English words keep two words; then the desktop's own word, quoted by line from its installed catalogue (`msgunfmt` of the `.mo` files); then the more frequent rendering in our files.
+   The form of address follows the desktop's catalogue by count (`Sie`, `usted`, `vous`, `-십시오`, `您`).
+3. **Read every line the desktop has for the term, not the first hit.**
+   A catalogue can carry a mistranslation or a typo on one line and the right word on its neighbours.
+   Where the desktop itself is split, the count in our own files decides.
+4. **Write only the changed sentences,** each whole, and a table of terms per language with the count and the line behind each choice.
+5. **Follow the chosen word through the sentence:** the article in front of it, its case after a verb or a preposition, and every participle that agrees with a subject whose gender changed.
+6. **The program's own name is checked at its launcher too.**
+   The `Name[xx]` of the program's `.desktop` file, the window title and the sentences that tell the person to open it say the same words.
+7. **Give the second readers a sheet per language** with the English, the old and the new sentence of every change; a reader of 138 changed sentences finds a stray edit in a diff, not in a file.
+8. **Keep what was not changed on a list:** suspected meaning faults, unclear English and splits outside the term list go into `DOUBTS.md` for a later pass.
+
+### Traps when bringing a catalogue to one voice
+
+- **Symptom:** the form check refuses to translate the program's own untranslated name, to lower a capital or to replace a loanword ("the name 'Hardware' was in the sentence and is gone").
+  **Cause:** the check protected every ASCII word that the English and the old translation shared, so an untranslated title or a borrowed word counted as a fixed name.
+  **Fix:** protect only technical tokens (a word with a digit, a dot, a slash or an inner dash: commands, packages, paths, files); the translator keeps the input on a refused line and reports the rule.
+  **How it was found:** the translator stopped on 33 lines in three languages and named the rule instead of bending the text.
+- **Symptom:** ten French lines read "relancez Configuration du matériel".
+  **Cause:** the pass capitalised the program's name and dropped the article in front of it, although 27 lines of the same file keep it.
+  **Fix:** a change of capital does not change the article; count the article forms of the name before and after.
+  **How it was found:** a reader compared the changed lines with the unchanged majority.
+- **Symptom:** thirteen Polish lines say "otwórz Konfiguracja sprzętu".
+  **Cause:** the name was unified in the nominative everywhere, and Polish needs the accusative after the verb and the locative after "w".
+  **Fix:** in an inflecting language the chosen name is written in each case the sentences need; grep the name after each verb and preposition.
+  **How it was found:** the translator had listed the lines as a doubt; the reader wrote them out.
+- **Symptom:** a participle disagrees with its subject ("Wydanie ... jest pobierane ... i sprawdzana").
+  **Cause:** the chosen word changed the subject's gender, and only the first of two participles was changed with it.
+  **Fix:** after a noun changes, read to the end of its sentence.
+  **How it was found:** a word diff of old against new.
+- **Symptom:** "build" and "release" became one word in a sentence that has both.
+  **Cause:** the term table had counted the language's word for "build" as a stray rendering of "release" without reading the English of that key.
+  **Fix:** step 1, key by key.
+  **How it was found:** two independent readers, each from the English.
+- **Symptom:** the term table cites the desktop's catalogue for a word, and the cited lines are our own.
+  **Cause:** the reference was extracted from the installed catalogues of a program we patch, so it held our own added sentences beside the desktop team's.
+  **Fix:** extract the reference from the desktop's unpatched package, or mark our own lines in it; a citation counts only on the desktop team's lines.
+  **How it was found:** a reader recognised the cited sentence as the edition's.
+- **Symptom:** after the pass the menu says one name and 49 sentences another.
+  **Cause:** the pass ran over the two catalogues and not over the launcher file, which carries the program's name in each language.
+  **Fix:** step 6.
+  **How it was found:** a reader read the installed and the staged `.desktop` file.
+- **Symptom:** a changed line fails the check for a backslash although only a verb ending changed.
+  **Cause:** the English line itself ends in a command with escaped quotes.
+  **Fix:** the check compares such characters with the input line; nobody strips quotes from an embedded command to pass a check.
+  **How it was found:** the translator kept the line and reported the contradiction.
+
 ## Credit
 
 First written by Gemini (gemini-4-neon-high through Antigravity) from the work itself, 2026-12-18; the anchor rule and the last three traps were added at review by Claude (claude-fable-5-2).
-
+The drift-list trap and the section on long guides were written by Gemini from row 1290 the same day; the traps on a control's own component and on a number a page states come from that row's review, found by a Claude reader (claude-opus-5-5).
+The section on reading another model's translation as the second model was written by Gemini from row 1292, the German long guide, the same day.
+The section on a program that carries its own catalogue was written by Gemini from row 907b, the Spirula Studio capture guide, the same day; its last two traps come from that row's review, found by Claude readers (claude-opus-5-5, claude-sonnet-5-5).
+The section on adding sentences to a translated catalogue was written by Gemini from row 793b, the OpenLogi sentences of the app center, the same day; its traps come from that row's review, found by Claude readers (claude-opus-5-5, claude-sonnet-5-5).
+The section on bringing a catalogue to one voice was drafted by Gemini from row 793c, the app center's and Hardware Setup's catalogues, the same day; six of its traps come from that row's review, found by Claude readers (claude-opus-5-5, claude-sonnet-5-5).

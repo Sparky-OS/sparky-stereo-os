@@ -1598,6 +1598,7 @@ The first run with a real phone (ORDER 731) read how the app is spoken to from b
 **Frank Denis, Corey Edwards and Maciej Soltysiak** wrote [minisign](https://github.com/jedisct1/minisign); **Hans-Christoph Steiner and Josenilson Ferreira da Silva** are named in its Debian packaging copyright record.
 **The Linux HID contributors** supply the Logitech IDs and HID++ report descriptor, and **Martin Pitt and the umockdev contributors** supply the private device testbed. The app center is **Paweł "pavroo" Pijanowski's** APTus.
 These credits record the studied software and test dependencies; the edition's entry downloads the vendor's own signed release rather than repackaging it.
+Row 793 (2026-12-17) carries lane 27's entry onto the current app center without a version pin; the key, the release channel and the order of the checks are read from OpenLogi's own `packaging/linux/install.sh` (AprilNEA and the OpenLogi contributors); lane 27's staged verifier and apt-lock fix are carried as written.
 
 ## The Sound page's format and rate controls (ORDER 20)
 

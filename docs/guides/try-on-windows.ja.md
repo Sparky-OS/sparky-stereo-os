@@ -41,16 +41,16 @@ Sparky Stereo OS は USB メモリから起動し、USB メモリとメモリ（
 
    ![ライブセッション](images/beta1/live-desktop.jpg)
 
-   **文字が小さすぎて読みにくい場合：** デスクトップを右クリックし、Configure Display Settings（ディスプレイを設定）を選んで Scale（スケール）を上げてください。
+   **文字が小さすぎて読みにくい場合：** デスクトップを右クリックし、Display Configuration（ディスプレイ設定）を選んで Scale（スケール）を上げてください。
 9. **お使いの画面で 3D を有効にしてください。**
-   デスクトップを右クリックし、Configure Display Settings（ディスプレイを設定）を選びます。
+   デスクトップを右クリックし、Display Configuration（ディスプレイ設定）を選びます。
    普通のモニターと赤・シアンの眼鏡を使う場合：Anaglyph（アナグリフ、赤・シアン方式の 3D の名称）にチェックを入れ、Apply（適用）をクリックして、「(anaglyph, modern screens)」と付いた解像度を選びます。
    3D テレビ、プロジェクター、または 3D モニターを使う場合：「Other stereo formats」（その他のステレオ形式）にチェックを入れ、Apply（適用）をクリックして、Refresh rate（リフレッシュレート）の一覧から画面の形式を選びます。
    どちらもない場合は、デスクトップは通常の 2D デスクトップのままです。
 
    ![2 つのスイッチがあるディスプレイ設定](images/beta1/display-settings.jpg)
 
-   **確認：** 「Keep display configuration?」（ディスプレイの設定を保持しますか？）という確認が表示されます。表示が正しければ Keep（保持）をクリックします。正しくなければ、そのまま 10 秒待つと自動で元に戻ります。
+   **確認：** 「Keep display configuration?」（ディスプレイの設定を保持しますか？）という確認が表示されます。表示が正しければ Keep（保持）をクリックします。正しくなければ、そのまま 15 秒待つと自動で元に戻ります。
 10. **ひと通り試したら、シャットダウンして USB メモリを抜いてください。**
     Gwenview で 3D 写真を開いたり、Bino や mpv で 3D 映画を開いたりし、ウィンドウを別のウィンドウの上に動かしてデスクトップ自体の奥行きを見てみてください。
     シャットダウンして USB メモリを抜くと、Windows が以前と同じように起動します。
@@ -71,7 +71,7 @@ Sparky Stereo OS は USB メモリから起動し、USB メモリとメモリ（
 <a id="why-step-1-comes-first"></a>
 ## なぜステップ 1 が最初なのか
 
-誰も選んでいなくても暗号化が有効になっていることがあります。Microsoft は英語の原文で「Device Encryption is a Windows feature that enables BitLocker encryption automatically for the Operating System drive and fixed drives」と説明しています（[Device Encryption in Windows](https://support.microsoft.com/en-us/windows/device-encryption-in-windows-cf7e2b6f-3e70-4882-9532-18633605b7df)）。
+誰も選んでいなくても暗号化が有効になっていることがあります：「デバイス暗号化は、オペレーティング システム ドライブと固定ドライブに対して BitLocker 暗号化を自動的に有効にする Windows の機能です」（[Windows でのデバイスの暗号化](https://support.microsoft.com/ja-jp/windows/device-encryption-in-windows-cf7e2b6f-3e70-4882-9532-18633605b7df)）。
 Windows は暗号化されたディスクのキーをマザーボード上のチップに保存しており、キーを保存したときと同じ方法で PC が起動した場合にのみそのキーを解放します。
 Microsoft（英語原文）：「By default, BitLocker provides integrity protection for Secure Boot by utilizing the TPM PCR[7] measurement」（[BitLocker countermeasures](https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/countermeasures)）。
 Microsoft が回復を起動する事象として挙げているものには、「Changes to the boot manager」および「On devices with TPM 1.2, changing the BIOS or firmware boot device order」が含まれます（[BitLocker recovery overview](https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/recovery-overview)）。

@@ -47,7 +47,7 @@ Na etapa de idioma do instalador, escolha Português.
 
 ## Instale ao lado do Windows
 
-No Windows, abra o Gerenciamento de Disco, clique com o botão direito na unidade C: e escolha “Diminuir volume”.
+No Windows, abra o Gerenciamento de Disco, clique com o botão direito na unidade C: e escolha “Diminuir Volume”.
 Deixe pelo menos 30 GB como espaço livre sem formatar.
 Desative também a Inicialização rápida (Fast Startup) nas opções de energia do Windows.
 
@@ -56,7 +56,7 @@ Na etapa “Partições”, escolha “Substituir uma partição” e clique no 
 A barra “Depois” mostra a nova partição do Sparky Stereo OS no espaço livre.
 Esse é o caminho testado: o instalador cria uma partição ext4 para o Sparky Stereo OS e usa a partição EFI compartilhada com o Windows.
 “Instalar lado a lado” reduz uma partição dentro do instalador; reduzir o Windows antes, pelo próprio Windows, foi o caminho testado e mais seguro.
-Não escolha “Formatar o disco” em um disco compartilhado, porque essa opção apaga o Windows.
+Não escolha “Apagar disco” em um disco compartilhado, porque essa opção apaga o Windows.
 O processo funciona sem conexão de rede, preserva o carregador de fallback do Windows e adiciona o Windows Boot Manager ao menu de inicialização.
 
 ![Substituição do espaço livre por uma partição para o Sparky Stereo OS](images/beta1/installer-replace-free-space.jpg)
@@ -92,7 +92,7 @@ Use óculos de lentes vermelha e ciano para ver o desktop em 3D no monitor comum
 Com “Other stereo formats” ligado, a lista “Taxa de atualização” mostra formatos como lado a lado, cima e baixo, linhas, colunas, checkerboard e frame sequential.
 Se a sua TV 3D anunciar modos [HDMI®](https://www.hdmi.org/resource/brand) 3D, eles também aparecem nessa lista.
 Esses modos nunca são escolhidos automaticamente; ao selecionar um, a própria TV muda para 3D.
-Depois de cada alteração, aparece “Manter a configuração da tela?” e a configuração volta sozinha em 10 segundos se você não a confirmar.
+Depois de cada alteração, aparece “Manter a configuração da tela?” e a configuração volta sozinha em 15 segundos se você não a confirmar.
 
 ## Comece a desenvolver em 3D
 
@@ -119,7 +119,7 @@ Computadores com UEFI de 32 bits, em geral tablets Atom mais antigos, não inici
 O MokManager fecha a tela inicial de confirmação após cerca de 10 segundos se você não pressionar uma tecla.
 Os slides do instalador aparecem em inglês mesmo quando o instalador está em português, alemão ou outro idioma.
 Os menus do GRUB ainda mostram a imagem azul do átomo do SparkyLinux.
-As Configurações Rápidas ainda oferecem Breeze e Breeze Dark, e a Central de Boas-vindas do KDE abre junto com o Sparky Welcome no primeiro acesso.
+As Configurações Rápidas ainda oferecem Breeze e Breeze Dark, e o Centro de boas vindas do KDE abre junto com o Sparky Welcome no primeiro acesso.
 O repositório próprio da edição ainda não está online, então o apt avisa que essa fonte está inacessível, enquanto as atualizações do Debian, do SparkyLinux e do deb-multimedia funcionam.
 O pendrive ao vivo é mais lento do que o sistema instalado.
 

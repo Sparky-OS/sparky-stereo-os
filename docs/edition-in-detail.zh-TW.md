@@ -9,14 +9,14 @@
 3D 電視可以用，配上便宜紅青眼鏡的一般螢幕也可以，現在連裝在平價觀看器中的相容 Android 手機也行：[一個透過 USB 可用的立體桌面](https://github.com/Sparky-OS/flat-headset/blob/main/docs/usb-desktop-2026-10-19.md)，已在較舊的硬體上測試過。
 Sparky Stereo OS 是 Daniel Ramos 的 SparkyLinux 版本（SparkyLinux 由 Paweł "pavroo" Pijanowski 製作），是一套搭載全新立體 KDE Plasma 桌面的 Linux 系統。
 
-**對你的電腦和地球都更輕：**每個套件都去掉了程式從不讀取的註解和說明，因此同樣的工作從磁碟讀取得更少：更少的輸入輸出（I/O）、更少的能源和更少的磨損。
+**對你的電腦和地球都更輕**：每個套件都去掉了程式從不讀取的註解和說明，因此同樣的工作從磁碟讀取得更少：更少的輸入輸出（I/O）、更少的能源和更少的磨損。
 [實測](lean-code-packages.md#why-it-matters)：讀取 C++ 標頭檔的工作量比 Debian 少 2% 到 4%，且沒有任何損失。
 
 **閱讀架構：**[附圖解的指南與倉庫地圖](architectural-synthesis.md)，外加[全尺寸資訊圖表與文字版本](architecture-infographic.md)，改編並核對自 Daniel 的 Gemini / NotebookLM 研究。
 
 <a href="#seen-in-3d"><img src="screenshots/translucent-stereo-desktop-anaglyph.jpg" width="99%" alt="帶有半透明視窗的 3D 立體桌面：Dolphin 的「設定」選單與配色方案列表在最前面，玻璃視窗在後方層層退後，系統監控程式與桌布在最深處（紅青立體圖）"></a>
 
-**立體桌面：**桌面本身就有深度。
+**立體桌面**：桌面本身就有深度。
 你正在使用的東西位於螢幕平面，選單向前浮出，就像這裡 Marble 的選單與子選單；後面的視窗則一個接一個退後，像一疊紙，桌布在最深處。
 3D 程式在自己的視窗內保有自己的深度，就像 Marble 的地球儀。
 每個層級只有幾個像素，界限由你決定。
@@ -27,10 +27,10 @@ Sparky Stereo OS 是 Daniel Ramos 的 SparkyLinux 版本（SparkyLinux 由 Pawe�
 
 **開發中：**[Flat Headset 開發用 APK 與對應的 PC 更新說明](https://github.com/Sparky-OS/flat-headset/tree/main/apk)已經釋出，而給測試者的開發用 ISO 現在已能在開啟 Secure Boot 的新 PC、較舊的 BIOS PC 以及 32 位元 UEFI 機器上啟動；正式的立體版 ISO 仍在準備中（[它的走向](#where-it-is-going)）。
 
-- **[創作](#create)：**以 3D 與高色深繪畫（每種顏色 16 位元，而不是 8 位元），並編輯 3D 照片與影片。
-- **[科學與工程](#science-and-engineering)：**Marble 的地球儀、KAlgebra 的函數圖、Kalzium 的分子，都是 3D；3D 模型與電路板正在進行中。
-- **[觀看與遊玩](#watch-and-play)：**3D 電影、照片與遊戲，可在視窗中或全螢幕觀看。
-- **[開發](#for-developers)：**只要讓程式 3D 化一次，桌面就會為每種螢幕調整它。
+- **[創作](#create)**：以 3D 與高色深繪畫（每種顏色 16 位元，而不是 8 位元），並編輯 3D 照片與影片。
+- **[科學與工程](#science-and-engineering)**：Marble 的地球儀、KAlgebra 的函數圖、Kalzium 的分子，都是 3D；3D 模型與電路板正在進行中。
+- **[觀看與遊玩](#watch-and-play)**：3D 電影、照片與遊戲，可在視窗中或全螢幕觀看。
+- **[開發](#for-developers)**：只要讓程式 3D 化一次，桌面就會為每種螢幕調整它。
 - **[其他發行版？](other-distributions.md)** 我們為何不替它們打包，以及其他發行版的維護者如何採用我們的修正。
 
 **下一步：告訴我們你的 3D 裝備**，並在它準備好時搶先知道。
@@ -44,9 +44,9 @@ Sparky Stereo OS 讓它重新變成一個 3D 螢幕：玩 3D 遊戲、看 3D 電
 把相容的 Android 手機放進平價觀看器裡，今天就能用；Quest 這類獨立式頭戴顯示器是下一步的目標，尚未測試。
 
 大多數頭戴顯示器就是一對小螢幕，每隻眼睛一個；其餘則是把一個螢幕切成兩半，跟 3D 電視一樣，所以同一個桌面兩種都能用。
-- **早已在你口袋裡的 3D 螢幕：**一個平價的 Cardboard 式觀看器能把相容的 Android 手機變成立體桌面的螢幕，全彩顯示，每隻眼睛各有獨立畫面。10 月 19 日，Daniel 在 Redmi Note 7 與一台 2016 年的 A10 筆電上，認定 USB 半解析度上下分割的設定已達到可用：桌面能運作，滑鼠反應靈敏。影片大有改善但仍有些跳；第一次家用 Wi-Fi 測試感覺更接近 USB，Direct Wi-Fi 仍會有較長的卡頓。完整解析度與更多裝置仍需測試（[量測與限制](https://github.com/Sparky-OS/flat-headset/blob/main/docs/usb-desktop-2026-10-19.md)）。由 PC 負責繪製，讓舊手機再獲新用。[開發用 APK、原始碼與對應的 PC 更新說明](https://github.com/Sparky-OS/flat-headset/tree/main/apk)已一併提供；請先更新開發用 live USB 或已安裝的 PC。Android 觀看器仍是測試版本。這是[第一次測試](https://github.com/Sparky-OS/flat-headset#the-first-test-12-october-2026)和[手機上的桌面](https://github.com/Sparky-OS/flat-headset#the-desktop-on-the-phone-14-october-2026)的照片。
-- **VR 電影：**Bino 能在任何 3D 螢幕上播放 360° 與 180° 電影，平面或 3D 皆可，用滑鼠轉動視角。
-- **VR 遊戲：**Half-Life 2 與 DOOM (2016) 透過各自的 VR 模式顯示在 3D 螢幕上。
+- **早已在你口袋裡的 3D 螢幕**：一個平價的 Cardboard 式觀看器能把相容的 Android 手機變成立體桌面的螢幕，全彩顯示，每隻眼睛各有獨立畫面。10 月 19 日，Daniel 在 Redmi Note 7 與一台 2016 年的 A10 筆電上，認定 USB 半解析度上下分割的設定已達到可用：桌面能運作，滑鼠反應靈敏。影片大有改善但仍有些跳；第一次家用 Wi-Fi 測試感覺更接近 USB，Direct Wi-Fi 仍會有較長的卡頓。完整解析度與更多裝置仍需測試（[量測與限制](https://github.com/Sparky-OS/flat-headset/blob/main/docs/usb-desktop-2026-10-19.md)）。由 PC 負責繪製，讓舊手機再獲新用。[開發用 APK、原始碼與對應的 PC 更新說明](https://github.com/Sparky-OS/flat-headset/tree/main/apk)已一併提供；請先更新開發用 live USB 或已安裝的 PC。Android 觀看器仍是測試版本。這是[第一次測試](https://github.com/Sparky-OS/flat-headset#the-first-test-12-october-2026)和[手機上的桌面](https://github.com/Sparky-OS/flat-headset#the-desktop-on-the-phone-14-october-2026)的照片。
+- **VR 電影**：Bino 能在任何 3D 螢幕上播放 360° 與 180° 電影，平面或 3D 皆可，用滑鼠轉動視角。
+- **VR 遊戲**：Half-Life 2 與 DOOM (2016) 透過各自的 VR 模式顯示在 3D 螢幕上。
 
 <a id="who-builds-it"></a>
 ## 誰在打造它
@@ -78,9 +78,9 @@ Daniel 與 Milton Ponson 共同主持 W3C [Procedural Memory Knowledge Represent
 [ArtCraft](https://github.com/storytold/artcraft)（storytold 出品）旗下的 Craft 應用程式，是我們正在帶入 3D 的創作套件：一個程式家族，從照片與影片編輯到 CAD、2D 動畫、向量圖、紋理繪製與材質，以 Rust 撰寫，採用 MIT 或 Apache-2.0 授權。
 PhotoCraft 與 FilmCraft 已帶 3D 發布；我們正在把這項工作連同 LightCraft 的工作移到它們的目前版本，並為其餘應用程式擬定計畫。
 
-- **繪畫：**Krita 能在 16 位元畫布上作畫，也能在每隻眼睛各 16 位元的 3D 畫布上作畫。
-- **照片：**digiKam 與 Showfoto 在相簿、燈箱、投影片放映與編輯器中顯示 3D 照片；KolourPaint 能編輯 3D 圖片並連同 3D 標記一起儲存。
-- **影片：**在 Kdenlive 裡，片段知道自己的 3D 版面，監看視窗能以 3D 顯示，渲染輸出時也會保留 3D 標記。
+- **繪畫**：Krita 能在 16 位元畫布上作畫，也能在每隻眼睛各 16 位元的 3D 畫布上作畫。
+- **照片**：digiKam 與 Showfoto 在相簿、燈箱、投影片放映與編輯器中顯示 3D 照片；KolourPaint 能編輯 3D 圖片並連同 3D 標記一起儲存。
+- **影片**：在 Kdenlive 裡，片段知道自己的 3D 版面，監看視窗能以 3D 顯示，渲染輸出時也會保留 3D 標記。
 - <a id="stories"></a>**故事：**[StorySplat](https://storysplat.com)（"Turn your 3D scans into interactive tours"）能直接在瀏覽器中，以真實地點的 3D 掃描建構成互動導覽，而且它的 3D View 能在已註冊的任何輸出上以 3D 顯示，最先是在 Sony 的 3D 電視上以並排模式測試的。
 - **計畫中，稍後：**[Plasma Studio](https://invent.kde.org/niccolove/plasma-studio) 是 Niccolò Venerandi 開發的 KDE 應用程式，把影片、音訊、照片、向量圖與 3D 集於一處。依構想，它的 3D 場景將為每隻眼睛各提供一個視圖，它的向量圖將透過 [SVGStereo](https://github.com/Sparky-OS/svgstereo)（我們為 SVG 繪圖定義的 3D 標記）獲得深度；[我們的分支](https://invent.kde.org/danielcamposramos/plasma-studio)為這項研究保留著。
 
@@ -102,10 +102,10 @@ PhotoCraft 與 FilmCraft 已帶 3D 發布；我們正在把這項工作連同 Li
 ## 科學與工程
 
 **以 3D 學習與設計：地球儀、函數圖與分子今天就能以 3D 呈現，3D 模型與電路板正在進行中。**
-- **學習與科學：**Marble 的地球儀、KAlgebra 的函數圖、Kalzium 的分子，以及 Kubrick 方塊，在 3D 桌面上預設就是 3D。
-- **3D 模型與電路板：**OpenSCAD、KiCad 與 F3D 的 3D 預覽正在進行中。
-- **掃描：**用 Spirula Studio 把拍攝零件、現場或標本的影片變成 3D 模型（[掃描](#scan)）。
-- **從工程師桌面到客戶手中，全程全彩：**同一個模型可以在工程師桌上的裸視 3D 螢幕上以深度呈現（搭配 [DisplayXR](https://displayxr.org)，進行中）、在團隊或訓練課程用的 3D 電視或投影機上呈現，以及在每位工作者與客戶自己手機上的紙板觀看器中呈現（[Flat Headset](https://github.com/Sparky-OS/flat-headset)）。從頭到尾都是開放的，沒有人被綁在單一顯示器廠商上。
+- **學習與科學**：Marble 的地球儀、KAlgebra 的函數圖、Kalzium 的分子，以及 Kubrick 方塊，在 3D 桌面上預設就是 3D。
+- **3D 模型與電路板**：OpenSCAD、KiCad 與 F3D 的 3D 預覽正在進行中。
+- **掃描**：用 Spirula Studio 把拍攝零件、現場或標本的影片變成 3D 模型（[掃描](#scan)）。
+- **從工程師桌面到客戶手中，全程全彩**：同一個模型可以在工程師桌上的裸視 3D 螢幕上以深度呈現（搭配 [DisplayXR](https://displayxr.org)，進行中）、在團隊或訓練課程用的 3D 電視或投影機上呈現，以及在每位工作者與客戶自己手機上的紙板觀看器中呈現（[Flat Headset](https://github.com/Sparky-OS/flat-headset)）。從頭到尾都是開放的，沒有人被綁在單一顯示器廠商上。
 
 每個程式的完整說明：[程式](#programs-the-edition-changes-for-stereo-3d-and-deep-colour)。
 
@@ -113,11 +113,11 @@ PhotoCraft 與 FilmCraft 已帶 3D 發布；我們正在把這項工作連同 Li
 ## 觀看與遊玩
 
 **3D 電影、照片與遊戲能在自己的視窗或全螢幕中以 3D 顯示，桌面其餘部分維持原樣。**
-- **螢幕：**3D 電視、螢幕或投影機（含 2010 到 2013 年的 [HDMI®](https://www.hdmi.org/resource/brand) 3D 機種），或任何配上紅青眼鏡的一般螢幕；每種螢幕可以同時顯示不同類型的 3D，而裸視 3D 螢幕正與 DisplayXR 團隊合作進行中。
-- **電影：**3D 影片能在 Haruna、VLC、mpv、Bino、PlasmaTube 等播放器中以 3D 播放。
-- **照片：**Gwenview、digiKam 與 KolourPaint 能以 3D 顯示 3D 照片（MPO、JPS 與立體 PNG）。
-- **遊戲：**視窗中的 DOOM (2016) 與 Half-Life 2，兩者都透過 VR 模式（[公式](formula.md)）；Windows 遊戲 [Slay the Tire](https://store.steampowered.com/app/5379690/Slay_the_Tire/?utm_source=web-github-com&utm_medium=press&utm_campaign=launch_2026) 則透過它自己的並排 3D 模式。
-- **為遊戲調校的核心：**本版本執行附上我們立體修補的 Linux 7.3。它的新排程器在作者自己的測試中，把一款遊戲在較舊 CPU 上的最低幀率從 4 提升到 29 fps（[數字](https://lore.kernel.org/all/20260511113104.563854162@infradead.org/)），而且能讓視訊記憶體不多的 AMD 顯示卡把遊戲記憶體留在卡上（[這項變更](https://pixelcluster.dev/VRAM-Mgmt-fixed/)）。
+- **螢幕**：3D 電視、螢幕或投影機（含 2010 到 2013 年的 [HDMI®](https://www.hdmi.org/resource/brand) 3D 機種），或任何配上紅青眼鏡的一般螢幕；每種螢幕可以同時顯示不同類型的 3D，而裸視 3D 螢幕正與 DisplayXR 團隊合作進行中。
+- **電影**：3D 影片能在 Haruna、VLC、mpv、Bino、PlasmaTube 等播放器中以 3D 播放。
+- **照片**：Gwenview、digiKam 與 KolourPaint 能以 3D 顯示 3D 照片（MPO、JPS 與立體 PNG）。
+- **遊戲**：視窗中的 DOOM (2016) 與 Half-Life 2，兩者都透過 VR 模式（[公式](formula.md)）；Windows 遊戲 [Slay the Tire](https://store.steampowered.com/app/5379690/Slay_the_Tire/?utm_source=web-github-com&utm_medium=press&utm_campaign=launch_2026) 則透過它自己的並排 3D 模式。
+- **為遊戲調校的核心**：本版本執行附上我們立體修補的 Linux 7.3。它的新排程器在作者自己的測試中，把一款遊戲在較舊 CPU 上的最低幀率從 4 提升到 29 fps（[數字](https://lore.kernel.org/all/20260511113104.563854162@infradead.org/)），而且能讓視訊記憶體不多的 AMD 顯示卡把遊戲記憶體留在卡上（[這項變更](https://pixelcluster.dev/VRAM-Mgmt-fixed/)）。
 
 每個程式的收穫與驗證方式：[程式](#programs-the-edition-changes-for-stereo-3d-and-deep-colour)。
 
@@ -141,14 +141,14 @@ PhotoCraft 與 FilmCraft 已帶 3D 發布；我們正在把這項工作連同 Li
 **在立體桌面上，主題能決定什麼浮出、什麼下沉，而不只是東西看起來怎麼樣。**
 幾十年來，陰影、斜角與立體按鈕都只是裝個樣子；在立體桌面上，這是真的，而且很節制：只有幾個像素，界限由你決定（系統設定中的「3D Depth」）。
 
-- **你在用的東西會浮出：**選單、工具提示、通知與對話框向你浮出，而你工作的視窗停在螢幕平面。*已完成，2026 年 10 月 13 日在 3D 電視上見證（[頁首的那張圖](#seen-in-3d)）。*
-- **其餘都下沉：**後面的視窗一個接一個退後，像一疊紙，桌布沉得最深。*已完成。*
-- **小東西各安其位：**指標會採用它下方東西的深度層級，陰影落在它所落的東西上，而置頂視窗（例如蓋在投影片上的網路攝影機畫面）會一直浮在所有東西上方。*已完成。*
-- **3D 桌布：**以 3D 照片當背景時，保留它自己的浮出與下沉，遠遠位於每個視窗之後。*已完成。* 3D 影片背景接下來會上，靠 Jeromy Streets 的影片桌布。*即將推出。*
-- **3D 螢幕保護程式：**經典星空與立體保護程式，都是真的 3D。*已完成。*
-- **3D 圖片與圖示：**3D 照片在 Dolphin 的預覽與看圖程式中以 3D 顯示。*已完成。* 成對繪製、每隻眼睛各一個版本的圖示，是 Stereo Oxygen 的一部分，那是本版本自己的風格。*即將推出。*
-- **真正浮出與下沉的特效：**關閉中的視窗可以碎裂著朝你飛來，或是沉入螢幕後方並在地面上彈跳。*已在我們的 KWin 分支上完成，將包含在下一版套件中。* 以 3D 展開成扇形的視窗切換器，以及真正 3D 的桌面立方體。*即將推出。*
-- **一開機就是 3D：**開機畫面與登入畫面會沿用你為主螢幕儲存的 3D 模式。*已完成。*
+- **你在用的東西會浮出**：選單、工具提示、通知與對話框向你浮出，而你工作的視窗停在螢幕平面。*已完成，2026 年 10 月 13 日在 3D 電視上見證（[頁首的那張圖](#seen-in-3d)）。*
+- **其餘都下沉**：後面的視窗一個接一個退後，像一疊紙，桌布沉得最深。*已完成。*
+- **小東西各安其位**：指標會採用它下方東西的深度層級，陰影落在它所落的東西上，而置頂視窗（例如蓋在投影片上的網路攝影機畫面）會一直浮在所有東西上方。*已完成。*
+- **3D 桌布**：以 3D 照片當背景時，保留它自己的浮出與下沉，遠遠位於每個視窗之後。*已完成。* 3D 影片背景接下來會上，靠 Jeromy Streets 的影片桌布。*即將推出。*
+- **3D 螢幕保護程式**：經典星空與立體保護程式，都是真的 3D。*已完成。*
+- **3D 圖片與圖示**：3D 照片在 Dolphin 的預覽與看圖程式中以 3D 顯示。*已完成。* 成對繪製、每隻眼睛各一個版本的圖示，是 Stereo Oxygen 的一部分，那是本版本自己的風格。*即將推出。*
+- **真正浮出與下沉的特效**：關閉中的視窗可以碎裂著朝你飛來，或是沉入螢幕後方並在地面上彈跳。*已在我們的 KWin 分支上完成，將包含在下一版套件中。* 以 3D 展開成扇形的視窗切換器，以及真正 3D 的桌面立方體。*即將推出。*
+- **一開機就是 3D**：開機畫面與登入畫面會沿用你為主螢幕儲存的 3D 模式。*已完成。*
 
 **而它仍然是一個正常的 2D 桌面。**
 在普通螢幕上一切都沒變：同樣的主題、同樣的版面、同樣的特效，只繪製一次。
@@ -170,7 +170,7 @@ PhotoCraft 與 FilmCraft 已帶 3D 發布；我們正在把這項工作連同 Li
 <a id="how-it-works"></a>
 ## 運作原理
 
-<a id="why-one-format-full-side-by-side-at-any-resolution"></a>**程式描述每張影像；桌面為每種螢幕調整它。**在立體模式下，兩個視角的畫面一起放在同一個完整左右並排的緩衝區中傳遞。提議的 HDR 擴充則是在同樣的分工下，保留影像的色彩描述與重建資訊。
+<a id="why-one-format-full-side-by-side-at-any-resolution"></a>**程式描述每張影像；桌面為每種螢幕調整它**。在立體模式下，兩個視角的畫面一起放在同一個完整左右並排的緩衝區中傳遞。提議的 HDR 擴充則是在同樣的分工下，保留影像的色彩描述與重建資訊。
 
 **立體契約，三行講完。**
 - **Stereo KWin**（KDE Plasma 的 compositor，加上我們的立體變更）講的語言是完整左右並排、任意解析度。
@@ -238,7 +238,7 @@ Sparky Stereo OS 是 Daniel Ramos (Capitain Jack) 的 SparkyLinux 版本（Spark
 | <a href="https://github.com/halverneus"><img src="https://github.com/halverneus.png?size=96" width="72" alt="Jeromy Streets"></a> | **Jeromy Streets (halverneus)**<br>建立並維護 [org.kde.video](https://github.com/Sparky-OS/org.kde.video)，KDE Plasma 的影片桌布與鎖定畫面。<br>[![Follow Jeromy](https://img.shields.io/badge/Follow-halverneus-2777AD?style=flat-square&logo=github)](https://github.com/halverneus) |
 | <a href="https://github.com/pedroalbanese"><img src="https://github.com/pedroalbanese.png?size=96" width="72" alt="Pedro F. Albanese"></a> | **Pedro F. Albanese (pedroalbanese)**<br>與 Daniel 一起維護 [Sparky CA](https://github.com/Sparky-OS/sparky-ca)，這是安裝巴西 ICP-Brasil 憑證並讓它們保持最新的工具；他是 [e521](https://github.com/pedroalbanese/e521) 的作者，該函式庫實作了 ICP-Brasil 一個根憑證所用的 Ed521 簽章。<br>[![Follow Pedro](https://img.shields.io/badge/Follow-pedroalbanese-2777AD?style=flat-square&logo=github)](https://github.com/pedroalbanese) |
 
-**版本：**Sparky Stereo OS 9 "Mashtabba"，基於 Debian 14 "Forky"，僅有 KDE Plasma。
+**版本**：Sparky Stereo OS 9 "Mashtabba"，基於 Debian 14 "Forky"，僅有 KDE Plasma。
 
 本版本賴以立足的所有人，名列於：[ATTRIBUTIONS.md](../ATTRIBUTIONS.md)。
 

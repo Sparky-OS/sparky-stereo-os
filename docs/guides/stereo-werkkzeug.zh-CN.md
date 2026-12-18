@@ -2,7 +2,7 @@
 
 [English](stereo-werkkzeug.en.md) · [Polski](stereo-werkkzeug.pl.md) · [Português (Brasil)](stereo-werkkzeug.pt-BR.md) · [Français](stereo-werkkzeug.fr.md) · [Deutsch](stereo-werkkzeug.de.md) · [Español](stereo-werkkzeug.es.md) · [日本語](stereo-werkkzeug.ja.md) · [한국어](stereo-werkkzeug.ko.md) · [简体中文](stereo-werkkzeug.zh-CN.md) · [繁體中文](stereo-werkkzeug.zh-TW.md)
 
-**简而言之：**从 Stereo APTus 安装 Stereo Werkkzeug，在应用程序菜单的“图像处理”中启动它，然后用操作符搭建纹理，或让程序为您选的图像找出操作符；之后在球体上查看纹理的浮雕，在 3D 屏幕上以 3D 显示。
+**简而言之**：从 Stereo APTus 安装 Stereo Werkkzeug，在应用程序菜单的“图像处理”中启动它，然后用操作符搭建纹理，或让程序为您选的图像找出操作符；之后在球体上查看纹理的浮雕，在 3D 屏幕上以 3D 显示。
 
 Stereo Werkkzeug 是 Sparky Stereo OS 的纹理编辑器，建立在 werkkzeug3 之上，Farbrausch 曾用这个工具制作其演示作品和 .kkrieger。
 纹理不是一张图像，而是一段简短的过程，即绘制它的几个操作符：它保持很小，没有固定尺寸，每一步之后都能修改。
@@ -69,9 +69,9 @@ swz-mcp --attach "$XDG_RUNTIME_DIR/stereo-werkkzeug.sock"
 
 ![伙伴第一次连接时的问题，尚未选择任何方式](images/stereo-werkkzeug/partner-question.jpg)
 
-- **应用并显示：**伙伴的更改会立即以伙伴的名字进行并显示出来；您可以像撤销其他步骤一样撤销它。
-- **仅建议：**伙伴的更改作为建议保留，直到您接受为止。
-- **每次询问：**每处更改都会询问您，伙伴会等待您的答复。
+- **应用并显示**：伙伴的更改会立即以伙伴的名字进行并显示出来；您可以像撤销其他步骤一样撤销它。
+- **仅建议**：伙伴的更改作为建议保留，直到您接受为止。
+- **每次询问**：每处更改都会询问您，伙伴会等待您的答复。
 
 您的选择会被保存，随时可以在 **设置 > 配置 Stereo Werkkzeug…** 的 **AI 伙伴** 页面中更改。
 

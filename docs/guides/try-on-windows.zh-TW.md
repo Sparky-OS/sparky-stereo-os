@@ -13,7 +13,7 @@ Sparky Stereo OS 從 USB 隨身碟啟動，並從隨身碟與記憶體中執行�
 1. **保存你的 BitLocker 修復金鑰，並備份你的檔案。**
    許多 Windows PC 會在沒人手動開啟的情況下自動加密磁碟，一旦 PC 的啟動方式出現變更，Windows 就可能要求輸入 48 位數的金鑰。
    現在就透過 Microsoft 的官方頁面找到這組金鑰：[尋找您的 BitLocker 修復金鑰](https://support.microsoft.com/zh-tw/windows/find-your-bitlocker-recovery-key-6b71ad27-0b89-ea08-f143-056f5ab347d6)。
-   **檢查：**你能在紙上或另一台裝置上讀到這組金鑰，而不只是在這台 PC 上。
+   **檢查**：你能在紙上或另一台裝置上讀到這組金鑰，而不只是在這台 PC 上。
 2. **保持安全開機（Secure Boot）開啟。**
    安全開機（Secure Boot）是 PC 自身的檢查機制，確保只有經過簽署的系統才能啟動。
    不要更動韌體（「BIOS」）中的任何設定：這支 USB 隨身碟已簽署，可在安全開機開啟的情況下啟動。
@@ -23,7 +23,7 @@ Sparky Stereo OS 從 USB 隨身碟啟動，並從隨身碟與記憶體中執行�
 4. **檢查檔案。**
    這可以證明下載的檔案完整且未遭更動。
    在下載資料夾中開啟命令提示字元（在「開始」功能表輸入 `cmd`），執行 `certutil -hashfile sparky-stereo-os-9-mashtabba-beta1-x86_64.iso SHA256`，並將結果與[完整指南中的雜湊值](beta1-install-classic-linux.en.md#1-download-and-check-the-image)比對。
-   **檢查：**每一個字元都完全相同。若不相同，請重新下載。
+   **檢查**：每一個字元都完全相同。若不相同，請重新下載。
 5. **寫入容量至少 8 GB 的 USB 隨身碟。**
    隨身碟上的所有資料都會被清除。
    在 [Rufus](https://rufus.ie)（一款可寫入 USB 隨身碟的免費 Windows 程式）中選擇隨身碟與檔案，點擊「執行」（START），並在詢問時選擇「以 DD 映像模式寫入」（Write in DD Image mode）（[Rufus 逐步說明](beta1-install-classic-linux.en.md#rufus-in-dd-image-mode)）。
@@ -41,7 +41,7 @@ Sparky Stereo OS 從 USB 隨身碟啟動，並從隨身碟與記憶體中執行�
 
    ![Live 工作階段](images/beta1/live-desktop.jpg)
 
-   **如果文字太小不好閱讀：**在桌面按右鍵，選擇 Display Configuration（顯示器設定），並調高 Scale（比例）。
+   **如果文字太小不好閱讀**：在桌面按右鍵，選擇 Display Configuration（顯示器設定），並調高 Scale（比例）。
 9. **為你的螢幕開啟 3D。**
    在桌面按右鍵並選擇 Display Configuration（顯示器設定）。
    在任何螢幕上配戴紅青眼鏡：勾選 Anaglyph（紅青立體，即紅青式 3D 的名稱），點擊 Apply（套用），並選擇標記「(anaglyph, modern screens)」的解析度。
@@ -50,12 +50,12 @@ Sparky Stereo OS 從 USB 隨身碟啟動，並從隨身碟與記憶體中執行�
 
    ![帶有兩個開關的顯示設定](images/beta1/display-settings.jpg)
 
-   **檢查：**畫面會出現「Keep display configuration?」（保留顯示器設定嗎？）的詢問；如果畫面正確，請點擊 Keep（保留），或等待十五秒讓它自動回復。
+   **檢查**：畫面會出現「Keep display configuration?」（保留顯示器設定嗎？）的詢問；如果畫面正確，請點擊 Keep（保留），或等待十五秒讓它自動回復。
 10. **四處看看，然後關機並拔出隨身碟。**
     在 Gwenview 中開啟一張 3D 照片，或在 Bino 或 mpv 中開啟一部 3D 電影，並將一個視窗移到另一個視窗上方，看看桌面本身的深度。
     關機並拔出隨身碟後，Windows 會和以前一樣啟動。
 
-**你剛才做的事：**你從隨身碟執行了一整套完整的系統。
+**你剛才做的事**：你從隨身碟執行了一整套完整的系統。
 你的磁碟沒有被寫入任何資料，隨身碟也不會記住這次工作階段中的任何內容。
 
 <a id="when-you-want-more"></a>

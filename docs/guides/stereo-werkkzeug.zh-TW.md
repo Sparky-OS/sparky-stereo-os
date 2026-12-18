@@ -2,7 +2,7 @@
 
 [English](stereo-werkkzeug.en.md) · [Polski](stereo-werkkzeug.pl.md) · [Português (Brasil)](stereo-werkkzeug.pt-BR.md) · [Français](stereo-werkkzeug.fr.md) · [Deutsch](stereo-werkkzeug.de.md) · [Español](stereo-werkkzeug.es.md) · [日本語](stereo-werkkzeug.ja.md) · [한국어](stereo-werkkzeug.ko.md) · [简体中文](stereo-werkkzeug.zh-CN.md) · [繁體中文](stereo-werkkzeug.zh-TW.md)
 
-**簡而言之：**從 Stereo APTus 安裝 Stereo Werkkzeug，在應用程式選單的「圖形」中啟動它，然後用運算子搭建紋理，或讓程式為您選的影像找出運算子；之後在球體上檢視紋理的浮雕，在 3D 螢幕上以 3D 顯示。
+**簡而言之**：從 Stereo APTus 安裝 Stereo Werkkzeug，在應用程式選單的「圖形」中啟動它，然後用運算子搭建紋理，或讓程式為您選的影像找出運算子；之後在球體上檢視紋理的浮雕，在 3D 螢幕上以 3D 顯示。
 
 Stereo Werkkzeug 是 Sparky Stereo OS 的紋理編輯器，建立在 werkkzeug3 之上，Farbrausch 曾用這個工具製作其展示作品和 .kkrieger。
 紋理不是一張影像，而是一段簡短的程序，也就是繪製它的幾個運算子：它保持很小，沒有固定尺寸，每一步之後都能修改。
@@ -69,9 +69,9 @@ swz-mcp --attach "$XDG_RUNTIME_DIR/stereo-werkkzeug.sock"
 
 ![夥伴第一次連線時的問題，尚未選擇任何方式](images/stereo-werkkzeug/partner-question.jpg)
 
-- **套用並顯示：**夥伴的變更會立即以夥伴的名字進行並顯示出來；您可以像復原其他步驟一樣復原它。
-- **僅建議：**夥伴的變更作為建議保留，直到您接受為止。
-- **每次詢問：**每處變更都會詢問您，夥伴會等待您的答覆。
+- **套用並顯示**：夥伴的變更會立即以夥伴的名字進行並顯示出來；您可以像復原其他步驟一樣復原它。
+- **僅建議**：夥伴的變更作為建議保留，直到您接受為止。
+- **每次詢問**：每處變更都會詢問您，夥伴會等待您的答覆。
 
 您的選擇會被保存，隨時可以在 **設定 > 設定 Stereo Werkkzeug…** 的 **AI 夥伴** 頁面中變更。
 

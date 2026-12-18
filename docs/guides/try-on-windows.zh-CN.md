@@ -13,7 +13,7 @@ Sparky Stereo OS 从 U 盘启动，并从 U 盘和内存中运行。
 1. **保存你的 BitLocker 恢复密钥，并备份你的文件。**
    许多 Windows 电脑会在没人手动开启的情况下自动加密磁盘，一旦电脑的启动方式发生变化，Windows 就可能要求输入 48 位密钥。
    现在就通过 Microsoft 的官方页面找到密钥：[查找 BitLocker 恢复密钥](https://support.microsoft.com/zh-cn/windows/find-your-bitlocker-recovery-key-6b71ad27-0b89-ea08-f143-056f5ab347d6)。
-   **检查：**你能在纸上或另一台设备上读到这串密钥，而不仅仅是在这台电脑上。
+   **检查**：你能在纸上或另一台设备上读到这串密钥，而不仅仅是在这台电脑上。
 2. **保持安全启动（Secure Boot）开启。**
    安全启动（Secure Boot）是电脑自带的检查机制，确保只有经过签名的系统才能启动。
    不要更改固件（“BIOS”）里的任何设置：这个 U 盘已经过签名，可以在安全启动开启的状态下启动。
@@ -23,7 +23,7 @@ Sparky Stereo OS 从 U 盘启动，并从 U 盘和内存中运行。
 4. **校验文件。**
    这可以证明下载的文件完整且未被修改。
    在下载文件夹中打开命令提示符（在“开始”菜单中输入 `cmd`），运行 `certutil -hashfile sparky-stereo-os-9-mashtabba-beta1-x86_64.iso SHA256`，并将结果与[完整指南中的校验和](beta1-install-classic-linux.en.md#1-download-and-check-the-image)核对。
-   **检查：**每一个字符都完全一致。如果不一致，请重新下载。
+   **检查**：每一个字符都完全一致。如果不一致，请重新下载。
 5. **写入一个容量至少 8 GB 的 U 盘。**
    U 盘上的所有内容都会被清除。
    在 [Rufus](https://rufus.ie)（一款用于写入 U 盘的免费 Windows 程序）中选择 U 盘和镜像文件，点击“开始”（START），在弹出询问时选择“以 DD 镜像模式写入”（Write in DD Image mode）（[Rufus 分步说明](beta1-install-classic-linux.en.md#rufus-in-dd-image-mode)）。
@@ -41,7 +41,7 @@ Sparky Stereo OS 从 U 盘启动，并从 U 盘和内存中运行。
 
    ![Live 会话](images/beta1/live-desktop.jpg)
 
-   **如果文字太小看不清：**右键点击桌面，选择 Display Configuration（显示配置），然后调大 Scale（缩放率）。
+   **如果文字太小看不清**：右键点击桌面，选择 Display Configuration（显示配置），然后调大 Scale（缩放率）。
 9. **为你的屏幕开启 3D。**
    右键点击桌面并选择 Display Configuration（显示配置）。
    在任何显示器上使用红青眼镜：勾选 Anaglyph（红青立体，即红青方式 3D 的名称），点击 Apply（应用），然后选择标有“(anaglyph, modern screens)”的分辨率。
@@ -50,12 +50,12 @@ Sparky Stereo OS 从 U 盘启动，并从 U 盘和内存中运行。
 
    ![带两个开关的显示配置](images/beta1/display-settings.jpg)
 
-   **检查：**屏幕会出现“Keep display configuration?”（保留显示器配置吗？）的提示；如果画面正常，请点击 Keep（保留），或者等待十五秒让它自动恢复原状。
+   **检查**：屏幕会出现“Keep display configuration?”（保留显示器配置吗？）的提示；如果画面正常，请点击 Keep（保留），或者等待十五秒让它自动恢复原状。
 10. **四处体验一下，然后关机并拔出 U 盘。**
     在 Gwenview 中打开一张 3D 照片，或在 Bino 或 mpv 中打开一部 3D 电影，把一个窗口拖到另一个窗口上方，看看桌面本身的深度效果。
     当你关机并拔出 U 盘后，Windows 会像之前一样启动。
 
-**你刚刚完成的事：**你从 U 盘运行了一整套完整的系统。
+**你刚刚完成的事**：你从 U 盘运行了一整套完整的系统。
 你的硬盘没有被写入任何数据，U 盘也不会记住这次会话中的任何内容。
 
 <a id="when-you-want-more"></a>

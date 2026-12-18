@@ -7,7 +7,7 @@
 在普通的 2D 显示器上，同一个桌面无需任何改动即可使用。
 Sparky Stereo OS 是 Daniel Ramos 的 SparkyLinux 发行版（SparkyLinux 由 Paweł "pavroo" Pijanowski 制作），是一个带有全新 Stereo KDE Plasma 桌面的 Linux 系统。
 
-**对你的电脑和地球都更轻：**每个软件包都去掉了程序从不读取的注释和说明，因此同样的工作从磁盘读取得更少：更少的输入输出（I/O）、更少的能耗和更少的磨损。
+**对你的电脑和地球都更轻**：每个软件包都去掉了程序从不读取的注释和说明，因此同样的工作从磁盘读取得更少：更少的输入输出（I/O）、更少的能耗和更少的磨损。
 [实测](docs/lean-code-packages.md#why-it-matters)（一台 2016 年的笔记本电脑）：为编译器准备程序的工作量比使用未去除注释的相同文件少 2% 到 4%，且没有任何损失。
 
 <a href="docs/edition-in-detail.zh-CN.md#seen-in-3d"><img src="docs/screenshots/translucent-stereo-desktop-anaglyph.jpg" width="99%" alt="3D 立体桌面，带半透明窗口：Dolphin 的设置菜单和配色方案列表在前面，后面的玻璃窗口一层层退开，系统监视器和壁纸最深（红青立体图）"></a>
@@ -16,16 +16,16 @@ Sparky Stereo OS 是 Daniel Ramos 的 SparkyLinux 发行版（SparkyLinux 由 Pa
 
 *戴上红青眼镜即可看到这些画面的 3D 效果（[更多](docs/edition-in-detail.zh-CN.md#seen-in-3d)）。*
 
-**状态：beta 1，面向测试者。**已在 3D 电视、配红青眼镜的普通显示器以及放进便宜观片盒的 Android 手机上测试；裸眼 3D 显示器和独立头显仍在进行中。
+**状态：beta 1，面向测试者**。已在 3D 电视、配红青眼镜的普通显示器以及放进便宜观片盒的 Android 手机上测试；裸眼 3D 显示器和独立头显仍在进行中。
 
 **下一步：在你的 Windows 电脑上用 U 盘试用，无需安装任何东西：**[一页，十个步骤](docs/guides/try-on-windows.zh-CN.md)。
 <br>索取下载链接，并用你的语言告诉我们你的 3D 设备： [🇨🇦](https://github.com/Sparky-OS/sparky-stereo-os/issues/26) [🇧🇷](https://github.com/Sparky-OS/sparky-stereo-os/issues/25) [🇵🇱](https://github.com/Sparky-OS/sparky-stereo-os/issues/27) [🇫🇷](https://github.com/Sparky-OS/sparky-stereo-os/issues/80) [🇩🇪](https://github.com/Sparky-OS/sparky-stereo-os/issues/153) [🇲🇽](https://github.com/Sparky-OS/sparky-stereo-os/issues/351) [🇯🇵](https://github.com/Sparky-OS/sparky-stereo-os/issues/81) [🇰🇷](https://github.com/Sparky-OS/sparky-stereo-os/issues/83) [🇨🇳](https://github.com/Sparky-OS/sparky-stereo-os/issues/84) [🇭🇰](https://github.com/Sparky-OS/sparky-stereo-os/issues/85)
 
-- <a id="science-and-engineering"></a>**[科学与工程](docs/edition-in-detail.zh-CN.md#science-and-engineering)：**Marble 的地球仪、KAlgebra 的曲线图和 Kalzium 的分子都以 3D 显示；3D 模型和电路板仍在进行中。扫描：把拍摄零件、现场或标本的视频变成 3D 模型。
-- <a id="create"></a>**[创作](docs/edition-in-detail.zh-CN.md#create)：**在 3D 中绘图，并在深度颜色（每种颜色 16 位而不是 8 位）中绘图，编辑 3D 照片和视频。扫描物体或场所：把拍摄它的视频变成可以在其中漫游的 3D 模型。
-- <a id="watch-and-play"></a>**[观看和游玩](docs/edition-in-detail.zh-CN.md#watch-and-play)：**3D 电影、照片和游戏，可以在窗口或全屏中显示。
-- <a id="vr-is-also-a-stereo-monitor"></a>**[VR 也是一种立体显示器](docs/edition-in-detail.zh-CN.md#vr-is-also-a-stereo-monitor)：**头显，或放进观片盒的手机，同样是这个桌面的 3D 屏幕。
-- <a id="for-developers"></a>**[开发](docs/edition-in-detail.zh-CN.md#for-developers)：**只需把程序做一次 3D 适配；桌面会自动适配到每块屏幕。
+- <a id="science-and-engineering"></a>**[科学与工程](docs/edition-in-detail.zh-CN.md#science-and-engineering)**：Marble 的地球仪、KAlgebra 的曲线图和 Kalzium 的分子都以 3D 显示；3D 模型和电路板仍在进行中。扫描：把拍摄零件、现场或标本的视频变成 3D 模型。
+- <a id="create"></a>**[创作](docs/edition-in-detail.zh-CN.md#create)**：在 3D 中绘图，并在深度颜色（每种颜色 16 位而不是 8 位）中绘图，编辑 3D 照片和视频。扫描物体或场所：把拍摄它的视频变成可以在其中漫游的 3D 模型。
+- <a id="watch-and-play"></a>**[观看和游玩](docs/edition-in-detail.zh-CN.md#watch-and-play)**：3D 电影、照片和游戏，可以在窗口或全屏中显示。
+- <a id="vr-is-also-a-stereo-monitor"></a>**[VR 也是一种立体显示器](docs/edition-in-detail.zh-CN.md#vr-is-also-a-stereo-monitor)**：头显，或放进观片盒的手机，同样是这个桌面的 3D 屏幕。
+- <a id="for-developers"></a>**[开发](docs/edition-in-detail.zh-CN.md#for-developers)**：只需把程序做一次 3D 适配；桌面会自动适配到每块屏幕。
 - **[其他发行版？](docs/other-distributions.md)** 为什么我们不为它打包，以及它的维护者如何采用我们的修复。
 
 <a id="depth-on-the-desktop"></a><a id="the-stereo-desktop-new-frontiers-for-theme-design"></a>
@@ -36,7 +36,7 @@ Sparky Stereo OS 是 Daniel Ramos 的 SparkyLinux 发行版（SparkyLinux 由 Pa
 <a id="how-it-works"></a>
 ## 工作原理
 
-<a id="why-one-format-full-side-by-side-at-any-resolution"></a>**程序描述每一幅画面；桌面把它适配到每一块屏幕。**对立体显示来说，两个视图一起放在同一个完整左右并排的缓冲区中传递。提议的 HDR 扩展会通过同样的分工保留画面的颜色描述和重建信息。
+<a id="why-one-format-full-side-by-side-at-any-resolution"></a>**程序描述每一幅画面；桌面把它适配到每一块屏幕**。对立体显示来说，两个视图一起放在同一个完整左右并排的缓冲区中传递。提议的 HDR 扩展会通过同样的分工保留画面的颜色描述和重建信息。
 [详细内容](docs/edition-in-detail.zh-CN.md#how-it-works)
 
 <a id="more-about-the-edition"></a>

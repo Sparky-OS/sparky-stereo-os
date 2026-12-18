@@ -54,6 +54,7 @@ An upstream offer is a separate branch and follows that project's interface rule
 Marble's earlier 0.5 to 10 degree controls are historical evidence, superseded for the edition by Daniel's 2026-11-10 rule.
 
 [Gaussian splats in stereo](references/gaussian-splats.md) traces projection, visibility ordering, shared engine state and the native viewport surface in a splat trainer.
+Its section [a second splat program](references/gaussian-splats.md#a-second-splat-program-what-carried-over-and-what-did-not) has the source map of a program you did not write, its vcpkg ports set against Debian, and the build and rig traps of LichtFeld Studio.
 
 A program that makes its second eye by turning the model (Jmol: its own pair and angle, the closed form of a one-sided turn, the vertical disparity with and without perspective depth) and a plotting module of ours whose cameras are fitted to the person's limits (python3-stereo-matplotlib: the shear in Matplotlib's projection, the fit over every projected point, the proof): [references/rotated-pair-and-fitted-plot.md](references/rotated-pair-and-fitted-plot.md).
 

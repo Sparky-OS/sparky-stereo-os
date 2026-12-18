@@ -3,6 +3,7 @@
 Started in ORDER 501, November 2026, from unchanged Spirula Studio master `b8e15cb8d7f8a2f45ca9b4fea3fa331181433caa`.
 The reference includes the built ORDER 501 pair, its independent pixel checks and the original monoscopic baseline.
 ORDER 750c adds qualified `2026.11.12-1+stereo3d5+lc1` CUDA and Vulkan packages against libstereo-declare 1.11, verified through private installed-package captures.
+Row 908 adds a second splat program, LichtFeld Studio, read and run unchanged: [what carried over and what did not](#a-second-splat-program-what-carried-over-and-what-did-not).
 
 ## Working recipe
 
@@ -647,3 +648,105 @@ The program's own memory bar (used / peak forecast / total) for 300 steps on the
 Saved `.ply` size by Color detail: 0 gives 6.8 MB (17 properties), 3 gives 24.8 MB (62), 4 gives 35.6 MB (89).
 `Stop and Save` at step 1257 then `Resume Training...` on the `.tar` ran the remaining 743 steps in 8.75 s; a run that finished its last step is refused ("NOT resumable").
 In the stereo session the viewer's 3D area differs between the eyes by 2 px at a 1920 px output, the menus and panels by 0; `Enable 3D` starts unticked.
+
+## A second splat program: what carried over and what did not
+
+Row 908, December 2026, read LichtFeld Studio at its tag `v0.5.4.3` ([06c9a040](https://github.com/MrNeRF/LichtFeld-Studio/tree/06c9a040677c0f302dc0e169ff5d5641a9f9c88a)), built it unchanged in a container and ran it in the proof rig on an RTX 3060; nothing in the program was changed.
+LichtFeld Studio is the program of Janusch Patas (MrNeRF) and its contributors; the route it is measured against is the one above, made for Harry Chen's Spirula Studio.
+The plan that came out of it reuses the fitter, the limits and the route of this page and adds no second one.
+
+| Part | Spirula Studio (above) | LichtFeld Studio `v0.5.4.3` | What carries over |
+| --- | --- | --- | --- |
+| The fit to the person's limits | `camera_offset` and `fit_camera_pair` in `CameraPair.h` | none | All of it: the same header, one copy for both programs |
+| The limits | libstereo-declare's buffer limits | none | All of it |
+| The window | GLFW, OpenGL, Dear ImGui | an SDL3 window, its own Vulkan swapchain, RmlUi panels | The route (a declared subsurface below an alpha-capable parent, the X11 child); the parent's alpha is SDL's `SDL_WINDOW_TRANSPARENT`, which the program's Vulkan context already turns into a premultiplied composite alpha |
+| A second camera | added by row 501 | a headset pair through OpenXR, and a parallel off-axis camera for light-field quilts | The cameras exist; only the route and the fit are new ([the formula path](../../vr-to-3d/SKILL.md#the-formula)) |
+| Contribution weights for the pixel mean | added by row 501 | the blender already sums opacity times transmittance for its expected-depth view | One more sum, of the same weight over depth, beside it |
+| Per-eye results | separate scratch per request | per-slot scratch, with slots already reserved for the two headset eyes | Two new slots, made like the headset's |
+| Build | CMake with a few bundled sources | a vcpkg manifest: 34 top-level ports, 83 with the transitive ones, all linked statically on Linux | Nothing: the table below is the work |
+| Cards | Vulkan on any card, CUDA optional | NVIDIA only (CUDA 12.8 or newer, compute capability 7.5 or newer) at this tag | Nothing: the app center entry must say it before any download |
+
+### Recipe: the source map of a program you did not write
+
+1. Clone without file contents and check out the tag: `git clone --filter=blob:none URL`, then `git checkout COMMIT`; only the files you read are fetched.
+2. Ask first whether it already draws a pair: `git grep -n -i -E 'PRIMARY_STEREO|xrLocateViews|multiview|eyeIntrinsics'`.
+   Follow `xrLocateViews` to the place where each eye becomes the renderer's camera: in LichtFeld `OpenXrService::drawEyes` (`src/visualizer/vr/openxr_service.cpp`) builds one `FrameView` per eye with an `intrinsics_override`, and `RenderingManager::renderVrEyes` (`src/visualizer/rendering/rendering_manager_viewport.cpp`) renders both from one scene snapshot into the `VrLeft` and `VrRight` slots.
+3. Search for a moved principal point (`center_x`, `principal`, `intrinsics_override`, `shift`): a light-field, tiled or quilt render already has the parallel off-axis camera the fitter's `EyeCamera` describes (LichtFeld: `renderLightFieldViewRgb8`, `principal_shift_x`).
+4. Follow the window from its creation (`SDL_CreateWindow`, `glfwCreateWindow`) to the swapchain or GL context and read the composite alpha it asks for; the route needs a parent that can be transparent over the 3D area.
+5. Follow one frame from its start to its present: the scene pass, the GUI pass, the present (LichtFeld: `VulkanContext::beginFrame`, `VulkanViewportPass::prepare` and `recordVulkanViewport`, RmlUi's queued contexts, `VulkanContext::endFrame`).
+6. Read the blender's shader for depth sums (`weighted_depth`, `alpha`, `transmittance`): an expected-depth or depth-view output already carries the contribution weights (LichtFeld: `alphablend_shader.slang`, the sums beside `expected_far`).
+7. Find where menus and preferences are declared, the places for Enable 3D, the per-eye resolution and the Display Settings shortcut (LichtFeld: Python plugins, `view_menu.py` beside "Enter VR", `preferences_panel.py` beside the headset's resolution scale).
+8. Find how it refuses a machine that cannot run it, and whether that refusal reaches a window on Linux (LichtFeld: `preflightGpu` in `src/app/application.cpp`).
+9. Count the files of every feature on every branch before calling it absent: `for b in $(git branch -r); do git ls-tree -r --name-only $b | grep -c PATTERN; done`.
+
+### Recipe: vcpkg ports against Debian
+
+1. The top-level ports are in `vcpkg.json`; the transitive ones appear only in the build log's plan, under "The following packages will be built and installed".
+   Read both: LichtFeld's 34 ports became 83 packages.
+2. Write a table of two columns, the port and the Debian names that could carry it (the `-dev` package and the source package), one line per port; add a line for each library the tree carries itself (LichtFeld's `external/`).
+3. In a throwaway Debian testing container with deb-multimedia, NVIDIA's CUDA repository (its keyring mounted) and the edition's pool as a `file:` source, run `apt-cache madison NAME` for each name and keep the version and the origin of each line.
+4. Sort each port: present with at least vcpkg's version; present but older (both versions written); absent from testing and from unstable.
+5. For each absent or older one, write what the package would do: build against Debian's anyway when the program accepts it, carry a component source of the edition's package, make a package of ours, or use an upstream switch that leaves the feature out.
+6. A port with the project's own overlay patches stays with the program (LichtFeld's RmlUi 6.3 carries six of them).
+
+Row 908's result for LichtFeld `v0.5.4.3`, on 18 December 2026: most ports are in Debian testing at vcpkg's version or newer; older there are args, glm, libdeflate, libjpeg-turbo, nlohmann-json (3.11.3 behind a 3.12.0 version string), xxhash, OpenXR's loader and the NVENC headers (12.2 against 13.0); absent from testing and unstable are RmlUi, nativefiledialog-extended, lunasvg, robin-hood-hashing, poly2tri, zlib-ng, itlib, kubazip and the Slang compiler, and among the tree's own copies indicators, spz, tinyply, tinyusdz, the Python grammar of tree-sitter and zep.
+Debian testing has Python 3.14 only, where vcpkg builds 3.12, and no CUDA toolkit at 12.8 or newer; NVIDIA's own Debian 13 repository has CUDA 13.5 and nvJPEG2000.
+
+### Traps
+
+- **Symptom.** `git log -S` on the clone runs for minutes with no output.
+  **Cause.** A clone made with `--filter=blob:none` has no file contents ("--filter=blob:none will filter out all blobs (file contents) until needed by Git", git-clone(1)), and a search through history's contents needs every version of every file it touches, each fetched from the server first.
+  **Fix.** Search the history by message (`git log --grep`) or by path (`git log -- PATH`), which need no contents; search contents only in the checked-out tree (`git grep`).
+  **How found.** The search ran past 120 s without a line and was stopped by its process number; the manual's sentence above gave the cause, and the same questions answered at once through `git log --grep` and `git grep`. The fetching itself was not measured.
+- **Symptom.** The built program refuses a GTX 16 or RTX 20 card ("below the 8.6 this build requires") although upstream supports 7.5.
+  **Cause.** LichtFeld's CMake compiles for the card `nvidia-smi` reports on the build machine; with no card it takes 8.6, and the program refuses any card below what it was compiled for (`LFS_MIN_SM`).
+  **Fix.** A package is built with upstream's own switch `-DBUILD_CUDA_PTX_ONLY=ON -DBUILD_CUDA_MIN_SM=75` (portable code, compiled by the driver at the first start), or with a list of architectures.
+  **How found.** The configure line "No GPU found through nvidia-smi; using CUDA architecture 8.6 for this build" in a container without the card, then `CMakeLists.txt` and `preflightGpu`.
+- **Symptom.** On a machine without a fitting NVIDIA card the program, started from a menu, closes and says nothing.
+  **Cause.** Its refusal ("No usable NVIDIA GPU found ...") is printed to the terminal; the window for it is built only on Windows (`#ifdef WIN32`).
+  **Fix.** The app center entry checks the card before any download and says why it cannot install; the edition's build shows the refusal in a window on Linux too.
+  **How found.** Reading `preflightGpu` while writing what a machine without the card is told.
+- **Symptom.** A search finds no AMD or Apple backend, and a pull request titled "Add native AMD HIP/ROCm tensor and training backend" is closed.
+  **Cause.** The backend lives on upstream's `dev` branch (92 files there, none on `master` or the tag); a closed pull request is not proof of absence or presence in a release.
+  **Fix.** Count the feature's files on each branch (step 9 above) and say which release has it.
+- **Symptom.** A name search with alternatives (`apt-cache search --names-only 'robin-hood\|robin-map'`) prints nothing, although `apt-cache madison robin-map-dev` lists a version.
+  **Cause.** apt reads the pattern as an extended regular expression, where `\|` is a literal bar, not "or".
+  **Fix.** Write `'robin-hood|robin-map'`, or one search per word; a search that found nothing is repeated with a word known to exist before "absent" is written.
+  **How found.** The same container answered `robin|zlib-ng` with `robin-map-dev` and `robin-hood\|robin-map` with nothing.
+- **Symptom.** `dpkg -i` of deb-multimedia's keyring package fails in a bare Debian image.
+  **Cause.** It depends on `gpgv`, which the image lacks.
+  **Fix.** Unpack it with `dpkg-deb -x` and name the keyring file in the source's `Signed-By`.
+- **Symptom.** The configure step seems to hang for many minutes.
+  **Cause.** vcpkg builds all 83 packages before CMake configures the program; at four jobs that took 1,500 s ("Configuring done (1500.2s)").
+  **Fix.** Budget it, keep vcpkg's downloads and binary cache in the scratch folder for the next attempt, and read the log's "Elapsed time to handle" lines for progress.
+- **Symptom.** The build stops a few steps before its end with "ImportError: libcuda.so.1: cannot open shared object file" from `stubgen.py`.
+  **Cause.** The build generates the Python type stubs by importing the freshly built module, and the module links the driver's `libcuda.so.1`, which a build container without the card lacks.
+  **Fix.** Build with `-DBUILD_PYTHON_STUBS=OFF`, as upstream's own Linux CI does; the tree carries the stubs, and a build that did generate them printed "Committed stubs match generated stubs.".
+  Where the generated stubs are wanted, put the toolkit's stub (`lib64/stubs/libcuda.so`, linked as `libcuda.so.1`) on `LD_LIBRARY_PATH` for the build, the way upstream's CI loads the module for its tests.
+  **How found.** The first `FAILED:` line of the build log, then upstream's `.github/workflows/ubuntu.yml`.
+- **Symptom.** `ldd` of the built program lists its own libraries, OpenMesh and Slang as "not found" in the rig.
+  **Cause.** The build writes the build tree's absolute paths into the binary's RUNPATH, and the tree was mounted at another path.
+  **Fix.** Mount the build tree and the CUDA toolkit at the paths the build used; then only the driver's `libcuda.so.1` is missing until the card is given.
+  **How found.** `readelf -d` on the binary (its `RUNPATH` line).
+- **Symptom.** A frame-time run reports "FPS: UI 58 · 3D 0", or a frame ledger with many presents and `views_rendered` 0.
+  **Cause.** The program draws only on change, and its sequencer's playback moves the timeline, not the view, unless "follow playback" is on; the presents were the GUI's animation.
+  **Fix.** Move the camera once per frame through the program's own MCP server (`camera_set_view`, one call per frame), and read `runtime_frame_ledger` before and after a timed window: `views_rendered` and the "CameraMotion" count must match the frames.
+  **How found.** The ledger's `presents_by_reason` and `view_renders_by_reason` after the first run.
+- **Symptom.** Every start prints "Crash diagnostics: .../lichtfeld-studio-crash-....log".
+  **Cause.** The program names where a crash log would go; no such file is written unless it crashes.
+  **Fix.** None; look for the file before calling a run a crash.
+- **Symptom.** In the rig, KWin logs "Failed to open drm node /dev/dri/renderD128".
+  **Cause.** With the NVIDIA card given through CDI the container has only the NVIDIA nodes, and KWin tries the first name first.
+  **Fix.** None needed: KWin then opens the NVIDIA node, and the Wayland globals list linux-dmabuf with the NVIDIA card as main device.
+- **Symptom.** The headset output cannot be left out with a build option.
+  **Cause.** `src/visualizer/CMakeLists.txt` requires OpenXR (`find_package(OpenXR CONFIG REQUIRED)`) with no switch.
+  **Fix.** Leaving the headset output out of the edition's build is a source change (a CMake option, off in our build), done in the fork with the pair.
+
+### Measured on this card
+
+Built unchanged from the tag in a Debian testing container with four jobs, GCC 14 and CUDA 13.5 from NVIDIA's repository: vcpkg's 83 packages and the configure step took 1,500 s ("Configuring done (1500.2s)"), the whole first attempt 4,285 s (71 min), the second (with the stub switch above, on the same tree) 47 s.
+The binary is 181,808,536 bytes, with 361,635,944 bytes of the program's own shared libraries beside it; the build tree takes 3.2 GB, 1.4 GB of it vcpkg's installed ports.
+It loads `libcudart.so.13` and `libcurand.so.10` from the toolkit, the driver's `libcuda.so.1`, vcpkg's Vulkan loader and Slang runtime, OpenMesh and nvImageCodec from the tree, NVIDIA's nvJPEG2000 0.9.0.43 (fetched by the configure step with a SHA-512), and GTK 3, X11 and `libwayland-client` from Debian; SDL3, RmlUi and FFmpeg are linked in.
+In the proof rig on the RTX 3060 (driver 615.71.09), the unchanged program is a native Wayland client on Stereo KWin (SDL3 prefers Wayland where the compositor offers `wp_fifo_manager_v1`), runs through Xwayland with `SDL_VIDEO_DRIVER=x11`, and keeps its GTK 3 file dialogs on X11 by its own choice.
+The packaged duck (5,326 splats) in a 1280 x 720 window: the view drawn 1,161 times in 20 s, paced by the 60 Hz output, the GPU's own timestamps 0.73 ms a frame (`vksplat.gpu.ViewportFrame` median), about 0.4 GiB on the card for the program; the card was shared with another process of the host during the run.
+Training 300 steps on the duck's 16 views (nerfstudio `transforms.json`, headless, no network) took 0.74 s ("avg 407.0 iter/s") and gave 5,965 splats.

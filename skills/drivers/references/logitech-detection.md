@@ -1,6 +1,6 @@
 # Offer OpenLogi when Logitech hardware is present
 
-**For Hardware Setup maintainers:** identify the hardware from existing metadata and offer the vendor-signed app center entry; do not install an unmodified vendor application behind the person's back.
+**For Hardware Setup maintainers:** identify the hardware from existing metadata and install the vendor-signed app center entry's program through that entry's own action, as a step of the plan the person sees (size said, metered connections held); a Solaar the person installed is left and OpenLogi is only offered.
 Read with [drivers](../SKILL.md) and [the signed-download entry](../../edition-packaging/references/vendor-signed-download-entry.md).
 
 Checked on 2026-11-18 against OpenLogi v0.9.0, commit `a5b507ec8802e0ecb7ef3de61ce7868609c9b533`, and Linux commit `4405c18c95d2d0f99f6c581ef0ee8591a1aa6ccd`.
@@ -11,13 +11,15 @@ The edition's hardware candidate is 0.1.37, following source 0.1.36; compare act
 1. In `sparky-stereo-hardware`, keep the sourced numeric identities in `share/peripherals/openlogi.ids`; regenerate with `tools/make-logitech-ids.py` from separately fetched source files, never copied vendor code.
 2. Read the existing `lsusb` and separated `hid-uevents` facts. Match known receivers, Litra lights and USB HID++ IDs; for HID_ID accept only Logitech vendor 046d and USB bus 3 or Bluetooth bus 5, using the known product list or an explicit `DRIVER=logitech-hidpp` binding.
 3. For UVC, read USB interface `bInterfaceClass=0e` and its parent's `idVendor`/`idProduct` through `logitech.usb_video`. A Logitech vendor ID alone is insufficient. Do not open a camera, hidraw or input node to classify it.
-4. Emit `offer\topenlogi\tIDENTIFIERS`, never `package\topenlogi`. If the program is already present, suppress the install offer.
-5. Present the localized note and button in the existing Hardware Setup plan. The button opens the app center entry, releases the hardware lock and re-enters the hardware plan afterward; it does not install the application itself. If the app center is absent, say so visibly.
+4. Since 0.1.57 (row 793, Daniel 2026-12-17: "enable auto install with the hardware setup"): emit `entry\topenlogi\tIDENTIFIERS` when OpenLogi is absent and no Solaar is installed; the plan runs `actions/entry openlogi install` of the app center, reads the package back with `dpkg-query` and keeps a problem (`sparky-stereo-problems`, key `plan-openlogi`, Repair `sparky-stereo-hardware --auto`) when it cannot, so the next run plans it again. Never `package\topenlogi` (our repository has no such package). Emit `offer\topenlogi\tIDENTIFIERS` instead when Solaar is installed (the note says one sentence and the button opens the entry); emit nothing when OpenLogi is present.
+   On a metered connection an unattended run (`--auto` without the menu's GUI flag) downloads nothing, keeps a problem whose Repair is `sparky-stereo-hardware --auto --metered-ok`; a run the person started from the menu proceeds. The plan's window note says the size read from the entry (`actions/entry size openlogi`).
+5. The note and the button of the offer case open the app center entry, release the hardware lock and re-enter the plan afterward. Hardware Setup depends on the app center (>= 0.1.29, the first with the entry); if the entry is missing anyway, the plan says so visibly and keeps a problem, never installs by another route.
 6. Prefer this offer to automatically selecting Solaar for these devices. Keep Solaar installable and preserve existing installations and autostart preferences. The entry advises quitting Solaar before starting OpenLogi, as upstream recommends.
-7. Run `python3 tests/logitech.py` in the package test container: eight cases must pass, including unrelated hardware, separated HID devices and the already-installed control. Run the existing detection, peripherals and NVIDIA-branch suites too.
+7. Run `python3 tests/logitech.py` in the package test container: ten cases must pass, including unrelated hardware, separated HID devices and the already-installed control. Run the existing detection, peripherals and NVIDIA-branch suites too.
 8. Use umockdev metadata for a receiver `046d:c52b`, Bluetooth device `046d:b023`, UVC interface `046d:082d`, Litra `046d:c900` and unrelated vendor control. Feed the actual installed dry-run classifier and assert the offer is present only for the four Logitech classes; assert no automatic OpenLogi/Solaar package selection.
 
-The note/button presentation is an implemented proposal awaiting the edition maintainer's design review; the recorded requirement specifies an offer but does not prescribe its appearance.
+The rows of the plan (installed and read back, no network, next run, Solaar present, OpenLogi present, no Logitech device, metered held, started from the menu, the Repair) are `tests/openlogi-entry.sh ROW` in a container with both packages installed, the journal and a private udevd running; the first time they ran against the published 0.1.56 the install row failed (red kept in the lane's evidence).
+The note/button wording and the metered rules of unattended runs are not recorded design of Daniel's: kept as built, marked ours.
 
 ## Detection table
 

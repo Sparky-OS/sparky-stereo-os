@@ -3,8 +3,12 @@
 **For app center maintainers:** establish the vendor's trust anchor and verify its release before connecting the entry to installation.
 Read with [edition-packaging](../SKILL.md).
 
-Check freshness first: the release checks below were measured on 2026-11-18 against OpenLogi v0.9.0.
-The signed-deb entry and its shared notices were implemented and tested in the app center 0.1.18 candidate. Recheck release assets and the fork master before updating it.
+Check freshness first: the facts below were measured on 2026-11-18 (the pinned entry, app center 0.1.18) and on 2026-12-17 to 18 (the entry without a pin, app center 0.1.29, row 793) against OpenLogi v0.9.0, which was then the maker's latest release.
+Recheck the maker's installer, its release assets and the fork's master before updating the entry.
+
+**Two designs, the second replaced the first.** The 0.1.18 candidate pinned one release (version, byte size, SHA-256 in our package).
+Daniel's decision of 2026-12-17 ("include in our aptus") is the entry for the maker's *current* release, verified by the maker's signature, with nothing of the maker's release in our package.
+The pin is superseded; the sections below say which parts of the first design stay.
 
 ## Reconcile before implementing
 
@@ -15,8 +19,25 @@ The signed-deb entry and its shared notices were implemented and tested in the a
 5. Read the package's control fields, file list and maintainer scripts; simulate its installation against the edition's published pins.
 6. Keep the vendor's application out of the edition's source and packages when its unmodified release serves the task.
 
+## A release verified by its signature, without a version pin
+
+The test for "no pin": `grep -rn -i -e '0\.9\.0' -e 21742764 -e a53d485b stereo/ ../sparky-os/packages/sparky-aptus-stereo-appcenter` finds no version, size or hash of the maker's release in the app center, its package recipe or its tests (a test builds its own fixture release and key, and asserts the old pin's values are absent).
+What the entry trusts is the maker's public key, which is a trust anchor, not a pin of a release: a rotation of the key shows the signature sentence until the key in `main-entries.json` is updated.
+
+1. **Find the newest release the way the maker's own installer does.** Read the maker's installer first (OpenLogi: `packaging/linux/install.sh` in its repository). It reads where `https://github.com/OWNER/NAME/releases/latest` redirects (`.../releases/tag/vX.Y.Z`), takes the tag, refuses anything outside a strict grammar (`^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z]+([.-][0-9A-Za-z]+)*)?$`), and builds the asset names from it. There is no API call and no token. Do the same: HEAD without following the redirect, read `Location`.
+2. **Say the size before the install button.** `HEAD` of the asset gives `content-length`; the signature (326 B) and `SHA256SUMS` (about 1.5 KB) are fetched later. `actions/entry size ID` prints the size sentence plus the shared metered notice and exits 1 with the reason on stderr when the maker cannot be read (Hardware Setup's plan and the page both call it).
+3. **Download as an account with no rights, verify as root on copies.** The network is read by the person (or `nobody`) into a folder only that account can write; root copies the three files into a private 0700 folder and verifies the copies, so a file swapped after the check is not the one installed.
+4. **Verify in the maker's order:** minisign signature with the pinned key, then exactly one 64-hex `SHA256SUMS` entry for the exact file name, then `sha256sum -c`. Only then `apt-get -y --no-remove --no-install-recommends --no-allow-unauthenticated install PATH`.
+5. **A newer copy already installed stays.** The maker's own update (or the person's) can put a version above the release found now; `dpkg --compare-versions` decides, the entry says so in the person's language and installs nothing.
+6. **Removal is `apt-get -y remove PACKAGE`.** The maker's settings in the person's home are never touched; a row proves it with a settings file that is still there after the removal (state `config-files` in dpkg is normal).
+7. **A program that must go with Hardware Setup installs through the entry's own action,** never through a second downloader: the plan runs `actions/entry ID install` (with `--metered-ok` only when the person chose it), reads the package back with `dpkg-query`, clears the problem it kept, or keeps it and names the failure ([the Logitech recipe](../../drivers/references/logitech-detection.md)).
+
+The rows that prove it, each in two languages through the app center's own window route (`mainpages.request` then `mainpages.handle`, the link the page carries): size said first; install with a good signature; a file with one byte changed on the way and the same length (refused, nothing installed, the sentence says so); no network (`--network none`; the sentence names the host and curl's exit status); a metered connection (a `busctl` that answers `u 1`: warned, then goes on); removal keeping the person's settings; a second install over a newer copy.
+The tamper shim must keep the length: flip one byte in the middle of the downloaded `.deb` after curl finishes, otherwise the size check refuses it before the signature does and the row proves the wrong thing.
+
 ## OpenLogi trust anchor
 
+The key is the anchor; the release below is the one the 2026-11-18 check used, kept as an example of what to record (the entry no longer names it).
 The release is [v0.9.0](https://github.com/AprilNEA/OpenLogi/releases/tag/v0.9.0), commit `a5b507ec8802e0ecb7ef3de61ce7868609c9b533`.
 The key comes from [packaging/linux/install.sh, line 12](https://github.com/AprilNEA/OpenLogi/blob/a5b507ec8802e0ecb7ef3de61ce7868609c9b533/packaging/linux/install.sh#L12):
 
@@ -36,20 +57,20 @@ grep '  openlogi-v0.9.0-linux-amd64.deb$' SHA256SUMS | sha256sum -c -
 
 The first prints `Signature and comment signature verified`; the second prints the file name followed by `OK`.
 Repeat for arm64.
-An entry must additionally enforce exactly one matching manifest record and pin the expected digest; a loose substring match is insufficient.
+An entry must additionally enforce exactly one matching manifest record (a loose substring match is insufficient); the first design also pinned the digest, the current one reads the digest from the signed-by-the-same-maker `SHA256SUMS` after the signature has passed.
 The package installs through apt and removes through ordinary package management.
 Its post-installation script reloads udev rules when `udevadm` exists and prints the command for enabling its user agent; it does not enable the agent itself.
 
 ## The implemented owner and order
 
-The app center's `stereo/signeddeb.py` owns authentication; `tools.py` owns apt-authenticated verifier staging and installation; `mainpages.py` uses the shared `sparky-stereo-apt` install-downloads reader.
+The app center's `stereo/signeddeb.py` owns authentication (since 0.1.29 with `makers.OpenLogi` reading the release); `tools.py` owns apt-authenticated verifier staging and installation; `mainpages.py` uses the shared `sparky-stereo-apt` install-downloads reader.
 The OpenLogi entry lives under Accessories, Devices, beside the mouse and keyboard tools.
-The package recipe copies the new module; it gains no minisign dependency.
+The package recipe copies the new module (`install -m644 "$WORK/source/signeddeb.py"` beside `makers.py`); it gains no minisign dependency.
 
 1. Select `dpkg --print-architecture` from the entry's explicit asset map. Refuse an unsupported architecture before planning tools or downloading.
-2. Show the selected package size plus its 326-byte signature and missing entry-tool download size, with the shared metered notice, before the install button.
+2. Show the package size (from the maker's `content-length`) plus the missing entry-tool download size, with the shared metered notice, before the install button.
 3. Check the actual apt frontend and dpkg locks before starting the action.
-4. Fetch only HTTPS, including redirects, with bounded curl timeouts. Compare the package's exact byte size and pinned SHA-256.
+4. Fetch only HTTPS, including redirects, with bounded curl timeouts. Compare the package's byte size with the announced `content-length`; its digest comes from the verified `SHA256SUMS` entry.
 5. Invoke minisign with the pinned public key and detached signature. Refuse a rejected signature with a localized sentence.
 6. Only after authentication, let the existing tools owner install minisign if needed, then use `apt-get --no-remove --no-install-recommends --no-allow-unauthenticated install PATH`.
 7. Remove with ordinary `apt-get remove openlogi`; do not create a separate uninstall path.
@@ -62,10 +83,11 @@ Do not replace apt's authenticated archive owner with a second downloader for De
 
 ## Tests and build qualification
 
-In the app center source, run `python3 stereo/tests/signed-deb.py` inside the edition's test container with `OPENLOGI_FIXTURE_DIR` pointing to a directory containing the named release `.deb` and `.deb.minisig`.
-Vendor fixtures stay outside the repository.
-The suite covers the authentic file, a tampered file, a newly generated wrong key, failed network, an unsupported architecture, ten-language entry metadata, a real frontend lock in a fresh process, the shared size/metered notice and unsupported-architecture page rendering.
-Expected: nine tests pass; removing the signed-deb owner fails the old-tree run and omitting native apt initialization fails the lock regression.
+The 0.1.18 candidate's suite (`signed-deb.py`, with `OPENLOGI_FIXTURE_DIR` pointing to the vendor's release files, kept outside the repository) is superseded by `stereo/tests/signeddeb.py` (28 tests, no network, no vendor file: it generates its own minisign key and fake release).
+The 0.1.29 suites run one file at a time with `python3 -I -B stereo/tests/NAME.py` in a container with `--network none`, with `SPARKY_INSTALL_DOWNLOADS_LIB` pointing at the build tree's `sparky-stereo-apt/install-downloads` and `APTUS_BUILD_SH` at the package's `build.sh` (without them `store.py` fails for the missing variable, as on master).
+The 0.1.18 suite covered the authentic file, a tampered file, a newly generated wrong key, failed network, an unsupported architecture, ten-language entry metadata, a real frontend lock in a fresh process, the shared size/metered notice and unsupported-architecture page rendering.
+Expected: removing the signed-deb owner fails the old-tree run (red: `StopIteration: openlogi` in the catalogue lookup on master's source) and omitting native apt initialization fails the lock regression.
+On master before this row, `receita.py` has one error (it reads a Java preferences path that the rig lacks) and `profilepages.py` prints nothing when run alone; both are unchanged by the entry.
 
 Also test the installed candidate: upgrade from the previous package adds no dependencies; rejected digest/key and actual `--network none` leave package state and dpkg log unchanged; authentic installation and ordinary apt removal succeed.
 Use a private umockdev sysfs when exercising the vendor's udev reload/trigger maintainer script; never let a test trigger the host's devices.
@@ -86,3 +108,60 @@ No vendor application, signature, fixture or brand asset belongs in the edition'
 **Fix:** inspect the source's branch and remote-tracking commits, then explicitly fetch the intended fork commit before creating the work branch.
 **How found:** the local `master` was `bc0f0fe`, while the fork's remote-tracking master and checked-out source were `b4b9dec`.
 The corrected clone contained `stereo/VERSION` 0.1.16.
+
+## Trap: an accepted branch carried onto a master that moved
+
+**Symptom:** `git cherry-pick` of the four commits of lane 27's `order27` onto today's master stopped on conflicts in about seventeen files (lang strings in ten languages, `makers.py`, `mainpages.py`, `actions/entry`, `main-entries.json`, README, VERSION).
+**Cause:** the branch was cut at app center 0.1.18; master had moved through 0.1.19 to 0.1.28 (new entry kinds, a `run_as` with a new signature, renumbered language keys, the IRPF entry), and the hunks of one commit touched what three later commits had rewritten.
+**Fix:** abort the cherry-pick; write the table "on master / superseded (by what) / to carry" first (the pin and its selection code superseded; `tools.py` staged verifier and the apt lock fix carried; the pages carried); take the files that master had not touched by `git checkout order27 -- FILE` (`tools.py`, the two `accessories-devices.html` copies); redo the rest by hand on master, with the old commit as the credit in the new commit's message. Never resolve conflict markers in a language file by taking one side: a key missing in one of the ten files only shows at run time as the English fallback.
+**How found:** the cherry-pick; the reconcile step's table decided which side each file takes.
+
+## Trap: the maker's latest release is a redirect, not an API answer
+
+**Symptom:** reading `https://api.github.com/repos/OWNER/NAME/releases/latest` from the app center is refused or rate-limited (403, 429) on a shared address, though the maker's own installer works on the same machine.
+**Cause:** the maker's installer reads the redirect of `github.com/OWNER/NAME/releases/latest`, which has no token and no API limit; the API has both.
+**Fix:** HEAD of `/releases/latest` without `--location`, `Location` header, tag grammar check; for the size, HEAD of the asset (this one follows the redirect to the CDN).
+**How found:** reading the maker's `install.sh` in the first step of the upstream search, then `curl -sI` of both addresses (a 302 to `.../tag/v0.9.0`; the asset's HEAD gave `content-length: 21742764`).
+
+## Trap: root downloads from the network
+
+**Symptom:** a first draft of the entry fetched the release as root, so the maker's host (and any redirect) wrote files into a root-owned place before anything was checked.
+**Cause:** the entry's action runs as root because apt needs it, and everything inside it inherited that.
+**Fix:** the network step runs as `nobody` (setpriv, `--clear-groups`) writing into a folder that only it can write; root reads the files back with `cat`, writes its own copies into a 0700 folder and verifies the copies. The verification never trusts the folder the network wrote.
+**How found:** review of the design against the maker's installer, which runs as the person and uses sudo only for apt.
+
+## Trap: the rig's builder image lacks what the edition's recipes need
+
+**Symptom:** the first builds of the app center and Hardware Setup in a Debian testing container failed in turn: dpkg-dev too new for the edition's source format, `iasl` missing, `sparky-stereo-problems` missing for the recipe's checks, then a gstreamer dependency of the edition's GTK that Debian testing's own archive cannot meet.
+**Cause:** a plain Debian image is not the builder the recipes were run in.
+**Fix:** a builder image from the plain one: the edition's dpkg-dev (installed with `--allow-downgrades`), `acpica-tools`, `sparky-stereo-problems`, and deb-multimedia (with its keyring package) as a source; the lane commits the image under its own name (`ol793-builder`) and uses `--pull=never`. The edition's repository is not reachable from a lane: its packages come from the published round as a local source (`file:/repo`) with a pin.
+**How found:** each build's last lines; `apt-cache policy` of the missing package in the container.
+
+## Trap: the first build's record is not complete
+
+**Symptom:** `sparky_provenance_init` builds, `check-debs` passes, and the build record says "NOT complete, unrecorded: buildinfo"; the stage has no `.buildinfo` or `.changes`.
+**Cause:** the first build calls `build.sh`, which writes the `.dsc` and the debs only.
+**Fix:** rebuild from the `.dsc` with `dpkg-source -x` and `dpkg-buildpackage -us -uc -b` in the same container, copy the `.dsc` and `.tar.xz` back, and `cmp` every `.deb` with the first build's: byte for byte identical is the proof the rebuild is the same package. The record is then complete (`"unrecorded": []`) and names the build tree commit.
+A build tree commit that is amended afterwards makes the record name a commit nobody can find: rebuild both packages from the final commit, then run the rows on those files.
+**How found:** the record's `unrecorded` list after the first build; the second record had `recipeCommit` equal to the final commit.
+
+## Trap: a container writes files the lane cannot remove
+
+**Symptom:** `rm -rf work/rebuild-hardware` answers "Permissão negada" and the next rebuild stops on the leftover folder.
+**Cause:** the build ran as root inside the container with a bind mount.
+**Fix:** remove such a folder with a container that mounts its parent (`docker run --rm -v WORK:/w IMAGE rm -rf /w/rebuild-hardware`) and let the rebuild script do that itself.
+**How found:** the rebuild's own error lines.
+
+## Trap: Hardware Setup rows run the maker's maintainer script on the host's devices
+
+**Symptom:** the maker's `postinst` runs `udevadm trigger --subsystem-match=hidraw` and fails with "Failed to write 'change' to /sys/devices/.../hidraw1/uevent: Read-only file system" inside the container, and the install ends half-configured; before that it fails with "Failed to connect to udev via varlink" because no udevd runs.
+**Cause:** a container sees the host's `/sys`; `trigger` addresses the host's real devices (a USB device of the station, in the lane's case), which a lane must not touch.
+**Fix:** start `systemd-journald` and a private `systemd-udevd --daemon` (the problems engine writes to the journal; the postinst reloads rules), and replace `udevadm` in the rig with a shim that does nothing for `trigger` and passes everything else to the real binary kept under another name. The shim's copy of the real binary must not be copied again at the next start (a committed image then holds the shim as "the real one" and the daemon loops forever).
+**How found:** the postinst's error text; a row that hung for six minutes with `ps` showing the shim running as the daemon.
+
+## Trap: waiting rows start from the state the last row left
+
+**Symptom:** a "next run installs it" row passed on a clean image and proved nothing.
+**Cause:** the row must begin from the problem state the no-network row left, not from a fresh container.
+**Fix:** `docker commit` the container of the no-network row and start the next row from that image; assert the problem is kept before the run and gone after.
+**How found:** writing the assertion that the problem exists first.

@@ -180,8 +180,8 @@ Every run counts, misses included, with the host's load at its start and the oth
 
 Every miss came in a run that overlapped other runs of the rig; alone, at host loads up to 17, none missed.
 The session container's own processor quota (`--cpus 4`) does not explain them: from a run's start to the end of row S5 the overlapped runs were throttled less (12 to 18 of about 1,600 periods) than the runs alone (23 to 35 periods), and the kernel counts in `cpu.stat` only "throttling caused by this cgroup's own bandwidth limit" (cgroup v2, `cpu.stat`).
-The host's processor pressure (`/proc/pressure/cpu`, "some") over rows S1 to S5 was about 32 % in the three overlapped runs against 5 to 16 % in the three alone; the card was shared too, so these numbers do not tell processor contention from the card's.
-Only libx264, which encodes on the processor, missed beside an NVENC run.
+The host's processor pressure over rows S1 to S5 (`/proc/pressure/cpu`, its "some" line: "the share of time in which at least some tasks are stalled", the kernel's PSI documentation) was about 32 % in the three overlapped runs against 5 to 16 % in the three alone; the card was shared too, so these numbers do not tell processor contention from the card's.
+In the three pairs only the libx264 run, which encodes on the processor, missed; in the first pass of round seven, with 11 to 16 runs overlapping, NVENC missed too.
 
 
 ### The page's own rows

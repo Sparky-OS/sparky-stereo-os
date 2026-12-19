@@ -115,4 +115,44 @@ Calling `performClick` alone would skip the touch policy this test needs to cove
   Run `:lintDebug` to inspect the application separately, check the XML because the app allows lint errors, and keep the all-module CI failure visible.
   An application report cannot clear a library failure.
 
-Built on KDE Connect Android, Fabian Druschke's remote desktop work, FreeRDP and the headset tests of rows 740, 1034 and 1077.
+## The menu over the picture, worked from the computer's controller
+
+Written on 2026-12-19 (row 1301), on KRdp 6.7.4-1+stereo3d31.
+In the tracked mode the phone draws an on-screen menu over the picture, worked by two keys (volume up and volume down).
+A person who plays holds a controller connected to the computer, so KRdp reads it and sends the phone the menu's key changes on the pose channel `Sparky.StereoDroid.Pose.1`.
+The message is MENU_KEY, type 7, as flat-headset's `docs/pose-channel-menu-keys.md` defines it; the menu's rules (press, hold for 0.5 s, close after 5 s) stay the phone's.
+The computer sends key changes and nothing else.
+
+**What KRdp does,** in its patches `r1301-0001` and `r1301-0002` (the edition's build repository, `sparky-os/packages/headset-stream-1034/krdp/`):
+- A HELLO that offers capability bit 1 with bit 0 is answered SELECT 3, any other HELLO as before; a phone that offers bit 0 only gets SELECT 1 and never a type 7.
+- `Session::sendMenuKey()` writes one message per change with the channel's epoch and its one sequence counter; nothing before SELECT, nothing in a session that did not choose the keys, never two keys down at once.
+- While such a session is live, `ControllerReader` reads every `ID_INPUT_JOYSTICK=1` event node, found and followed through libsystemd's sd-device (krdpserver already links it, so no dependency is added).
+  Start (`BTN_START`) held with `BTN_DPAD_UP`, `BTN_DPAD_DOWN` or `ABS_HAT0Y` makes the key; a hat counts as down past half its range and as up below a quarter.
+- **The controller is not grabbed** (no `EVIOCGRAB`): the game still gets every button.
+- One controller at a time: the follow starts only on a fresh down edge while nobody is followed, so Steam's virtual copy of a pad, which repeats each event a moment later, makes no second press.
+  A controller that leaves with a key down sends "cancelled"; at the session's end everything is closed and nothing more is sent (the phone cancels a key still down).
+- A key changed again within 20 ms of its last sent change is sent only if it still holds once the 20 ms have passed, so a chattering axis cannot fill the phone's queue of 16 messages.
+- A controller that cannot be opened is logged once with its reason (`STEREO_MENU_KEYS` in the journal); the session goes on.
+
+**Run the checks,** in a Debian testing container with KRdp's build dependencies, umockdev and libsystemd-dev:
+
+1. The unit tests `MenuKeyProtocolTest`, `MenuKeySenderTest`, `ControllerReaderTest` (controllers fed `input_event` records through pipes) and `ControllerWatchTest` (discovery, permission and hotplug under `umockdev-wrapper`); KRdp's whole `ctest` must pass with them.
+   Red: the protocol test on +30's code fails 15 rows (type 7 refused by `payloadValid`, `encode()` empty, SELECT 1 for caps 3), and the other three do not compile there.
+2. The phone's own channel code against KRdp's: flat-headset's `pose-loopback-test` (ios/Tests) configured with `-DFH_KRDP_SOURCE=<KRdp tree>` builds KRdp's reader too when the tree has `src/stereotracking/ControllerReader.cpp`.
+   A scripted controller works the phone's real menu on the app's 30 Hz timer; expect 24 MENU_KEY written and delivered, the menu lines from "opened with up" to "closed with a hold of down", each key down for its scripted time within 10 ms (the 0.6 s holds arrive as 600 ms), origin 4 (the menu's Recenter), and "all checks passed".
+   `POSE_LOOPBACK_LOG=FILE` keeps the phone's own log.
+3. The same test built from the phone tree before the menu keys (round 7) must show the row "a phone without the menu, KRdp's own sender": controllers opened 0, MENU_KEY written 0, the plain session.
+4. Mutants that must fail: the keys chosen whatever HELLO offered, and the follow given to the newest combination.
+
+**Traps:**
+- Symptom: a 0.6 s hold could reach the phone as a press. Cause: FreeRDP 3's `WTSVirtualChannelWrite` on a dynamic channel only queues the data; KRdp's worker drained the queue at the start of its next turn, up to 10 ms later (50 ms without a tracked session), so two changes could leave together and the phone, which times from arrival, reads them as one press. Fix: the worker drains the channel again in the turn a key was written. How found: reading `libfreerdp/core/server.c` of FreeRDP 3.34.1 (the write splits into PDUs and posts them to the manager's queue; `WTSVirtualChannelManagerCheckFileDescriptorEx` sends them) beside KRdp's worker loop.
+  Each key is still its own channel write, its own queue item and its own send, and FreeRDP sets `TCP_NODELAY` on the peer's socket (`peer.c`); video bytes already in the socket's buffer can still delay a key, so on a loaded link two keys can arrive together (not measured on a real link).
+- Symptom: under `umockdev-wrapper` an ASan build stops with "ASan runtime does not come first in initial library list". Cause: the wrapper preloads umockdev's library ahead of the sanitizer. Fix: `ASAN_OPTIONS=verify_asan_link_order=0` for that test. How found: the first run of the test.
+- Symptom: LeakSanitizer reports 21 bytes from `umockdev_testbed_get_root_dir`. Cause: it returns a new string the caller frees. Fix: `g_free` it. How found: the leak's stack.
+- Symptom: the loopback's largest error jumps to 5 degrees after the menu's Recenter. Cause: a recenter takes the head's yaw at that moment, and the scripted hold ended while the fixture's head was still turned. Fix: end the hold after the head faces forward again (after 3.5 s of the fixture's path). How found: `maxError` 5.08 with origin 4.
+- Symptom: a successor's source no longer reproduces an earlier generation byte for byte. Cause: the recipe's source date is the last commit touching `next-source.sh`, so a later commit moves the date. Fix: take the source date of the earlier generation's commit when reproducing it. How found: `cmp` of the `.dsc` differed at the date line; with the earlier commit's date all three files were identical.
+- Symptom: a test built against the previous package's source does not compile ("StereoPose.h: No such file"). Cause: the tracking code includes headers outside `src/stereotracking`. Fix: copy the whole `src` of the old source for a red run.
+
+A person cannot tell from the screen today that the computer's controller is not being read; only the journal says it.
+
+Built on KDE Connect Android, Fabian Druschke's remote desktop work, FreeRDP and the headset tests of rows 740, 1034 and 1077; the computer's sender on Arjen Hiemstra's and Aleix Pol Gonzalez's KRdp, libsystemd's sd-device and umockdev.

@@ -1844,6 +1844,17 @@ The iPhone's tracked mode, iStereoVR, and the row 1077 to 1079 changes of the sa
 - **CardboardXR**'s author **brenpoly** (credited above).
 - **Apple**'s documentation pages "Getting processed device-motion data", "CMAttitude", "CMQuaternion", "CMAttitudeReferenceFrame", "CMLogItem", "CMMagneticFieldCalibrationAccuracy", "startDeviceMotionUpdates(using:to:withHandler:)", "Add Home Screen quick actions", "UIApplicationShortcutItem", "application(_:willFinishLaunchingWithOptions:)", "Managing your app's life cycle", "applicationDidEnterBackground(_:)", "beginBackgroundTask(withName:expirationHandler:)", "UIInterfaceOrientation.landscapeLeft", "VTIsHardwareDecodeSupported(_:)" and "GCControllerHomeButtonSetting"; and Android's "Display.getRotation" page, for the mounting.
 
+## The computer's controller works the phone's menu (row 1301)
+
+KRdp's sender of the menu keys (KRdp 6.7.4-1+stereo3d31), which reads the game controller connected to the computer and works the phone's on-screen menu over the pose channel, rests on the work of:
+
+- **KRdp** (KDE): **Aleix Pol Gonzalez**, **Arjen Hiemstra** and the KRdp contributors, with the edition's pose channel and its menu keys by **Daniel Campos Ramos** (patches r1301-0001 and r1301-0002, written with Claude Opus 5.5).
+- **systemd**: libsystemd's sd-device enumerator and device monitor, through which KRdp finds and follows the controllers (**Kay Sievers**, **Lennart Poettering**, **Zbigniew Jędrzejewski-Szmek**, **Tom Gundersen** and the systemd contributors, as Debian's copyright file names them), and udev's `ID_INPUT_JOYSTICK` and `uaccess` rules, which let the person's session read a controller.
+- **The Linux input subsystem**: the event interface (`evdev`, **Vojtech Pavlik** as the module's author field names him, and the input maintainers) whose `input_event` records and `EVIOCGKEY` and `EVIOCGABS` queries KRdp reads. libevdev (**Red Hat, Inc.**, **David Herrmann** and the libevdev contributors, as Debian's copyright file names them) was read as the usual route and not used: KRdp reads the kernel's interface directly, so no dependency was added.
+- **umockdev** (**Martin Pitt**, Canonical Ltd. and the umockdev contributors), for the recorded controllers in KRdp's discovery and hotplug test.
+- **FreeRDP**: the server's dynamic channel writes and their queue (`libfreerdp/core/server.c`: **Marc-André Moreau**, **Thincast Technologies**, **Martin Haimberger** and the FreeRDP contributors), read to send each key in the turn it changes.
+- **Flat Headset**: the phone's menu (`osd::Menu`), its pose client and the page that defines MENU_KEY (`docs/pose-channel-menu-keys.md`), by **Daniel Campos Ramos** with Claude Opus 5.5 (row 762i, continuation 8), against which KRdp's sender was proved with the phone's own `pose-loopback-test`.
+
 ## The headset stream's quality (row 1034, milestone 1)
 
 Measuring the stream that KRdp sends a phone headset against Daniel's numbers, and the two faults on its path (rows 1070 and 1072), rest on the work of:

@@ -226,6 +226,10 @@ Results on 2026-12-18, every green with KWin's permission checks on (the page's 
   **Cause:** Read in the old request handler, the previous queue still counted when the server tried to send the new header.
   **Fix:** Proved by the second HTTP 200 and the first socket closing, release the previous queue and stop its watch before answering.
   **How found:** Proved by filling the socket without running the event loop. P5 also repeats the P2 fetch after the watch starts, which can leave space for a header.
+- **Symptom:** Proved in the fixture, P5 passed alone but failed after P2 with no second fetch.
+  **Cause:** Proved in the HTTP and SOAP logs, the receiver acknowledged Stop before its stalled GET finished. Play still saw the old reader and skipped fetching the new URI.
+  **Fix:** Proved in the full scenario, join the stalled worker before acknowledging Stop. Return a fault if it fails to exit within two seconds.
+  **How found:** Proved by matching two SetAVTransportURI requests to one HTTP record. The first GET ended 54 ms after the second URI arrived.
 - **Symptom:** Proved in A2, four idle connections could end a working stream.
   **Cause:** Read in the admission loop, the oldest socket could be the active reader.
   **Fix:** Proved in A2, skip the reader when choosing the oldest idle socket to close.
@@ -283,9 +287,10 @@ Results on 2026-12-18, every green with KWin's permission checks on (the page's 
   **Cause:** both ends were in one namespace; the daemon's address towards the set was a local one.
   **Fix:** the set in a namespace of its own (continuation 2's rig).
   **How found:** the second reading of milestone 1.
-- **A row's state carried into the next (a precaution, no failure kept):** KWin remembers each output's mode and swap by its name, and the network screen of the same set has the same name at every Throw, so the swap of row S3 or the side by side of S2 would come back in the next row's Throw.
-  **Fix:** each row sets the swap off and 2D first, waits 1.5 s, and judges only the pictures that arrive after that (the readback's `--from`).
-  **How found:** reading the order of the rows against KWin's per-output configuration while writing S3's new form.
+- **Symptom:** Read as a precaution, the next Throw could inherit the previous row's eye swap or side-by-side format.
+  **Cause:** Read in KWin's configuration, the same renderer keeps the same output name and the compositor remembers the settings by name.
+  **Fix:** Read in the scenario, start each row in 2D with swap disabled, wait 1.5 s and judge only later pictures with `--from`.
+  **How found:** Read the sequence of switches in S2 and S3 alongside the per-output settings. No failed capture was kept.
 - **Symptom:** the marked key frame came 0.021 s after the switch with no picture between (row S2), less than one picture's time at 30 a second.
   **Cause:** the switch time was taken when `kscreen-doctor` returned, after KWin had already applied the mode.
   **Fix:** take the time the command was issued (then 0.105 s, four pictures between).
@@ -388,7 +393,10 @@ Results on 2026-12-18, every green with KWin's permission checks on (the page's 
   **Cause:** the virtual output offers one mode, and KWin 6.7.4's screencast resizes a stream only when its source's texture changes size (`screencaststream.cpp:671`, `:685-694`), never on a consumer's request.
   **Fix:** none in the rig yet; a window stream resized by a KWin script is the way left.
   **How found:** three runs of the harness with `setRequestedSize` 4 s and 10 s in, on the published KPipeWire and on the round's, without one "Source size changed".
-- **A precaution, no failure kept:** `g_signal_lookup` finds a type's signals only once its class exists (GLib's documentation); take `g_type_class_ref` before checking a signal a library made private.
+- **Symptom:** Read as a precaution, an early lookup could miss a private signal.
+  **Cause:** Read in GLib's documentation, `g_signal_lookup` needs the type's class to exist.
+  **Fix:** Read in the signal check, call `g_type_class_ref` first.
+  **How found:** Read the GLib class initialization requirement while checking the library's private signal. No failed run was kept.
 - **Symptom:** a set that fell a few seconds behind while it said TRANSITIONING had its Throw ended as "stopped taking the stream".
   **Cause:** a reader that held the bound was asked once, any answer but PAUSED_PLAYBACK ended the Throw, and nothing looked whether it took its queue meanwhile; the sentence named a cause the daemon did not know.
   **Fix:** watch it: look at the queue every 2 s and ask up to four times; when it has taken what it held, go on live from the next key frame; end only after 8 s of nothing taken, saying that.
@@ -457,10 +465,10 @@ Results on 2026-12-18, every green with KWin's permission checks on (the page's 
   **Cause:** a package build of four processors ran on the same machine during that row.
   **Fix:** no build while a final run runs.
   **How found:** the build's start and end times against the row's.
-- After a flood the next set's goodbye could vanish from the log.
-  The counters lasted until the daemon exited, so B4 could use the whole allowance for B5.
-  Keep the two counters with the set only for its current Throw.
-  B6 exhausts one allowance, checks another set and then starts another Throw to the first set.
+- **Symptom:** Proved in B6, a flood could silence the next set's goodbye in the log.
+  **Cause:** Read in the daemon, the two counters survived to process exit so B4 could use the entire allowance for B5.
+  **Fix:** Proved in B6, scope both counters to the set and its current Throw.
+  **How found:** Proved by exhausting one allowance, testing a second set and starting another Throw to the first.
 - **Symptom:** row B5's goodbyes were never sent.
   **Cause:** a command name with an attempt number did not parse to a set, and the exception ended the fixture's command thread without a word.
   **Fix:** the number first, and each command in its own `try`, its error recorded.

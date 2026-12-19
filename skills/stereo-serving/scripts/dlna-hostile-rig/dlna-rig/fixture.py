@@ -517,6 +517,16 @@ class Handler(BaseHTTPRequestHandler):
         if action == 'Stop':
             st['stops'] += 1
             st['stop_event'].set()
+            # P5 reuses the P2 renderer. Acknowledge Stop only after its
+            # stalled GET has left the fetching state, or the next Play
+            # can see the old reader and skip fetching the new URI.
+            if dev.get('never_reads') and st.get('worker'):
+                st['worker'].join(timeout=2)
+                if st['worker'].is_alive():
+                    record(f'{key}-soap', {'action': action, 'error': 'old reader did not stop'})
+                    self.send(500, soap_fault(501, 'Reader still active'))
+                    return
+                record(f'{key}-soap', {'action': action, 'old_reader_stopped': True})
             first = st['stops'] == 1
             if first and dev.get('first_stop') == 501:
                 self.send(500, soap_fault(501, 'Action Failed'))
@@ -540,7 +550,9 @@ class Handler(BaseHTTPRequestHandler):
                 self.send(500, soap_fault(dev['play_fault'], 'Action Failed'))
                 return
             if dev.get('fetch') and st['uri'] and not st['fetching']:
-                threading.Thread(target=many_conns if dev.get('many_conns') else fetcher, args=(key, st['uri']), daemon=True).start()
+                worker = threading.Thread(target=many_conns if dev.get('many_conns') else fetcher, args=(key, st['uri']), daemon=True)
+                st['worker'] = worker
+                worker.start()
             self.send(200, soap_answer(action, {}))
             return
         if action == 'GetTransportInfo':

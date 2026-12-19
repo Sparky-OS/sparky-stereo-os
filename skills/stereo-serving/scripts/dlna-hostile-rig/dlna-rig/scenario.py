@@ -481,6 +481,114 @@ def stream_rows():
         'from it on; the decoded picture is one eye (red) (rows/S5-*)', (0, True, True, ['red']), (rc, switched, ok, labels), start)
 
 
+def recovery_rows():
+    import signal
+    first, second, third = ID['renderer-eu'], ID['two-profiles'], ID['cast-model']
+    page = Page()
+    try:
+        if not wait_for(lambda: {first, second, third} <= devices().keys(), 35):
+            row('D0', 'recovery sets listed', True, False, now())
+            return
+        start = now()
+        owner = daemon_pid()
+        # Warm up the connection, so even the old daemon can submit a
+        # request while the rig compositor is stopped.
+        throw(first, 15)
+        if ROWSET == "noanswer":
+            kwin = int(open(os.path.join(OUT, 'kwin.pid')).read())
+            os.kill(kwin, signal.SIGSTOP)
+            try:
+                run(CLI, 'throw', second, timeout=3)
+                timed = wait_for(lambda: status(second).get('state') == 'failed', 8, .2)
+                detail = status(second).get('detail', '')
+                row('D2a', 'no reply within five seconds ends the wait', (True, True),
+                    (bool(timed), 'within 5 seconds' in detail), start, detail)
+            finally:
+                os.kill(kwin, signal.SIGCONT)
+            stop(second)
+            stop(first)
+            return
+        time.sleep(1)
+        start = now()
+        before = screens()
+        ctl('fail-dispatch')
+        run(CLI, 'throw', second)
+        ids = [first, second]
+        wait_for(lambda: all(status(i).get('state') == 'failed' for i in ids), 6, .2)
+        details = [status(i) for i in ids]
+        phrase = 'lost its connection to the desktop'
+        row('D2b', 'both the live Throw and the pending one report the lost connection',
+            (True, True, True), ('Virtual-' + first in before, 'fixture: fatal dispatch' in daemon_log(),
+             all(d.get('state') == 'failed' and phrase in d.get('detail', '') for d in details)), start, json.dumps(details))
+        shown = [page.wait_text(d['detail'], 5) if phrase in d.get('detail', '') else False for d in details]
+        row('D2c', 'both messages are on the page', [True, True], shown, start, page.capture('D2c-connection'))
+        remaining = screens()
+        row('D2d', 'the original desktop remains alone after the failure',
+            ['Virtual-0'], sorted(remaining), start)
+        rc, _ = throw(RENDERER_ID, 12)
+        row('D2e', 'a fresh Throw in the same daemon plays again', (0, True, True),
+            (rc, owner == daemon_pid(), 'Virtual-' + RENDERER_ID in screens()), start)
+        stop(RENDERER_ID)
+        for i in ids:
+            stop(i)
+    finally:
+        page.close()
+
+
+def overlap_rows():
+    """Repeat E4 to E8. Also issue E6 and Stop back to back to exercise
+    the same ordering even when the set's STOPPED poll arrives late."""
+    from gi.repository import Gio, GLib
+    bus = Gio.bus_get_sync(Gio.BusType.SESSION)
+
+    def call(action, key):
+        reply = bus.call_sync('org.sparky.Throw', '/org/sparky/Throw', 'org.sparky.Throw',
+                              action, GLib.Variant('(s)', (ID[key],)), GLib.VariantType.new('(s)'),
+                              Gio.DBusCallFlags.NONE, 5000, None)
+        return reply.unpack()[0]
+
+    def dead():
+        return 'the Wayland connection ended' in daemon_log()
+
+    keys = ('never-fetches', 'closes', 'play-refuses', 'avt-silent', 'avt-garbage')
+    if not wait_for(lambda: set(map(ID.get, keys)) <= devices().keys(), 35):
+        row('W0', 'all overlap fixtures found', True, False, now())
+        return
+    for n in range(30):
+        start = now()
+        log(f'overlap {n+1} load {os.getloadavg()}')
+        previous = len(records('avt-garbage-soap'))
+        if n == 0:
+            for key in keys[:2]:
+                run(CLI, 'throw', ID[key])
+            for key in keys[2:]:
+                throw(ID[key], 20)
+                if dead():
+                    break
+        else:
+            # The ordinary E8 answers STOPPED at a poll after eight seconds.
+            # Stop it explicitly here so the end lands just after the E6 request.
+            if call('Throw', 'closes') or not wait_for(
+                    lambda: dead() or status(ID['closes']).get('state') == 'throwing', 8, .1):
+                row(f'W{n+1:02}', 'E8 started', True, False, start)
+                return
+            if not dead():
+                log(f"E6 Throw: {call('Throw', 'avt-garbage')!r} E8 Stop: {call('Stop', 'closes')!r}")
+        wait_for(lambda: dead() or status(ID['avt-garbage']).get('state') == 'failed', 5, .1)
+        s = status(ID['avt-garbage'])
+        row(f'W{n+1:02}', 'E6 reaches the television and ends on its malformed answer, connection alive',
+            (True, False), ('avt-garbage' in s.get('detail', '') and s.get('state') == 'failed'
+                            and len(records('avt-garbage-soap')) > previous, dead()), start, json.dumps(s))
+        if dead():
+            log(f'outputs after failure: {list(screens())}')
+            throw(ID['play-refuses'], 4)
+            log(f"later E4 status: {status(ID['play-refuses'])}")
+            return
+        if n == 0:
+            for key in keys[:2]:
+                stop(ID[key])
+
+
 def main():
     log(f"{os.environ.get('RIG_COMMIT', '')}")
     log(f'rows {ROWS}, rowset {ROWSET}, network {NET}, encoder {ENCODER}, with {CLI}')
@@ -514,6 +622,12 @@ def main():
     row('D1', 'gmediarender is found by SSDP and listed: its name, its identity (the UDN), kind dlna, at its own address in its own namespace',
         (RENDERER_NAME, RENDERER_ID, 'dlna', '10.88.0.2'), ((found or {}).get('name'), (found or {}).get('id'), (found or {}).get('kind'),
                                                              (found or {}).get('address')), start)
+    if ROWSET in ('recovery', 'noanswer'):
+        recovery_rows()
+        return verdict()
+    if ROWSET == 'overlap':
+        overlap_rows()
+        return verdict()
     if ROWSET == 'stream':
         stream_rows()
         return verdict()

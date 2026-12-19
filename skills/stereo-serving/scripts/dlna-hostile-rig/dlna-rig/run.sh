@@ -13,6 +13,7 @@ L=${RIG_DIR:?a folder for the evidence and the container ids}
 RIG_SCRIPTS=${RIG_SCRIPTS:-$(cd "$(dirname "$0")/.." && pwd)}
 P=${RIG_PREFIX:-dlna-rig}
 S=${RIG_SCRATCH:?a folder for the runs and the builds}
+: "${RIG_RECIPE:?the package source folder}"
 export DOCKER_HOST=${DOCKER_HOST:?the Docker socket}
 NAME=${1:?name}
 ROWS=${2:?red, green or nomark}
@@ -44,14 +45,14 @@ kpw21) HEAD="KPipeWire: $(cat $S/build2/kpw-install/BUILT-FROM 2>/dev/null || ec
 nomark) HEAD="daemon: $(cat $S/build2/throw-usr-install/BUILT-FROM 2>/dev/null || echo unrecorded) (build2/throw-usr-install, /usr); KPipeWire: $(cat $S/build2/kpw-install/BUILT-FROM 2>/dev/null || echo unrecorded) with the mark switched off (build2/kpw-nomark-install)" ;;
 *) HEAD="a red: daemon $(cat $S/build2/throw-usr-install-$ROWS/BUILT-FROM 2>/dev/null || echo unrecorded) (build2/throw-usr-install-$ROWS, /usr); KPipeWire: $(cat $S/build2/kpw-install-$ROWS/BUILT-FROM 2>/dev/null || echo unrecorded) (build2/kpw-install-$ROWS)" ;;
 esac
-SCRIPTS=$(cd $RIG_SCRIPTS && sha256sum dlna-rig/*.sh dlna-rig/*.py readback.py eyes.py eyes-client.c fail-open.c twoenc/* hide-registry.c page/* | sha256sum | cut -c1-16)
+SCRIPTS=$(cd $RIG_SCRIPTS && sha256sum dlna-rig/*.sh dlna-rig/*.py dlna-rig/*.c readback.py eyes.py eyes-client.c fail-open.c twoenc/* hide-registry.c page/* | sha256sum | cut -c1-16)
 SCENARIO=$(sha256sum $RIG_SCRIPTS/dlna-rig/scenario.py | cut -d' ' -f1)
 RIG_HEAD="row 888 rig run $NAME: rows $ROWS, encoder $ENCODER, network $NET, rowset $ROWSET, image $IMAGE, card $GPU, daemon under gdb: ${GDB:-no}; $HEAD; rig scripts sha256 $SCRIPTS (each in rig.txt); scenario.py sha256 $SCENARIO"
 echo "$RIG_HEAD" > "$OUT/run-head.txt"
 echo "start $(date -u --iso-8601=seconds)" > "$OUT/run-times.txt"
 # the page's rows show a few sets, so its list fits one screen (fixture.py FIXTURE_KEYS)
 FIXTURE_KEYS=
-case $ROWSET in page | nosearch) FIXTURE_KEYS=pausing,chosen-mode,chosen-codec,two-profiles,cast-model,renderer-eu,sink-mpeg2 ;; esac
+case $ROWSET in page | nosearch | recovery | noanswer) FIXTURE_KEYS=pausing,chosen-mode,chosen-codec,two-profiles,cast-model,renderer-eu,sink-mpeg2 ;; esac
 timeout 60 docker run -d --name $P-$NAME-tv --pull=never --ulimit core=1 --cpus 2 --init --network none --cap-add NET_ADMIN -e FIXTURE_KEYS=$FIXTURE_KEYS \
     -v $RIG_SCRIPTS:/scripts:ro -v "$OUT:/out" $IMAGE bash /scripts/dlna-rig/tv.sh /out > "$OUT/tv-container.txt" 2>&1
 docker inspect -f '{{.Id}}' $P-$NAME-tv >> $L/.container-ids
@@ -61,7 +62,7 @@ timeout 1500 docker run --name $P-$NAME --pull=never --ulimit core=1 --cpus 4 --
     $GPUARGS \
     --sysctl net.ipv4.conf.all.rp_filter=0 --sysctl net.ipv4.conf.default.rp_filter=0 \
     -e ROWS=$ROWS -e ENCODER=$ENCODER -e NET=$NET -e ROWSET=$ROWSET -e GDB="$GDB" -e RIG_COMMIT="$RIG_HEAD" \
-    -v $RIG_SCRIPTS:/scripts:ro -v ${RIG_RECIPE:?the package source folder}:/recipe:ro \
+    -v $RIG_SCRIPTS:/scripts:ro -v "$RIG_RECIPE:/recipe:ro" \
     -v $S/build2:/build2:ro -v "$OUT:/out" \
     $IMAGE bash /scripts/dlna-rig/setup.sh /out > "$OUT/console.log" 2>&1
 RC=$?

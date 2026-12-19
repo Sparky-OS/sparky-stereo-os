@@ -524,6 +524,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send(200, soap_answer(action, {}))
             return
         if action == 'Play':
+            st['playing_since'] = None
             if dev.get('play_fault'):
                 self.send(500, soap_fault(dev['play_fault'], 'Action Failed'))
                 return

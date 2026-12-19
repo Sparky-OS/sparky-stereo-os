@@ -54,7 +54,7 @@ CLI=/usr/bin/sparky-stereo-throw
 CHECKS=
 {
     echo "rig scripts: ${RIG_COMMIT:-unknown}"
-    sha256sum /scripts/dlna-rig/*.sh /scripts/dlna-rig/*.py /scripts/readback.py /scripts/eyes.py /scripts/hide-registry.c /build2/hide-registry.so 2> /dev/null
+    sha256sum /scripts/dlna-rig/*.sh /scripts/dlna-rig/*.py /scripts/dlna-rig/*.c /scripts/readback.py /scripts/eyes.py /scripts/hide-registry.c /build2/hide-registry.so 2> /dev/null
 } > "$OUT/rig.txt"
 echo "${RIG_COMMIT:-}" > "$OUT/kwin.log"
 echo "${RIG_COMMIT:-}" > "$OUT/throwd.log"
@@ -62,7 +62,10 @@ echo "${RIG_COMMIT:-}" > "$OUT/throwd.log"
 # prompt, its scripting log, and its fake input for the keyboard rows and the window's shortcut, which need KWin's protocol checks off: the
 # page's rows measure the page, the daemon's permissions are proved by the other row sets
 KWIN_SIZE=(--width 1280 --height 720)
-if [ "${ROWSET:-all}" = page ] || [ "${ROWSET:-all}" = nosearch ]; then
+if [ "${ROWSET:-all}" = overlap ]; then
+    export WAYLAND_DEBUG=server
+fi
+if [ "${ROWSET:-all}" = page ] || [ "${ROWSET:-all}" = nosearch ] || [ "$ROWSET" = recovery ] || [ "$ROWSET" = noanswer ]; then
     KWIN_SIZE=(--width 1600 --height 1000)
     export KWIN_SCREENSHOT_NO_PERMISSION_CHECKS=1
     CHECKS=1
@@ -74,11 +77,22 @@ else
     QT_LOGGING_RULES='kwin_screencast.debug=true;kwin_core.debug=false;kwin_scripting.debug=true' \
         kwin_wayland --virtual --output-count 1 "${KWIN_SIZE[@]}" --socket=w0 >> "$OUT/kwin.log" 2>&1 &
 fi
+echo "$!" > "$OUT/kwin.pid"
 for i in $(seq 1 100); do [ -S "$XDG_RUNTIME_DIR/w0" ] && break; sleep 0.1; done
 export WAYLAND_DISPLAY=w0
 sleep 2
+unset WAYLAND_DEBUG
+if [ "${ROWSET:-all}" = overlap ]; then
+    GDBRUN_TRACE=(env WAYLAND_DEBUG=client)
+else
+    GDBRUN_TRACE=()
+fi
 # row U1 (ROWSET unreadable): the daemon alone gets scripts/hide-registry.c, which hides KWin's output device registry from it
 PRELOAD=
+if [ "$ROWSET" = recovery ]; then
+    gcc -O2 -Wall -Werror -shared -fPIC /scripts/dlna-rig/dispatch-error.c -o "$OUT/dispatch-error.so" -ldl || exit 42
+    PRELOAD=$OUT/dispatch-error.so
+fi
 [ "${ROWSET:-all}" = unreadable ] && PRELOAD=/build2/hide-registry.so
 # row F1 (ROWSET remakefail, continuation 3): one video encoder open fails while the marker exists (scripts/fail-open.c)
 [ "${ROWSET:-all}" = remakefail ] && PRELOAD=/build2/fail-open.so
@@ -91,7 +105,7 @@ GDBRUN=()
 [ -n "${GDB:-}" ] && GDBRUN=(gdb -q -batch -ex "set pagination off" -ex "set disable-randomization off" \
     -ex "handle SIGPIPE nostop noprint pass" -ex "handle SIG32 SIG33 SIG34 SIG35 nostop noprint pass" -ex run \
     -ex "info registers rip" -ex "thread apply all bt" -ex kill --args)
-LD_PRELOAD=$PRELOAD KPIPEWIRE_FORCE_ENCODER=${ENCODER:-libx264} QT_LOGGING_RULES="org.sparky.throw.debug=true;kpipewire_record_logging.debug=true" "${GDBRUN[@]}" "$DAEMON" >> "$OUT/throwd.log" 2>&1 &
+LD_PRELOAD=$PRELOAD KPIPEWIRE_FORCE_ENCODER=${ENCODER:-libx264} QT_LOGGING_RULES="org.sparky.throw.debug=true;kpipewire_record_logging.debug=true" "${GDBRUN_TRACE[@]}" "${GDBRUN[@]}" "$DAEMON" >> "$OUT/throwd.log" 2>&1 &
 COPY=$!
 for i in $(seq 1 150); do dbus-send --session --print-reply --dest=org.freedesktop.DBus / org.freedesktop.DBus.NameHasOwner string:org.sparky.Throw 2> /dev/null | grep -q true && break; sleep 0.2; done
 OWNER=$(dbus-send --session --print-reply --dest=org.freedesktop.DBus /org/freedesktop/DBus org.freedesktop.DBus.GetConnectionUnixProcessID \
@@ -124,6 +138,20 @@ else
     echo "FAIL: the session's daemon (pid $OWNER) died during the rows ($(grep "is gone" "$OUT/times.txt" | tail -1)); later rows were answered by another" >> "$OUT/session.txt"
     RC=1
 fi
+# Q9 replaces the daemon outside this shell's job list. Stop it before KWin.
+if [ "$ROWSET" = page ] && [ -n "$OWNER" ]; then
+    kill "$OWNER" 2>/dev/null
+    for i in $(seq 1 30); do kill -0 "$OWNER" 2>/dev/null || break; sleep .1; done
+fi
 kill $(jobs -p) 2> /dev/null
 wait 2> /dev/null
+# Include teardown. Only the deliberate fault should end the connection.
+deaths=$(grep -c 'the Wayland connection ended' "$OUT/throwd.log")
+expected=0
+[ "$ROWSET" = recovery ] && expected=1
+echo "Wayland disconnects: $deaths (expected $expected)" >> "$OUT/session.txt"
+if [ "$deaths" != "$expected" ]; then
+    echo "VERDICT: FAIL (Wayland disconnects: $deaths, expected $expected)" >> "$OUT/scenario.log"
+    RC=1
+fi
 exit $RC

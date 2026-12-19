@@ -63,3 +63,29 @@ Run every new row red first, on the build without the change, and keep the faili
 `dlna-rig/fixture.py OUT_DIR` in a network namespace whose interface carries 10.88.0.2, .3 and .4 (`dlna-rig/tv.sh` makes one) announces its sets on 239.255.255.250:1900 and answers M-SEARCH from 10.88.0.2.
 `fixture.py --uuid KEY...` prints the identities a scenario looks for; `--only KEY --port N` serves one set alone (a set whose process can be stopped); `FIXTURE_KEYS=KEY,KEY` serves only those sets (the page's rows, so its list fits one screen).
 Records go to `OUT_DIR/fixture/*.jsonl`: every request with its source, the third address's hits, each set's fetch (HEAD, a Range, the stream, kept as a file), each connection's state read from the set's own kernel, the compressed answers' sizes on the wire and decoded, and the commands done.
+
+## Losing the connection to KWin
+
+Use a fresh run name for each invocation.
+With the image's original packages installed, repeat these commands with `installed` in place of `green` to compare the same tests.
+
+```sh
+dlna-rig/run.sh NAME green h264_nvenc start overlap
+dlna-rig/run.sh NAME green libx264 start noanswer
+dlna-rig/run.sh NAME green libx264 start recovery
+```
+
+1. The overlap test traces the daemon with `WAYLAND_DEBUG=client` and the rig compositor with `WAYLAND_DEBUG=server`.
+   It runs E4 through E8 together once, then repeats the critical pair 29 times by asking for E6 and immediately stopping E8.
+   Look for 30 separate requests to the set with the malformed answer, one registry binding in `throwd.log` and no disconnect, including at teardown.
+   The fixture starts the eight-second clock over on each Play.
+2. The noanswer test suspends only the container's compositor after a successful Throw and resumes it in a finally block.
+   The pending Throw must tell the person after five seconds that the desktop did not provide a screen.
+3. The recovery test loads `dispatch-error.c` into the daemon alone.
+   With a Throw running and a second starting, it makes one dispatch fail with the socket still open.
+   Only this test expects a disconnect.
+   Check both messages in the accessible tree and its screenshot, only the original desktop in the screen list, and a new Throw playing with the same daemon PID.
+   A pass here proves the recovery path and does not count as a normal run free of disconnects.
+
+Compare the order of messages on the same connection by object ID, since two connections can use the same numbers.
+A discarded registry event followed by unknown device and mode events and an invalid new object ID is the signature described in the [DLNA reference](../../references/throw-to-a-dlna-renderer.md#traps).

@@ -167,7 +167,22 @@ Rows (one per behaviour; [`scripts/dlna-hostile-rig/dlna-rig/scenario.py`](../sc
 | The page | Q0 to Q19 (proved in row sets `page` and `nosearch`) | every state of the Throw page for televisions, each captured as a picture, and its actions driven through the page itself |
 
 "From the switch on" as numbers (row S2: the time `kscreen-doctor` was issued against the first marked key frame): with libx264 the first marked key frame came 0.095 s after side by side was set (3 pictures between) and 0.076 s after top and bottom (2), with NVENC 0.060 s (1) and 0.065 s (1); no unmarked key frame after the first marked one in any; one key frame in the second after each switch, the next at the regular interval.
-The frame rate is reported as measured (the mean over the row, the shortest and longest step between two pictures, from the PTS), never "held", and judged within 5 % of the rate asked at both ends: for 30 asked, libx264 gave 29.868 to 29.969 a second in rows S1 to S5 (20 to 24 s each), NVENC 29.926 to 30.001; for 25 asked (R1) 24.999 and 25.036; for 30 in the 192-byte form (R2) 30.007 and 30.008; the steps in rows S1 to S5 from 6 to 108 ms with libx264 and from 12 to 97 ms with NVENC, since a picture's time is when it reached the daemon, not when it was shot.
+The frame rate is reported as measured (the mean over the row, the shortest and longest step between two pictures, from the PTS), never "held", and judged within 5 % of the rate asked at both ends (28.5 to 31.5 for 30); a picture's time is when it reached the daemon, not when it was shot.
+Every run counts, misses included, with the host's load at its start and the other runs of the rig that overlapped its rows S1 to S5 (20 to 24 s each):
+
+| Runs (2026-12-19) | Rows S1 to S5, 30 asked | R1 (25), R2 (30, 192-byte form) | Load at start | Overlapping runs of the rig |
+|---|---|---|---|---|
+| Round six: three libx264 runs, four NVENC, from the build and installed | 29.297 to 30.005, one miss: 27.380 (libx264, S3) | 25.002 to 25.042; 29.998 to 30.049 | 4.6 to 10.0 | the miss with three; the others with none to ten, all within |
+| Round seven, a first pass of the whole suite run many at a time | libx264 18.459 to 21.711 in every row; NVENC 22.670 to 30.005, five rows missed | libx264 22.621 and 22.370, both missed; NVENC 24.661 and 25.029, 29.016 and 29.998 | 26.7 to 35.6 | 11 to 16 |
+| Round seven, each full run alone: libx264 and NVENC, build and installed | 29.907 to 30.008 | 25.019 to 25.045; 30.007 to 30.034 | 6.7 to 7.6 | none |
+| Round seven, three libx264 runs of rows S1 to S5 alone | 29.982 to 30.012 | - | 8.9 to 17.0 | none |
+| The same three overlapped on purpose with an NVENC run each | libx264 27.741 to 29.953, five rows of 15 missed (27.741 to 28.416); the NVENC runs beside them 29.528 to 29.992 | - | 12.4 to 23.4 | one each |
+
+Every miss came in a run that overlapped other runs of the rig; alone, at host loads up to 17, none missed.
+The session container's own processor quota (`--cpus 4`) does not explain them: from a run's start to the end of row S5 the overlapped runs were throttled less (12 to 18 of about 1,600 periods) than the runs alone (23 to 35 periods), and the kernel counts in `cpu.stat` only "throttling caused by this cgroup's own bandwidth limit" (cgroup v2, `cpu.stat`).
+The host's processor pressure (`/proc/pressure/cpu`, "some") over rows S1 to S5 was about 32 % in the three overlapped runs against 5 to 16 % in the three alone; the card was shared too, so these numbers do not tell processor contention from the card's.
+Only libx264, which encodes on the processor, missed beside an NVENC run.
+
 
 ### The page's own rows
 
@@ -206,6 +221,20 @@ Results on 2026-12-18, every green with KWin's permission checks on (the page's 
 | The installed packages | the page's rows from the installed files: 13 of 14 in the first run (Q12, the keyboard trap below), 14 of 14 in the second | none: a proof of the installed files |
 | Earlier encoder harness with no packing or constant rate selected | on this round's KPipeWire against the published +stereo3d20: libx264 18 of 18 (parameter sets, SEI and key frames alike; the slices differ between two runs of one build too), NVENC with the processor's conversion 18 of 18, every common unit byte-identical | none: a measurement |
 
+### The other programs on the same KPipeWire
+
+A new KPipeWire changes every program that records the screen, so its successor is run with them before any machine gets it, each run on the published generation as the control ([`scripts/dlna-hostile-rig/consumers/`](../scripts/dlna-hostile-rig/README.md#the-other-programs-on-the-same-kpipewire)).
+The picture is a full-screen window that turns red and blue every 300 ms; the trace counts every frame an encoder accepts; the client's picture is sampled five times a second.
+Proved on 2026-12-19 with KRdp 6.7.4-1+stereo3d30, Spectacle and FreeRDP's X11 client from Debian testing:
+
+| Run | +stereo3d20 (published) | +stereo3d22 |
+|---|---|---|
+| KRdp and a FreeRDP client, libx264, 58 s moving, 60 s still, 6 s moving again | the client's picture changed, stood still and changed again; 6.69 accepted frames a second while moving (each new picture, then one repeat about 100 ms later); no accepted frame from 0.5 s after the picture stopped until it moved again | the same: 6.67 a second while moving, the last repeat 101 ms after the last new picture, then none for the still minute |
+| KRdp with NVENC, until the encoder is remade and 8 s more | five of five servers died 2.4 to 3.0 s after the remake ([trap](#traps)) | five of five lived, the client's picture still changing |
+| Spectacle, ten seconds recorded with libx264 | 10.374 s, both colours | 10.369 s, both colours |
+
+KRdp asks for no constant rate, so the repeat timer sends one repeat after each new picture and nothing during a still minute; the client keeps the last picture, and that is the same on both libraries.
+
 ## Traps
 
 - **Symptom:** Proved with a reset during a write in 0.4.2, an encoding failure appeared and the television could no longer fetch.
@@ -220,10 +249,16 @@ Results on 2026-12-18, every green with KWin's permission checks on (the page's 
   **Cause:** Read in the daemon, the capability query supplied an internal name and the display check assumed that every desktop used Wayland.
   **Fix:** Read in the session, keep the implementation name for the capability check and use the page label for the message. Describe the connection that failed.
   **How found:** Proved by testing both the live warning and the next saved-format refusal, then setting X11 variables only on the daemon.
-- **Symptom:** Proved with a FreeRDP client on loopback, KRdp +30 stopped after an NVENC remake on KPipeWire +20.
-  **Cause:** Proved by process status, the server exited on SIGSEGV. The faulting instruction and its cause remain unknown.
-  **Fix:** Proved in one comparison, +22 stayed alive through one remake and the client still showed changing colours eight seconds later. Keep this as a regression check.
-  **How found:** Proved by sampling the FreeRDP window on Xvfb, timing accepted encoder frames and recording the server exit separately. Both software runs showed motion, a still picture and resumed motion over 124 seconds. Neither submitted frames in the middle of the still interval, so it gives no repeat period. Spectacle +4 recorded both colours for over ten seconds on each library.
+- **Symptom:** Proved in five runs of five, KRdp +stereo3d30 with NVENC on the published KPipeWire +stereo3d20 died (exit 139, SIGSEGV) 2.4 to 3.0 s after its log said "remaking the encoder", after 17 to 21 more frames, and its FreeRDP client lost the desktop.
+  On +stereo3d22 the same run lived five times of five, with 59 to 64 frames in the 8.7 to 9.4 s after the remake and the client's picture still changing.
+  **Cause:** Proved by a backtrace, it is the fault of the daemon's trap further down this list ("the daemon died during a Throw with NVENC"): the server faulted on a worker thread of NVIDIA's `libnvcuvid.so.1` (driver 615.71.09), born before the remake, while KPipeWire's own threads waited; +stereo3d20's `remakeEncoder()` opens the new NVENC session before it destroys the old one.
+  Read in KPipeWire's `encoder.cpp` and `pipewireproduce.cpp`, every process meets that remake once: its first NVENC encoder (H.264 or HEVC) opens while the card's conversion is still being prepared, so it converts on the processor, and it is made again at the next new picture once the conversion is settled.
+  That holds on a warm compile cache too, since every process starts with the conversion unprepared; only streams that can be resized are remade (KRdp's and the Throw's, never Spectacle's recording).
+  Read in KRdp +stereo3d30's `VideoStream.cpp`, the server makes a new encoded stream for each session and each change of mode, so the remake reaches the first NVENC stream of each server process: the first connection after the login, and the first after the server starts again (its unit restarts it after a crash, `Restart=on-abnormal`).
+  A reconnect, a monitor added or a change of mode later in the same process finds the conversion settled and is not remade (read, not run).
+  **Fix:** r888-0002 in KPipeWire +stereo3d22 releases the old encoder first, as `restartEncoder()` and `recoverFilter()` already did; the rig's `consumers/` run `remake` keeps it as a regression check.
+  **How found:** One pair of runs first, which overlapped on the card; then five runs on each library, alternating, each alone on the card with no NVENC session there before it; then the same +stereo3d20 run with the server under gdb inside the container ([the consumers rig](../scripts/dlna-hostile-rig/README.md#the-other-programs-on-the-same-kpipewire), `GDB=1`), so no core file reached the host's crash handler.
+  The card's conversion was prepared in 7.6 to 8.3 s in each fresh container, and the remake came at the next new picture after it.
 
 - **Symptom:** Proved in overlapping Throws, one sticks at Starting and every later one follows it.
   **Cause:** Proved by paired traces, the daemon discarded a registry with a device and mode still in flight. It missed their object IDs, rejected the next ID and continued submitting screens on the failed connection.
@@ -522,9 +557,11 @@ Results on 2026-12-18, every green with KWin's permission checks on (the page's 
 - Rows, columns and checkerboard in a stream (the interface answers them; no run set the screen to them).
 - As rows: the repeat search after 120 s, an alive from another address, a LOCATION on a foreign address, "cannot be asked to play", a request "not sent" (control URLs are refused when the set is read, so none reaches a call) and a location libsoup refuses (every location the daemon takes has passed Qt's URL check first).
 - The resize path's order (`reconfigureStream()` makes the new encoder before the old one is freed): the rig could not resize a live stream ([trap](#traps)); a window stream resized by a KWin script is the way left.
+  KRdp reaches it when a client asks for another size, so the same question stands for KRdp with NVENC.
+- KRdp's remake on a person's machine: the rig forced NVENC; a session reaches it only where KPipeWire picks NVENC (VA-API is tried first), and a reconnect, a monitor added or a change of mode within one server process was read in the source, not run.
 - RenderingControl's volume from the page; the page's icons (Breeze's, named in the rig's settings, were not drawn there: every button carries its text and its accessible name).
 - A build without any prior downloads. The 0.4.3 build ran offline after preparing a builder and the signed archive indexes and packages.
 
 ## Credits
 
-BigNetScreen (Tales A. Mendonça and BigCommunity; its DLNA notes on the live flags, the control order and the reader's first tables), GNOME Network Displays (Benjamin Berg, Christian Glombek), GSSDP, GUPnP, gupnp-av, gupnp-dlna and rygel (Jens Georg and the GNOME project), libsoup (the GNOME project), the UPnP Forum's ConnectionManager and AVTransport service texts, VLC's DLNA output (Shaleen Jain, William Ung), pulseaudio-dlna (Massimo Mund) and its successor pa-dlna (Xavier de Gaye), Universal Media Server's renderer and profile files, gmediarender (Ivo Clarysse, Henner Zeller, Tucker Kern), KPipeWire's `HeadlessTest.cpp` (Aleix Pol Gonzalez; the base of the two-encodes harness), kcm-ums's controller, and the Cast work of row 81 this page extends; Nick Haghiri (KPipeWire b33eaf22, the resize path); the package's fake Cast device from row 81, which the C1 row reuses; RFC 9110, HTTP Semantics (R. Fielding, M. Nottingham and J. Reschke, editors; the IETF); AT-SPI and its GObject reading (the GNOME project); the proof-rig skill's `fakeinput`, which the page's keyboard rows use, over KWin's fake input protocol (Martin Gräßlin); and the Linux man-pages project's socket(7) (Michael Kerrisk, maintainer), for what a close leaves behind.
+BigNetScreen (Tales A. Mendonça and BigCommunity; its DLNA notes on the live flags, the control order and the reader's first tables), GNOME Network Displays (Benjamin Berg, Christian Glombek), GSSDP, GUPnP, gupnp-av, gupnp-dlna and rygel (Jens Georg and the GNOME project), libsoup (the GNOME project), the UPnP Forum's ConnectionManager and AVTransport service texts, VLC's DLNA output (Shaleen Jain, William Ung), pulseaudio-dlna (Massimo Mund) and its successor pa-dlna (Xavier de Gaye), Universal Media Server's renderer and profile files, gmediarender (Ivo Clarysse, Henner Zeller, Tucker Kern), KPipeWire's `HeadlessTest.cpp` (Aleix Pol Gonzalez; the base of the two-encodes harness), kcm-ums's controller, and the Cast work of row 81 this page extends; Nick Haghiri (KPipeWire b33eaf22, the resize path); the package's fake Cast device from row 81, which the C1 row reuses; RFC 9110, HTTP Semantics (R. Fielding, M. Nottingham and J. Reschke, editors; the IETF); AT-SPI and its GObject reading (the GNOME project); the proof-rig skill's `fakeinput`, which the page's keyboard rows use, over KWin's fake input protocol (Martin Gräßlin); and the Linux man-pages project's socket(7) (Michael Kerrisk, maintainer), for what a close leaves behind; for the other programs on the same KPipeWire, KRdp (Aleix Pol Gonzalez, Arjen Hiemstra; its session unit by Akseli Lahtinen), Spectacle, FreeRDP's X11 client (Marc-André Moreau and the FreeRDP project), Xvfb (the X.Org Foundation) and GDB (the Free Software Foundation).

@@ -20,6 +20,7 @@ Its fixture can be aimed at any other program that reads renderers on a network.
 | `eyes.py` | Names a decoded frame's halves by colour (the swap and packing rows). |
 | `fail-open.c`, `hide-registry.c`, `page/no-gupnp.c` | Preloads: the next video encoder open fails while a marker file exists (the failed-remake row); KWin's output device registry hidden from the daemon (the unreadable-format row); GUPnP's context manager refused (the page's row of televisions that cannot be searched). |
 | `page/fakeinput.c`, `page/fake-input.xml` | KWin's fake input client of the proof-rig skill, for the page's keyboard rows. |
+| `consumers/` | The other programs on the same KPipeWire: KRdp's server with a FreeRDP client, and Spectacle, against a picture that changes every 300 ms, each frame an encoder accepts traced (`trace.c`), the client's picture sampled; `image.sh` makes one image per KPipeWire generation, `run.sh` one run, `verify.py` its checks. |
 | `twoenc/` | The two-encodes harness (grown from KPipeWire's `HeadlessTest.cpp`, Aleix Pol Gonzalez), its build, `compare.py` (an encoder's decisions compared, never its slices) and the row sets `twoenc`, `remake` and `resize`. |
 
 ## What you need
@@ -148,3 +149,27 @@ W1 holds a TS write while the receiver closes with zero linger. The preload requ
 For P6 and P7, wait until a real reader stalls. Immediately before the daemon handles HEAD or a bad method, fill the last bytes on that reader to 4,194,304 without yielding to the event loop. Match the logged total to the empty response and the local refusal message. D5 supplies X11 environment variables to the daemon alone. It tests the message when there is no usable Wayland connection.
 
 For the rate comparison run `stream` three times in sequence with libx264 and no other work in this lane. Repeat three times with a second `stream` on h264_nvenc started alongside each run. Use distinct run names. Check the actual S1–S5 time intervals in rows.jsonl, each PTS mean and longest gap in the readbacks, and both containers’ start and end cpu.stat counters. A change in throttled time measures cgroup quota pressure. It cannot by itself distinguish contention for a GPU from scheduling delays elsewhere.
+Sample the host's processor pressure once a second while they run (`/proc/pressure/cpu`, the `total=` of its "some" line, readable without privileges), and read its share of each run's S1 to S5 time: it rises with any work on the host, so it shows contention for the processor without saying whose.
+
+## The other programs on the same KPipeWire
+
+A KPipeWire successor changes every program that records the screen, so it runs with them before any machine gets it, each run on the published generation as the control.
+`consumers/image.sh` makes an image from the rig image with KRdp's server, Spectacle, FreeRDP's X11 client, Xvfb and gdb; give it the KPipeWire packages under test (`KPIPEWIRE_DIR`) and a KRdp package (`KRDP_DEB`) to install over what the image has, and a folder of debug packages (`DEBUG_DIR`) for a readable backtrace.
+`consumers/run.sh` runs one of three cases in a container with the NVIDIA card, bounded by `timeout`, its UTC window and the load before it kept; it needs the fake input client of `build.sh tools` (Spectacle's recording starts on a key).
+
+```sh
+EDITION_REPO=/path/to/published-tree FROM=dlna-rig:1 TAG=dlna-rig-consumers:20 KRDP_DEB=/path/to/krdp.deb consumers/image.sh
+EDITION_REPO=/path/to/published-tree FROM=dlna-rig:1 TAG=dlna-rig-consumers:22 KRDP_DEB=/path/to/krdp.deb KPIPEWIRE_DIR=/path/to/kpipewire-debs consumers/image.sh
+# KRdp and a FreeRDP client with libx264: 58 s moving, 60 s still, 6 s moving again
+IMAGE=dlna-rig-consumers:22 consumers/run.sh rdp22 rdp
+# KRdp with NVENC until its encoder is remade, then 8 s more; run it alone on the card, several times on each generation
+IMAGE=dlna-rig-consumers:20 consumers/run.sh remake20-1 remake
+# the same under gdb in the container: the backtrace is in krdp.log, no core file reaches the host
+IMAGE=dlna-rig-consumers:20 GDB=1 consumers/run.sh remakegdb20 remake
+# Spectacle records ten seconds with libx264
+IMAGE=dlna-rig-consumers:22 consumers/run.sh spec22 spectacle
+```
+
+Read each run in `$RIG_DIR/consumers/NAME`: `driver` ends with the checks and a verdict line; `krdp.log` has every accepted frame (`FRAME <time> <codec> <width> <height>`) and KPipeWire's own lines; `times` has the marks; `packages` names what ran.
+A still desktop gives no accepted frame without a constant rate (one repeat about 100 ms after the last new picture, then nothing), so the still minute is printed as measured and only the client's picture is judged.
+A remake run counts only when nothing else ran on the card: two runs that overlap share the card and its encoder sessions.

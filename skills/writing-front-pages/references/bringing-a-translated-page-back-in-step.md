@@ -218,9 +218,10 @@ When a program embeds its own multi-language message headers (for example `SS_MS
    - Presets composed as `Name (id)` take the localized `Name` from the table and keep the CLI/config `id` verbatim.
    - Dropdown values that map to config keys (`choice_basic`, `choice_off`, `choice_mild`) may be rendered by the GUI as `"<translation> (<value>)"` while identifiers (`3dgs`, `fps`, `px`, `PSNR`, `SSIM`) stay untranslated; read the header's own rule before deciding whether to translate a backticked value.
    - When an English acronym inside a UI label (`OOM risk`) is expanded into plain local words by the target catalogue (`Riesgo de falta de memoria`, `Risque de saturation`), do not leave a parenthetical explaining an English acronym that never appears on that screen.
-4. **Handle a required language the program lacks without inventing fake UI labels.**
-   Verify the program's language table (`Languages.h` or equivalent).
-   If a required edition language is absent (so the program shows English in that locale), keep every control name and program value in English exactly as the screen shows it, add one plain sentence near the top stating that the program's interface is in English, and optionally put a short native gloss in brackets on a control's first appearance.
+4. **Check both upstream and edition-added headers when upstream lacks a required language.**
+   Verify the program's language table (`Languages.h` or equivalent) and every edition-added catalogue header or patch (such as `Stereo.h` or `Guide.h`) for that locale.
+   Keep upstream controls that stay in English verbatim as the screen shows them, and bold any edition-added control in the session language exactly as its header defines it (`**View > Włącz 3D**`).
+   Keep a bracketed gloss only where a segment is still in English (`(View: Widok)`), drop the gloss once a bolded label is already in the reader's language, and make the introductory interface note state truthfully which parts appear in English and which appear in the session language.
 5. **Preserve catalogue quirks in the guide and report them separately.**
    If the program's own catalogue has an inconsistency (such as `360 camera` translated differently on two screens, or a Portuguese catalogue mixing `Câmara` and `Câmera`), write what the program actually shows so the reader can find the button, and record the catalogue fault in `DOUBTS.md` rather than silently fixing it in the guide.
 6. **Keep photography and domain prose idiomatic, and verify structure mechanically.**
@@ -263,6 +264,11 @@ When a program embeds its own multi-language message headers (for example `SS_MS
   **Fix:** Read the drawing code for each kind of list the guide names. In Spirula Studio 2026.11.12 the training options compose `translation (value)` through one function (`choice_display`), the viewport's centre list shows the translation alone, and both preset pickers compose `Name (id)`, each from its own screen's table.
   **How it was found:** Two readers read the published source beside the translator's list of doubts; the translator's reading was right in all three cases and had been marked as unverified, which is what made the check cheap.
 
+- **Symptom:** A Polish guide bolds three edition-added controls in English (`**View > Enable 3D**`, `**Render width per eye**`, `**Display Settings**`) and states that the whole interface is in English, while the program shows those three items in Polish under the English `View` menu, and the guide's entry and the edition's messages in Polish.
+  **Cause:** The translation brief gave English control names for the whole program, and step 4 of this page instructed keeping every control name in English whenever upstream lacks that locale, overlooking the edition's own localized entries in `Stereo.h` (`..._pl`).
+  **Fix:** Check every bolded control name against both upstream's catalogue and the edition's own headers for the session language; match each menu and item to its header text, keep a bracketed gloss only for English segments (repeating `(View: Widok)` in sections where `View` is not otherwise glossed), frame imperative labels with a noun where grammar needs agreement (`opcja **Włącz 3D** jest zaznaczona`), and update the introductory note so it names both the English upstream UI and the localized edition additions.
+  **How it was found:** Reading `Stereo.h`'s `..._pl` definitions during the review of the built Polish capture guide.
+
 ## Adding sentences to a message catalogue that is already translated
 
 When a program's catalogue (a JSON file per language, or a shell file of `LOCALnnn="text"` lines) gains new sentences beside translated ones, the new sentences take the neighbours' words; they do not bring fresh ones.
@@ -277,6 +283,8 @@ When a program's catalogue (a JSON file per language, or a shell file of `LOCALn
 4. **A shell catalogue line is shell.**
    No ASCII `"`, `$`, backtick or backslash inside the text beyond what the English line itself carries (a command ending in `\"\"` keeps it byte for byte), the same number of `%s` as the English, and every file passes `bash -n` and is sourced once.
 5. **Each placeholder as often as the English has it,** and a pronoun the English uses for two things in one sentence is replaced by the two nouns.
+   - When a placeholder holds a file path (`{0}`) or an error number (`{1}`), place it so grammar never depends on the inserted value's gender or final sound: attach any article to a fixed noun (`la page {0}`, `die Seite {0}`), avoid attaching Turkish vowel-harmony suffixes directly to `{0}` or `{1}` (`{0} sayfası`, `{1} hatasıyla`), and for Korean follow the particle-invariant pattern in [translating-a-swiftui-app.md](../../upstream-outreach/references/translating-a-swiftui-app.md) (for example `{0} 페이지가` or `오류({1})로`, matching `Gui.h`'s `전체 글꼴({1})을`).
+   - When an existing catalogue mixes two forms of address or two failure phrasings across its entries (for example German using both formal `Sie` and bare infinitives across error messages, Spanish splitting `usted` and `tú`, or Korean using `-지 못했습니다` for `"Could not"` alongside `-ㄹ 수 없습니다` for `"cannot"`), inspect the closest sibling error messages in the catalogue, count sentence-level entries separately from button labels and third-person descriptions, and record the split in `DOUBTS.md`.
 
 ### Traps when adding sentences to a translated catalogue
 
@@ -296,6 +304,10 @@ When a program's catalogue (a JSON file per language, or a shell file of `LOCALn
   **Cause:** the program builds a part of the sentence itself in English (two names joined by " or ", a stand-in such as "no address") and hands it to the translated sentence as a placeholder.
   **Fix:** in the program: each such part is a catalogue sentence of its own.
   **How it was found:** a reader followed each placeholder to the line that fills it.
+- **Symptom:** A Korean draft reads `페이지 {0}이(가) 없습니다` where a wording with a fixed noun exists (a form such as `오류 {1}로` would fail on numbers that end in a consonant, such as `3` or `6`), or a set of failure sentences shifts tense or register away from its closest sibling messages in the same catalogue (`link_no_browser`, `settings_failed`, `chk_partition_missing`).
+  **Cause:** The paired particle form was written after a path although a wording with a fixed noun after the placeholder exists, and drafts followed one English phrasing without checking every sibling failure entry in the program's own headers.
+  **Fix:** Place a fixed noun after `{0}` (`{0} 페이지가`) or put the numeric placeholder in parentheses after a fixed noun (`오류({1})로`) as described in [translating-a-swiftui-app.md](../../upstream-outreach/references/translating-a-swiftui-app.md), and compare every new failure sentence against sibling error entries in the program's own catalogue (`Gui.h`, `Stereo.h`) before keeping an earlier draft.
+  **How it was found:** Auditing five drafted failure sentences for Spirula Studio's guide entry against `Gui.h` and `Stereo.h` across thirteen languages, together with an independent review of the drafts.
 
 ## Bringing a translated catalogue to one voice
 
@@ -480,3 +492,4 @@ The section on bringing a catalogue to one voice was drafted by Gemini from row 
 Steps 9 to 13 of the one-voice section and their traps were written by Gemini from rows 793d, 793e and 793f, three passes over the same two catalogues, the same day, and merged at review by Claude (claude-fable-5-2).
 The section on naming another product's screen texts was written by Gemini from row 906d, the television menu names of TV Calibrator in Brazilian Portuguese, the same day; its steps 2, 3, 4 and 7 and its last two traps come from that row's review: a maker check by a Claude reader (claude-sonnet-5-5), the vendor's and two makers' pages read by Claude (claude-fable-5-2), and the question to the person from Daniel Campos Ramos.
 Steps 8 to 13 of the section on another product's screen texts and its last five traps come from rows 906e and 906f, the same names in eight more languages and the names found in the app's code: drafted by Gemini the same day, with the comma, verb, note and composed-path traps found at review by Claude readers (claude-opus-5-5, claude-sonnet-5-5) and merged by Claude (claude-fable-5-2).
+Step 4 of the section on a program that carries its own catalogue as it stands, that section's trap on the edition's own headers, the placeholder and sibling-message rules under step 5 of the section on adding sentences and that section's particle trap were written by Gemini from row 907d, the failure sentences of Spirula Studio's guide entry in thirteen languages, on 2026-12-19; three sentences were corrected at review by Claude (claude-fable-5-2) after two passes of a Claude reader (claude-opus-5-5).

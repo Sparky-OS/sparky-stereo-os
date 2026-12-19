@@ -18,6 +18,8 @@
 # Usage: setup.sh OUT_DIR
 set -u
 OUT=${1:?out dir}
+cat /sys/fs/cgroup/cpu.stat > "$OUT/pc-start.cpu.stat"
+trap 'cat /sys/fs/cgroup/cpu.stat > "$OUT/pc-end.cpu.stat"' EXIT
 ROWS=${ROWS:?red, green or nomark}
 NET=${NET:-start}
 mkdir -p "$OUT/ctl"

@@ -74,6 +74,7 @@ docker logs $P-$NAME-tv > "$OUT/tv-console.log" 2>&1
 docker rm -f $P-$NAME $P-$NAME-tv > /dev/null 2>&1
 echo "end $(date -u --iso-8601=seconds) exit $RC" >> "$OUT/run-times.txt"
 # the evidence: what a reader needs, not the captures (they stay in the scratch run folder)
+cp "$OUT"/*.cpu.stat "$EV/"
 cp "$OUT"/{run-head.txt,run-times.txt,times.txt,session.txt,rig.txt,installed.txt,net.txt,scenario.log,rows.jsonl,throwd.log,kwin.log,console.log} "$EV/" 2> /dev/null
 cp -r "$OUT/rows" "$OUT/tv" "$OUT/fixture" "$OUT/twoenc" "$OUT/cast" "$EV/" 2> /dev/null
 rm -f "$EV"/cast/*.mkv "$EV"/cast/*.pem "$EV"/rows/*.ts 2> /dev/null

@@ -12,6 +12,8 @@
 # Usage: tv.sh OUT_DIR
 set -u
 OUT=${1:?out dir}
+cat /sys/fs/cgroup/cpu.stat > "$OUT/tv-start.cpu.stat"
+trap 'cat /sys/fs/cgroup/cpu.stat > "$OUT/tv-end.cpu.stat"' EXIT
 mkdir -p "$OUT/ctl" "$OUT/tv" "$OUT/fixture" "$OUT/renderer"
 chmod 1777 "$OUT/ctl"
 echo "tv start $(date -u --iso-8601=seconds)" > "$OUT/tv/times.txt"

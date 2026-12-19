@@ -54,7 +54,7 @@ CLI=/usr/bin/sparky-stereo-throw
 CHECKS=
 {
     echo "rig scripts: ${RIG_COMMIT:-unknown}"
-    sha256sum /scripts/dlna-rig/*.sh /scripts/dlna-rig/*.py /scripts/dlna-rig/*.c /scripts/readback.py /scripts/eyes.py /scripts/hide-registry.c /build2/hide-registry.so 2> /dev/null
+    sha256sum /scripts/dlna-rig/*.sh /scripts/dlna-rig/*.py /scripts/dlna-rig/*.c /scripts/dlna-rig/*.cpp /build2/write-fault.so /scripts/readback.py /scripts/eyes.py /scripts/hide-registry.c /build2/hide-registry.so 2> /dev/null
 } > "$OUT/rig.txt"
 echo "${RIG_COMMIT:-}" > "$OUT/kwin.log"
 echo "${RIG_COMMIT:-}" > "$OUT/throwd.log"
@@ -107,6 +107,8 @@ GDBRUN=()
     -ex "info registers rip" -ex "thread apply all bt" -ex kill --args)
 # Only the daemon lacks a desktop. The rig session still owns w0.
 case "$ROWSET" in
+  x11) GDBRUN_TRACE=(env -u WAYLAND_DISPLAY -u WAYLAND_SOCKET DISPLAY=:98 XDG_SESSION_TYPE=x11) ;;
+  write-*|refuse-*) PRELOAD=/build2/write-fault.so ;;
   nodesktop) GDBRUN_TRACE=(env -u WAYLAND_DISPLAY -u WAYLAND_SOCKET) ;;
   missingdisplay) GDBRUN_TRACE=(env WAYLAND_DISPLAY=missing-display) ;;
 esac

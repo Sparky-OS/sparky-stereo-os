@@ -243,6 +243,11 @@ def fetcher(key, uri):
                         result, replacement = request('GET', keep=65536)
                         result['ts'] = all(replacement[n:n+1] == b'G' for n in range(0, 188 * 10, 188))
                         record(f'{key}-replacement', result)
+                    for method2 in ('HEAD', 'BAD'):
+                        if os.path.exists(os.path.join(CTL, 'ask-'+method2)) and not st.get('asked'):
+                            st['asked'] = True
+                            result, _ = request(method2)
+                            record(f'{key}-refused',result)
                     if not st.get('stalled'):
                         st['stalled'] = True
                         record(f'{key}-reads', {'what': 'stopped reading', 'got': len(data)})
@@ -273,6 +278,18 @@ def fetcher(key, uri):
                         if until():
                             break
                         time.sleep(0.05)
+                        continue
+                if until is not None and head is not None and key=='renderer-eu':
+                    import select, struct
+                    if not st.get('active'):
+                        st['active']=True
+                        record(f'{key}-active',{'time':now()})
+                    if os.path.exists(os.path.join(CTL,'close-now')) and not st.get('reset'):
+                        st['reset']=True
+                        s.setsockopt(socket.SOL_SOCKET,socket.SO_LINGER,struct.pack('ii',1,0))
+                        break
+                    if not select.select([s],[],[],.02)[0]:
+                        if until(): break
                         continue
                 chunk = s.recv(65536)
                 if not chunk:
@@ -309,6 +326,11 @@ def fetcher(key, uri):
         out['head'], _ = request('HEAD')
         out['range'], _ = request('GET', b'Range: bytes=1000-\r\n', keep=65536)
         res, body = request('GET', until=lambda: st['stop_event'].is_set())
+        if key=='renderer-eu' and os.path.exists(os.path.join(CTL,'again')):
+            time.sleep(1)
+            result, retry = request('GET', keep=65536)
+            result['ts']=all(retry[n:n+1]==b'G' for n in range(0,1880,188))
+            record(f'{key}-retry',result)
         out['get'] = res
         with open(os.path.join(LOG_DIR, f'{key}-stream.ts'), 'wb') as f:
             f.write(body)

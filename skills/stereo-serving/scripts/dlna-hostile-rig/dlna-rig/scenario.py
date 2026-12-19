@@ -96,6 +96,9 @@ def log(text):
 
 
 def row(rid, claim, expected, measured, start, evidence=''):
+    if rid.startswith('S'):
+        with open(os.path.join(OUT, rid+'.cpu.stat'),'w') as f:
+            f.write(open('/sys/fs/cgroup/cpu.stat').read())
     ok = expected == measured
     results.append((rid, ok))
     entry = {'row': rid, 'claim': claim, 'expected': expected, 'measured': measured, 'pass': ok, 'start': start, 'end': now(), 'evidence': evidence}
@@ -622,13 +625,16 @@ def main():
     row('D1', 'gmediarender is found by SSDP and listed: its name, its identity (the UDN), kind dlna, at its own address in its own namespace',
         (RENDERER_NAME, RENDERER_ID, 'dlna', '10.88.0.2'), ((found or {}).get('name'), (found or {}).get('id'), (found or {}).get('kind'),
                                                              (found or {}).get('address')), start)
-    if ROWSET in ('nodesktop', 'missingdisplay'):
+    if ROWSET.startswith(('refuse-', 'write-')):
+        fault_row()
+        return verdict()
+    if ROWSET in ('nodesktop', 'missingdisplay', 'x11'):
         start = now()
         throw(RENDERER_ID, 15)
         st = status(RENDERER_ID)
-        expected = ('Throw started without a desktop session.' if ROWSET == 'nodesktop'
+        expected = ('Throw could not connect to a Wayland display. Sign in to Plasma (Wayland) and try again.' if ROWSET != 'missingdisplay'
                     else 'Throw could not connect to the desktop. Try again.')
-        row('D3' if ROWSET == 'nodesktop' else 'D4', 'tell the desktop connection failure directly',
+        row({'nodesktop':'D3','missingdisplay':'D4','x11':'D5'}[ROWSET], 'tell the desktop connection failure directly',
             ('failed', f'The Throw to Software TV could not start. {expected}'), (st.get('state'), st.get('detail')), start)
         return verdict()
     if ROWSET == 'replace':
@@ -1099,7 +1105,7 @@ def openh264_rows():
     time.sleep(6)
     st1 = status(RENDERER_ID)
     listed = name in screens()
-    m2 = ("This computer’s libopenh264 encoder cannot write the 3D mark of side by side, left eye first for Software TV. "
+    m2 = ("This computer’s H.264 encoder cannot write the 3D mark of side by side, left eye first for Software TV. "
           "Both eyes appear in one 2D picture. Open Display Settings now and set this screen to 2D before stopping. "
           "Otherwise the next Throw to Software TV cannot start.")
     row('M2', 'libopenh264, which writes no mark: side by side set while throwing: the Throw goes on and warns at once, word for word, that '
@@ -1132,7 +1138,7 @@ def openh264_rows():
                                                                                    'Display Settings' in st3.get('detail', ''), ok), start,
         st3.get('detail', ''))
     row('M4', 'the saved format refusal names no internal desktop or media library',
-        [], [word for word in ('FFmpeg', 'KWin') if word in st3.get('detail', '')], start, st3.get('detail', ''))
+        (True, []), ('H.264 encoder' in st3.get('detail',''), [word for word in ('FFmpeg', 'KWin', 'libx264', 'h264_vaapi', 'h264_nvenc', 'libopenh264') if word in st3.get('detail', '') + st1.get('warning','')]), start, st3.get('detail', ''))
     # finding 4, a fact for the report (not a row): can the person set this network screen to 2D once the Throw is refused?
     time.sleep(2)
     rc, out, err = run('kscreen-doctor', '-o')
@@ -1392,6 +1398,61 @@ def reader_rows():
         json.dumps({'packets': packets, 'largest arrival step s': largest}))
     replacement_row()
     server_rows()
+
+
+def fault_row():
+    action = ROWSET.split('-')[1]
+    bound = ROWSET.startswith('refuse')
+    key = 'never-reads' if bound else 'renderer-eu'
+    wait_for(lambda: devices().get(ID[key]), 25)
+    start = now()
+    throw(ID[key], 30)
+    name = f'Virtual-{ID[key]}'
+    wait_for(lambda: name in screens(), 10)
+    client = EyesClient(name, noise=True)
+    try:
+        wait_for(lambda: status(ID[key]).get('state') == 'throwing', 20)
+        if bound:
+            wait_for(lambda: 'nothing more is queued' in daemon_log(), 40, .1)
+            ctl('pad')
+            ctl('ask-' + action)
+            wait_for(lambda: status(ID[key]).get('state') == 'failed', 16, .1)
+            st = status(ID[key])
+            proof = records(key+'-refused')
+            row('P6' if action=='HEAD' else 'P7', action+' refused at the total bound without blaming the network',
+                (True,True,'failed',True,False), ('queued 4194304 before '+action in daemon_log(),
+                bool(proof) and proof[-1]['head']==[''], st.get('state'), 'could not answer a request' in st.get('detail',''),
+                'weak network' in st.get('detail','')), start, json.dumps([st,proof]))
+            return
+        retry = action=='retry'
+        fault = 'reset' if retry else action
+        marker, cause = {'reset':('ECONNRESET during TS write','could not send the stream'),
+                         'room':('exhausted room','exceeded the buffer limit'),
+                         'mux':('mux EINVAL','could not prepare the stream')}[fault]
+        wait_for(lambda: records(key+'-active'), 8, .1)
+        if retry:
+            ctl('again')
+        ctl(fault)
+        armed = wait_for(lambda: 'fault: '+marker in daemon_log(), 6, .05)
+        begin = time.monotonic()
+        st = status(ID[key])
+        if retry:
+            reply = wait_for(lambda: records(key+'-retry'), 6, .1)
+            time.sleep(9)
+        else:
+            wait_for(lambda: status(ID[key]).get('state') == 'failed', 11, .1)
+        elapsed = time.monotonic() - begin
+        end = status(ID[key])
+        detail = end.get('detail','')
+        recovery = (bool(reply) and reply[-1]['ts'] and reply[-1]['body_bytes']>=65536 and not end.get('warning')
+                    if retry else 7.8 <= elapsed < 10 and cause in detail and '8 seconds' in detail)
+        row('W'+str(('reset','room','mux','retry').index(action)+1), action+' during streaming, warning then '+('new GET' if retry else 'eight-second expiry'),
+            (True,'throwing',True,'throwing' if retry else 'failed',True,False), (bool(armed),st.get('state'),cause in st.get('warning',''),
+             end.get('state'),recovery,any(w in detail for w in ('could not be encoded','Invalid argument','weak network'))),
+            start,json.dumps([st,end,elapsed]))
+    finally:
+        stop(ID[key])
+        client.close()
 
 
 def replacement_row():

@@ -100,7 +100,7 @@ Both transport sizes must leave the queue and the muxer position unchanged and n
 Proved with an empty queue, the same input must write 67,680 bytes in plain TS and 69,120 in timestamped TS.
 Proved with an exact 4 MiB queue, a new GET still gets HTTP 200 and closes the old socket.
 Read in the test, the older writer can run these checks without the reservation API.
-Proved with the new API, the test also feeds 120 video packets, refuses number 41 and checks decoding beyond the refusal in both transport sizes, H.264 in Matroska and HEVC in fragmented MP4.
+Proved with the new API, the test also feeds 120 video packets, refuses number 41, verifies that the next real P frame advances neither the clock nor the queue, then checks decoding beyond the refusal in both transport sizes, H.264 in Matroska and HEVC in fragmented MP4.
 Proved with the null output, keep the input time base when decoding so that rounding to a nominal video rate cannot duplicate timestamps.
 
 Use separate names and repeat with the installed image and `installed` in place of `green`.
@@ -128,3 +128,23 @@ Proved in D3 and D4, only the daemon loses its display environment or points at 
 Run a complete libx264 scenario without another rig for the rate comparison.
 Keep the load at launch, both UTC endpoints and every failed run alongside its reruns.
 Read every run folder, including partial folders, and include shutdown in the check for disconnects.
+
+## A write that fails after a successful fetch
+
+Build the test preload with `build.sh tools`. Only the test daemon loads it, in the two isolated namespaces above. These rows use Qt 6 on amd64 and a writable shared `/out/ctl`. Repeat the four write rows on NVENC and with the installed packages.
+
+```sh
+dlna-rig/run.sh send green libx264 start write-reset
+dlna-rig/run.sh buffer green libx264 start write-room
+dlna-rig/run.sh mux green libx264 start write-mux
+dlna-rig/run.sh again green libx264 start write-retry
+dlna-rig/run.sh head green libx264 start refuse-HEAD
+dlna-rig/run.sh invalid green libx264 start refuse-BAD
+dlna-rig/run.sh x11 green libx264 start x11
+```
+
+W1 holds a TS write while the receiver closes with zero linger. The preload requires ECONNRESET on that socket and reports the error synchronously to the writer. This tests the write failure path. An ordinary Qt buffered write can return before a reset arrives. W2 adds more transport packets than the remaining space in the temporary output. W3 returns EINVAL from a mux call. Check the warning immediately, then check the cause and the eight-second wait in the final message. W4 repeats W1 with a new GET a second later. Check transport sync, at least 64 KiB, a cleared warning and a live Throw past the original deadline.
+
+For P6 and P7, wait until a real reader stalls. Immediately before the daemon handles HEAD or a bad method, fill the last bytes on that reader to 4,194,304 without yielding to the event loop. Match the logged total to the empty response and the local refusal message. D5 supplies X11 environment variables to the daemon alone. It tests the message when there is no usable Wayland connection.
+
+For the rate comparison run `stream` three times in sequence with libx264 and no other work in this lane. Repeat three times with a second `stream` on h264_nvenc started alongside each run. Use distinct run names. Check the actual S1–S5 time intervals in rows.jsonl, each PTS mean and longest gap in the readbacks, and both containers’ start and end cpu.stat counters. A change in throttled time measures cgroup quota pressure. It cannot by itself distinguish contention for a GPU from scheduling delays elsewhere.

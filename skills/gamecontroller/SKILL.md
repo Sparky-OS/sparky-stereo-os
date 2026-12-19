@@ -147,11 +147,14 @@ Record recognizer output, configured action and visible result separately.
 ## Reading a pad's combination without grabbing it (2026-12-19)
 
 To act on a button combination while a game keeps the pad, read the event node without `EVIOCGRAB`: every program, the game included, still gets every event.
-KRdp does this for the phone headset's menu: Start held with the pad's up or down, as the kernel's codes (`BTN_START` with the pad keys or the hat axis), behind a switch on its settings page, on by default.
+KRdp does this for the phone headset's menu: Start held with the pad's up or down, behind a switch on its settings page, on by default.
 It finds the pads through udev's `ID_INPUT_JOYSTICK=1` and follows one pad at a time.
-A controller under `/sys/devices/virtual` that presses within 1 s of a real pad is taken as that pad's copy (a program's, such as Steam's) and makes no second press; this was tested with copies 1 to 300 ms late, not with Steam itself.
+Where Start, up and down are on a pad comes from the desktop's controller table, the SDL database this skill's page uses: a helper process links libSDL2, switches SDL's HIDAPI drivers off with `SDL_HINT_OVERRIDE` and only asks the database for the pad's GUID; SDL's Linux driver opens each joystick node read-only for its identity, closes it and writes nothing (measured under umockdev).
+A pad the table does not know is read on the kernel's codes (`BTN_START` with the pad keys or the hat axis); `evtest` shows which physical button sends a code.
+A node under `/sys/devices/virtual/input/` is a program's controller (uinput gives its devices no parent); one that presses within 1 s of a real pad is taken as that pad's copy (a program's, such as Steam's) and makes no second press.
+A Bluetooth pad that BlueZ serves through uhid sits under `/sys/devices/virtual/misc/uhid/` and is a real pad, never a copy.
+This was tested with copies 1 to 300 ms late and a uhid pad with a uinput copy, in umockdev; not with Steam itself or a real Bluetooth pad.
 It is tested with pipes and umockdev ([the computer's controller and the phone's menu](../3d-to-vr/references/headset-message.md#the-menu-over-the-picture-worked-from-the-computers-controller)).
-SDL's mapping, which this skill's page uses for labels, would make such a reader depend on SDL; `evtest` shows which physical button sends `BTN_START`.
 
 ## Traps
 

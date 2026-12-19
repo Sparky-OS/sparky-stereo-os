@@ -32,7 +32,17 @@ daemon by what reached the set, never by the daemon's word.
   closes          plays, then says STOPPED after 8 s of playing (the set closed the Throw by itself)
   gone            (its own process, --only gone) fetches the stream; tv.sh stops the process during a Throw
 
-Commands (files dropped in OUT/ctl/ by the scenario, read here): byebye-foreign, byebye-own, flood.
+  continuation 4:
+  slow-reads      fetches, then twice takes nothing for 6 s (saying TRANSITIONING meanwhile) and reads again: a slow but
+                  honest set
+  many-conns      opens six connections that send nothing, then eight GETs of the stream one after another and reads none;
+                  the state of each connection is read from the kernel (TCP_INFO) and recorded
+  pausing-tts     the 192-byte form, paused and played again on command
+  bye-early, bye-flood   ordinary sets that fetch, for the goodbye rows
+  split-chosen    the two-profiles Sink, with a mode and a sound the person chose from two different entries (session.sh)
+
+Commands (files dropped in OUT/ctl/ by the scenario, read here): byebye-foreign, byebye-own, byebye-key-KEY (one goodbye for
+that set from its address), byeflood-KEY (1000 of them at once), flood, flood-bye (a goodbye for each flooded renderer).
 Usage: fixture.py OUT [--only KEY --port N]
 """
 import gzip
@@ -109,6 +119,14 @@ DEVICES = {
     'sink-dtcp': {'sink': ['http-get:*:video/mpeg:DLNA.ORG_PN=DTCP_AVC_TS_HD_NA_ISO', 'http-get:*:video/vnd.dlna.mpeg-tts:DLNA.ORG_PN=DTCP_AVC_TS_HD_NA_T']},
     'entities-desc': {'sink': [AVC_EU]},  # nested internal entities in the description's friendlyName
     'entities-soap': {'sink': [AVC_EU]},  # nested internal entities in GetProtocolInfo's Sink
+    # continuation 4
+    'slow-reads': {'sink': [AVC_EU], 'fetch': True, 'first_stop': 701, 'slow_reads': True},
+    'many-conns': {'sink': [AVC_EU], 'fetch': True, 'first_stop': 701, 'many_conns': True},
+    'pausing-tts': {'sink': ['http-get:*:video/vnd.dlna.mpeg-tts:DLNA.ORG_PN=AVC_TS_HD_60_AAC_T'], 'fetch': True, 'first_stop': 701, 'pausable': True},
+    'bye-early': {'sink': [AVC_EU], 'fetch': True, 'first_stop': 701},
+    'bye-flood': {'sink': [AVC_EU], 'fetch': True, 'first_stop': 701},
+    'split-chosen': {'sink': ['http-get:*:video/mpeg:DLNA.ORG_PN=AVC_TS_HD_50_AC3_ISO',
+                              'http-get:*:video/vnd.dlna.mpeg-tts:DLNA.ORG_PN=AVC_TS_HD_60_AAC_T']},
 }
 KEYS = sorted(DEVICES)
 if sys.argv[1] == '--uuid':
@@ -118,7 +136,10 @@ if sys.argv[1] == '--uuid':
 if ONLY:
     DEVICES = {ONLY: DEVICES[ONLY]}
 else:
-    DEVICES.pop('gone')
+    DEVICES.pop('gone', None)
+    if os.environ.get('FIXTURE_KEYS'):
+        # the page's rows (continuation 4): a few sets only, so the page's list shows each of them on one screen
+        DEVICES = {k: DEVICES[k] for k in os.environ['FIXTURE_KEYS'].split(',') if k in DEVICES}
 
 
 def uuid_of(key):
@@ -201,7 +222,7 @@ def fetcher(key, uri):
 
     def request(method, extra=b'', keep=0, until=None):
         s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        if DEVICES[key].get('never_reads') and until is not None:
+        if (DEVICES[key].get('never_reads') or DEVICES[key].get('slow_reads')) and until is not None:
             # a small receive buffer, so what it does not read waits on the daemon's side
             s.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 16384)
         s.bind((SET, 0))
@@ -211,6 +232,7 @@ def fetcher(key, uri):
         s.sendall(f'{method} {u.path} HTTP/1.1\r\nHost: {u.hostname}:{u.port}\r\nUser-Agent: row888-fixture\r\n'.encode() + extra + b'\r\n')
         data = bytearray()
         head = None
+        reset = None
         try:
             while True:
                 if until is not None and head is not None and DEVICES[key].get('never_reads'):
@@ -233,6 +255,19 @@ def fetcher(key, uri):
                 if st.get('pause_noted'):
                     st['pause_noted'] = False
                     record(f'{key}-reads', {'what': 'playing again: reading', 'got': len(data)})
+                if until is not None and head is not None and DEVICES[key].get('slow_reads'):
+                    # a slow but honest set: after 4 s of reading it takes nothing for 6 s, twice, saying TRANSITIONING
+                    since = now() - st.setdefault('reading_since', now())
+                    stalled = 4 <= since < 10 or 14 <= since < 20
+                    if stalled != st.get('stalled_now', False):
+                        st['stalled_now'] = stalled
+                        record(f'{key}-reads', {'what': 'takes nothing (TRANSITIONING)' if stalled else 'reads again', 'got': len(data),
+                                                'since': round(since, 2)})
+                    if stalled:
+                        if until():
+                            break
+                        time.sleep(0.05)
+                        continue
                 chunk = s.recv(65536)
                 if not chunk:
                     break
@@ -250,13 +285,19 @@ def fetcher(key, uri):
                         break
         except socket.timeout:
             pass
+        except ConnectionResetError as exc:
+            # the daemon reset the connection (a reader it cut): what came before is kept and said
+            reset = str(exc)
         s.close()
         if head is None:
             head = bytes(data).decode('latin-1')
             body = b''
         else:
             body = bytes(data[data.index(b'\r\n\r\n') + 4:])
-        return {'start': round(t0, 3), 'end': round(now(), 3), 'head': head.split('\r\n'), 'body_bytes': len(body)}, body
+        res = {'start': round(t0, 3), 'end': round(now(), 3), 'head': head.split('\r\n'), 'body_bytes': len(body)}
+        if reset:
+            res['reset'] = reset
+        return res, body
 
     try:
         out['head'], _ = request('HEAD')
@@ -265,6 +306,58 @@ def fetcher(key, uri):
         out['get'] = res
         with open(os.path.join(LOG_DIR, f'{key}-stream.ts'), 'wb') as f:
             f.write(body)
+    except OSError as exc:
+        out['error'] = str(exc)
+    st['fetching'] = False
+    record(f'{key}-http', out)
+
+
+TCP_STATES = {1: 'ESTABLISHED', 7: 'CLOSE', 8: 'CLOSE_WAIT', 4: 'FIN_WAIT1', 5: 'FIN_WAIT2', 6: 'TIME_WAIT', 9: 'LAST_ACK', 11: 'CLOSING'}
+
+
+def tcp_state(s):
+    try:
+        return TCP_STATES.get(s.getsockopt(socket.IPPROTO_TCP, socket.TCP_INFO, 104)[0], 'other')
+    except OSError as exc:
+        return f'error {exc.errno}'
+
+
+def many_conns(key, uri):
+    """Six connections that send nothing, then eight GETs of the stream that read nothing: the daemon keeps at most four
+    connections of a Throw and closes a replaced reader without its queue; what the kernel says of each socket is recorded."""
+    st = state[key]
+    st['stop_event'].clear()
+    u = urllib.parse.urlsplit(uri)
+
+    def connect():
+        s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        s.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 16384)
+        s.bind((SET, 0))
+        s.settimeout(5)
+        s.connect((u.hostname, u.port))
+        return s
+
+    out = {'uri': uri}
+    try:
+        idle = [connect() for _ in range(6)]
+        time.sleep(1.5)
+        out['idle after 1.5 s'] = [tcp_state(s) for s in idle]
+        for s in idle:
+            s.close()
+        gets = []
+        for _ in range(8):
+            s = connect()
+            s.sendall(f'GET {u.path} HTTP/1.1\r\nHost: {u.hostname}:{u.port}\r\nUser-Agent: row888-fixture\r\n\r\n'.encode())
+            gets.append(s)
+            st['fetching'] = True
+            st['got'] = 1
+            time.sleep(0.4)
+        time.sleep(2)
+        out['gets after 2 s'] = [tcp_state(s) for s in gets]
+        st['stop_event'].wait(30)
+        out['gets at the end'] = [tcp_state(s) for s in gets]
+        for s in gets:
+            s.close()
     except OSError as exc:
         out['error'] = str(exc)
     st['fetching'] = False
@@ -435,7 +528,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.send(500, soap_fault(dev['play_fault'], 'Action Failed'))
                 return
             if dev.get('fetch') and st['uri'] and not st['fetching']:
-                threading.Thread(target=fetcher, args=(key, st['uri']), daemon=True).start()
+                threading.Thread(target=many_conns if dev.get('many_conns') else fetcher, args=(key, st['uri']), daemon=True).start()
             self.send(200, soap_answer(action, {}))
             return
         if action == 'GetTransportInfo':
@@ -443,6 +536,8 @@ class Handler(BaseHTTPRequestHandler):
                 s, status = dev['state']
             elif st.get('paused'):
                 s, status = 'PAUSED_PLAYBACK', 'OK'
+            elif st.get('stalled_now'):
+                s, status = 'TRANSITIONING', 'OK'
             else:
                 s, status = ('PLAYING' if st['fetching'] and st['got'] > 0 else 'TRANSITIONING' if st['uri'] else 'STOPPED'), 'OK'
                 if s == 'PLAYING' and dev.get('closes_after'):
@@ -555,33 +650,56 @@ def commands():
     os.makedirs(CTL, exist_ok=True)
     done = set()
     while True:
-        time.sleep(0.2)
+        # every 10 ms: row B5 sends a goodbye within the tenth of a second between a Throw's start and its stream's start
+        time.sleep(0.01)
         for name in sorted(os.listdir(CTL)):
             if name in done or name.startswith('tv-'):
                 continue
             done.add(name)
-            if name.startswith('byebye-foreign'):
-                s = ssdp_socket(FOREIGN)
-                notify(s, GMR_UUID, f'http://{SET}:49494/description.xml', 'ssdp:byebye')
-                record('commands', {'command': name, 'what': f'a byebye for {GMR_UUID} sent from {FOREIGN}'})
-            elif name.startswith('byebye-own'):
-                s = ssdp_socket(SET)
-                notify(s, GMR_UUID, f'http://{SET}:49494/description.xml', 'ssdp:byebye')
-                record('commands', {'command': name, 'what': f'a byebye for {GMR_UUID} sent from {SET}'})
-            elif name.startswith('pause-') or name.startswith('resume-'):
-                key = name.split('-', 1)[1].rsplit('.', 1)[0]
-                if key in state:
-                    state[key]['paused'] = name.startswith('pause-')
-                record('commands', {'command': name, 'what': f"{key} {'paused' if name.startswith('pause-') else 'plays again'}"})
-            elif name.startswith('flood-counts'):  # before 'flood', which would match it too
-                record('commands', {'command': name, 'flood_counts': dict(flood_counts)})
-            elif name.startswith('flood'):
-                s = ssdp_socket(SET)
-                t0 = now()
-                for n in range(1000):
-                    notify(s, f'88801000-0000-4000-8000-{n:012d}', f'http://{SET}:{PORT}/flood/{n}/desc.xml')
-                record('commands', {'command': name, 'what': '1000 announcements of distinct media renderers sent from ' + SET,
-                                    'seconds': round(now() - t0, 3)})
+            try:
+                if name.startswith('byebye-foreign'):
+                    s = ssdp_socket(FOREIGN)
+                    notify(s, GMR_UUID, f'http://{SET}:49494/description.xml', 'ssdp:byebye')
+                    record('commands', {'command': name, 'what': f'a byebye for {GMR_UUID} sent from {FOREIGN}'})
+                elif name.startswith('byebye-key-') or name.startswith('byeflood-'):
+                    # byebye-key-KEY or byebye-key-N-KEY (an attempt's number first), byeflood-KEY
+                    rest = name.split('-', 2)[2] if name.startswith('byebye-key-') else name.split('-', 1)[1]
+                    key = rest.split('-', 1)[1] if rest.split('-', 1)[0].isdigit() else rest
+                    if key not in DEVICES:
+                        record('commands', {'command': name, 'what': f'no set {key}'})
+                        continue
+                    s = ssdp_socket(SET)
+                    n = 1000 if name.startswith('byeflood-') else 1
+                    t0 = now()
+                    for _ in range(n):
+                        notify(s, uuid_of(key), location(key), 'ssdp:byebye')
+                    record('commands', {'command': name, 'what': f'{n} byebye for {key} ({uuid_of(key)}) sent from {SET}', 'at': round(t0, 3),
+                                        'seconds': round(now() - t0, 3)})
+                elif name.startswith('flood-bye'):
+                    s = ssdp_socket(SET)
+                    for n in range(1000):
+                        notify(s, f'88801000-0000-4000-8000-{n:012d}', f'http://{SET}:{PORT}/flood/{n}/desc.xml', 'ssdp:byebye')
+                    record('commands', {'command': name, 'what': 'a byebye for each of the 1000 flooded renderers, from ' + SET})
+                elif name.startswith('byebye-own'):
+                    s = ssdp_socket(SET)
+                    notify(s, GMR_UUID, f'http://{SET}:49494/description.xml', 'ssdp:byebye')
+                    record('commands', {'command': name, 'what': f'a byebye for {GMR_UUID} sent from {SET}'})
+                elif name.startswith('pause-') or name.startswith('resume-'):
+                    key = name.split('-', 1)[1].rsplit('.', 1)[0]
+                    if key in state:
+                        state[key]['paused'] = name.startswith('pause-')
+                    record('commands', {'command': name, 'what': f"{key} {'paused' if name.startswith('pause-') else 'plays again'}"})
+                elif name.startswith('flood-counts'):  # before 'flood', which would match it too (flood-bye is handled above)
+                    record('commands', {'command': name, 'flood_counts': dict(flood_counts)})
+                elif name.startswith('flood'):
+                    s = ssdp_socket(SET)
+                    t0 = now()
+                    for n in range(1000):
+                        notify(s, f'88801000-0000-4000-8000-{n:012d}', f'http://{SET}:{PORT}/flood/{n}/desc.xml')
+                    record('commands', {'command': name, 'what': '1000 announcements of distinct media renderers sent from ' + SET,
+                                        'seconds': round(now() - t0, 3)})
+            except Exception as exc:  # one bad command never stops the others
+                record('commands', {'command': name, 'error': f'{exc.__class__.__name__}: {exc}'})
 
 
 def main():

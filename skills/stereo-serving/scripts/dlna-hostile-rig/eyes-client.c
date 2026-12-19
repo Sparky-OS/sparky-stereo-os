@@ -8,6 +8,9 @@
  * Usage: eyes-client --output NAME [--pid FILE] [--noise]
  * --noise (continuation 3, rows P1 and P2): the middle third of each eye is new random pixels at every frame, so the
  * stream has a bitrate a reader that stops reading fills up in seconds; the eyes keep their colours above and below it.
+ * --counter (continuation 4, row P1): every drawn frame carries its number, 16 bits as white and black blocks across the top
+ * of the left eye (most significant first), and "counter N at T" is printed every 30 frames (T: the wall clock, seconds), so
+ * a decoded picture says when it was drawn.
  * Prints "declared on NAME WxH" when the declaration is made, then "presented" at the area's first frame callback. */
 #define _GNU_SOURCE
 #include <stereo-declare.h>
@@ -21,6 +24,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 #include <sys/mman.h>
 #include <unistd.h>
 
@@ -154,7 +158,8 @@ static int make_buffer(struct buffer *b, int width, int height, uint32_t format)
 
 static struct wl_surface *video;
 static struct buffer frames[3];
-static int eye_w, eye_h, presented, noise;
+static int eye_w, eye_h, presented, noise, counter;
+static uint32_t drawn;
 static uint32_t noise_state = 2463534242u;
 
 static void draw_eyes(struct buffer *b)
@@ -172,6 +177,24 @@ static void draw_eyes(struct buffer *b)
                 b->pixels[y * width + x] = x < eye_w ? 0xffff0000 : 0xff0000ff; /* left eye red, right eye blue */
             }
         }
+    }
+    if (counter) {
+        const int top = eye_h / 24, bottom = eye_h / 24 + eye_h / 8, block = eye_w / 16, pad = eye_w / 128;
+        for (int y = top; y < bottom; y++) {
+            for (int i = 0; i < 16; i++) {
+                const uint32_t colour = (drawn >> (15 - i)) & 1 ? 0xffffffffu : 0xff000000u;
+                for (int x = i * block; x < (i + 1) * block; x++) {
+                    b->pixels[y * width + x] = (x < i * block + pad || x >= (i + 1) * block - pad) ? 0xff000000u : colour;
+                }
+            }
+        }
+        if (drawn % 30 == 0) {
+            struct timespec now;
+            clock_gettime(CLOCK_REALTIME, &now);
+            printf("counter %u at %ld.%03ld\n", drawn, (long)now.tv_sec, now.tv_nsec / 1000000);
+            fflush(stdout);
+        }
+        drawn++;
     }
 }
 
@@ -224,8 +247,10 @@ int main(int argc, char **argv)
             pid_file = argv[++i];
         } else if (!strcmp(argv[i], "--noise")) {
             noise = 1;
+        } else if (!strcmp(argv[i], "--counter")) {
+            counter = 1;
         } else {
-            fprintf(stderr, "usage: eyes-client --output NAME [--pid FILE] [--noise]\n");
+            fprintf(stderr, "usage: eyes-client --output NAME [--pid FILE] [--noise] [--counter]\n");
             return 2;
         }
     }

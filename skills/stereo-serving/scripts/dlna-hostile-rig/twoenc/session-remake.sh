@@ -4,7 +4,7 @@
 # 40 s on an empty compile cache, as the daemon's first Throw meets it (the card's conversion is ready 10 to 25 s after
 # the first open), the next five for 14 s each with the cache filled (ready within the first second). Each process
 # whose encoder was remade inside its live stream ("remaking the encoder") either ends by itself (exit 0) or dies
-# (exit 128 + signal). Two of three Throw daemons that met that remake died in runs g5-nvenc and g6-nvenc.
+# (exit 128 + signal). Two of three Throw daemons that met that remake died in the rig.
 # Usage: session-remake.sh OUT_DIR
 set -u
 OUT=${1:?out}

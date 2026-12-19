@@ -1,5 +1,5 @@
 #!/bin/bash
-# Row 888, continuation 2: the television's side, in a network namespace of its own (the container td888-NAME-tv,
+# Row 888, continuation 2: the television's side, in a network namespace of its own (the container PREFIX-NAME-tv,
 # --network none, started first with --init so its PID namespace can be joined). The session's container joins that PID
 # namespace and moves one end of its veth pair here (ip link ... netns 1: PID 1 is this container's init); this script
 # then gives the end the set's addresses and starts the sets:

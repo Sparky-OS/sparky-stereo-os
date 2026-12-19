@@ -33,10 +33,17 @@ network namespace of their own (tv.sh), so every address below is a different ho
   Continuation 3 also: K9, K10 compared word for word; K12 one profile entry; K13 a Cast model's name; K14 DTCP only; Z1, Z2
       compressed answers; E10 nested entities; P1 paused and playing again; P2 a reader that never reads; F1 (ROWSET
       remakefail) the remade encoder cannot be made; F4 (ROWSET openh264) a fact: is the network screen offered once refused
+  Continuation 4: Z1 asks with Accept-Encoding: identity; K15 the combinations one entry holds and the default said; K16 a
+      mode and a sound from two entries; E9 word for word; E10 a memory ceiling per encoder; P1 the first key frame after
+      the pause is a new picture (the frame counter); P2 ends after 8 s of nothing taken; P3 a slow but honest set goes on;
+      P4 the 192-byte form's arrival stamps across a pause; A1 one bound and at most four connections per Throw; L2 the
+      list has room again; B4 a flood of goodbyes; B5 a goodbye before the stream starts; M2 (openh264) the running warning
+      and its way back; the page (ROWSET page)
 
-Usage: scenario.py OUT_DIR CLI red|green|nomark|red2|swapred
-       (env ENCODER, NET, ROWSET all|n0|stream|unreadable|openh264|remakefail|c3, RIG_COMMIT)
+Usage: scenario.py OUT_DIR CLI red|green|nomark|red2|red3|swapred
+       (env ENCODER, NET, ROWSET all|n0|stream|unreadable|openh264|remakefail|cast|sound|c3|c4|page|nosearch, RIG_COMMIT)
 """
+import calendar
 import json
 import os
 import re
@@ -71,7 +78,9 @@ KEYS = ['third-control', 'third-urlbase', 'redirect-desc', 'redirect-soap', 'tri
         'renderer-eu', 'renderer-tts', 'stop-refuses', 'unreachable', 'never-plays', 'never-plays-sound', 'gone',
         'play-refuses', 'avt-silent', 'avt-garbage', 'never-fetches', 'closes', 'sink-lpcm',
         # continuation 3
-        'gzip-soap', 'gzip-desc', 'pausing', 'never-reads', 'two-profiles', 'cast-model', 'sink-dtcp', 'entities-desc', 'entities-soap']
+        'gzip-soap', 'gzip-desc', 'pausing', 'never-reads', 'two-profiles', 'cast-model', 'sink-dtcp', 'entities-desc', 'entities-soap',
+        # continuation 4
+        'slow-reads', 'many-conns', 'pausing-tts', 'bye-early', 'bye-flood', 'split-chosen']
 ID = dict(zip(KEYS, fixture_uuid(*KEYS)))
 
 
@@ -261,10 +270,11 @@ def eyes(name, packing, expected):
 class EyesClient:
     """The two flat-coloured eyes, declared full side by side, fullscreen on the Throw's network screen."""
 
-    def __init__(self, output, noise=False):
+    def __init__(self, output, noise=False, counter=False):
         self.output = output
-        self.log = open(os.path.join(ROWS_DIR, f'eyes-client-{int(time.time())}.log'), 'w')
-        self.p = subprocess.Popen([EYES, '--output', output] + (['--noise'] if noise else []), stdout=self.log, stderr=subprocess.STDOUT)
+        self.log = open(os.path.join(ROWS_DIR, f'eyes-client-{int(time.time() * 1000)}.log'), 'w')
+        self.p = subprocess.Popen([EYES, '--output', output] + (['--noise'] if noise else []) + (['--counter'] if counter else []),
+                                  stdout=self.log, stderr=subprocess.STDOUT)
         self.ok = bool(wait_for(lambda: 'declared' in open(self.log.name).read() or self.p.poll() is not None, 10))
         log(f'eyes-client on {output}: {open(self.log.name).read().strip()[:200]}')
 
@@ -279,6 +289,71 @@ class EyesClient:
 
 def ctl(name):
     open(os.path.join(CTL, name), 'w').close()
+
+
+def dbus_call(method, *args):
+    """A method of the daemon, as the page calls it: busctl on the session bus, the answer's JSON text."""
+    rc, out, err = run('busctl', '--user', '--json=short', 'call', 'org.sparky.Throw', '/org/sparky/Throw', 'org.sparky.Throw', method,
+                       's' * len(args), *args)
+    try:
+        return json.loads(json.loads(out)['data'][0])
+    except (ValueError, KeyError, IndexError, TypeError):
+        return {'busctl': rc, 'out': out.strip()[:300], 'err': err.strip()[:300]}
+
+
+def held_bytes(text=None):
+    """The most the stream server held for a Throw's readers, from the daemon's own end-of-Throw line (continuation 4: the Throw's
+    total; continuation 3's build said it per reader)."""
+    return [int(x) for x in re.findall(r'the most the stream server held for (?:this Throw\'s readers|a reader in this Throw): (\d+) bytes',
+                                       text if text is not None else daemon_log())]
+
+
+def counters(ts):
+    """Every decoded picture of a stream: its frame counter (the eyes client's --counter blocks, read from the decoded top band of
+    the left eye) and whether it is a key frame, in decoding order."""
+    rc, out, err = run('ffprobe', '-v', 'error', '-select_streams', 'v', '-show_entries', 'frame=key_frame', '-of', 'csv=p=0', ts, timeout=240)
+    keys = [l.strip().split(',')[0] == '1' for l in out.splitlines() if l.strip()]
+    # every decoded picture once, in order (-fps_mode passthrough: without it FFmpeg's rawvideo output repeated pictures to a
+    # constant rate, 466 for 457, and the key flags fell out of step)
+    p = subprocess.run(['ffmpeg', '-v', 'quiet', '-i', ts, '-map', '0:v', '-fps_mode', 'passthrough', '-vf',
+                        'crop=iw:ih/8:0:ih/24,scale=16:1:flags=area,format=gray', '-f', 'rawvideo', '-'], capture_output=True, timeout=240)
+    raw = p.stdout
+    values = []
+    for i in range(len(raw) // 16):
+        bits = raw[i * 16:(i + 1) * 16]
+        values.append(sum((1 << (15 - k)) for k, b in enumerate(bits) if b >= 128))
+    return [{'counter': v, 'key': k} for v, k in zip(values, keys)], len(values), len(keys)
+
+
+def client_clock(log_path):
+    """The eyes client's own record: (counter, wall clock) every 30 frames."""
+    out = []
+    try:
+        for line in open(log_path):
+            m = re.match(r'counter (\d+) at ([\d.]+)', line)
+            if m:
+                out.append((int(m.group(1)), float(m.group(2))))
+    except OSError:
+        pass
+    return out
+
+
+def ats_steps(path):
+    """The 192-byte form: each packet's 30-bit arrival time stamp (27 MHz), the largest step between packets in seconds."""
+    try:
+        data = open(path, 'rb').read()
+    except OSError:
+        return None, 0
+    n = len(data) // 192
+    prev, largest = None, 0
+    for i in range(n):
+        ats = int.from_bytes(data[i * 192:i * 192 + 4], 'big') & 0x3fffffff
+        if data[i * 192 + 4] != 0x47:
+            return None, i
+        if prev is not None:
+            largest = max(largest, ((ats - prev) & 0x3fffffff) / 27e6)
+        prev = ats
+    return largest, n
 
 
 def fixture_probe():
@@ -409,6 +484,12 @@ def stream_rows():
 def main():
     log(f"{os.environ.get('RIG_COMMIT', '')}")
     log(f'rows {ROWS}, rowset {ROWSET}, network {NET}, encoder {ENCODER}, with {CLI}')
+    if ROWSET == 'page':
+        page_rows()
+        return verdict()
+    if ROWSET == 'nosearch':
+        nosearch_rows()
+        return verdict()
     if NET == 'later':
         start = now()
         devs, err, took = listing()
@@ -465,8 +546,8 @@ def main():
         'say which video, sizes or sounds it takes is said; every one of its 337 Sink entries is read (continuation 3: no cap on entries)',
         ('video/mpeg', 'h264', 'mpegts', True, True, True, True, 337),
         (d.get('mime'), d.get('codec'), d.get('container'), any('without saying which video' in s for s in said),
-         any('which picture sizes' in s for s in said), any('which sounds' in s for s in said), 'lists 337 formats' in dl and 'the first 256' not in dl,
-         len(d.get('sink', []))), start)
+         any('said nothing about its formats, so it gets 1920x1080@30 with stereo AAC sound' in s for s in said), True,
+         'lists 337 formats' in dl and 'the first 256' not in dl, len(d.get('sink', []))), start)
 
     third = records('third')
     with open(os.path.join(ROWS_DIR, 'H-third.json'), 'w') as f:
@@ -554,25 +635,39 @@ def main():
     sink_row('K13', 'cast-model', 'a set named "Google Nest Hub" (a model of Cast\'s table, whose row is 1280x720) that says nothing of its pictures: '
              'the settled 1920x1080 at 30 with stereo AAC, and that it did not say is said; never the Cast row',
              ('1920x1080@30', 'aac', True, ''),
-             [lambda dv: dv.get('mode'), lambda dv: dv.get('soundId'), lambda dv: any('which picture sizes' in s for s in dv.get('notSaid', [])),
+             [lambda dv: dv.get('mode'), lambda dv: dv.get('soundId'),
+              lambda dv: 'Fixture cast-model said nothing about its formats, so it gets 1920x1080@30 with stereo AAC sound.' in dv.get('notSaid', []),
               lambda dv: dv.get('generation') or ''])
     sink_row('K14', 'sink-dtcp', 'a Sink whose MPEG-TS entries are all DTCP link-protected: told as that, with the profile names', (True,),
              [lambda dv: 'only with DTCP link protection (DTCP_AVC_TS_HD_NA_ISO, DTCP_AVC_TS_HD_NA_T)' in (dv.get('planError') or '')])
+    # continuation 4, settled 5: the combinations one entry holds, the default said, and a choice no entry holds refused
+    k15_split = ('Fixture two-profiles takes Dolby Digital (AC-3), 5.1 sound only with 1920x1080@25, 1280x720@50. Automatic takes the largest '
+                 'picture at the highest rate first, 1920x1080@30 with AAC sound; choose Dolby Digital (AC-3), 5.1 under Sound format to have it.')
+    k15_combos = [['1920x1080@30', 'aac'], ['1920x1080@25', 'ac3-5.1'], ['1280x720@60', 'aac'], ['1280x720@50', 'ac3-5.1']]
+    sink_row('K15', 'two-profiles', 'the page is given the modes and sounds one entry holds together (AAC with the 60 Hz modes, AC-3 5.1 with '
+             'the 50 Hz ones), and the default and the way to the other combination are said, word for word', (k15_combos, [k15_split]),
+             [lambda dv: [[c.get('mode'), c.get('sound')] for c in dv.get('combinations', [])], lambda dv: dv.get('split')])
+    k16 = ('The Throw to Fixture split-chosen cannot start as chosen: Fixture split-chosen does not take 1920x1080@30 together with Dolby Digital '
+           '(AC-3), 5.1 sound. Choose another mode or sound on its page.')
+    sink_row('K16', 'split-chosen', 'a mode (1920x1080 at 30) and a sound (AC-3 5.1) the set lists only in two different entries: refused '
+             'in a sentence that says so, word for word, never "does not list" the sound (finding F)', (k16,), [lambda dv: dv.get('planError')])
     gz = records('gzip')
     gzs = devs.get(ID['gzip-soap'], {})
     soap_gz = next((r for r in gz if r.get('key') == 'gzip-soap'), {})
-    row('Z1', 'a GetProtocolInfo answer sent compressed (gzip, about 20 KiB on the wire, 20 MiB once decoded): no compression was asked for '
-        '(no Accept-Encoding), the answer is not decoded, the set is listed with that said, and its 700001 entries are never read',
-        (True, None, True, False), (bool(gzs), soap_gz.get('accept_encoding'), 'compressed (Content-Encoding: gzip)' in (gzs.get('sinkError') or ''),
-                                    bool(re.search(r'"Fixture gzip-soap" lists \d{5,} formats', dl))), start,
+    z1 = 'Fixture gzip-soap answered in a compressed form this computer did not ask for and does not read, so the formats it plays are not known.'
+    row('Z1', 'a GetProtocolInfo answer sent compressed although no coding was asked for (gzip, about 50 KiB on the wire, 20 MiB once decoded): '
+        'the request said Accept-Encoding: identity (RFC 9110 12.5.3), the answer is not decoded, its 700001 entries are never read, and the '
+        'set is listed with a sentence that does not blame it, word for word',
+        (True, 'identity', z1, False), (bool(gzs), soap_gz.get('accept_encoding'), gzs.get('planError'),
+                                        bool(re.search(r'"Fixture gzip-soap" lists \d{5,} formats', dl))), start,
         json.dumps({'sinkError': gzs.get('sinkError'), 'fixture': soap_gz, 'daemon VmRSS, VmHWM KiB': memory()}))
     desc_gz = next((r for r in gz if r.get('key') == 'gzip-desc'), {})
     row('Z2', 'a description sent compressed (small on the wire, 1 MiB decoded): counted as decoded, refused over the 256 KiB cap, not listed',
         (False, True), (ID['gzip-desc'] in devs, (ID['gzip-desc'] + ' at 10.88.0.2 was not read: the description passed 256 KiB') in dl), start,
         json.dumps({'fixture': desc_gz}))
     entities_row()
-    if ROWSET == 'c3':
-        # continuation 3's new rows alone (a quicker run while they are made): the readers, the flood and the goodbyes
+    if ROWSET in ('c3', 'c4'):
+        # the newer rows alone (a quicker run while they are made): the readers, the flood and the goodbyes
         reader_rows()
         late_rows()
         return verdict()
@@ -638,8 +733,8 @@ def main():
         (s5.get('state'), 'did not answer the SetAVTransportURI request within 10 seconds' in d5, 'refused' in d5), start, d5)
     row('E6', 'a set that answers SetAVTransportURI with a body that is not SOAP: told as not answering as a television does', ('failed', True),
         (s6.get('state'), 'did not answer the SetAVTransportURI request as a television does' in d6), start, d6)
-    row('E9', "a Throw to the set whose chosen mode (3840x2160 at 30) it does not list: refused with that said, the mode not replaced",
-        ('failed', True, False), (s9.get('state'), '3840x2160' in d9, bool(records('chosen-mode-http'))), start, d9)
+    row('E9', "a Throw to the set whose chosen mode (3840x2160 at 30) it does not list: refused in the whole sentence, word for word, the mode "
+        'not replaced, nothing fetched', ('failed', k9, False), (s9.get('state'), d9, bool(records('chosen-mode-http'))), start, d9)
     wait_for(lambda: all(status(ID[k]).get('state') in ('failed', 'stopped') for k in ('never-fetches', 'closes')),
              max(5, 45 - (time.time() - t_bg)), 1)
     s7, s8 = status(ID['never-fetches']), status(ID['closes'])
@@ -712,7 +807,19 @@ def late_rows():
     # X1: a thousand announcements
     start = now()
     ctl('flood')
-    time.sleep(25)
+    # L1 is read while the list is full: a hostile set's refused description frees a place now and then, and a list with room
+    # no longer says that more were announced (continuation 4, finding Q), so the line is looked for at each listing. The
+    # daemon counts the sets it is still reading as well as those listed, so the list a look shows can hold fewer than 64
+    # while it is full
+    said_full, seen = False, []
+    for _ in range(40):
+        time.sleep(0.6)
+        d_, e_, _ = listing()
+        seen.append(len(d_))
+        if 'More televisions were announced on the network than are listed here.' in e_:
+            said_full = True
+            break
+    time.sleep(max(0, 25 - 0.6 * len(seen)))
     devs, err, took = listing()
     ctl('flood-counts')
     time.sleep(1)
@@ -724,8 +831,16 @@ def late_rows():
         (True, True, True, True), (len(devs) <= 64, counts.get('desc', 10 ** 6) <= 64, took < 3, bool(found)), start,
         json.dumps({'listed': len(devs), 'flood listed': flood_listed, 'fixture counts': counts, 'list took s': round(took, 2)}))
     row('L1', 'the list full (64) and more announced: the daemon says that more televisions were announced than are listed (continuation 3, '
-        'settled 4; the command line prints what the device data carries)', (True,),
-        ('More televisions were announced on the network than are listed here.' in err,), start, err.strip()[:300])
+        'settled 4; the command line prints what the device data carries), while the list is full', (True,), (said_full,), start,
+        json.dumps({'listed at each look': seen, 'stderr at the end': err.strip()[:200]}))
+    # L2 (continuation 4, finding Q): the flooded renderers say goodbye, the list has room again, and the line goes
+    start = now()
+    ctl('flood-bye')
+    time.sleep(4)
+    devs2, err2, _ = listing()
+    row('L2', 'the flooded renderers say goodbye from their own address: the list has room again, and the line that more were announced '
+        'than are listed is gone (before, it stayed for the max-age announced, 30 min)', (True, False),
+        (len(devs2) < 64, 'More televisions were announced' in err2), start, json.dumps({'listed': len(devs2), 'stderr': err2.strip()[:200]}))
     # B1, B2: goodbyes during a Throw to gmediarender
     start = now()
     rc, said = throw(RENDERER_ID)
@@ -743,8 +858,9 @@ def late_rows():
     st2 = status(RENDERER_ID)
     row('B2', "a goodbye from gmediarender's own address while it still answers (a forged one): the set is asked at once, it answers, the "
         'goodbye is logged and ignored, and the Throw goes on', ('throwing', True, True),
-        (st2.get('state'), 'a goodbye for "Software TV" while it is thrown to: asked whether it is there' in daemon_log(),
-         'a goodbye for "Software TV" was heard, but it still answers' in daemon_log()), start, st2.get('detail', ''))
+        (st2.get('state'), 'a goodbye for Software TV while a Throw to it runs: it is asked whether it is there' in daemon_log(),
+         'a goodbye for Software TV was received, and 0 more while it was asked, but it answered (PLAYING): ignored' in daemon_log()), start,
+        st2.get('detail', ''))
     # B3: a true goodbye: gmediarender stopped (SIGSTOP), then the goodbye from its address: the poll gets no answer, the Throw ends
     start = now()
     ctl('tv-stop-gmr')
@@ -754,10 +870,65 @@ def late_rows():
     st3 = status(RENDERER_ID)
     ctl('tv-cont-gmr')
     row('B3', "a true goodbye (gmediarender stopped, then its goodbye): the set does not answer the poll sent at once, and the Throw ends saying "
-        'it said goodbye and did not answer', ('failed', True),
-        (st3.get('state'), 'said goodbye on the network and did not answer when asked' in st3.get('detail', '')), start, st3.get('detail', ''))
+        'what was received and that the set did not answer, never that it said goodbye (continuation 4, finding D), word for word', ('failed',
+        'Software TV did not answer after a goodbye for it was received on the network. The Throw to it has ended.'),
+        (st3.get('state'), st3.get('detail', '')), start, st3.get('detail', ''))
     stop(RENDERER_ID)
-
+    # B4 (continuation 4, finding C): a thousand goodbyes for a set at once, from its own address, while a Throw to it runs: one
+    # question at a time, the rest counted; the log stays within its per-kind budget; the Throw goes on
+    start = now()
+    key = 'bye-flood'
+    throw(ID[key], 30)
+    wait_for(lambda: status(ID[key]).get('state') == 'throwing', 20)
+    lines0 = daemon_log().count('a goodbye for Fixture bye-flood')
+    t0 = time.time()
+    ctl(f'byeflood-{key}')
+    time.sleep(8)
+    st4 = status(ID[key])
+    asked = [r for r in records('requests') if r.get('key') == key and r.get('action') == 'GetTransportInfo' and t0 <= r.get('t', 0) <= t0 + 8]
+    dl4 = daemon_log()
+    lines = dl4.count('a goodbye for Fixture bye-flood') - lines0
+    heard = dl4.count('a goodbye for Fixture bye-flood while a Throw to it runs')
+    stop(ID[key])
+    # how many of the thousand datagrams the daemon's socket took depends on its load; the budget's end is said when the
+    # heard kind reached its 256 lines
+    row('B4', 'a thousand goodbyes for a set at once from its own address while a Throw to it runs: the set is asked one question at a time '
+        '(at most 100 GetTransportInfo in 8 s, the regular polls included), the log of them stays within its budget (256 lines a kind, two '
+        'kinds: heard and answered; the end of the budget said when the heard kind reached it), and the Throw goes on', ('throwing', True, True, True),
+        (st4.get('state'), len(asked) <= 100, lines <= 2 * 257, heard < 256 or 'further refusals of this kind are not logged: "heldbye"' in dl4), start,
+        json.dumps({'GetTransportInfo in 8 s': len(asked), 'log lines': lines, 'heard lines': heard, 'state': st4.get('state'), 'detail': st4.get('detail')}))
+    # B5 (continuation 4, finding D): a goodbye while the Throw is being made, before its stream starts: confirmed the same way. The
+    # window is about a tenth of a second (the Throw's start to its stream server's), so the goodbye is sent as soon as the daemon
+    # logs the start, and the row reads the order from the clocks: the fixture's send time against the stream server's start
+    start = now()
+    key = 'bye-early'
+    attempts = []
+    st5, ok_order = {}, False
+    for attempt in range(4):
+        offset = len(daemon_log())
+        p = subprocess.Popen([CLI, 'throw', ID[key]], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        wait_for(lambda: '"Fixture bye-early" -> "starting"' in daemon_log()[offset:], 10, 0.005)
+        ctl(f'byebye-key-{attempt}-{key}')
+        p.wait(30)
+        wait_for(lambda: status(ID[key]).get('state') in ('throwing', 'failed', 'stopped'), 30)
+        time.sleep(3)
+        st5 = status(ID[key])
+        sent = next((r.get('at') for r in records('commands') if r.get('command') == f'byebye-key-{attempt}-{key}'), None)
+        m = re.search(r'(\S+)Z org.sparky.throw: streaming .* serving on', daemon_log()[offset:])
+        serving = None
+        if m:
+            serving = calendar.timegm(time.strptime(m.group(1)[:19], '%Y-%m-%dT%H:%M:%S')) + float(m.group(1)[19:] or 0)
+        attempts.append({'sent': sent, 'stream server at': serving, 'state': st5.get('state'), 'detail': st5.get('detail')})
+        stop(ID[key])
+        time.sleep(2)
+        if sent is not None and serving is not None and sent < serving:
+            ok_order = True
+            break
+        if st5.get('state') != 'throwing':
+            break
+    row('B5', 'a goodbye for a set while the Throw to it is being made, before its stream starts (the order read from the clocks): it is '
+        'asked, it answers, the goodbye is ignored, and the Throw starts', (True, 'throwing'), (ok_order, st5.get('state')), start,
+        json.dumps({'attempts': attempts})[:600])
 
 
 def unreadable_row():
@@ -777,8 +948,10 @@ def unreadable_row():
 
 
 def openh264_rows():
-    """M2, M3: libopenh264 writes no frame packing SEI; a television switches to 3D only by it, so a 3D screen is not thrown
-    to it flat: the Throw ends (M2) or does not start (M3), saying why and what the person can do."""
+    """M2, M3: libopenh264 writes no frame packing SEI; a television switches to 3D only by it. Side by side set while the Throw runs:
+    the Throw goes on, flat, and warns at once that KWin keeps the format and the next Throw will be refused until the screen is set
+    back to 2D, which it can be while this Throw runs (continuation 4, settled 6; M2b sets it back). The next Throw to a set whose
+    screen KWin keeps in side by side does not start (M3)."""
     name = f'Virtual-{RENDERER_ID}'
     start = now()
     throw(RENDERER_ID)
@@ -788,25 +961,43 @@ def openh264_rows():
     set_stereo(name, 0)
     time.sleep(3)
     st0 = status(RENDERER_ID)
+    t_from = time.time()
     switched, t0, t1 = set_stereo(name, 1)
-    ended = wait_for(lambda: status(RENDERER_ID).get('state') in ('failed', 'stopped'), 15)
+    time.sleep(6)
     st1 = status(RENDERER_ID)
-    row('M2', 'libopenh264, which writes no mark: side by side set while throwing ends the Throw, saying the encoder cannot write the 3D mark',
-        ('throwing', True, True, 'failed', True, True, False), (st0.get('state'), switched, bool(ended), st1.get('state'),
-                                                                'cannot write the 3D mark of side by side' in st1.get('detail', ''),
-                                                                'The Throw has ended' in st1.get('detail', ''),
-                                                                'Display Settings' in st1.get('detail', '')), start, st1.get('detail', ''))
+    listed = name in screens()
+    m2 = ("This computer's video encoder for Software TV (FFmpeg's libopenh264) cannot write the 3D mark of side by side, left eye first, so "
+          "the television shows this screen flat. KWin keeps this format for this television's screen, so every later Throw to it will be "
+          "refused until the screen is set back to 2D: while this Throw runs, the screen is in Display Settings.")
+    row('M2', 'libopenh264, which writes no mark: side by side set while throwing: the Throw goes on and warns at once, word for word, that '
+        'the television shows the screen flat and that the next Throw will be refused until the screen is set back to 2D, which Display '
+        'Settings can do while this Throw runs (the network screen is listed there)', ('throwing', True, 'throwing', m2, True),
+        (st0.get('state'), switched, st1.get('state'), st1.get('warning'), listed), start, json.dumps(st1)[:500])
+    # M2b: set back to 2D while the Throw runs: the warning goes, the Throw goes on
+    start = now()
+    back, tb, _ = set_stereo(name, 0)
+    time.sleep(4)
+    st2 = status(RENDERER_ID)
+    row('M2b', 'the screen set back to 2D in Display Settings while the Throw runs: the warning goes and the Throw goes on',
+        (True, 'throwing', ''), (back, st2.get('state'), st2.get('warning')), start, json.dumps(st2)[:300])
+    # side by side again, then the Throw stopped: KWin keeps side by side for the next one
+    set_stereo(name, 1)
+    time.sleep(3)
+    stop(RENDERER_ID)
+    time.sleep(3)
+    ok = readback('M2', stream_port(-1), '--from', f'{t_from:.3f}', '--expect-no-sei')
+    log(f'M2 stream from the first switch on: no frame packing SEI: {ok}')
     start = now()
     asked = daemon_log().count('asking "Software TV" to play')
     throw(RENDERER_ID, 20)
-    st2 = status(RENDERER_ID)
+    st3 = status(RENDERER_ID)
     asked_after = daemon_log().count('asking "Software TV" to play')
     row('M3', 'the next Throw to the same set, whose screen KWin keeps in side by side: it does not start and says why, before the set is '
-        'asked to play anything; it advises nothing the person cannot do (finding 4: no Display Settings step)',
-        ('failed', True, True, 0, False), (st2.get('state'), 'cannot write the 3D mark' in st2.get('detail', ''),
-                                           'The Throw has not started' in st2.get('detail', ''), asked_after - asked,
-                                           'Display Settings' in st2.get('detail', '')), start,
-        st2.get('detail', ''))
+        'asked to play anything; it advises nothing the person cannot do (no Display Settings step); the stream of the Throw before carried '
+        'no mark from the first switch on', ('failed', True, True, 0, False, True), (st3.get('state'), 'cannot write the 3D mark' in st3.get('detail', ''),
+                                                                                   'The Throw has not started' in st3.get('detail', ''), asked_after - asked,
+                                                                                   'Display Settings' in st3.get('detail', ''), ok), start,
+        st3.get('detail', ''))
     # finding 4, a fact for the report (not a row): can the person set this network screen to 2D once the Throw is refused?
     time.sleep(2)
     rc, out, err = run('kscreen-doctor', '-o')
@@ -930,15 +1121,17 @@ def remakefail_row():
 
 
 def reader_rows():
-    """P1, P2 (continuation 3, settled 2): a reader that stops reading never makes the daemon keep the stream. Both Throws carry the
-    noise client, so the stream has a bitrate that fills buffers in seconds."""
+    """P1..P4, A1: a reader that stops reading never makes the daemon keep the stream (continuation 3, settled 2), a slow but
+    honest set is not ended, and one bound holds for a whole Throw (continuation 4, settled 1, 2 and 7). The Throws carry the
+    noise client, so the stream has a bitrate that fills buffers in seconds; P1's client also numbers its frames."""
+    bound = 4 * 1024 * 1024
     # P1: paused on the television, then playing again
     start = now()
     key = 'pausing'
     name = f'Virtual-{ID[key]}'
     throw(ID[key], 30)
     wait_for(lambda: name in screens(), 10)
-    client = EyesClient(name, noise=True)
+    client = EyesClient(name, noise=True, counter=True)
     time.sleep(6)
     mem0 = memory()
     t_pause = time.time()
@@ -947,40 +1140,47 @@ def reader_rows():
     view = devices().get(ID[key], {})
     time.sleep(20)
     mem1 = memory()
+    t_resume = time.time()
     ctl('resume-pausing')
     resumed = wait_for(lambda: devices().get(ID[key], {}).get('pausedOnTelevision') is False and time.time(), 12, 0.5)
     time.sleep(8)
     st = status(ID[key])
     stop(ID[key])
     client.close()
-    time.sleep(2)
-    readback('P1', stream_port(-1, 'Fixture pausing'), '--fps', '25')
-    pics = []
-    try:
-        pics = [json.loads(l) for l in open(os.path.join(ROWS_DIR, 'P1', 'pictures.jsonl')) if l.strip()]
-    except OSError:
-        pass
-    burst, idr_at, gap = None, None, None
-    if len(pics) > 2:
-        gap, at = max((b['t'] - a['t'], i + 1) for i, (a, b) in enumerate(zip(pics, pics[1:])))
-        after = pics[at:]
-        burst = sum(1 for q in after if q['t'] <= after[0]['t'] + 1.0)
-        idr_at = next((k for k, q in enumerate(after) if q['idr']), None)
+    time.sleep(3)
+    clock = client_clock(client.log.name)
+    pics, n_decoded, n_keys = counters(os.path.join(FIX, f'{key}-stream.ts'))
+    # the pause in the pictures: the largest step of the frame counter between two decoded pictures; the first picture after it
+    # must be a key frame drawn after the resume (its counter at or past the one the client drew when the set was told to play)
+    jump_at, jump = None, 0
+    for i in range(1, len(pics)):
+        step = pics[i]['counter'] - pics[i - 1]['counter']
+        if step > jump:
+            jump, jump_at = step, i
+    first_new = pics[jump_at] if jump_at is not None else {}
+    at_resume = max((c for c, w in clock if w <= t_resume), default=None)
+    rate = (clock[-1][0] - clock[0][0]) / (clock[-1][1] - clock[0][1]) if len(clock) > 1 and clock[-1][1] > clock[0][1] else None
+    stale_after = sum(1 for q in pics[jump_at:] if at_resume is not None and q['counter'] < at_resume) if jump_at is not None else None
     dl = daemon_log()
     grew = (mem1[0] - mem0[0]) if mem0[0] > 0 and mem1[0] > 0 else None
-    held = [int(x) for x in re.findall(r'the most the stream server held for a reader in this Throw: (\d+) bytes', dl)]
+    held = held_bytes(dl)
     with open(os.path.join(ROWS_DIR, 'P1-measured.json'), 'w') as f:
-        json.dump({'paused seen after s': round(seen - t_pause, 1) if seen else None, 'device data while paused': view, 'memory before, after the pause (KiB, RSS and HWM)': [mem0, mem1],
-                   'longest arrival gap s': gap, 'pictures in the second after the gap': burst, 'first IDR after the gap (index)': idr_at,
-                   'status at the end': st}, f, indent=1)
+        json.dump({'paused seen after s': round(seen - t_pause, 1) if seen else None, 'device data while paused': view,
+                   'memory before, after the pause (KiB, RSS and HWM)': [mem0, mem1], 'decoded pictures': n_decoded, 'frame types read': n_keys,
+                   'largest counter step': jump, 'at picture': jump_at, 'first picture after it': first_new,
+                   'client counter at the resume': at_resume, 'client frames a second': rate,
+                   'pictures after the step drawn before the resume': stale_after, 'held bytes': held[-1] if held else None,
+                   'status at the end': st, 'pictures (counter, key)': [[q['counter'], int(q['key'])] for q in pics]}, f)
     row('P1', 'paused on the television (PAUSED_PLAYBACK) for 20 s, then playing: the device data says paused and the Throw stays; nothing is '
-        'queued meanwhile (the stream server held at most 4 MiB for the reader, its log says; the daemon grew by less than 16 MiB); at PLAYING '
-        'the stream goes on live from the next key frame (at most 90 pictures come in the first second after the pause, an IDR among the '
-        'first 60), and the Throw goes on',
-        (True, 'throwing', True, True, True, True, True, True, 'throwing'),
-        (bool(seen), view.get('state'), 'the stream waits' in dl, bool(held) and held[-1] <= 4 * 1024 * 1024, grew is not None and grew < 16 * 1024,
-         bool(resumed), burst is not None and burst <= 90, idr_at is not None and idr_at <= 60, st.get('state')), start,
-        json.dumps({'held bytes': held[-1] if held else None, 'grew KiB': grew, 'burst': burst, 'first IDR at': idr_at, 'gap s': gap}))
+        'queued meanwhile (the stream server held at most 4 MiB, the daemon grew by less than 16 MiB); at PLAYING the stream goes on live: '
+        'the first picture after the pause (the largest step of the frame counter the client draws) is a key frame drawn after the set was '
+        'told to play, and no picture after it was drawn before (continuation 4, finding K)',
+        (True, 'throwing', True, True, True, True, True, True, 0, 'throwing'),
+        (bool(seen), view.get('state'), 'the stream waits' in dl, bool(held) and held[-1] <= bound, grew is not None and grew < 16 * 1024,
+         bool(resumed), bool(first_new.get('key')), at_resume is not None and first_new.get('counter', -1) >= at_resume, stale_after,
+         st.get('state')), start,
+        json.dumps({'held bytes': held[-1] if held else None, 'grew KiB': grew, 'counter step': jump, 'first after': first_new,
+                    'at resume': at_resume, 'decoded': n_decoded}))
     # P2: a reader that fetches and never reads again, while the set says PLAYING
     start = now()
     key = 'never-reads'
@@ -989,19 +1189,98 @@ def reader_rows():
     wait_for(lambda: name in screens(), 10)
     client = EyesClient(name, noise=True)
     mem0 = memory()
-    t_reads = time.time()
     ended = wait_for(lambda: status(ID[key]).get('state') in ('failed', 'stopped') and time.time(), 90, 1)
     mem1 = memory()
     st = status(ID[key])
     stop(ID[key])
     client.close()
     time.sleep(2)
-    held = [int(x) for x in re.findall(r'the most the stream server held for a reader in this Throw: (\d+) bytes', daemon_log())]
+    dl = daemon_log()
+    held = held_bytes(dl)
     grew = (mem1[0] - mem0[0]) if mem0[0] > 0 and mem1[0] > 0 else None
-    row('P2', 'a set that fetches the stream, says PLAYING and never reads again: the daemon holds at most 4 MiB for it, then the Throw ends '
-        'saying the set stopped taking the stream', ('failed', 'Fixture never-reads stopped taking the stream. The Throw to it has ended.', True, True),
-        (st.get('state'), st.get('detail'), bool(held) and held[-1] <= 4 * 1024 * 1024, grew is not None and grew < 16 * 1024), start,
-        json.dumps({'held bytes (last Throw)': held[-1] if held else None, 'grew KiB': grew, 'ended after s': round(ended - t_reads, 1) if ended else None}))
+    full = [m.group(1) for m in re.finditer(r'(\S+Z) .*"Fixture never-reads" holds \d+ bytes of the stream unread: its queue is looked at', dl)]
+    gone = [m.group(1) for m in re.finditer(r'(\S+Z) .*"Fixture never-reads" took nothing of the', dl)]
+    took = None
+    if full and gone:
+        took = round(time.mktime(time.strptime(gone[-1][:19], '%Y-%m-%dT%H:%M:%S')) + float(gone[-1][19:-1] or 0)
+                     - time.mktime(time.strptime(full[-1][:19], '%Y-%m-%dT%H:%M:%S')) - float(full[-1][19:-1] or 0), 1)
+    p2 = ('Fixture never-reads has not taken the stream for 8 seconds, so the Throw to it has ended. A weak network between this computer and '
+          'the television is the usual cause.')
+    row('P2', 'a set that fetches the stream, says PLAYING and never reads again: the daemon holds at most 4 MiB for it, looks at it and asks it '
+        'for 8 s, then the Throw ends saying what the daemon knows, word for word', ('failed', p2, True, True, True),
+        (st.get('state'), st.get('detail'), bool(held) and held[-1] <= bound, grew is not None and grew < 16 * 1024,
+         took is not None and 7.5 <= took <= 12), start,
+        json.dumps({'held bytes (last Throw)': held[-1] if held else None, 'grew KiB': grew, 'full to end s': took}))
+    # P3: a slow but honest set: twice it takes nothing for 6 s, saying TRANSITIONING, then reads again (finding B)
+    start = now()
+    key = 'slow-reads'
+    name = f'Virtual-{ID[key]}'
+    offset = len(daemon_log())
+    throw(ID[key], 30)
+    wait_for(lambda: name in screens(), 10)
+    client = EyesClient(name, noise=True)
+    time.sleep(28)
+    st = status(ID[key])
+    stop(ID[key])
+    client.close()
+    time.sleep(2)
+    dl = daemon_log()[offset:]
+    stalls = [r for r in records(f'{key}-reads') if r.get('what', '').startswith('takes nothing')]
+    row('P3', 'a slow but honest set: twice it takes nothing for 6 s, saying TRANSITIONING, then reads again: the daemon holds at most 4 MiB, '
+        'watches it, and the stream goes on live each time it has taken what it held; the Throw is never ended (continuation 4, finding B)',
+        (True, True, True, 'throwing'), (len(stalls) >= 2, '"Fixture slow-reads" holds' in dl, '"Fixture slow-reads" took what it held' in dl,
+                                         st.get('state')), start,
+        json.dumps({'stalls': len(stalls), 'went on live': dl.count('"Fixture slow-reads" took what it held'), 'state': st.get('state'),
+                    'detail': st.get('detail')}))
+    # P4: the 192-byte form paused and played again: its arrival time stamps go on from where they stopped (finding H)
+    start = now()
+    key = 'pausing-tts'
+    name = f'Virtual-{ID[key]}'
+    throw(ID[key], 30)
+    wait_for(lambda: name in screens(), 10)
+    client = EyesClient(name, noise=True)
+    time.sleep(5)
+    ctl('pause-pausing-tts')
+    wait_for(lambda: devices().get(ID[key], {}).get('pausedOnTelevision'), 12, 0.5)
+    time.sleep(10)
+    ctl('resume-pausing-tts')
+    wait_for(lambda: devices().get(ID[key], {}).get('pausedOnTelevision') is False, 12, 0.5)
+    time.sleep(6)
+    st = status(ID[key])
+    stop(ID[key])
+    client.close()
+    time.sleep(3)
+    largest, packets = ats_steps(os.path.join(FIX, f'{key}-stream.ts'))
+    row('P4', 'the 192-byte form (AVC_TS_HD_60_AAC_T) paused 10 s and played again: the stream goes on, and the arrival time stamps go on '
+        'from where they stopped: no step between two packets longer than 1 s (continuation 4, finding H)', ('throwing', True, True),
+        (st.get('state'), packets > 1000, largest is not None and largest < 1.0), start,
+        json.dumps({'packets': packets, 'largest arrival step s': largest}))
+    # A1: a set that opens many connections and reads none (finding A)
+    start = now()
+    key = 'many-conns'
+    name = f'Virtual-{ID[key]}'
+    throw(ID[key], 30)
+    wait_for(lambda: name in screens(), 10)
+    client = EyesClient(name, noise=True)
+    mem0 = memory()
+    wait_for(lambda: records(f'{key}-http'), 60, 1)
+    mem1 = memory()
+    st = status(ID[key])
+    stop(ID[key])
+    client.close()
+    time.sleep(2)
+    http = (records(f'{key}-http') or [{}])[-1]
+    held = held_bytes()
+    grew = (mem1[0] - mem0[0]) if mem0[0] > 0 and mem1[0] > 0 else None
+    idle = http.get('idle after 1.5 s', [])
+    gets = http.get('gets after 2 s', [])
+    row('A1', 'a set that opens six connections that send nothing, then eight GETs one after another and reads none: at most four of a Throw\'s '
+        'connections are open (the kernel of the set says ESTABLISHED), each replaced reader is closed without its queue, the stream server '
+        'holds at most 4 MiB for the Throw in all, and the daemon grows by less than 16 MiB', (6, True, 8, True, True, True),
+        (len(idle), idle.count('ESTABLISHED') <= 4, len(gets), gets.count('ESTABLISHED') <= 4, bool(held) and held[-1] <= bound,
+         grew is not None and grew < 16 * 1024), start,
+        json.dumps({'idle': idle, 'gets after 2 s': gets, 'gets at the end': http.get('gets at the end'), 'held': held[-1] if held else None,
+                    'grew KiB': grew, 'state': st.get('state'), 'detail': st.get('detail')})[:600])
 
 
 def entities_row():
@@ -1018,13 +1297,396 @@ def entities_row():
              'log lines': [l for l in dl.splitlines() if ID['entities-desc'] in l or ID['entities-soap'] in l or 'entities' in l][:12]}
     with open(os.path.join(ROWS_DIR, 'E10-facts.json'), 'w') as f:
         json.dump(facts, f, indent=1)
-    # judged by what an expansion would inflate (a name, a Sink) and by the list's answer; the daemon's memory is kept as a
-    # fact only: an absolute ceiling measured the encoder's libraries (NVENC's CUDA: 701 MB at the highest before any
-    # stream, run f2-g-nvenc), not the entities
+    # judged by what an expansion would inflate (a name, a Sink), by the list's answer, and by the daemon's memory at its highest
+    # against a ceiling that fits the encoder (continuation 4, finding I): the libraries of a software encoder leave the daemon
+    # near 210 MiB at its highest, NVENC's CUDA near 690 MiB, measured in round three's runs; the expansion would be 2 GB
+    ceiling = 1024 * 1024 if ENCODER.endswith('nvenc') else 384 * 1024
+    facts['ceiling KiB'] = ceiling
     row('E10', 'nested internal entities in a description and in a GetProtocolInfo answer: nothing is expanded (no name or Sink of more '
-        'than 64 KiB) and the list answers within 3 s; the daemon alive', (True, True, True),
-        (len(ed.get('name', '')) <= 65536 and sum(len(s) for s in es.get('sink', [])) <= 65536, took < 3, memory()[0] > 0), start,
+        'than 64 KiB), the list answers within 3 s, and the daemon at its highest stays under the ceiling of its encoder (384 MiB for '
+        'software, 1 GiB for NVENC)', (True, True, True),
+        (len(ed.get('name', '')) <= 65536 and sum(len(s) for s in es.get('sink', [])) <= 65536, took < 3, 0 < memory()[1] <= ceiling), start,
         json.dumps(facts)[:600])
+
+
+class Page:
+    """The Throw page of System Settings (kcmshell6 kcm_sparkystereo_throw) on the rig's KWin, read and driven through its
+    accessibility tree (AT-SPI: the names a screen reader speaks, every control's action), its keys sent through KWin's fake
+    input (scripts/page: the proof-rig skill's fakeinput), its pictures taken by KWin's ScreenShot2 (continuation 4, items
+    9 to 11). Needs the rig image with the page's packages (rig-image.sh: Python GI, AT-SPI, Plasma's Qt Quick style)."""
+
+    def __init__(self):
+        import gi
+        gi.require_version('Gio', '2.0')
+        gi.require_version('Atspi', '2.0')
+        from gi.repository import Atspi, Gio, GLib
+        self.Atspi, self.Gio, self.GLib = Atspi, Gio, GLib
+        env = dict(os.environ, QT_QPA_PLATFORM='wayland', QT_LINUX_ACCESSIBILITY_ALWAYS_ON='1', QT_ACCESSIBILITY='1',
+                   QT_QUICK_CONTROLS_STYLE='org.kde.desktop', QT_QPA_PLATFORMTHEME='kde')
+        # Breeze's icons, as a Plasma session names them (kdeglobals [Icons] Theme)
+        with open(os.path.join(os.environ['HOME'], '.config', 'kdeglobals'), 'a') as f:
+            f.write('\n[Icons]\nTheme=breeze\n')
+        self.log = open(os.path.join(ROWS_DIR, 'page-kcmshell.log'), 'w')
+        self.p = subprocess.Popen(['kcmshell6', 'kcm_sparkystereo_throw'], env=env, stdout=self.log, stderr=subprocess.STDOUT)
+        Atspi.init()
+        self.app = wait_for(self.find_app, 40, 1)
+        log(f'page: kcmshell6 started, its accessible application found: {bool(self.app)}')
+        time.sleep(2)
+        self.keys = None
+        self.place()
+        # and KWin's own shortcut for it, Meta+PgUp (Maximize Window), sent as a person sends it: the window is the active one
+        self.key('125+104')
+        time.sleep(1.5)
+
+    def place(self):
+        # the page's window over the whole screen, active (KWin's scripting; every window it saw is printed to kwin.log)
+        self.kwin_js("for (const w of workspace.stackingOrder) { print('P888 window', String(w.resourceClass), String(w.caption), "
+                     "w.frameGeometry.width, w.frameGeometry.height); if (String(w.resourceClass).indexOf('kcmshell') >= 0 || "
+                     "String(w.caption) == 'Throw') { w.setMaximize(false, false); w.frameGeometry = {x: 0, y: 0, width: 1600, height: 1000}; "
+                     "workspace.activeWindow = w; } }")
+        time.sleep(1)
+
+    def find_app(self):
+        desktop = self.Atspi.get_desktop(0)
+        for i in range(desktop.get_child_count()):
+            a = desktop.get_child_at_index(i)
+            if a and 'kcmshell' in (a.get_name() or ''):
+                return a
+        return None
+
+    def walk(self, limit=6000):
+        out, stack = [], [(self.app, 0)] if self.app else []
+        while stack and len(out) < limit:
+            acc, depth = stack.pop()
+            try:
+                role = acc.get_role_name()
+                name = acc.get_name() or ''
+                states = acc.get_state_set()
+                showing = states.contains(self.Atspi.StateType.SHOWING)
+                focused = states.contains(self.Atspi.StateType.FOCUSED)
+                out.append({'acc': acc, 'role': role, 'name': name, 'showing': showing, 'focused': focused, 'depth': depth})
+                n = acc.get_child_count()
+            except Exception:
+                continue
+            for i in range(n - 1, -1, -1):
+                try:
+                    c = acc.get_child_at_index(i)
+                except Exception:
+                    c = None
+                if c is not None and depth < 60:
+                    stack.append((c, depth + 1))
+        return out
+
+    def texts(self):
+        return [e['name'] for e in self.walk() if e['showing'] and e['name']]
+
+    def has(self, words):
+        return any(words in s for s in self.texts())
+
+    def wait_text(self, words, seconds=30):
+        return bool(wait_for(lambda: self.has(words), seconds, 1))
+
+    def press(self, name):
+        for e in self.walk():
+            if e['name'] == name and e['role'] in ('push button', 'button', 'toggle button'):
+                action = e['acc'].get_action_iface()
+                if action and action.get_n_actions() > 0:
+                    ok = action.do_action(0)
+                    log(f'page: pressed "{name}" ({e["role"]}, action {action.get_action_name(0)}): {ok}')
+                    return bool(ok)
+        log(f'page: no button named "{name}" is shown')
+        return False
+
+    def back(self):
+        # the list again: a device's page has the page's own "Navigate Back"
+        for e in self.walk():
+            if e['name'] == 'Navigate Back' and e['showing']:
+                self.press('Navigate Back')
+                time.sleep(1.5)
+                return True
+        return False
+
+    def device(self, name):
+        self.back()
+        ok = self.press(f'Details of {name}')
+        time.sleep(1.5)
+        return ok
+
+    def focused(self):
+        # the control that has the keyboard: AT-SPI also marks the panels around it focused, so the focused control proper
+        # (a button, a choice, a box) is taken, else the deepest focused one
+        entries = [e for e in self.walk() if e['focused']]
+        controls = [e for e in entries if e['role'] in ('push button', 'button', 'combo box', 'check box', 'toggle button', 'slider')]
+        pick = max(controls or entries, key=lambda e: e['depth'], default=None)
+        return pick['name'] if pick else None
+
+    def dump(self, name):
+        with open(os.path.join(ROWS_DIR, f'page-accessible-{name}.txt'), 'w') as f:
+            for e in self.walk():
+                f.write(f"{'  ' * min(e['depth'], 30)}{e['role']}: {e['name']!r}{' (shown)' if e['showing'] else ''}{' (focused)' if e['focused'] else ''}\n")
+
+    def kwin_js(self, js):
+        Gio, GLib = self.Gio, self.GLib
+        tag = f'P888{int(time.monotonic() * 1000)}'
+        path = os.path.join(os.environ['XDG_RUNTIME_DIR'], tag + '.js')
+        open(path, 'w').write(js)
+        bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
+        sid = bus.call_sync('org.kde.KWin', '/Scripting', 'org.kde.kwin.Scripting', 'loadScript', GLib.Variant('(ss)', (path, tag)),
+                            GLib.VariantType('(i)'), Gio.DBusCallFlags.NONE, 5000, None).unpack()[0]
+        for obj in (f'/Scripting/Script{sid}', f'/{sid}'):
+            try:
+                bus.call_sync('org.kde.KWin', obj, 'org.kde.kwin.Script', 'run', None, None, Gio.DBusCallFlags.NONE, 5000, None)
+                break
+            except GLib.Error:
+                pass
+        time.sleep(0.5)
+        bus.call_sync('org.kde.KWin', '/Scripting', 'org.kde.kwin.Scripting', 'unloadScript', GLib.Variant('(s)', (tag,)),
+                      GLib.VariantType('(b)'), Gio.DBusCallFlags.NONE, 5000, None)
+        os.unlink(path)
+
+    def capture(self, name):
+        """The rig's own screen (the first virtual output), as KWin draws it, into rows/page-NAME.png (a flat picture: the page is 2D)."""
+        import threading
+        self.place()
+        import numpy
+        from PIL import Image
+        Gio, GLib = self.Gio, self.GLib
+        bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
+        r, w = os.pipe()
+        fds = Gio.UnixFDList.new()
+        index = fds.append(w)
+        os.close(w)
+        data = bytearray()
+
+        def drain():
+            with os.fdopen(r, 'rb') as f:
+                while True:
+                    chunk = f.read(1 << 20)
+                    if not chunk:
+                        break
+                    data.extend(chunk)
+
+        reader = threading.Thread(target=drain, daemon=True)
+        reader.start()
+        options = {'native-resolution': GLib.Variant('b', True), 'include-cursor': GLib.Variant('b', False)}
+        try:
+            res, _ = bus.call_with_unix_fd_list_sync('org.kde.KWin', '/org/kde/KWin/ScreenShot2', 'org.kde.KWin.ScreenShot2', 'CaptureScreen',
+                                                     GLib.Variant('(sa{sv}h)', ('Virtual-0', options, index)), GLib.VariantType('(a{sv})'),
+                                                     Gio.DBusCallFlags.NONE, 30000, fds, None)
+        except GLib.Error as exc:
+            log(f'page: capture {name} failed: {exc.message}')
+            return None
+        del fds
+        reader.join(30)
+        info = res.unpack()[0]
+        wd, ht, stride, fmt = info['width'], info['height'], info['stride'], info['format']
+        raw = numpy.frombuffer(bytes(data[:stride * ht]), numpy.uint8).reshape(ht, stride)
+        px = raw[:, :4 * wd].reshape(ht, wd, 4)[..., [2, 1, 0]] if fmt in (4, 5, 6) else raw[:, :4 * wd].reshape(ht, wd, 4)[..., :3]
+        path = os.path.join(ROWS_DIR, f'page-{name}.png')
+        Image.fromarray(numpy.ascontiguousarray(px), 'RGB').save(path)
+        log(f'page: captured {path} ({wd}x{ht})')
+        self.dump(name)
+        return path
+
+    def key(self, code):
+        if self.keys is None:
+            fin, fack = os.path.join(OUT, 'fake-in'), os.path.join(OUT, 'fake-ack')
+            for f in (fin, fack):
+                if not os.path.exists(f):
+                    os.mkfifo(f)
+            self.fake = subprocess.Popen(['/build2/fakeinput', '--serve', fin, fack], stdout=open(os.path.join(ROWS_DIR, 'page-fakeinput.log'), 'w'),
+                                         stderr=subprocess.STDOUT)
+            self.keys = open(fin, 'w')
+            self.acks = open(fack)
+        self.keys.write(f'k:{code}\n')
+        self.keys.flush()
+        return self.acks.readline().strip() == 'ok'
+
+    def tab_to(self, name, most=80):
+        for _ in range(most):
+            if self.focused() == name:
+                return True
+            self.key(15)
+            time.sleep(0.15)
+        return self.focused() == name
+
+    def close(self):
+        self.p.terminate()
+        try:
+            self.p.wait(5)
+        except subprocess.TimeoutExpired:
+            self.p.kill()
+        if self.keys is not None:
+            self.keys.close()
+            self.fake.terminate()
+
+
+def restart_daemon():
+    """The daemon stopped and started again with the same command and environment (the page's row Q9: a choice kept across a
+    restart); its new process is written to daemon.pid."""
+    import signal
+    pid = daemon_pid()
+    argv = open(f'/proc/{pid}/cmdline', 'rb').read().split(b'\0')[:-1]
+    env = dict(e.split(b'=', 1) for e in open(f'/proc/{pid}/environ', 'rb').read().split(b'\0') if b'=' in e)
+    os.kill(pid, signal.SIGTERM)
+    wait_for(lambda: not os.path.exists(f'/proc/{pid}'), 15)
+    with open(os.path.join(OUT, 'throwd.log'), 'ab') as f:
+        p = subprocess.Popen(argv, env=env, stdout=f, stderr=subprocess.STDOUT, start_new_session=True)
+    up = wait_for(lambda: run(CLI, 'list', timeout=10)[0] == 0, 30, 1)
+    with open(os.path.join(OUT, 'daemon.pid'), 'w') as f:
+        f.write(f'{p.pid}\n')
+    log(f'page: the daemon (pid {pid}) stopped and started again as pid {p.pid}: answering {bool(up)}')
+    return p.pid
+
+
+def page_rows():
+    """Q0..Q12, Q14 (ROWSET page; ENCODER libopenh264, so the warning of a 3D screen it cannot mark can be shown; NET later): every
+    state of the Throw page for televisions, each captured, and its actions driven through the page itself."""
+    page = Page()
+    pics = {}
+    # Q0: no network is up yet
+    start = now()
+    said = page.wait_text('No network is up, so no television can be found.', 20)
+    pics['Q0'] = page.capture('Q0-no-network')
+    row('Q0', 'no network up: the page says so', (True,), (said,), start, pics['Q0'] or '')
+    ctl('net-up')
+    wait_for(lambda: devices().get(RENDERER_ID) and devices().get(ID['two-profiles']), 60, 1)
+    # Q1: the list
+    start = now()
+    listed = page.wait_text('Software TV', 30)
+    kind = page.wait_text('Television (DLNA) — ', 10)
+    time.sleep(2)
+    pics['Q1'] = page.capture('Q1-list')
+    entries = page.walk()
+    unnamed = [e['role'] for e in entries if e['role'] in ('push button', 'button', 'combo box', 'check box', 'slider', 'toggle button')
+               and e['showing'] and not e['name']]
+    named = [e['name'] for e in entries if e['role'] in ('push button', 'button', 'combo box') and e['showing'] and e['name']]
+    row('Q1', 'the televisions are listed on the Throw page beside Cast devices, each with the kind word "Television (DLNA)", its maker and model, '
+        'and a Throw button named for it', (True, True, True), (listed, kind, 'Throw to Software TV' in named), start, pics['Q1'] or '')
+    row('Q14', 'every button and choice the page shows has an accessible name (what a screen reader speaks)', (0, True),
+        (len(unnamed), len(named) >= 8), start, json.dumps({'unnamed roles': unnamed, 'named': named[:40]}))
+    # Q2: the Throw, from the page
+    start = now()
+    pressed = page.press('Throw to Software TV')
+    thrown = wait_for(lambda: status(RENDERER_ID).get('state') == 'throwing', 40, 1)
+    shown = page.wait_text('Throwing to Software TV.', 15)
+    pics['Q2'] = page.capture('Q2-throwing')
+    row('Q2', 'Throw pressed on the page (its accessible action): the daemon throws to the set, and the page says so', (True, True, True),
+        (pressed, bool(thrown), shown), start, pics['Q2'] or '')
+    # Q3: the running warning of a 3D format the encoder cannot mark, on the page
+    start = now()
+    screen = f'Virtual-{RENDERER_ID}'
+    wait_for(lambda: screen in screens(), 10)
+    set_stereo(screen, 1)
+    warned = page.wait_text('cannot write the 3D mark of side by side', 20)
+    pics['Q3'] = page.capture('Q3-warning')
+    set_stereo(screen, 0)
+    gone = wait_for(lambda: not page.has('cannot write the 3D mark of side by side'), 20, 1)
+    row('Q3', 'side by side set on a Throw whose encoder (libopenh264) cannot mark it: the page shows the running warning at once, and it goes '
+        'when the screen is set back to 2D', (True, True), (warned, bool(gone)), start, pics['Q3'] or '')
+    # Q4: Stop, from the page
+    start = now()
+    pressed = page.press('Stop Throwing to Software TV')
+    stopped = wait_for(lambda: status(RENDERER_ID).get('state') == 'stopped', 20, 1)
+    ended = page.wait_text('The Throw to Software TV has ended.', 15)
+    pics['Q4'] = page.capture('Q4-ended')
+    row('Q4', 'Stop Throwing pressed on the page: the Throw ends, and the page shows the sentence of its end', (True, True, True),
+        (pressed, bool(stopped), ended), start, pics['Q4'] or '')
+    # Q5: paused on the television
+    start = now()
+    page.press('Throw to Fixture pausing')
+    wait_for(lambda: status(ID['pausing']).get('state') == 'throwing', 40, 1)
+    ctl('pause-pausing')
+    paused = page.wait_text('Paused on the television.', 20)
+    pics['Q5'] = page.capture('Q5-paused')
+    ctl('resume-pausing')
+    again = wait_for(lambda: not page.has('Paused on the television.'), 20, 1)
+    page.press('Stop Throwing to Fixture pausing')
+    wait_for(lambda: status(ID['pausing']).get('state') == 'stopped', 20, 1)
+    row('Q5', 'a television paused by its own remote: the page says "Paused on the television." while it is, and no longer once it plays',
+        (True, True), (paused, bool(again)), start, pics['Q5'] or '')
+    # Q6: a failed Throw's sentence
+    start = now()
+    k9 = ('The Throw to Fixture chosen-mode cannot start as chosen: 3840x2160@30 is not a mode Fixture chosen-mode takes in H.264. '
+          'Choose another mode on its page.')
+    page.press('Throw to Fixture chosen-mode')
+    failed = wait_for(lambda: status(ID['chosen-mode']).get('state') == 'failed', 30, 1)
+    shown = page.wait_text(k9, 15)
+    pics['Q6'] = page.capture('Q6-failed')
+    row('Q6', "a Throw that cannot start: the page shows the daemon's whole sentence", (True, True), (bool(failed), shown), start, pics['Q6'] or '')
+    # Q7: a television kept with another codec: the sentence and its way back
+    start = now()
+    page.device('Fixture chosen-codec')
+    k10 = 'a television is thrown to in H.264 only, not in HEVC'
+    shown = page.wait_text(k10, 15)
+    pics['Q7'] = page.capture('Q7-device-codec')
+    pressed = page.press('Use H.264')
+    cleared = wait_for(lambda: not devices().get(ID['chosen-codec'], {}).get('planError') and
+                       devices().get(ID['chosen-codec'], {}).get('choiceCodec') == '', 15, 1)
+    gone = wait_for(lambda: not page.has(k10), 15, 1)
+    pics['Q7b'] = page.capture('Q7b-codec-cleared')
+    row('Q7', 'the page of a television kept with HEVC: no codec to choose, the sentence that it takes H.264 only, and "Use H.264", which '
+        'clears the kept codec (the daemon\'s choice is empty after it)', (True, True, True, True), (shown, pressed, bool(cleared), bool(gone)), start,
+        f"{pics['Q7']} {pics['Q7b']}")
+    # Q8: a sound only with another mode: the combinations and the default said
+    start = now()
+    page.device('Fixture two-profiles')
+    split = page.wait_text('takes Dolby Digital (AC-3), 5.1 sound only with 1920x1080@25, 1280x720@50', 15)
+    pics['Q8'] = page.capture('Q8-device-split')
+    row('Q8', 'the page of a set that takes surround sound only with another mode: what it gets, and the sentence that says the default and '
+        'the way to the other combination', (True,), (split,), start, pics['Q8'] or '')
+    # Q9: a choice made with the keyboard, kept across a restart of the daemon
+    start = now()
+    reached = page.tab_to('Sound format:')
+    for _ in range(4):
+        if devices().get(ID['two-profiles'], {}).get('choiceSound') == 'ac3-5.1':
+            break
+        page.key(108)
+        time.sleep(1.5)
+    before = devices().get(ID['two-profiles'], {})
+    restart_daemon()
+    after = wait_for(lambda: devices().get(ID['two-profiles']), 60, 1) or {}
+    time.sleep(3)
+    pics['Q9'] = page.capture('Q9-choice-kept')
+    row('Q9', 'Dolby Digital chosen on the page with the keyboard (Tab to "Sound format:", then Down): kept for the set; after the daemon is '
+        'stopped and started again the choice is still the set\'s, and Automatic mode follows it to the entry that holds it (1920x1080@25)',
+        (True, 'ac3-5.1', 'ac3-5.1', '1920x1080@25', 'ac3-5.1'), (reached, before.get('choiceSound'), after.get('choiceSound'), after.get('mode'),
+                                                                after.get('soundId')), start, pics['Q9'] or '')
+    dbus_call('SetSound', ID['two-profiles'], '')
+    # Q10: a set that said nothing of its formats
+    start = now()
+    page.device('Fixture cast-model')
+    said = page.wait_text('Fixture cast-model said nothing about its formats, so it gets 1920x1080@30 with stereo AAC sound.', 15)
+    pics['Q10'] = page.capture('Q10-device-notsaid')
+    row('Q10', 'the page of a set that said nothing about its formats: what it gets, said', (True,), (said,), start, pics['Q10'] or '')
+    # Q12: a Throw started with the keyboard alone
+    start = now()
+    page.back()
+    reached = page.tab_to('Throw to Fixture renderer-eu')
+    page.key(57)
+    thrown = wait_for(lambda: status(ID['renderer-eu']).get('state') == 'throwing', 40, 1)
+    page.press('Stop Throwing to Fixture renderer-eu')
+    wait_for(lambda: status(ID['renderer-eu']).get('state') == 'stopped', 20, 1)
+    row('Q12', 'the page by keyboard: Tab reaches a television\'s Throw button and Space starts the Throw', (True, True), (reached, bool(thrown)),
+        start)
+    # Q11: more televisions announced than are listed
+    start = now()
+    page.back()
+    ctl('flood')
+    more = page.wait_text('More televisions were announced on the network than are listed here.', 60)
+    pics['Q11'] = page.capture('Q11-more')
+    row('Q11', 'more televisions announced than are listed: the page says so', (True,), (more,), start, pics['Q11'] or '')
+    page.close()
+
+
+def nosearch_rows():
+    """Q13 (ROWSET nosearch): the daemon cannot search for televisions (scripts/page/no-gupnp.c preloaded): the page says so."""
+    page = Page()
+    start = now()
+    said = page.wait_text('Televisions on the network cannot be searched: GUPnP cannot watch the network interfaces', 30)
+    pic = page.capture('Q13-cannot-search')
+    row('Q13', 'the daemon cannot search for televisions: the page says so, with the reason', (True,), (said,), start, pic or '')
+    page.close()
 
 
 def verdict():

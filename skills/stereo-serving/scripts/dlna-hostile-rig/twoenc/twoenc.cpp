@@ -47,7 +47,7 @@ int main(int argc, char **argv)
     }
     // the streams are deleted before the application (below): as children of the application they were destroyed after
     // QGuiApplication had closed its Wayland connection, and NVENC's buffers were then freed against a display that was
-    // gone ("free(): invalid pointer", exit 134, run tw-base1-nvenc of 18 December)
+    // gone ("free(): invalid pointer", exit 134)
     PipeWireBaseEncodedStream *made = nullptr;
     auto *screencasting = new Screencasting(&app);
     auto *stream = screencasting->createOutputStream(app.screens().constFirst(), Screencasting::Hidden);

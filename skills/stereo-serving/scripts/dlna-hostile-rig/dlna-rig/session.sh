@@ -1,9 +1,8 @@
 #!/bin/bash
 # Row 888: the person's session as uid 1000, grown from the Cast lane's tests/loopback/session.sh (row 81): a session bus,
 # PipeWire and WirePlumber, a headless Stereo KWin with one screen, the Throw daemon, then the rows (scenario.py).
-# Continuation 2: the greens (ROWS=green, nomark) run the daemon installed at /usr with KWin's own permission checks on,
-# as an installed daemon has them; the red (ROWS=red) runs milestone 1's prototype from /tools, where no desktop file
-# names it, so with KWin's checks off (a red that fails with the checks off fails with them on too). Every line the
+# The daemon runs at /usr with KWin's own permission checks on, as an installed daemon has them (the page's rows turn the
+# protocol checks off for KWin's fake input, and say so). Every line the
 # daemon and KWin log carries its UTC time (QT_MESSAGE_PATTERN), so a switch can be put against the stream's bytes.
 # The person's choices for two fixture sets are written before the daemon starts: a mode the set does not list
 # (chosen-mode) and a codec a television is not thrown in (chosen-codec).
@@ -17,9 +16,11 @@ chmod 700 "$XDG_RUNTIME_DIR"
 if [ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ]; then
     exec dbus-run-session -- bash "$0" "$@"
 fi
-read -r MODE_ID CODEC_ID <<< "$(python3 -I /scripts/dlna-rig/fixture.py --uuid chosen-mode chosen-codec)"
-# continuation 3: the codec chosen is written as the program names it (hevc), so the sentence names the codec
-printf '[Device][%s]\nMode=3840x2160@30\n\n[Device][%s]\nCodec=hevc\n' "$MODE_ID" "$CODEC_ID" > "$HOME/.config/sparky-stereo-throwrc"
+read -r MODE_ID CODEC_ID SPLIT_ID <<< "$(python3 -I /scripts/dlna-rig/fixture.py --uuid chosen-mode chosen-codec split-chosen)"
+# continuation 3: the codec chosen is written as the program names it (hevc), so the sentence names the codec;
+# continuation 4: a mode and a sound the set lists in two different entries (split-chosen)
+printf '[Device][%s]\nMode=3840x2160@30\n\n[Device][%s]\nCodec=hevc\n\n[Device][%s]\nMode=1920x1080@30\nSound=ac3-5.1\n' \
+    "$MODE_ID" "$CODEC_ID" "$SPLIT_ID" > "$HOME/.config/sparky-stereo-throwrc"
 export QT_MESSAGE_PATTERN='%{time yyyy-MM-ddThh:mm:ss.zzz}Z %{if-category}%{category}: %{endif}%{message}'
 pipewire > "$OUT/pipewire.log" 2>&1 &
 for i in $(seq 1 50); do [ -S "$XDG_RUNTIME_DIR/pipewire-0" ] && break; sleep 0.1; done
@@ -47,28 +48,31 @@ if [ "${ROWSET:-all}" = twoenc ] || [ "${ROWSET:-all}" = remake ] || [ "${ROWSET
     wait 2> /dev/null
     exit $RC
 fi
-if [ "$ROWS" = red ] || [ "$ROWS" = swapred ]; then
-    DAEMON=/tools/lib/x86_64-linux-gnu/libexec/sparky-stereo-throwd
-    CLI=/tools/bin/sparky-stereo-throw
-    CHECKS=1
-    export XDG_DATA_DIRS=/tools/share:/usr/share
-else
-    DAEMON=/usr/lib/x86_64-linux-gnu/libexec/sparky-stereo-throwd
-    CLI=/usr/bin/sparky-stereo-throw
-    CHECKS=
-fi
+# every daemon the rows run is at /usr, where its desktop file names it, so KWin's permission checks are on
+DAEMON=/usr/lib/x86_64-linux-gnu/libexec/sparky-stereo-throwd
+CLI=/usr/bin/sparky-stereo-throw
+CHECKS=
 {
     echo "rig scripts: ${RIG_COMMIT:-unknown}"
     sha256sum /scripts/dlna-rig/*.sh /scripts/dlna-rig/*.py /scripts/readback.py /scripts/eyes.py /scripts/hide-registry.c /build2/hide-registry.so 2> /dev/null
 } > "$OUT/rig.txt"
 echo "${RIG_COMMIT:-}" > "$OUT/kwin.log"
 echo "${RIG_COMMIT:-}" > "$OUT/throwd.log"
+# continuation 4, the page (ROWSET page, nosearch): a larger screen for System Settings' page, KWin's screenshots without a
+# prompt, its scripting log, and its fake input for the keyboard rows and the window's shortcut, which need KWin's protocol checks off: the
+# page's rows measure the page, the daemon's permissions are proved by the other row sets
+KWIN_SIZE=(--width 1280 --height 720)
+if [ "${ROWSET:-all}" = page ] || [ "${ROWSET:-all}" = nosearch ]; then
+    KWIN_SIZE=(--width 1600 --height 1000)
+    export KWIN_SCREENSHOT_NO_PERMISSION_CHECKS=1
+    CHECKS=1
+fi
 if [ -n "$CHECKS" ]; then
-    KWIN_WAYLAND_NO_PERMISSION_CHECKS=1 QT_LOGGING_RULES='kwin_screencast.debug=true;kwin_core.debug=false' \
-        kwin_wayland --virtual --output-count 1 --width 1280 --height 720 --socket=w0 >> "$OUT/kwin.log" 2>&1 &
+    KWIN_WAYLAND_NO_PERMISSION_CHECKS=1 QT_LOGGING_RULES='kwin_screencast.debug=true;kwin_core.debug=false;kwin_scripting.debug=true' \
+        kwin_wayland --virtual --output-count 1 "${KWIN_SIZE[@]}" --socket=w0 >> "$OUT/kwin.log" 2>&1 &
 else
-    QT_LOGGING_RULES='kwin_screencast.debug=true;kwin_core.debug=false' \
-        kwin_wayland --virtual --output-count 1 --width 1280 --height 720 --socket=w0 >> "$OUT/kwin.log" 2>&1 &
+    QT_LOGGING_RULES='kwin_screencast.debug=true;kwin_core.debug=false;kwin_scripting.debug=true' \
+        kwin_wayland --virtual --output-count 1 "${KWIN_SIZE[@]}" --socket=w0 >> "$OUT/kwin.log" 2>&1 &
 fi
 for i in $(seq 1 100); do [ -S "$XDG_RUNTIME_DIR/w0" ] && break; sleep 0.1; done
 export WAYLAND_DISPLAY=w0
@@ -78,6 +82,8 @@ PRELOAD=
 [ "${ROWSET:-all}" = unreadable ] && PRELOAD=/build2/hide-registry.so
 # row F1 (ROWSET remakefail, continuation 3): one video encoder open fails while the marker exists (scripts/fail-open.c)
 [ "${ROWSET:-all}" = remakefail ] && PRELOAD=/build2/fail-open.so
+# the page's row Q13 (ROWSET nosearch, continuation 4): GUPnP's context manager cannot be made (scripts/page/no-gupnp.c)
+[ "${ROWSET:-all}" = nosearch ] && PRELOAD=/build2/no-gupnp.so
 export FAIL_OPEN_MARKER="$OUT/ctl/fail-next-video-open"
 # GDB=1: the daemon under gdb, which prints every thread's stack if a signal stops it (the rig keeps --ulimit core=1, so
 # no core is written); gdb's own lines go to the daemon's log
@@ -101,13 +107,17 @@ if [ "${OWNER:-}" != "$COPY" ] && ! { [ -n "${GDB:-}" ] && [ "$PARENT" = "$COPY"
 fi
 # the session's daemon is watched to the end: if it dies, D-Bus starts another (without the session's environment), and
 # rows after that would be answered by it; the death is written down and the run fails
+# (the page's rows restart the daemon on purpose, row Q9: there the scenario keeps daemon.pid and says each restart)
+if [ "${ROWSET:-all}" != page ]; then
 (
     while kill -0 "$OWNER" 2> /dev/null; do sleep 0.5; done
     echo "the session's daemon (pid $OWNER) is gone $(date -u +%Y-%m-%dT%H:%M:%S.%NZ)" >> "$OUT/times.txt"
 ) &
+fi
 python3 -I /scripts/dlna-rig/scenario.py "$OUT" "$CLI" "$ROWS"
 RC=$?
 echo "scenario exit $RC" >> "$OUT/session.txt"
+[ "${ROWSET:-all}" = page ] && OWNER=$(cat "$OUT/daemon.pid")
 if kill -0 "$OWNER" 2> /dev/null; then
     echo "the session's daemon (pid $OWNER) was alive at the end of the rows" >> "$OUT/session.txt"
 else

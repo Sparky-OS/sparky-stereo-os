@@ -1,9 +1,11 @@
 # Throwing the desktop to a DLNA television
 
-**For** whoever builds or changes Throw to a DLNA television (the edition's `sparky-stereo-throw`, queue row 888), or writes any other program that reads a renderer on the local network: the design it follows, the recipe on GSSDP and GUPnP, the bounds every network reader needs, the eye swap rule with its measured frame, the software renderer and the hostile fixture, the container proof with its red and green rows, and the traps met, each with how it was found.
+**For** whoever builds or changes Throw to a DLNA television (the edition's `sparky-stereo-throw`, queue row 888), or writes any other program that reads a renderer on the local network: the design it follows, the recipe on GSSDP and GUPnP, the bounds every network reader needs, the eye swap rule with its measured frame, the software renderer and the hostile fixture, the container proof with its red and green rows (the page's own rows among them), the package and its installed proof, and the traps met, each with how it was found.
 
 **Check freshness first.**
-Written on 2026-12-18 from row 888, milestone 1 and its continuations 2 and 3: sparky-stereo-throw on branch `order888-dlna` of the build repository (not packaged yet), on top of the Cast work of row 81 ([throw-to-a-cast-device.md](throw-to-a-cast-device.md)); GSSDP 1.6.6, GUPnP 1.6.10 and libsoup 3.8.1 from Debian testing; KWin 4:6.7.4-2+stereo3d81+lc1; KPipeWire 6.7.4-1+stereo3d20 with patches r888-0001 (the frame packing), r888-0002 (the NVENC remake; [trap](#traps)), r888-0003 (a remake that fails is told) and r888-0004 (one pace at a constant rate), the next generation +stereo3d21, not built as a package yet; FFmpeg 10:9.1-dmo1+stereo3d18+lc1; gmediarender 0.3.1 on GStreamer 1.28.
+Written on 2026-12-18 from row 888, milestone 1 and its continuations 2 to 4: sparky-stereo-throw 0.4.0+lc1 and KPipeWire 6.7.4-1+stereo3d21+lc1, built by the build repository's recipes with their gates and staged, not published yet, on top of the Cast work of row 81 ([throw-to-a-cast-device.md](throw-to-a-cast-device.md)).
+KPipeWire +stereo3d21 is +stereo3d20 with r888-0001 (the frame packing), r888-0002 (the NVENC remake; [trap](#traps)), r888-0003 (a remake that fails is told) and r888-0004 (one pace at a constant rate).
+Read against GSSDP 1.6.6, GUPnP 1.6.10 and libsoup 3.8.1 from Debian testing, KWin 4:6.7.4-2+stereo3d81+lc1, FFmpeg 10:9.1-dmo1+stereo3d18+lc1, gmediarender 0.3.1 on GStreamer 1.28.
 Nothing here ran on a real television yet.
 Every line says whether it was read in a source, proved in the container, or is planned and not run.
 
@@ -13,7 +15,8 @@ Every line says whether it was read in a source, proved in the container, or is 
 - **Its network screen is one more output of Stereo KWin** (Daniel, 2026-10-14): its 3D format and its eye swap are the output's own, in Display Settings; the daemon offers no format and no swap.
 - **The set's own player shows the screen, and the frame packing SEI switches it to 3D** (Daniel's Sony KDL-46HX855 and KDL-46EX725 decode only H.264 in their own player, and there the SEI "makes the TV switch itself"): so the H.264 stream carries the SEI of the output's format, written by the encoder while it encodes, never added afterwards ([the mark](#the-mark-from-the-output-to-the-sei)).
 - **Discovery, description and control are GSSDP's and GUPnP's** (LGPL-2.1-or-later, Jens Georg and the GNOME project; a Depends), with the bounds they do not hold kept by the daemon on top ([the checklist](#bounds-on-network-input-a-checklist)).
-- **Licence:** GPL-2.0-or-later, as the Throw. BigNetScreen and GNOME Network Displays (GPL-3.0-or-later) were read and credited, never copied.
+- **Licence:** GPL-2.0-or-later, as the Throw.
+  BigNetScreen and GNOME Network Displays (GPL-3.0-or-later) were read and credited, never copied.
 
 ## The recipe
 
@@ -24,22 +27,33 @@ Every line says whether it was read in a source, proved in the container, or is 
 2. **Search for renderers** (proved, D1): one `GSSDPResourceBrowser` per context for `urn:schemas-upnp-org:device:MediaRenderer:1`, and `gssdp_resource_browser_rescan()` every 120 s.
    Take each announcement's sender from GSSDP's `message-received` (`gssdp-client.c:1908-1909`): `resource-available` and `resource-unavailable` do not carry it (`gssdp-resource-browser.c:993-1025`, `:1095-1120`), and a set's LOCATION, byebye and alive count only from the set's own address (rows B1, B2).
    That signal is marked "Stability: Private" (`gssdp-client.c:797-806`) and no public call of GSSDP 1.6 or GUPnP 1.6 gives a sender: bound the library to the series you read (`libgssdp-1.6-0 (>= 1.6.6), libgssdp-1.6-0 (<< 1.7~)`) and check the signal's four argument types at start (`g_type_class_ref` first: `g_signal_lookup` finds nothing on a class not yet made), saying when televisions cannot be searched.
-   SSDP's sender address can be forged by any host on the same network: a goodbye for a set being thrown to is confirmed by one poll sent at once, and the Throw ends only when the set does not answer (rows B2, B3).
+   SSDP's sender address can be forged by any host on the same network: a goodbye for a set in a Throw, from the moment the Throw starts, is confirmed by asking the set, one question at a time, the goodbyes that come meanwhile counted and logged within a budget; the Throw ends only when the set does not answer, saying what the daemon knows: "<device> did not answer after a goodbye for it was received on the network." (rows B2 to B5).
 3. **Read the description** (proved, D1, H1 to H7, Z2) with libsoup in the context's own session: `SOUP_MESSAGE_NO_REDIRECT` set, the body read through libsoup's content decoder and counted as decoded as it arrives, cut at 256 KiB, a total time of 10 s started when the request has its connection ([the queue trap](#traps)), then `gupnp_device_info` to parse it.
    Keep the set only when its `UDN` equals the USN's `uuid:`, its URLBase and every control URL are on the address that answered, and it has AVTransport:1 and ConnectionManager:1; RenderingControl:1 gives the volume.
 4. **Read what it plays** (proved, D2, K1 to K14, H8, H9, Z1): `GetProtocolInfo` through a `GUPnPServiceProxy` action, the answer cut at 256 KiB of its own bytes, every entry of the `Sink` read (no cap on entries: a real renderer, gmediarender, lists 337).
-   GUPnP reads a SOAP answer whole and asks for gzip itself (`gupnp-service-proxy.c:450`), so the bytes libsoup's `got-body-data` counts are the wire's, not the decoded ones: refuse content decoding for these calls (in the session's `request-queued`, remove `Accept-Encoding` and `soup_message_disable_feature(msg, SOUP_TYPE_CONTENT_DECODER)`; `soup-session.c:2395` skips a disabled processor), and tell a set that compresses all the same.
+   GUPnP reads a SOAP answer whole and asks for gzip itself (`gupnp-service-proxy.c:450`), so the bytes libsoup's `got-body-data` counts are the wire's, not the decoded ones.
+   Ask for no content coding: in the session's `request-queued`, replace the header with `Accept-Encoding: identity` and `soup_message_disable_feature(msg, SOUP_TYPE_CONTENT_DECODER)` (`soup-session.c:2395` skips a disabled processor).
+   Never remove the header: RFC 9110 12.5.3, "If no Accept-Encoding header field is in the request, any content coding is considered acceptable by the user agent"; with `identity` listed, "the origin server SHOULD send a response without any content coding".
+   A set that compresses all the same is told without blame: "<device> answered in a compressed form this computer did not ask for and does not read" (row Z1).
    Match by ConnectionManager:1 2.5.2's own rule: the first three fields as strings, "*" on either side matching anything, the content format without regard to case (a MIME type, RFC 2045 5.1).
    An MPEG transport stream is any of four spellings, each found in a source: `video/mpeg` (DLNA's `_ISO` profiles; gupnp-dlna `data/mpeg-ts.xml:332`), `video/vnd.dlna.mpeg-tts` (the timestamped ones; `mpeg-ts.xml:325`, and the KDL-46EX725's own in UMS `renderers/Sony-BraviaEX725.conf:45`), `video/mp2t` (IANA), `video/mpegts` (GStreamer's caps name, which gmediarender lists).
    Read `DLNA.ORG_PN`: `AVC_TS_*` is H.264, `MPEG_TS_*` MPEG-2 (refused with its sentence), no name means "try H.264 and tell the set's answer"; the name's parts give the raster (HD, SD, CIF; EU a 50 Hz system, NA and JP 60 Hz) and the sounds (UMS `KnownDLNAOrgProfileName.java`, VLC `profile_names.hpp:340-600`).
-   Take mode, sound and spelling from ONE entry, never from a union of several (a union can name what no single profile of the set lists): the best H.264 entry by raster, then rate, then the 188-byte form, then the set's order, with the person's mode and sound steering which; an entry whose only sounds a stream cannot carry comes last (row K12). `DTCP_` profiles are link-protected streams: a Sink of those only is told as that (K14).
-   Where the names say nothing, 1920x1080 at 30 and stereo AAC, and the page says that the set did not say; never a row of another route's device table by the set's model name (K13).
+   Take mode, sound and spelling from ONE entry, never from a union of several (a union can name what no single profile of the set lists): the best H.264 entry by raster, then rate, then the 188-byte form, then the set's order, with the person's mode and sound steering which; an entry whose only sounds a stream cannot carry comes last (row K12).
+   Offer the person the combinations one entry holds (the page's mode list follows a chosen sound, its sound list a chosen mode), and refuse a pair no entry holds with a sentence that says so, never "does not list" the sound (rows K15, K16).
+   Where surround sound comes only with another mode, say the default and the way to the other: "<device> takes Dolby Digital (AC-3), 5.1 sound only with 1920x1080@25, 1280x720@50. Automatic takes the largest picture at the highest rate first, 1920x1080@30 with AAC sound; choose Dolby Digital (AC-3), 5.1 under Sound format to have it."
+   `DTCP_` profiles are link-protected streams: a Sink of those only is told as that (K14).
+   Where the names say nothing, 1920x1080 at 30 and stereo AAC, and the page says that the set said nothing about its formats; never a row of another route's device table by the set's model name (K13).
 5. **Serve the stream before the set is told about it** (read in BigNetScreen's `docs/dlna.md:59`: a renderer fetches the URL from inside SetAVTransportURI).
    The answer (proved, S1, R1, R2): `200 OK`, `Content-Type` the spelling taken, `transferMode.dlna.org: Streaming`, `contentFeatures.dlna.org: DLNA.ORG_OP=00;DLNA.ORG_FLAGS=8d100000000000000000000000000000`, no `Content-Length`, no `DLNA.ORG_PN` claimed; `HEAD` the same headers and no body; a `Range` answered 200 with the whole live stream, no `Content-Range` (row R1).
-   The 192-byte form for `video/vnd.dlna.mpeg-tts` (proved, R2): write plain MPEG-TS and put the 4-byte TP_extra_header (2 bits of copy permission, 0, then a 30-bit 27 MHz arrival time stamp, big-endian) in front of each packet yourself; FFmpeg's `mpegts_m2ts_mode` carries AAC as private data ([trap](#traps)). The stamp is taken once per write, so a picture's packets share one.
-   Bound what the server holds for a reader (proved, P1, P2): at most 4 MiB queued in the socket and no larger group of pictures kept for a reader that connects; when the set says `PAUSED_PLAYBACK`, queue nothing, and at `PLAYING` go on live from the next key frame with the stream's times continuous; a reader that holds the bound without having said paused (ask it at once) ends the Throw: "<device> stopped taking the stream."
+   The 192-byte form for `video/vnd.dlna.mpeg-tts` (proved, R2): write plain MPEG-TS and put the 4-byte TP_extra_header (2 bits of copy permission, 0, then a 30-bit 27 MHz arrival time stamp, big-endian) in front of each packet yourself; FFmpeg's `mpegts_m2ts_mode` carries AAC as private data ([trap](#traps)).
+   The stamp is taken once per write, so a picture's packets share one; after a pause the stamps go on from where they stopped, as the pictures' times do (row P4).
+   Bound what the server holds for one Throw (proved, P1 to P4, A1): at most 4 MiB queued in its connections together, at most four connections at a time (the oldest closed first), and no larger group of pictures kept for a reader that connects.
+   A reader replaced by a new fetch, or closed past the four, is reset with a zero linger, so neither Qt nor the kernel keeps its queue; the Throw's own end closes as an ordinary end, so a set that reads gets the end of the stream.
+   When the set says `PAUSED_PLAYBACK`, queue nothing, and at `PLAYING` go on live from the next key frame, with the stream's times continuous.
+   A reader that holds the bound without having said paused is watched, not ended: its queue looked at every 2 s and the set asked up to four times; when it has taken what it held the stream goes on live from the next key frame, and only a set that took nothing for 8 s ends the Throw: "<device> has not taken the stream for 8 seconds, so the Throw to it has ended. A weak network between this computer and the television is the usual cause."
+   A Cast device keeps its published end conditions: it is watched the same way and never ended for it.
 6. **Drive the set** (proved, E1 to E9, G1): `Stop`, where only fault 701 of this first Stop is ignored; `SetAVTransportURI` with a DIDL-Lite `object.item.videoItem` titled "Desktop of <computer name>", its `res protocolInfo` `http-get:*:<spelling>:<the same flags>`; `Play` with `Speed` 1; `GetTransportInfo` every 2 s.
-   `STOPPED` or `NO_MEDIA_PRESENT` not asked by the daemon: "<device> closed the Throw."; three unanswered polls in a row: "<device> no longer answers."; each fault with the set's own `errorDescription` and `errorCode`; a request that cannot be sent is "could not be reached", never "refused"; one that never left this computer is "not sent", never "did not answer".
+   `STOPPED` or `NO_MEDIA_PRESENT` not asked by the daemon: "<device> closed the Throw."; three unanswered polls in a row: "<device> no longer answers."; each fault with the set's own `errorDescription` and `errorCode`; a request that cannot be sent is "could not be reached", never "refused"; one that never left this computer is "This computer did not send its request to <device>, because …", never "did not answer".
    A choice the set cannot take is told whole, with the set's name and what to do (K9, K10, E9): "The Throw to <device> cannot start as chosen: 3840x2160@30 is not a mode <device> takes in H.264. Choose another mode on its page."
 7. **Mark the 3D format** ([the mark](#the-mark-from-the-output-to-the-sei)), and **stop**: `Stop` to the set, then the network screen and the sound output go.
 
@@ -51,12 +65,14 @@ Measured against the sources Debian testing carries (GSSDP 1.6.6, GUPnP 1.6.10, 
 - [ ] **Interfaces that come up later are searched**: GUPnP's context manager does it (row N0); the loopback interface is skipped by you.
 - [ ] **The description's LOCATION, URLBase and every control URL are on the address that answered**: GSSDP passes LOCATION as heard, GUPnP takes URLBase and control URLs as written (`gupnp-control-point.c:551`, `gupnp-service-proxy.c:398-416`); check at reading and again for every request the session queues, and log each refusal with the set's name (rows H1, H2; the LOCATION check: no row).
 - [ ] **No redirect is followed**: libsoup follows them unless the message has `SOUP_MESSAGE_NO_REDIRECT` (`soup-session.c:1411-1414`); set it on the description and on every request of the context's session (`request-queued`), and tell a 3xx (rows H3, H4).
-- [ ] **A body has a cap, in the bytes the program reads**: neither library has one (GUPnP reads the whole SOAP answer, `gupnp-service-proxy.c:474-540`); 256 KiB for a description, counted as decoded from the decoder's stream, and 256 KiB for a SOAP answer, counted with `got-body-data` after content decoding was refused for it, since that signal counts the wire's bytes (rows H7, H8, Z1, Z2).
+- [ ] **A body has a cap, in the bytes the program reads**: neither library has one (GUPnP reads the whole SOAP answer, `gupnp-service-proxy.c:474-540`); 256 KiB for a description, counted as decoded from the decoder's stream, and 256 KiB for a SOAP answer, counted with `got-body-data` after asking for no coding (`Accept-Encoding: identity`) and refusing to decode, since that signal counts the wire's bytes (rows H7, H8, Z1, Z2).
 - [ ] **No cap on entries**: bound the list by the bytes of its answer, never by a count that a real renderer passes (337 for gmediarender) and that turns into a false sentence (row H9).
-- [ ] **A request has a total time, not only an idle one**: libsoup has an I/O timeout and an idle timeout (60 s, `soup-session.c:2552-2556`), no total; a timer of your own per request, started when it has its connection (10 s; rows H5, H6). Do not count libsoup's queue: two connections per host and port make sets that share an address wait for each other ([trap](#traps)).
-- [ ] **A count of sets**: GSSDP's browser keeps every announcement without a bound (`gssdp-resource-browser.c:834`); list or read at most 64 sets, empty GSSDP's cache past 256 distinct USNs, and say when more were announced than are listed (rows X1, L1).
-- [ ] **byebye and alive only from the set's own address**: take the sender from `message-received` (rows B1, B2; alive from another address: no row). This holds against an honest network only: a forged byebye from the set's address is answered by a poll before anything ends (rows B2, B3), and a forged NOTIFY can still make you fetch a description from any host, bounded by the caps.
-- [ ] **What the stream server holds for a reader**: a cap on the socket's queue (4 MiB), nothing queued while the set says it is paused (rows P1, P2).
+- [ ] **A request has a total time, not only an idle one**: libsoup has an I/O timeout and an idle timeout (60 s, `soup-session.c:2552-2556`), no total; a timer of your own per request, started when it has its connection (10 s; rows H5, H6).
+      Do not count libsoup's queue: two connections per host and port make sets that share an address wait for each other ([trap](#traps)).
+- [ ] **A count of sets**: GSSDP's browser keeps every announcement without a bound (`gssdp-resource-browser.c:834`); list or read at most 64 sets, empty GSSDP's cache past 256 distinct USNs, and say when more were announced than are listed, for as long as the list has no room (rows X1, L1, L2).
+- [ ] **byebye and alive only from the set's own address**: take the sender from `message-received` (rows B1, B2; alive from another address: no row).
+  This holds against an honest network only: a forged byebye from the set's address is answered by asking the set, one question at a time, before anything ends (rows B2 to B5), and a forged NOTIFY can still make you fetch a description from any host, bounded by the caps.
+- [ ] **What the stream server holds for a Throw**: 4 MiB queued in its connections together, at most four connections, a replaced reader reset without its queue, nothing queued while the set says it is paused, a set that falls behind watched before it is ended (rows P1 to P4, A1).
 - [ ] **Entities in the XML**: libxml2 (Debian testing) refused a description with nested entities as not well-formed, and dropped an entity reference in a SOAP answer's Sink (row E10); keep `XML_PARSE_NONET` and no `XML_PARSE_NOENT`.
 - [ ] **Each refusal logged with the set's name, and a budget per kind**: a flood of one kind must not silence another (256 lines a kind; row B1 after X1).
 - [ ] **A repeat search**: every 120 s (no row: no run waited for it).
@@ -76,8 +92,8 @@ The route built in row 888:
 **The output's eye swap: the mark stays "left eye first".**
 KWin's s66-0003 (lines 232-233) hands frame 0 the right eye's picture when the output swaps; a mark that followed the swap ("right eye first") would make a set that obeys it exchange the pictures back, and the person's correction would cancel itself.
 So the daemon never asks for content 2: the swap changes the pictures, the mark keeps describing the layout.
-Measured (row S3, a decoded frame whose eyes are flat colours, left red and right blue): with the swap on, libx264 and NVENC both write type 3 with content 1, and the decoded halves are blue, red (runs g5-x264 and g4-nvenc).
-The red is milestone 1's prototype, which turned the swap into content 2: NVENC wrote content 2 on the last key frame over the same blue, red halves (run r1-nvenc), which a set that obeys the mark would have shown red, blue.
+Measured (row S3, a decoded frame whose eyes are flat colours, left red and right blue): with the swap on, libx264 and NVENC both write type 3 with content 1, and the decoded halves are blue, red.
+The red is the same build with one change, the swap turned into content 2 again (milestone 1's mapping): NVENC wrote content 2 over the same blue, red halves, which a set that obeys the mark would have shown red, blue.
 
 | KWin output format (mode flag) | H.264 frame packing SEI (H.264 D.2.26) | libx264 | VA-API, NVENC, Vulkan |
 |---|---|---|---|
@@ -89,8 +105,11 @@ The red is milestone 1's prototype, which turned the swap into content 2: NVENC 
 | Checkerboard, left first `0x1000` | type 0, quincunx 1, content 1 | written (read) | written (read) |
 | Anaglyph `0x40`, `0x80` | no value: one picture with both eyes in its colours, sent as 2D | none | none |
 
-KWin offers a network screen side by side half, top and bottom, rows, columns and checkerboard, each left eye first ("the swap gives the other order"), side by side full for a mode two eyes wide, and the modern and CRT anaglyph twins; no frame sequential (KWin s66-0002's own description). So libx264 marks every format offered; libopenh264 marks none, and a DLNA Throw with it in a 3D format ends, or does not start, with "This computer's video encoder for %2 (FFmpeg's %1) cannot write the 3D mark of %3, so the television would show the screen flat. The Throw has ended." (rows M2, M3).
-The sentence advises nothing: a network screen exists only while its Throw runs, and KWin gives the next Throw to the same set the format it kept, so Display Settings never sees it to set it to 2D (once the Throw was refused, `kscreen-doctor`, Display Settings' backend, listed only the session's own screen).
+KWin offers a network screen side by side half, top and bottom, rows, columns and checkerboard, each left eye first ("the swap gives the other order"), side by side full for a mode two eyes wide, and the modern and CRT anaglyph twins; no frame sequential (KWin s66-0002's own description).
+So libx264 marks every format offered, and libopenh264 marks none.
+A 3D format the encoder cannot mark, set while a Throw runs, is warned of at once, and the Throw goes on, flat (row M2): "This computer's video encoder for <device> (FFmpeg's libopenh264) cannot write the 3D mark of side by side, left eye first, so the television shows this screen flat. KWin keeps this format for this television's screen, so every later Throw to it will be refused until the screen is set back to 2D: while this Throw runs, the screen is in Display Settings."
+Set back to 2D during the Throw, the warning goes (M2b).
+A Throw that starts in a format its encoder cannot mark does not start, and its sentence advises nothing (M3): a network screen exists only while its Throw runs, and KWin gives the next Throw to the same set the format it kept, so once that Throw is refused Display Settings never sees the screen (`kscreen-doctor`, its backend, then lists only the session's own screen).
 **The Cast route keeps its stream as published** (row 888, continuation 3): one switch in the session, off, writes no mark into a Cast Throw until the Cast route's own row proves one; its encoder is never given a packing (row C1: a Cast Throw in side by side to the package's fake Cast device carries no frame packing SEI).
 Going back to 2D with libx264 (proved, S5): FFmpeg's wrapper keeps x264's last `i_frame_packing` when a frame has no side data, so the first frame after a 3D format carries `AV_STEREO3D_UNSPEC`, which the wrapper maps to x264's "none"; KPipeWire commits that one-time reset only when `avcodec_send_frame` takes the frame.
 KPipeWire's own order tries VA-API, then NVENC, then libx264; `KPIPEWIRE_FORCE_ENCODER` pins one, which the proof uses.
@@ -108,44 +127,72 @@ gmediarender -I tv0 -u 8f0a1c2e-0888-4d1a-9e2f-00000000a888 -f "Software TV" \
 - Its Sink has 337 `http-get` entries; for MPEG-TS it lists `video/mpeg` and `video/mpegts`, no profile name for them, so it gets 1920x1080 at 30 and stereo AAC and the page says it did not say.
 - Run it as its own account, in its own network namespace with its own address.
 
-**A hostile fixture of your own** ([`scripts/dlna-hostile-rig/dlna-rig/fixture.py`](../scripts/dlna-hostile-rig/dlna-rig/fixture.py), one Python program on the standard library, shipped with the rig's other scripts and a README): a set of announced renderers, each a description and a SOAP endpoint that misbehaves in one way: a control URL or URLBase on a third address (with a listener there that records any request), a redirect for the description or the SOAP answer, a body sent one byte a second, a body over the cap, an answer or a description compressed (small on the wire, large decoded), nested entities in a description and in a Sink, a Sink of 1000 entries whose MPEG-TS entry is the last, a thousand announcements, a byebye from another address or from the set's own, a Stop, `SetAVTransportURI` or Play refused, an answer that never comes or is not SOAP, a set that never fetches, never plays, pauses and plays again, fetches and never reads, closes the Throw by itself or stops answering; and Sinks without MPEG-TS, with a wildcard, with each spelling, with MPEG-2 or DTCP profiles only, with an LPCM-only profile (`AVC_TS_HD_60_LPCM_T`), with two profiles whose union no profile lists, with a Cast model's name, with the EU and NA systems.
+**A hostile fixture of your own** ([`scripts/dlna-hostile-rig/dlna-rig/fixture.py`](../scripts/dlna-hostile-rig/dlna-rig/fixture.py), one Python program on the standard library, shipped with the rig's other scripts, the image recipe, the builds and a README): a set of announced renderers, each a description and a SOAP endpoint that misbehaves in one way.
+- Addresses and transport: a control URL or URLBase on a third address (with a listener there that records any request), a redirect for the description or the SOAP answer, a body sent one byte a second, a body over the cap, an answer or a description compressed although no coding was asked for (small on the wire, large decoded), nested entities in a description and in a Sink, a Sink of 1000 entries whose MPEG-TS entry is the last.
+- Announcements: a thousand of them, then a goodbye from each; a goodbye from another address or from the set's own, one or a thousand at once, during a Throw or while it is being made.
+- Control: a Stop, `SetAVTransportURI` or Play refused, an answer that never comes or is not SOAP.
+- Readers: a set that never fetches, never plays, pauses and plays again (in both packet sizes), fetches and never reads, twice takes nothing for 6 s while saying TRANSITIONING, opens six connections that send nothing and then eight GETs it never reads (each connection's state read from its own kernel, `TCP_INFO`), closes the Throw by itself, or stops answering.
+- Sinks: none with MPEG-TS, a wildcard, each spelling, MPEG-2 or DTCP profiles only, an LPCM-only profile (`AVC_TS_HD_60_LPCM_T`), two profiles whose union no profile lists (with and without a choice that only the union holds), a Cast model's name, the EU and NA systems.
 
 ## The proof in containers
 
 Two containers, both `--network none` (a discovery test never runs on a Docker network or the host's): the set's side (gmediarender and the fixture) and the session's side, joined by a veth pair whose far end is moved into the set's namespace (`ip link add pc0 type veth peer name tv0 netns 1`, the set's container sharing its process namespace through `--pid container:`).
-The session's side: `--cap-add NET_ADMIN --cap-add NET_RAW --cap-add SYS_NICE`, the NVIDIA card through CDI (`--device nvidia.com/gpu=0 --group-add 44 --group-add 125`), a session bus, PipeWire, WirePlumber, `kwin_wayland --virtual` with its permission checks on (as for an installed daemon), the daemon, the rows.
-The stream is captured on `pc0` and read back by a parser that shares nothing with the writer: MPEG-TS, PES, H.264 Annex B, every SEI of payload type 45 field by field, picture times from the PTS and from arrival; a decoded frame's two halves are named by colour.
-A tool that names the profile says "Constrained Baseline" for libx264's stream: KPipeWire asks for Main, and x264 signals the lowest profile its tools use (no B-frames here), `profile_idc` 66 with `constraint_set0_flag` and `constraint_set1_flag` set, which says the stream obeys Main's constraints (H.264 V16 7.4.2.1.1, p.76); NVENC writes 77 (read from the SPS of runs g8-x264 and g7-nvenc).
+The session's side: `--cap-add NET_ADMIN --cap-add NET_RAW --cap-add SYS_NICE`, the NVIDIA card through CDI (`--device nvidia.com/gpu=0`, and the groups the host gives its card and render nodes), a session bus, PipeWire, WirePlumber, `kwin_wayland --virtual` with its permission checks on (as for an installed daemon), the daemon, the rows.
+The stream is captured on `pc0` and read back by a parser that shares nothing with the writer: MPEG-TS, PES, H.264 Annex B, every SEI of payload type 45 field by field, picture times from the PTS and from arrival; a decoded frame's two halves are named by colour, and a picture's frame number is read from the blocks the test client draws.
+A tool that names the profile says "Constrained Baseline" for libx264's stream: KPipeWire asks for Main, and x264 signals the lowest profile its tools use (no B-frames here), `profile_idc` 66 with `constraint_set0_flag` and `constraint_set1_flag` set, which says the stream obeys Main's constraints (H.264 V16 7.4.2.1.1, p.76); NVENC writes 77 (read from the SPS of the two encoders' streams).
+Everything a reader needs to run it ships beside this page ([`scripts/dlna-hostile-rig/`](../scripts/dlna-hostile-rig/README.md)): the image recipe, the builds, the two containers' scripts, the fixture, the rows and the readers.
 
 Rows (one per behaviour; [`scripts/dlna-hostile-rig/dlna-rig/scenario.py`](../scripts/dlna-hostile-rig/dlna-rig/scenario.py) prints each claim, what it expected and what it measured, then a verdict):
 
 | Group | Rows | What they measure |
 |---|---|---|
 | Network | N0, D1, D2 | no network at the start, then found; the set listed with its Sink read |
-| Hostile | H1 to H9, Z1, Z2, E10, X1, L1, B1 to B3 | each bound of the checklist; compressed answers; entities; the full list; forged and true goodbyes |
-| Sinks | K1 to K14 | the spellings, the wildcard, the profile names, raster and sound, one entry not a union, a Cast model's name, DTCP only, a chosen mode or codec the set does not take (compared word for word) |
+| Hostile | H1 to H9, Z1, Z2, E10, X1, L1, L2, B1 to B5 | each bound of the checklist; compressed answers asked for without a coding; entities under a memory ceiling per encoder; the full list and the list with room again; goodbyes forged, true, a thousand at once, and before the stream starts |
+| Sinks | K1 to K16 | the spellings, the wildcard, the profile names, raster and sound, one entry not a union, the combinations one entry holds, a pair no entry holds, a Cast model's name, DTCP only, a chosen mode or codec the set does not take (compared word for word) |
 | Stream | S1 to S5, R1, R2 | 2D; side by side and top and bottom while throwing, against the switch time; the swap; back to 2D; HEAD, Range and AC-3 5.1; the 192-byte form; the rate asked within 5 % at both ends |
-| Readers | P1, P2 | paused and playing again; a reader that never reads |
+| Readers | P1 to P4, A1 | paused and playing again, the first picture after it a new key frame; a reader that never reads; a slow but honest one; the 192-byte form's stamps across a pause; many connections that read nothing |
 | Sentences | E1 to E9, G1, W1 | every way a Throw fails, each with its sentence |
-| Rows of their own | U1 (format unreadable), M2 and M3 (an encoder that cannot mark), F1 (a remade encoder that cannot be made), C1 (a Cast Throw without the mark), U2 (a stereo sound into AC-3 5.1) | |
+| Rows of their own | U1 (format unreadable), M2, M2b and M3 (an encoder that cannot mark), F1 (a remade encoder that cannot be made), C1 (a Cast Throw without the mark), U2 (a stereo sound into AC-3 5.1) | |
+| The page | Q0 to Q14 (row sets `page` and `nosearch`) | every state of the Throw page for televisions, each captured as a picture, and its actions driven through the page itself |
 
-"From the switch on" as numbers (row S2: the time `kscreen-doctor` was issued against the first marked key frame): 0.074 s with two pictures between for side by side and 0.061 s with one for top and bottom (round three's final libx264 run); with NVENC 0.058 s and 0.041 s, one picture between each; no unmarked key frame after the first marked one in any; one key frame in the second after each switch, the next at the regular interval.
-The frame rate is reported as measured (the mean over the row, the shortest and longest step between two pictures, from the PTS), never "held", and judged within 5 % of the rate asked at both ends: with libx264, S1 to S5 from 29.84 to 30.03 a second for 30, steps from 8 to 90 ms; on a still screen 25.02 for 25 (R1) and 30.02 for 30 (R2). With NVENC, 29.95 to 30.00 for 30, steps from 9 to 75 ms, and 25.02 and 30.03 on a still screen.
-Before round three's fix the same rows read 37.2 to 38.5 for 30 on a screen a client drew on ([trap](#traps)).
+"From the switch on" as numbers (row S2: the time `kscreen-doctor` was issued against the first marked key frame): with libx264 the first marked key frame came 0.095 s after side by side was set (3 pictures between) and 0.076 s after top and bottom (2), with NVENC 0.060 s (1) and 0.065 s (1); no unmarked key frame after the first marked one in any; one key frame in the second after each switch, the next at the regular interval.
+The frame rate is reported as measured (the mean over the row, the shortest and longest step between two pictures, from the PTS), never "held", and judged within 5 % of the rate asked at both ends: for 30 asked, libx264 gave 29.868 to 29.969 a second in rows S1 to S5 (20 to 24 s each), NVENC 29.926 to 30.001; for 25 asked (R1) 24.999 and 25.036; for 30 in the 192-byte form (R2) 30.007 and 30.008; the steps in rows S1 to S5 from 6 to 108 ms with libx264 and from 12 to 97 ms with NVENC, since a picture's time is when it reached the daemon, not when it was shot.
 
-Results on 2026-12-18, every green with KWin's permission checks on, red first on the build without the change:
+### The page's own rows
+
+The Throw page (`kcmshell6 kcm_sparkystereo_throw`, Plasma's Qt Quick style) runs in the session on the rig's KWin, and is read and driven the way assistive technology and a keyboard reach it:
+- **Read through the accessibility tree** (AT-SPI, `gi.repository.Atspi`): every label the page shows and every control's accessible name; a row fails when a button or a choice the page shows has no name (Q14).
+- **Pressed through its accessible action** (`Action.do_action(0)`), so a press is the button's own, never a click at a guessed place: Throw, Stop Throwing, a device's details, Use H.264 (Q2, Q4, Q6, Q7).
+- **Keys through KWin's fake input** (the proof-rig skill's `fakeinput`, shipped in `page/`): Tab until the accessibility tree says the wanted control has the focus, then Space or Down; a Throw started (Q12) and a sound chosen (Q9) by keyboard alone.
+- **Pictures by KWin's ScreenShot2** of the rig's own screen, one PNG for each state (flat pictures: the page is 2D): no network up, the list, throwing, the running warning, ended, paused on the television, a failed Throw, a television kept with another codec and after Use H.264, a set whose surround sound needs another mode, a choice kept across a restart of the daemon, a set that said nothing, more announced than listed, televisions that cannot be searched.
+- **The choice kept across a restart**: the daemon stopped and started again with its own command line and environment; the set's choice comes back from its settings file and the page shows it (Q9).
+
+### The package and its installed proof
+
+KPipeWire +stereo3d21 is made from the published +stereo3d20 by the build repository's `headset-stream-1034/next-source.sh` (`SOURCE=kpipewire NEXT=21`) and built by its `build.sh`: the Lean Code stages, the link gate against Debian testing, deb-multimedia and the edition's published tree, and the build record.
+Its exported symbols against +stereo3d20: none removed, four added (`setFramePacking`, `canWriteFramePacking`, `FramePacking::isValid`, `framePacking`), the sonames unchanged, no data member or virtual function added to a public class, so nothing built against +stereo3d20 needs a rebuild.
+sparky-stereo-throw 0.4.0 is built by its recipe's `build-in-container.sh` on a builder image with the recipe's build dependencies and the Lean Code stages' own (`gcc node-acorn nodejs perl python3-yaml`, which `lean/debian_prepare.py` adds), with KPipeWire +stereo3d21 offered to the link gate as a sibling (`EXTRA`) and the published 0.3.0 as its predecessor (`PREVIOUS`); its own tests pass (2 of 2) and its `Depends` gain `libkpipewirerecord6 (>= 6.7.4-1+stereo3d21)` from the symbols file.
+Staged as source closures: each `.dsc` with every file it names, the buildinfo, the changes and the build record, with `SHA256SUMS`; against the published generations the only files that left or arrived are the debug files under `/usr/lib/debug/.build-id/`, whose names are the rebuilt binaries' new build IDs.
+Installed: `apt-get -s` of a fresh Debian testing machine with the edition's published tree lists 779 `Inst` lines and no `Remv`; on a machine with the published Throw and KPipeWire the upgrade is eight `Inst` lines (KPipeWire's six packages, its development files' companion, the Throw) and no `Remv` once the development files go with the rest.
+The rows then run on that installed image with nothing laid over it (`ROWS=installed`): 63 of 63 with libx264 and 63 of 63 with NVENC (30 asked: 29.985 to 30.011 and 29.785 to 29.999 a second), and the page's rows 14 of 14 on a second run after the keyboard trap below.
+
+Results on 2026-12-18, every green with KWin's permission checks on (the page's rows turn the protocol checks off for KWin's fake input), red first on the build without the change:
 
 | Rows | Green | Red |
 |---|---|---|
-| All 55 rows | 55 of 55 with libx264 (round three's final run); 55 of 55 with NVENC | round two's builds: 36 of 55, failing the rows of each change of round three (D2, H2, H8, H9, K9, K10, K12 to K14, Z1, S1 to S4 on the rate, P1, P2, L1, B2, B3) |
-| S3, the swap | content 1, halves blue, red | milestone 1's daemon with only the remake fixed: content 2 over the same halves |
-| F1, a remake that cannot be made | the Throw ends with "…could not be encoded: Could not remake the video encoder", the daemon lives | the Throw stays "throwing" with no picture, nothing said |
-| C1, a Cast Throw in side by side | no frame packing SEI | round two's daemon: 10 units with one |
-| P1, P2, the readers | at most 4 MiB held (4,079,752 and 4,029,820 bytes); paused and live again from a key frame; the reader that never reads ends with its sentence | round two's daemon kept the stream, and nothing was said |
-| Z1, a compressed answer | no `Accept-Encoding` sent, nothing decoded, told | "gzip" asked, 700,001 entries read |
-| U2, a stereo sound into AC-3 5.1 | the front pair at -21.56 dB RMS; centre and side pair at -131.5 dB RMS (the codec's floor), LFE silent: nothing upmixed | none: a measurement |
-| The NVENC remake | 6 of 6 processes lived | the published +stereo3d20: 0 of 6 in round two, 2 of 3 died in round three |
-| KRdp's and Spectacle's output, unchanged when nobody calls `setFramePacking()` and no constant rate is asked | libx264 and VA-API (the AMD card): 18 of 18, every common unit byte-identical; NVENC with the processor's conversion: 18 of 18, byte-identical, no remake | NVENC with the card's conversion: 16 of 18, the two failures the remake's moment, which the CUDA compile cache sets on both builds |
+| All 63 rows | 63 of 63 with libx264 and 63 of 63 with NVENC, one scenario file for every run; the same 63 of 63 with each encoder from the installed packages | round three's build: 42 of 63, failing every row of this round's changes (D2, K13, K15, K16, Z1, P2 to P4, A1, L2, B2 to B5) and, on a machine loaded by other work (load average 31 to 40 on 12 processors), S1 to S5 and R2 on the rate (18 a second) and W1 on a Throw still starting |
+| P2, P3, the readers that fall behind | the reader that never reads ends after 8 s with "…has not taken the stream for 8 seconds…" (4,088,100 bytes held at most); the slow but honest reader stalls twice for 6 s saying TRANSITIONING and goes on live both times | round three's build ends the slow reader at its first stall, with "stopped taking the stream" |
+| A1, many connections | of six idle connections the two oldest closed (CLOSE on the set's side), of eight GETs that read nothing seven closed and one left, the Throw's whole queue at most 4,126,924 bytes | round three's build: all six idle connections kept open, and the Throw ended at the GETs with "stopped taking the stream" |
+| P1, P4, the pause | the first picture after a 20 s pause is a key frame drawn after the resume (the client's counter 734, against 690 at the resume); the 192-byte form's largest arrival step 0.094 s across a 10 s pause | round three's build: a largest arrival step of 12.07 s (the pause shows in the stamps); the build before this round's last fix: one step of 39.76 s (a stamp 4 ms before its predecessor) in one run of two |
+| B2 to B5, goodbyes | a forged goodbye answered and logged; a true one ends with "…did not answer after a goodbye for it was received on the network…"; a thousand at once: 26 questions in 8 s, one at a time; a goodbye 23 ms before the stream server started confirmed the same way | round three's build: 223 questions in 8 s for the thousand goodbyes, "said goodbye", and the early goodbye ends the Throw |
+| Z1, a compressed answer | `Accept-Encoding: identity` sent; the set that compresses anyway is told without blame | round three's build: no header, and "did not say which formats it plays" |
+| K15, K16, the choices one entry holds | the combinations of one entry each; a mode and a sound from two entries refused, word for word | round three's build: no combinations given to the page, and a sound called "not listed" that the set lists |
+| E9, a chosen mode the set does not take | the whole sentence, word for word | round two's build: "3840x2160@30 in H.264 is not a mode the device takes", which the row's earlier form (the mode named anywhere) let pass |
+| M2, M2b, M3, a 3D format the encoder cannot mark | the Throw goes on flat with the warning at once, the warning gone when the screen is set back to 2D, the next Throw refused before it starts | round three's build: the running Throw ended |
+| S3, the swap | content 1, the halves blue and red | the final build with only the swap turned into the mark's eye order: S3 fails on the mark alone (content 2 on the key frames after the swap, 14 of 16 checks, 29.997 pictures a second), while S1, S2, S4 and S5 pass |
+| The page, Q0 to Q14 | 14 of 14 (Q0 to Q12 and Q14 in one run, Q13 in a run of its own); the first run stopped after Q7 on the accessibility trap below, the second passed every row | round three's page: 1 of 14 (no television listed; Q14 has no red, since that page shows no television's button to lack a name) |
+| The installed packages | the page's rows from the installed files: 13 of 14 in the first run (Q12, the keyboard trap below), 14 of 14 in the second | none: a proof of the installed files |
+| KRdp's and Spectacle's output, unchanged when nobody names a frame packing | on this round's KPipeWire against the published +stereo3d20: libx264 18 of 18 (parameter sets, SEI and key frames alike; the slices differ between two runs of one build too), NVENC with the processor's conversion 18 of 18, every common unit byte-identical | none: a measurement |
 
 ## Traps
 
@@ -172,11 +219,11 @@ Results on 2026-12-18, every green with KWin's permission checks on, red first o
 - **Symptom:** the 192-byte stream played no sound on the parser's reading; its AAC track had stream type 0x06.
   **Cause:** FFmpeg's `mpegts_m2ts_mode` switches to Blu-ray's stream types (`mpegtsenc.c:500-555`), which have none for AAC, so AAC goes out as private data.
   **Fix:** write plain MPEG-TS and add the TP_extra_header yourself.
-  **How found:** row R2 of run g2: the PMT's audio stream type 0x06, the codec unknown.
+  **How found:** row R2's readback: the PMT's audio stream type 0x06, the codec unknown.
 - **Symptom:** the goodbye from another address was ignored but its log line was missing.
   **Cause:** the daemon's log budget was one count for every refusal, and the thousand announcements of row X1 had used it.
   **Fix:** a budget per kind of refusal (256 lines each).
-  **How found:** row B1 of run g2, run after X1, found the goodbye ignored but no line saying so.
+  **How found:** row B1, run after X1, found the goodbye ignored but no line saying so.
 - **Symptom:** gmediarender described itself on one address while its stream connection came from another, and the daemon refused both.
   **Cause:** libupnp (gmediarender's `-I`) keeps the last IPv4 address `getifaddrs` lists for the interface, while the kernel picks the subnet's primary address as the source of connections.
   **Fix:** add the extra addresses first and the set's own last, and make the subnet's route name it as the source (`ip route replace 10.88.0.0/24 dev tv0 src 10.88.0.2`).
@@ -192,13 +239,14 @@ Results on 2026-12-18, every green with KWin's permission checks on, red first o
 - **A row's state carried into the next (a precaution, no failure kept):** KWin remembers each output's mode and swap by its name, and the network screen of the same set has the same name at every Throw, so the swap of row S3 or the side by side of S2 would come back in the next row's Throw.
   **Fix:** each row sets the swap off and 2D first, waits 1.5 s, and judges only the pictures that arrive after that (the readback's `--from`).
   **How found:** reading the order of the rows against KWin's per-output configuration while writing S3's new form.
-- **Symptom:** the marked key frame came 0.021 s after the switch with no picture between (run g2, row S2), less than one picture's time at 30 a second.
+- **Symptom:** the marked key frame came 0.021 s after the switch with no picture between (row S2), less than one picture's time at 30 a second.
   **Cause:** the switch time was taken when `kscreen-doctor` returned, after KWin had already applied the mode.
-  **Fix:** take the time the command was issued (g5-x264: 0.105 s, four pictures between).
-  **How found:** that number in g2's `rows/S2-readback.txt`.
+  **Fix:** take the time the command was issued (then 0.105 s, four pictures between).
+  **How found:** that number in the row's readback.
 - **Symptom:** 35 to 41 pictures a second where 30 were asked, on a screen a client was drawing on (round two, every run, both encoders); a still screen gave the rate asked.
   **Cause:** KPipeWire's constant rate limited new frames by a credit counted from their presentation times, but its repeat timer, restarted by every frame that came, encoded the last frame on its own whenever the next one arrived a little after the interval, and that frame was taken too.
-  **Fix:** at a constant rate, new and repeated frames spend one credit on one steady clock; a frame without credit is kept as the last frame, which the timer sends when the credit allows (patch r888-0004). Without a constant rate nothing changes.
+  **Fix:** at a constant rate, new and repeated frames spend one credit on one steady clock; a frame without credit is kept as the last frame, which the timer sends when the credit allows (patch r888-0004).
+  The timer is a precise one for every consumer; without a constant rate it keeps its one repeat after 100 ms, which then comes within a millisecond of it, and the encoder's decisions were the same in two-encode comparisons.
   **How found:** reading `pipewireproduce.cpp` (the repeat timer against `processFrame`'s credit) after the band's upper end came back into the check (round three); round two had loosened the check to a lower bound only, so it could not fail on this.
 - **Symptom:** after that fix, 28.1 to 29.3 pictures a second for 30: two rows under the band (round three's first green).
   **Cause:** the timer's next shot was computed from the credit as it stood before the frame taken was converted and handed on (about 10 ms with libx264's copy from the card), and started after it: every shot came that much late, the credit passed one frame, and its cap cut the excess.
@@ -207,22 +255,25 @@ Results on 2026-12-18, every green with KWin's permission checks on, red first o
 - **Symptom:** the AC-3 track read as the wrong channel layout.
   **Cause:** the parser read AC-3's bit stream information one byte early.
   **Fix:** `acmod` and `lfeon` from `es[i+5:i+9]` of the sync frame.
-  **How found:** run g2's row R1 read `acmod` 2, `lfeon` 0 (stereo) from a stream FFmpeg had been asked to make 5.1.
+  **How found:** row R1 read `acmod` 2, `lfeon` 0 (stereo) from a stream FFmpeg had been asked to make 5.1.
 - **Symptom:** the flood row's count matched the wrong fixture sets.
   **Cause:** the fixture matched "flood" before "flood-counts" (a prefix).
   **Fix:** test the longer name first.
-  **How found:** run g2's row X1 failed its count of descriptions fetched (at most 64).
+  **How found:** row X1 failed its count of descriptions fetched (at most 64).
 - **Symptom:** the session's container ended with 137 and the renderer's side lost its last lines.
   **Cause:** the set's container shares its process namespace with the session's; stopping it first killed the other.
   **Fix:** the session's side ends first; the run script touches `ctl/done` for the set's side only after that container exited.
-  **How found:** run g2 ended with exit 137.
+  **How found:** a run ended with exit 137.
 - **Symptom:** the daemon died during a Throw with NVENC, and later rows were answered by "KWin could not make the network screen …: no Wayland session (WAYLAND_DISPLAY)".
   **Cause:** two faults on top of each other.
   The death: when the card's conversion for NVENC became ready during a live stream (10 to 25 s after the first open, on an empty compile cache), KPipeWire +stereo3d20's `remakeEncoder()` made the new encoder before it destroyed the old one, so the new NVENC session opened beside the old one on the process's one CUDA context, and a thread of the NVIDIA driver's video library born with the old session faulted (SIGSEGV in `libnvcuvid.so.1`).
   The hiding: the next D-Bus call started a second daemon by D-Bus activation, without the session's environment, and it answered the rows.
   **Fix:** KPipeWire releases the old encoder first, as its `restartEncoder()` and `recoverFilter()` already did (patch r888-0002); the rig watches the session's own daemon to the end and fails the run when it dies.
-  **How found:** run g5-nvenc: the daemon's log stopped at 18:17:45, right after "remaking the encoder", while KWin's screencast went unconnected at 18:17:50. Run g6-nvenc, with the daemon under gdb (`-batch -ex run -ex "thread apply all bt"`), caught the fault on a thread born before the remake.
-  The reproducer: six harness processes in one session, each meeting the remake inside its stream (the rig's row set `remake`). All six died on the published +stereo3d20 and on +stereo3d21 without the patch. With it, twelve of twelve lived, and each stream went on to its end.
+  **How found:** a run with NVENC: the daemon's log stopped right after "remaking the encoder", while KWin's screencast went unconnected five seconds later.
+  The next run, with the daemon under gdb (`-batch -ex run -ex "thread apply all bt"`), caught the fault on a thread born before the remake.
+  The reproducer: six harness processes in one session, each meeting the remake inside its stream (the rig's row set `remake`).
+  All six died on the published +stereo3d20 and on +stereo3d21 without the patch.
+  With it, twelve of twelve lived, and each stream went on to its end.
   Two of three daemons that met the remake died, against every harness process: a death that comes only some of the time needs a reproducer before a fix is believed.
 - **Symptom:** the two-encodes harness with NVENC aborted at exit ("free(): invalid pointer", exit 134) and its recording was 48 bytes.
   **Cause:** the encoded streams were children of the application object, destroyed after the Wayland connection had gone.
@@ -251,23 +302,24 @@ Results on 2026-12-18, every green with KWin's permission checks on, red first o
 
 - **Symptom:** a set whose `GetProtocolInfo` answer was about 50 KiB on the wire was read whole although it held 20 MiB of Sink: the answer cap never fired.
   **Cause:** GUPnP asks for gzip (`gupnp-service-proxy.c:450`), libsoup decodes it on the way into GUPnP's buffer, and `got-body-data` counts the bytes from the network (`soup-message.c:462-468`); the cap counted the wire.
-  **Fix:** refuse content decoding for SOAP calls (remove `Accept-Encoding`, disable the decoder per message) and tell a set that compresses anyway; a description, read through the decoded stream, keeps its decoded count.
-  **How found:** the second reading of round two, from the sources; then row Z1 red and green (the round-two daemon read the fixture's 700001 entries; the round-three one read none, and sent no `Accept-Encoding`).
+  **Fix:** ask for no coding and refuse to decode SOAP answers (`Accept-Encoding: identity`, the decoder disabled per message) and tell a set that compresses anyway; a description, read through the decoded stream, keeps its decoded count.
+  **How found:** the second reading of round two, from the sources; then row Z1 red and green (the round-two daemon read the fixture's 700001 entries; the later ones read none).
 - **Symptom:** a set whose one MPEG-TS entry was the 1000th was told "does not list an MPEG transport stream", and the row checking it passed.
   **Cause:** a cap of 256 Sink entries made the sentence false, and the row expected the false sentence; the real renderer of the rig, gmediarender, lists 337.
   **Fix:** no cap on entries (the answer's bytes bound it); the row now expects a working Throw to that set.
   **How found:** the second reading of round two read the daemon's own log line "lists 337 formats; the first 256 are read".
 - **Symptom:** a set that fetched the stream and stopped reading made the daemon keep everything it encoded, for as long as the Throw ran.
   **Cause:** `QTcpSocket::write` buffers without a limit, and nothing checked `bytesToWrite`; a set paused by its remote stops reading the same way.
-  **Fix:** a bound per reader (4 MiB), nothing queued while the set says `PAUSED_PLAYBACK`, live again from the next key frame at `PLAYING`; a reader full without a pause ends the Throw with its sentence. Keep no group of pictures larger than that bound for a reader that may connect: the first green of the pause row grew 13.7 MiB during a pause, all of it the group kept for later readers.
+  **Fix:** a bound on what the server holds (4 MiB), nothing queued while the set says `PAUSED_PLAYBACK`, live again from the next key frame at `PLAYING`.
+  Keep no group of pictures larger than that bound for a reader that may connect: the first green of the pause row grew 13.7 MiB during a pause, all of it the group kept for later readers.
   **How found:** the second reading of round two, from the code; rows P1 and P2 (red: the round-two daemon kept the stream; green: at most 4 MiB, its own log line).
 - **Symptom:** a goodbye from the set's own address ended a Throw to a set that was still answering.
   **Cause:** SSDP carries no proof of its sender; any host on the network can send one with the set's address.
-  **Fix:** for a set being thrown to, one poll at once; the goodbye counts only when the set does not answer (rows B2, B3).
+  **Fix:** for a set in a Throw, ask it; the goodbye counts only when the set does not answer (rows B2, B3).
   **How found:** the second reading of round two; row B2 red on the round-two daemon, green after.
 - **Symptom:** the red for the eye swap died before it reached the swap row, in two of the main session's three reruns.
   **Cause:** milestone 1's prototype ran on a KPipeWire whose NVENC encoder remake crashed the process (r888-0002's fault): the red carried two faults.
-  **Fix:** a red that changes one thing: milestone 1's daemon on milestone 1's KPipeWire with only the remake fixed (`order888-m1fix`), so it lives to the swap row and fails there.
+  **Fix:** a red that changes one thing: the final build with only the swap's mapping put back, on the final KPipeWire, so it lives to the swap row, keeps the rate, and fails on the mark alone.
   **How found:** the main session's reruns of round two, read in the kernel log (segfaults in `libnvcuvid` at the minutes of the runs).
 - **Symptom:** the comparison that showed KRdp's and Spectacle's output unchanged would have changed with round three's pace fix.
   **Cause:** the two-encodes harness asked for a constant rate, which the Throw asks for and KRdp and Spectacle do not (no patch of theirs calls `setConstantFramerate`).
@@ -290,14 +342,115 @@ Results on 2026-12-18, every green with KWin's permission checks on, red first o
   **Fix:** none in the rig yet; a window stream resized by a KWin script is the way left.
   **How found:** three runs of the harness with `setRequestedSize` 4 s and 10 s in, on the published KPipeWire and on the round's, without one "Source size changed".
 - **A precaution, no failure kept:** `g_signal_lookup` finds a type's signals only once its class exists (GLib's documentation); take `g_type_class_ref` before checking a signal a library made private.
+- **Symptom:** a set that fell a few seconds behind while it said TRANSITIONING had its Throw ended as "stopped taking the stream".
+  **Cause:** a reader that held the bound was asked once, any answer but PAUSED_PLAYBACK ended the Throw, and nothing looked whether it took its queue meanwhile; the sentence named a cause the daemon did not know.
+  **Fix:** watch it: look at the queue every 2 s and ask up to four times; when it has taken what it held, go on live from the next key frame; end only after 8 s of nothing taken, saying that.
+  **How found:** the second reading of round three, from the code; row P3 (a set that twice takes nothing for 6 s) red on round three's build, green after.
+- **Symptom:** eight GETs from a set that reads nothing stayed open on its side, each holding what had been queued for it.
+  **Cause:** `disconnectFromHost()` keeps Qt's buffer until it is written; `abort()` drops Qt's, but a plain `close()` leaves the kernel's send queue, which the kernel keeps sending to a reader that takes nothing.
+  **Fix:** a zero linger (`SO_LINGER` on, 0 s) before `abort()` for a reader cut during the Throw: the kernel resets the connection and drops its queue; count the bound over the Throw's connections together, at most four of them.
+  **How found:** the second reading of round three; row A1, where the set reads each socket's state from its own kernel (`TCP_INFO`): ESTABLISHED after `abort()` alone, CLOSE with the zero linger.
+- **Symptom:** the sets' received streams were missing at the end of every Throw (rows P1 and P4 read nothing).
+  **Cause:** the first form of that fix reset every connection at the Throw's end too, so a set that read got "Connection reset by peer" instead of the stream's end.
+  **Fix:** the Throw's own end closes as an ordinary end; only a reader cut during the Throw is reset; the fixture keeps what it got when it is reset.
+  **How found:** the fixture's fetch records, each ending in "Connection reset by peer".
+- **Symptom:** a thousand forged goodbyes would each have started a question to the set and a log line, the regular poll queued behind them.
+  **Cause:** nothing checked for a question already out, and the line was outside the per-kind budget.
+  **Fix:** one question at a time, the others counted; the lines under the budget (row B4: a handful of questions and at most 2 × 257 lines for a thousand goodbyes).
+  **How found:** the second reading of round three, from the code.
+- **Symptom:** a goodbye that came between a Throw's start and its stream's start ended the Throw unconfirmed.
+  **Cause:** the set was held in the list only once its stream started.
+  **Fix:** hold it from the Throw's start (row B5).
+  **How found:** the second reading of round three; the row sends the goodbye as soon as the daemon logs the start and reads the order from the clocks, since the window is about a twentieth of a second.
+- **Symptom:** a set that compressed its answer was told as having sent what was not asked for, although nothing had been asked.
+  **Cause:** the request had no `Accept-Encoding` at all, which RFC 9110 12.5.3 reads as "any content coding is considered acceptable".
+  **Fix:** `Accept-Encoding: identity`, and a sentence that does not blame.
+  **How found:** the second reading of round three, then RFC 9110's own text.
+- **Symptom:** "<device> does not list Dolby Digital (AC-3), 5.1 sound among the formats it plays" for a set that lists it, with another mode.
+  **Cause:** the page offered the modes and the sounds of all entries apart, and the plan looked for the sound only in the entry the chosen mode picked.
+  **Fix:** offer the combinations one entry holds, and refuse a pair no entry holds with a sentence that says so (rows K15, K16).
+  **How found:** the second reading of round three, from the code.
+- **Symptom:** after a person set a 3D format during a Throw whose encoder cannot mark it, every later Throw to that set was refused, with no way back.
+  **Cause:** KWin keeps the format for the set's screen, and the screen exists only while a Throw runs.
+  **Fix:** warn at that moment, let the Throw go on flat, and say that the screen can be set back to 2D in Display Settings while it runs (rows M2, M2b, M3).
+  **How found:** round three's rows M2 and M3, read by the second reading.
+- **Symptom:** across a pause the 192-byte form's arrival stamps jumped by the pause's length.
+  **Cause:** the stamp's clock ran on while the pictures' times were made continuous.
+  **Fix:** take the skipped time off the stamps as off the times (row P4: 0.07 s at most between packets after a 10 s pause).
+  **How found:** the second reading of round three, from the code; row P4 red on round three's build.
+- **Symptom:** a frame counter read 466 pictures where the stream had 457, and the key frames fell out of step.
+  **Cause:** FFmpeg's raw video output repeats pictures to a constant rate.
+  **Fix:** `-fps_mode passthrough`.
+  **How found:** the two counts of the first reading.
+- **Symptom:** row L1 failed although the daemon had said that more were announced than listed.
+  **Cause:** a hostile set's refused description freed a place, the list had room, and the line went, as it should.
+  **Fix:** read the line while the list is full.
+  **How found:** the daemon's "has room again" line between the flood and the row's reading.
+- **Symptom:** a page run stopped after row Q7 with `atspi_error: Did not receive a reply` from the press of a device's details button.
+  **Cause:** the page did not answer the accessibility call in time, right after going back to the list, on a machine loaded by other work; the call raises, and the rows after it never ran.
+  **Fix:** run the page's rows again on the same scenario file; not yet measured: a press that gets no answer is looked for again after two seconds and pressed again only while its button is still shown.
+  **How found:** the scenario's traceback in the run's console.
+- **Symptom:** row Q12 failed in one of the three final page runs that reached it: the accessibility tree said the Throw button had the keyboard's focus, and Space started no Throw (the daemon's log shows none).
+  **Cause:** not proven; the likely one is that the focus the tree reports lags the keys under load, so one Tab more had already moved the focus past the button.
+  **Fix:** run the page's rows again; not yet measured: read the focus again after a pause before pressing Space, and step back with Shift+Tab when it moved.
+  **How found:** the daemon's log of that run, which has no Throw to that set at all.
+- **Symptom:** row P4 failed on one run of two: after a pause the largest step between two arrival time stamps of the 192-byte form was 39.76 s.
+  **Cause:** the stamps wrap at 2^30 ticks of 27 MHz (39.77 s), so the step was a stamp 4 ms before the one written before it; the skip over the pause was worked out from the pictures' times, which arrive earlier than they are written by a varying amount.
+  **Fix:** the first write after a pause is stamped one frame after the last write before it, from the clock the stamps come from; the stamps then only go forward.
+  **How found:** the row's largest step, against the wrap period.
+- **Symptom:** row L1 failed on a loaded run: each look at the list showed 63 sets, never 64.
+  **Cause:** the daemon counts the sets it is still reading with the listed ones, and the command's list shows only the listed; the list was full with sets being read.
+  **Fix:** judge the daemon's own line, not the count a look shows.
+  **How found:** the counts the row kept for each look, against the daemon's refusals ("are listed or being read").
+- **Symptom:** row B4 missed the line that ends the log's budget for goodbyes.
+  **Cause:** on a loaded run the daemon's socket took about 200 of the thousand datagrams sent at once, so the budget of 256 lines was never reached.
+  **Fix:** expect that line only when the heard kind reached its 256 lines.
+  **How found:** the row's count of heard lines, 212.
+- **Symptom:** row R2 read 27.25 pictures a second for 30 on one run.
+  **Cause:** a package build of four processors ran on the same machine during that row.
+  **Fix:** no build while a final run runs.
+  **How found:** the build's start and end times against the row's.
+- **Symptom:** row B5 found no line of its goodbye in the daemon's log.
+  **Cause:** row B4's thousand goodbyes had used that kind's 256 lines.
+  **Fix:** B5 reads the order from the clocks: the fixture's send time against the stream server's start.
+  **How found:** the budget's last line, then no line for B5.
+- **Symptom:** row B5's goodbyes were never sent.
+  **Cause:** a command name with an attempt number did not parse to a set, and the exception ended the fixture's command thread without a word.
+  **Fix:** the number first, and each command in its own `try`, its error recorded.
+  **How found:** the fixture's command record held nothing for B5.
+- **Symptom:** the page's rows failed "no button named …" for the sets lower in the list.
+  **Cause:** kcmshell's window opened at its small default size, a list view makes delegates only near the view, and a KWin script's `setMaximize` did not take.
+  **Fix:** KWin's own shortcut, Meta+PgUp (Maximize Window), sent through fake input.
+  **How found:** the first pictures of the page.
+- **Symptom:** the keyboard rows never reached their control.
+  **Cause:** AT-SPI names a Qt Quick button's role "button", not "push button", and marks the panels around the focused control focused too.
+  **Fix:** take both roles, and the focused control itself, not the first focused element.
+  **How found:** the accessibility tree the row writes beside each picture.
+- **Symptom:** a second device's details did not open from a device's page.
+  **Cause:** the page shows one column at that width, and the list's button was pressed out of sight.
+  **Fix:** "Navigate Back" first.
+  **How found:** the picture after the press showed the first device still.
+- **Symptom:** the package build stopped: "unmet build dependencies: node-acorn nodejs python3-yaml".
+  **Cause:** the Lean Code stages add their own build dependencies (`lean/debian_prepare.py`).
+  **Fix:** put them in the builder image with the recipe's own.
+  **How found:** that line of the build.
+- **Symptom:** the KPipeWire build stopped at its first line: "cp: cannot create regular file '/etc/ssl/certs/ca-certificates.crt'".
+  **Cause:** a Debian testing base without `ca-certificates` has no such folder, and the recipe's container script copies the host's bundle there.
+  **Fix:** `ca-certificates` in the builder image.
+  **How found:** that line of the build log.
+- **Symptom:** upgrading a machine to the new KPipeWire removed `libkpipewire-dev`.
+  **Cause:** its exact dependency on `libkpipewire6` of the same version.
+  **Fix:** upgrade the development files with the rest (eight `Inst` lines, no `Remv`).
+  **How found:** the first `apt-get -s` of the upgrade.
 ## Not proven yet
 
-- A real television (Daniel's Sonys: the main session's run in his window); a real Cast device paused.
+- A real television (Daniel's Sonys: the main session's run in his window); a real Cast device paused, or falling behind.
 - Rows, columns and checkerboard in a stream (the interface answers them; no run set the screen to them).
 - As rows: the repeat search after 120 s, an alive from another address, a LOCATION on a foreign address, "cannot be asked to play", a request "not sent" (control URLs are refused when the set is read, so none reaches a call) and a location libsoup refuses (every location the daemon takes has passed Qt's URL check first).
 - The resize path's order (`reconfigureStream()` makes the new encoder before the old one is freed): the rig could not resize a live stream ([trap](#traps)); a window stream resized by a KWin script is the way left.
-- RenderingControl's volume from the page.
+- RenderingControl's volume from the page; the page's icons (Breeze's, named in the rig's settings, were not drawn there: every button carries its text and its accessible name).
+- The package's build with no network: the recipes fetch their build dependencies and the link gate's archive indexes over HTTPS in the build's own container.
 
 ## Credits
 
-BigNetScreen (Tales A. Mendonça and BigCommunity; its DLNA notes on the live flags, the control order and the reader's first tables), GNOME Network Displays (Benjamin Berg, Christian Glombek), GSSDP, GUPnP, gupnp-av, gupnp-dlna and rygel (Jens Georg and the GNOME project), libsoup (the GNOME project), the UPnP Forum's ConnectionManager and AVTransport service texts, VLC's DLNA output (Shaleen Jain, William Ung), pulseaudio-dlna (Massimo Mund) and its successor pa-dlna (Xavier de Gaye), Universal Media Server's renderer and profile files, gmediarender (Ivo Clarysse, Henner Zeller, Tucker Kern), KPipeWire's `HeadlessTest.cpp` (Aleix Pol Gonzalez; the base of the two-encodes harness), kcm-ums's controller, and the Cast work of row 81 this page extends; Nick Haghiri (KPipeWire b33eaf22, the resize path); and the package's fake Cast device from row 81, which the C1 row reuses.
+BigNetScreen (Tales A. Mendonça and BigCommunity; its DLNA notes on the live flags, the control order and the reader's first tables), GNOME Network Displays (Benjamin Berg, Christian Glombek), GSSDP, GUPnP, gupnp-av, gupnp-dlna and rygel (Jens Georg and the GNOME project), libsoup (the GNOME project), the UPnP Forum's ConnectionManager and AVTransport service texts, VLC's DLNA output (Shaleen Jain, William Ung), pulseaudio-dlna (Massimo Mund) and its successor pa-dlna (Xavier de Gaye), Universal Media Server's renderer and profile files, gmediarender (Ivo Clarysse, Henner Zeller, Tucker Kern), KPipeWire's `HeadlessTest.cpp` (Aleix Pol Gonzalez; the base of the two-encodes harness), kcm-ums's controller, and the Cast work of row 81 this page extends; Nick Haghiri (KPipeWire b33eaf22, the resize path); the package's fake Cast device from row 81, which the C1 row reuses; RFC 9110, HTTP Semantics (R. Fielding, M. Nottingham and J. Reschke, editors; the IETF); AT-SPI and its GObject reading (the GNOME project); and the proof-rig skill's `fakeinput`, which the page's keyboard rows use.

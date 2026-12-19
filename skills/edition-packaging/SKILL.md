@@ -10,7 +10,7 @@ description: >-
   pins make bindings/development packages uninstallable, a systemd proof has no journal lines, preinst prompts
   block installation, a language probe shows English, CMake misses an imported library, Rust tests share dylib crates,
   amd64v3 indexes leave apt on baseline, older CPUs report Illegal instruction, or apt says sources can be
-  modernized.
+  modernized, or a guide must ship inside a program.
 ---
 
 # Packaging the edition
@@ -299,6 +299,10 @@ The recipe, the coexistence rules with their specification clauses, the proof an
 [Lights and peripherals by detection](references/lights-and-peripherals.md): what Bazzite, CachyOS, Nobara and PikaOS ship, the table made from each tool's own device list, OpenRGB with the session, one owner per device (the iCUE LINK clash), the proof with recorded devices, the traps.
 
 [Our package over a maker's own .deb](references/our-package-over-a-makers-deb.md): what a maker's install scripts leave outside their package (OpenLinkHub's unit in `/etc`, its rules, its user), what apt and dpkg do when ours takes its place or its version is higher, telling the maker's file from the person's, the systemd guest in a container and its traps.
+
+## A guide shipped inside a program
+
+[A guide shipped inside a program](references/a-guide-shipped-inside-a-program.md): ten Markdown files, unchanged, become ten self-contained pages at build time (python3-markdown-it, no script, font, picture or outside address, light and dark by the desktop), a check that fails the build on a page missing, empty, loading anything or naming an address that is not a credit link, the pages under the program's own data directory, the program's entry on its first window and in its Help menu in the language it runs in, the said failure with the path, a rig row that is red on the published package and green on the new one with a stand-in opener on `PATH`, and the traps (the credit has four links, not one; the check run red; a language with no page opens English; an opener's later failure cannot be seen; a wrap position undone by a helper; the disk floor).
 
 ## Lessons from the lanes, October to November 2026
 

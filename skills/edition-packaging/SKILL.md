@@ -3,14 +3,14 @@ name: edition-packaging
 description: >-
   Build, sign and ship edition packages: vendor-signed app center downloads (minisign), provenance,
   stereo rebuilds and i386 twins, dependencies, apt pins (:any, Signed-By), conffiles, signed repository,
-  publication rounds, DEP-11, Contents, ISO, reproducible sources (SOURCE_DATE_EPOCH), build records,
-  Lean Code, installed proof and languages. Load it when a package fails to install (Breaks, Multi-Arch:
+  publication rounds, DEP-11, ISO, reproducible sources (SOURCE_DATE_EPOCH),
+  installed proof, languages. Load it when a package fails to install (Breaks, Multi-Arch:
   same), apt picks Debian's build or a dummy at dist-upgrade, source rebuilds differ, apt-get update exits 0
   on a failed fetch, lc1 reports an incomplete build record, a Qt header disappears after qt6-base updates,
   pins make bindings/development packages uninstallable, a systemd proof has no journal lines, preinst prompts
   block installation, a language probe shows English, CMake misses an imported library, Rust tests share dylib crates,
-  amd64v3 indexes leave apt on baseline, older CPUs report Illegal instruction, or apt says sources can be
-  modernized, or a guide must ship inside a program.
+  amd64v3 indexes leave apt on baseline, older CPUs report Illegal instruction, apt says sources can be
+  modernized, or a program's guide page is missing or fails to open, with the opener's exit lost.
 ---
 
 # Packaging the edition
@@ -302,7 +302,7 @@ The recipe, the coexistence rules with their specification clauses, the proof an
 
 ## A guide shipped inside a program
 
-[A guide shipped inside a program](references/a-guide-shipped-inside-a-program.md): ten Markdown files, unchanged, become ten self-contained pages at build time (python3-markdown-it, no script, font, picture or outside address, light and dark by the desktop), a check that fails the build on a page missing, empty, loading anything or naming an address that is not a credit link, the pages under the program's own data directory, the program's entry on its first window and in its Help menu in the language it runs in, the said failure with the path, a rig row that is red on the published package and green on the new one with a stand-in opener on `PATH`, and the traps (the credit has four links, not one; the check run red; a language with no page opens English; an opener's later failure cannot be seen; a wrap position undone by a helper; the disk floor).
+[A guide shipped inside a program](references/a-guide-shipped-inside-a-program.md): ten Markdown files, unchanged, become ten self-contained pages at build time (no script, font, picture or outside address), a check that fails the build on a page missing, empty, loading anything, a credit link lost, a count that differs from its Markdown or a control name the session language does not show, the program's entry in the language it runs in, one sentence per cause the program can prove (page missing, damaged, unreadable, no opener, opener failed with its status), a watched opener with a bound measured on the real `xdg-open`, a unit test the package build runs, rig rows that assert the failure window's rectangle and the clipboard and are run red on the faulty build's kept evidence, and the traps (a window that was a sliver, a root-run permission row, a floor of your own).
 
 ## Lessons from the lanes, October to November 2026
 

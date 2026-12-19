@@ -3,7 +3,7 @@
 **For** whoever builds or changes Throw to a DLNA television (the edition's `sparky-stereo-throw`, queue row 888), or writes any other program that reads a renderer on the local network: the design it follows, the recipe on GSSDP and GUPnP, the bounds every network reader needs, the eye swap rule with its measured frame, the software renderer and the hostile fixture, the container proof with its red and green rows (the page's own rows among them), the package and its installed proof, and the traps met, each with how it was found.
 
 **Check freshness first.**
-Proved in containers on 2026-12-19 in row 888 through continuation 6 with sparky-stereo-throw 0.4.2+lc1 and KPipeWire 6.7.4-1+stereo3d22, built by the build repository's recipes with their gates and staged, not published yet, on top of the Cast work of row 81 ([throw-to-a-cast-device.md](throw-to-a-cast-device.md)).
+Proved in containers on 2026-12-19 in row 888 through continuation 7 with sparky-stereo-throw 0.4.3+lc1 and KPipeWire 6.7.4-1+stereo3d22, built by the build repository's recipes with their gates and staged, not published yet, on top of the Cast work of row 81 ([throw-to-a-cast-device.md](throw-to-a-cast-device.md)).
 Read in the package series, KPipeWire +stereo3d22 is +stereo3d20 with r888-0001 (the frame packing), r888-0002 (the NVENC remake; [trap](#traps)), r888-0003 (a remake that fails is told) and r888-0004 (one pace at a constant rate).
 Read against GSSDP 1.6.6, GUPnP 1.6.10 and libsoup 3.8.1 from Debian testing, KWin 4:6.7.4-2+stereo3d81+lc1, FFmpeg 10:9.1-dmo1+stereo3d18+lc1, gmediarender 0.3.1 on GStreamer 1.28.
 Nothing here ran on a real television yet.
@@ -56,7 +56,9 @@ Every line says whether it was read in a source, proved in the container, or is 
    When the set says `PAUSED_PLAYBACK`, queue nothing, and at `PLAYING` go on live from the next key frame, with the stream's times continuous.
    Proved in P2 and P3, check a stalled reader every two seconds. Continue live when it drains, or end a television's Throw after eight seconds with no progress.
    Read in the timeout handler, mention a weak network as a usual cause only if this computer has refused no fetch. Otherwise say that this computer could not answer a request for the stream.
-   A Cast device keeps its published end conditions: it is watched the same way and never ended for it.
+   Proved in P6 and P7, count a local refusal to answer HEAD or a bad request too. A new valid GET starts a fresh watch.
+   Proved in W1–W4, distinguish a failed send, output too large for the available buffer, and failure to prepare the stream. Warn immediately, discard the damaged reader and wait up to eight seconds for a new GET. A fresh reader starts with its own muxer.
+   Read in the daemon, the eight-second end condition applies to DLNA. Cast keeps its own end conditions.
 6. **Drive the set** (proved, E1 to E9, G1): `Stop`, where only fault 701 of this first Stop is ignored; `SetAVTransportURI` with a DIDL-Lite `object.item.videoItem` titled "Desktop of <computer name>", its `res protocolInfo` `http-get:*:<spelling>:<the same flags>`; `Play` with `Speed` 1; `GetTransportInfo` every 2 s.
    `STOPPED` or `NO_MEDIA_PRESENT` not asked by the daemon: "<device> closed the Throw."; three unanswered polls in a row: "<device> no longer answers."; each fault with the set's own `errorDescription` and `errorCode`; a request that cannot be sent is "could not be reached", never "refused"; one that never left this computer is "This computer did not send its request to <device>, because …", never "did not answer".
    A choice the set cannot take is told whole, with the set's name and what to do (K9, K10, E9): "The Throw to <device> cannot start as chosen: 3840x2160@30 is not a mode <device> takes in H.264. Choose another mode on its page."
@@ -119,7 +121,7 @@ The running row offers Display Settings and explains why the person needs to res
 KWin remembers that format when the screen goes away, so a subsequent Throw would be refused before the person could change it (M3).
 Set back to 2D during the Throw, the warning goes (M2b).
 A Throw that starts in a format its encoder cannot mark does not start, and its sentence advises nothing (M3): a network screen exists only while its Throw runs, and KWin gives the next Throw to the same set the format it kept, so once that Throw is refused Display Settings never sees the screen (`kscreen-doctor`, its backend, then lists only the session's own screen).
-**The Cast route keeps its stream as published** (row 888, continuation 3): one switch in the session, off, writes no mark into a Cast Throw until the Cast route's own row proves one; its encoder is never given a packing (row C1: a Cast Throw in side by side to the package's fake Cast device carries no frame packing SEI).
+**Cast frame packing stays off.** Proved in C1, the fake Cast receiver sees no frame packing SEI after a switch to side by side. Read in the shared writer, the explicit flush at a 1 MiB sample budget can change cluster or fragment boundaries compared with 0.3.0. See [Cast buffering](throw-to-a-cast-device.md#cast-buffering). Real device playback with those boundaries remains unproved.
 Going back to 2D with libx264 (proved, S5): FFmpeg's wrapper keeps x264's last `i_frame_packing` when a frame has no side data, so the first frame after a 3D format carries `AV_STEREO3D_UNSPEC`, which the wrapper maps to x264's "none"; KPipeWire commits that one-time reset only when `avcodec_send_frame` takes the frame.
 KPipeWire's own order tries VA-API, then NVENC, then libx264; `KPIPEWIRE_FORCE_ENCODER` pins one, which the proof uses.
 
@@ -180,7 +182,7 @@ The Throw page (`kcmshell6 kcm_sparkystereo_throw`, Plasma's Qt Quick style) run
 
 Proved by rebuilding, KPipeWire +stereo3d22 is made from the published +stereo3d20 by the build repository's `headset-stream-1034/next-source.sh` (`SOURCE=kpipewire NEXT=22`) and built by its `build.sh`: the Lean Code stages, the link gate against Debian testing, deb-multimedia and the edition's published tree, and the build record.
 Its exported symbols against +stereo3d20: none removed, four added (`setFramePacking`, `canWriteFramePacking`, `FramePacking::isValid`, `framePacking`), the sonames unchanged, no data member or virtual function added to a public class, so nothing built against +stereo3d20 needs a rebuild.
-Proved by rebuilding, sparky-stereo-throw 0.4.2 is built by its recipe's `build-in-container.sh` on a builder image with the recipe's build dependencies and the Lean Code stages' own (`gcc node-acorn nodejs perl python3-yaml`, which `lean/debian_prepare.py` adds), with KPipeWire +stereo3d22 offered to the link gate as a sibling (`EXTRA`) and the published 0.3.0 as its predecessor (`PREVIOUS`); its own tests pass (2 of 2) and its `Depends` gain `libkpipewirerecord6 (>= 6.7.4-1+stereo3d22)` from the symbols file.
+Proved by rebuilding, sparky-stereo-throw 0.4.3 is built by its recipe's `build-in-container.sh` on a builder image with the recipe's build dependencies and the Lean Code stages' own (`gcc node-acorn nodejs perl python3-yaml`, which `lean/debian_prepare.py` adds), with KPipeWire +stereo3d22 offered to the link gate as a sibling (`EXTRA`) and the published 0.3.0 as its predecessor (`PREVIOUS`); its own tests pass (2 of 2) and its `Depends` gain `libkpipewirerecord6 (>= 6.7.4-1+stereo3d22)` from the symbols file.
 Staged as source closures: each `.dsc` with every file it names, the buildinfo, the changes and the build record, with `SHA256SUMS`; against the published generations the only files that left or arrived are the debug files under `/usr/lib/debug/.build-id/`, whose names are the rebuilt binaries' new build IDs.
 Installed: `apt-get -s` of a fresh Debian testing machine with the edition's published tree lists 781 `Inst` lines and no `Remv`; on a machine with the published Throw and KPipeWire the upgrade is eight `Inst` lines (KPipeWire's six packages, its development files' companion, the Throw) and no `Remv` once the development files go with the rest.
 Run the same scenario from the build and from the installed packages with nothing laid over them (`ROWS=installed`).
@@ -202,9 +204,26 @@ Results on 2026-12-18, every green with KWin's permission checks on (the page's 
 | S3, the swap | content 1, the halves blue and red | the final build with only the swap turned into the mark's eye order: S3 fails on the mark alone (content 2 on the key frames after the swap, 14 of 16 checks, 29.997 pictures a second), while S1, S2, S4 and S5 pass |
 | The page, Q0 to Q14 | 14 of 14 (Q0 to Q12 and Q14 in one run, Q13 in a run of its own); the first run stopped after Q7 on the accessibility trap below, the second passed every row | round three's page: 1 of 14 (no television listed; Q14 has no red, since that page shows no television's button to lack a name) |
 | The installed packages | the page's rows from the installed files: 13 of 14 in the first run (Q12, the keyboard trap below), 14 of 14 in the second | none: a proof of the installed files |
-| KRdp's and Spectacle's output, unchanged when nobody names a frame packing | on this round's KPipeWire against the published +stereo3d20: libx264 18 of 18 (parameter sets, SEI and key frames alike; the slices differ between two runs of one build too), NVENC with the processor's conversion 18 of 18, every common unit byte-identical | none: a measurement |
+| Earlier encoder harness with no packing or constant rate selected | on this round's KPipeWire against the published +stereo3d20: libx264 18 of 18 (parameter sets, SEI and key frames alike; the slices differ between two runs of one build too), NVENC with the processor's conversion 18 of 18, every common unit byte-identical | none: a measurement |
 
 ## Traps
+
+- **Symptom:** Proved with a reset during a write in 0.4.2, an encoding failure appeared and the television could no longer fetch.
+  **Cause:** Read in the session, the encoder and writer used the same failure signal. A muxer diagnostic could also reach the person.
+  **Fix:** Proved in W1–W4, separate the writer failure signal and pass only its category. Keep the HTTP server, encoder and network screen alive for another fetch.
+  **How found:** Proved by matching ECONNRESET, excess output and EINVAL to the warning and the delayed end. The repeat GET got fresh TS data and cancelled the deadline.
+- **Symptom:** Proved in P6 and P7, the stalled-reader message suggested a weak network after this computer refused an HTTP reply.
+  **Cause:** Read in the old handler, only a refused GET set the flag.
+  **Fix:** Proved by refusing HEAD and a bad method, record the refusal in the shared reply function.
+  **How found:** Proved with the reader queue padded to exactly 4 MiB when each new request arrived.
+- **Symptom:** Proved in M2 and M4, the message called the encoder libopenh264 while the page said H.264. D5 also claimed there was no desktop in an X11 environment.
+  **Cause:** Read in the daemon, the capability query supplied an internal name and the display check assumed that every desktop used Wayland.
+  **Fix:** Read in the session, keep the implementation name for the capability check and use the page label for the message. Describe the connection that failed.
+  **How found:** Proved by testing both the live warning and the next saved-format refusal, then setting X11 variables only on the daemon.
+- **Symptom:** Proved with a FreeRDP client on loopback, KRdp +30 stopped after an NVENC remake on KPipeWire +20.
+  **Cause:** Proved by process status, the server exited on SIGSEGV. The faulting instruction and its cause remain unknown.
+  **Fix:** Proved in one comparison, +22 stayed alive through one remake and the client still showed changing colours eight seconds later. Keep this as a regression check.
+  **How found:** Proved by sampling the FreeRDP window on Xvfb, timing accepted encoder frames and recording the server exit separately. Both software runs showed motion, a still picture and resumed motion over 124 seconds. Neither submitted frames in the middle of the still interval, so it gives no repeat period. Spectacle +4 recorded both colours for over ten seconds on each library.
 
 - **Symptom:** Proved in overlapping Throws, one sticks at Starting and every later one follows it.
   **Cause:** Proved by paired traces, the daemon discarded a registry with a device and mode still in flight. It missed their object IDs, rejected the next ID and continued submitting screens on the failed connection.
@@ -244,7 +263,7 @@ Results on 2026-12-18, every green with KWin's permission checks on (the page's 
   **How found:** Proved by reading the page's accessible text with the library startup deliberately refused.
 - **Symptom:** Proved in D3, D4 and M4, connection and saved-format errors exposed implementation names and suggested an ineffective retry.
   **Cause:** Read in the daemon, a screen creation template wrapped a connection failure and the saved-format refusal used a separate template.
-  **Fix:** Proved by the three rows, distinguish an absent session from a failed connection and name the encoder and saved format in the refusal.
+  **Fix:** Proved by the three rows, distinguish an absent Wayland address from a failed connection to a named display and use the page label and saved format in the refusal.
   **How found:** Proved by removing the daemon's display environment, pointing it at a missing display and separately starting with an unsupported saved format.
 
 - **Symptom:** a Throw fails at once; the daemon says "KWin could not make the network screen for …: Unsupported compositing type".
@@ -373,7 +392,7 @@ Results on 2026-12-18, every green with KWin's permission checks on (the page's 
   **Cause:** milestone 1's prototype ran on a KPipeWire whose NVENC encoder remake crashed the process (r888-0002's fault): the red carried two faults.
   **Fix:** a red that changes one thing: the final build with only the swap's mapping put back, on the final KPipeWire, so it lives to the swap row, keeps the rate, and fails on the mark alone.
   **How found:** the main session's reruns of round two, read in the kernel log (segfaults in `libnvcuvid` at the minutes of the runs).
-- **Symptom:** the comparison that showed KRdp's and Spectacle's output unchanged would have changed with round three's pace fix.
+- **Symptom:** the encoder harness comparison with no frame packing selected would have changed with round three's pace fix.
   **Cause:** the two-encodes harness asked for a constant rate, which the Throw asks for and KRdp and Spectacle do not (no patch of theirs calls `setConstantFramerate`).
   **Fix:** the harness's `TWOENC_CONSTANT=0` for that comparison; the constant-rate path is proved by the Throw's own rate rows.
   **How found:** reading the harness while adding the resize request, after the pace fix was written.
@@ -504,7 +523,7 @@ Results on 2026-12-18, every green with KWin's permission checks on (the page's 
 - As rows: the repeat search after 120 s, an alive from another address, a LOCATION on a foreign address, "cannot be asked to play", a request "not sent" (control URLs are refused when the set is read, so none reaches a call) and a location libsoup refuses (every location the daemon takes has passed Qt's URL check first).
 - The resize path's order (`reconfigureStream()` makes the new encoder before the old one is freed): the rig could not resize a live stream ([trap](#traps)); a window stream resized by a KWin script is the way left.
 - RenderingControl's volume from the page; the page's icons (Breeze's, named in the rig's settings, were not drawn there: every button carries its text and its accessible name).
-- The package's build with no network: the recipes fetch their build dependencies and the link gate's archive indexes over HTTPS in the build's own container.
+- A build without any prior downloads. The 0.4.3 build ran offline after preparing a builder and the signed archive indexes and packages.
 
 ## Credits
 

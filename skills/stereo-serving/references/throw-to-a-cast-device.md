@@ -213,6 +213,10 @@ Red: the same session with no Throw (the published set and KWin +66 only) fails 
   **Cause:** Read in the old admission loop, it chose the oldest connection even when active.
   **Fix:** Proved in A2, keep the active GET when admitting idle sockets. Proved on loopback, release it before answering a replacement GET.
   **How found:** Proved by the receiving kernel's socket states in [the server tests](../scripts/dlna-hostile-rig/README.md#checking-the-queue-and-the-page). C1 checks the unmarked Cast stream separately.
+### Cast buffering
+
+Read in the shared writer since 0.4.2, the 1 MiB sample budget triggers a flush for non-TS containers. This changes where Matroska clusters or MP4 fragments can end compared with 0.3.0. With a long interval between key frames a muxer can retain enough samples that the next write releases more than the remaining space in the 4 MiB socket budget. Keep the flush to bound that pending output. Proved on loopback, both formats decode through a refusal and a skipped P frame. A real Cast receiver's buffering and playback with the new boundaries remain unproved.
+
 - **Symptom:** Proved on the shared writer, refusing an oversized output could advance the muxer without sending its bytes.
   **Cause:** Read in the writer, one input can release an entire cluster or fragment.
   **Fix:** Read in `Muxer::maxWriteSize`, reserve pending samples, the delayed audio block and container overhead. Flush explicitly at a 1 MiB sample budget.

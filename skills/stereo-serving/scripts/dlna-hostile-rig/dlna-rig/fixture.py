@@ -127,6 +127,7 @@ DEVICES = {
     'bye-flood': {'sink': [AVC_EU], 'fetch': True, 'first_stop': 701},
     'split-chosen': {'sink': ['http-get:*:video/mpeg:DLNA.ORG_PN=AVC_TS_HD_50_AC3_ISO',
                               'http-get:*:video/vnd.dlna.mpeg-tts:DLNA.ORG_PN=AVC_TS_HD_60_AAC_T']},
+    'wildcard-sd': {'sink': ['http-get:*:video/mpeg:*', 'http-get:*:video/mpeg:DLNA.ORG_PN=AVC_TS_SD_50_AAC_ISO']},
 }
 KEYS = sorted(DEVICES)
 if sys.argv[1] == '--uuid':
@@ -237,6 +238,11 @@ def fetcher(key, uri):
             while True:
                 if until is not None and head is not None and DEVICES[key].get('never_reads'):
                     # fetched, then never read again: the connection is held open until Stop
+                    if os.path.exists(os.path.join(CTL, 'fetch-again')) and not st.get('retried'):
+                        st['retried'] = True
+                        result, replacement = request('GET', keep=65536)
+                        result['ts'] = all(replacement[n:n+1] == b'G' for n in range(0, 188 * 10, 188))
+                        record(f'{key}-replacement', result)
                     if not st.get('stalled'):
                         st['stalled'] = True
                         record(f'{key}-reads', {'what': 'stopped reading', 'got': len(data)})

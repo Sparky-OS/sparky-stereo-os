@@ -80,7 +80,7 @@ KEYS = ['third-control', 'third-urlbase', 'redirect-desc', 'redirect-soap', 'tri
         # continuation 3
         'gzip-soap', 'gzip-desc', 'pausing', 'never-reads', 'two-profiles', 'cast-model', 'sink-dtcp', 'entities-desc', 'entities-soap',
         # continuation 4
-        'slow-reads', 'many-conns', 'pausing-tts', 'bye-early', 'bye-flood', 'split-chosen']
+        'slow-reads', 'many-conns', 'pausing-tts', 'bye-early', 'bye-flood', 'split-chosen', 'wildcard-sd']
 ID = dict(zip(KEYS, fixture_uuid(*KEYS)))
 
 
@@ -622,6 +622,19 @@ def main():
     row('D1', 'gmediarender is found by SSDP and listed: its name, its identity (the UDN), kind dlna, at its own address in its own namespace',
         (RENDERER_NAME, RENDERER_ID, 'dlna', '10.88.0.2'), ((found or {}).get('name'), (found or {}).get('id'), (found or {}).get('kind'),
                                                              (found or {}).get('address')), start)
+    if ROWSET in ('nodesktop', 'missingdisplay'):
+        start = now()
+        throw(RENDERER_ID, 15)
+        st = status(RENDERER_ID)
+        expected = ('Throw started without a desktop session.' if ROWSET == 'nodesktop'
+                    else 'Throw could not connect to the desktop. Try again.')
+        row('D3' if ROWSET == 'nodesktop' else 'D4', 'tell the desktop connection failure directly',
+            ('failed', f'The Throw to Software TV could not start. {expected}'), (st.get('state'), st.get('detail')), start)
+        return verdict()
+    if ROWSET == 'replace':
+        time.sleep(8)
+        replacement_row()
+        return verdict()
     if ROWSET in ('recovery', 'noanswer'):
         recovery_rows()
         return verdict()
@@ -769,6 +782,8 @@ def main():
            '(AC-3), 5.1 sound. Choose another mode or sound on its page.')
     sink_row('K16', 'split-chosen', 'a mode (1920x1080 at 30) and a sound (AC-3 5.1) the set lists only in two different entries: refused '
              'in a sentence that says so, word for word, never "does not list" the sound (finding F)', (k16,), [lambda dv: dv.get('planError')])
+    sink_row('K17', 'wildcard-sd', 'the only named H.264 mode wins over a wildcard even when it comes second',
+             ('720x576@25', 'aac', ''), [lambda dv: dv.get('mode'), lambda dv: dv.get('soundId'), lambda dv: dv.get('planError')])
     gz = records('gzip')
     gzs = devs.get(ID['gzip-soap'], {})
     soap_gz = next((r for r in gz if r.get('key') == 'gzip-soap'), {})
@@ -1116,6 +1131,8 @@ def openh264_rows():
                                                                                    'The Throw has not started' in st3.get('detail', ''), asked_after - asked,
                                                                                    'Display Settings' in st3.get('detail', ''), ok), start,
         st3.get('detail', ''))
+    row('M4', 'the saved format refusal names no internal desktop or media library',
+        [], [word for word in ('FFmpeg', 'KWin') if word in st3.get('detail', '')], start, st3.get('detail', ''))
     # finding 4, a fact for the report (not a row): can the person set this network screen to 2D once the Throw is refused?
     time.sleep(2)
     rc, out, err = run('kscreen-doctor', '-o')
@@ -1373,7 +1390,29 @@ def reader_rows():
         'from where they stopped: no step between two packets longer than 1 s (continuation 4, finding H)', ('throwing', True, True),
         (st.get('state'), packets > 1000, largest is not None and largest < 1.0), start,
         json.dumps({'packets': packets, 'largest arrival step s': largest}))
+    replacement_row()
     server_rows()
+
+
+def replacement_row():
+    start = now()
+    key = 'never-reads'
+    offset = len(daemon_log())
+    throw(ID[key], 30)
+    name = f'Virtual-{ID[key]}'
+    wait_for(lambda: name in screens(), 10)
+    client = EyesClient(name, noise=True)
+    try:
+        filled = wait_for(lambda: 'nothing more is queued' in daemon_log()[offset:], 40, .1)
+        ctl('fetch-again')
+        got = wait_for(lambda: records(f'{key}-replacement'), 7, .1)
+        reply = got[-1] if got else {}
+        row('P5', 'the P2 set fetches again after the reader watch starts and receives a new TS stream',
+            (True, True, True, True), (bool(filled), reply.get('head', [''])[0].startswith('HTTP/1.1 200'),
+             reply.get('body_bytes', 0) >= 65536, reply.get('ts')), start, json.dumps(reply))
+    finally:
+        stop(ID[key])
+        client.close()
 
 
 def server_rows():
@@ -1855,7 +1894,7 @@ def nosearch_rows():
     """Q13 (ROWSET nosearch): the daemon cannot search for televisions (scripts/page/no-gupnp.c preloaded): the page says so."""
     page = Page()
     start = now()
-    said = page.wait_text('This computer cannot search for televisions. Check your network connection and restart Throw.', 30)
+    said = page.wait_text('This computer cannot search for televisions. The television discovery service could not start.', 30)
     row('Q19', 'no promise of discovery beside a failed search', False, page.has('appears here by itself'), start)
     pic = page.capture('Q13-cannot-search')
     row('Q13', 'the daemon cannot search for televisions: the page says so, with the reason', (True,), (said,), start, pic or '')

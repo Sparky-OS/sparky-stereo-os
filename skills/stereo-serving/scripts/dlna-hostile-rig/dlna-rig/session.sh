@@ -105,6 +105,11 @@ GDBRUN=()
 [ -n "${GDB:-}" ] && GDBRUN=(gdb -q -batch -ex "set pagination off" -ex "set disable-randomization off" \
     -ex "handle SIGPIPE nostop noprint pass" -ex "handle SIG32 SIG33 SIG34 SIG35 nostop noprint pass" -ex run \
     -ex "info registers rip" -ex "thread apply all bt" -ex kill --args)
+# Only the daemon lacks a desktop. The rig session still owns w0.
+case "$ROWSET" in
+  nodesktop) GDBRUN_TRACE=(env -u WAYLAND_DISPLAY -u WAYLAND_SOCKET) ;;
+  missingdisplay) GDBRUN_TRACE=(env WAYLAND_DISPLAY=missing-display) ;;
+esac
 LD_PRELOAD=$PRELOAD KPIPEWIRE_FORCE_ENCODER=${ENCODER:-libx264} QT_LOGGING_RULES="org.sparky.throw.debug=true;kpipewire_record_logging.debug=true" "${GDBRUN_TRACE[@]}" "${GDBRUN[@]}" "$DAEMON" >> "$OUT/throwd.log" 2>&1 &
 COPY=$!
 for i in $(seq 1 150); do dbus-send --session --print-reply --dest=org.freedesktop.DBus / org.freedesktop.DBus.NameHasOwner string:org.sparky.Throw 2> /dev/null | grep -q true && break; sleep 0.2; done

@@ -93,15 +93,23 @@ A discarded registry event followed by unknown device and mode events and an inv
 ## Checking the queue and the page
 
 After `build.sh throw`, run `./queue.sh` with the same environment and image.
-It uses the Ninja commands for the daemon, linking a test main in place of the normal one, and opens only a loopback connection.
+It uses the Ninja commands for the daemon, linking a test main in place of the normal one, and opens only loopback connections.
 For a build made elsewhere set THROW_BUILD and THROW_COPY to the build and source directories relative to `$RIG_SCRATCH/build2`.
-A 65,563-byte input fits exactly before muxing.
-Both the plain and timestamped streams must leave the original 4,128,741 bytes queued and notify the reader watch once.
+Proved on loopback, with 4,128,741 bytes queued, a 65,563-byte input fits exactly before muxing.
+Both transport sizes must leave the queue and the muxer position unchanged and notify the reader watch once.
+Proved with an empty queue, the same input must write 67,680 bytes in plain TS and 69,120 in timestamped TS.
+Proved with an exact 4 MiB queue, a new GET still gets HTTP 200 and closes the old socket.
+Read in the test, the older writer can run these checks without the reservation API.
+Proved with the new API, the test also feeds 120 video packets, refuses number 41 and checks decoding beyond the refusal in both transport sizes, H.264 in Matroska and HEVC in fragmented MP4.
+Proved with the null output, keep the input time base when decoding so that rounding to a nominal video rate cannot duplicate timestamps.
 
 Use separate names and repeat with the installed image and `installed` in place of `green`.
 
 ```sh
 dlna-rig/run.sh sockets green libx264 start server
+dlna-rig/run.sh retry green libx264 start replace
+dlna-rig/run.sh absent green libx264 start nodesktop
+dlna-rig/run.sh unavailable green libx264 start missingdisplay
 dlna-rig/run.sh restart green libopenh264 later page
 dlna-rig/run.sh search green libx264 start nosearch
 dlna-rig/run.sh failopen green h264_nvenc start remakefail
@@ -112,3 +120,11 @@ A3 in both `server` and `all` reports the largest combined queue and records all
 The page checks the reason in the list, a way back to Display Settings, the saved sound, the Use H.264 action and the failed search (Q15 through Q19).
 Q9a must confirm the bus owner before a CLI query can auto-start a second process.
 F1 needs NVENC because the failure is injected when the encoder is remade after the card's conversion settles.
+
+
+Proved in P5, the fixture waits for the reader watch, fetches again and checks the response status, transport sync and at least 64 KiB of data.
+The watch can start with enough spare room for a header, so also run the exact-bound loopback case.
+Proved in D3 and D4, only the daemon loses its display environment or points at a missing display.
+Run a complete libx264 scenario without another rig for the rate comparison.
+Keep the load at launch, both UTC endpoints and every failed run alongside its reruns.
+Read every run folder, including partial folders, and include shutdown in the check for disconnects.

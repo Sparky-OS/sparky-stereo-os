@@ -354,6 +354,11 @@ def many_conns(key, uri):
             time.sleep(0.4)
         time.sleep(2)
         out['gets after 2 s'] = [tcp_state(s) for s in gets]
+        idle = [connect() for _ in range(4)]
+        time.sleep(.5)
+        out['live then idle'] = [tcp_state(s) for s in [gets[-1], *idle]]
+        for s in idle:
+            s.close()
         st['stop_event'].wait(30)
         out['gets at the end'] = [tcp_state(s) for s in gets]
         for s in gets:

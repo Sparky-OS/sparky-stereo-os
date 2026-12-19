@@ -3,7 +3,7 @@
 **For** whoever builds or changes Throw to a DLNA television (the edition's `sparky-stereo-throw`, queue row 888), or writes any other program that reads a renderer on the local network: the design it follows, the recipe on GSSDP and GUPnP, the bounds every network reader needs, the eye swap rule with its measured frame, the software renderer and the hostile fixture, the container proof with its red and green rows (the page's own rows among them), the package and its installed proof, and the traps met, each with how it was found.
 
 **Check freshness first.**
-Written on 2026-12-18 from row 888, milestone 1 and its continuations 2 to 4: sparky-stereo-throw 0.4.0+lc1 and KPipeWire 6.7.4-1+stereo3d21, built by the build repository's recipes with their gates and staged, not published yet, on top of the Cast work of row 81 ([throw-to-a-cast-device.md](throw-to-a-cast-device.md)).
+Written on 2026-12-19 from row 888, milestone 1 and its continuations 2 to 5, with sparky-stereo-throw 0.4.1+lc1 and KPipeWire 6.7.4-1+stereo3d21, built by the build repository's recipes with their gates and staged, not published yet, on top of the Cast work of row 81 ([throw-to-a-cast-device.md](throw-to-a-cast-device.md)).
 KPipeWire +stereo3d21 is +stereo3d20 with r888-0001 (the frame packing), r888-0002 (the NVENC remake; [trap](#traps)), r888-0003 (a remake that fails is told) and r888-0004 (one pace at a constant rate).
 Read against GSSDP 1.6.6, GUPnP 1.6.10 and libsoup 3.8.1 from Debian testing, KWin 4:6.7.4-2+stereo3d81+lc1, FFmpeg 10:9.1-dmo1+stereo3d18+lc1, gmediarender 0.3.1 on GStreamer 1.28.
 Nothing here ran on a real television yet.
@@ -47,7 +47,10 @@ Every line says whether it was read in a source, proved in the container, or is 
    The answer (proved, S1, R1, R2): `200 OK`, `Content-Type` the spelling taken, `transferMode.dlna.org: Streaming`, `contentFeatures.dlna.org: DLNA.ORG_OP=00;DLNA.ORG_FLAGS=8d100000000000000000000000000000`, no `Content-Length`, no `DLNA.ORG_PN` claimed; `HEAD` the same headers and no body; a `Range` answered 200 with the whole live stream, no `Content-Range` (row R1).
    The 192-byte form for `video/vnd.dlna.mpeg-tts` (proved, R2): write plain MPEG-TS and put the 4-byte TP_extra_header (2 bits of copy permission, 0, then a 30-bit 27 MHz arrival time stamp, big-endian) in front of each packet yourself; FFmpeg's `mpegts_m2ts_mode` carries AAC as private data ([trap](#traps)).
    The stamp is taken once per write, so a picture's packets share one; after a pause the stamps go on from where they stopped, as the pictures' times do (row P4).
-   Check the limits for one Throw (P1 to P4 and A1, with two overruns reported under [Traps](#traps)): at most 4 MiB queued in its connections together, at most four connections at a time (the oldest closed first), and no larger group of pictures kept for a reader that connects.
+   Check the limits for one Throw in P1 to P4 and A1 to A3.
+   Allow at most four connections, evict the oldest idle socket first and keep the active GET until a new GET replaces it.
+   Count all sockets together after muxing, including response headers and the extra bytes of the timestamped stream.
+   Stop adding data at 4 MiB and keep the existing limit on the first group of pictures for a new reader.
    A reader replaced by a new fetch, or closed past the four, is reset with a zero linger, so neither Qt nor the kernel keeps its queue; the Throw's own end closes as an ordinary end, so a set that reads gets the end of the stream.
    When the set says `PAUSED_PLAYBACK`, queue nothing, and at `PLAYING` go on live from the next key frame, with the stream's times continuous.
    A reader that holds the bound without having said paused is watched, not ended: its queue looked at every 2 s and the set asked up to four times; when it has taken what it held the stream goes on live from the next key frame, and only a set that took nothing for 8 s ends the Throw: "<device> has not taken the stream for 8 seconds, so the Throw to it has ended. A weak network between this computer and the television is the usual cause."
@@ -72,9 +75,9 @@ Measured against the sources Debian testing carries (GSSDP 1.6.6, GUPnP 1.6.10, 
 - [ ] **A count of sets**: GSSDP's browser keeps every announcement without a bound (`gssdp-resource-browser.c:834`); list or read at most 64 sets, empty GSSDP's cache past 256 distinct USNs, and say when more were announced than are listed, for as long as the list has no room (rows X1, L1, L2).
 - [ ] **byebye and alive only from the set's own address**: take the sender from `message-received` (rows B1, B2; alive from another address: no row).
   This holds against an honest network only: a forged byebye from the set's address is answered by asking the set, one question at a time, before anything ends (rows B2 to B5), and a forged NOTIFY can still make you fetch a description from any host, bounded by the caps.
-- [ ] **What the stream server holds for a Throw**: 4 MiB queued in its connections together, at most four connections, a replaced reader reset without its queue, nothing queued while the set says it is paused, a set that falls behind watched before it is ended (rows P1 to P4, A1).
+- [ ] **What the stream server holds for a Throw**: 4 MiB queued in its connections together, at most four connections, a replaced reader reset without its queue, nothing queued while the set says it is paused, a set that falls behind watched before it is ended (rows P1 to P4, A1 to A3).
 - [ ] **Entities in the XML**: libxml2 (Debian testing) refused a description with nested entities as not well-formed, and dropped an entity reference in a SOAP answer's Sink (row E10); keep `XML_PARSE_NONET` and no `XML_PARSE_NOENT`.
-- [ ] **Each refusal logged with the set's name, and a budget per kind**: a flood of one kind must not silence another (256 lines a kind; row B1 after X1).
+- [ ] **Log budgets**. Keep 256 lines per kind of refusal. For goodbyes during a Throw, scope both counters to the set and clear them on the next Throw (B1, B4, B6).
 - [ ] **A repeat search**: every 120 s (no row: no run waited for it).
 
 ## The mark, from the output to the SEI
@@ -111,7 +114,9 @@ The red is the same build with one change, the swap turned into content 2 again 
 
 KWin offers a network screen side by side half, top and bottom, rows, columns and checkerboard, each left eye first ("the swap gives the other order"), side by side full for a mode two eyes wide, and the modern and CRT anaglyph twins; no frame sequential (KWin s66-0002's own description).
 So libx264 marks every format offered, and libopenh264 marks none.
-A 3D format the encoder cannot mark, set while a Throw runs, is warned of at once, and the Throw goes on, flat (row M2): "This computer's video encoder for <device> (FFmpeg's libopenh264) cannot write the 3D mark of side by side, left eye first, so the television shows this screen flat. KWin keeps this format for this television's screen, so every later Throw to it will be refused until the screen is set back to 2D: while this Throw runs, the screen is in Display Settings."
+When the encoder cannot mark a format selected during a Throw, both eyes can appear together in a single 2D picture (M2).
+The running row offers Display Settings and explains why the person needs to restore 2D before stopping (Q16).
+KWin remembers that format when the screen goes away, so a subsequent Throw would be refused before the person could change it (M3).
 Set back to 2D during the Throw, the warning goes (M2b).
 A Throw that starts in a format its encoder cannot mark does not start, and its sentence advises nothing (M3): a network screen exists only while its Throw runs, and KWin gives the next Throw to the same set the format it kept, so once that Throw is refused Display Settings never sees the screen (`kscreen-doctor`, its backend, then lists only the session's own screen).
 **The Cast route keeps its stream as published** (row 888, continuation 3): one switch in the session, off, writes no mark into a Cast Throw until the Cast route's own row proves one; its encoder is never given a packing (row C1: a Cast Throw in side by side to the package's fake Cast device carries no frame packing SEI).
@@ -175,10 +180,11 @@ The Throw page (`kcmshell6 kcm_sparkystereo_throw`, Plasma's Qt Quick style) run
 
 KPipeWire +stereo3d21 is made from the published +stereo3d20 by the build repository's `headset-stream-1034/next-source.sh` (`SOURCE=kpipewire NEXT=21`) and built by its `build.sh`: the Lean Code stages, the link gate against Debian testing, deb-multimedia and the edition's published tree, and the build record.
 Its exported symbols against +stereo3d20: none removed, four added (`setFramePacking`, `canWriteFramePacking`, `FramePacking::isValid`, `framePacking`), the sonames unchanged, no data member or virtual function added to a public class, so nothing built against +stereo3d20 needs a rebuild.
-sparky-stereo-throw 0.4.0 is built by its recipe's `build-in-container.sh` on a builder image with the recipe's build dependencies and the Lean Code stages' own (`gcc node-acorn nodejs perl python3-yaml`, which `lean/debian_prepare.py` adds), with KPipeWire +stereo3d21 offered to the link gate as a sibling (`EXTRA`) and the published 0.3.0 as its predecessor (`PREVIOUS`); its own tests pass (2 of 2) and its `Depends` gain `libkpipewirerecord6 (>= 6.7.4-1+stereo3d21)` from the symbols file.
+sparky-stereo-throw 0.4.1 is built by its recipe's `build-in-container.sh` on a builder image with the recipe's build dependencies and the Lean Code stages' own (`gcc node-acorn nodejs perl python3-yaml`, which `lean/debian_prepare.py` adds), with KPipeWire +stereo3d21 offered to the link gate as a sibling (`EXTRA`) and the published 0.3.0 as its predecessor (`PREVIOUS`); its own tests pass (2 of 2) and its `Depends` gain `libkpipewirerecord6 (>= 6.7.4-1+stereo3d21)` from the symbols file.
 Staged as source closures: each `.dsc` with every file it names, the buildinfo, the changes and the build record, with `SHA256SUMS`; against the published generations the only files that left or arrived are the debug files under `/usr/lib/debug/.build-id/`, whose names are the rebuilt binaries' new build IDs.
-Installed: `apt-get -s` of a fresh Debian testing machine with the edition's published tree lists 779 `Inst` lines and no `Remv`; on a machine with the published Throw and KPipeWire the upgrade is eight `Inst` lines (KPipeWire's six packages, its development files' companion, the Throw) and no `Remv` once the development files go with the rest.
-The rows then run on that installed image with nothing laid over it (`ROWS=installed`): 63 of 63 with libx264 and 63 of 63 with NVENC (30 asked: 29.985 to 30.011 and 29.785 to 29.999 a second), the page's rows 14 of 14 on a second run after the keyboard trap below, and the rows of their own (M2, M2b, M3, U1, F1, C1, U2, Q13) all passing.
+Installed: `apt-get -s` of a fresh Debian testing machine with the edition's published tree lists 781 `Inst` lines and no `Remv`; on a machine with the published Throw and KPipeWire the upgrade is eight `Inst` lines (KPipeWire's six packages, its development files' companion, the Throw) and no `Remv` once the development files go with the rest.
+Run the same scenario from the build and from the installed packages with nothing laid over them (`ROWS=installed`).
+The following table records the earlier 0.4.0 runs. For the additional checks in 0.4.1 see [the updated rig](../scripts/dlna-hostile-rig/README.md#checking-the-queue-and-the-page).
 
 Results on 2026-12-18, every green with KWin's permission checks on (the page's rows turn the protocol checks off for KWin's fake input), red first on the build without the change:
 
@@ -222,11 +228,21 @@ Results on 2026-12-18, every green with KWin's permission checks on (the page's 
   The replacement daemon was outside the shell's job list.
   Stop it before stopping KWin and include teardown in the log check.
 - Repeating the installed tests exposed 4,195,824 bytes queued in P2 with libx264 and 4,204,380 in A1 with NVENC.
-  Both exceed the 4,194,304-byte limit even though earlier runs passed.
-  Compare the daemon's unread byte counts with the limit and trace the write from `Streamer::writePacket` to the muxer's callback.
-  The check uses the input packet size before the transport stream is made, while the callback queues the resulting bytes.
-  The bound still needs verification at the point of writing.
-  Keep these failures in the results until the limit holds for the complete output.
+  Tracing the write from `Streamer::writePacket` showed that the input still fitted, but the transport headers and padding added by the muxer took it past 4,194,304.
+  Collect each complete muxed packet through the flush, compare its final size with the remaining room across all sockets and update the peak immediately after writing.
+  On overflow use the existing reader watch and drop the whole packet.
+  The loopback test starts with space for exactly 65,563 input bytes and checks that neither transport format adds a partial packet.
+- A working stream stopped when four idle connections arrived.
+  The server evicted the oldest socket, which could be the reader.
+  Skip that socket when choosing the oldest idle connection to close.
+  A2 checks the live GET and each idle connection from the receiving kernel.
+- A television that could never start a Throw offered no reason in the list, and the explanation of which modes take surround sound could contradict the saved sound.
+  The list hid the refusal until an attempted Throw, and the text always described Automatic.
+  Show the reason before the first action and derive the explanation from the saved choice.
+  Compare the accessible tree before and after a daemon restart in Q15 and Q17.
+- When discovery failed the header still promised devices would appear.
+  The empty state ignored the search error.
+  Check Q13 and Q19 with discovery unavailable and show the recovery action alone in that state.
 
 - **Symptom:** a Throw fails at once; the daemon says "KWin could not make the network screen for …: Unsupported compositing type".
   **Cause:** `kwin_wayland --virtual` draws with OpenGL only on a GPU's render node; without one it falls back to QPainter, and the screencast refuses every network screen.
@@ -422,10 +438,11 @@ Results on 2026-12-18, every green with KWin's permission checks on (the page's 
   **Cause:** the page did not answer the accessibility call in time, right after going back to the list, on a machine loaded by other work; the call raises, and the rows after it never ran.
   **Fix:** run the page's rows again on the same scenario file; not yet measured: a press that gets no answer is looked for again after two seconds and pressed again only while its button is still shown.
   **How found:** the scenario's traceback in the run's console.
-- **Symptom:** row Q12 failed in one of the three final page runs that reached it: the accessibility tree said the Throw button had the keyboard's focus, and Space started no Throw (the daemon's log shows none).
-  **Cause:** not proven; the likely one is that the focus the tree reports lags the keys under load, so one Tab more had already moved the focus past the button.
-  **Fix:** run the page's rows again; not yet measured: read the focus again after a pause before pressing Space, and step back with Shift+Tab when it moved.
-  **How found:** the daemon's log of that run, which has no Throw to that set at all.
+- Q12 sometimes reached the Throw button with Tab but the expected daemon logged no Throw after Space.
+  In a reproduction the test ran `list` before the replacement daemon owned its bus name, activating another daemon.
+  The session bus log identified the calling PID and the intended daemon reported the name taken.
+  Ask the bus for the owner PID first, without activating the service, and require the new PID before making a CLI call (Q9a).
+  This explains why the log could miss the action. It cannot establish where every earlier key event went.
 - **Symptom:** row P4 failed on one run of two: after a pause the largest step between two arrival time stamps of the 192-byte form was 39.76 s.
   **Cause:** the stamps wrap at 2^30 ticks of 27 MHz (39.77 s), so the step was a stamp 4 ms before the one written before it; the skip over the pause was worked out from the pictures' times, which arrive earlier than they are written by a varying amount.
   **Fix:** the first write after a pause is stamped one frame after the last write before it, from the clock the stamps come from; the stamps then only go forward.
@@ -442,10 +459,10 @@ Results on 2026-12-18, every green with KWin's permission checks on (the page's 
   **Cause:** a package build of four processors ran on the same machine during that row.
   **Fix:** no build while a final run runs.
   **How found:** the build's start and end times against the row's.
-- **Symptom:** row B5 found no line of its goodbye in the daemon's log.
-  **Cause:** row B4's thousand goodbyes had used that kind's 256 lines.
-  **Fix:** B5 reads the order from the clocks: the fixture's send time against the stream server's start.
-  **How found:** the budget's last line, then no line for B5.
+- After a flood the next set's goodbye could vanish from the log.
+  The counters lasted until the daemon exited, so B4 could use the whole allowance for B5.
+  Keep the two counters with the set only for its current Throw.
+  B6 exhausts one allowance, checks another set and then starts another Throw to the first set.
 - **Symptom:** row B5's goodbyes were never sent.
   **Cause:** a command name with an attempt number did not parse to a set, and the exception ended the fixture's command thread without a word.
   **Fix:** the number first, and each command in its own `try`, its error recorded.

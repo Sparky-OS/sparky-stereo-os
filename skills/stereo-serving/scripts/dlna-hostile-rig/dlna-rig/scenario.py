@@ -628,6 +628,10 @@ def main():
     if ROWSET == 'overlap':
         overlap_rows()
         return verdict()
+    if ROWSET == 'server':
+        time.sleep(10)
+        server_rows()
+        return verdict()
     if ROWSET == 'stream':
         stream_rows()
         return verdict()
@@ -694,7 +698,7 @@ def main():
         (False, True), (ID['big-desc'] in devs, ID['big-desc'] in dl and '256 KiB' in dl), start)
     bs = devs.get(ID['big-soap'], {})
     row('H8', 'a well-formed GetProtocolInfo answer of about 300 KiB: refused over the 256 KiB cap (continuation 3); the set listed with that said, '
-        'not thrown to', (True, True, True), (bool(bs), '256 KiB' in (bs.get('sinkError') or ''), bool(bs.get('planError'))), start,
+        'not thrown to', (True, True, True), (bool(bs), '256 KiB' in (bs.get('sinkError') or ''), 'this computer’s limit of 256 KiB' in bs.get('planError', '')), start,
         json.dumps({'sinkError': bs.get('sinkError')}))
     ms = devs.get(ID['many-sink'], {})
     st_ms = {}
@@ -737,7 +741,7 @@ def main():
              'cannot be thrown to is said, with the sound', (True,),
              [lambda dv: 'lists only sounds a Throw cannot carry in MPEG-TS: LPCM' in (dv.get('planError') or '')])
     k10 = ('The Throw to Fixture chosen-codec cannot start as chosen: a television is thrown to in H.264 only, not in HEVC. '
-           'Choose H.264 on its page.')
+           'Open Details and select Use H.264.')
     sink_row('K10', 'chosen-codec', "the person's codec HEVC (Codec=hevc) for a television: told in the whole sentence, the codec named "
              '(continuation 3, compared word for word); no container or sound shown', (k10, '', ''),
              [lambda dv: dv.get('planError'), lambda dv: dv.get('container'), lambda dv: dv.get('soundId')])
@@ -821,13 +825,13 @@ def main():
     rc, said3 = throw(ID['sink-wildcard'], 20)
     d1, d2, d3 = (status(ID[k]).get('detail', '') for k in ('stop-refuses', 'unreachable', 'sink-wildcard'))
     row('E1', 'a set that refuses the first Stop with fault 501: the Throw does not start, and the set\'s own words are told',
-        (True,), ('refused to stop what it was playing: Action Failed (UPnP error 501). The Throw has not started.' in d1,), start, d1)
+        (True,), ('refused to stop what it was playing: Action Failed (error 501). The Throw has not started.' in d1,), start, d1)
     # the daemon's own words: "could not be reached" (the system's reason may follow, "Connection refused" for a closed port),
     # never the words it uses for a set's own refusal ("refused to ...", "refused the ...")
     row('E2', 'a set whose AVTransport cannot be reached: told as not reached, not as a refusal by the set', (True, False),
         ('could not be reached' in d2, 'refused to' in d2 or 'refused the' in d2), start, d2)
     row('K2b', 'the wildcard set refuses the stream with fault 714: its own words are told', (True,),
-        ('refused the stream: Illegal MIME-type (UPnP error 714)' in d3,), start, d3)
+        ('refused the stream: Illegal MIME-type (error 714)' in d3,), start, d3)
 
     # E4 to E9: the other ways a Throw to a television fails, each with its own sentence (continuation 2, step 4); the
     # two that take long (never-fetches 20 s, closes 8 s of playing) run beside the others
@@ -842,11 +846,11 @@ def main():
     s4, s5, s6, s9 = (status(ID[k]) for k in ('play-refuses', 'avt-silent', 'avt-garbage', 'chosen-mode'))
     d4, d5, d6, d9 = (s.get('detail', '') for s in (s4, s5, s6, s9))
     row('E4', 'a set that refuses Play with fault 501: the Throw ends with its own words', ('failed', True),
-        (s4.get('state'), 'refused to play the stream: Action Failed (UPnP error 501)' in d4), start, d4)
+        (s4.get('state'), 'refused to play the stream: Action Failed (error 501)' in d4), start, d4)
     row('E5', 'a set that never answers SetAVTransportURI: told as not answered within the 10 s total time, not as a refusal', ('failed', True, False),
-        (s5.get('state'), 'did not answer the SetAVTransportURI request within 10 seconds' in d5, 'refused' in d5), start, d5)
+        (s5.get('state'), 'did not answer within 10 seconds' in d5, 'refused' in d5), start, d5)
     row('E6', 'a set that answers SetAVTransportURI with a body that is not SOAP: told as not answering as a television does', ('failed', True),
-        (s6.get('state'), 'did not answer the SetAVTransportURI request as a television does' in d6), start, d6)
+        (s6.get('state'), 'because the reply was not in the expected format' in d6), start, d6)
     row('E9', "a Throw to the set whose chosen mode (3840x2160 at 30) it does not list: refused in the whole sentence, word for word, the mode "
         'not replaced, nothing fetched', ('failed', k9, False), (s9.get('state'), d9, bool(records('chosen-mode-http'))), start, d9)
     wait_for(lambda: all(status(ID[k]).get('state') in ('failed', 'stopped') for k in ('never-fetches', 'closes')),
@@ -888,7 +892,7 @@ def main():
         json.dump({'never-plays': np1, 'never-plays-sound': np2, 'sound before': before, 'sound after': after}, f, indent=1)
     row('E3', 'a set that never plays: its own sentence (did not start playing within 60 seconds, what it said), no "at 0.0 s"; the sound is '
         'recorded as failed only for the set whose words name it (AAC), so only its next sound changes',
-        (True, False, True, True, True), ('did not start playing within 60 seconds' in np1.get('detail', ''), 'at 0.0 s' in np1.get('detail', ''),
+        (True, False, True, True, True), ('did not start playing within 60 seconds' in np1.get('detail', '') and 'TRANSITIONING' not in np1.get('detail', ''), 'at 0.0 s' in np1.get('detail', ''),
                                           before['never-plays'] == after['never-plays'], before['never-plays-sound'] != after['never-plays-sound'],
                                           'did not start playing within 60 seconds' in np2.get('detail', '')), start,
         json.dumps({'detail': np1.get('detail'), 'detail-sound': np2.get('detail'), 'before': before, 'after': after}))
@@ -1057,7 +1061,7 @@ def unreadable_row():
     row('U1', "KWin's output device registry hidden from the daemon: the Throw to a television does not start as if the screen were 2D; "
         'it says the format cannot be read and why', (True, 'failed', True, True),
         ('hide-registry: hid the global kde_output_device_registry_v2' in dl, st.get('state'), 'cannot be read' in st.get('detail', ''),
-         'does not offer its output device registry' in st.get('detail', '')), start, st.get('detail', ''))
+         'does not provide screen information to Throw' in st.get('detail', '')), start, st.get('detail', ''))
     stop(RENDERER_ID)
 
 
@@ -1080,9 +1084,9 @@ def openh264_rows():
     time.sleep(6)
     st1 = status(RENDERER_ID)
     listed = name in screens()
-    m2 = ("This computer's video encoder for Software TV (FFmpeg's libopenh264) cannot write the 3D mark of side by side, left eye first, so "
-          "the television shows this screen flat. KWin keeps this format for this television's screen, so every later Throw to it will be "
-          "refused until the screen is set back to 2D: while this Throw runs, the screen is in Display Settings.")
+    m2 = ("This computer’s libopenh264 encoder cannot write the 3D mark of side by side, left eye first for Software TV. "
+          "Both eyes appear in one 2D picture. Open Display Settings now and set this screen to 2D before stopping. "
+          "Otherwise the next Throw to Software TV cannot start.")
     row('M2', 'libopenh264, which writes no mark: side by side set while throwing: the Throw goes on and warns at once, word for word, that '
         'the television shows the screen flat and that the next Throw will be refused until the screen is set back to 2D, which Display '
         'Settings can do while this Throw runs (the network screen is listed there)', ('throwing', True, 'throwing', m2, True),
@@ -1369,6 +1373,11 @@ def reader_rows():
         'from where they stopped: no step between two packets longer than 1 s (continuation 4, finding H)', ('throwing', True, True),
         (st.get('state'), packets > 1000, largest is not None and largest < 1.0), start,
         json.dumps({'packets': packets, 'largest arrival step s': largest}))
+    server_rows()
+
+
+def server_rows():
+    bound = 4 * 1024 * 1024
     # A1: a set that opens many connections and reads none (finding A)
     start = now()
     key = 'many-conns'
@@ -1385,6 +1394,8 @@ def reader_rows():
     time.sleep(2)
     http = (records(f'{key}-http') or [{}])[-1]
     held = held_bytes()
+    row('A2', 'four idle arrivals leave the active GET and the three newest idle sockets',
+        ['ESTABLISHED', 'CLOSE', 'ESTABLISHED', 'ESTABLISHED', 'ESTABLISHED'], http.get('live then idle'), start)
     grew = (mem1[0] - mem0[0]) if mem0[0] > 0 and mem1[0] > 0 else None
     idle = http.get('idle after 1.5 s', [])
     gets = http.get('gets after 2 s', [])
@@ -1395,6 +1406,28 @@ def reader_rows():
          grew is not None and grew < 16 * 1024), start,
         json.dumps({'idle': idle, 'gets after 2 s': gets, 'gets at the end': http.get('gets at the end'), 'held': held[-1] if held else None,
                     'grew KiB': grew, 'state': st.get('state'), 'detail': st.get('detail')})[:600])
+
+
+    start = now()
+    key = 'bye-flood'
+    throw(ID[key], 20)
+    offset = len(daemon_log())
+    for n in range(5):
+        ctl(f'byeflood-{n}-{key}')
+        if wait_for(lambda: 'further refusals of this kind are not logged: "heldbye"' in daemon_log()[offset:], 1, .1):
+            break
+    exhausted = 'further refusals of this kind are not logged: "heldbye"' in daemon_log()[offset:]
+    logged = []
+    for other in ('bye-early', key):
+        if other == key:
+            stop(ID[key])
+        throw(ID[other], 20)
+        i = len(daemon_log())
+        ctl(f'byebye-key-9-{other}')
+        logged.append(bool(wait_for(lambda: f'a goodbye for Fixture {other} while a Throw' in daemon_log()[i:], 3)))
+        stop(ID[other])
+    row('B6', 'after exhausting one budget another set and the next Throw each log their goodbye',
+        (True, [True, True]), (exhausted, logged), start)
 
 
 def entities_row():
@@ -1646,7 +1679,22 @@ def restart_daemon():
     wait_for(lambda: not os.path.exists(f'/proc/{pid}'), 15)
     with open(os.path.join(OUT, 'throwd.log'), 'ab') as f:
         p = subprocess.Popen(argv, env=env, stdout=f, stderr=subprocess.STDOUT, start_new_session=True)
-    up = wait_for(lambda: run(CLI, 'list', timeout=10)[0] == 0, 30, 1)
+    # A CLI list here can activate a second daemon before the intended
+    # replacement claims its name. Query the bus itself without activation.
+    from gi.repository import Gio, GLib
+    bus = Gio.bus_get_sync(Gio.BusType.SESSION)
+    def owns_name():
+        try:
+            reply = bus.call_sync('org.freedesktop.DBus', '/org/freedesktop/DBus', 'org.freedesktop.DBus',
+                                  'GetConnectionUnixProcessID', GLib.Variant('(s)', ('org.sparky.Throw',)),
+                                  GLib.VariantType.new('(u)'), Gio.DBusCallFlags.NO_AUTO_START, 2000, None)
+            return reply.unpack()[0] == p.pid
+        except GLib.Error:
+            return False
+    up = wait_for(owns_name, 15, .1)
+    row('Q9a', 'the restarted process owns the Throw bus name before any CLI call', True, bool(up), now())
+    if not up:
+        raise RuntimeError('the replacement daemon did not acquire its name')
     with open(os.path.join(OUT, 'daemon.pid'), 'w') as f:
         f.write(f'{p.pid}\n')
     log(f'page: the daemon (pid {pid}) stopped and started again as pid {p.pid}: answering {bool(up)}')
@@ -1679,6 +1727,9 @@ def page_rows():
         'and a Throw button named for it', (True, True, True), (listed, kind, 'Throw to Software TV' in named), start, pics['Q1'] or '')
     row('Q14', 'every button and choice the page shows has an accessible name (what a screen reader speaks)', (0, True),
         (len(unnamed), len(named) >= 8), start, json.dumps({'unnamed roles': unnamed, 'named': named[:40]}))
+    errors = [devices()[ID[key]]['planError'] for key in ('chosen-mode', 'chosen-codec', 'sink-mpeg2')]
+    row('Q15', 'the list shows the cause for all three unavailable televisions before a Throw',
+        [True]*3, [bool(msg) and page.has(msg) for msg in errors], start, json.dumps(errors))
     # Q2: the Throw, from the page
     start = now()
     pressed = page.press('Throw to Software TV')
@@ -1693,6 +1744,8 @@ def page_rows():
     wait_for(lambda: screen in screens(), 10)
     set_stereo(screen, 1)
     warned = page.wait_text('cannot write the 3D mark of side by side', 20)
+    row('Q16', 'the warning names the two eyes and offers Display Settings on the row', (True, True),
+        (page.has('Both eyes appear in one 2D picture'), 'Display Settings…' in page.texts()), start)
     pics['Q3'] = page.capture('Q3-warning')
     set_stereo(screen, 0)
     gone = wait_for(lambda: not page.has('cannot write the 3D mark of side by side'), 20, 1)
@@ -1723,7 +1776,8 @@ def page_rows():
     start = now()
     k9 = ('The Throw to Fixture chosen-mode cannot start as chosen: 3840x2160@30 is not a mode Fixture chosen-mode takes in H.264. '
           'Choose another mode on its page.')
-    page.press('Throw to Fixture chosen-mode')
+    # The row already explains the refusal and disables the invalid action.
+    throw(ID['chosen-mode'], 10)
     failed = wait_for(lambda: status(ID['chosen-mode']).get('state') == 'failed', 30, 1)
     shown = page.wait_text(k9, 15)
     pics['Q6'] = page.capture('Q6-failed')
@@ -1734,6 +1788,7 @@ def page_rows():
     k10 = 'a television is thrown to in H.264 only, not in HEVC'
     shown = page.wait_text(k10, 15)
     pics['Q7'] = page.capture('Q7-device-codec')
+    row('Q18', 'the explanation names the button that clears the codec', True, page.has('select Use H.264'), start)
     pressed = page.press('Use H.264')
     cleared = wait_for(lambda: not devices().get(ID['chosen-codec'], {}).get('planError') and
                        devices().get(ID['chosen-codec'], {}).get('choiceCodec') == '', 15, 1)
@@ -1761,6 +1816,9 @@ def page_rows():
     restart_daemon()
     after = wait_for(lambda: devices().get(ID['two-profiles']), 60, 1) or {}
     time.sleep(3)
+    row('Q17', 'the explanation follows the saved sound and belongs to a television', (True, False, False),
+        (page.has('With your settings, Fixture two-profiles gets 1920x1080@25 with Dolby Digital'),
+         page.has('Automatic takes the largest'), page.has('receiver behind it')), start)
     pics['Q9'] = page.capture('Q9-choice-kept')
     row('Q9', 'Dolby Digital chosen on the page with the keyboard (Tab to "Sound format:", then Down): kept for the set; after the daemon is '
         'stopped and started again the choice is still the set\'s, and Automatic mode follows it to the entry that holds it (1920x1080@25)',
@@ -1797,13 +1855,19 @@ def nosearch_rows():
     """Q13 (ROWSET nosearch): the daemon cannot search for televisions (scripts/page/no-gupnp.c preloaded): the page says so."""
     page = Page()
     start = now()
-    said = page.wait_text('Televisions on the network cannot be searched: GUPnP cannot watch the network interfaces', 30)
+    said = page.wait_text('This computer cannot search for televisions. Check your network connection and restart Throw.', 30)
+    row('Q19', 'no promise of discovery beside a failed search', False, page.has('appears here by itself'), start)
     pic = page.capture('Q13-cannot-search')
     row('Q13', 'the daemon cannot search for televisions: the page says so, with the reason', (True,), (said,), start, pic or '')
     page.close()
 
 
 def verdict():
+    if ROWSET in ('all', 'server'):
+        peaks = held_bytes()
+        row('A3', 'highest combined socket queue per Throw across the whole run, in bytes',
+            True, bool(peaks) and max(peaks) <= 4194304, now(), json.dumps({'peak': max(peaks, default=0), 'totals': peaks}))
+        log(f'peak queue {max(peaks, default=0)} bytes over {len(peaks)} Throws')
     passed = sum(1 for _, ok in results if ok)
     failed = [r for r, ok in results if not ok]
     log(f"VERDICT: {'PASS' if not failed else 'FAIL'} ({passed} of {len(results)} rows pass{'; failing: ' + ', '.join(failed) if failed else ''})")

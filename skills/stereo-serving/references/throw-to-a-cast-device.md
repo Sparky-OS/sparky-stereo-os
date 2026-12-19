@@ -212,6 +212,14 @@ Red: the same session with no Throw (the published set and KWin +66 only) fails 
 
 ## Traps
 
+- Cast and DLNA share a stream server.
+  Four idle connections could evict a live Cast reader because the oldest socket was closed first.
+  Keep the active GET when admitting an idle socket and verify the receiving kernel's socket states with [the server tests](../scripts/dlna-hostile-rig/README.md#checking-the-queue-and-the-page).
+  The Cast test C1 checks the original unmarked stream separately.
+- A CLI query made while restarting the daemon can activate a second copy.
+  Compare the bus activation log with the daemon log when a keyboard action appears to be missing.
+  Wait for the intended PID to own the bus name before asking for devices.
+
 - **Symptom (history, fixed in +stereo3d66):** a network output made by the v7 request without the split-eye flag offered no 3D formats and no eye swap in Display Settings, and its stream was one view.
   **Cause:** `BackendOutput::initializeVirtualOutput` gave such an output one 2D mode, `otherStereoFormats` false and no `VirtualStereo` capability (the capability, and the swap, were only on real DRM outputs, `drm_output.cpp`); `OutputScreenCastSource` drew each eye only for a split-eye display; `OutputConfigurationStore` took `otherStereoFormats` from the split-eye flag for every virtual output with an initial mode.
   KWin's own `test_virtual_output_properties` asserted it (`otherStereoFormats() == splitEye`).

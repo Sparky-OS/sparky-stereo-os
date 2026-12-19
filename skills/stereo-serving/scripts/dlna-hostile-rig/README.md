@@ -1,6 +1,6 @@
 # The DLNA Throw's container proof, with its hostile fixture
 
-The rig of [throw-to-a-dlna-renderer.md](../../references/throw-to-a-dlna-renderer.md#the-proof-in-containers), as the edition ran it on 2026-12-18.
+The rig of [throw-to-a-dlna-renderer.md](../../references/throw-to-a-dlna-renderer.md#the-proof-in-containers), as the edition ran it on 2026-12-19.
 It proves a daemon that throws a screen to a DLNA television (`sparky-stereo-throw`) and its page in System Settings.
 Its fixture can be aimed at any other program that reads renderers on a network.
 
@@ -89,3 +89,26 @@ dlna-rig/run.sh NAME green libx264 start recovery
 
 Compare the order of messages on the same connection by object ID, since two connections can use the same numbers.
 A discarded registry event followed by unknown device and mode events and an invalid new object ID is the signature described in the [DLNA reference](../../references/throw-to-a-dlna-renderer.md#traps).
+
+## Checking the queue and the page
+
+After `build.sh throw`, run `./queue.sh` with the same environment and image.
+It uses the Ninja commands for the daemon, linking a test main in place of the normal one, and opens only a loopback connection.
+For a build made elsewhere set THROW_BUILD and THROW_COPY to the build and source directories relative to `$RIG_SCRATCH/build2`.
+A 65,563-byte input fits exactly before muxing.
+Both the plain and timestamped streams must leave the original 4,128,741 bytes queued and notify the reader watch once.
+
+Use separate names and repeat with the installed image and `installed` in place of `green`.
+
+```sh
+dlna-rig/run.sh sockets green libx264 start server
+dlna-rig/run.sh restart green libopenh264 later page
+dlna-rig/run.sh search green libx264 start nosearch
+dlna-rig/run.sh failopen green h264_nvenc start remakefail
+```
+
+Read A2 from the receiver's socket states and B6 from the goodbye logs for the second set and the next Throw.
+A3 in both `server` and `all` reports the largest combined queue and records all the per-Throw peaks in rows.jsonl.
+The page checks the reason in the list, a way back to Display Settings, the saved sound, the Use H.264 action and the failed search (Q15 through Q19).
+Q9a must confirm the bus owner before a CLI query can auto-start a second process.
+F1 needs NVENC because the failure is injected when the encoder is remade after the card's conversion settles.

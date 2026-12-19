@@ -18,8 +18,15 @@ define=
 if grep -q maxWriteSize /throw/src/streamer.h; then define=-DHAVE_RESERVATION; fi
 grep " -c /throw/src/main.cpp" /tmp/build | sed "s@ -MD .*@ -I/throw/src -fno-access-control $define -c /test/queue.cpp -o /tmp/test.o@" | bash -e
 tail -1 /tmp/build | sed "s@src/CMakeFiles/sparky-stereo-throwd.dir/main.cpp.o@/tmp/test.o@;s@-o bin/sparky-stereo-throwd@-o /tmp/test@" | bash -e
-ffmpeg -v error -f lavfi -i testsrc2=size=640x360:rate=30 -frames:v 1 -c:v libx264 -preset ultrafast -threads 2 -f h264 /tmp/frame.h264
-if [ -n "$define" ]; then ffmpeg -v error -f lavfi -i testsrc2=size=640x360:rate=30 -frames:v 1 -c:v libx265 -preset ultrafast -x265-params pools=none:frame-threads=1:log-level=error -f hevc /tmp/frame.hevc; fi
+ffmpeg -v error -f lavfi -i testsrc2=size=640x360:rate=30 -frames:v 2 -c:v libx264 -preset ultrafast -threads 2 -x264-params aud=1:keyint=30:bframes=0 -f h264 /tmp/frame.h264
+if [ -n "$define" ]; then ffmpeg -v error -f lavfi -i testsrc2=size=640x360:rate=30 -frames:v 2 -c:v libx265 -preset ultrafast -x265-params pools=none:frame-threads=1:log-level=error:aud=1:keyint=30:bframes=0 -f hevc /tmp/frame.hevc; fi
+if [ -n "$define" ]; then
+    for f in /tmp/frame.h264 /tmp/frame.hevc; do
+        types=$(ffprobe -v error -select_streams v -show_entries frame=pict_type -of csv=p=0 "$f" | cut -c1 | tr -d "\n")
+        echo "$f access units $types"
+        test "$types" = IP
+    done
+fi
 /tmp/test
 if [ -z "$define" ]; then exit 0; fi
 for f in /tmp/receiver-*; do

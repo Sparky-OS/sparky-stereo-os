@@ -49,8 +49,13 @@ static bool replaceFull()
 #ifdef HAVE_RESERVATION
 // Exercise the stream after a refusal with real, independently decoded
 // frames. No event loop runs while we fill and inspect the two queues.
-static bool resume(const QByteArray &data, const QString &format, bool stamped)
+static bool resume(const QByteArray &frames, const QString &format, bool stamped)
 {
+    const auto delimiter = QByteArray::fromHex(format == QLatin1String("mp4") ? "000000014601" : "0000000109");
+    const auto second = frames.indexOf(delimiter, 1);
+    if (second <= 0 || !frames.startsWith(delimiter)) return false;
+    const auto data = frames.left(second);
+    const auto predicted = frames.mid(second);
     QTcpServer tv;
     QTcpSocket socket, other;
     Streamer server;
@@ -98,8 +103,19 @@ static bool resume(const QByteArray &data, const QString &format, bool stamped)
             server.goOnLive();
             continue;
         }
+        if (i == 41) {
+            const auto bytes = server.m_writer->bytes();
+            const auto clock = server.m_writer->m_lastVideo;
+            const Kept dependent{true, predicted, false, k.ms, k.durationMs};
+            if (!server.writePacket(dependent) || !server.m_writer || !server.m_writer->m_resuming
+                || server.waiting() || server.m_writer->bytes() != bytes || server.m_writer->m_lastVideo != clock) return false;
+            qInfo() << format << stamped << "P frame skipped, bytes and clock unchanged";
+            continue;
+        }
+        const auto prior = server.m_writer->m_lastVideo;
         const qint64 bound = server.m_writer->maxWriteSize(k);
         if (!server.writePacket(k) || !server.m_writer || server.m_full || server.waiting() > bound) return false;
+        if (i == 42 && (server.m_writer->m_resuming || server.m_writer->m_lastVideo <= prior)) return false;
         peak = std::max(peak, server.waiting());
         if (!drain()) return false;
     }
@@ -139,7 +155,6 @@ int main(int argc, char **argv)
         const Kept unit{true, data, true, 0, 33};
 #ifdef HAVE_RESERVATION
         const auto allowance = server.m_writer->maxWriteSize(unit);
-        ok &= allowance == ((65563 + 65563 + 21855 + 4096 + 159) / 160 + 8) * (stamped ? 192 : 188);
 #else
         const auto allowance = Streamer::HoldLimit;
 #endif

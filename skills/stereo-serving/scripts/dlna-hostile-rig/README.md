@@ -20,7 +20,7 @@ Its fixture can be aimed at any other program that reads renderers on a network.
 | `eyes.py` | Names a decoded frame's halves by colour (the swap and packing rows). |
 | `fail-open.c`, `hide-registry.c`, `page/no-gupnp.c` | Preloads: the next video encoder open fails while a marker file exists (the failed-remake row); KWin's output device registry hidden from the daemon (the unreadable-format row); GUPnP's context manager refused (the page's row of televisions that cannot be searched). |
 | `page/fakeinput.c`, `page/fake-input.xml` | KWin's fake input client of the proof-rig skill, for the page's keyboard rows. |
-| `consumers/` | The other programs on the same KPipeWire: KRdp's server with a FreeRDP client, and Spectacle, against a picture that changes every 300 ms, each frame an encoder accepts traced (`trace.c`), the client's picture sampled; `image.sh` makes one image per KPipeWire generation, `run.sh` one run, `verify.py` its checks. |
+| `consumers/` | The other programs on the same KPipeWire: KRdp's server with a FreeRDP client, and Spectacle, against a picture that changes every 300 ms, each frame an encoder accepts traced (`trace.c`), the client's picture sampled; `image.sh` makes one image per KPipeWire generation, `run.sh` one run, `verify.py` its checks, `series.sh` a series with each run alone on the card. |
 | `twoenc/` | The two-encodes harness (grown from KPipeWire's `HeadlessTest.cpp`, Aleix Pol Gonzalez), its build, `compare.py` (an encoder's decisions compared, never its slices) and the row sets `twoenc`, `remake` and `resize`. |
 
 ## What you need
@@ -47,7 +47,7 @@ ln -s kpw-install "$RIG_SCRATCH/build2/kpw-install-swapred"
 # 3. the rows: every row, NET later (the daemon starts with no network, row N0), libx264, then NVENC
 dlna-rig/run.sh NAME green libx264 later all
 dlna-rig/run.sh NAME green h264_nvenc later all
-# one row set: stream, unreadable, openh264, remakefail, cast, sound, c4 (the fourth round's new rows), twoenc, remake
+# one row set: stream, unreadable, openh264, remakefail, rotate, rotatefail, cast, sound, c4 (the fourth round's new rows), twoenc, remake
 dlna-rig/run.sh NAME green libx264 start c4
 # the page's rows (the image needs the page's packages; rig-image.sh puts them in)
 dlna-rig/run.sh NAME green libopenh264 later page
@@ -155,21 +155,40 @@ Sample the host's processor pressure once a second while they run (`/proc/pressu
 
 A KPipeWire successor changes every program that records the screen, so it runs with them before any machine gets it, each run on the published generation as the control.
 `consumers/image.sh` makes an image from the rig image with KRdp's server, Spectacle, FreeRDP's X11 client, Xvfb and gdb; give it the KPipeWire packages under test (`KPIPEWIRE_DIR`) and a KRdp package (`KRDP_DEB`) to install over what the image has, and a folder of debug packages (`DEBUG_DIR`) for a readable backtrace.
-`consumers/run.sh` runs one of three cases in a container with the NVIDIA card, bounded by `timeout`, its UTC window and the load before it kept; it needs the fake input client of `build.sh tools` (Spectacle's recording starts on a key).
+Without `KPIPEWIRE_DIR` the image keeps the rig image's KPipeWire (the published generation).
+`consumers/run.sh` runs one case in a container with the NVIDIA card, bounded by `timeout`; it needs the fake input client of `build.sh tools` (Spectacle's recording starts on a key), or another named by `FAKEINPUT`.
 
 ```sh
-EDITION_REPO=/path/to/published-tree FROM=dlna-rig:1 TAG=dlna-rig-consumers:20 KRDP_DEB=/path/to/krdp.deb consumers/image.sh
-EDITION_REPO=/path/to/published-tree FROM=dlna-rig:1 TAG=dlna-rig-consumers:22 KRDP_DEB=/path/to/krdp.deb KPIPEWIRE_DIR=/path/to/kpipewire-debs consumers/image.sh
+# the published generation (the rig image's KPipeWire), with debug packages; RIG_DIR takes the container's id
+EDITION_REPO=/path/to/published-tree FROM=dlna-rig:1 TAG=dlna-rig-consumers:20 KRDP_DEB=/path/to/krdp.deb \
+  DEBUG_DIR=/path/to/dbgsym-debs HTTPS_ONLY_APT=/path/to/https-only-apt.sh RIG_DIR=/path/to/evidence consumers/image.sh
+# the generation under test
+EDITION_REPO=/path/to/published-tree FROM=dlna-rig:1 TAG=dlna-rig-consumers:22 KRDP_DEB=/path/to/krdp.deb \
+  KPIPEWIRE_DIR=/path/to/kpipewire-debs RIG_DIR=/path/to/evidence consumers/image.sh
 # KRdp and a FreeRDP client with libx264: 58 s moving, 60 s still, 6 s moving again
 IMAGE=dlna-rig-consumers:22 consumers/run.sh rdp22 rdp
-# KRdp with NVENC until its encoder is remade, then 8 s more; run it alone on the card, several times on each generation
+# KRdp with NVENC until its encoder is remade, then 8 s more; alone on the card, several times on each generation
 IMAGE=dlna-rig-consumers:20 consumers/run.sh remake20-1 remake
-# the same under gdb in the container: the backtrace is in krdp.log, no core file reaches the host
+# the same with the card's conversion on the processor, so the encoder is never remade (20 s)
+IMAGE=dlna-rig-consumers:20 consumers/run.sh noremake20-1 noremake
+# the size path: after the remake (none with CONVERSION=processor) the screen is turned and turned back, 8 s each
+IMAGE=dlna-rig-consumers:22 consumers/run.sh resize22-1 resize
+IMAGE=dlna-rig-consumers:22 CONVERSION=processor consumers/run.sh resize22p-1 resize
+# any NVENC case under gdb in the container: the backtrace is in krdp.log, no core file reaches the host
 IMAGE=dlna-rig-consumers:20 GDB=1 consumers/run.sh remakegdb20 remake
 # Spectacle records ten seconds with libx264
 IMAGE=dlna-rig-consumers:22 consumers/run.sh spec22 spectacle
+# a series, each run alone on the card for its whole length (lines: NAME IMAGE KIND [VAR=VALUE...])
+printf '%s\n' 'remake20-1 dlna-rig-consumers:20 remake' 'resize22p-1 dlna-rig-consumers:22 resize CONVERSION=processor' > list
+RIG_DIR=/path/to/evidence consumers/series.sh list
 ```
 
-Read each run in `$RIG_DIR/consumers/NAME`: `driver` ends with the checks and a verdict line; `krdp.log` has every accepted frame (`FRAME <time> <codec> <width> <height>`) and KPipeWire's own lines; `times` has the marks; `packages` names what ran.
+KRdp has no channel by which the client asks for another size (no Display Control), so `resize` changes the size where a person does: it turns the screen KRdp streams (`kscreen-doctor output.Virtual-0.rotation.left`, then `.none`), and each turn changes the stream's size (1280x720 to 720x1280 and back); the run checks that KPipeWire's log says "Source size changed" twice.
+
+Read each run in `$RIG_DIR/consumers/NAME`: `window` has the UTC start and end, the load and the card's encoder sessions before; `card-before` and `card-after` the card's encoder sessions and the programs computing on it (where `nvidia-smi` is on the host); `scripts.sha256` the sums of the scripts and the fake input client that ran; `driver` ends with the checks and a verdict line; `krdp.log` has every accepted frame (`FRAME <time> <codec> <width> <height>`) and KPipeWire's own lines; `times` has the marks; `packages` names what ran.
+What is missing is said in words with a non-zero exit, before anything runs: a fake input client that is not there (exit 2), a run kind the script does not know (exit 2), a program or a package the image lacks (exit 3, naming them and `image.sh`).
 A still desktop gives no accepted frame without a constant rate (one repeat about 100 ms after the last new picture, then nothing), so the still minute is printed as measured and only the client's picture is judged.
-A remake run counts only when nothing else ran on the card: two runs that overlap share the card and its encoder sessions.
+A run that judges a crash counts only when nothing else ran on the card for its whole length, not only at its start: `consumers/series.sh` waits until the card has been quiet for 20 s, reads it every second during the run (`card-during.csv`, each computing program tagged `ours` or `OTHER`), and runs it again when another program came onto the card; two runs that overlap share the card and its encoder sessions.
+A cause is named only after the run that takes it away alone: build the library once more with that one change left out (or put in), run it beside the others, and name the change whose absence alone brings the failure back.
+In row 888, KPipeWire +stereo3d22 was built five times, once whole and once with each of its four changes left out: only the build without r888-0002 died at the remake (3 of 3); with r888-0006 added and then left out, only its absence brought the death back after a size change (3 of 3).
+A run that names a cause is then read against the upstream trackers for the same signature (here NVIDIA's developer forum, topic 269974: the same `libnvcuvid.so.1` thread and offsets, the same order of opening and closing).

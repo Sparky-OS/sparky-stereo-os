@@ -174,7 +174,7 @@ Every run counts, misses included, with the host's load at its start and the oth
 |---|---|---|---|---|
 | Round six: three libx264 runs, four NVENC, from the build and installed | 29.297 to 30.005, one miss: 27.380 (libx264, S3) | 25.002 to 25.042; 29.998 to 30.049 | 4.6 to 10.0 | the miss with three; the others with none to ten, all within |
 | Round seven, a first pass of the whole suite run many at a time | libx264 18.459 to 21.711 in every row; NVENC 22.670 to 30.005, five rows missed | libx264 22.621 and 22.370, both missed; NVENC 24.661 and 25.029, 29.016 and 29.998 | 26.7 to 35.6 | 11 to 16 |
-| Round seven, each full run alone: libx264 and NVENC, build and installed | 29.907 to 30.008 | 25.019 to 25.045; 30.007 to 30.034 | 6.7 to 7.6 | none |
+| Round seven, each full run alone on the card while its rate rows ran: libx264 and NVENC, build and installed | 29.907 to 30.008 | 25.019 to 25.045; 30.007 to 30.034 | 6.7 to 7.6 | none during rows S1 to R2; the build's NVENC run went on after R2 beside a package build and two queue tests on the processor |
 | Round seven, three libx264 runs of rows S1 to S5 alone | 29.982 to 30.012 | - | 8.9 to 17.0 | none |
 | The same three overlapped on purpose with an NVENC run each | libx264 27.741 to 29.953, five rows of 15 missed (27.741 to 28.416); the NVENC runs beside them 29.528 to 29.992 | - | 12.4 to 23.4 | one each |
 
@@ -229,8 +229,9 @@ Proved on 2026-12-19 with KRdp 6.7.4-1+stereo3d30, Spectacle and FreeRDP's X11 c
 
 | Run | +stereo3d20 (published) | +stereo3d22 |
 |---|---|---|
-| KRdp and a FreeRDP client, libx264, 58 s moving, 60 s still, 6 s moving again | the client's picture changed, stood still and changed again; 6.69 accepted frames a second while moving (each new picture, then one repeat about 100 ms later); no accepted frame from 0.5 s after the picture stopped until it moved again | the same: 6.67 a second while moving, the last repeat 101 ms after the last new picture, then none for the still minute |
+| KRdp and a FreeRDP client, libx264, 58 s moving, 60 s still, 6 s moving again | the client's picture changed, stood still and changed again; 6.67 accepted frames a second while moving (387 in 58.0 s: each new picture, then one repeat about 100 ms later); the last accepted frame 0.109 s before the still mark, 94 ms after the one before it; none from 2 s after the mark until 1 s before the picture moved again | the same, counted the same way: 6.67 a second (387 in 58.0 s); the last accepted frame 0.085 s before the still mark, 100 ms after the one before it; none in the still minute |
 | KRdp with NVENC, until the encoder is remade and 8 s more | five of five servers died 2.4 to 3.0 s after the remake ([trap](#traps)) | five of five lived, the client's picture still changing |
+| KRdp with NVENC and the processor's conversion (no remake), the screen turned 5 s in and back 8 s later, each run alone on the card | three of three servers died 5.1 to 5.8 s after the turn | three of three died the same way; with r888-0006 (+stereo3d23's series) three of three lived through both turns |
 | Spectacle, ten seconds recorded with libx264 | 10.374 s, both colours | 10.369 s, both colours |
 
 KRdp asks for no constant rate, so the repeat timer sends one repeat after each new picture and nothing during a still minute; the client keeps the last picture, and that is the same on both libraries.
@@ -251,14 +252,18 @@ KRdp asks for no constant rate, so the repeat timer sends one repeat after each 
   **How found:** Proved by testing both the live warning and the next saved-format refusal, then setting X11 variables only on the daemon.
 - **Symptom:** Proved in five runs of five, KRdp +stereo3d30 with NVENC on the published KPipeWire +stereo3d20 died (exit 139, SIGSEGV) 2.4 to 3.0 s after its log said "remaking the encoder", after 17 to 21 more frames, and its FreeRDP client lost the desktop.
   On +stereo3d22 the same run lived five times of five, with 59 to 64 frames in the 8.7 to 9.4 s after the remake and the client's picture still changing.
-  **Cause:** Proved by a backtrace, it is the fault of the daemon's trap further down this list ("the daemon died during a Throw with NVENC"): the server faulted on a worker thread of NVIDIA's `libnvcuvid.so.1` (driver 615.71.09), born before the remake, while KPipeWire's own threads waited; +stereo3d20's `remakeEncoder()` opens the new NVENC session before it destroys the old one.
+  **Cause:** Proved by a backtrace, it is the fault of the daemon's trap further down this list ("the daemon died during a Throw with NVENC"): the server faulted on a worker thread of NVIDIA's `libnvcuvid.so.1` (driver 615.71.09), born before the remake, while KPipeWire's own threads waited; +stereo3d20's `remakeEncoder()` opens the new NVENC session before it destroys the old one, so the process's first NVENC session is closed while a second is open.
+  That order is the use after free NVIDIA's developer forum reports in `libnvcuvid.so.1`'s background thread for drivers since 520.56.06 (topic 269974, "Regression with use after free linux drivers after 520.56.06 inside nvenc": the same four-frame stack, at +0x19fc1 to +0x1b031 by driver, ours +0x1b021 on 615.71.09; NVIDIA's bug 6610402 by a reporter's word there, its fix not released); `libnvidia-encode.so.1` loads that library, so an encoder that decodes nothing still has its thread.
   Read in KPipeWire's `encoder.cpp` and `pipewireproduce.cpp`, every process meets that remake once: its first NVENC encoder (H.264 or HEVC) opens while the card's conversion is still being prepared, so it converts on the processor, and it is made again at the next new picture once the conversion is settled.
   That holds on a warm compile cache too, since every process starts with the conversion unprepared; only streams that can be resized are remade (KRdp's and the Throw's, never Spectacle's recording).
   Read in KRdp +stereo3d30's `VideoStream.cpp`, the server makes a new encoded stream for each session and each change of mode, so the remake reaches the first NVENC stream of each server process: the first connection after the login, and the first after the server starts again (its unit restarts it after a crash, `Restart=on-abnormal`).
   A reconnect, a monitor added or a change of mode later in the same process finds the conversion settled and is not remade (read, not run).
-  **Fix:** r888-0002 in KPipeWire +stereo3d22 releases the old encoder first, as `restartEncoder()` and `recoverFilter()` already did; the rig's `consumers/` run `remake` keeps it as a regression check.
+  **Fix:** r888-0002 in KPipeWire +stereo3d22 releases the old encoder first, as `restartEncoder()` and `recoverFilter()` already did, and r888-0006 (+stereo3d23) does the same where a new size rebuilds the encoder (`reconfigureStream()`); the rig's `consumers/` runs `remake` and `resize` keep both as regression checks.
+  Not reached by either: two streams in one process, the first ending while the other runs (KRdp with two clients, a Throw to two televisions); the forum's workaround is one small NVENC session opened first and kept for the process's life.
   **How found:** One pair of runs first, which overlapped on the card; then five runs on each library, alternating, each alone on the card with no NVENC session there before it; then the same +stereo3d20 run with the server under gdb inside the container ([the consumers rig](../scripts/dlna-hostile-rig/README.md#the-other-programs-on-the-same-kpipewire), `GDB=1`), so no core file reached the host's crash handler.
   The card's conversion was prepared in 7.6 to 8.3 s in each fresh container, and the remake came at the next new picture after it.
+  In continuation 8 +stereo3d22 was built once whole and once with each of its four changes left out, three runs each, each alone on the card for its whole length: only the build without r888-0002 died (74 frames, 10.75 to 10.82 s after the first accepted frame, 2.7 to 3.6 s after the remake).
+  Every death in that round, after a remake or after a size change, came 10.7 to 10.9 s after the first accepted frame, whatever the frame count; a later rebuild that closed a second-opened encoder while a third was open lived, as the forum's account (only the first session) says.
 
 - **Symptom:** Proved in overlapping Throws, one sticks at Starting and every later one follows it.
   **Cause:** Proved by paired traces, the daemon discarded a registry with a device and mode still in flight. It missed their object IDs, rejected the next ID and continued submitting screens on the failed connection.
@@ -372,7 +377,7 @@ KRdp asks for no constant rate, so the repeat timer sends one repeat after each 
   **How found:** a run ended with exit 137.
 - **Symptom:** the daemon died during a Throw with NVENC, and later rows were answered by "KWin could not make the network screen …: no Wayland session (WAYLAND_DISPLAY)".
   **Cause:** two faults on top of each other.
-  The death: when the card's conversion for NVENC became ready during a live stream (10 to 25 s after the first open, on an empty compile cache), KPipeWire +stereo3d20's `remakeEncoder()` made the new encoder before it destroyed the old one, so the new NVENC session opened beside the old one on the process's one CUDA context, and a thread of the NVIDIA driver's video library born with the old session faulted (SIGSEGV in `libnvcuvid.so.1`).
+  The death: when the card's conversion for NVENC became ready during a live stream (10 to 25 s after the first open, on an empty compile cache), KPipeWire +stereo3d20's `remakeEncoder()` made the new encoder before it destroyed the old one, so the process's first NVENC session was closed while the new one was open on the process's one CUDA context, and the thread of the NVIDIA driver's video library born with that first session faulted (SIGSEGV in `libnvcuvid.so.1`; the use after free of the trap above).
   The hiding: the next D-Bus call started a second daemon by D-Bus activation, without the session's environment, and it answered the rows.
   **Fix:** KPipeWire releases the old encoder first, as its `restartEncoder()` and `recoverFilter()` already did (patch r888-0002); the rig watches the session's own daemon to the end and fails the run when it dies.
   **How found:** a run with NVENC: the daemon's log stopped right after "remaking the encoder", while KWin's screencast went unconnected five seconds later.
@@ -444,9 +449,9 @@ KRdp asks for no constant rate, so the repeat timer sends one repeat after each 
   **Fix:** never rebuild what a queued or running run reads; the run was stopped and run again.
   **How found:** the run's `installed.txt` checksum against both builds' checksums.
 - **Symptom:** no resize reached KPipeWire in the rig, by a mode change or by a size request (the resize path's order could not be measured).
-  **Cause:** the virtual output offers one mode, and KWin 6.7.4's screencast resizes a stream only when its source's texture changes size (`screencaststream.cpp:671`, `:685-694`), never on a consumer's request.
-  **Fix:** none in the rig yet; a window stream resized by a KWin script is the way left.
-  **How found:** three runs of the harness with `setRequestedSize` 4 s and 10 s in, on the published KPipeWire and on the round's, without one "Source size changed".
+  **Cause:** the virtual output offers one mode, and KWin 6.7.4's screencast resizes a stream only when its source's texture changes size (`screencaststream.cpp:671`, `:685-694`), never on a consumer's request; KRdp +stereo3d30 offers no Display Control channel, so its client cannot ask for another size either.
+  **Fix:** turn the output: `kscreen-doctor output.Virtual-0.rotation.left`, then `output.Virtual-0.rotation.none`; the texture becomes 720x1280 and 1280x720 again, and KPipeWire logs "Source size changed from QSize(1280, 720) to QSize(720, 1280) - rebuilding encoder", then the way back (the consumers rig's `resize` run, the DLNA rig's rows F5 and F6).
+  **How found:** three runs of the harness with `setRequestedSize` 4 s and 10 s in, on the published KPipeWire and on the round's, without one "Source size changed"; the first run with the output turned gave both lines.
 - **Symptom:** Read as a precaution, an early lookup could miss a private signal.
   **Cause:** Read in GLib's documentation, `g_signal_lookup` needs the type's class to exist.
   **Fix:** Read in the signal check, call `g_type_class_ref` first.
@@ -556,10 +561,11 @@ KRdp asks for no constant rate, so the repeat timer sends one repeat after each 
 - A real television (Daniel's Sonys: the main session's run in his window); a real Cast device paused, or falling behind.
 - Rows, columns and checkerboard in a stream (the interface answers them; no run set the screen to them).
 - As rows: the repeat search after 120 s, an alive from another address, a LOCATION on a foreign address, "cannot be asked to play", a request "not sent" (control URLs are refused when the set is read, so none reaches a call) and a location libsoup refuses (every location the daemon takes has passed Qt's URL check first).
-- The resize path's order (`reconfigureStream()` makes the new encoder before the old one is freed): the rig could not resize a live stream ([trap](#traps)); a window stream resized by a KWin script is the way left.
-  KRdp reaches it when a client asks for another size, so the same question stands for KRdp with NVENC.
+- A client's own size request to KRdp: KRdp +stereo3d30 offers no Display Control channel, so a session reaches the size path only when the screen it streams changes size (a mode, a rotation, a scale); the rig's turned output proves that path, not a client's request.
+- Two NVENC streams in one process, the first-opened one ending while the other runs (KRdp with two clients, a Throw to two televisions at once): NVIDIA's developer forum (topic 269974) reports the same fault for that order on drivers since 520.56.06, and closing the old encoder first inside one stream does not reach it; not run.
 - KRdp's remake on a person's machine: the rig forced NVENC; a session reaches it only where KPipeWire picks NVENC (VA-API is tried first), and a reconnect, a monitor added or a change of mode within one server process was read in the source, not run.
 - RenderingControl's volume from the page; the page's icons (Breeze's, named in the rig's settings, were not drawn there: every button carries its text and its accessible name).
+- The Throw's own rows for a size change (F5 `rotate`: the screen turned and back while throwing with NVENC; F6 `rotatefail`: the rebuilt encoder refused and the Throw ended with its reason): written in `scenario.py`, not run yet; they need the installed KPipeWire +stereo3d23 and Throw 0.4.4, not built yet.
 - A build without any prior downloads. The 0.4.3 build ran offline after preparing a builder and the signed archive indexes and packages.
 
 ## Credits

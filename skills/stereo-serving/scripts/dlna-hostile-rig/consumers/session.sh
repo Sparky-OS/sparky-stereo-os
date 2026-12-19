@@ -1,7 +1,8 @@
 #!/bin/bash
 # The person's session in the container: PipeWire, WirePlumber, KWin's virtual backend at 1280x720, a full-screen picture
 # that turns red and blue every 300 ms until /tmp/still exists, then the program under test (run.sh says which). Every frame
-# an encoder accepts is printed by trace.so ("FRAME <time> <codec> <width> <height>").
+# an encoder accepts is printed by trace.so ("FRAME <time> <codec> <width> <height>"). CONVERSION=processor (from run.sh)
+# has KPipeWire convert NVENC's pictures on the processor (KPIPEWIRE_NVENC_CONVERSION), so its encoder is never remade.
 set -eu
 cd /tmp/home
 export QT_MESSAGE_PATTERN='%{time yyyy-MM-ddThh:mm:ss.zzz}Z %{if-category}%{category}: %{endif}%{message}'
@@ -37,7 +38,8 @@ if [ "$1" = spectacle ]; then
   exit
 fi
 enc=libx264
-if [ "$1" = remake ]; then enc=h264_nvenc; fi
+case $1 in remake|noremake|resize) enc=h264_nvenc ;; esac
+if [ "$1" = noremake ] || [ "${CONVERSION:-}" = processor ]; then export KPIPEWIRE_NVENC_CONVERSION=processor; fi
 Xvfb :91 -screen 0 1280x720x24 -nolisten tcp >/out/xvfb.log 2>&1 &
 token=$(od -An -N12 -tx1 /dev/urandom | tr -d ' \n')
 openssl req -x509 -newkey rsa:2048 -nodes -subj /CN=localhost -addext subjectAltName=IP:127.0.0.1 -days 1 -keyout /tmp/local.key -out /tmp/local.crt >/dev/null 2>&1
@@ -77,6 +79,25 @@ ended() {
 if [ "$1" = remake ]; then
   for i in $(seq 1 50); do sleep 1; alive || break; grep -q 'remaking the encoder' /out/krdp.log && break; done
   mark_stage check_remake
+  sleep 8
+elif [ "$1" = noremake ]; then
+  # past the point where the published library died with the remake (74 accepted frames, about 10.7 s), with no remake
+  sleep 18
+elif [ "$1" = resize ]; then
+  # the screen KRdp streams is turned and turned back, as Display Settings turns it (KRdp has no channel by which the
+  # client asks a size): each turn changes the stream's size, and KPipeWire rebuilds its encoder for it
+  if [ "${KPIPEWIRE_NVENC_CONVERSION:-}" != processor ]; then
+    for i in $(seq 1 50); do sleep 1; alive || break; grep -q 'remaking the encoder' /out/krdp.log && break; done
+    mark_stage check_remake
+  fi
+  sleep 3
+  alive || ended
+  mark_stage turn
+  kscreen-doctor output.Virtual-0.rotation.left >> /out/kscreen.log 2>&1 || echo "kscreen-doctor rotation.left exit $?" >> /out/kscreen.log
+  sleep 8
+  alive || ended
+  mark_stage turn_back
+  kscreen-doctor output.Virtual-0.rotation.none >> /out/kscreen.log 2>&1 || echo "kscreen-doctor rotation.none exit $?" >> /out/kscreen.log
   sleep 8
 else
   sleep 58

@@ -25,7 +25,20 @@ else:
     events={k:float(v) for v,k in (line.split() for line in (p/'times').read_text().splitlines())}
     frames=[float(l.split()[1]) for l in log.splitlines() if l.startswith('FRAME ')]
     print('frames',len(frames),'client samples',len(colors),'remakes',log.count('remaking the encoder'))
-    if case=='remake':
+    if case in ('noremake','resize'):
+        sizes=[l.split('kpipewire_record_logging: ',1)[1] for l in log.splitlines() if 'Source size changed' in l]
+        for l in sizes: print('size line:',l)
+        print('last accepted frame',frames[-1] if frames else 'none','end mark',events.get('end'))
+        conv='processor' if 'converted on the processor' in log else 'card'
+        print('conversion:',conv,'remakes:',log.count('remaking the encoder'))
+        check('the encoder is h264_nvenc','h264_nvenc' in log)
+        if case=='noremake':
+            check('the picture is converted on the processor and the encoder is never remade',conv=='processor' and 'remaking the encoder' not in log)
+        else:
+            check('the stream changed size twice (turned and turned back)',len(sizes)==2,len(sizes))
+        check('the client changes colour 8 times or more in its last 25 samples',changes(colors[-25:])>=8)
+        check('the server accepted a frame in the last 2 s before the end mark',bool(frames) and frames[-1]>events['end']-2)
+    elif case=='remake':
         remake=[l for l in log.splitlines() if 'remaking the encoder' in l]
         print('remake line:',remake[0] if remake else 'none')
         print('last accepted frame',frames[-1] if frames else 'none','end mark',events.get('end'))

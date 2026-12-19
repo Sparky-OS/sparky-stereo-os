@@ -96,6 +96,8 @@ fi
 [ "${ROWSET:-all}" = unreadable ] && PRELOAD=/build2/hide-registry.so
 # row F1 (ROWSET remakefail, continuation 3): one video encoder open fails while the marker exists (scripts/fail-open.c)
 [ "${ROWSET:-all}" = remakefail ] && PRELOAD=/build2/fail-open.so
+# row F6 (ROWSET rotatefail, continuation 8): the same, for the encoder rebuilt when the network screen turns
+[ "${ROWSET:-all}" = rotatefail ] && PRELOAD=/build2/fail-open.so
 # the page's row Q13 (ROWSET nosearch, continuation 4): GUPnP's context manager cannot be made (scripts/page/no-gupnp.c)
 [ "${ROWSET:-all}" = nosearch ] && PRELOAD=/build2/no-gupnp.so
 export FAIL_OPEN_MARKER="$OUT/ctl/fail-next-video-open"

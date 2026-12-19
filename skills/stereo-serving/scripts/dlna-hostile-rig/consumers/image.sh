@@ -5,7 +5,8 @@
 # frames readable. The rig image's own sources are used: Debian testing and deb-multimedia (over HTTPS when HTTPS_ONLY_APT
 # is given) and the edition's published tree, mounted at /repo as rig-image.sh mounted it.
 # Usage: FROM=dlna-rig:1 TAG=dlna-rig-consumers:20 EDITION_REPO=DIR [KRDP_DEB=FILE] [KPIPEWIRE_DIR=DIR] [DEBUG_DIR=DIR]
-#        [HTTPS_ONLY_APT=FILE] [APT_OPTIONS='-o Acquire::ForceIPv4=true'] [RIG_PREFIX=dlna-rig] DOCKER_HOST=... image.sh
+#        [HTTPS_ONLY_APT=FILE] [APT_OPTIONS='-o Acquire::ForceIPv4=true'] [RIG_PREFIX=dlna-rig] [RIG_DIR=DIR] DOCKER_HOST=... image.sh
+# RIG_DIR, as for run.sh: the container's id goes to $RIG_DIR/.container-ids.
 set -euo pipefail
 : "${DOCKER_HOST:?the Docker socket}"
 FROM=${FROM:?the rig image}
@@ -32,5 +33,6 @@ dpkg-query -W krdp kde-spectacle libkpipewirerecord6 freerdp-x11 gdb
 apt-get clean
 rm -rf /var/lib/apt/lists/*' || RC=$?
 if [ "$RC" -eq 0 ]; then docker commit "$NAME" "$TAG" > /dev/null; fi
+[ -z "${RIG_DIR:-}" ] || docker inspect -f '{{.Id}}' "$NAME" >> "$RIG_DIR/.container-ids"
 docker rm "$NAME" > /dev/null
 exit "$RC"

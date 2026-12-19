@@ -39,9 +39,11 @@ network namespace of their own (tv.sh), so every address below is a different ho
       P4 the 192-byte form's arrival stamps across a pause; A1 one bound and at most four connections per Throw; L2 the
       list has room again; B4 a flood of goodbyes; B5 a goodbye before the stream starts; M2 (openh264) the running warning
       and its way back; the page (ROWSET page)
+  Continuation 8: F5 (ROWSET rotate) the network screen turned and turned back while the Throw runs; F6 (ROWSET rotatefail)
+      the encoder rebuilt for the turned screen cannot be made
 
 Usage: scenario.py OUT_DIR CLI red|green|nomark|red2|red3|swapred
-       (env ENCODER, NET, ROWSET all|n0|stream|unreadable|openh264|remakefail|cast|sound|c3|c4|page|nosearch, RIG_COMMIT)
+       (env ENCODER, NET, ROWSET all|n0|stream|unreadable|openh264|remakefail|rotate|rotatefail|cast|sound|c3|c4|page|nosearch, RIG_COMMIT)
 """
 import calendar
 import json
@@ -663,6 +665,12 @@ def main():
     if ROWSET == 'remakefail':
         remakefail_row()
         return verdict()
+    if ROWSET == 'rotate':
+        rotate_row()
+        return verdict()
+    if ROWSET == 'rotatefail':
+        rotatefail_row()
+        return verdict()
     if ROWSET == 'cast':
         cast_row()
         return verdict()
@@ -1258,6 +1266,72 @@ def remakefail_row():
         'picture could not be encoded, and the daemon lives on', ('throwing', True, 'failed', True, True),
         (st0.get('state'), 'fail-open: the open of the video encoder h264_nvenc fails on purpose' in dl, st.get('state'),
          'could not be encoded: Could not remake the video encoder' in st.get('detail', ''), alive), start, st.get('detail', ''))
+    stop(RENDERER_ID)
+
+
+def rotate_row():
+    """F5 (ROWSET rotate; continuation 8, settled 2): the network screen is turned and turned back while the Throw runs, as
+    Display Settings turns a screen (the network screen offers one mode, so a turn is the change of size a person can make
+    there): each turn changes the size of the stream KWin gives, and KPipeWire rebuilds the encoder for it
+    (reconfigureStream). With NVENC the turn comes 3 s after the remake of the settled conversion. The Throw goes on, or
+    ends saying why; the daemon lives."""
+    start = now()
+    name = f'Virtual-{RENDERER_ID}'
+    throw(RENDERER_ID)
+    st0 = status(RENDERER_ID)
+    wait_for(lambda: name in screens(), 10)
+    client = EyesClient(name)
+    remade = ENCODER != 'h264_nvenc' or bool(wait_for(lambda: 'remaking the encoder' in daemon_log(), 75, 1))
+    time.sleep(3)
+    turns = []
+    for value in ('left', 'none'):
+        t = time.time()
+        rc, o, e = run('kscreen-doctor', f'output.{name}.rotation.{value}')
+        log(f'kscreen-doctor {name} rotation {value}: rc {rc} {e.strip()[:160]}; issued {t:.3f}')
+        time.sleep(8)
+        turns.append([value, rc, status(RENDERER_ID).get('state'), memory()[0] > 0])
+    client.close()
+    dl = daemon_log()
+    sizes = [line[:200] for line in dl.splitlines() if 'Source size changed' in line]
+    st = status(RENDERER_ID)
+    alive = memory()[0] > 0
+    went_on = st.get('state') == 'throwing'
+    told = st.get('state') in ('failed', 'stopped') and bool(st.get('detail') or st.get('said'))
+    row('F5', 'the network screen turned and turned back while the Throw runs (3 s after the remake with NVENC): the stream changes '
+        'size twice, the Throw goes on or ends saying why, and the daemon lives',
+        ('throwing', True, 2, True, True), (st0.get('state'), remade, len(sizes), alive, went_on or told), start,
+        json.dumps({'turns': turns, 'sizes': sizes, 'state': st.get('state'), 'detail': st.get('detail', ''), 'said': st.get('said', '')}))
+    stop(RENDERER_ID)
+
+
+def rotatefail_row():
+    """F6 (ROWSET rotatefail; continuation 8, settled 2): the encoder KPipeWire rebuilds for the turned network screen cannot be
+    made (its open fails on purpose: scripts/fail-open.c, consumed by the next video encoder open once ctl/fail-next-video-open
+    exists, set after the remake of the settled conversion with NVENC): the Throw is told and ends, as F1 for the remake, and
+    the daemon lives; nothing waits for pictures from an encoder that is not there."""
+    start = now()
+    name = f'Virtual-{RENDERER_ID}'
+    throw(RENDERER_ID)
+    st0 = status(RENDERER_ID)
+    wait_for(lambda: name in screens(), 10)
+    client = EyesClient(name)
+    remade = ENCODER != 'h264_nvenc' or bool(wait_for(lambda: 'remaking the encoder' in daemon_log(), 75, 1))
+    time.sleep(3)
+    ctl('fail-next-video-open')
+    t = time.time()
+    rc, o, e = run('kscreen-doctor', f'output.{name}.rotation.left')
+    log(f'kscreen-doctor {name} rotation left: rc {rc} {e.strip()[:160]}; issued {t:.3f}')
+    ended = wait_for(lambda: status(RENDERER_ID).get('state') in ('failed', 'stopped') and time.time(), 45, 1)
+    client.close()
+    st = status(RENDERER_ID)
+    dl = daemon_log()
+    alive = memory()[0] > 0
+    row('F6', "the encoder rebuilt for the turned network screen cannot be made (its open fails on purpose): the Throw ends saying "
+        'the picture could not be encoded, and the daemon lives on', ('throwing', True, True, 'failed', True, True),
+        (st0.get('state'), remade, 'fail-open: the open of the video encoder' in dl and 'fails on purpose' in dl, st.get('state'),
+         'could not be encoded: Could not remake the video encoder' in st.get('detail', ''), alive), start,
+        json.dumps({'ended after turn (s)': round(ended - t, 2) if ended else None, 'state': st.get('state'), 'detail': st.get('detail', ''),
+                    'size lines': [line[:200] for line in dl.splitlines() if 'Source size changed' in line or 'Failed to' in line]}))
     stop(RENDERER_ID)
 
 

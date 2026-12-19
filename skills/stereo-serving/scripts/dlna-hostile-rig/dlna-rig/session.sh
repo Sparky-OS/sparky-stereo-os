@@ -114,6 +114,8 @@ case "$ROWSET" in
   nodesktop) GDBRUN_TRACE=(env -u WAYLAND_DISPLAY -u WAYLAND_SOCKET) ;;
   missingdisplay) GDBRUN_TRACE=(env WAYLAND_DISPLAY=missing-display) ;;
 esac
+# CONVERSION=processor (run.sh): NVENC's pictures converted on the processor, no remake
+if [ "${CONVERSION:-}" = processor ]; then export KPIPEWIRE_NVENC_CONVERSION=processor; fi
 LD_PRELOAD=$PRELOAD KPIPEWIRE_FORCE_ENCODER=${ENCODER:-libx264} QT_LOGGING_RULES="org.sparky.throw.debug=true;kpipewire_record_logging.debug=true" "${GDBRUN_TRACE[@]}" "${GDBRUN[@]}" "$DAEMON" >> "$OUT/throwd.log" 2>&1 &
 COPY=$!
 for i in $(seq 1 150); do dbus-send --session --print-reply --dest=org.freedesktop.DBus / org.freedesktop.DBus.NameHasOwner string:org.sparky.Throw 2> /dev/null | grep -q true && break; sleep 0.2; done
@@ -151,6 +153,20 @@ fi
 if [ "$ROWSET" = page ] && [ -n "$OWNER" ]; then
     kill "$OWNER" 2>/dev/null
     for i in $(seq 1 30); do kill -0 "$OWNER" 2>/dev/null || break; sleep .1; done
+elif [ -z "${GDB:-}" ] && kill -0 "$OWNER" 2> /dev/null; then
+    # the daemon is stopped as its unit stops it, SIGTERM, and must end within 10 s: a process that holds an NVENC session
+    # at its exit never ends (NVIDIA's video library waits for it in its own exit handler; row 888, continuation 8)
+    # this shell's own child stays a zombie until it is waited for, so its state is read, not kill -0
+    running() { [ -e "/proc/$OWNER" ] && [ "$(awk '{print $3}' "/proc/$OWNER/stat" 2> /dev/null)" != Z ]; }
+    kill -TERM "$OWNER"
+    for i in $(seq 1 100); do running || break; sleep .1; done
+    if running; then
+        echo "FAIL: the session's daemon (pid $OWNER) still ran 10 s after SIGTERM" >> "$OUT/session.txt"
+        RC=1
+    else
+        st=; [ "$OWNER" = "$COPY" ] && { st=0; wait "$OWNER" 2> /dev/null || st=$?; st=", exit $st"; }
+        echo "the session's daemon (pid $OWNER) ended within 10 s of SIGTERM$st" >> "$OUT/session.txt"
+    fi
 fi
 kill $(jobs -p) 2> /dev/null
 wait 2> /dev/null

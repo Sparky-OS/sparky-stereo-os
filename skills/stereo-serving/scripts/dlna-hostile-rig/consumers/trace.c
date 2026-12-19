@@ -11,7 +11,8 @@ int avcodec_send_frame(AVCodecContext *c, const AVFrame *frame) {
     if(frame && c->codec_type==AVMEDIA_TYPE_VIDEO && !rc){
         struct timespec now;
         clock_gettime(CLOCK_REALTIME,&now);
-        fprintf(stderr,"FRAME %ld.%09ld %s %d %d\n", now.tv_sec,now.tv_nsec,c->codec->name,c->width,c->height);
+        /* the last field names the encoder (its context), so two streams of one process can be told apart */
+        fprintf(stderr,"FRAME %ld.%09ld %s %d %d %p\n", now.tv_sec,now.tv_nsec,c->codec->name,c->width,c->height,(void*)c);
     }
     return rc;
 }

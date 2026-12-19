@@ -60,6 +60,9 @@ OUT, CLI, ROWS = sys.argv[1], sys.argv[2], sys.argv[3]
 ENCODER = os.environ.get('ENCODER', 'libx264')
 NET = os.environ.get('NET', 'start')
 ROWSET = os.environ.get('ROWSET', 'all')
+# CONVERSION=processor (run.sh): NVENC's pictures converted on the processor, so nothing is remade and a size change
+# rebuilds the process's first NVENC session (F5, F6)
+CONVERSION = os.environ.get('CONVERSION', '')
 RENDERER_ID = '8f0a1c2e-0888-4d1a-9e2f-00000000a888'
 RENDERER_NAME = 'Software TV'
 ROWS_DIR = os.path.join(OUT, 'rows')
@@ -1269,6 +1272,19 @@ def remakefail_row():
     stop(RENDERER_ID)
 
 
+def turn_moment():
+    """When F5 and F6 turn the screen: with NVENC 3 s after the remake of the settled conversion (the remake has closed the
+    process's first NVENC session alone, so the turn rebuilds a later one); with CONVERSION=processor 5 s after the
+    network screen appeared, nothing remade, so the turn rebuilds the process's first NVENC session (the order NVIDIA's
+    driver faults on when the old session is closed after the new one opened). Returns (the order held, its words)."""
+    if ENCODER == 'h264_nvenc' and CONVERSION == 'processor':
+        time.sleep(5)
+        return 'remaking the encoder' not in daemon_log(), "5 s in, NVENC on the processor's conversion, nothing remade"
+    remade = ENCODER != 'h264_nvenc' or bool(wait_for(lambda: 'remaking the encoder' in daemon_log(), 75, 1))
+    time.sleep(3)
+    return remade, '3 s after the remake with NVENC'
+
+
 def rotate_row():
     """F5 (ROWSET rotate; continuation 8, settled 2): the network screen is turned and turned back while the Throw runs, as
     Display Settings turns a screen (the network screen offers one mode, so a turn is the change of size a person can make
@@ -1281,8 +1297,7 @@ def rotate_row():
     st0 = status(RENDERER_ID)
     wait_for(lambda: name in screens(), 10)
     client = EyesClient(name)
-    remade = ENCODER != 'h264_nvenc' or bool(wait_for(lambda: 'remaking the encoder' in daemon_log(), 75, 1))
-    time.sleep(3)
+    remade, when = turn_moment()
     turns = []
     for value in ('left', 'none'):
         t = time.time()
@@ -1297,7 +1312,7 @@ def rotate_row():
     alive = memory()[0] > 0
     went_on = st.get('state') == 'throwing'
     told = st.get('state') in ('failed', 'stopped') and bool(st.get('detail') or st.get('said'))
-    row('F5', 'the network screen turned and turned back while the Throw runs (3 s after the remake with NVENC): the stream changes '
+    row('F5', f'the network screen turned and turned back while the Throw runs ({when}): the stream changes '
         'size twice, the Throw goes on or ends saying why, and the daemon lives',
         ('throwing', True, 2, True, True), (st0.get('state'), remade, len(sizes), alive, went_on or told), start,
         json.dumps({'turns': turns, 'sizes': sizes, 'state': st.get('state'), 'detail': st.get('detail', ''), 'said': st.get('said', '')}))
@@ -1315,8 +1330,7 @@ def rotatefail_row():
     st0 = status(RENDERER_ID)
     wait_for(lambda: name in screens(), 10)
     client = EyesClient(name)
-    remade = ENCODER != 'h264_nvenc' or bool(wait_for(lambda: 'remaking the encoder' in daemon_log(), 75, 1))
-    time.sleep(3)
+    remade, when = turn_moment()
     ctl('fail-next-video-open')
     t = time.time()
     rc, o, e = run('kscreen-doctor', f'output.{name}.rotation.left')
@@ -1326,8 +1340,8 @@ def rotatefail_row():
     st = status(RENDERER_ID)
     dl = daemon_log()
     alive = memory()[0] > 0
-    row('F6', "the encoder rebuilt for the turned network screen cannot be made (its open fails on purpose): the Throw ends saying "
-        'the picture could not be encoded, and the daemon lives on', ('throwing', True, True, 'failed', True, True),
+    row('F6', f"the encoder rebuilt for the turned network screen ({when}) cannot be made (its open fails on purpose): the Throw "
+        'ends saying the picture could not be encoded, and the daemon lives on', ('throwing', True, True, 'failed', True, True),
         (st0.get('state'), remade, 'fail-open: the open of the video encoder' in dl and 'fails on purpose' in dl, st.get('state'),
          'could not be encoded: Could not remake the video encoder' in st.get('detail', ''), alive), start,
         json.dumps({'ended after turn (s)': round(ended - t, 2) if ended else None, 'state': st.get('state'), 'detail': st.get('detail', ''),

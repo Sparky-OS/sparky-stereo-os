@@ -43,7 +43,12 @@ Every line below says whether it was read in the source, proved by a test or a s
 
 - The protocol's own text: "Invalid or unsupported properties fail the stream and create no output. The compositor must not silently substitute a mono view, a different pixel size or a different refresh", and "A client requiring these properties must not fall back to an older request when version 7 is unavailable. Closing the stream removes the output".
 - KWin names the output `Virtual-` plus the name, puts the description in its model, sets `networked`, checks that the mode it made has the asked size and refresh, and answers `failed` with "Virtual panel configuration could not be applied" otherwise (`ScreencastManager::streamVirtualPanel`).
-- The output lives as long as the client's stream object: a daemon that loses its Wayland connection loses the output, which is the removal a Throw's end needs.
+- The output lives as long as the client's stream object or the connection that owns it.
+  A fatal dispatch can leave the socket open and the screen in KWin.
+  On failure tell every pending and running Throw, destroy the proxies, call `wl_display_disconnect` and open a fresh connection for the next request.
+  Give screen creation a deadline that also covers the first sync with the compositor.
+  Cast and DLNA share this connection, so ending a television's Throw must leave its output registry listening.
+  The [paired traces and recovery tests](throw-to-a-dlna-renderer.md#traps) show how a discarded output announcement can leave the next Throw stuck at Starting.
 - `zkde_screencast` is a restricted interface: a client gets it only when its desktop file lists it (`X-KDE-Wayland-Interfaces`), as KRdp's does.
 - For a Cast device: the device's name in `name` (the `id` of its DNS-SD record, so a returning device is the same output and its saved placement comes back), its friendly name in `description`, the device table's mode, scale 1, millimetres 0, headset 0.
 

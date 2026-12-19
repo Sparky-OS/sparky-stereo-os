@@ -3,7 +3,7 @@
 **For** whoever builds or changes Throw to a DLNA television (the edition's `sparky-stereo-throw`, queue row 888), or writes any other program that reads a renderer on the local network: the design it follows, the recipe on GSSDP and GUPnP, the bounds every network reader needs, the eye swap rule with its measured frame, the software renderer and the hostile fixture, the container proof with its red and green rows (the page's own rows among them), the package and its installed proof, and the traps met, each with how it was found.
 
 **Check freshness first.**
-Written on 2026-12-18 from row 888, milestone 1 and its continuations 2 to 4: sparky-stereo-throw 0.4.0+lc1 and KPipeWire 6.7.4-1+stereo3d21+lc1, built by the build repository's recipes with their gates and staged, not published yet, on top of the Cast work of row 81 ([throw-to-a-cast-device.md](throw-to-a-cast-device.md)).
+Written on 2026-12-18 from row 888, milestone 1 and its continuations 2 to 4: sparky-stereo-throw 0.4.0+lc1 and KPipeWire 6.7.4-1+stereo3d21, built by the build repository's recipes with their gates and staged, not published yet, on top of the Cast work of row 81 ([throw-to-a-cast-device.md](throw-to-a-cast-device.md)).
 KPipeWire +stereo3d21 is +stereo3d20 with r888-0001 (the frame packing), r888-0002 (the NVENC remake; [trap](#traps)), r888-0003 (a remake that fails is told) and r888-0004 (one pace at a constant rate).
 Read against GSSDP 1.6.6, GUPnP 1.6.10 and libsoup 3.8.1 from Debian testing, KWin 4:6.7.4-2+stereo3d81+lc1, FFmpeg 10:9.1-dmo1+stereo3d18+lc1, gmediarender 0.3.1 on GStreamer 1.28.
 Nothing here ran on a real television yet.
@@ -47,7 +47,7 @@ Every line says whether it was read in a source, proved in the container, or is 
    The answer (proved, S1, R1, R2): `200 OK`, `Content-Type` the spelling taken, `transferMode.dlna.org: Streaming`, `contentFeatures.dlna.org: DLNA.ORG_OP=00;DLNA.ORG_FLAGS=8d100000000000000000000000000000`, no `Content-Length`, no `DLNA.ORG_PN` claimed; `HEAD` the same headers and no body; a `Range` answered 200 with the whole live stream, no `Content-Range` (row R1).
    The 192-byte form for `video/vnd.dlna.mpeg-tts` (proved, R2): write plain MPEG-TS and put the 4-byte TP_extra_header (2 bits of copy permission, 0, then a 30-bit 27 MHz arrival time stamp, big-endian) in front of each packet yourself; FFmpeg's `mpegts_m2ts_mode` carries AAC as private data ([trap](#traps)).
    The stamp is taken once per write, so a picture's packets share one; after a pause the stamps go on from where they stopped, as the pictures' times do (row P4).
-   Bound what the server holds for one Throw (proved, P1 to P4, A1): at most 4 MiB queued in its connections together, at most four connections at a time (the oldest closed first), and no larger group of pictures kept for a reader that connects.
+   Check the limits for one Throw (P1 to P4 and A1, with two overruns reported under [Traps](#traps)): at most 4 MiB queued in its connections together, at most four connections at a time (the oldest closed first), and no larger group of pictures kept for a reader that connects.
    A reader replaced by a new fetch, or closed past the four, is reset with a zero linger, so neither Qt nor the kernel keeps its queue; the Throw's own end closes as an ordinary end, so a set that reads gets the end of the stream.
    When the set says `PAUSED_PLAYBACK`, queue nothing, and at `PLAYING` go on live from the next key frame, with the stream's times continuous.
    A reader that holds the bound without having said paused is watched, not ended: its queue looked at every 2 s and the set asked up to four times; when it has taken what it held the stream goes on live from the next key frame, and only a set that took nothing for 8 s ends the Throw: "<device> has not taken the stream for 8 seconds, so the Throw to it has ended. A weak network between this computer and the television is the usual cause."
@@ -82,8 +82,12 @@ Measured against the sources Debian testing carries (GSSDP 1.6.6, GUPnP 1.6.10, 
 The network screen declares no views on its PipeWire stream, so KPipeWire's own stereo path (`recordsSideBySide()`) never fires for it, and the published Throw 0.3.0 writes no mark (read: no "sei", "frame packing" or "stereo" in its `streamer.cpp` and `networkscreen.cpp`).
 The route built in row 888:
 
-1. **The daemon reads the output's format from KWin** (proved): bind `kde_output_device_registry_v2` (version 21 or later), take each `kde_output_device_v2` from its `output` event, keep the one named `Virtual-` plus the device's identity, read its `current_mode`'s `flags` at each `done`.
-   A mode has no release request (plasma-wayland-protocols 1.21.0): destroy its proxy with `kde_output_device_mode_v2_destroy`; release outputs with `release` and the registry with `stop`.
+1. **The daemon reads the output's format from KWin** (proved): bind `kde_output_device_registry_v2` (version 21 or later), take each `kde_output_device_v2` from its `output` event, track all of them and route changes by the name `Virtual-` plus the device's identity, read its `current_mode`'s `flags` at each `done`.
+   Keep one registry for the whole connection, as libkscreen does in its Wayland backend.
+   On a mode's `removed`, destroy its proxy with `kde_output_device_mode_v2_destroy`.
+   Release an output after its `removed` and clear the remaining modes with it.
+   If you send the registry's `stop`, keep accepting announcements until `finished` before destroying its proxy.
+   Only discard the registry immediately when tearing down the entire connection (plasma-wayland-protocols, `kde-output-device-v2.xml`).
    A screen whose format cannot be read does not start a Throw as 2D (proved, U1): "The 3D format of the screen for %1 cannot be read, so the television could not be told it: %2. The Throw has not started."
 2. **KPipeWire writes it while it encodes** (patch r888-0001, proved): `PipeWireBaseEncodedStream::FramePacking` names every value of H.264 V16 Tables D-9 and D-10 and the quincunx flag, with H.265's Table D.8 limits, each tied to its clause in the header; `setFramePacking()` puts `AV_FRAME_DATA_STEREO3D` side data on each frame, and one change makes one key frame carrying it; `canWriteFramePacking(encoder, packing)` answers per value.
    Check it before the first frame is encoded and before the set is asked to play anything.
@@ -180,7 +184,7 @@ Results on 2026-12-18, every green with KWin's permission checks on (the page's 
 
 | Rows | Green | Red |
 |---|---|---|
-| All 63 rows | 63 of 63 with libx264 and 63 of 63 with NVENC, one scenario file for every run; the same 63 of 63 with each encoder from the installed packages | round three's build: 42 of 63, failing every row of this round's changes (D2, K13, K15, K16, Z1, P2 to P4, A1, L2, B2 to B5) and, on a machine loaded by other work (load average 31 to 40 on 12 processors), S1 to S5 and R2 on the rate (18 a second) and W1 on a Throw still starting |
+| All 63 rows | 63 of 63 with libx264 and 63 of 63 with NVENC, one scenario file for every run; the same 63 of 63 with each encoder from the installed packages | round three's build: 42 of 63, failing every row of this round's changes (D2, K13, K15, K16, Z1, P2 to P4, A1, L2, B2 to B5) and S1 to S5 and R2 on the rate (18 a second). W1 stayed at Starting after the Wayland connection ended |
 | P2, P3, the readers that fall behind | the reader that never reads ends after 8 s with "…has not taken the stream for 8 seconds…" (4,088,100 bytes held at most); the slow but honest reader stalls twice for 6 s saying TRANSITIONING and goes on live both times | round three's build ends the slow reader at its first stall, with "stopped taking the stream" |
 | A1, many connections | of six idle connections the two oldest closed (CLOSE on the set's side), of eight GETs that read nothing seven closed and one left, the Throw's whole queue at most 4,126,924 bytes | round three's build: all six idle connections kept open, and the Throw ended at the GETs with "stopped taking the stream" |
 | P1, P4, the pause | the first picture after a 20 s pause is a key frame drawn after the resume (the client's counter 734, against 690 at the resume); the 192-byte form's largest arrival step 0.094 s across a 10 s pause | round three's build: a largest arrival step of 12.07 s (the pause shows in the stamps); the build before this round's last fix: one step of 39.76 s (a stamp 4 ms before its predecessor) in one run of two |
@@ -195,6 +199,34 @@ Results on 2026-12-18, every green with KWin's permission checks on (the page's 
 | KRdp's and Spectacle's output, unchanged when nobody names a frame packing | on this round's KPipeWire against the published +stereo3d20: libx264 18 of 18 (parameter sets, SEI and key frames alike; the slices differ between two runs of one build too), NVENC with the processor's conversion 18 of 18, every common unit byte-identical | none: a measurement |
 
 ## Traps
+
+- A Throw stays at Starting, and every later Throw does the same.
+  In two earlier runs this affected W1 and the rows from E6 onwards.
+  Both logs contain “not a valid new object id” followed by “the Wayland connection ended”.
+  Neither run can establish a cause from the machine's load.
+  To reproduce, run [the overlap test](../scripts/dlna-hostile-rig/README.md#losing-the-connection-to-kwin) and compare the two traces.
+  In a reproduction KWin announced a device and its mode on the old registry before receiving its stop.
+  The client had already discarded that registry and dropped event 1, so it missed both new IDs and rejected the next output on the surviving registry.
+  The earlier daemon then disabled its socket notifier but kept submitting screens to the dead connection.
+  Follow libkscreen's `backends/kwayland/waylandconfig.cpp` and `waylandoutputdevice.cpp` by keeping one registry, even when no Throw is running.
+  With this change the same connection survived 30 overlaps.
+- A failed dispatch can leave screens visible in KWin even after the daemon stops reading.
+  Inject one failure with the socket still open and compare the output list before and after.
+  Without an explicit disconnect both network screens remained and the next request timed out in the test client.
+  Notify all affected Throws, disconnect and reconnect on demand.
+  The recovery test checks both device names on the page, only the original desktop remaining and a working new Throw in the same process.
+  Test a silent compositor separately by suspending it in the rig.
+  Use an asynchronous sync and a five-second deadline so the event loop can report that no screen arrived.
+- A page test can pass every assertion and still log a disconnect during shutdown.
+  Compare the last assertion's time with the daemon log and check the PID after the test that restarts the daemon.
+  The replacement daemon was outside the shell's job list.
+  Stop it before stopping KWin and include teardown in the log check.
+- Repeating the installed tests exposed 4,195,824 bytes queued in P2 with libx264 and 4,204,380 in A1 with NVENC.
+  Both exceed the 4,194,304-byte limit even though earlier runs passed.
+  Compare the daemon's unread byte counts with the limit and trace the write from `Streamer::writePacket` to the muxer's callback.
+  The check uses the input packet size before the transport stream is made, while the callback queues the resulting bytes.
+  The bound still needs verification at the point of writing.
+  Keep these failures in the results until the limit holds for the complete output.
 
 - **Symptom:** a Throw fails at once; the daemon says "KWin could not make the network screen for …: Unsupported compositing type".
   **Cause:** `kwin_wayland --virtual` draws with OpenGL only on a GPU's render node; without one it falls back to QPainter, and the screencast refuses every network screen.

@@ -3,7 +3,7 @@
 **For** whoever changes how the stereo layer decides an unmarked picture in the shape of a pair: the rule as built, the three kinds of red and their fixtures, the colour test's place, how to add a case, and the traps met.
 
 **Check freshness first.**
-Written on 2026-12-20 from queue rows 1311 and 1314, on stereo-layer 1.26.0 (branch `order1311`, c86490f; staged, not merged when written).
+Written on 2026-12-20 from queue rows 1311 and 1314, on stereo-layer 1.26.0 (branch `order1311`, 538bd4b) and kio-extras +stereo3d6 (staged, not merged when written).
 Before 1.26.0 the shape alone decided ([the first trap](#a-safety-net-judged-by-one-side-only)).
 
 ## The rule as built
@@ -11,20 +11,32 @@ Before 1.26.0 the shape alone decided ([the first trap](#a-safety-net-judged-by-
 - **The order (Daniel, 2026-10-13):** the file's marks, then the person's per-file choice, then the shape; "there are unmarked files, thus this is the last layer, a last safety net".
 - **The band:** a still picture is side by side by its shape only from 2:1 to 3.6:1, the shape of two ordinary photographs side by side; the shape never says top and bottom; a Photo Sphere is never a pair (`stereo_policy_picture_pair_by_shape()`).
 - **A marked file is never tested** (Daniel, 2026-11-12, of a video that declares itself stereo: "why would you try to detect if it is stereo? it make no sense at all! not in prose, nor in code!"); nor is a file with a per-file choice, the person's word ([the per-file choice](../SKILL.md#the-per-file-choice-one-store-one-menu)).
+  A kept packing, red-cyan or "Not 3D" returns before the pixels; three cases reach the pixels' step and are still never asked their halves (1.26.0).
+  A file the person keeps "Swap left and right eyes" for, or a one-eye view, is a pair with that choice applied: the person saw a pair.
+  A `.pns` file without `sTER` is a pair by its name, the older convention for a side-by-side PNG.
+  For these three the colours and the shape decide, as before 1.26.0, and the log line ends "the halves are not asked".
 - **The halves' question (1.26.0):** inside the band, an unmarked picture with no choice is flat only when its two halves are certainly two different pictures; every doubt stays a pair.
   The question is 1.4.1's turned round: not "is this positively a pair?" (`stereo_policy_picture_pair_by_content()`, which left real pairs with little depth flat), but "is it certainly not one?".
   This direction is the main session's (row 1311's brief), not Daniel's words; no option and no sentence a person reads came with it, and the per-file "Not 3D" or "Side by side" corrects either mistake.
 - **The measure:** `stereo_policy_picture_two_pictures()` cuts each half of the sample into blocks of 16 by 16 pixels, keeps the blocks with structure along their rows (a brightness deviation of at least 4 levels, a quarter of the gradient energy across the columns), and looks for each in the other half in colour, each channel with its own mean, within an eighth of the width and four rows.
   A block under a normalised correlation of 0.5 there is absent.
   It returns two pictures when 250 thousandths of at least 12 blocks are absent in either direction, match when a direction has 12 blocks and neither is two pictures, and too little to compare otherwise.
-- **One reduction, the layer's:** the C function takes the sample, never the picture: both halves side by side, each 256 pixels wide, 8-bit RGB, and refuses a wider half (-1).
-  `Stereo::Picture` makes the sample one way for every route (`twoPicturesSample()`): the whole picture, an odd last column left out, scaled to 512 pixels wide with `QImage::scaled()` and `Qt::SmoothTransformation`.
+- **One reduction, the layer's:** the C function takes the sample, never the picture: both halves side by side, each at most 256 pixels wide, 8-bit RGB.
+  It checks the width and the height before anything they multiply, and refuses a wider half or a sample taller than `STEREO_POLICY_TWO_PICTURES_ROWS` (512 rows) with -1.
+  `Stereo::Picture` makes the sample one way for every route (`twoPicturesSample()`): the whole picture, an odd last column left out.
+  When its halves are wider than 256 pixels it is scaled to 512 pixels wide with `QImage::scaled()` and `Qt::SmoothTransformation`; a picture whose halves are at most 256 pixels is not scaled.
+  A transparent pixel is taken as it shows over black, after the scaling, so both branches give it one colour and a transparent area's stored leftovers never count.
   For that, `loadPair()` (thumbnails) decodes an unmarked picture inside the band at its own size, as it does interleaved ones, so a thumbnail gets the viewer's sample and verdict ([the reduction trap](#the-figure-depends-on-how-the-picture-was-reduced)).
+  When that whole decode fails (Qt's allocation limit, a damaged file), the thumbnail is decoded at its own small size as before 1.26.0 and is a pair by its shape, with the line "pair by shape: the halves were not compared" and Qt's reason.
+- **A turned picture:** the band is judged on the shape the person is shown.
+  A JPEG XL is decoded turned by its orientation (the layer sets `setAutoTransform()` for it), so the pre-check reads its shown size too, and the thumbnail and the viewer agree.
+  The layer does not turn a JPEG by its EXIF orientation on any route (Qt's reader leaves `autoTransform` off unless asked), so both routes judge a JPEG on its stored shape: one verdict, on the stored shape; judging its shown shape needs the layer to turn the JPEG's pixels, a change of every program's picture.
 - **Where it is asked:** in `fromImagesComparing()`, the one place every route reaches with the decoded picture (`load()`, `loadPair()`, `fromImages()`, `fromReader()`); `loadPair()`'s earlier look at the reader's size only sends a picture outside the band away flat, as before.
 - **The colour test's place (row 1314):** halves that match are a side-by-side pair, and the colour test is not asked; where the halves are two pictures or too little to compare, the colour test runs first, as before, then too little stays a pair and two pictures is flat ([the anaglyph trap](#a-real-pair-read-as-a-red-cyan-anaglyph)).
 - **The log line:** every decision says itself in the category `org.sparky.stereo.picture` (`QT_LOGGING_RULES="org.sparky.stereo.picture=true"`), with the shape, the verdict in words, the figure and both halves' counts, for example:
-  `unmarked picture QSize(960, 300) 3.200:1 flat: the halves are two pictures; figure 0.337 (flat from 0.250), sample 512x160, left half 83 blocks 28 absent, right half 82 blocks 21 absent` (Daniel's first drawing, read from 1.26.0's log).
+  `unmarked picture QSize(960, 300) 3.200:1 flat: the halves are two pictures; figure 0.337 (flat from 0.250), sample 512x160, left half 83 blocks 28 absent, right half 82 blocks 21 absent` (the first guide drawing, `guide-drawing-01`, read from 1.26.0's log).
   The words are "pair by shape: halves match", "pair by shape: too little to compare" and "flat: the halves are two pictures"; an anaglyph found by its colours says its colours and the halves' verdict beside them.
+  A picture whose halves are not asked says "is a side by side pair by its shape (a choice is kept for the file: the halves are not asked)" or "(its .pns name says a pair: the halves are not asked)".
 - **A caller without the layer:** the GIMP plug-in of PhotoGIMP's `stereo3d` branch (package gimp-stereo-pictures) calls `stereo_policy_picture_pair_by_shape()` through ctypes, only when the person picks a stereo edit mode, to refuse a canvas outside the band; it shows nothing as a pair by itself, so it asks no halves.
   A caller that must ask them hands the C function a sample made as `twoPicturesSample()` makes it: another scaler gives other figures.
 
@@ -32,9 +44,10 @@ Before 1.26.0 the shape alone decided ([the first trap](#a-safety-net-judged-by-
 
 Every change to the rule, the measure or the reduction runs all three, before and after.
 
-1. **Must stay pairs:** 77 real pairs and their JPEG copies (154 files): lane 473y's sixteen (ORDER 504's reds, the two "POPPED control" files included), the edition's marked pairs with their marks stripped, 25 two-camera renders of hard scenes and 15 variations of them.
+1. **Must stay pairs:** 76 real pairs and their JPEG copies (152 files): fifteen of lane 473y's sixteen (ORDER 504's reds, the two "POPPED control" files included), the edition's marked pairs with their marks stripped, 25 two-camera renders of hard scenes and 15 variations of them.
+   Lane 473y's scene with photographs as plain textures (`473y-34`) is not a fixture, since no record names the source of those photographs; the full-size sets keep it for the probes.
    A real pair is never two pictures; the highest figure is 0.196 (one eye turned 3 degrees), then 0.150 (bark resized to 12000x4000).
-2. **Must become flat:** Daniel's ten drawings, banners, strips, a chart, a timeline, panorama crops and the screenshots the table shows flat, with their JPEG copies (72 files, and two resized drawings timed for cost); the lowest figure is 0.258 (the applications view of a file manager at 3440x1440, as JPEG).
+2. **Must become flat:** the edition's ten guide drawings (`guide-drawing-01` to `10`, made for its Spirula Studio guide; the ten Daniel opened in Gwenview when he reported the fault), banners, strips, a chart, a timeline, panorama crops and the screenshots the table shows flat, with their JPEG copies (72 files, and two resized drawings timed for cost); the lowest figure is 0.258 (the applications view of a file manager at 3440x1440, as JPEG).
 3. **Stay pairs, known:** eight file-manager pictures the rule keeps as pairs on purpose, each named in the fixtures with its figure: Dolphin's icon view of a folder of folders at 2560x1080, 3440x1440 and 5120x1440 (0.000 to 0.120), and its details view at 5120x1440 (9 blocks with structure against 0, under the 12 needed), each with its JPEG copy.
    The icon grid's halves are one folder icon repeated at one pitch, which match at a single offset as a pair at one depth does; only the names under the icons differ, a few pixels high in the sample; the blank right half of the wide list has no block to compare.
    They are doubts, and the person's "Not 3D" for the file corrects them.
@@ -44,47 +57,65 @@ The threshold 0.25 leans to pairs: 0.054 above the highest real pair, 0.008 unde
 
 ## Recipe: the sets, the fixtures, a new case
 
-1. **Make the full-size sets** with the scripts in [`scripts/unmarked-wide/`](../scripts/unmarked-wide/):
-   [`render-pairs.py`](../scripts/unmarked-wide/render-pairs.py) (25 two-camera scenes with POV-Ray, parallel axes as [stereo-two-cameras](../../stereo-two-cameras/SKILL.md) says),
-   [`strip-marks.py`](../scripts/unmarked-wide/strip-marks.py) (marked pairs without their marks, pixels checked unchanged),
-   [`vary-pairs.py`](../scripts/unmarked-wide/vary-pairs.py) (one eye turned, zoomed, cast, swapped, noisy, compressed),
-   [`make-flats.py`](../scripts/unmarked-wide/make-flats.py) (drawings and banners, strips, chart, timeline, panoramas and the hard middle, photographs from the installed wallpapers named with author and licence),
-   [`shots.sh`](../scripts/unmarked-wide/shots.sh) with [`shot.sh`](../scripts/unmarked-wide/shot.sh) (the screenshots, in the [proof rig](../../stereo-proof-rig/SKILL.md)),
-   [`make-cost.py`](../scripts/unmarked-wide/make-cost.py) (3840x1080 and 12000x4000 pictures for the cost),
-   [`make-redcyan.py`](../scripts/unmarked-wide/make-redcyan.py) (red-cyan pictures in colour, half colour, grey and Eric Dubois' matrices, from real pairs, at the sizes people keep), and a JPEG copy of every file at quality 90 in `jpg/`, named `SET--NAME-q90.jpg`.
+1. **Make the full-size sets** with the scripts in [`scripts/unmarked-wide/`](../scripts/unmarked-wide/), one kind each:
+   - [`render-pairs.py`](../scripts/unmarked-wide/render-pairs.py) renders 25 two-camera scenes with POV-Ray, parallel axes as [stereo-two-cameras](../../stereo-two-cameras/SKILL.md) says.
+   - [`strip-marks.py`](../scripts/unmarked-wide/strip-marks.py) copies the marked pairs without their marks and checks the pixels unchanged.
+   - [`vary-pairs.py`](../scripts/unmarked-wide/vary-pairs.py) makes the variations: one eye turned, zoomed, cast, swapped, noisy, compressed.
+   - The ten guide drawings are copied into `flat/` as `guide-drawing-NN-NAME.png`, the fixtures' names; no person's name goes in a file name.
+   - [`make-flats.py`](../scripts/unmarked-wide/make-flats.py) makes the banners, strips, chart, timeline, panoramas and the hard middle, with photographs from the installed wallpapers named with author and licence.
+   - [`shots.sh`](../scripts/unmarked-wide/shots.sh) with [`shot.sh`](../scripts/unmarked-wide/shot.sh) takes the screenshots in the [proof rig](../../stereo-proof-rig/SKILL.md).
+   - [`make-cost.py`](../scripts/unmarked-wide/make-cost.py) makes the 3840x1080 and 12000x4000 pictures for the cost.
+   - [`make-redcyan.py`](../scripts/unmarked-wide/make-redcyan.py) makes red-cyan pictures in colour, half colour, grey and Eric Dubois' matrices from real pairs, at the sizes people keep.
+   - Every file gets a JPEG copy at quality 90 in `jpg/`, named `SET--NAME-q90.jpg`.
 2. **Make the fixtures** in stereo-layer's tree with the layer's own generator, built with its tests: `python3 fixture-list.py SETS > list.txt` ([`fixture-list.py`](../scripts/unmarked-wide/fixture-list.py) gives each file its kind), then `xargs -d '\n' twopicturessample OUT < list.txt > rows.tsv`, in a container that sees the sets at `/sets`.
    The samples go to `autotests/twopictures/samples`, the rows to `manifest.tsv` under its header; the tree's `autotests/twopictures/README.md` carries the kinds, the sources and the credits.
-3. **Run the layer's tests:** `twopicturestest` checks every sample's verdict and counts by its name, and the rules no manifest can change (a real pair is never two pictures, a flat picture always is); `unmarkedwidetest` hands each sample to `Picture::fromImages()` with no mark on a 3D screen, through the public API only, so it also runs on a layer without the question (on 1.25.0: 94 of 274 rows fail, the 88 flat ones and the three pairs taken by their colours, with their copies).
+   Then give each sample its licence: `python3 -I fixture-licences.py samples ../../debian/copyright` in `autotests/twopictures` ([`fixture-licences.py`](../scripts/unmarked-wide/fixture-licences.py)) writes the REUSE sidecars (`NAME.png.license`) from the sources' own records and fails on a sample no rule knows.
+   A new source gets its rule in that script and its paragraph in `debian/copyright`, after the general one: the last paragraph that matches a file decides its licence.
+   A picture whose source no record names stays out of the fixtures.
+3. **Run the layer's tests.**
+   `twopicturestest` checks every sample's verdict, and its figure within one block of its direction, by its name, and the rules no manifest can change: a real pair is never two pictures, a flat picture always is.
+   It also takes six samples enlarged three times, and a scene seen from two places, through the reduction from a whole picture, checks that a transparent pixel gets one colour scaled or not, and checks the C function's refusals.
+   `unmarkedwidetest` hands each sample to `Picture::fromImages()` with no mark on a 3D screen, through the public API only, so it also runs on a layer without the question (on 1.25.0: 94 of 272 rows fail, the 88 flat ones and the three pairs taken by their colours, with their copies).
+   `unmarkedchoicetest` checks, through the public API and the layer's log lines, the three cases never asked their halves, a whole decode that fails, and turned JPEG and JPEG XL files.
 4. **Probe the installed layer** in a rig image with `libstereo-layer-dev`: [`probe2.cpp`](../scripts/unmarked-wide/probe2.cpp) prints, per file, the viewer's verdict (`Picture::load()`), the thumbnail's at bounds 128, 256, 512 and 1024 (`loadPair()`), the layout, source and colour-pair numbers, and the time of each route; [`probe.cpp`](../scripts/unmarked-wide/probe.cpp) is its short form.
    Run it with an empty `XDG_STATE_HOME`, so no per-file choice exists, and with the log category on.
+   [`probe-cost.cpp`](../scripts/unmarked-wide/probe-cost.cpp) times one thumbnail in a fresh process and gives its peak memory; run it once with `QT_IMAGEIO_MAXALLOC` under the picture's size to see the decode failure said.
 5. **Find why the colour test takes a file:** [`anaglyph-probe.cpp`](../scripts/unmarked-wide/anaglyph-probe.cpp) prints the measures of `Picture::detectAnaglyph()` for each colour pair: the two colour sides, the edge correlation at offset 0 and at its best offset, the score.
-6. **Adding a case:** put the file in its set with its kind in the name (a real photograph keeps its author and licence there), make its JPEG copy, add its kind to `fixture-list.py` if it is not its folder's, make its sample with `twopicturessample`, add the row to the manifest, and run the two tests; a verdict that moves is a change of the rule and says why in its commit.
+6. **Adding a case:** put the file in its set with its kind in the name (a real photograph keeps its author and licence there), and make its JPEG copy.
+   Add its kind to `fixture-list.py` if it is not its folder's, make its sample with `twopicturessample`, add the row to the manifest, and give the sample its licence with `fixture-licences.py`.
+   Run the tests; a verdict that moves is a change of the rule and says why in its commit.
 
 ## Measured on 1.26.0 (rows 1311 and 1314)
 
 | Kind | Files | Match | Too little | Two pictures | Shown |
 |---|---|---|---|---|---|
-| real pairs | 152 | 136 (figure 0.000 to 0.196) | 16 | 0 | all pairs |
+| real pairs | 150 | 134 (figure 0.000 to 0.196) | 16 | 0 | all pairs |
 | real pairs taken by their colours (wood panels) | 4 | 0 | 4 | 0 | red-cyan, as on 1.25.0 |
 | flat pictures | 74 | 0 | 0 | 74 (0.258 to 1.000) | all flat |
 | known pairs | 8 | 6 (0.000 to 0.120) | 2 | 0 | pairs |
 | hard middle | 26 | 10 | 9 | 7 (0.394 to 1.000) | as their verdicts |
 | red-cyan in the band | 10 | 1 | 1 | 8 | the one found by its colours stays found; of the nine the colour test misses, seven are flat (two pictures) where 1.25.0 cut them as pairs, two stay pairs |
 
-The same verdicts came from the installed packages through `probe2.cpp` for all 297 files of the sets (the 274 above and 23 red-cyan pictures outside the band): the viewer and the thumbnails at 128, 256, 512 and 1024 agreed on every file, no real pair, known pair or red-cyan picture found on 1.25.0 moved, and 94 files moved, each as its kind says (74 flat pictures, 7 of the middle and 7 red-cyan pictures from pairs to flat; 6 pair files from red-cyan to pairs).
+The same verdicts came from the installed packages through `probe2.cpp` for all 297 files of the sets (the 272 above, lane 473y's `473y-34` and its copy, and 23 red-cyan pictures outside the band).
+The viewer and the thumbnails at 128, 256, 512 and 1024 agreed on every file, and no real pair, known pair or red-cyan picture found on 1.25.0 moved.
+94 files moved, each as its kind says: 74 flat pictures, 7 of the middle and 7 red-cyan pictures from pairs to flat, and 6 pair files from red-cyan to pairs.
 
 ### Real starts on the packages (proof rig, Stereo KWin's virtual output at 1280x800)
 
-| Program | One of Daniel's drawings | A real pair (`pov-popped`, taken by its colours before) |
+| Program | One of the guide drawings | A real pair (`pov-popped`, taken by its colours before) |
 |---|---|---|
 | Gwenview, 1.25.0 | cut: left eye exactly the left half, right eye the right half (mean difference 0.0 each) | flat: nothing declared, both halves shown whole |
 | Gwenview, 1.26.0 | one picture, the whole drawing (difference 0.0) | 3D: each eye its half (0.75 against 3.5 for the other half) |
 | Gwenview, 1.26.0, the person's choice | "Side by side" cuts it again | "Not 3D" shows it flat; both kept in the shared store, the files unchanged |
 | Dolphin, 3D output | 1.25.0: all ten drawings differ between the eyes; 1.26.0: none does | 1.25.0: the three renders flat; 1.26.0: all five pairs differ; the left eye equals the 2D control to the pixel |
+| Dolphin, 3D output, on a cache 1.25.0 filled | with kio-extras +stereo3d5: as on 1.25.0, every cell; with +stereo3d6: none differs | +stereo3d5: as on 1.25.0; +stereo3d6: all five pairs differ, the left eye equals the 2D control |
+| Dolphin, the second visit of that folder (+stereo3d6) | no thumbnail made again, no line of the layer | the same |
+| Dolphin's right-click (1.26.0) | no "3D Input Format" for a drawing judged flat (Gwenview offers the list for any local picture) | "3D Input Format" offered |
 | Showfoto, digiKam's preview, Koko, KolourPaint, KPhotoAlbum's viewer (1.26.0, 3D output) | eyes equal | eyes differ inside the picture |
 
-The rows, their steps and wrappers are in row 1311's lane folder (`tools/rows-c2.sh`); the 3D grid needs the output in its 3D mode first ([the runner's `kd` step](../scripts/correction-save/case.sh)).
+Each row ran in the [proof rig](../../stereo-proof-rig/SKILL.md) with the packages installed; the 3D grid needs the output in its 3D mode first ([the runner's `kd` step](../scripts/correction-save/case.sh)).
 The Welcome's picture (`any-screen.pns`, 2.56:1, `sTER`) is a pair by its mark at every route, and the layer writes no line for it: a marked file is never tested.
+The thumbnailers' raise changed none of these thumbnails: a marked `.pns`, a JPS, a marked `.pns` set to "Not 3D" (flat), a drawing kept as "Side by side" (cut, as chosen) and a side-by-side film give the same cells with kio-extras +stereo3d5 and +stereo3d6.
 
 ### What it costs
 
@@ -99,6 +130,16 @@ Measured with `probe2.cpp` on the packages, five runs per file and route on each
 
 The JPEG thumbnail carries the price of one verdict for every size: it is decoded at its own size, where 1.25.0 let the reader decode it scaled (`setScaledSize()`), and the reader's scaled decode is another filter ([the reduction trap](#the-figure-depends-on-how-the-picture-was-reduced)).
 The question itself (the sample and the comparison) is what a PNG adds, whose decode did not change: about 3 ms at the median; for a JPEG thumbnail the larger decode is the rest.
+
+One thumbnail of a 12000x4000 JPEG ([`probe-cost.cpp`](../scripts/unmarked-wide/probe-cost.cpp), a fresh process each, measured once on a station with a load average near 6):
+
+| Layer | The first guide drawing, resized (flat) | A real pair (bark), resized |
+|---|---|---|
+| 1.25.0 (decoded scaled) | 28.5 ms, peak memory +6 MiB | 37.5 ms, +6 MiB |
+| 1.26.0 (decoded whole) | 130.7 ms, +192 MiB | 171.9 ms, +370 MiB |
+
+A real pair's halves are cut from the whole picture before the thumbnail is scaled, so its peak is about twice the decode's.
+Qt's allocation limit (256 MB by default in Qt 6.11, measured; `QT_IMAGEIO_MAXALLOC` changes it) stops the whole decode of a picture larger than about 67 million pixels: such a picture is a pair by its shape, with the line that says the halves were not compared.
 
 ## Traps
 
@@ -118,6 +159,19 @@ The question itself (the sample and the comparison) is what a PNG adds, whose de
 - **How found:** the probe's source column on the first set of reds (row 1311), then the colour test's measures per file (row 1314).
 - **Searched first:** Bino guesses a red-cyan input from file names and metadata only, never from pixels; the corpora had nothing on detecting an anaglyph from its pixels.
 
+### A change of the layer's verdict reaches Dolphin only through a new thumbnail
+- **Symptom:** after the upgrade to 1.26.0, Dolphin still shows the guide drawings cut in two and the real pairs flat on a machine that already had their thumbnails, while a fresh cache shows them right; the layer writes no line for those files.
+- **Cause:** KIO takes a cached thumbnail as current while its `Thumb::MTime` (and `Thumb::Size`, when set) match the file and the plugin's version is not above the one in the thumbnail's `Software` text, "KDE Thumbnail Generator NAME (vN)" (KIO 6.32, `src/gui/thumbnailcache_p.cpp`, `isCurrent()` and `isCurrentVersion()`).
+  A new rule in the layer changes neither, so the old thumbnail stays, with the old verdict and its stored layout.
+  A thumbnail whose `Software` text is another program's is current whatever the version (`isCurrentVersion()` returns true for it).
+- **Fix (kio-extras +stereo3d6):** the version of every thumbnailer whose picture depends on the layer's verdict for an unmarked still picture goes up: the image thumbnailer 4 to 5, the JPEG thumbnailer 6 to 7.
+  The SVG thumbnailer stays at 2, since a drawing is never asked its halves; films (ffmpegthumbs) and 3MF never ask the layer's decision for a still picture.
+  Each such thumbnail is made again once, when its folder is next shown; nothing deletes a cache.
+- **The rule:** every change of the layer's verdict for an unmarked still picture decides the thumbnailer's version, in the same round.
+  kio-extras is built after the layer, so `dh_makeshlibs -V` gives it `libstereo-layer1 (>= NEW)` and the new version number is never installed beside the old rule, which would cache the old verdict under the new number.
+  KIO's own words on the version (`thumbnailcreator.h`): "You should increase the version if and only if old thumbnails need to be regenerated."
+- **How found:** the cache row of row 1311's second round (a cache filled on 1.25.0, then 1.26.0 with kio-extras +stereo3d5: every cell as before), then KIO's cache code.
+
 ### The figure depends on how the picture was reduced
 - **Symptom:** the same file reads 0.121 when the C function averages the pixels itself and 0.292 after Qt's smooth scaling (Dolphin's applications view at 3440x1440); between thumbnail decodes at bounds 128 to 1024 the figure moved by up to 0.118.
 - **Cause:** a block's structure and its match depend on the filter that made the sample, and JPEG's scaled decoding (a thumbnail's `setScaledSize()`) is another filter.
@@ -125,7 +179,7 @@ The question itself (the sample and the comparison) is what a PNG adds, whose de
 - **How found:** the study's harness, the C reduction and Qt's side by side (row 1311).
 
 ### Compression and size move the figure
-- **Symptom:** Daniel's first drawing reads 0.337 as PNG and 0.277 as JPEG at quality 90; resized to 3840x1080 and 12000x4000 it reads 0.278 and 0.318.
+- **Symptom:** the first guide drawing reads 0.337 as PNG and 0.277 as JPEG at quality 90; resized to 3840x1080 and 12000x4000 it reads 0.278 and 0.318.
 - **Fix:** a JPEG copy of every case and resized ones among the fixtures; the threshold's margins are stated on them, not on the PNGs alone.
 
 ### A picture with little structure says nothing

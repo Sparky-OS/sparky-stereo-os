@@ -18,6 +18,17 @@ This page is the technique as built and measured inside Stereo KWin, first as a 
 The phone's pose reaches the computer as 160-byte records on a `SOCK_SEQPACKET` socket under `$XDG_RUNTIME_DIR` (layout `<4sHH16s16s16s16sQQQQ4dIIIH10x`, little-endian: magic, ABI 1, kind 0 register, 1 pose, 2 invalidate, 3 unregister, four ids, capture time on `CLOCK_BOOTTIME`, the source's time, the uncertainty, the origin, the orientation `x y z w` in the frame that looks down -Z with +Y up, epoch, mounting, a valid flag and a reason).
 The listener applies the runtime's rules: register first with four non-zero ids; a pose only with the valid flag, a capture time strictly after the last, an uncertainty of at most 50 ms, a capture time not after now plus the uncertainty, an age of at most 100 ms, and `|q|^2` within 0.001 of 1; a bad record drops the peer; one peer of the same user; a live owner of the socket is never displaced.
 
+**The time rule, once for the sender and every reader.** `now` is the reader's `CLOCK_BOOTTIME` when it judges the record, and the capture time is on the same clock.
+- A pose whose uncertainty is above **50 ms** is refused.
+- A capture after now plus the uncertainty is refused (from the future).
+- A capture ahead of now by no more than its uncertainty is a good pose of age zero: the sender mapped the phone's time to this clock within that uncertainty, so it may land a moment ahead.
+- A capture more than 100 ms before now is refused (too old).
+- The times are unsigned 64-bit: compare before subtracting (`capture > now` first, then `capture - now` or `now - capture`), never `now - capture` alone, which wraps to about 1.8 x 10^19 ns when the capture is ahead.
+- The 50 ms is one bound, written here. KRdp enforces it where the time is made (`ClockSync::MaxUncertaintyNs`, since +stereo3d34): above it no pose is sent, the state is Unavailable with TimingUnavailable (3, 7), and the journal says why once ("STEREO_CLOCK ... more than the 50 ms a pose reader accepts").
+  The readers keep the same 50 ms as a check, each citing this page: Plasma Stereo VR Home (`plugin/poserule.h`, 0.2.1) and the OpenXR runtime's RDP head target (DisplayXR's `target_rdp_head.c`, patch 0012).
+- The figure is the main session's (row 1301, 19 December 2026), not a measured limit of perception: the phones' links logged round trips of 16 to 27 ms and 39 to 50 ms, which gives 8 to 25 ms of uncertainty.
+- Monado, the OpenXR runtime upstream, keeps its times as `int64_t` and takes differences signed; its relation history predicts forward when asked for a time after its newest sample (`m_relation_history.cpp`, `M_RELATION_HISTORY_RESULT_PREDICTED`). The pose code of KRdp, the home and the RDP head target is the edition's own.
+
 A generator for the rig sends the register record, then poses at a fixed rate with fresh `CLOCK_BOOTTIME` stamps, reading the head's yaw and pitch from a small file each tick, so the proof turns the head between captures by rewriting the file (or continuously, for timing). The orientation from yaw `ψ` (left positive) and pitch `θ` (up positive), half angles: `x = cos(ψ/2) sin(θ/2)`, `y = sin(ψ/2) cos(θ/2)`, `z = -sin(ψ/2) sin(θ/2)`, `w = cos(ψ/2) cos(θ/2)`, the same as Qt's `Quaternion.fromEulerAngles(pitch, yaw, 0)`.
 
 Pose to picture is logged per frame by the listener: capture to arrival, arrival to the frame drawn (`afterRendering` of the effect's view), drawn to presented (the output's `RenderLoop::framePresented`).
@@ -123,6 +134,14 @@ Measured on AMD and NVIDIA: both pointers exact, and the edges at 519 and 1410 a
 
 When the pose stops, the problems engine keeps one key (`ssp_keep`, key `pose-stopped`, a sentence naming the output and why: nothing arrived for more than a second, or the phone says it is not tracking). The key is in ten languages through the package's catalogue. It is cleared when poses return. The view holds its last direction, and nothing is drawn over it.
 
+**How often it is told (0.2.1, row 1308).** Within one phone session (from the pose source's registration to its end) the record is notified the first time it is kept.
+Kept again after tracking came back for less than 60 s, it is kept and listed but not notified: the home keeps it with the details `{"data":{"notify":false}}`, which the engine's notifier reads as "list, do not show" (sparky-stereo-problems-plasma 0.2.4, `src/notifier.cpp` line 181; the power profiles' hibernate check uses the same), and the home's journal says "stopped again N s after tracking came back, less than the 60 s of steady tracking after which it is told again: kept, not notified".
+After 60 s of steady tracking it is notified again; a new session starts the count again.
+The two constants are in `plugin/headpose.cpp`: `StopAfterMs` (1000: no valid pose for that long keeps the record) and `SteadyTrackingNs` (60 s); both are the main session's for row 1308, not measured.
+Proved with the real engine and its notifier in a session bus: three drops of 1.5 s within the first 13.5 s gave one notification and a record kept and cleared three times; a drop after 40 s of tracking was kept and not notified; a drop after 61 s was notified.
+0.2.0 notified every drop: five in the same schedule.
+A limit as built: the notifier looks at its stores 300 ms after one changes (`notifier.cpp` lines 74 to 78), so a record kept and cleared within that time is never shown, yet counts as the session's first; when the first pose comes just after the 1000 ms (a record kept at 1.05 s and cleared at 1.10 s), the next real drop within 60 s is not notified, and the person is told nothing.
+
 ## The rig for the home
 
 - A real Plasma session in the container: `kactivitymanagerd`, then `plasmashell`, after `dbus-update-activation-environment` passes the session's Wayland socket and XDG folders to D-Bus-activated services (trap below).
@@ -194,6 +213,16 @@ An OpenXR program on the runtime can take each window as a PipeWire stream (the 
 - **Symptom:** the installed image stops with "the rig's runtime would change KWin or the home" while KWin is untouched.
   **Cause:** the guard matched `kwin` as a prefix, and the runtime installs `kwin-style-breeze`, which is Breeze's package.
   **Fix:** match KWin's binary packages by their exact names.
+- **Symptom:** the home's head holds and, a second later, the Problems notification says the head's direction is lost, while KRdp says Active; the home's journal says "a pose 1.84467e+13 ms old; the head holds its last orientation" (about 2^64 ns, a subtraction that wrapped).
+  **Cause:** the pose's capture time was a moment ahead of the home's now, within its uncertainty, which KRdp passes by design (`PoseState.cpp`: a time is too new only when it is ahead by more than its uncertainty); 0.2.0 tested `capture > now + uncertainty`, then `now - capture > MaxAgeNs` on `quint64`, and the subtraction wrapped.
+  A mapped capture lands ahead when the exchange that set the clock had a slower uplink than downlink and a later pose's uplink is faster: a jittered Wi-Fi link, never fixed delays.
+  **Fix:** the time rule above, compare before subtracting; the home's rule is one `constexpr` function, `PoseRule::judge()` in `plugin/poserule.h`, with the page's cases as `static_assert`s (0.2.1). The OpenXR runtime's reader already compared before subtracting (DisplayXR +4 and +15), proved by the same rows.
+  **How found:** the second reading of row 1301's continuation 2 read `headpose.cpp` lines 384 to 389 against KRdp's `PoseState.cpp` line 87; then the home's own rows with captures 1, 10 and 49 ms ahead failed on 0.2.0 by that line and passed on 0.2.1, and the jittered relay ([the headset message's clock rows](headset-message.md)) counted 13 of 17981 poses refused by 0.2.0's lines on KRdp +33 in 300 s, and none by 0.2.1's rule on +34; run again with the readers' whole rule, 19 of 17980 on +33 and none of 17981 on +34.
+- **Symptom (open, not fixed in KRdp +stereo3d34):** while KRdp says Active, the home's journal says "head pose: a pose not newer than the last one; the head holds its last orientation", then "tracking" again, a few times a minute on a link that jitters both ways; the OpenXR runtime's reader marks the head invalid for that pose.
+  **Cause:** KRdp maps every pose with the offset of the best of its last 8 clock exchanges (`ClockSync::map()`); when a new exchange becomes the best, or the best leaves the window, every mapped time moves by the difference of the two exchanges' `(up - down)/2`, and a step back of more than one pose interval maps a pose at or before the last one KRdp handed over.
+  KRdp checks the order of the phone's own times (`PoseState.cpp`, `m_lastSensorTime`), not of the mapped ones, so the reader refuses it by the page's "a capture time strictly after the last".
+  **Fix proposed, not built:** KRdp drops a pose whose mapped time is not after the last it delivered, where it already applies the readers' time rule, or keeps the mapping from stepping back; the choice is the main session's.
+  **How found:** the real start of row 1301's third round (installed KRdp +34 and the home 0.2.1 in KWin +82, a recorded phone session replayed for 120 s with every message held 2 to 40 ms each way) logged 9 such lines while the relay, which then judged only the time rule, counted none; the same start with the relay judging the whole rule counted 5 and the installed home logged 5; in the relay alone the whole rule counts 7 of 7175 on +34 and 8 of 7175 on +33, up to 12.1 ms behind, and none with a fixed downlink (300 s, 2 to 40 ms up, 10 ms down).
 - **Symptom:** a comparison of captures across layer steps fails a step that draws cleanly. **Cause:** each step moves every edge by its own parallax, and moves the laser's end. **Fix:** judge by the largest region that differs; a window showing through another is one region of thousands of pixels.
 
 ## Not proven here

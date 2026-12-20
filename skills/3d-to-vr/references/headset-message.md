@@ -117,13 +117,13 @@ Calling `performClick` alone would skip the touch policy this test needs to cove
 
 ## The menu over the picture, worked from the computer's controller
 
-Written on 2026-12-19 (row 1301) on KRdp 6.7.4-1+stereo3d31, corrected and extended the same day on +stereo3d32 and +stereo3d33.
+Written on 2026-12-19 (row 1301) on KRdp 6.7.4-1+stereo3d31, corrected and extended the same day on +stereo3d32 and +stereo3d33, and on 2026-12-20 on +stereo3d34.
 In the tracked mode the phone draws an on-screen menu over the picture, worked by two keys (volume up and volume down).
 A person who plays holds a controller connected to the computer, so KRdp reads it and sends the phone the menu's key changes on the pose channel `Sparky.StereoDroid.Pose.1`.
 The message is MENU_KEY, type 7, as flat-headset's `docs/pose-channel-menu-keys.md` defines it; the menu's rules stay the phone's: a key held for 0.5 s acts as a hold while it is still down, and the menu goes away 5 s after a hold acted.
 The computer sends key changes and nothing else.
 
-**What KRdp does,** in its patches `r1301-0001` to `r1301-0004` (the edition's build repository, `sparky-os/packages/headset-stream-1034/krdp/`):
+**What KRdp does,** in its patches `r1301-0001` to `r1301-0005` (the edition's build repository, `sparky-os/packages/headset-stream-1034/krdp/`):
 - The person's switch: System Settings, Remote Desktop, Headset, "Work the headset's menu from this computer's controller", on by default (`MenuKeysFromController` in `krdpserverrc`, read at each new connection, so a change applies from the phone's next connection).
   On, a HELLO that offers capability bit 1 with bit 0 is answered SELECT 3; off, SELECT 1, no controller is opened, and the journal says once "STEREO_MENU_KEYS not chosen".
   A phone that offers bit 0 only gets SELECT 1 and never a type 7.
@@ -135,8 +135,11 @@ The computer sends key changes and nothing else.
   KRdp asks it through `krdp_controller_table GUID`, a helper in KRdp's libexec folder that links libSDL2 (Debian's sdl2-compat, which runs SDL 3), so libsdl2-2.0-0 is a dependency of the package and the server itself loads no SDL.
   The helper switches SDL's HIDAPI drivers and libusb off and installs no signal handlers (each with `SDL_SetHintWithPriority(..., SDL_HINT_OVERRIDE)`), starts only the joystick subsystem, prints `SDL_GameControllerMappingForGUID()` and quits.
   Measured under umockdev with a call logger: SDL's Linux joystick driver opens each joystick node read-only, asks its identity (`EVIOCGID`, `EVIOCGNAME`), and closes it; nothing is written to the device and nothing is grabbed.
-  The server makes the GUID from the node's bus, vendor, product, version and name as SDL makes it, runs the helper on a thread of its own with a 10 s limit (the pose worker never waits), keeps a known or unknown answer while it runs, and asks again after a failure.
+  The server makes the GUID from the node's bus, vendor, product, version and name as SDL makes it and runs the helper on a thread of its own with a 10 s limit (the pose worker never waits).
+  A known or unknown answer is kept for the life of the panel service, so a change to SDL's database or to `SDL_GAMECONTROLLERCONFIG` is seen after the service starts again.
   Until the answer comes the controller waits; a helper that fails, times out or cannot start is told as a controller that cannot be read.
+  A failed answer is given once and then forgotten, so the next lookup runs the helper again; the reader itself does not ask again: that controller stays unread until it is connected again or the next head tracking lists it, as the record's text says.
+  A session's first listing waits for every lookup still running before it clears the records of controllers that are gone (+34; before, a controller whose lookup was still running lost its record at the listing and got it back when the lookup failed).
 - The table's entry names a button or a hat for `start`, `dpup` and `dpdown`; KRdp turns SDL's numbers into the node's kernel codes as SDL numbers them.
   The Logitech Dual Action (046d:c216) is the example the tests use: its entry has `start:b9`, which is the kernel's `BTN_BASE4` on that pad, not `BTN_START`.
   An entry without one of the three is said in the journal and that controller is not read.
@@ -161,8 +164,10 @@ The computer sends key changes and nothing else.
   When the seat's state cannot be read, its controllers are not read and the person is told.
 - **A controller that cannot be read** (it cannot be opened, the table cannot be read, or after the open a read fails other than by its removal, a read is short, or a resync after `SYN_DROPPED` fails) is logged with its reason (`STEREO_MENU_KEYS` in the journal) and told through `sparky-stereo-problems`, one record per controller.
   The record's key is `menu-keys-controller:BUS:VENDOR:PRODUCT:` and the controller's unique id, physical path or node.
+  The controller's name reaches the engine inside `--details` (`{"severity":"degraded","reason":...,"args":[NAME]}`), never as a word of the engine's command line: the engine reads every word that begins with `--` as an option (`src/main.zig`), so before +34 a pad named `--json` was kept with no name. Bytes that are not UTF-8 become `?`.
   Its title is "A controller could not work the headset's menu"; its text names the controller, says it happened during head tracking, that the phone's own buttons always work the menu, and that the computer tries again at the next head tracking, or when the controller is connected again during head tracking.
   A record is cleared when that controller is read or leaves, when a session ends with it gone (the engine's `list --json` names the records to clear), when a phone connects with the switch off, and when the panel service starts; a call to the engine that fails is logged. The session goes on.
+  A controller that is then not read for another reason (a table entry without Start, or an unknown pad without Start after a failed lookup) has its record cleared and the new reason said once in the journal (+34; before, the record kept the old reason).
 
 **A limit, and what the person sees:** a pad that goes silent without leaving keeps a key that was down down.
 This happens when another program takes its node with `EVIOCGRAB`, or when a wireless pad goes out of range before its link drops.
@@ -170,12 +175,19 @@ KRdp ends a key only on an event, a removal or a read error, and invents no time
 The phone counts the key as a hold after 0.5 s: the menu opens, or the marked item is chosen (Recenter recenters), and the menu goes away 5 s after the hold acted, whatever the key does.
 The "cancelled" arrives only when the pad is removed, after the hold has acted.
 
-**The pose's time on a slow link (+stereo3d33):** KRdp maps each pose's capture time from the phone's clock with an uncertainty from the best of the last 8 exchanges: half the round trip less the phone's own turn, plus 1000 ppm of the time since that exchange.
+**The pose's time on a slow link (+stereo3d33, bound corrected in +stereo3d34):** KRdp maps each pose's capture time from the phone's clock with an uncertainty from the best of the last 8 exchanges: half the round trip less the phone's own turn, plus 1000 ppm of the time since that exchange.
 +32 refused every time uncertain by more than 10 ms, so a link whose round trip stays at 20 ms or more never tracked the head.
 Daniel's tries of 19 December 2026 logged the video link's own delay at 16 to 27 ms (iPhone) and 39 to 50 ms (Android), and the journal said "STEREO_STATE 3 reason 7" (unavailable, timing) 37 times between 21:38:08 and 21:42:26 UTC on the iPhone.
-Since +33 a time known within up to 100 ms, the late-pose bound, goes on with its uncertainty in `uncertaintyNs`.
-Above 10 ms the journal says once per session "STEREO_CLOCK the phone's pose times are known within N ms on this link, more than 10 ms", and once more when it is back at 10 ms or less; nothing changes for the phone.
-The consumers refuse a pose uncertain by more than 50 ms: VR Home's `plugin/headpose.cpp` (`MaxUncertaintyNs`) and DisplayXR's `target_rdp_head.c` (its patch 0012); between 50 and 100 ms KRdp says it tracks while both refuse its poses.
++33 took a time known within up to 100 ms, while both pose readers refuse a pose uncertain by more than 50 ms, so between 50 and 100 ms KRdp said Active and neither reader took a pose.
+Since +34 the bound is the protocol page's one 50 ms ([the tracked view's protocol](tracked-view-of-desktop-windows.md#the-pose-record-replayed-in-a-rig)), enforced by KRdp (`ClockSync::MaxUncertaintyNs`): above it the state is Unavailable with TimingUnavailable (3, 7), and the journal says once "STEREO_CLOCK the phone's pose times are known only within N ms on this link, more than the 50 ms a pose reader accepts: head tracking is unavailable (TimingUnavailable) until they are known within 50 ms again", and once more when they are (`TimingLines.h`).
+Above 10 ms the note "STEREO_CLOCK the phone's pose times are known within N ms on this link, more than 10 ms" still comes once per session; nothing changes for the phone.
+The 50 ms is the main session's figure for row 1301, not a measured limit of perception: those round trips give 8 to 25 ms of uncertainty.
+A pose whose mapped capture is a moment ahead of the reader's now, by no more than its uncertainty, is a good pose of age zero for every reader; VR Home 0.2.0 refused it (the trap on the protocol page).
+Open in +34: on a link whose downlink jitters too, about one pose in a thousand is mapped at or before the last one KRdp handed over, and both readers refuse it as not newer than the last ([the trap](tracked-view-of-desktop-windows.md#traps)).
+
+**The end of the panel session (+stereo3d34):** when the panel session's grant ends (`~Entry` in `server/PanelSessionService.cpp`), the phone gets STATUS Stopped with no reason, and the pose readers are stopped the same way; a wrong peer or a revoked approval stays Error with PermissionDenied.
+Before +34 every ordinary end reached the phone as Error with PermissionDenied.
+Why a pose reader refused KRdp is in that reader's own journal only (VR Home: "head pose: refused ..."): the socket carries no record from the reader to KRdp, so KRdp cannot say it.
 
 **Run the checks,** in a Debian testing container with KRdp's build dependencies (libsdl2-dev with the edition's libsdl3-0), umockdev and libsystemd-dev:
 
@@ -183,9 +195,11 @@ The consumers refuse a pose uncertain by more than 50 ms: VR Home's `plugin/head
    `ControllerReaderTest` feeds controllers `input_event` records through pipes, with a worker turn every 10 ms where timing matters, and a stand-in table.
    `ControllerWatchTest` covers discovery, permission, hotplug, a uhid pad and a uinput copy where the kernel places them, and a stand-in for the seat's state, under `umockdev-wrapper`.
    `ControllerTableTest` reads SDL's entry for the Dual Action as libSDL2 2.32.74 gave it, and runs stand-in helpers for every way a lookup ends (an entry, nothing, a failure, a signal, past the limit, no helper); `ProblemRecordsTest` runs against a stand-in engine, and once against the real `sparky-stereo-problems`.
-   KRdp's whole `ctest` must pass with them (29 of 29 on +33).
+   KRdp's whole `ctest` must pass with them (29 of 29 on +33 and on +34).
    For the red, add an interface-only commit to the previous generation's code (the new fields and calls doing nothing; on +32 a table that knows no controller and a restart rule that always asks) and run the new tests on it.
-   On +32 five tests fail, all by behaviour: `ClockSyncTest` and `PoseStateTest` (a 24 ms round trip gives no time and no pose, state 3 reason 7), 15 rows of `ControllerReaderTest`, 4 of `ControllerWatchTest` (a Bluetooth pad taken for a copy, the old wording) and `KcmRestartRuleTest` (the switch alone asks for the restart).
+   On +32 five tests fail: `ClockSyncTest` and `PoseStateTest` (a 24 ms round trip gives no time and no pose, state 3 reason 7), 15 rows of `ControllerReaderTest`, 4 of `ControllerWatchTest` (a Bluetooth pad taken for a copy, the old wording) and `KcmRestartRuleTest` (the switch alone asks for the restart).
+   Of the reader's and the watch's rows, thirteen fail by what is sent, opened or kept on the Problems page, and six by the journal line alone, with the same keys sent; none by a time field.
+   On +33 four tests fail by behaviour: `ClockSyncTest` (a time uncertain by 55 ms is delivered), `SessionTest` (the panel's end told as Error with PermissionDenied), `ControllerReaderTest` (four rows: the record cleared while a lookup runs, the old reason kept) and `ProblemRecordsTest` (the name as a word of the command line).
    The red of +32 on +31's code failed 18 rows: by fate the copy 70 ms behind pressed again, the switch off still choosing the keys, the seat ignored and the 3 ms blip; by their time field only (one turn late) the Steam copy 2 ms late, the 5 ms tap and the bounce; one row by its log line and one by a count.
 2. The phone's own channel code against KRdp's: flat-headset's `pose-loopback-test` (ios/Tests), configured with `-DFH_KRDP_SOURCE=<KRdp tree>`; from +33 the loopback's sources also list `ControllerTable.cpp`, `DesktopTable.cpp`, `Spawn.cpp` and `ProblemRecords.cpp` when the KRdp tree has them.
    A scripted controller works the phone's real menu on the app's 30 Hz timer.
@@ -197,6 +211,19 @@ The consumers refuse a pose uncertain by more than 50 ms: VR Home's `plugin/head
 4. Mutants that must fail: the keys chosen whatever HELLO offered, and the follow given to the newest combination.
 5. The clock on a slow link: `pose-relay-test HEAD.rec HOLD_MS SECONDS` (ios/Tests, on row 1301's loopback branch) joins three processes: the phone's pose client on its own clock, a relay that holds every message HOLD_MS each way, and KRdp's session on `CLOCK_BOOTTIME`.
    With holds of 10, 12 and 25 ms for 60 s each, +32 never tracks (one "STEREO_STATE 3 reason 7", no pose) and +33 is Active from its first pose to the end with uncertainties of 10 to 27 ms; run each hold alone on the machine.
+   **The jittered link:** `pose-relay-test HEAD.rec UP_MIN-UP_MAX DOWN_MIN-DOWN_MAX SECONDS SEED` holds each message up (phone to computer) a random time in the first range and each message down in the second, seeded, each direction in order as one TCP connection is.
+   Configured with `-DFH_HOME_RULE=<VR Home's plugin/poserule.h>`, it judges every pose KRdp hands over at once by the readers' whole rule: a capture strictly after the last pose taken (since flat-headset cf80e55a; before it the relay judged only the time rule), then that reader's time rule; it counts the refused by reason, those mapped ahead of now and the largest step back, and with a KRdp that has `TimingLines.h` it prints the journal's `STEREO_CLOCK` lines.
+   With `-DFH_POSE_WRITER=1` and `FH_RELAY_SOCKET=PATH` it hands every pose also to KRdp's own writer, `HeadsetPoseConsumer`, connected to a reader listening at PATH, so a recorded session reaches an installed VR Home in a running KWin.
+   `FH_RELAY_EXPECT=unavailable` passes a row only when KRdp is never Active, ends Unavailable with TimingUnavailable, says the journal line, and hands over no pose the reader refuses.
+   **Why fixed delays cannot show a pose ahead of now:** the clock is taken from the exchange with the shortest round trip, so a capture is mapped `(u_best - d_best)/2` after its real time, where `u_best` and `d_best` are that exchange's delays up and down; the pose arrives `u` after its capture, so its mapped capture is ahead of the reader's now only when `u < (u_best - d_best)/2`.
+   With the same fixed delay each way that is never; with fixed delays that differ it is never either, since every `u` equals `u_best`.
+   It needs uplink delays that differ from one message to the next, which is what a Wi-Fi link gives.
+   Measured in row 1301's third round, seed 1301, with the whole rule, VR Home 0.2.0's lines judging +33 and 0.2.1's rule judging +34:
+   - Up 2 to 40 ms, down 10 ms, 300 s: +33 mapped 19 of 17980 poses up to 5.1 ms ahead and 0.2.0 refused all 19 as too old; +34 mapped 12 of 17981 up to 2.8 ms ahead and 0.2.1 took every pose. A fixed downlink makes the fault rare, because the best exchange is the one with the fastest uplink; a 60 s run showed no refusal on either.
+   - Up 29 to 40 ms, down 10 ms (the Redmi's round trips of 39 to 50 ms), 60 s: nothing ahead and nothing refused on either, since a capture is mapped at most (40 - 10)/2 = 15 ms late and every pose takes at least 29 ms.
+   - Up and down 2 to 40 ms, 120 s: +33 delivered 7175 poses and 0.2.0 refused 83 (75 too old, 8 not newer than the last); +34 delivered 7175 and 0.2.1 refused 7, all not newer than the last, up to 12.1 ms behind (the open fault above).
+   - The table on +34, 60 s each: 10, 25 and 45 ms each way Active from the first pose to the end, nothing refused; 60 ms each way never Active, Unavailable with TimingUnavailable from 1.149 s, the journal's line said once, no pose delivered.
+   Run each row alone on the machine, and a jittered row for 300 s or more: a 60 s run can show none.
 
 The loopback does not run Channel's loop, the sd-device watch, RdpConnection's worker and its drain, FreeRDP or TCP; the real helper with SDL runs only in the package's install check and in the probe that measured it.
 The Android lane's paired rig ran +31's server over a real RDP session (row 762, round 37); the seat's switch and the login monitor's wake are tested only with the stand-in.

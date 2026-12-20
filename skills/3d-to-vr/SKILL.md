@@ -7,7 +7,8 @@ description: >-
   receiver, iPhone SDK and signing, the Catch frontend, KRdp and RDP, DLNA to a phone): the transport, the decoding (HEVC, late frames), the
   lens output and the lifecycle proof. Load it when a headset or phone shows one eye, a swapped eye, a black frame, a
   stalled or late stream, a Cardboard QR profile that does not load, iio-sensor-proxy head tracking, head-tracked audio,
-  the phone's on-screen menu worked from the computer's controller (MENU_KEY on the pose channel), or when a phone or
+  head tracking unavailable on a slow link (STEREO_STATE 3 reason 7), a head that holds while KRdp tracks ("a pose
+  ... ms old"), the phone's on-screen menu worked from the computer's controller (MENU_KEY on the pose channel), or when a phone or
   headset becomes one more output of Stereo KWin. Not for VR games on a 3D TV (vr-to-3d) or USB-C 3D
   glasses (drivers).
 ---

@@ -7,7 +7,9 @@ description: >-
   receiver, iPhone SDK and signing, the Catch frontend, KRdp and RDP, DLNA to a phone): the transport, the decoding (HEVC, late frames), the
   lens output and the lifecycle proof. Load it when a headset or phone shows one eye, a swapped eye, a black frame, a
   stalled or late stream, a Cardboard QR profile that does not load, iio-sensor-proxy head tracking, head-tracked audio,
-  or when a phone or headset becomes one more output of Stereo KWin. Not for VR games on a 3D TV (vr-to-3d) or USB-C 3D
+  head tracking unavailable on a slow link (STEREO_STATE 3 reason 7), a head that holds while KRdp tracks ("a pose
+  ... ms old"), the phone's on-screen menu worked from the computer's controller (MENU_KEY on the pose channel), or when a phone or
+  headset becomes one more output of Stereo KWin. Not for VR games on a 3D TV (vr-to-3d) or USB-C 3D
   glasses (drivers).
 ---
 
@@ -29,6 +31,7 @@ For the desktop's own windows in a tracked 3D room drawn by the compositor (wind
 
 For [what depth the Flat Headset's screen gets](references/flat-headset-depth.md) (10 and 4 at 1920 from the iPhone app, which sends no size; the headset kind with the panel's millimetres from the Android app, 82 and 33 on a 142 mm panel), its rule in KWin's source, a try of another depth for one session and the rig that measures both eyes without a phone, read that page.
 For [a message over the picture](references/headset-message.md), trace which codec delivered a frame before changing what the two eyes see.
+The same page has [the computer's controller working the phone's menu](references/headset-message.md#the-menu-over-the-picture-worked-from-the-computers-controller) over the pose channel (MENU_KEY), with its checks against the phone's own code.
 
 For reverse camera/sensor work, start with the [RDP sensor and emulator preflight](references/rdp-sensors-preflight.md).
 It distinguishes the embedding's build overrides from upstream defaults and checks the actual SDK, container and JDK before an endpoint test.

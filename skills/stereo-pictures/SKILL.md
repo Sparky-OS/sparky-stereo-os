@@ -30,7 +30,7 @@ The general [`sparky-stereo`](../sparky-stereo/SKILL.md) skill comes first; a vi
 - **MPO** (Multi-Picture Object, CIPA DC-007): one file holding two complete JPEG pictures, one per eye, with tags saying which is which. The format of the twin-lens cameras (Fujifilm FinePix Real 3D, Nintendo 3DS, the 2011 phones). The specification is linked from awesome-stereoscopy's [standards page](https://github.com/danielcamposramos/awesome-stereoscopy/blob/main/standards.md).
 - **JPS:** one JPEG holding both views side by side. Files are commonly saved cross-eyed (the right view on the left); a `_JPSJPS_` block in the file can state the layout and order. Read the block when it is there; when it is not, assume the common order and let the user swap.
 - **PNG with an `sTER` chunk:** the PNG specification already has a stereo mark, the registered chunk `sTER` ([Extensions to the PNG 1.2 Specification, version 1.4.0](http://www.libpng.org/pub/png/spec/register/pngext-1.4.0-pdg.html), section 3.6; in the register since version 1.3.0), placed before the image data: mode 0 is cross-fuse (the right eye's picture on the left), mode 1 diverging (the left eye's picture on the left, which is our full side by side). Read it whatever the file is named, and write it, mode 1, in every stereo PNG you save. A side-by-side PNG named `.pns` is the older convention for the same thing.
-- **A plain side-by-side or top-and-bottom picture** (PNG, JPEG, TIFF): nothing in the file says it is stereo. A viewer offers the input format by hand, and the stereo layer decides by the shape last, side by side only from 2:1 to 3.6:1, never before the file's own tags or the person's choice ([unmarked wide pictures](references/unmarked-wide-pictures.md)).
+- **A plain side-by-side or top-and-bottom picture** (PNG, JPEG, TIFF): nothing in the file says it is stereo. A viewer offers the input format by hand, and the stereo layer decides by the shape last, side by side only from 2:1 to 3.6:1 and flat there when the halves are certainly two pictures, never before the file's own tags or the person's choice ([unmarked wide pictures](references/unmarked-wide-pictures.md)).
 
 ## Android camera files (checked 2026-10-07)
 
@@ -191,10 +191,10 @@ The per-file menu's "Half size views" and "Full size views" (the players' words)
 No eye is resampled: `Picture::oneViewSize()` is the size a view is shown at, the stereo surface's viewport destination, and a program that lays a pair out itself takes it instead of `left.size()`.
 The rule, the recipe for a program, the proof with fixtures that measure the shape, and the traps: [half or full size views](references/half-size-views.md).
 
-## Unmarked wide pictures: the shape rule's two sides (row 1311)
+## Unmarked wide pictures: the shape rule's two sides (rows 1311 and 1314)
 
-Inside the band every unmarked picture is a pair, so a drawing or a screenshot 2:1 to 3.6:1 wide opens cut in two until the person chooses "Not 3D"; a pixel test measured on real pairs, flat pictures and a hard middle (row 1311) could not tell Dolphin's icon grid from a real pair and was not built.
-The rule as it stands, the two sets of reds to run before any change (with their generators and a probe in `scripts/unmarked-wide/`), the measured study and five traps: [unmarked wide pictures](references/unmarked-wide-pictures.md).
+Inside the band an unmarked picture with no per-file choice is flat only when its two halves are certainly two different pictures (stereo-layer 1.26.0, `stereo_policy_picture_two_pictures()` on the layer's one reduction); every doubt stays a pair, halves that match are a side-by-side pair before the colour test is asked, and each decision writes one line with its figure in `org.sparky.stereo.picture`.
+The rule as built, the three kinds of red as fixtures in the layer's own tests (with their generators and probes in `scripts/unmarked-wide/`), the colour test's place, the recipe for a new case and the traps: [unmarked wide pictures](references/unmarked-wide-pictures.md).
 
 ## Stereo files that open anywhere (ORDER 644)
 

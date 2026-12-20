@@ -6,12 +6,12 @@ description: >-
   Stereo content in a Qt, KDE, GTK 4 or GTK 3 window or a Plasma widget, and depth of the desktop's own elements: a declared
   subsurface under a hole in the window, Stereo Union's depth values, the levels sunk, screen and popped within the person's
   limits, menus, popups, tooltips, select lists, notifications and dialogs at depth (xdg_popup), the 10 px popup
-  border, KWin's effects with their own depth, the boot splash at the person's limits. Load
+  border, KWin's effects with their own depth. Load
   it when a popup menu at the screen edge looks cut or flat in 3D, a sub-menu sits behind its parent, a
   tooltip or select list is not popped, a dialog collapses to its title bar, a hidden top level kills the native
   child, a whole window is declared instead of its 3D area, an element's parallax must stay in its rectangle, the
   boot splash ignores a lowered popped limit, a 3D thumbnail sits a pixel off at 125 %, a caption (Kaption) is
-  shifted between the eyes, or Zoom breaks depth.
+  shifted between the eyes, Zoom breaks depth, or a window preview shows both eyes.
 ---
 
 # A 3D area inside an ordinary window
@@ -184,6 +184,12 @@ Okular's page view and Qt's print preview put the desk one step behind the windo
 A widget that shows a scene a program renders with two cameras (the RadioGlobe widget's Marble globe) gives the scene's item a declared full side-by-side subsurface under the widget's flat items, inside plasmashell, on the desktop and in a panel's popup; the list, the search and the player stay at the widget's plane.
 The library is shared with the whole shell (started once, `EBUSY` taken as started, never finished by a layer), the person's limits are read on the GUI thread because libstereo-declare keeps its state per thread, and the program says when it shows the scene flat.
 [The recipe, how to measure it in a real plasmashell, the numbers and seven traps](references/plasma-widget-3d-scene.md) (queue row 818).
+
+## A live picture of another window (previews)
+
+On a 3D output Stereo KWin streams a window as a pair (two views side by side, `views` 2 in the PipeWire format, `kwin.screencast.stereo-layout` on the node), and the item that shows the stream draws each half to its eye, filling the preview's frame: KPipeWire's `PipeWireSourceItem` asks the stream (`hasSideBySideViews()`), declares a layer of its own below a hole on its own thread, and where it cannot, shows the left view, whole and flat, and says why once.
+The task manager's preview and the sharing dialog's chooser draw through that item; KWin's switcher and overview draw `WindowThumbnail` and are another route.
+[How the stream says it carries a pair, the recipe, the places, the rig row and twelve traps](references/live-picture-of-another-window.md) (queue row 1309).
 
 ## Caption and subtitle overlays: the same in both eyes
 

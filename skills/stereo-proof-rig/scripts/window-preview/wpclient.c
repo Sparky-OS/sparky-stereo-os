@@ -1,0 +1,284 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
+/* wpclient: the three windows of the row 1309 rig (window previews), after the proof rig's subdecl.c.
+ *   --flat   a 2D program: one surface, a textured picture, nothing declared
+ *   --area   a window with a declared 3D area: a grey 2D window with a transparent hole, and under it a subsurface
+ *            holding both eyes side by side (each at its own resolution), declared full side by side once
+ *   --whole  a whole-window 3D program: the toplevel itself declared full side by side, its size one eye's (wp_viewport)
+ * The eyes: a texture of 8x8 blocks whose colours come from a hash of the block; the right eye is the left eye's texture
+ * moved DISP pixels to the left (a uniform disparity), and a bar at the top is red in the left eye and blue in the right.
+ * The flat window shows the texture with a green bar. The pictures are drawn once (no animation), so captures are stable.
+ * Usage: wpclient --flat|--area|--whole [--window WxH] [--disp N]; prints "ready" when its picture is committed. */
+#define _GNU_SOURCE
+#include <stereo-declare.h>
+#include <wayland-client.h>
+#include "viewporter-client.h"
+#include "xdg-shell-client.h"
+
+#include <errno.h>
+#include <poll.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/mman.h>
+#include <unistd.h>
+
+static struct wl_compositor *compositor;
+static struct wl_subcompositor *subcompositor;
+static struct wl_shm *shm;
+static struct xdg_wm_base *wm_base;
+static struct wp_viewporter *viewporter;
+static int configured, closed;
+
+static void global(void *data, struct wl_registry *registry, uint32_t name, const char *interface, uint32_t version)
+{
+    (void)data;
+    (void)version;
+    if (!strcmp(interface, wl_compositor_interface.name)) {
+        compositor = wl_registry_bind(registry, name, &wl_compositor_interface, 4);
+    } else if (!strcmp(interface, wl_subcompositor_interface.name)) {
+        subcompositor = wl_registry_bind(registry, name, &wl_subcompositor_interface, 1);
+    } else if (!strcmp(interface, wl_shm_interface.name)) {
+        shm = wl_registry_bind(registry, name, &wl_shm_interface, 1);
+    } else if (!strcmp(interface, xdg_wm_base_interface.name)) {
+        wm_base = wl_registry_bind(registry, name, &xdg_wm_base_interface, 1);
+    } else if (!strcmp(interface, wp_viewporter_interface.name)) {
+        viewporter = wl_registry_bind(registry, name, &wp_viewporter_interface, 1);
+    }
+}
+
+static void global_remove(void *data, struct wl_registry *registry, uint32_t name)
+{
+    (void)data;
+    (void)registry;
+    (void)name;
+}
+
+static void ping(void *data, struct xdg_wm_base *base, uint32_t serial)
+{
+    (void)data;
+    xdg_wm_base_pong(base, serial);
+}
+
+static void surface_configure(void *data, struct xdg_surface *surface, uint32_t serial)
+{
+    (void)data;
+    xdg_surface_ack_configure(surface, serial);
+    configured = 1;
+}
+
+static void toplevel_configure(void *data, struct xdg_toplevel *toplevel, int32_t width, int32_t height, struct wl_array *states)
+{
+    (void)data;
+    (void)toplevel;
+    (void)states;
+    (void)width;
+    (void)height;
+}
+
+static void toplevel_close(void *data, struct xdg_toplevel *toplevel)
+{
+    (void)data;
+    (void)toplevel;
+    closed = 1;
+}
+
+static uint32_t *make_buffer(struct wl_buffer **out, int width, int height, uint32_t format)
+{
+    const int stride = width * 4, size = stride * height;
+    int fd = memfd_create("wpclient", MFD_CLOEXEC);
+    if (fd < 0 || ftruncate(fd, size) < 0) {
+        return NULL;
+    }
+    uint32_t *pixels = mmap(NULL, size, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
+    if (pixels == MAP_FAILED) {
+        close(fd);
+        return NULL;
+    }
+    struct wl_shm_pool *pool = wl_shm_create_pool(shm, fd, size);
+    *out = wl_shm_pool_create_buffer(pool, 0, width, height, stride, format);
+    wl_shm_pool_destroy(pool);
+    close(fd);
+    return pixels;
+}
+
+static uint32_t texel(int x, int y)
+{
+    uint32_t h = (uint32_t)((x >> 3) * 73856093u) ^ (uint32_t)((y >> 3) * 19349663u);
+    h ^= h >> 13;
+    h *= 0x5bd1e995u;
+    h ^= h >> 15;
+    return 0xff000000u | (h & 0x00ffffffu);
+}
+
+/* one eye of the pair: the texture moved by shift, a bar at the top in the eye's colour */
+static void draw_eye(uint32_t *pixels, int stride_px, int x0, int w, int h, int shift, uint32_t bar)
+{
+    for (int y = 0; y < h; y++) {
+        for (int x = 0; x < w; x++) {
+            pixels[y * stride_px + x0 + x] = y < h / 12 && x < w / 3 ? bar : texel(x + shift, y);
+        }
+    }
+}
+
+int main(int argc, char **argv)
+{
+    static const struct wl_registry_listener registry_listener = {global, global_remove};
+    static const struct xdg_wm_base_listener wm_base_listener = {ping};
+    static const struct xdg_surface_listener surface_listener = {surface_configure};
+    static const struct xdg_toplevel_listener toplevel_listener = {.configure = toplevel_configure, .close = toplevel_close};
+    int win_w = 640, win_h = 400, disp = 24;
+    const char *mode = NULL;
+    for (int i = 1; i < argc; i++) {
+        if (!strcmp(argv[i], "--flat") || !strcmp(argv[i], "--area") || !strcmp(argv[i], "--whole")) {
+            mode = argv[i] + 2;
+        } else if (!strcmp(argv[i], "--window") && i + 1 < argc) {
+            if (sscanf(argv[++i], "%dx%d", &win_w, &win_h) != 2) {
+                return 2;
+            }
+        } else if (!strcmp(argv[i], "--disp") && i + 1 < argc) {
+            disp = atoi(argv[++i]);
+        } else {
+            mode = NULL;
+            break;
+        }
+    }
+    if (!mode) {
+        fprintf(stderr, "usage: wpclient --flat|--area|--whole [--window WxH] [--disp N]\n");
+        return 2;
+    }
+    struct wl_display *display = wl_display_connect(NULL);
+    if (!display) {
+        fprintf(stderr, "no Wayland display\n");
+        return 1;
+    }
+    struct wl_registry *registry = wl_display_get_registry(display);
+    wl_registry_add_listener(registry, &registry_listener, NULL);
+    if (stereo_declare_wayland_init(display, NULL) != 0) {
+        return 1;
+    }
+    wl_display_roundtrip(display);
+    wl_display_roundtrip(display);
+    if (!compositor || !subcompositor || !shm || !wm_base || !viewporter) {
+        fprintf(stderr, "the compositor lacks a global this test needs\n");
+        return 1;
+    }
+    if (strcmp(mode, "flat") && !stereo_supported_wayland()) {
+        fprintf(stderr, "the compositor announces no stereo content declaration\n");
+        return 1;
+    }
+    xdg_wm_base_add_listener(wm_base, &wm_base_listener, NULL);
+
+    struct wl_surface *surface = wl_compositor_create_surface(compositor);
+    struct xdg_surface *xdg_surface = xdg_wm_base_get_xdg_surface(wm_base, surface);
+    xdg_surface_add_listener(xdg_surface, &surface_listener, NULL);
+    struct xdg_toplevel *toplevel = xdg_surface_get_toplevel(xdg_surface);
+    xdg_toplevel_add_listener(toplevel, &toplevel_listener, NULL);
+    char name[64];
+    snprintf(name, sizeof(name), "wp1309-%s", mode);
+    xdg_toplevel_set_title(toplevel, name);
+    xdg_toplevel_set_app_id(toplevel, name);
+    wl_surface_commit(surface);
+    while (!configured && wl_display_dispatch(display) >= 0) {
+    }
+
+    struct wl_buffer *buffer = NULL;
+    if (!strcmp(mode, "flat")) {
+        uint32_t *p = make_buffer(&buffer, win_w, win_h, WL_SHM_FORMAT_XRGB8888);
+        if (!p) {
+            return 1;
+        }
+        draw_eye(p, win_w, 0, win_w, win_h, 0, 0xff00c000);
+        wl_surface_attach(surface, buffer, 0, 0);
+        wl_surface_damage_buffer(surface, 0, 0, win_w, win_h);
+        wl_surface_commit(surface);
+    } else if (!strcmp(mode, "whole")) {
+        uint32_t *p = make_buffer(&buffer, 2 * win_w, win_h, WL_SHM_FORMAT_XRGB8888);
+        if (!p) {
+            return 1;
+        }
+        draw_eye(p, 2 * win_w, 0, win_w, win_h, 0, 0xffff0000);
+        draw_eye(p, 2 * win_w, win_w, win_w, win_h, disp, 0xff0000ff);
+        struct wp_viewport *viewport = wp_viewporter_get_viewport(viewporter, surface);
+        wp_viewport_set_destination(viewport, win_w, win_h);
+        const int result = stereo_declare_wayland(surface, STEREO_SBS_FULL, STEREO_CLASS_GAME, STEREO_GAME_3D);
+        if (result != 0) {
+            fprintf(stderr, "declaration failed: %s\n", strerror(-result));
+            return 1;
+        }
+        wl_surface_attach(surface, buffer, 0, 0);
+        wl_surface_damage_buffer(surface, 0, 0, 2 * win_w, win_h);
+        wl_surface_commit(surface);
+    } else {
+        /* the 2D part: grey, a transparent hole where the 3D area shows through */
+        const int hx = win_w / 8, hy = win_h / 6, hw = win_w - 2 * hx, hh = win_h - 2 * hy;
+        uint32_t *p = make_buffer(&buffer, win_w, win_h, WL_SHM_FORMAT_ARGB8888);
+        if (!p) {
+            return 1;
+        }
+        for (int y = 0; y < win_h; y++) {
+            for (int x = 0; x < win_w; x++) {
+                const int inside = x >= hx && x < hx + hw && y >= hy && y < hy + hh;
+                /* a few dark stripes in the 2D part, so that it has features of its own */
+                p[y * win_w + x] = inside ? 0x00000000 : (((x / 16) % 5 == 0) ? 0xff202020 : 0xff707070);
+            }
+        }
+        wl_surface_attach(surface, buffer, 0, 0);
+        wl_surface_damage_buffer(surface, 0, 0, win_w, win_h);
+        wl_surface_commit(surface);
+        wl_display_roundtrip(display);
+        struct wl_surface *video = wl_compositor_create_surface(compositor);
+        struct wl_subsurface *sub = wl_subcompositor_get_subsurface(subcompositor, video, surface);
+        wl_subsurface_place_below(sub, surface);
+        wl_subsurface_set_desync(sub);
+        struct wp_viewport *viewport = wp_viewporter_get_viewport(viewporter, video);
+        struct wl_region *empty = wl_compositor_create_region(compositor);
+        wl_surface_set_input_region(video, empty);
+        wl_region_destroy(empty);
+        struct wl_buffer *pair = NULL;
+        uint32_t *q = make_buffer(&pair, 2 * hw, hh, WL_SHM_FORMAT_XRGB8888);
+        if (!q) {
+            return 1;
+        }
+        draw_eye(q, 2 * hw, 0, hw, hh, 0, 0xffff0000);
+        draw_eye(q, 2 * hw, hw, hw, hh, disp, 0xff0000ff);
+        wl_subsurface_set_position(sub, hx, hy);
+        wp_viewport_set_destination(viewport, hw, hh);
+        const int result = stereo_declare_wayland(video, STEREO_SBS_FULL, STEREO_CLASS_VIDEO, STEREO_VIDEO_CURRENT);
+        if (result != 0) {
+            fprintf(stderr, "declaration failed: %s\n", strerror(-result));
+            return 1;
+        }
+        wl_surface_attach(video, pair, 0, 0);
+        wl_surface_damage_buffer(video, 0, 0, 2 * hw, hh);
+        wl_surface_commit(video);
+        wl_surface_commit(surface);
+    }
+    wl_display_roundtrip(display);
+    printf("ready %s\n", mode);
+    fflush(stdout);
+    while (!closed) {
+        while (wl_display_prepare_read(display) != 0) {
+            wl_display_dispatch_pending(display);
+        }
+        wl_display_flush(display);
+        struct pollfd fds = {wl_display_get_fd(display), POLLIN, 0};
+        if (poll(&fds, 1, -1) < 0 && errno != EINTR) {
+            wl_display_cancel_read(display);
+            break;
+        }
+        if (fds.revents & POLLIN) {
+            if (wl_display_read_events(display) < 0) {
+                break;
+            }
+        } else {
+            wl_display_cancel_read(display);
+        }
+        if (wl_display_dispatch_pending(display) < 0) {
+            break;
+        }
+    }
+    stereo_declare_wayland_finish();
+    wl_display_disconnect(display);
+    return 0;
+}

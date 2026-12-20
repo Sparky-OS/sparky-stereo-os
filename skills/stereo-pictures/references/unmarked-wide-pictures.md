@@ -3,7 +3,7 @@
 **For** whoever changes how the stereo layer decides an unmarked picture in the shape of a pair: the rule as built, the three kinds of red and their fixtures, the colour test's place, how to add a case, and the traps met.
 
 **Check freshness first.**
-Written on 2026-12-20 from queue rows 1311 and 1314, on stereo-layer 1.26.0 (branch `order1311`, 538bd4b) and kio-extras +stereo3d6 (staged, not merged when written).
+Written on 2026-12-20 from queue rows 1311 and 1314, on stereo-layer 1.26.0 (branch `order1311`, 538bd4b) and kio-extras +stereo3d6; brought to stereo-layer 1.26.1 (branch `order1316`, 8ffb1a1), kio-extras +stereo3d7 and Dolphin +stereo3d11 the same day by row 1316 (staged, not merged when written).
 Before 1.26.0 the shape alone decided ([the first trap](#a-safety-net-judged-by-one-side-only)).
 
 ## The rule as built
@@ -13,8 +13,9 @@ Before 1.26.0 the shape alone decided ([the first trap](#a-safety-net-judged-by-
 - **A marked file is never tested** (Daniel, 2026-11-12, of a video that declares itself stereo: "why would you try to detect if it is stereo? it make no sense at all! not in prose, nor in code!"); nor is a file with a per-file choice, the person's word ([the per-file choice](../SKILL.md#the-per-file-choice-one-store-one-menu)).
   A kept packing, red-cyan or "Not 3D" returns before the pixels; three cases reach the pixels' step and are still never asked their halves (1.26.0).
   A file the person keeps "Swap left and right eyes" for, or a one-eye view, is a pair with that choice applied: the person saw a pair.
-  A `.pns` file without `sTER` is a pair by its name, the older convention for a side-by-side PNG.
-  For these three the colours and the shape decide, as before 1.26.0, and the log line ends "the halves are not asked".
+  A `.pns` file without `sTER` (the older convention for a side-by-side PNG) is spared only the halves' question: the colour test, then the band, decide it as before 1.26.0.
+  So a `.pns` inside the band is a pair, and one outside it (a 4:3 picture renamed `.pns`) or one the colour test takes is not a pair by its name (both measured on 1.26.0 and 1.26.1 with `probe2.cpp`, row 1316).
+  For these three the colours and the shape decide, and the log line ends "the halves are not asked".
 - **The halves' question (1.26.0):** inside the band, an unmarked picture with no choice is flat only when its two halves are certainly two different pictures; every doubt stays a pair.
   The question is 1.4.1's turned round: not "is this positively a pair?" (`stereo_policy_picture_pair_by_content()`, which left real pairs with little depth flat), but "is it certainly not one?".
   This direction is the main session's (row 1311's brief), not Daniel's words; no option and no sentence a person reads came with it, and the per-file "Not 3D" or "Side by side" corrects either mistake.
@@ -25,18 +26,24 @@ Before 1.26.0 the shape alone decided ([the first trap](#a-safety-net-judged-by-
   It checks the width and the height before anything they multiply, and refuses a wider half or a sample taller than `STEREO_POLICY_TWO_PICTURES_ROWS` (512 rows) with -1.
   `Stereo::Picture` makes the sample one way for every route (`twoPicturesSample()`): the whole picture, an odd last column left out.
   When its halves are wider than 256 pixels it is scaled to 512 pixels wide with `QImage::scaled()` and `Qt::SmoothTransformation`; a picture whose halves are at most 256 pixels is not scaled.
-  A transparent pixel is taken as it shows over black, after the scaling, so both branches give it one colour and a transparent area's stored leftovers never count.
+  A transparent pixel is taken as it shows over mid grey (128, 128, 128), after the scaling, so both branches give it one colour and a transparent area's stored leftovers never count (1.26.1; over black until 1.26.0, [the transparency trap](#black-ink-on-a-transparent-background-stayed-a-pair)).
   For that, `loadPair()` (thumbnails) decodes an unmarked picture inside the band at its own size, as it does interleaved ones, so a thumbnail gets the viewer's sample and verdict ([the reduction trap](#the-figure-depends-on-how-the-picture-was-reduced)).
-  When that whole decode fails (Qt's allocation limit, a damaged file), the thumbnail is decoded at its own small size as before 1.26.0 and is a pair by its shape, with the line "pair by shape: the halves were not compared" and Qt's reason.
-- **A turned picture:** the band is judged on the shape the person is shown.
-  A JPEG XL is decoded turned by its orientation (the layer sets `setAutoTransform()` for it), so the pre-check reads its shown size too, and the thumbnail and the viewer agree.
-  The layer does not turn a JPEG by its EXIF orientation on any route (Qt's reader leaves `autoTransform` off unless asked), so both routes judge a JPEG on its stored shape: one verdict, on the stored shape; judging its shown shape needs the layer to turn the JPEG's pixels, a change of every program's picture.
+  When that whole decode fails (Qt's allocation limit, a damaged file), the picture is read a second time scaled, on both routes (`load()` and `loadPair()`, 1.26.1): to the thumbnail's size or 512 pixels wide, whichever is wider, never wider than the file.
+  The band is judged on the file's own size; when each half of the second decode is at least 256 pixels wide its halves are asked, and the line says the file's own size and "the sample is from a second decode at WxH: the whole picture could not be decoded:" with Qt's reason.
+  Narrower halves are not compared: the picture is a pair by its shape, with the line "pair by shape: the halves were not compared" and Qt's reason.
+  Under Qt's allocation limit only the JPEG reader offers a scaled decode (`QImageIOHandler::ScaledSize`); a PNG, JPEG XL, BMP, AVIF or HEIF that big fails the second read too and stays a pair by its shape (measured, row 1316).
+- **A turned picture is judged on its stored shape** (1.26.1), the same for a JPEG and a JPEG XL: one verdict in the layer's routes and in Gwenview, whose own reader shows an unmarked picture as stored.
+  The layer does not turn a JPEG by its EXIF orientation on any route (Qt's reader leaves `autoTransform` off unless asked), and since 1.26.1 it turns an unmarked JPEG XL only for the person: a flat one is shown turned (`load()` returns the turned picture), and its pair question is asked on the stored pixels.
+  A marked JPEG XL is still decoded turned by its orientation, its mark deciding.
+  Until 1.26.0 the layer judged an unmarked JPEG XL on its shown shape while Gwenview showed it as stored, so a turned real pair was a pair in Dolphin and flat in Gwenview ([the turned trap](#a-turned-jpeg-xl-had-two-verdicts)).
+  Judging every turned picture on its shown shape needs the layer to turn the pixels of every route, a change of every program's picture; it is not done.
 - **Where it is asked:** in `fromImagesComparing()`, the one place every route reaches with the decoded picture (`load()`, `loadPair()`, `fromImages()`, `fromReader()`); `loadPair()`'s earlier look at the reader's size only sends a picture outside the band away flat, as before.
+- **Where the person corrects it:** `Picture::unmarkedInPairShape(path)` (1.26.1) says whether a file is an unmarked still picture inside the band, from its header alone, whatever its verdict or stored choice; Dolphin +stereo3d11 offers "3D Input Format" on every such picture, so a drawing shown flat can be set to "Side by side" and a pair shown flat by its halves can be corrected; a picture outside the band keeps the earlier rule (the entry only while it is shown as a pair or holds a choice).
 - **The colour test's place (row 1314):** halves that match are a side-by-side pair, and the colour test is not asked; where the halves are two pictures or too little to compare, the colour test runs first, as before, then too little stays a pair and two pictures is flat ([the anaglyph trap](#a-real-pair-read-as-a-red-cyan-anaglyph)).
 - **The log line:** every decision says itself in the category `org.sparky.stereo.picture` (`QT_LOGGING_RULES="org.sparky.stereo.picture=true"`), with the shape, the verdict in words, the figure and both halves' counts, for example:
   `unmarked picture QSize(960, 300) 3.200:1 flat: the halves are two pictures; figure 0.337 (flat from 0.250), sample 512x160, left half 83 blocks 28 absent, right half 82 blocks 21 absent` (the first guide drawing, `guide-drawing-01`, read from 1.26.0's log).
   The words are "pair by shape: halves match", "pair by shape: too little to compare" and "flat: the halves are two pictures"; an anaglyph found by its colours says its colours and the halves' verdict beside them.
-  A picture whose halves are not asked says "is a side by side pair by its shape (a choice is kept for the file: the halves are not asked)" or "(its .pns name says a pair: the halves are not asked)".
+  A picture whose halves are not asked says "is a side by side pair by its shape (a choice is kept for the file: the halves are not asked)" or "(its .pns name says a pair: the halves are not asked)"; one whose halves could not be compared says "pair by shape: the halves were not compared (the whole picture could not be decoded: REASON)".
 - **A caller without the layer:** the GIMP plug-in of PhotoGIMP's `stereo3d` branch (package gimp-stereo-pictures) calls `stereo_policy_picture_pair_by_shape()` through ctypes, only when the person picks a stereo edit mode, to refuse a canvas outside the band; it shows nothing as a pair by itself, so it asks no halves.
   A caller that must ask them hands the C function a sample made as `twoPicturesSample()` makes it: another scaler gives other figures.
 
@@ -76,7 +83,8 @@ The threshold 0.25 leans to pairs: 0.054 above the highest real pair, 0.008 unde
    `twopicturestest` checks every sample's verdict, and its figure within one block of its direction, by its name, and the rules no manifest can change: a real pair is never two pictures, a flat picture always is.
    It also takes six samples enlarged three times, and a scene seen from two places, through the reduction from a whole picture, checks that a transparent pixel gets one colour scaled or not, and checks the C function's refusals.
    `unmarkedwidetest` hands each sample to `Picture::fromImages()` with no mark on a 3D screen, through the public API only, so it also runs on a layer without the question (on 1.25.0: 94 of 272 rows fail, the 88 flat ones and the three pairs taken by their colours, with their copies).
-   `unmarkedchoicetest` checks, through the public API and the layer's log lines, the three cases never asked their halves, a whole decode that fails, and turned JPEG and JPEG XL files.
+   `unmarkedchoicetest` checks, through the public API and the layer's log lines, the three cases never asked their halves (a kept swap, the older swap attribute, a kept left or right view, the `.pns` name, each with its "not asked" line counted), a whole decode that fails on both routes (a drawing flat and a real pair a pair from the second decode), turned JPEG and JPEG XL files at orientations 5 to 8, ink on a transparent background, and `unmarkedInPairShape()`.
+   Three mutations must each fail the suite: `swapKept` or `RightOnly` dropped from `kept`, the `logNotAsked` call dropped, `SmoothTransformation` changed to `FastTransformation` in the sample (row 1316's `layer-mutants-c4.sh`; the last one fails only `sampleIsTheSmoothReduction`, no manifest verdict moves with it).
 4. **Probe the installed layer** in a rig image with `libstereo-layer-dev`: [`probe2.cpp`](../scripts/unmarked-wide/probe2.cpp) prints, per file, the viewer's verdict (`Picture::load()`), the thumbnail's at bounds 128, 256, 512 and 1024 (`loadPair()`), the layout, source and colour-pair numbers, and the time of each route; [`probe.cpp`](../scripts/unmarked-wide/probe.cpp) is its short form.
    Run it with an empty `XDG_STATE_HOME`, so no per-file choice exists, and with the log category on.
    [`probe-cost.cpp`](../scripts/unmarked-wide/probe-cost.cpp) times one thumbnail in a fresh process and gives its peak memory; run it once with `QT_IMAGEIO_MAXALLOC` under the picture's size to see the decode failure said.
@@ -99,6 +107,7 @@ The threshold 0.25 leans to pairs: 0.054 above the highest real pair, 0.008 unde
 The same verdicts came from the installed packages through `probe2.cpp` for all 297 files of the sets (the 272 above, lane 473y's `473y-34` and its copy, and 23 red-cyan pictures outside the band).
 The viewer and the thumbnails at 128, 256, 512 and 1024 agreed on every file, and no real pair, known pair or red-cyan picture found on 1.25.0 moved.
 94 files moved, each as its kind says: 74 flat pictures, 7 of the middle and 7 red-cyan pictures from pairs to flat, and 6 pair files from red-cyan to pairs.
+1.26.1 (row 1316) gives every one of the 297 files the same verdict on every route, and the same decision lines, figures and block counts included (`probe2.cpp` on the installed packages, the layer's log lines compared line by line): none of them has transparency, is a JPEG XL or is over the allocation limit, the three things 1.26.1 changes.
 
 ### Real starts on the packages (proof rig, Stereo KWin's virtual output at 1280x800)
 
@@ -111,6 +120,10 @@ The viewer and the thumbnails at 128, 256, 512 and 1024 agreed on every file, an
 | Dolphin, 3D output, on a cache 1.25.0 filled | with kio-extras +stereo3d5: as on 1.25.0, every cell; with +stereo3d6: none differs | +stereo3d5: as on 1.25.0; +stereo3d6: all five pairs differ, the left eye equals the 2D control |
 | Dolphin, the second visit of that folder (+stereo3d6) | no thumbnail made again, no line of the layer | the same |
 | Dolphin's right-click (1.26.0) | no "3D Input Format" for a drawing judged flat (Gwenview offers the list for any local picture) | "3D Input Format" offered |
+| Dolphin's right-click (1.26.1, Dolphin +stereo3d11) | "3D Input Format" offered, "Automatic" checked, "Swap left and right eyes" greyed; "Side by side, left eye first" makes its thumbnail a pair (1642 pixels differ between the eyes in its cell), "Not 3D" and "Automatic" make it flat again (0); a 4:3 photograph beside it has no entry | "3D Input Format" offered |
+| Dolphin, 3D output, on a cache 1.26.0 filled, then 1.26.1 | the ten drawings and the eight drawn files on a transparent background flat; the two of black ink moved from a pair (1513 pixels differ) to flat | the five pairs unchanged, to the pixel |
+| Dolphin's folder preview, on a cache 1.25.0 filled | kio-extras +stereo3d6: the folder's icon shows four near-square cut drawings until the folder is entered; +stereo3d7: the whole drawings before it is entered | |
+| A real pair stored 1600x4000 as JPEG XL with orientation 6 | | 1.26.0: a pair in Dolphin (851 pixels differ), flat in Gwenview; 1.26.1: flat in both, Gwenview still declaring a pair that is not turned |
 | Showfoto, digiKam's preview, Koko, KolourPaint, KPhotoAlbum's viewer (1.26.0, 3D output) | eyes equal | eyes differ inside the picture |
 
 Each row ran in the [proof rig](../../stereo-proof-rig/SKILL.md) with the packages installed; the 3D grid needs the output in its 3D mode first ([the runner's `kd` step](../scripts/correction-save/case.sh)).
@@ -139,23 +152,35 @@ One thumbnail of a 12000x4000 JPEG ([`probe-cost.cpp`](../scripts/unmarked-wide/
 | 1.26.0 (decoded whole) | 130.7 ms, +192 MiB | 171.9 ms, +370 MiB |
 
 A real pair's halves are cut from the whole picture before the thumbnail is scaled, so its peak is about twice the decode's.
-Qt's allocation limit (256 MB by default in Qt 6.11, measured; `QT_IMAGEIO_MAXALLOC` changes it) stops the whole decode of a picture larger than about 67 million pixels: such a picture is a pair by its shape, with the line that says the halves were not compared.
+Qt's allocation limit stops the whole decode, and the limit is set for the whole process (`QImageReader::setAllocationLimit()` is static), by whoever set it last.
+In a fresh process it is Qt's default, 256 MB in Qt 6.11 (measured; `QT_IMAGEIO_MAXALLOC` changes it), about 67 million pixels at 4 bytes a pixel.
+KIO's image thumbnailer sets its own after the layer's first call, the larger of 64 MiB and a third of the available physical memory (kio-extras 26.08.3, `thumbnail/imagecreator.cpp`, `maximumThumbnailRam()`), so the next pictures in that worker meet it; Gwenview sets 2000 MB at its start (26.04.0, `app/mainwindow.cpp`).
+Since 1.26.1 a picture over the limit is read again scaled where its reader can, so its halves are still asked ([the rule](#the-rule-as-built)); the scaled read of a JPEG takes about a third of the whole decode's time and an eighth of its peak memory ([measured for row 1318](#what-1261-does-with-the-limits-found-at-review-row-1316)).
 
-## Limits of 1.26.0 found at review (2026-12-20), not fixed yet
+## What 1.26.1 does with the limits found at review (row 1316)
 
-These are from a second reading of 538bd4b and one run of the main session; each is open work, and a sentence above that says more than this is wrong.
-- **A black drawing on a transparent background is still a pair.**
-  Measured on the final packages with 48 drawn files at 960x300, 1920x720 and 2400x800: pure black ink on a transparent background gave "pair by shape: too little to compare" in all 12, since transparency is drawn over black before the comparison.
-  Ink at grey 32, light ink, blue ink and an opaque white background gave "flat" in all 36.
-- **The 67 million pixel line holds only in a fresh process.**
-  `QImageReader::setAllocationLimit()` is global to a process: KIO's image thumbnailer sets its own limit after the layer's call, so later pictures in the same thumbnail worker meet that limit, and Gwenview sets 2000 MB.
-  A large flat picture can therefore be a pair in Dolphin and flat in Gwenview; read in the code, not run.
-  `load()` has no second, scaled read; only `loadPair()` has.
-- **A turned JPEG XL has two verdicts:** `loadPair()` judges the shown shape and Gwenview's own reader the stored one; read in the code, not run.
-- **A `.pns` name spares only the halves' question.**
-  The band and the colour test still decide, so a `.pns` without `sTER` outside the band is not a pair by its name.
-- **A folder's preview reads its files' cached thumbnails without the version check** (`createSubThumbnail()` in KIO's thumbnail worker), so a folder preview can keep an older verdict; read in the code, not run.
-- **Not in any test:** the older swap attribute, a kept right-eye view, and the "not asked" line.
+The review of 1.26.0 (2026-12-20) found six limits; each sentence below names the run that shows what 1.26.1 does.
+
+- **Ink on a transparent background is flat** when its halves are two pictures: transparency is drawn over mid grey ([the trap](#black-ink-on-a-transparent-background-stayed-a-pair)).
+  The review's eight drawn files at 960x300 gave two pairs (pure black ink, with and without a white area under it) and six flat on 1.26.0's packages, and eight flat on 1.26.1's, in `load()` and in the thumbnails at 128 to 1024 (`probe2.cpp`).
+  The layer's tests draw black and white ink at 1x and 3x (`twopicturestest`, `unmarkedchoicetest`), red on 1.26.0 for black ink.
+- **A picture that cannot be decoded whole is asked its halves on a scaled decode**, on both routes, where each half of that decode is at least 256 pixels wide ([the rule](#the-rule-as-built)).
+  `unmarkedchoicetest` decodes a 2400x750 JPEG under an allocation limit of 1 MB: the first guide drawing is flat and a real pair a pair, in `load()` and `loadPair()`, each with the file's own size and "the sample is from a second decode at 512x160" in its line; both rows fail on 1.26.0.
+  Under Qt's allocation limit only the JPEG reader decodes scaled: a PNG, JPEG XL, BMP, AVIF or HEIF over it stays a pair by its shape, with its line.
+- **Measured, nothing switched: the sample always taken from a scaled decode** (for row 1318).
+  Of the 274 files of the sets inside the band, the reader scales the 136 JPEGs and none of the 138 PNGs.
+  Decoded scaled to 512 pixels wide ([`probe-scaled.cpp`](../scripts/unmarked-wide/probe-scaled.cpp), 1.26.1's sample and question compiled in), none of the 136 verdicts moves; the figure moves by 0.000 at the median, 0.007 on average and 0.083 at most, by more than 0.05 for 3 files, and 3 files are within 0.05 of the 0.25 line; at 1024 wide, 126 compared, none moves, 0.005 on average and 0.083 at most.
+  For one thumbnail of a 12000x4000 JPEG the scaled decode took 40.9 to 55.2 ms and about 26 MB of peak memory against 117.7 to 150.1 ms and about 214 MB decoded whole, with the same verdicts (the drawing 0.330 against 0.318, two pictures; the bark 0.150, a match) ([`probe-scaled.cpp`](../scripts/unmarked-wide/probe-scaled.cpp) `--cost`, three fresh processes each).
+- **A turned JPEG XL has one verdict, by its stored shape** ([the trap](#a-turned-jpeg-xl-had-two-verdicts)).
+  `unmarkedchoicetest` turns a JPEG and a JPEG XL by orientations 5 to 8, each stored tall (flat) and stored inside the band (a pair); the JPEG XL rows fail on 1.26.0.
+  One real pair stored 1600x4000 with orientation 6 was a pair in Dolphin and flat in Gwenview on 1.26.0's packages; on 1.26.1's it is flat in both, in `load()` and every thumbnail bound.
+  That file is a real pair, shown 4000x1600: judged by its stored shape it is flat, as a turned JPEG already was.
+- **A folder's preview takes a file's cached thumbnail only when it is current** (kio-extras +stereo3d7; [the trap](#a-folders-preview-kept-the-older-verdict)).
+  On a cache 1.25.0 filled, the folder of the ten drawings showed four cut drawings in its preview with +stereo3d6 and the whole drawings with +stereo3d7, before the folder was entered (Dolphin's rig row).
+- **A `.pns` name spares only the halves' question:** corrected in [the rule](#the-rule-as-built); a `.pns` without `sTER` inside the band is a pair, and a 4:3 picture renamed `.pns` is flat, on 1.26.0 and on 1.26.1 (`probe2.cpp`).
+- **In the tests now:** the older swap attribute, a kept right-eye view and the "not asked" line (counted for each of the three cases), orientations 5, 7 and 8 beside 6, and the verdict of a transparent picture; the rows that 1.26.0 passes are held by the three mutations of [the recipe](#recipe-the-sets-the-fixtures-a-new-case), each of which fails the suite.
+- **Dolphin offers "3D Input Format" on every unmarked picture inside the band**, flat or not (Dolphin +stereo3d11, `Picture::unmarkedInPairShape()`); a picture outside the band keeps the earlier rule.
+  In the rig, on a guide drawing shown flat: the entry is there with "Automatic" checked and "Swap left and right eyes" greyed; "Side by side, left eye first" makes its thumbnail a pair (1642 pixels differ between the eyes in its cell), "Not 3D" and then "Automatic" make it flat again (0), and the store keeps no entry after "Automatic"; a 4:3 photograph has no entry, as on 1.26.0.
 
 ## Traps
 
@@ -194,11 +219,47 @@ These are from a second reading of 538bd4b and one run of the main session; each
 - **Fix (1.26.0):** one reduction, the layer's, for every route: the C function refuses anything but the sample, and `loadPair()` decodes an unmarked picture inside the band at its own size before making it.
 - **How found:** the study's harness, the C reduction and Qt's side by side (row 1311).
 
+### Black ink on a transparent background stayed a pair
+- **Symptom:** on 1.26.0 a black drawing on a transparent background (an exported diagram, a logo) is still cut in two in Gwenview and Dolphin, with the line "pair by shape: too little to compare" and no block with structure, while the same drawing in grey ink or on white is flat.
+- **Cause:** transparency was drawn over black before the comparison, so black ink over a black ground left no edge in either half: too little to compare, a doubt, a pair.
+  Light, blue and dark grey ink over black kept their edges, which is why only pure black ink showed it.
+- **Fix (1.26.1):** transparency is drawn over mid grey (128, 128, 128): black and white ink both keep their edges (the layer's tests draw both), and a transparent area still gets one colour in both branches.
+  No verdict of the 297 files of the sets moved with it (they have no transparency); the eight drawn files of the review are flat on 1.26.1's packages in `load()` and in the thumbnails at 128 to 1024 (`probe2.cpp`), and in Dolphin's grid on a 3D output over a cache 1.26.0 filled, where the two of black ink went from a pair (1513 pixels differ between the eyes in each cell) to flat (0), the five real pairs beside them unchanged to the pixel.
+- **How found:** the review of row 1311's third continuation drew 48 files at 960x300, 1920x720 and 2400x800: pure black ink on transparency gave "too little to compare" in all 12, every other ink or ground "flat" in all 36; then the rig row of eight of them on 1.26.0's packages (two cut, six flat), and the layer's new test rows (`inkOnTransparency`), red on 1.26.0.
+
+### A turned JPEG XL had two verdicts
+- **Symptom:** a JPEG XL stored 1600x4000 with orientation 6 (shown 4000x1600) is a pair in Dolphin and flat in Gwenview on 1.26.0.
+- **Cause:** the layer set `setAutoTransform()` for every JPEG XL, so `loadPair()` and `load()` judged its shown shape, inside the band; Gwenview decodes the file with its own reader as stored and declares nothing for a tall picture.
+- **Fix (1.26.1):** an unmarked JPEG XL is judged on its stored shape, as a JPEG always was; a flat one is still shown turned by `load()`, and a marked one is decoded turned, its mark deciding.
+- **How found:** a second reading of 1.26.0's code, then the rig row on 1.26.0's packages: Dolphin's cache said `sideBySideLeftFirst` for the file and each eye showed one half; Gwenview's window said 4000x1600 and declared nothing.
+  On 1.26.1's packages the same rows give flat in both: Dolphin's cache entry is flat and remade (the image thumbnailer's version 6), nothing is declared and the eyes are equal; Gwenview declares nothing for it and, as the control in the same image, declares a real pair that is not turned (Gwenview declares its pair on any output, [the runner's notes](../scripts/correction-save/case.sh)).
+  That file is a real pair: judged by its stored shape it is flat, which is the rule a turned JPEG already had; a person corrects it with "3D Input Format".
+
+### A folder's preview kept the older verdict
+- **Symptom:** after the thumbnailers' versions went up, Dolphin's view of a parent folder still shows the folder's preview with each guide drawing cut to a near-square left half; once the folder is entered and its thumbnails are made again, the preview shows them whole.
+- **Cause:** kio-extras' folder thumbnailer (`createSubThumbnail()` in `thumbnail/thumbnail.cpp`) takes a file's cached thumbnail from any size folder without the check KIO's file view makes (`Thumb::MTime` and the version in `Software`), and the edition's stereo patch cuts a thumbnail marked as a pair to its left half for that small preview.
+  The thumbnails it makes itself it wrote without `Software`, and KIO's file view takes a thumbnail with no `Software` as current whatever the version (`isCurrentVersion()` in KIO 6.32's `thumbnailcache_p.cpp` returns true when the text is not "KDE Thumbnail Generator ..."), so those stayed too.
+- **Fix (kio-extras +stereo3d7):** the folder's preview takes a file's cached thumbnail only when it is current for the file (its `Thumb::MTime`) and for the plugin that would make it (the version in its `Software`), and writes `Software` into the thumbnails it makes.
+  Not fixed, since it is in KIO: a thumbnail some other program wrote without `Software` is still taken as current by KIO's file view.
+  In the rig a person did not see it: inside a folder whose four drawings had such 128-pixel thumbnails marked as pairs, Dolphin took the pair answer, asked once more at 256 pixels as it does after a pair, got a fresh flat thumbnail there and showed every drawing whole, on a 2D output and on a 3D one, with 1.26.0 and with 1.26.1 (0 pixels differ between the eyes).
+- **How found:** reading the folder thumbnailer after the review named it, then the rig row: a folder of the ten drawings with the cache 1.25.0 filled, its preview before and after entering it, on +stereo3d6.
+  On +stereo3d7 the same row shows the whole drawings before the folder is entered, and over the cache an older folder preview wrote without `Software` it makes the thumbnails again and writes them with version 6.
+- **Who meets it:** every new account.
+  Dolphin 26.08.0 reads its preview plugins from `PreviewSettings/Plugins` with KIO's `PreviewJob::defaultPlugins()` as the default (`src/kitemviews/kfileitemmodelrolesupdater.cpp`), and KIO 6.32 gives every installed plugin but the text one (`src/gui/previewjob.cpp`), the folder plugin included; the edition's look package sets no `PreviewSettings`, and each rig case starts from an empty home and shows the folder's preview.
+
 ### Compression and size move the figure
 - **Symptom:** the first guide drawing reads 0.337 as PNG and 0.277 as JPEG at quality 90; resized to 3840x1080 and 12000x4000 it reads 0.278 and 0.318.
+- **Cause, from the block counts:** the sample is 512 pixels wide whatever the picture's size, so each size and each compression reaches the measure as a different small picture.
+  The JPEG copy keeps the same blocks with structure (83 in the left half, 82 in the right) and 5 fewer of the left half's are absent (23 against 28): the compression's own texture, alike in both halves, raises the correlation of blocks that differ.
+  The resized copies keep other blocks (79 and 75 at 3840x1080, 86 and 88 at 12000x4000), since a line a pixel wide in the original averages into another edge at another reduction.
+  The mechanism is read from the counts, not isolated by a run of its own.
 - **Fix:** a JPEG copy of every case and resized ones among the fixtures; the threshold's margins are stated on them, not on the PNGs alone.
+- **How found:** the generator's rows for the PNG, its JPEG copy and the two resized copies side by side (`manifest.tsv`, row 1311).
 
 ### A picture with little structure says nothing
 - **Symptom:** a 12000x4000 picture of independent noise in each half, and Dolphin's details view at 5120x1440, stay pairs.
 - **Cause:** reduced to 256 wide, the noise averages to an even grey and the blank half of the list has no block with structure, so fewer than 12 blocks remain: too little to compare, by design a doubt.
-- **How found:** the block counts in the generator's rows (0 and 9 against 0).
+  The same noise at 3840x1080 keeps all 128 blocks of each half, all absent: two pictures, flat.
+- **Fix:** none in the rule: every doubt stays a pair (row 1311's brief), and the threshold of 12 blocks is what keeps a blank half from deciding.
+  The person's "Not 3D" for the file corrects it, and since Dolphin +stereo3d11 the "3D Input Format" menu is offered on every unmarked picture inside the band, flat or not, so the correction is reachable from the file manager too ([where the person corrects it](#the-rule-as-built)).
+- **How found:** the block counts in the generator's rows (0 and 9 against 0; 128 and 128 for the noise at 3840x1080).

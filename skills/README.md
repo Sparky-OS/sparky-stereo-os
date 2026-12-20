@@ -29,6 +29,7 @@ Any human contributor can run the same shell commands directly from the skill wi
 | Throwing the desktop to a Chromecast or Cast device as a KWin output | [stereo-serving](stereo-serving/SKILL.md), its [Cast reference](stereo-serving/references/throw-to-a-cast-device.md) |
 | Photos, format marks or thumbnails | [stereo-pictures](stereo-pictures/SKILL.md) |
 | A screenshot of a 3D screen; a wide PNG with both eyes and no mark | [stereo-pictures](stereo-pictures/SKILL.md#a-screenshot-of-a-3d-screen) |
+| Normal 2D images, drawings or banners cropped or cut in two as if they were 3D, in Gwenview or Dolphin; an unmarked wide picture shown flat or as a pair | [stereo-pictures](stereo-pictures/SKILL.md), its [unmarked wide pictures reference](stereo-pictures/references/unmarked-wide-pictures.md) |
 | A 3D model, point cloud or splat: its thumbnail, F3D, CloudCompare, a viewer | [3d-models](3d-models/SKILL.md) |
 | Colour precision or HDR metadata | [deep-colour](deep-colour/SKILL.md) |
 | Artwork, animated pairs or theme assets | [stereo-artwork](stereo-artwork/SKILL.md) |

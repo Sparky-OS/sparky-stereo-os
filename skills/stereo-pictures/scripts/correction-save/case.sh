@@ -11,7 +11,9 @@
 #   shape TAG E   a capture and /halfsize/shape.py's measure of it, E the predicted shape of the shown picture (16/9)
 #   state TAG     the fixture's SHA-256, times, attributes, marks (independent parser) and the shared store's entries
 #   in STEPS      fake input steps (see the proof rig's fakeinput.c); max: the window to the whole output
-#   wait S        sleep; win TAG: KWin's window list; js CODE: a KWin script; kd ARGS: kscreen-doctor (an output's 3D mode)
+#   wait S        sleep; win TAG: KWin's window list; js CODE: a KWin script; kd ARGS: kscreen-doctor (an output's 3D mode;
+#                 TD=1 only lists the twins and the output starts 2D, so a program that draws per eye only on a stereo
+#                 screen, Dolphin's view, needs `kd output.Virtual-0.mode.2` first; Gwenview declares its pair on any output)
 #   seed ARGS     /halfsize/seed.py on the current file while the program runs
 #   restart       the program ended and started again on the current file (a new process, the same home)
 #   rename NAME   the next restart, state and the end take NAME (the program's own steps renamed the fixture before)

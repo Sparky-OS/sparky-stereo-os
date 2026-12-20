@@ -69,6 +69,8 @@ Measured on 2026-12-10 (stereo-layer 1.24.0, rows 677 and 676, continuation 4):
 | 2160x1080, two different halves, no mark | a side-by-side pair | the left half | `Shape` |
 | the edition's marked pair (`.pns`, `sTER`) | a pair | a pair (left view shown) | `FileMark` |
 
+Since stereo-layer 1.26.0 (rows 1311 and 1314) an unmarked picture inside the band is flat when its halves are certainly two pictures, and halves that match are a pair before the colour test: [unmarked wide pictures](unmarked-wide-pictures.md). This table was measured on 1.24.0 and not run again.
+
 So an account's own flat picture moved to Stereo Image can be shown as a pair by its colours or its shape alone, where
 Image showed it flat; the borders around the picture are then black (the layer's surface), not the account's colour.
 

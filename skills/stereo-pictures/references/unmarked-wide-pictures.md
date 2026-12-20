@@ -141,6 +141,22 @@ One thumbnail of a 12000x4000 JPEG ([`probe-cost.cpp`](../scripts/unmarked-wide/
 A real pair's halves are cut from the whole picture before the thumbnail is scaled, so its peak is about twice the decode's.
 Qt's allocation limit (256 MB by default in Qt 6.11, measured; `QT_IMAGEIO_MAXALLOC` changes it) stops the whole decode of a picture larger than about 67 million pixels: such a picture is a pair by its shape, with the line that says the halves were not compared.
 
+## Limits of 1.26.0 found at review (2026-12-20), not fixed yet
+
+These are from a second reading of 538bd4b and one run of the main session; each is open work, and a sentence above that says more than this is wrong.
+- **A black drawing on a transparent background is still a pair.**
+  Measured on the final packages with 48 drawn files at 960x300, 1920x720 and 2400x800: pure black ink on a transparent background gave "pair by shape: too little to compare" in all 12, since transparency is drawn over black before the comparison.
+  Ink at grey 32, light ink, blue ink and an opaque white background gave "flat" in all 36.
+- **The 67 million pixel line holds only in a fresh process.**
+  `QImageReader::setAllocationLimit()` is global to a process: KIO's image thumbnailer sets its own limit after the layer's call, so later pictures in the same thumbnail worker meet that limit, and Gwenview sets 2000 MB.
+  A large flat picture can therefore be a pair in Dolphin and flat in Gwenview; read in the code, not run.
+  `load()` has no second, scaled read; only `loadPair()` has.
+- **A turned JPEG XL has two verdicts:** `loadPair()` judges the shown shape and Gwenview's own reader the stored one; read in the code, not run.
+- **A `.pns` name spares only the halves' question.**
+  The band and the colour test still decide, so a `.pns` without `sTER` outside the band is not a pair by its name.
+- **A folder's preview reads its files' cached thumbnails without the version check** (`createSubThumbnail()` in KIO's thumbnail worker), so a folder preview can keep an older verdict; read in the code, not run.
+- **Not in any test:** the older swap attribute, a kept right-eye view, and the "not asked" line.
+
 ## Traps
 
 ### A safety net judged by one side only

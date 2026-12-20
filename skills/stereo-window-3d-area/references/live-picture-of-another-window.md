@@ -61,17 +61,18 @@ The scripts are in the proof rig's [`scripts/window-preview/`](../../stereo-proo
 3. **The pointer rests on each task entry through KWin's fake input** (the entries found from a capture of each panel), and both eyes of the output are captured while the preview shows; `pw-dump` is kept beside each capture.
    `SWITCHER=1` adds the switcher and the overview, `WINREC=1` an ordinary recording client on each window, `OUTFRAME=1` the 2D output's own picture while it shows a preview.
 4. **`analyze.py ROW`** finds each preview box inside the tooltip's frame (from KWin's window list) in each eye and prints per preview: `pair` or `one-eye`, the aspect, where the colour bars are, and the shift of the content between the eyes against the predicted one (the window's 24 px scaled to the box).
+   Each eye's box is found on its own: the tooltip itself sits at KWin's popped level for a tooltip (4 px between the eyes here, the same before and after the fix), and the content is measured inside each eye's box.
 5. **`area.py ROW CAPTURE`** counts the pixels that differ between the eyes outside and inside a window's 3D region.
 6. **`outframe.py ROW`** judges the 2D output's own picture like a capture and compares each preview with the same box in ScreenShot2's left and right eye.
 7. **`pwformats.py ROW...`** prints each stream's negotiated size, views, mode and pixel format, for comparing two builds.
 
-Measured on 2026-12-20 (NVIDIA RTX 3060 through CDI; preview frames 272x128 logical):
+Measured on 2026-12-20 (NVIDIA RTX 3060 through CDI; a 640x400 window's picture fills 204x128 px of its preview frame, so the 24 px of the test window predict 24 x 204 / 640 = 7.65 px):
 
 | Row | Result |
 | --- | --- |
 | +stereo3d20 and +stereo3d22, 3D output | every preview a squeezed pair: aspect 3.067, the bars at 0.01 to 0.17 and 0.50 to 0.66 of the box, both eyes identical |
 | the cause run (the item draws the left half, nothing else) | every preview one whole window: aspect 1.564, both eyes red |
-| +stereo3d24, 3D output | aspect 1.594 in both eyes; the 2D program's eyes identical (shift 0.00); the 3D windows red left and blue right, shift −7.75 px against −7.65 predicted, 0 differing pixels outside their 3D region |
+| +stereo3d24, 3D output | aspect 1.594 in both eyes; the 2D program's eyes identical (shift 0.00); the 3D windows red left and blue right, shift −7.75 px against −7.65 predicted; `area.py`: 0 differing pixels outside their 3D region, 13225 and 26102 inside |
 | +stereo3d24 with the declaration global hidden from plasmashell | the left view in both eyes, flat; the journal line above, once |
 | 2D outputs only, +stereo3d22 against +stereo3d24 | 0 differing pixels in all four captures |
 | the 2D output's own picture, a 3D window's preview | +stereo3d20: the squeezed pair; +stereo3d24: one whole window, equal to ScreenShot2's left eye (mean difference 0.0) and not to its right eye (38.26, 75.73) |

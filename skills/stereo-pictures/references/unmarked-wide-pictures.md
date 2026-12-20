@@ -123,7 +123,7 @@ The viewer and the thumbnails at 128, 256, 512 and 1024 agreed on every file, an
 | Dolphin's right-click (1.26.1, Dolphin +stereo3d11) | "3D Input Format" offered, "Automatic" checked, "Swap left and right eyes" greyed; "Side by side, left eye first" makes its thumbnail a pair (1642 pixels differ between the eyes in its cell), "Not 3D" and "Automatic" make it flat again (0); a 4:3 photograph beside it has no entry | "3D Input Format" offered |
 | Dolphin, 3D output, on a cache 1.26.0 filled, then 1.26.1 | the ten drawings and the eight drawn files on a transparent background flat; the two of black ink moved from a pair (1513 pixels differ) to flat | the five pairs unchanged, to the pixel |
 | Dolphin's folder preview, on a cache 1.25.0 filled | kio-extras +stereo3d6: the folder's icon shows four near-square cut drawings until the folder is entered; +stereo3d7: the whole drawings before it is entered | |
-| A real pair stored 1600x4000 as JPEG XL with orientation 6 | | 1.26.0: a pair in Dolphin (851 pixels differ), flat in Gwenview; 1.26.1: flat in both, Gwenview still declaring a pair that is not turned |
+| A real pair stored 1600x4000 as JPEG XL with orientation 6 | | 1.26.0: a pair in Dolphin (851 pixels differ) with "3D Input Format" on its right-click, flat in Gwenview; 1.26.1: flat in both, Dolphin offering no "3D Input Format" for it, Gwenview still declaring a pair that is not turned |
 | Showfoto, digiKam's preview, Koko, KolourPaint, KPhotoAlbum's viewer (1.26.0, 3D output) | eyes equal | eyes differ inside the picture |
 
 Each row ran in the [proof rig](../../stereo-proof-rig/SKILL.md) with the packages installed; the 3D grid needs the output in its 3D mode first ([the runner's `kd` step](../scripts/correction-save/case.sh)).
@@ -174,7 +174,7 @@ The review of 1.26.0 (2026-12-20) found six limits; each sentence below names th
 - **A turned JPEG XL has one verdict, by its stored shape** ([the trap](#a-turned-jpeg-xl-had-two-verdicts)).
   `unmarkedchoicetest` turns a JPEG and a JPEG XL by orientations 5 to 8, each stored tall (flat) and stored inside the band (a pair); the JPEG XL rows fail on 1.26.0.
   One real pair stored 1600x4000 with orientation 6 was a pair in Dolphin and flat in Gwenview on 1.26.0's packages; on 1.26.1's it is flat in both, in `load()` and every thumbnail bound.
-  That file is a real pair, shown 4000x1600: judged by its stored shape it is flat, as a turned JPEG already was.
+  That file is a real pair, shown 4000x1600: judged by its stored shape it is flat, as a turned JPEG already was, and Dolphin offers no "3D Input Format" for it (its stored shape is outside the band), so only Gwenview corrects it.
 - **A folder's preview takes a file's cached thumbnail only when it is current** (kio-extras +stereo3d7; [the trap](#a-folders-preview-kept-the-older-verdict)).
   On a cache 1.25.0 filled, the folder of the ten drawings showed four cut drawings in its preview with +stereo3d6 and the whole drawings with +stereo3d7, before the folder was entered (Dolphin's rig row).
 - **A `.pns` name spares only the halves' question:** corrected in [the rule](#the-rule-as-built); a `.pns` without `sTER` inside the band is a pair, and a 4:3 picture renamed `.pns` is flat, on 1.26.0 and on 1.26.1 (`probe2.cpp`).
@@ -233,7 +233,9 @@ The review of 1.26.0 (2026-12-20) found six limits; each sentence below names th
 - **Fix (1.26.1):** an unmarked JPEG XL is judged on its stored shape, as a JPEG always was; a flat one is still shown turned by `load()`, and a marked one is decoded turned, its mark deciding.
 - **How found:** a second reading of 1.26.0's code, then the rig row on 1.26.0's packages: Dolphin's cache said `sideBySideLeftFirst` for the file and each eye showed one half; Gwenview's window said 4000x1600 and declared nothing.
   On 1.26.1's packages the same rows give flat in both: Dolphin's cache entry is flat and remade (the image thumbnailer's version 6), nothing is declared and the eyes are equal; Gwenview declares nothing for it and, as the control in the same image, declares a real pair that is not turned (Gwenview declares its pair on any output, [the runner's notes](../scripts/correction-save/case.sh)).
-  That file is a real pair: judged by its stored shape it is flat, which is the rule a turned JPEG already had; a person corrects it with "3D Input Format".
+  That file is a real pair: judged by its stored shape it is flat, which is the rule a turned JPEG already had.
+  Only Gwenview lets the person correct it ("3D Input Format" on any local picture): Dolphin offered the entry on 1.26.0, where it showed the file as a pair, and offers none on 1.26.1, since its stored shape is outside the band (`unmarkedInPairShape()`, the same right-click row on both builds).
+  Judging a turned picture on its shown shape is the open question this leaves.
 
 ### A folder's preview kept the older verdict
 - **Symptom:** after the thumbnailers' versions went up, Dolphin's view of a parent folder still shows the folder's preview with each guide drawing cut to a near-square left half; once the folder is entered and its thumbnails are made again, the preview shows them whole.

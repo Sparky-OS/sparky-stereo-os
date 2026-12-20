@@ -139,6 +139,8 @@ Measured on AMD and NVIDIA: both pointers exact, and the edges at 519 and 1410 a
 When the pose stops, the problems engine keeps one key (`ssp_keep`, key `pose-stopped`, a sentence naming the output and why: nothing arrived for more than a second, or the phone says it is not tracking).
 The key is in ten languages through the package's catalogue.
 It is cleared when poses return, or, once it was told, no sooner than 5 s after it was kept to be shown.
+A session that ends clears it at once, also inside those 5 s.
+Known fault of 0.2.3, found at review and not fixed yet (row 1319): when the 5 s end while a new stop of 1 s or more runs, the record is kept again as listed only, so the message closes while the phone still sends nothing, against its own sentence.
 The view holds its last direction, and nothing is drawn over it.
 
 **How often it is told (0.2.3, row 1308).** The home decides when a stop is told, and keeps what it told on the screen long enough to be read.
@@ -166,7 +168,8 @@ Measured with the real engine and its notifier in a session bus (tests/, `headpo
 | five-stops-1.3s: five stops of 1.3 s | not run | not run | 0, and none listed while it lasted | 0, each listed while it lasted in 1 of 3 runs (4 of 5 and 3 of 5 in the others: below) |
 
 Every record 0.2.3 kept to be shown stood 4.999 to 5.026 s (8.39 to 8.50 s for the 10 s stop), and each was the listed record kept again in place (same id, generation 1).
-The rows of 0.2.3 that failed are the open trap below: the engine's write waited on the disk.
+The rows of 0.2.3 that failed are told in the open trap below.
+One of them, a stop of 1.6 s, did not fail on the disk: the notifier showed the message 524 ms after the write.
 
 ## The rig for the home
 
@@ -252,8 +255,8 @@ An OpenXR program on the runtime can take each window as a PipeWire stream (the 
   **The alternative not built:** a mapping that never steps back (the offset slewed toward the new best exchange instead of stepped).
   It would hand over the poses dropped now (9 of 7175 in the both-ways relay row, 0.13 %).
   It costs a second clock state in `ClockSync`, and while it slews mapped times are off by up to the step.
-  The first-drop line does not print the step: it prints how far the dropped pose lies behind the last one handed over, which is the step less up to one pose interval (the unit row that steps the mapping 51 ms prints 34.333 ms), so that row's 13.2 ms means a step of about 30 ms or more.
-  Expected, not measured: a slew between two estimates that each hold within their own uncertainty stays within the larger of the two.
+  The first-drop line does not print the step: it prints how far the dropped pose lies behind the last one handed over, which is the step less the capture gap between the last pose handed over and the dropped one (at least one pose interval, exactly one when no pose was lost) (the unit row that steps the mapping 51 ms prints 34.333 ms), so that row's 13.2 ms means a step of about 30 ms or more.
+  Expected, not measured: a slew between two estimates that each hold within their own uncertainty stays within the larger of the two; a row that slews between two such estimates and reads the largest error of the mapped time would test it.
   **How found:** the real start of row 1301's third round (installed KRdp +34 and the home 0.2.1 in KWin +82, a recorded phone session replayed for 120 s with every message held 2 to 40 ms each way) logged 9 such lines while the relay, which then judged only the time rule, counted none; the same start with the relay judging the whole rule counted 5 and the installed home logged 5; in the relay alone the whole rule counted 7 of 7175 on +34, up to 12.1 ms behind (on +33, 8 of its 83 refusals were this clause), and none with a fixed downlink (300 s, 2 to 40 ms up, 10 ms down).
   On +35, unit rows step the mapping back by 1 ns, by one pose interval and by three intervals in a row (`PoseStateTest`, red on +34 by behaviour: +34 hands over 3, 20 and 20 poses, +35 hands over 2, 19 and 17 and drops 1, 1 and 3), and the same relay row handed over 7166 and dropped 9, and the relay's judge, with the home's rule, refused none; the OpenXR runtime's reader itself was not run in rounds 4 and 5; run one right after the other on that row, +34 let the judge refuse 4 and +35 dropped 4.
   Since round 5 the relay's judge takes both readers' whole rule, each clause with its reader's file and line (`--judge-rows` checks each clause on its own; [the rig lesson](../../stereo-proof-rig/references/lessons-2026-12.md)).
@@ -263,11 +266,13 @@ An OpenXR program on the runtime can take each window as a PipeWire stream (the 
   A record cleared near either figure falls on one side or the other from run to run (three-drops showed 5 in round 4 and 4 in round 5).
   **Fix (0.2.3):** the home alone decides, by the rule above: listed at 1000 ms, kept again in place to be shown at 1500 ms when the message is free, held 5000 ms after that write.
   **How found:** round 4's rows (three-drops 5, stood-400 2) read against the notifier's source (`notifier.cpp` lines 75 and 140 to 145); round 5's reds on 0.2.2 put every told message on the screen for 0.57 to 0.99 s.
-- **Symptom (open):** on a busy disk a stop's record appears only after the stop ended and is cleared the same millisecond (3 or 4 of five stops of 1.3 s listed), or a stop of 2.0 s is told a second late, as a stop of 3 s.
+- **Symptom (open; seen in the rig, whose stand-in phone shares the home's thread and so freezes with it):** on a busy disk a stop's record appears only after the stop ended and is cleared the same millisecond (3 or 4 of five stops of 1.3 s listed), or a stop of 2.0 s is told a second late, as a stop of 3 s.
   **Cause:** the home calls the engine (`ssp_keep`, `ssp_clear`) on its own thread, which is KWin's (the effect's QML creates `HeadPose`, `effect/contents/ui/main.qml` line 79), and the engine's write ends with an `fsync` (`engine.zig`, `writeFileAtomic`, line 301).
-  While that wait lasts the home's timers and its pose socket wait, and so does KWin; on the station the `fsync` took 11 ms at the median and 648 ms at most where it was timed, and a run without the timer kept a record 1.03 s late.
-  **Fix:** not built; whether the engine's calls leave KWin's thread is a design choice (row 1301, round 5, stopped there).
-  **How found:** two of six rows failed in a rerun of the same build; a shim preloaded into the rows only (`io-timer.c`, the lane's rig) timed each `fsync` (21 calls, median 11.2 ms, 648 and 523 ms at the stops listed late), and 1000 ms added to each `fsync`, alone, made both rows fail in the same way every time.
+  While that wait lasts the home's timers and its pose socket wait, and so does KWin; in the rig's container the `fsync` took 11 ms at the median and 648 ms at most where it was timed, and a run without the timer kept a record 1.03 s late.
+  In KWin a real phone keeps sending through that wait, so the fault to expect there is another one, reasoned and not measured: the 1500 ms check runs before the queued poses are read, and a stop of 1.0 to 1.5 s is told.
+  **Fix:** not built; row 1319 moves the engine's calls to one worker thread that takes keeps and clears in the order they were posted, the decisions staying on KWin's thread.
+  **How found:** two of six rows failed in a rerun of the same build; a shim preloaded into the rows only (`io-timer.c`, the lane's rig) timed each `fsync` (21 calls, median 11.2 ms, 648 and 523 ms at the stops listed late), and 1000 ms added to each `fsync`, alone, made both rows fail in its one run, each in its own way.
+  That shows a slow `fsync` is enough to fail the rows; the run that takes the `fsync` away alone, which would show it was the cause, was not made.
 - **Symptom:** a comparison of captures across layer steps fails a step that draws cleanly. **Cause:** each step moves every edge by its own parallax, and moves the laser's end. **Fix:** judge by the largest region that differs; a window showing through another is one region of thousands of pixels.
 
 ## Not proven here

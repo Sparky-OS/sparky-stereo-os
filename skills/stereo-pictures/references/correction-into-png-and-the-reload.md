@@ -38,9 +38,12 @@ Extensions to the PNG 1.2 Specification, version 1.4.0, section 3.6 ("sTER Indic
 | Not 3D on a picture that stays a pair by its shape (2:1 to 3.6:1) | PNG has no mark that says a picture is not 3D, and without a mark the picture is shown as a pair by its shape |
 | A signed PNG (`dSIG`, "In pairs, immediately after IHDR and before IEND") | any change would break the signature |
 | A broken datastream | the chunks are truncated or invalid |
+| A file the person cannot write (mode 0444, any format, since stereo-layer 1.26.5) | the file is read-only; allow writing to it in its properties, then save again |
 
 Nothing is padded, cut or converted to make a picture fit.
 Every other chunk and any bytes after IEND are kept in their order; the candidate goes through the same transaction as a JPS or MPO save: written beside the original, read back, shown through the picture loader and compared with the chosen eyes, attributes kept, renamed only while the original is unchanged.
+A rename asks the folder's permission, not the file's, so until 1.26.4 the save replaced a read-only file and kept its mode; since 1.26.5 it asks the file's own first (`faccessat()` with `AT_EACCESS`) and refuses.
+As root that question always says yes, so a test of it runs as an ordinary user.
 The sentences are in the ten languages, and the layer's `picturesavetest` checks the width refusal in each.
 The rule is sView's (`StPngStereo::setupSter`); the layer extends the shared save with it, and every program on the layer's menu gains it (Gwenview, Dolphin, Koko, KPhotoAlbum, digiKam and Showfoto, Kdenlive's 3D stills).
 

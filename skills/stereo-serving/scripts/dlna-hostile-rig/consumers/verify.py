@@ -20,6 +20,14 @@ def frame_encoders(log):
     # FFmpeg's name of the encoder that accepted each frame, from the trace's own lines: the log names NVENC in other
     # lines too ('Forcing encoder to "h264_nvenc"', the small session's), whichever encoder made the frames
     return sorted({l.split()[2] for l in log.splitlines() if l.startswith('FRAME ')})
+def conversion_said(log):
+    # what the log says about where NVENC's picture is converted, and no more: a log without KPipeWire's refusal does not
+    # say that the card converted, since the processor converts while the card's conversion is prepared; and KPipeWire
+    # writes that it is ready when the next frame comes, so a log without that line does not say when the preparation ended
+    if 'converted on the processor' in log: return 'refused for the card, on the processor'
+    if 'conversion for NVENC is ready' in log: return 'the card\'s was said ready'
+    if 'is being prepared' in log: return 'on the processor, the card\'s never said ready'
+    return 'not said in the log'
 def ended_cleanly(who,log,normal=('exit 0',),within=None,since=None):
     # the program's own exit status, and no abort in its log: 134 is an abort, 139 a segmentation fault, and both also "end"
     how=(p/'term.txt').read_text().strip() if (p/'term.txt').exists() else 'exit status not recorded'
@@ -62,7 +70,7 @@ elif case=='spectacle':
     check('every accepted frame was encoded by '+want,frame_encoders(log)==[want],frame_encoders(log))
     check('Spectacle ended within 12 s of the stop','recorder_ended' in events,'still running, killed' if 'recorder_running' in events else f"{events['recorder_ended']-events['finish']:.2f} s after the stop")
     ended_cleanly('Spectacle',log)
-    print('the card\'s conversion:','prepared before the end' if 'conversion for NVENC is ready' in log else 'still being prepared at the end' if 'is being prepared' in log else 'not asked')
+    print('conversion:',conversion_said(log))
 elif case=='gonerec':
     log=(p/'spectacle.log').read_text(errors='replace')
     events={k:float(v) for v,k in (line.split() for line in (p/'times').read_text().splitlines())}
@@ -97,25 +105,23 @@ else:
         sizes=[l.split('kpipewire_record_logging: ',1)[1] for l in log.splitlines() if 'Source size changed' in l]
         for l in sizes: print('size line:',l)
         print('last accepted frame',frames[-1] if frames else 'none','end mark',events.get('end'))
-        conv='processor' if 'converted on the processor' in log else 'card'
-        print('conversion:',conv,'remakes:',log.count('remaking the encoder'))
+        refused='converted on the processor' in log
+        print('conversion:',conversion_said(log),'remakes:',log.count('remaking the encoder'))
         check('every accepted frame was encoded by h264_nvenc',frame_encoders(log)==['h264_nvenc'],frame_encoders(log))
         if case=='noremake':
-            check('the picture is converted on the processor and the encoder is never remade',conv=='processor' and 'remaking the encoder' not in log)
+            check('the picture is converted on the processor and the encoder is never remade',refused and 'remaking the encoder' not in log)
         else:
             check('the stream changed size twice (turned and turned back)',len(sizes)==2,len(sizes))
         check('the client changes colour 8 times or more in its last 25 samples',changes(colors[-25:])>=8)
         check('the server accepted a frame in the last 2 s before the end mark',bool(frames) and frames[-1]>events['end']-2)
     elif case=='term':
         times(log,events)
-        conv='processor' if 'converted on the processor' in log else 'card'
         took=events.get('term_ended',events.get('term_running'))-events['term']
-        print('conversion:',conv,'remakes:',log.count('remaking the encoder'))
+        print('conversion:',conversion_said(log),'remakes:',log.count('remaking the encoder'))
         check('every accepted frame was encoded by h264_nvenc',frame_encoders(log)==['h264_nvenc'],frame_encoders(log))
         check('the server ended when it was stopped with a client connected','term_ended' in events,f"{(p/'term.txt').read_text().strip()}, {took:.2f} s after SIGTERM")
         limit=float(os.environ.get('END_WITHIN') or 0)
         if limit: check(f'it was gone within {limit:g} s',took<=limit,f'{took:.2f}')
-        print('the card\'s conversion:','prepared before the end' if 'conversion for NVENC is ready' in log else 'still being prepared at the end' if 'is being prepared' in log else 'not asked')
     elif case=='keeperfail':
         # what is told when the small NVENC session KPipeWire keeps open cannot be opened (fail-open.so refuses it)
         # or no session is free (HOLD=all), or no NVIDIA card is there (CARD=none)
@@ -167,12 +173,12 @@ else:
             if l.startswith('FRAME '):
                 f=l.split(); enc.setdefault(f[5] if len(f)>5 else '?',[]).append(float(f[1]))
         for k,v in enc.items(): print('encoder',k,'frames',len(v),'first',v[0],'last',v[-1])
-        conv='processor' if 'converted on the processor' in log else 'card'
+        refused='converted on the processor' in log
         remakes=log.count('remaking the encoder')
-        print('conversion:',conv,'remakes:',remakes,'marks:',{k:round(v-events['client_b'],2) for k,v in events.items()})
+        print('conversion:',conversion_said(log),'remakes:',remakes,'marks:',{k:round(v-events['client_b'],2) for k,v in events.items()})
         times(log,events)
         check('every accepted frame was encoded by h264_nvenc',frame_encoders(log)==['h264_nvenc'],frame_encoders(log))
-        check('each stream remade its encoder once with the card\'s conversion, never with the processor\'s',remakes==(0 if conv=='processor' else 2),remakes)
+        check('each stream remade its encoder once with the card\'s conversion, never with the processor\'s',remakes==(0 if refused else 2),remakes)
         both=[k for k,v in enc.items() if any(events['end_a']-2<t<=events['end_a'] for t in v)]
         check('two encoders accepted frames in the 2 s before the first client left',len(both)>=2,len(both))
         check('the server accepted a frame in the last 2 s before the end mark (the second stream went on)',bool(frames) and frames[-1]>events['end']-2)

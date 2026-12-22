@@ -320,7 +320,8 @@ KRdp asks for no constant rate, so the repeat timer sends one repeat after each 
   **Cause:** Read in `pipewireproduce.cpp`, the source's own end was connected for sound only; a stream that failed at its creation kept its reason in `m_error`, and its thread was never told to end, so the destructor waited for ever.
   Two neighbours: one flag was shared by a message that ends the stream and one that does not ("Encoder produced no output"), so the real end was hidden; and a filter that failed at the person's own stop was told as an error.
   **Fix:** r888-0012 tells an end once ("The compositor's stream has ended") and a trouble once, by flags of their own, and ends the stream after its frames are written.
-  **How found:** the `gone` row set makes each end on purpose (nine cases failed on +stereo3d25, every one).
+  **How found:** the `gone` row set makes each end on purpose.
+  On +stereo3d25, one run of its nine cases failed all nine; another run, of eight cases, failed seven and passed `unreadable`, so that case's red is not steady.
   List the ways a stream can end before you say that they are all told.
 
 - **Symptom:** Spectacle never ends after the screen it records is switched off, once its recorder is told of the end.
@@ -659,6 +660,13 @@ KRdp asks for no constant rate, so the repeat timer sends one repeat after each 
   **Cause:** its exact dependency on `libkpipewire6` of the same version.
   **Fix:** upgrade the development files with the rest (eight `Inst` lines, no `Remv`).
   **How found:** the first `apt-get -s` of the upgrade.
+- **Symptom:** a branch that passed every row for ten rounds no longer merges: `git merge-tree --write-tree main BRANCH` names two conflicts, the README and `build.sh` of one recipe folder.
+  **Cause:** two pieces of work wrote the same two files for four days, each adding its generations at the same place (KRdp's on main, KPipeWire's on the branch), and nobody merged main into the branch meanwhile.
+  **Fix:** merge main into the branch at each round, both sides' entries kept whole in the order of their versions, no line of either dropped.
+  Prove the merge by the sources it makes, not by reading it: run the recipe's source step from the merged tree for every package the folder makes, and compare the patch series and each patch with the staged source, and with what main makes alone.
+  Give the source step the staged source's own `SOURCE_DATE_EPOCH`; the `.dsc` files are then the same bytes.
+  A source that carries files from the rest of the tree (the Throw's Lean Code toolkit) can differ in their modification times alone: compare contents and modes there.
+  **How found:** `git merge-tree` at the review; it needs no checkout and changes nothing, so run it before each hand-back.
 ## Not proven yet
 
 - A real television (Daniel's Sonys: the main session's run in his window); a real Cast device paused, or falling behind.

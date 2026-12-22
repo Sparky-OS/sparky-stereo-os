@@ -5,8 +5,10 @@
  *                     by interface into DIR/count-LABEL.txt (LABEL: the trigger's first line), then the trigger is removed:
  *                     "pid PID comm COMM interface N" per line, and "pid PID comm COMM total N"
  *   WLCOUNT_LOG=FILE  one line per request on wl_subcompositor, kde_stereo_content_manager_v1, kde_stereo_content_v1,
- *                     kde_stereo_depth_v1, wl_fixes and wl_registry, and per new wl_registry: the time, the client's pid,
+ *                     kde_stereo_depth_v1, org_kde_kwin_slide_manager, wl_fixes and wl_registry, and per new wl_registry: the time, the client's pid,
  *                     the request and its object arguments by id
+ *   WLCOUNT_TICK=MS   with WLCOUNT_LOG: a 20 ms timer in the compositor's event loop; each time it comes MS or more
+ *                     late, "loop late N ms" is logged (the compositor's own stalls)
  * libwayland-server's own API only (wl_display_get_client_list, wl_client_for_each_resource, a protocol logger). */
 #define _GNU_SOURCE
 #include <dlfcn.h>
@@ -103,11 +105,32 @@ static int on_timer(void *data)
     return 0;
 }
 
+static struct wl_event_source *g_tick;
+static long g_tick_limit;
+static struct timespec g_tick_last;
+
+static int on_tick(void *data)
+{
+    (void)data;
+    struct timespec now, wall;
+    clock_gettime(CLOCK_MONOTONIC, &now);
+    long late = (now.tv_sec - g_tick_last.tv_sec) * 1000 + (now.tv_nsec - g_tick_last.tv_nsec) / 1000000 - 20;
+    if (late >= g_tick_limit && g_log) {
+        clock_gettime(CLOCK_REALTIME, &wall);
+        fprintf(g_log, "%ld.%03ld loop late %ld ms\n", (long)wall.tv_sec, wall.tv_nsec / 1000000, late);
+        fflush(g_log);
+    }
+    g_tick_last = now;
+    wl_event_source_timer_update(g_tick, 20);
+    return 0;
+}
+
 static int watched(const char *iface)
 {
     return !strcmp(iface, "wl_subcompositor") || !strncmp(iface, "kde_stereo_content", 18) || !strcmp(iface, "kde_stereo_depth_v1")
         || !strcmp(iface, "wl_fixes") || !strcmp(iface, "wl_registry") || !strcmp(iface, "wl_display") || !strcmp(iface, "wl_compositor")
-        || !strcmp(iface, "wl_subsurface") || !strcmp(iface, "wl_surface") || !strcmp(iface, "xdg_wm_base") || !strcmp(iface, "zwlr_layer_shell_v1");
+        || !strcmp(iface, "wl_subsurface") || !strcmp(iface, "wl_surface") || !strcmp(iface, "xdg_wm_base") || !strcmp(iface, "zwlr_layer_shell_v1")
+        || !strcmp(iface, "org_kde_kwin_slide_manager");
 }
 
 static void logger(void *data, enum wl_protocol_logger_type type, const struct wl_protocol_logger_message *message)
@@ -190,6 +213,13 @@ struct wl_display *wl_display_create(void)
         g_log = fopen(log, "a");
         if (g_log)
             wl_display_add_protocol_logger(display, logger, NULL);
+    }
+    const char *tick = getenv("WLCOUNT_TICK");
+    if (tick && g_log) {
+        g_tick_limit = atol(tick);
+        clock_gettime(CLOCK_MONOTONIC, &g_tick_last);
+        g_tick = wl_event_loop_add_timer(wl_display_get_event_loop(display), on_tick, NULL);
+        wl_event_source_timer_update(g_tick, 20);
     }
     fprintf(stderr, "wlcount: watching display %p (dir %s, log %s)\n", (void *)display, dir ? dir : "-", log ? log : "-");
     return display;

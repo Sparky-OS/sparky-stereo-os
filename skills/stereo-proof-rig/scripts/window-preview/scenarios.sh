@@ -74,6 +74,32 @@ sc_count() {
 	done
 }
 
+# The count under load: STRESS busy loops inside the container and ticker.py beside it (late sleeps of 80 ms and more into
+# ticker.txt), so late frame callbacks happen on purpose; with WLCOUNT_TICK=80 KWin's own stalls are in wlcount.log
+sc_stall() {
+	local i pids=()
+	python3 -I "$TOOLS/../ticker.py" "$OUT/ticker.txt" 80 & pids+=($!)
+	for i in $(seq 1 "${STRESS:-4}"); do sh -c 'while :; do :; done' & pids+=($!); done
+	log "stall: ${STRESS:-4} busy loops"
+	sc_count
+	kill "${pids[@]}" 2> /dev/null; wait "${pids[@]}" 2> /dev/null
+}
+
+# The same count with a stall made on purpose: the rig's own KWin (this container's) is paused FREEZE seconds in every
+# showing, FREEZE_AT seconds after the pointer moved (`sweep`: 0 to 1.15 s in steps of 0.05), so Qt's frame callbacks come late in every build alike (stallmatch.py; trap 26)
+sc_freeze() {
+	local n=${COUNT_N:-20} i k p at
+	for p in /proc/[0-9]*; do [ "$(cat "$p/comm" 2> /dev/null)" = kwin_wayland ] && k=${p#/proc/}; done
+	log "freeze: kwin_wayland pid $k, ${FREEZE:-0.3} s in each of $n showings"
+	away; sleep 1; wlc c0000
+	for i in $(seq 1 "$n"); do
+		at=${FREEZE_AT:-0.5}; [ "$at" = sweep ] && at=$(python3 -c "print(round(($i - 1) % 24 * 0.05, 2))")
+		hover 0 0; sleep "$at"; kill -STOP "$k"; sleep "${FREEZE:-0.3}"; kill -CONT "$k"; log "paused at $at"; sleep 0.9
+		away; sleep 0.9
+	done
+	wlc "c$(printf %04d "$n")"; log "plasmashell $(alive) after $n"
+}
+
 # Settled 3: a refusal lasts as long as its reason (the refusal shim refuses while /tmp/wp1309-refuse exists)
 sc_refuse() {
 	touch /tmp/wp1309-refuse; log "refusal on"

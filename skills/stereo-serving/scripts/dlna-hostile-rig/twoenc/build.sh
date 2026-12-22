@@ -12,6 +12,8 @@ NAME=${RIG_PREFIX:-dlna-rig}-build-twoenc-$(date -u +%H%M%S)
 SRC=$S/build2/twoenc-src
 rm -rf "$SRC" && mkdir -p "$SRC"
 cp "$HERE/twoenc.cpp" "$HERE/CMakeLists.txt" "$KPW/tests/screencasting.cpp" "$KPW/tests/screencasting.h" "$SRC/"
+# screencasting.cpp includes a header KPipeWire generates at its own build and uses nothing of it
+mkdir "$SRC/stub" && echo '#pragma once' > "$SRC/stub/logging.h"
 echo "harness sources: $(cd "$SRC" && sha256sum twoenc.cpp CMakeLists.txt screencasting.cpp screencasting.h | sha256sum | cut -c1-16)" > "$LOG"
 RC=0
 timeout 600 docker run --name "$NAME" --pull=never --ulimit core=1 --cpus 4 --network none -v "$SRC:/src:ro" -v "$S/build2":/out "${RIG_IMAGE:-dlna-rig:1}" bash -c '

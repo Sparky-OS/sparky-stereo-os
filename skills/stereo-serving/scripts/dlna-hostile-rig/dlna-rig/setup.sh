@@ -68,8 +68,10 @@ grep -q '^allow-interfaces=dummy0' /etc/avahi/avahi-daemon.conf || sed -i '/^\[s
 # announced by Avahi from a static service file read at its start (the image has no avahi-publish), under this host's own
 # name, whose address on Avahi's interface is 10.81.0.1, where the device listens (a static hosts-file name resolved to no
 # address in the first try)
-if [ "${ROWSET:-all}" = cast ]; then
-    cat > /etc/avahi/services/cast-fixture.service <<'XML'
+# ROWSET words: the same device as a model whose table row lists AV1, which no computer here encodes for a Throw
+if [ "${ROWSET:-all}" = cast ] || [ "${ROWSET:-all}" = words ]; then
+    MODEL=Chromecast; [ "${ROWSET:-all}" = words ] && MODEL="Google TV Streamer"
+    cat > /etc/avahi/services/cast-fixture.service <<XML
 <?xml version="1.0" standalone='no'?>
 <!DOCTYPE service-group SYSTEM "avahi-service.dtd">
 <service-group>
@@ -79,7 +81,7 @@ if [ "${ROWSET:-all}" = cast ]; then
     <port>8009</port>
     <txt-record>id=5d7a9c4e81ab4c3d9e2f000000000881</txt-record>
     <txt-record>fn=Cast fixture</txt-record>
-    <txt-record>md=Chromecast</txt-record>
+    <txt-record>md=$MODEL</txt-record>
     <txt-record>ca=4101</txt-record>
     <txt-record>ve=05</txt-record>
     <txt-record>rs=</txt-record>
@@ -90,7 +92,7 @@ XML
     openssl req -x509 -newkey rsa:2048 -nodes -keyout "$OUT/cast/key.pem" -out "$OUT/cast/cert.pem" -days 1 -subj /CN=fake-cast-device > /dev/null 2>&1
     chown -R 1000:1000 "$OUT/cast"
     setpriv --reuid=1000 --regid=1000 --clear-groups python3 -I /recipe/tests/fake-cast-device.py --bind 10.81.0.1 --log "$OUT/cast/device.log" \
-        --cert "$OUT/cast/cert.pem" --key "$OUT/cast/key.pem" --out "$OUT/cast" --mode normal --name "Cast fixture" --model Chromecast \
+        --cert "$OUT/cast/cert.pem" --key "$OUT/cast/key.pem" --out "$OUT/cast" --mode normal --name "Cast fixture" --model "$MODEL" \
         --udn 5d7a9c4e81ab4c3d9e2f000000000881 --capture-seconds 40 --seconds 900 > "$OUT/cast/stdout.log" 2>&1 &
 fi
 mkdir -p /run/dbus

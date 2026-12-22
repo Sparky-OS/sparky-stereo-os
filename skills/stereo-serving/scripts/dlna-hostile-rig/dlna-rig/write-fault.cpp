@@ -36,6 +36,10 @@ qint64 QIODevice::write(const QByteArray &data)
             }
         }
     }
+    if (data.startsWith("HTTP/1.1 200") && qobject_cast<QTcpSocket *>(this) && take("/out/ctl/header")) {
+        fprintf(stderr, "fault: the answer's header was not taken by the socket\n");
+        return -1;
+    }
     return real(this, data);
 }
 QByteArray QIODevice::readLine(qint64 limit)

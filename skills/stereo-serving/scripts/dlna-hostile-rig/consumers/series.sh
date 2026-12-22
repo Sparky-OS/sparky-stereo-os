@@ -6,7 +6,7 @@
 #  - no container of the rig running (names starting RIG_PREFIX, up to 900 s);
 #  - the card quiet for QUIET seconds in a row (default 20): no encoder session and no program computing on it but the
 #    compositor that draws the person's own desktop (a process whose cgroup names KEEP_UNIT, default
-#    plasma-kwin_wayland.service), read every 2 s, up to 600 s (gate.txt beside the run's evidence);
+#    plasma-kwin_wayland.service), read every 2 s, up to WAIT seconds (default 600; gate.txt beside the run's evidence);
 #  - during the run the card read every second (card-during.csv: time, encoder sessions and use, then each other
 #    computing program, tagged "ours" when it runs in one of the rig's containers, else "OTHER");
 #  - a run with an OTHER reading is kept as NAME.aN and made again, up to ATTEMPTS (default 3); NAME is then the attempt
@@ -17,7 +17,7 @@ set -u
 : "${RIG_DIR:?where the evidence goes}" "${1:?a list file}"
 command -v nvidia-smi > /dev/null || { echo "FAIL nvidia-smi is not on this host: the card cannot be read, so no run can be said to be alone" >&2; exit 2; }
 R=$(dirname "$(readlink -f "$0")")/run.sh
-P=${RIG_PREFIX:-dlna-rig} QUIET=${QUIET:-20} ATTEMPTS=${ATTEMPTS:-3} KEEP_UNIT=${KEEP_UNIT:-plasma-kwin_wayland.service}
+P=${RIG_PREFIX:-dlna-rig} QUIET=${QUIET:-20} WAIT=${WAIT:-600} ATTEMPTS=${ATTEMPTS:-3} KEEP_UNIT=${KEEP_UNIT:-plasma-kwin_wayland.service}
 mkdir -p "$RIG_DIR/consumers"
 ours_ids() { docker ps -q --no-trunc --filter "name=$P-" | paste -sd'|'; }
 others() {
@@ -46,7 +46,7 @@ while read -r NAME IMAGE KIND ENVS; do
       echo "$(date -u --iso-8601=seconds) sessions,encoder% $s others [$o] load $(cut -d' ' -f1-3 /proc/loadavg)" >> "$OUT/gate.txt"
       if [ "${s%%,*}" = 0 ] && [ -z "$o" ]; then quiet=$((quiet + 2)); else quiet=0; fi
       if [ $quiet -ge "$QUIET" ]; then echo "alone (the card quiet for $quiet s)" >> "$OUT/gate.txt"; break; fi
-      if [ $t -ge 600 ]; then echo "COMPANY after 600 s: the run starts with the card shared" >> "$OUT/gate.txt"; break; fi
+      if [ $t -ge "$WAIT" ]; then echo "COMPANY after $WAIT s: the run starts with the card shared" >> "$OUT/gate.txt"; break; fi
       sleep 2; t=$((t + 2))
     done
     ( while [ ! -e "$OUT/.stop" ]; do echo "$(date -u +%H:%M:%S.%N | cut -c1-12),$(sessions),[$(others)]"; sleep 1; done ) < /dev/null > "$OUT/card-during.csv" 2>&1 &

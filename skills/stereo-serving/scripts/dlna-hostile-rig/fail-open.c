@@ -5,11 +5,15 @@
  * every other call goes to libavcodec unchanged. Each call is written to stderr with what was done. With FAIL_OPEN_SIZE=WxH
  * (continuation 8) only an open of a picture of that size fails, so one chosen encoder is refused and not the first; with
  * FAIL_OPEN_EVERY=1 the marker is kept, so every such open fails (a failure that lasts, not one that passes).
+ * FAIL_FILTER_MARKER (continuation 9): while that file exists, a frame asked of a video filter graph's end fails
+ * (av_buffersink_get_frame returns AVERROR(EINVAL)), so a filter that stops working can be proved; FAIL_FILTER_TIMES=N removes the
+ * file after N failures (default 1).
  * Build: gcc -shared -fPIC -O2 -o fail-open.so fail-open.c -ldl $(pkg-config --cflags libavcodec) */
 #define _GNU_SOURCE
 #include <dlfcn.h>
 #include <errno.h>
 #include <libavcodec/avcodec.h>
+#include <libavfilter/buffersink.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -41,4 +45,23 @@ int avcodec_open2(AVCodecContext *avctx, const AVCodec *codec, AVDictionary **op
         fprintf(stderr, "fail-open: the video encoder %s at %s opens as usual\n", c->name, here);
     }
     return real(avctx, codec, options);
+}
+
+int av_buffersink_get_frame(AVFilterContext *ctx, AVFrame *frame)
+{
+    static int (*real)(AVFilterContext *, AVFrame *);
+    static int failures;
+    if (!real) {
+        real = (int (*)(AVFilterContext *, AVFrame *))dlsym(RTLD_NEXT, "av_buffersink_get_frame");
+    }
+    const char *marker = getenv("FAIL_FILTER_MARKER");
+    if (marker && av_buffersink_get_type(ctx) == AVMEDIA_TYPE_VIDEO && access(marker, F_OK) == 0) {
+        const char *times = getenv("FAIL_FILTER_TIMES");
+        if (++failures >= (times ? atoi(times) : 1)) {
+            unlink(marker);
+        }
+        fprintf(stderr, "fail-open: the video filter graph fails on purpose (failure %d)\n", failures);
+        return AVERROR(EINVAL);
+    }
+    return real(ctx, frame);
 }

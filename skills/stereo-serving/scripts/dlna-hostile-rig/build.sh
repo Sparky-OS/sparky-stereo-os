@@ -82,7 +82,7 @@ eyes)
 tools)
     timeout 600 docker run --name "$NAME" --pull=never --ulimit core=1 --cpus 2 --network none -v "$HERE":/src:ro -v "$S/build2":/out "$IMAGE" bash -c '
       set -e
-      gcc -O2 -Wall -Wextra -shared -fPIC /src/fail-open.c -o /out/fail-open.so -ldl $(pkg-config --cflags --libs libavcodec)
+      gcc -O2 -Wall -Wextra -shared -fPIC /src/fail-open.c -o /out/fail-open.so -ldl $(pkg-config --cflags --libs libavcodec libavfilter)
       g++ -std=c++20 -shared -fPIC /src/dlna-rig/write-fault.cpp -o /out/write-fault.so -ldl $(pkg-config --cflags --libs Qt6Network libavformat)
       gcc -O2 -Wall -Wextra -shared -fPIC /src/hide-registry.c -o /out/hide-registry.so -ldl -lpthread $(pkg-config --cflags --libs wayland-client)
       gcc -O2 -Wall -shared -fPIC /src/page/no-gupnp.c -o /out/no-gupnp.so

@@ -41,9 +41,12 @@ network namespace of their own (tv.sh), so every address below is a different ho
       and its way back; the page (ROWSET page)
   Continuation 8: F5 (ROWSET rotate) the network screen turned and turned back while the Throw runs; F6 (ROWSET rotatefail)
       the encoder rebuilt for the turned screen cannot be made
+  Continuation 9: E11..E13 (ROWSET encoder) the encoder that made the stream, read from its bytes, is the one named by the
+      state, the device's data and the page; N1 (ROWSET words) a name holding "%1"; V1..V3 the Cast plan's refusal and the
+      codec list's sentence; W5 a header write that fails is not told as our refusal
 
 Usage: scenario.py OUT_DIR CLI red|green|nomark|red2|red3|swapred
-       (env ENCODER, NET, ROWSET all|n0|stream|unreadable|openh264|remakefail|rotate|rotatefail|cast|sound|c3|c4|page|nosearch, RIG_COMMIT)
+       (env ENCODER, NET, ROWSET all|n0|stream|unreadable|openh264|remakefail|rotate|rotatefail|encoder|words|cast|sound|c3|c4|page|nosearch, RIG_COMMIT)
 """
 import calendar
 import json
@@ -85,7 +88,9 @@ KEYS = ['third-control', 'third-urlbase', 'redirect-desc', 'redirect-soap', 'tri
         # continuation 3
         'gzip-soap', 'gzip-desc', 'pausing', 'never-reads', 'two-profiles', 'cast-model', 'sink-dtcp', 'entities-desc', 'entities-soap',
         # continuation 4
-        'slow-reads', 'many-conns', 'pausing-tts', 'bye-early', 'bye-flood', 'split-chosen', 'wildcard-sd']
+        'slow-reads', 'many-conns', 'pausing-tts', 'bye-early', 'bye-flood', 'split-chosen', 'wildcard-sd',
+        # continuation 9
+        'named']
 ID = dict(zip(KEYS, fixture_uuid(*KEYS)))
 
 
@@ -668,6 +673,12 @@ def main():
     if ROWSET == 'remakefail':
         remakefail_row()
         return verdict()
+    if ROWSET == 'words':
+        words_rows()
+        return verdict()
+    if ROWSET == 'encoder':
+        encoder_rows()
+        return verdict()
     if ROWSET == 'rotate':
         rotate_row()
         return verdict()
@@ -1247,6 +1258,84 @@ def sound_row():
         json.dumps({k: levels[k] for k in sorted(levels)})[:500])
 
 
+# what the person reads when the running picture's encoder ends: a sentence of the Throw, with none of KPipeWire's words in it
+NoLongerEncoded = f'This computer could no longer encode the picture for {RENDERER_NAME}. The Throw to it has ended. Try again.'
+
+
+def words_rows():
+    """ROWSET words (continuation 9): a television's name is never a format string; a Cast plan that cannot be met says so whole, on
+    the list and at the Throw; the codec list says why a codec cannot be encoded; an answer the socket did not take is not told as
+    a refusal of ours."""
+    start = now()
+    wait_for(lambda: devices().get(ID['named']), 30)
+    throw(ID['named'], 20)
+    st = wait_for(lambda: (lambda s: s if s.get('state') == 'failed' else None)(status(ID['named'])), 20) or status(ID['named'])
+    row('N1', 'a television named "TV %1 %2 100%" that does not answer: its name stays as its owner typed it, the seconds stand in their place',
+        ('TV %1 %2 100%', 'TV %1 %2 100% did not answer within 10 seconds. Check the television and try again.'),
+        (devices().get(ID['named'], {}).get('name'), st.get('detail')), start, st.get('said', ''))
+    start = now()
+    cid = '5d7a9c4e81ab4c3d9e2f000000000881'
+    found = wait_for(lambda: devices().get(cid), 40)
+    dbus_call('SetChoice', cid, 'av1', '')
+    whole = 'The Throw to Cast fixture cannot start as chosen: this computer has no AV1 encoder a Throw can use. Choose another codec or mode on its page.'
+    d = devices().get(cid, {})
+    missing = {c.get('codec'): c.get('missing') for c in d.get('codecs', []) if not c.get('available')}
+    row('V1', 'a Cast device kept with AV1: its entry says whole why the Throw cannot start and what to do', (True, whole),
+        (bool(found), d.get('planError')), start, json.dumps(d)[:600])
+    row('V2', 'the codec list of that device says why each codec it takes cannot be encoded here',
+        {'av1': 'this computer has no AV1 encoder a Throw can use', 'vp9': 'the VP9 encoder on this computer gives no picture for a live screen'},
+        missing, start)
+    throw(cid, 10)
+    row('V3', 'the refused Throw says the same sentence', ('failed', whole), (status(cid).get('state'), status(cid).get('detail')), start)
+    start = now()
+    key = 'renderer-eu'
+    wait_for(lambda: devices().get(ID[key]), 25)
+    ctl('header')
+    throw(ID[key], 30)
+    armed = wait_for(lambda: "fault: the answer's header" in daemon_log(), 20)
+    line = 'could not answer a request for the stream: its connection is gone'
+    logged = wait_for(lambda: line in daemon_log(), 5)
+    time.sleep(10)
+    st = status(ID[key])
+    said = st.get('detail', '') + st.get('warning', '')
+    row('W5', 'the socket does not take the answer to a request for the stream: logged as a connection that is gone, nothing is told as a '
+        "refusal of ours, and the television's next request plays the Throw", (True, True, 'throwing', False),
+        (bool(armed), bool(logged), st.get('state'), 'could not answer a request' in said), start,
+        json.dumps([st, [r.get('method', r) for r in records(key + '-http')][-4:]])[:600])
+    stop(ID[key])
+
+
+def encoder_rows():
+    """ROWSET encoder (continuation 9): the encoder that makes the picture is named truthfully in the daemon's state, in the device's
+    entry and on its page. The truth is read from the stream the television fetched: x264 writes its name into the first picture
+    (an SEI message, "x264 - core"), NVENC does not. The Throw is left running: session.sh stops the daemon during it."""
+    page = Page()
+    start = now()
+    before = len(re.findall('to play', daemon_log()))
+    throw(RENDERER_ID)
+    name = f'Virtual-{RENDERER_ID}'
+    wait_for(lambda: name in screens(), 10)
+    client = EyesClient(name)
+    time.sleep(12)
+    st = status(RENDERER_ID)
+    d = devices().get(RENDERER_ID, {})
+    page.device(RENDERER_NAME)
+    readback('E11', stream_port(-1), '--expect-no-sei')
+    ts = [os.path.join(r, f) for r, _, fs in os.walk(os.path.join(ROWS_DIR, 'E11')) for f in fs if f.endswith('.ts')]
+    data = open(ts[0], 'rb').read() if ts else b''
+    truth = 'none' if not data else 'libx264' if b'x264 - core' in data else 'h264_nvenc'
+    expected = 'libx264' if os.environ.get('SMALL_FAILS') or ENCODER == 'libx264' else 'h264_nvenc'
+    row('E11', "the stream the television fetched was made by the encoder this run is about (read from the stream's own bytes)", expected, truth, start,
+        f'{len(data)} bytes, {before} Throws before')
+    row('E12', "the daemon's state and the device's entry name the encoder that made that stream", ('throwing', truth, truth),
+        (st.get('state'), st.get('encoder'), d.get('encoder')), start)
+    words = f'The processor ({truth})' if truth.startswith('lib') else f'The graphics card ({truth})'
+    shown = page.wait_text(words, 10)
+    row('E13', f"the device's page names it: {words}", True, shown, start, page.capture('E13-encoder') or '')
+    client.close()
+    page.close()
+
+
 def remakefail_row():
     """F1 (ROWSET remakefail, NVENC): the encoder KPipeWire remakes once the card's conversion settles cannot be made (its open fails
     on purpose: scripts/fail-open.c, consumed by the next video encoder open once ctl/fail-next-video-open exists): the Throw is told
@@ -1266,9 +1355,9 @@ def remakefail_row():
     dl = daemon_log()
     alive = memory()[0] > 0
     row('F1', "the encoder remade when the card's conversion settles cannot be made (its open fails on purpose): the Throw ends saying the "
-        'picture could not be encoded, and the daemon lives on', ('throwing', True, 'failed', True, True),
-        (st0.get('state'), 'fail-open: the open of the video encoder h264_nvenc fails on purpose' in dl, st.get('state'),
-         'could not be encoded: Could not remake the video encoder' in st.get('detail', ''), alive), start, st.get('detail', ''))
+        'picture can no longer be encoded, in a whole sentence of its own, and the daemon lives on', ('throwing', True, 'failed', True, True),
+        (st0.get('state'), re.search(r'fail-open: the open of the video encoder h264_nvenc at \d+x\d+ fails on purpose', dl) is not None, st.get('state'),
+         st.get('detail') == NoLongerEncoded, alive), start, st.get('detail', ''))
     stop(RENDERER_ID)
 
 
@@ -1341,9 +1430,9 @@ def rotatefail_row():
     dl = daemon_log()
     alive = memory()[0] > 0
     row('F6', f"the encoder rebuilt for the turned network screen ({when}) cannot be made (its open fails on purpose): the Throw "
-        'ends saying the picture could not be encoded, and the daemon lives on', ('throwing', True, True, 'failed', True, True),
+        'ends saying the picture can no longer be encoded, in a whole sentence of its own, and the daemon lives on', ('throwing', True, True, 'failed', True, True),
         (st0.get('state'), remade, 'fail-open: the open of the video encoder' in dl and 'fails on purpose' in dl, st.get('state'),
-         'could not be encoded: Could not remake the video encoder' in st.get('detail', ''), alive), start,
+         st.get('detail') == NoLongerEncoded, alive), start,
         json.dumps({'ended after turn (s)': round(ended - t, 2) if ended else None, 'state': st.get('state'), 'detail': st.get('detail', ''),
                     'size lines': [line[:200] for line in dl.splitlines() if 'Source size changed' in line or 'Failed to' in line]}))
     stop(RENDERER_ID)
@@ -1726,7 +1815,13 @@ class Page:
             if e['name'] == name and e['role'] in ('push button', 'button', 'toggle button'):
                 action = e['acc'].get_action_iface()
                 if action and action.get_n_actions() > 0:
-                    ok = action.do_action(0)
+                    try:
+                        ok = action.do_action(0)
+                    except Exception as error:
+                        # a busy machine: the page had not answered within AT-SPI's time; the press may have been taken,
+                        # and what the page then shows is what judges the row
+                        log(f'page: pressed "{name}", no answer in time: {error}')
+                        return True
                     log(f'page: pressed "{name}" ({e["role"]}, action {action.get_action_name(0)}): {ok}')
                     return bool(ok)
         log(f'page: no button named "{name}" is shown')

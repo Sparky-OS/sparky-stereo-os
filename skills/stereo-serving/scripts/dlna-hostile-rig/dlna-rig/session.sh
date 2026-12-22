@@ -27,7 +27,7 @@ for i in $(seq 1 50); do [ -S "$XDG_RUNTIME_DIR/pipewire-0" ] && break; sleep 0.
 wireplumber > "$OUT/wireplumber.log" 2>&1 &
 python3 -I /recipe/tests/loopback/notifications.py "$OUT/notifications.jsonl" > "$OUT/notifications.log" 2>&1 &
 sleep 1
-if [ "${ROWSET:-all}" = twoenc ] || [ "${ROWSET:-all}" = remake ] || [ "${ROWSET:-all}" = resize ]; then
+if [ "${ROWSET:-all}" = twoenc ] || [ "${ROWSET:-all}" = remake ] || [ "${ROWSET:-all}" = resize ] || [ "${ROWSET:-all}" = told ]; then
     # step 5 (twoenc) and the NVENC remake alone (remake): no daemon; KWin's checks off, since no desktop file names the harness (it measures KPipeWire, not permissions)
     CHECKS=1
     {
@@ -65,7 +65,7 @@ KWIN_SIZE=(--width 1280 --height 720)
 if [ "${ROWSET:-all}" = overlap ]; then
     export WAYLAND_DEBUG=server
 fi
-if [ "${ROWSET:-all}" = page ] || [ "${ROWSET:-all}" = nosearch ] || [ "$ROWSET" = recovery ] || [ "$ROWSET" = noanswer ]; then
+if [ "${ROWSET:-all}" = page ] || [ "${ROWSET:-all}" = nosearch ] || [ "$ROWSET" = recovery ] || [ "$ROWSET" = noanswer ] || [ "$ROWSET" = encoder ]; then
     KWIN_SIZE=(--width 1600 --height 1000)
     export KWIN_SCREENSHOT_NO_PERMISSION_CHECKS=1
     CHECKS=1
@@ -110,13 +110,20 @@ GDBRUN=()
 # Only the daemon lacks a desktop. The rig session still owns w0.
 case "$ROWSET" in
   x11) GDBRUN_TRACE=(env -u WAYLAND_DISPLAY -u WAYLAND_SOCKET DISPLAY=:98 XDG_SESSION_TYPE=x11) ;;
-  write-*|refuse-*) PRELOAD=/build2/write-fault.so ;;
+  write-*|refuse-*|words) PRELOAD=/build2/write-fault.so ;;
   nodesktop) GDBRUN_TRACE=(env -u WAYLAND_DISPLAY -u WAYLAND_SOCKET) ;;
   missingdisplay) GDBRUN_TRACE=(env WAYLAND_DISPLAY=missing-display) ;;
 esac
 # CONVERSION=processor (run.sh): NVENC's pictures converted on the processor, no remake
 if [ "${CONVERSION:-}" = processor ]; then export KPIPEWIRE_NVENC_CONVERSION=processor; fi
-LD_PRELOAD=$PRELOAD KPIPEWIRE_FORCE_ENCODER=${ENCODER:-libx264} QT_LOGGING_RULES="org.sparky.throw.debug=true;kpipewire_record_logging.debug=true" "${GDBRUN_TRACE[@]}" "${GDBRUN[@]}" "$DAEMON" >> "$OUT/throwd.log" 2>&1 &
+# ENCODER=auto: KPipeWire's own order; SMALL_FAILS=1: its small NVENC session cannot be opened
+FORCE=(KPIPEWIRE_FORCE_ENCODER=${ENCODER:-libx264}); [ "${ENCODER:-}" = auto ] && FORCE=()
+if [ -n "${SMALL_FAILS:-}" ]; then
+    PRELOAD=/build2/fail-open.so
+    FORCE+=(FAIL_OPEN_SIZE=256x144 FAIL_OPEN_EVERY=1 FAIL_OPEN_MARKER="$OUT/ctl/small-fails")
+    touch "$OUT/ctl/small-fails"
+fi
+env LD_PRELOAD=$PRELOAD "${FORCE[@]}" QT_LOGGING_RULES="org.sparky.throw.debug=true;kpipewire_record_logging.debug=true" "${GDBRUN_TRACE[@]}" "${GDBRUN[@]}" "$DAEMON" >> "$OUT/throwd.log" 2>&1 &
 COPY=$!
 for i in $(seq 1 150); do dbus-send --session --print-reply --dest=org.freedesktop.DBus / org.freedesktop.DBus.NameHasOwner string:org.sparky.Throw 2> /dev/null | grep -q true && break; sleep 0.2; done
 OWNER=$(dbus-send --session --print-reply --dest=org.freedesktop.DBus /org/freedesktop/DBus org.freedesktop.DBus.GetConnectionUnixProcessID \
@@ -155,7 +162,7 @@ if [ "$ROWSET" = page ] && [ -n "$OWNER" ]; then
     for i in $(seq 1 30); do kill -0 "$OWNER" 2>/dev/null || break; sleep .1; done
 elif [ -z "${GDB:-}" ] && kill -0 "$OWNER" 2> /dev/null; then
     # the daemon is stopped as its unit stops it, SIGTERM, and must end within 10 s: a process that holds an NVENC session
-    # at its exit never ends (NVIDIA's video library waits for it in its own exit handler; row 888, continuation 8)
+    # at its exit had not ended after 20 s (NVIDIA's video library waits for it in its own exit handler; row 888, continuation 8)
     # this shell's own child stays a zombie until it is waited for, so its state is read, not kill -0
     running() { [ -e "/proc/$OWNER" ] && [ "$(awk '{print $3}' "/proc/$OWNER/stat" 2> /dev/null)" != Z ]; }
     kill -TERM "$OWNER"

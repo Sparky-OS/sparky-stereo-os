@@ -2,11 +2,12 @@
 # marks of times. A still desktop gives no accepted frame without a constant rate (KPipeWire's repeat timer then sends one
 # repeat 100 ms after the last new picture), so the still minute is printed as measured and only the client's picture is
 # judged: motion, stillness, motion again, and that the server lived.
-import json,sys,statistics
+import json,os,sys,statistics
 from pathlib import Path
 p=Path('/out')
 case=sys.argv[1]
-rgb=(p/'pixels').read_bytes()
+# the term and close kinds judge no picture and may end before one is sampled
+rgb=(p/'pixels').read_bytes() if case not in ('term','close') else b''
 colors=['r' if r>b+60 else 'b' if b>r+60 else '?' for r,b in zip(rgb[::3],rgb[2::3])]
 def changes(seq):
     print('samples',len(seq),'red',seq.count('r'),'blue',seq.count('b'),'other',seq.count('?'))
@@ -15,14 +16,41 @@ checks=[]
 def check(name,ok,detail=''):
     checks.append(ok)
     print('PASS' if ok else 'FAIL',name,detail)
-if case=='spectacle':
+def frame_encoders(log):
+    # FFmpeg's name of the encoder that accepted each frame, from the trace's own lines: the log names NVENC in other
+    # lines too ('Forcing encoder to "h264_nvenc"', the small session's), whichever encoder made the frames
+    return sorted({l.split()[2] for l in log.splitlines() if l.startswith('FRAME ')})
+def times(log,events):
+    # when the server's last accepted frame, the first client's leaving, the end of its stream and the server's end came,
+    # in seconds after the server's first accepted frame
+    f=[float(l.split()[1]) for l in log.splitlines() if l.startswith('FRAME ')]
+    if not f: print('TIMES no frame'); return
+    print('TIMES after the first accepted frame (s): last accepted frame %.2f'%(f[-1]-f[0]),
+          *('%s %.2f'%(k,v-f[0]) for k,v in events.items() if k in ('end_a','server_gone','end','term')),'frames',len(f))
+if case=='times':
+    times((p/'krdp.log').read_text(errors='replace'),{k:float(v) for v,k in (line.split() for line in (p/'times').read_text().splitlines())})
+    sys.exit(0)
+if case=='close':
+    log=(p/'spectacle.log').read_text(errors='replace')
+    events={k:float(v) for v,k in (line.split() for line in (p/'times').read_text().splitlines())}
+    print('encoder of the accepted frames:',frame_encoders(log))
+    took=events.get('recorder_ended',events.get('recorder_running'))-events['close']
+    print('the recording left behind:',(p/'record.json').read_text().split() if (p/'record.json').exists() else '',(p/'record.err').read_text().strip()[:200] if (p/'record.err').exists() else '')
+    want=os.environ.get('ENCODER') or 'h264_nvenc'
+    check('the frames were encoded by '+want,frame_encoders(log)==[want],frame_encoders(log))
+    check('Spectacle ended when it was closed while recording','recorder_ended' in events,f"{(p/'term.txt').read_text().strip()}, {took:.2f} s after the close")
+    # an abort (134) or a segmentation fault (139) also ends it: 0 is its own end, 143 the default end by SIGTERM
+    how=(p/'term.txt').read_text().strip()
+    check('and it ended without a crash',how in (('exit 143','exit 0') if os.environ.get('CLOSE')=='term' else ('exit 0',)),how)
+elif case=='spectacle':
     video=json.loads((p/'record.json').read_text())['streams'][0]
     print(video)
     check('recording 9.5 to 11.5 s long',9.5<=float(video['duration'])<=11.5,video['duration'])
     check('both colours alternate in the recording (more than 15 changes)',changes(colors)>15)
     events={k:float(v) for v,k in (line.split() for line in (p/'times').read_text().splitlines())}
     log=(p/'spectacle.log').read_text(errors='replace')
-    print('encoders of the accepted frames:',sorted({l.split()[2] for l in log.splitlines() if l.startswith('FRAME ')}))
+    want=os.environ.get('ENCODER') or 'libx264'
+    check('every accepted frame was encoded by '+want,frame_encoders(log)==[want],frame_encoders(log))
     check('Spectacle ended within 12 s of the stop','recorder_ended' in events,'still running, killed' if 'recorder_running' in events else '')
 else:
     log=(p/'krdp.log').read_text(errors='replace')
@@ -35,38 +63,54 @@ else:
         print('last accepted frame',frames[-1] if frames else 'none','end mark',events.get('end'))
         conv='processor' if 'converted on the processor' in log else 'card'
         print('conversion:',conv,'remakes:',log.count('remaking the encoder'))
-        check('the encoder is h264_nvenc','h264_nvenc' in log)
+        check('every accepted frame was encoded by h264_nvenc',frame_encoders(log)==['h264_nvenc'],frame_encoders(log))
         if case=='noremake':
             check('the picture is converted on the processor and the encoder is never remade',conv=='processor' and 'remaking the encoder' not in log)
         else:
             check('the stream changed size twice (turned and turned back)',len(sizes)==2,len(sizes))
         check('the client changes colour 8 times or more in its last 25 samples',changes(colors[-25:])>=8)
         check('the server accepted a frame in the last 2 s before the end mark',bool(frames) and frames[-1]>events['end']-2)
+    elif case=='term':
+        times(log,events)
+        conv='processor' if 'converted on the processor' in log else 'card'
+        took=events.get('term_ended',events.get('term_running'))-events['term']
+        print('conversion:',conv,'remakes:',log.count('remaking the encoder'))
+        check('every accepted frame was encoded by h264_nvenc',frame_encoders(log)==['h264_nvenc'],frame_encoders(log))
+        check('the server ended when it was stopped with a client connected','term_ended' in events,f"{(p/'term.txt').read_text().strip()}, {took:.2f} s after SIGTERM")
     elif case=='keeperfail':
         # what is told when the small NVENC session KPipeWire keeps open cannot be opened (fail-open.so refuses it)
-        told=[l for l in log.splitlines() if 'is not used: the small NVENC session' in l]
+        # or no session is free (HOLD=all), or no NVIDIA card is there (CARD=none)
+        told=[l for l in log.splitlines() if 'is not used' in l and 'the small' in l and 'session' in l]
+        # HOLD=leave-one: the small session takes the card's last one and the stream's own open is what the driver refuses
+        lastone=os.environ.get('HOLD')=='leave-one'
+        if lastone: told=[l for l in log.splitlines() if 'could not be opened for this stream' in l]
         refused=[l for l in log.splitlines() if 'fails on purpose' in l]
-        for l in refused+told: print('told:',l)
-        codecs=sorted({l.split()[2] for l in log.splitlines() if l.startswith('FRAME ')})
-        print('encoders of the accepted frames:',codecs)
+        held=[l for l in (p/'hold.log').read_text().splitlines()] if (p/'hold.log').exists() else []
+        nocard=os.environ.get('CARD')=='none'
+        codecs=frame_encoders(log)
         forced='Forcing encoder to "h264_nvenc"' in log
-        lasting=any('every open' in l for l in refused)
         stopped=[l for l in log.splitlines() if 'No encoder could be created' in l or 'the picture stopped' in l]
-        for l in stopped: print('told:',l)
-        print('encoder:','forced' if forced else 'chosen by KPipeWire','refusal:','every open' if lasting else 'the first open only')
-        check('the log says the NVENC encoder is not used and why',len(told)>=1 and len(told)==len(refused),f'{len(told)} of {len(refused)} refusals')
-        if not forced:
-            # KPipeWire's own order goes on to the next encoder, which carries the stream
-            check('the small session was refused once',len(refused)==1,len(refused))
-            check('no frame was encoded by NVENC',not any(c.endswith('_nvenc') for c in codecs),codecs)
-        else:
+        for l in held+refused+told+stopped: print('told:',l)
+        print('encoder:','forced' if forced else 'chosen by KPipeWire','encoders of the accepted frames:',codecs,'streams tried:',sum('No encoder could be created' in l for l in stopped))
+        check('the refusal of NVENC is said once in the process, with its reason',len(told)==1,len(told))
+        check('the small session was tried once in the process' if refused else 'the refusal is the driver\'s own',len(refused)<=1,len(refused))
+        driver=[l for l in told if "NVIDIA's driver" in l]
+        if lastone: check('the small session was opened and is not what was refused','A small h264_nvenc session is kept open' in log and not driver)
+        elif nocard: check('nothing is said about NVIDIA\'s driver on a machine without its card',not driver,len(driver))
+        else: check('the reason names what NVIDIA\'s driver does without it',len(driver)==len(told),len(driver))
+        if forced:
             # a stream that forced NVENC does not start, and KPipeWire and KRdp say so
-            check('the stream that forced NVENC did not start and that is said',any('No encoder could be created' in l for l in stopped))
-            if lasting:
-                check('no frame was accepted while every open of the small session failed',not frames,len(frames))
-        if not lasting:
-            check('the client changes colour 8 times or more in its last 25 samples',changes(colors[-25:])>=8)
-            check('the server accepted a frame in the last 2 s before the end mark',bool(frames) and frames[-1]>events['end']-2)
+            check('the stream that forced NVENC did not start and that is said',any('No encoder could be created' in l for l in stopped) and not frames,len(frames))
+        else:
+            # KPipeWire's own order goes on to the next encoder, which carries the stream
+            check('frames were accepted, none of them by NVENC',bool(codecs) and not any(c.endswith('_nvenc') for c in codecs),codecs)
+            # a panel's pictures go by KRdp's headset channel, which FreeRDP's client does not have: only the encoder is read there
+            if not os.environ.get('PANEL'): check('the client changes colour 8 times or more in its last 25 samples',changes(colors[-25:])>=8)
+            if not os.environ.get('PANEL'): check('the server accepted a frame in the last 2 s before the end mark',bool(frames) and frames[-1]>events['end']-2)
+            named=[l for l in log.splitlines() if 'Headset video: the encoder is' in l]
+            if os.environ.get('PANEL'):
+                for l in named: print('told:',l)
+                check('KRdp\'s journal names the encoder that made the frames',bool(named) and all('the encoder is %s'%codecs[0] in l for l in named) and len(codecs)==1,codecs)
     elif case=='two':
         # FRAME <time> <codec> <width> <height> <encoder>: the frames of each encoder (one stream may have two, its first
         # and its remade one)
@@ -78,7 +122,8 @@ else:
         conv='processor' if 'converted on the processor' in log else 'card'
         remakes=log.count('remaking the encoder')
         print('conversion:',conv,'remakes:',remakes,'marks:',{k:round(v-events['client_b'],2) for k,v in events.items()})
-        check('the encoder is h264_nvenc','h264_nvenc' in log)
+        times(log,events)
+        check('every accepted frame was encoded by h264_nvenc',frame_encoders(log)==['h264_nvenc'],frame_encoders(log))
         check('each stream remade its encoder once with the card\'s conversion, never with the processor\'s',remakes==(0 if conv=='processor' else 2),remakes)
         both=[k for k,v in enc.items() if any(events['end_a']-2<t<=events['end_a'] for t in v)]
         check('two encoders accepted frames in the 2 s before the first client left',len(both)>=2,len(both))
@@ -92,7 +137,7 @@ else:
         remake=[l for l in log.splitlines() if 'remaking the encoder' in l]
         print('remake line:',remake[0] if remake else 'none')
         print('last accepted frame',frames[-1] if frames else 'none','end mark',events.get('end'))
-        check('the encoder is h264_nvenc and was remade exactly once','h264_nvenc' in log and log.count('remaking the encoder')==1)
+        check('every accepted frame was encoded by h264_nvenc, and the encoder was remade exactly once',frame_encoders(log)==['h264_nvenc'] and log.count('remaking the encoder')==1,frame_encoders(log))
         check('the client changes colour 8 times or more in its last 25 samples',changes(colors[-25:])>=8)
         check('the server accepted a frame in the last 2 s before the end mark',bool(frames) and frames[-1]>events['end']-2)
     else:

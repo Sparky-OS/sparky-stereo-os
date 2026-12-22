@@ -18,16 +18,45 @@ export WAYLAND_DISPLAY=w0 QT_QPA_PLATFORM=wayland
 /tmp/surface > /out/surface.log 2>&1 &
 sleep 2
 function mark_stage() { echo "$(date +%s.%N) $*" |tee -a /out/times; }
-if [ "$1" = spectacle ]; then
+# waits up to $2 s for the process $1 to end: 0 when it ended
+gone_within() { for i in $(seq 1 $(($2 * 10))); do kill -0 "$1" 2>/dev/null || return 0; sleep .1; done; return 1; }
+if [ "${CARD:-}" = none ]; then
+  # no NVIDIA card in the container; VA-API refused too, so KPipeWire's own order of encoders comes to NVENC
+  export LIBVA_DRIVER_NAME=refused-by-the-rig
+  ls /dev/nvidia* /dev/dri > /out/devices 2>&1 || true
+fi
+if [ -n "${HOLD:-}" ]; then
+  /tmp/hold-sessions "$HOLD" > /out/hold.log 2>&1 &
+  for i in $(seq 1 200); do grep -q '^HOLDING' /out/hold.log && break; sleep .1; done
+  grep '^HOLDING' /out/hold.log || { echo "FAIL the sessions were not held: $(tail -1 /out/hold.log)"; exit 1; }
+fi
+if [ "$1" = spectacle ] || [ "$1" = close ]; then
   mark_stage launch
+  [ "$1" = spectacle ] || ENCODER=${ENCODER:-h264_nvenc}
   # libx264 unless ENCODER names another (h264_nvenc: a recording that opens NVIDIA's encoder, then Spectacle must end)
-  LD_PRELOAD=/tmp/trace.so KPIPEWIRE_FORCE_ENCODER=${ENCODER:-libx264} spectacle -b -n -R screen -o /tmp/home/video.mp4 >/out/spectacle.log 2>&1 &
+  # GDB=1: under gdb, which prints every thread's stack if a signal stops it (close with CLOSE=quit; a SIGTERM reaches gdb)
+  recorder_cmd=(env LD_PRELOAD=/tmp/trace.so KPIPEWIRE_FORCE_ENCODER=${ENCODER:-libx264} spectacle -b -n -R screen -o /tmp/home/video.mp4)
+  [ -z "${GDB:-}" ] || recorder_cmd=(gdb -q -batch -nx -ex "set pagination off" -ex "set environment LD_PRELOAD /tmp/trace.so" -ex "set environment KPIPEWIRE_FORCE_ENCODER ${ENCODER:-libx264}" -ex "handle SIG32 SIG33 SIG34 SIG35 nostop noprint pass" -ex run -ex bt -ex kill --args spectacle -b -n -R screen -o /tmp/home/video.mp4)
+  "${recorder_cmd[@]}" >/out/spectacle.log 2>&1 &
   recorder=$!
-  sleep 2
+  # gdb reads the libraries' symbols first
+  if [ -n "${GDB:-}" ]; then sleep 15; else sleep 2; fi
   /fakeinput k:28 >/out/key.log 2>&1
   for i in $(seq 1 70); do grep -q '^FRAME ' /out/spectacle.log && break; sleep .1; done
   grep -q '^FRAME ' /out/spectacle.log || { echo 'FAIL no Spectacle frame'; exit 1; }
   mark_stage first
+  if [ "$1" = close ]; then
+    sleep 4
+    mark_stage close
+    if [ "${CLOSE:-quit}" = term ]; then kill -TERM $recorder
+    else timeout 5 dbus-send --session --print-reply --dest=org.kde.spectacle /MainApplication org.qtproject.Qt.QCoreApplication.quit > /out/quit.log 2>&1 || echo "quit exit $?" >> /out/quit.log; fi
+    if gone_within $recorder "${STOP_WAIT:-90}"; then rc=0; wait $recorder || rc=$?; mark_stage recorder_ended; echo "exit $rc" > /out/term.txt
+    else mark_stage recorder_running; echo running > /out/term.txt; kill -KILL $recorder; fi
+    ls -l /tmp/home/video.mp4 || true
+    ffprobe -v error -select_streams v -count_frames -show_entries stream=codec_name,duration,nb_read_frames -of json /tmp/home/video.mp4 > /out/record.json 2> /out/record.err || true
+    python3 -I /test/verify.py close
+    exit
+  fi
   sleep 10
   mark_stage finish
   timeout 5 spectacle -b -n -R screen >>/out/stop.log 2>&1 || true
@@ -41,7 +70,9 @@ if [ "$1" = spectacle ]; then
   exit
 fi
 enc=libx264
-case $1 in remake|noremake|resize|two|keeperfail) enc=h264_nvenc ;; esac
+case $1 in remake|noremake|resize|two|keeperfail|term) enc=h264_nvenc ;; esac
+# another encoder forced (ENCODER=libx264): a run the check of the frames' own encoder must fail on
+case ${ENCODER:-auto} in auto) ;; *) enc=$ENCODER ;; esac
 if [ "$1" = noremake ] || [ "$1" = keeperfail ] || [ "${CONVERSION:-}" = processor ]; then export KPIPEWIRE_NVENC_CONVERSION=processor; fi
 # the encoder forced, unless ENCODER=auto lets KPipeWire choose; fail-open.so refuses the first open at FAIL_OPEN's size
 # (every one with FAIL_OPEN_EVERY)
@@ -68,16 +99,22 @@ if [ -n "${GDB:-}" ]; then
   server_cmd+=(-ex run -ex 'info threads' -ex 'thread apply all bt 30' -ex 'bt full 12' -ex 'x/8i $pc-16' -ex 'info sharedlibrary' --args krdpserver)
   force=() preload=
 fi
-env "${force[@]}" LD_PRELOAD=$preload "${server_cmd[@]}" --certificate /tmp/local.crt --certificate-key /tmp/local.key --plasma --monitor 0 --address 127.0.0.1 --username test --password "$token" >/out/krdp.log 2>&1 &
+# the first screen, or a headset's panel, whose encoder KRdp's journal names
+screen=(--monitor 0)
+if [ -n "${PANEL:-}" ]; then
+  echo '{"version":1,"identity":"rig-panel","name":"Rig panel","width":1280,"height":720,"refreshMilliHz":60000,"widthMm":140,"heightMm":70,"splitEye":false,"scale":1.0,"lensProfile":""}' > /tmp/panel.json
+  screen=(--panel-descriptor /tmp/panel.json)
+fi
+env "${force[@]}" LD_PRELOAD=$preload "${server_cmd[@]}" --certificate /tmp/local.crt --certificate-key /tmp/local.key --plasma "${screen[@]}" --address 127.0.0.1 --username test --password "$token" >/out/krdp.log 2>&1 &
 server=$!
 sleep 2
 kill -0 $server
 DISPLAY=:91 xfreerdp /v:127.0.0.1 /u:test /p:"$token" /cert:tofu /gfx:AVC420 /size:1280x720 /f -clipboard /log-level:WARN > /out/xfreerdp.log 2>&1 &
 client=$!
 [ "$1" = two ] || unset token
-if [ "$1" = keeperfail ] && [ -n "${FAIL_OPEN_EVERY:-}" ]; then
-  # the small session refused at every open: with NVENC forced no stream can start, so no frame is awaited; 20 s of what
-  # the server says and does, then the server must still run
+if [ "$1" = keeperfail ] && [ "${ENCODER:-}" != auto ]; then
+  # the small session cannot be opened, so with NVENC forced no stream can start and no frame is awaited: 20 s of what the
+  # server says and does, then the server must still run
   mark_stage moving
   sleep 20
   mark_stage end
@@ -111,6 +148,7 @@ ended() {
     rc=0; wait $server || rc=$?
     if [ -n "${GDB:-}" ]; then echo "FAIL the server ended before the end mark under gdb; its backtrace is in krdp.log"
     else echo "FAIL the server ended before the end mark: server exited $rc"; fi
+    python3 -I /test/verify.py times
   elif ! kill -0 $client 2>/dev/null; then echo "FAIL the client ended before the end mark"
   else echo "FAIL the screen sampler ended before the end mark"; fi
   exit 1
@@ -146,12 +184,36 @@ elif [ "$1" = two ]; then
     for i in $(seq 1 50); do sleep 1; alive || break; [ "$(grep -c 'remaking the encoder' /out/krdp.log)" -ge 2 ] && break; done
     mark_stage check_remake
   fi
-  sleep 4
+  if [ -n "${LEAVE_AT:-}" ]; then
+    # at LEAVE_AT seconds after the server's first accepted frame
+    first=$(awk '/^FRAME /{print $2; exit}' /out/krdp.log)
+    while alive && [ "$(awk -v f="$first" -v n="$(date +%s.%N)" -v l="$LEAVE_AT" 'BEGIN{print (n-f<l)}')" = 1 ]; do sleep .05; done
+  else
+    sleep 4
+  fi
   alive || ended
   kill -0 "$client_a" 2>/dev/null || { echo "FAIL the first client ended before its end mark"; exit 1; }
   mark_stage end_a
   kill "$client_a"
-  sleep 20
+  if gone_within $server 20; then mark_stage server_gone; fi
+elif [ "$1" = term ]; then
+  # as its unit is stopped, with the client connected and its stream running
+  if [ "${KPIPEWIRE_NVENC_CONVERSION:-}" != processor ]; then
+    for i in $(seq 1 50); do sleep 1; alive || break; grep -q 'remaking the encoder' /out/krdp.log && break; done
+    mark_stage check_remake
+  fi
+  sleep 4
+  alive || ended
+  mark_stage term
+  kill -TERM $server
+  if gone_within $server "${STOP_WAIT:-90}"; then rc=0; wait $server || rc=$?; mark_stage term_ended; echo "exit $rc" > /out/term.txt
+  else
+    mark_stage term_running; echo running > /out/term.txt
+    for t in /proc/$server/task/*; do echo "$(cat $t/comm): $(cat $t/wchan 2>/dev/null)"; done > /out/threads.txt 2>&1 || true
+    kill -KILL $server
+  fi
+  python3 -I /test/verify.py term
+  exit
 else
   sleep 58
   alive || ended

@@ -3,7 +3,7 @@
     encodes (KPipeWire +stereo3d20 and +stereo3d21, the same binary) can be compared byte for byte.
     Grown from KPipeWire's own tests/HeadlessTest.cpp (Aleix Pol Gonzalez, 2022), which only prints packet sizes.
 
-      twoenc encoded OUT SECONDS [H264Main|H264Baseline]
+      twoenc encoded OUT SECONDS [H264Main|H264Baseline|HEVCMain]
           the class KRdp uses (PipeWireEncodedStream): every packet's bytes appended to OUT, one line per packet
           (size, key frame) in OUT.jsonl
       twoenc record OUT SECONDS
@@ -34,7 +34,7 @@ int main(int argc, char **argv)
     QGuiApplication app(argc, argv);
     const QStringList args = app.arguments();
     if (args.size() < 4) {
-        fprintf(stderr, "usage: twoenc encoded|record OUT SECONDS [H264Main|H264Baseline]\n");
+        fprintf(stderr, "usage: twoenc encoded|record OUT SECONDS [H264Main|H264Baseline|HEVCMain]\n");
         return 2;
     }
     const QString mode = args.at(1);
@@ -84,7 +84,15 @@ int main(int argc, char **argv)
         // TWOENC_CONSTANT=0 (continuation 3): no constant rate, as KRdp and Spectacle encode (neither calls it); the default,
         // 1, is round two's harness, which asked for one as the Throw does
         encoded->setConstantFramerate(qEnvironmentVariable("TWOENC_CONSTANT", QStringLiteral("1")) != QLatin1String("0"));
-        encoded->setEncoder(baseline ? PipeWireBaseEncodedStream::H264Baseline : PipeWireBaseEncodedStream::H264Main);
+        const bool hevc = args.size() > 4 && args.at(4) == QLatin1String("HEVCMain");
+        encoded->setEncoder(baseline ? PipeWireBaseEncodedStream::H264Baseline : hevc ? PipeWireBaseEncodedStream::HEVCMain : PipeWireBaseEncodedStream::H264Main);
+        // what the program is told: which encoder opened, and why a stream ended (session-told.sh)
+        QObject::connect(encoded, &PipeWireBaseEncodedStream::encoderOpened, &app, [](const QString &name) {
+            fprintf(stderr, "told: encoderOpened %s\n", qPrintable(name));
+        });
+        QObject::connect(encoded, &PipeWireBaseEncodedStream::errorFound, &app, [](const QString &error) {
+            fprintf(stderr, "told: errorFound %s\n", qPrintable(error));
+        });
         auto *file = new QFile(out, &app);
         auto *list = new QFile(out + QLatin1String(".jsonl"), &app);
         if (!file->open(QIODevice::WriteOnly | QIODevice::Truncate) || !list->open(QIODevice::WriteOnly | QIODevice::Truncate)) {
@@ -114,6 +122,22 @@ int main(int argc, char **argv)
             QTimer::singleShot(at * 1000, encoded, [encoded, to] {
                 fprintf(stderr, "asking for the size %dx%d\n", to.width(), to.height());
                 encoded->setRequestedSize(to);
+            });
+        }
+        // TWOENC_BITRATE_AT=S and TWOENC_PACKING_AT=S (continuation 9): S seconds in, another target bitrate, or side by side
+        // frame packing, set on the running stream: the first opens every encoder again, the second hevc_vaapi alone
+        if (qEnvironmentVariableIsSet("TWOENC_BITRATE_AT")) {
+            QTimer::singleShot(qEnvironmentVariableIntValue("TWOENC_BITRATE_AT") * 1000, encoded, [encoded] {
+                fprintf(stderr, "setting the target bitrate\n");
+                encoded->setTargetBitrate(4000000);
+            });
+        }
+        if (qEnvironmentVariableIsSet("TWOENC_PACKING_AT")) {
+            QTimer::singleShot(qEnvironmentVariableIntValue("TWOENC_PACKING_AT") * 1000, encoded, [encoded] {
+                fprintf(stderr, "setting side by side frame packing\n");
+                PipeWireBaseEncodedStream::FramePacking packing;
+                packing.type = PipeWireBaseEncodedStream::FramePacking::Type::SideBySide;
+                encoded->setFramePacking(packing);
             });
         }
         QTimer::singleShot(seconds * 1000, encoded, [encoded] {

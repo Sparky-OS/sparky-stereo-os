@@ -8,27 +8,37 @@
 #   keeperfail KRdp's server with NVENC asked and FAIL_OPEN given: what is told when the kept session cannot open, 20 s
 #   two        KRdp's server with NVENC and two FreeRDP clients, the second connected at the first one's first frame: after
 #              both encoders were remade (none with CONVERSION=processor) and 4 s more, the first client leaves; the second
-#              stays 20 s more, then leaves too and the server is left idle for 6 s
+#              stays 20 s more, then leaves too and the server is left idle for 6 s. LEAVE_AT=S has the first client leave S
+#              seconds after the server's first accepted frame instead
+#   term       KRdp's server with NVENC and a client connected, stopped as its unit is stopped: SIGTERM, then up to
+#              STOP_WAIT seconds (default 90, systemd's own default stop time) for it to end
 #   spectacle  Spectacle records the screen for 10 s with libx264
-# GDB=1 starts KRdp's server under gdb in the container (a backtrace at a fault, never a core file on the host).
+#   close      Spectacle is closed while it records with NVENC: CLOSE=quit (default) asks it to quit over D-Bus, as a
+#              session's end or its window does; CLOSE=term sends SIGTERM; then up to STOP_WAIT seconds for it to end
+# GDB=1 starts KRdp's server (or the close kind's Spectacle, CLOSE=quit) under gdb in the container (a backtrace at a fault, never a core file on the host).
 # CONVERSION=processor has KPipeWire convert NVENC's pictures on the processor (KPIPEWIRE_NVENC_CONVERSION).
 # FAIL_OPEN=WxH preloads fail-open.c into KRdp's server: the first open of a video encoder at that size fails (256x144
 # is the small NVENC session KPipeWire keeps open); with FAIL_OPEN_EVERY=1 every open at that size fails, not only the
-# first. ENCODER=auto lets KPipeWire choose the encoder (else it is forced).
+# first. ENCODER=auto lets KPipeWire choose the encoder (else it is forced: the kind's own, or the one ENCODER names).
+# CARD=none hides the NVIDIA card: the container gets RENDER_NODE alone (another maker's render node, which KWin needs to
+# draw), and VA-API is refused to the program, so KPipeWire's order reaches NVENC on a machine without NVIDIA's card.
+# HOLD=all opens NVENC sessions until the driver refuses another and keeps them during the run; HOLD=leave-one then closes
+# the newest, so one is free.
+# PANEL=1 gives KRdp a headset's panel (a descriptor file) instead of the first screen: its journal then names the encoder.
 # The evidence goes to $RIG_DIR/consumers/NAME: the window (UTC start and end, the load and the card's encoder sessions
 # before), the card's reading before and after (card-before, card-after: its encoder sessions and the programs computing
 # on it, where nvidia-smi is on the host), the SHA-256 of the scripts and the fake input client that ran
 # (scripts.sha256), the driver's output and the session's own files; the container's id goes to $RIG_DIR/.container-ids.
 # Usage: IMAGE=dlna-rig-consumers:20 [GDB=1] [CONVERSION=processor] [FAKEINPUT=FILE] [RIG_PREFIX=dlna-rig] RIG_DIR=...
-#        RIG_SCRATCH=... DOCKER_HOST=... run.sh NAME rdp|remake|noremake|resize|two|keeperfail|spectacle
+#        RIG_SCRATCH=... DOCKER_HOST=... run.sh NAME rdp|remake|noremake|resize|two|keeperfail|term|spectacle|close
 set -uo pipefail
 : "${DOCKER_HOST:?the Docker socket}"
 L=${RIG_DIR:?a folder for the evidence and the container ids}
 S=${RIG_SCRATCH:?a folder for the runs and the builds}
 NAME=${1:?a run name}
-KIND=${2:?a run kind: rdp, remake, noremake, resize, two, keeperfail or spectacle}
+KIND=${2:?a run kind: rdp, remake, noremake, resize, two, keeperfail, term, spectacle or close}
 HERE=$(cd "$(dirname "$0")" && pwd)
-case $KIND in rdp|remake|noremake|resize|two|keeperfail|spectacle) ;; *) echo "FAIL no run kind $KIND: rdp, remake, noremake, resize, two, keeperfail or spectacle"; exit 2 ;; esac
+case $KIND in rdp|remake|noremake|resize|two|keeperfail|term|spectacle|close) ;; *) echo "FAIL no run kind $KIND: rdp, remake, noremake, resize, two, keeperfail, term, spectacle or close"; exit 2 ;; esac
 OUT=$L/consumers/$NAME
 mkdir -p "$OUT"
 FAKEINPUT=${FAKEINPUT:-$S/build2/fakeinput}
@@ -48,13 +58,23 @@ sessions=$(awk -F', ' 'NR==3{print $4}' "$OUT/card-before")
 C=${RIG_PREFIX:-dlna-rig}-consumer-$NAME
 echo "$(date -u --iso-8601=seconds) start $KIND, image ${IMAGE:?the consumers image}, load $(cut -d' ' -f1-3 /proc/loadavg), card encoder sessions before: ${sessions:-not read}" > "$OUT/window"
 RC=0
-timeout 235 docker run --name "$C" --pull=never --ulimit core=1 --cpus 4 --network none --device nvidia.com/gpu=0 --cap-add SYS_NICE \
+# the container's first process is Docker's init (it reaps, and passes signals on), and every bound ends in a SIGKILL: a
+# program that hangs in its exit does not end at SIGTERM, and a client killed alone leaves its container running
+case ${CARD:-nvidia} in
+none) NODE=${RENDER_NODE:?CARD=none needs RENDER_NODE, the render node of a card that is not NVIDIA}
+      grep -qi 0x10de "/sys/class/drm/$(basename "$NODE")/device/vendor" && { echo "FAIL $NODE is an NVIDIA card" | tee "$OUT/driver"; exit 2; }
+      CARDARGS=(--device "$NODE") ;;
+nvidia) CARDARGS=(--device nvidia.com/gpu=0) ;;
+*) echo "FAIL no card $CARD: nvidia or none" | tee "$OUT/driver"; exit 2 ;;
+esac
+timeout -k 10 ${RUN_WAIT:-235} docker run --name "$C" --init --pull=never --ulimit core=1 --cpus 4 --network none "${CARDARGS[@]}" --cap-add SYS_NICE \
+    -e LEAVE_AT="${LEAVE_AT:-}" -e STOP_WAIT="${STOP_WAIT:-}" -e CLOSE="${CLOSE:-}" -e CARD="${CARD:-}" -e HOLD="${HOLD:-}" -e PANEL="${PANEL:-}" \
     -e GDB="${GDB:-}" -e CONVERSION="${CONVERSION:-}" -e FAIL_OPEN="${FAIL_OPEN:-}" -e FAIL_OPEN_EVERY="${FAIL_OPEN_EVERY:-}" -e ENCODER="${ENCODER:-}" \
-    -v "$HERE/../fail-open.c:/fail-open.c:ro" -v "$HERE:/test:ro" -v "$FAKEINPUT:/fakeinput:ro" "$IMAGE" timeout 220 bash /test/desktop.sh "$KIND" > "$OUT/driver" 2>&1 || RC=$?
+    -v "$HERE/../fail-open.c:/fail-open.c:ro" -v "$HERE:/test:ro" -v "$FAKEINPUT:/fakeinput:ro" "$IMAGE" timeout -k 5 220 bash /test/desktop.sh "$KIND" > "$OUT/driver" 2>&1 || RC=$?
 echo "$(date -u --iso-8601=seconds) end, exit $RC" >> "$OUT/window"
 card > "$OUT/card-after" 2>&1
 docker inspect -f '{{.Id}}' "$C" >> "$L/.container-ids"
 docker cp "$C:/out/." "$OUT/" 2> /dev/null
-docker rm "$C" > /dev/null
-grep -E '^(PASS|FAIL|VERDICT|STILL|remake line|size line)' "$OUT/driver"
+docker rm -f "$C" > /dev/null
+grep -E '^(PASS|FAIL|VERDICT|STILL|remake line|size line|TIMES|told:|encoder)' "$OUT/driver"
 exit "$RC"

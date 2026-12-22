@@ -21,10 +21,11 @@ chown 1000:1000 /out /tmp/home /tmp/run
 chmod 700 /tmp/run
 g++ -std=c++20 -fPIC /test/surface.cpp -o /tmp/surface $(pkg-config --libs --cflags Qt6Widgets)
 gcc -shared -fPIC /test/trace.c -o /tmp/trace.so -ldl
-[ -z "${FAIL_OPEN:-}" ] || gcc -shared -fPIC -O2 /fail-open.c -o /tmp/fail-open.so -ldl $(pkg-config --cflags libavcodec)
+[ -z "${HOLD:-}" ] || gcc -O2 /test/hold-sessions.c -o /tmp/hold-sessions $(pkg-config --libs --cflags libavcodec libavutil)
+[ -z "${FAIL_OPEN:-}" ] || gcc -shared -fPIC -O2 /fail-open.c -o /tmp/fail-open.so -ldl $(pkg-config --cflags --libs libavcodec libavfilter)
 mkdir -p /run/dbus
 dbus-daemon --system --fork
 # the groups that own the card's nodes, as the container sees them
-groups=$(stat -c %g /dev/dri/card* /dev/dri/renderD* | sort -un | paste -sd,)
+groups=$(stat -c %g /dev/dri/card* /dev/dri/renderD* 2> /dev/null | sort -un | paste -sd,)
 echo "card groups: $groups" >> /out/packages
-exec setpriv --reuid=1000 --regid=1000 --groups="$groups" env HOME=/tmp/home LANG=C.UTF-8 XDG_RUNTIME_DIR=/tmp/run GDB="${GDB:-}" CONVERSION="${CONVERSION:-}" FAIL_OPEN="${FAIL_OPEN:-}" FAIL_OPEN_EVERY="${FAIL_OPEN_EVERY:-}" ENCODER="${ENCODER:-}" dbus-run-session -- bash /test/session.sh "$1"
+exec setpriv --reuid=1000 --regid=1000 --groups="$groups" env HOME=/tmp/home LANG=C.UTF-8 XDG_RUNTIME_DIR=/tmp/run GDB="${GDB:-}" CONVERSION="${CONVERSION:-}" FAIL_OPEN="${FAIL_OPEN:-}" FAIL_OPEN_EVERY="${FAIL_OPEN_EVERY:-}" ENCODER="${ENCODER:-}" LEAVE_AT="${LEAVE_AT:-}" STOP_WAIT="${STOP_WAIT:-}" CLOSE="${CLOSE:-}" CARD="${CARD:-}" HOLD="${HOLD:-}" PANEL="${PANEL:-}" dbus-run-session -- bash /test/session.sh "$1"

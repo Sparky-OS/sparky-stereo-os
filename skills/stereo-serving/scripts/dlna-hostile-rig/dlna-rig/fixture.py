@@ -127,6 +127,9 @@ DEVICES = {
     'bye-flood': {'sink': [AVC_EU], 'fetch': True, 'first_stop': 701},
     'split-chosen': {'sink': ['http-get:*:video/mpeg:DLNA.ORG_PN=AVC_TS_HD_50_AC3_ISO',
                               'http-get:*:video/vnd.dlna.mpeg-tts:DLNA.ORG_PN=AVC_TS_HD_60_AAC_T']},
+    # continuation 9, ROWSET words: a set whose owner typed %1 and %2 into its name; it never answers SetAVTransportURI.
+    # Served only when FIXTURE_KEYS names it, so the other row sets keep their list
+    'named': {'sink': [AVC_EU], 'silent': 'SetAVTransportURI'},
     'wildcard-sd': {'sink': ['http-get:*:video/mpeg:*', 'http-get:*:video/mpeg:DLNA.ORG_PN=AVC_TS_SD_50_AAC_ISO']},
 }
 KEYS = sorted(DEVICES)
@@ -141,6 +144,8 @@ else:
     if os.environ.get('FIXTURE_KEYS'):
         # the page's rows (continuation 4): a few sets only, so the page's list shows each of them on one screen
         DEVICES = {k: DEVICES[k] for k in os.environ['FIXTURE_KEYS'].split(',') if k in DEVICES}
+    else:
+        DEVICES.pop('named', None)
 
 
 def uuid_of(key):
@@ -148,7 +153,7 @@ def uuid_of(key):
 
 
 def name_of(key):
-    return f'Fixture {key}'
+    return 'TV %1 %2 100%' if key == 'named' else f'Fixture {key}'
 
 
 def now():

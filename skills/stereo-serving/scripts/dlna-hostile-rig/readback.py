@@ -18,7 +18,11 @@
 # --remakes: with NVENC, KPipeWire makes its encoder again once in a stream, when the card's conversion is ready ("The card's
 # conversion is settled - remaking the encoder" in the daemon's log), and no picture leaves until the new one gives its first
 # (67 to 405 ms measured, longer under load). That one step is reported by its name and may take up to 1 s; every other step
-# stays under 250 ms, and a second remake in one stream, or one that names no encoder again within 2 s, is a fault. Without a capture there is no clock to put a step against
+# stays under 250 ms, and a second remake in one stream, or one that names no encoder again within 2 s, is a fault.
+# Of an NVENC stream it also says how the preparation of the card's conversion ended: ready (after how long, before or in this
+# stream), refused (with the reason), the processor asked for, or NOT SETTLED when the stream ended. A stream that ended
+# unsettled was converted by the processor from its first picture to its last: it says nothing about the card's path, and does
+# not pass. That verdict has a line of its own, apart from the rate. Without a capture there is no clock to put a step against
 # the log, so --ts takes no --remakes.
 # Prints one line per check and a verdict line; exits 0 only when every check passes.
 import datetime
@@ -499,6 +503,47 @@ REMAKE, REMADE = "The card's conversion is settled - remaking the encoder", ' is
 REMADE_WITHIN = 2.0  # seconds; the line that names the encoder came 92, 244 and 333 ms after the remake's in streams that were well
 
 
+PREPARING, READY, REFUSED = "conversion for NVENC is being prepared", "conversion for NVENC is ready", "conversion for NVENC is refused"
+PROCESSOR = 'The picture for NVENC is converted on the processor, not on the card:'
+CARD = 'the card\'s conversion settled before the stream ended'
+
+
+def conversion(path, first, last):
+    """how the card's conversion for NVENC stood when the stream of first..last (Unix seconds) ended: (state, words, in the stream), or
+    None for another encoder. A process prepares it once, so a line "is being prepared" after a settled one is a new process"""
+    encoder, began, state = None, None, None
+    with open(path, encoding='utf-8', errors='replace') as f:
+        for line in f:
+            stamp, _, words = line.partition(' ')
+            what = next((w for w in (REMADE, PREPARING, READY, REFUSED, PROCESSOR) if w in words), None)
+            if not what:
+                continue
+            try:
+                at = datetime.datetime.fromisoformat(stamp.replace('Z', '+00:00')).timestamp()
+            except ValueError:
+                fail(f'{path}: a line of the encoder without a time: {line.strip()[:120]}')
+            if at > last:
+                continue
+            if what == REMADE:
+                encoder = words.split(REMADE, 1)[1].strip().strip('"')
+            elif what == PREPARING:
+                if state or began is None:
+                    began, state = at, None
+            elif what == READY:
+                took = f'ready after {at - began:.1f} s' if began is not None else 'ready'
+                state = ('READY', took if at >= first else took + ', before this stream', at >= first)
+            elif not state or state[0] != 'REFUSED':
+                reason = words.split(PROCESSOR, 1)[1] if what == PROCESSOR else words.split(REFUSED, 1)[1]
+                asked = 'KPIPEWIRE_NVENC_CONVERSION' in reason
+                state = ('THE PROCESSOR ASKED FOR' if asked else 'REFUSED', ('' if asked else 'refused: ') + reason.strip().strip('"'), at >= first and what == REFUSED)
+    if not encoder or 'nvenc' not in encoder:
+        return None
+    if state:
+        return state
+    return ('NOT SETTLED', f'not settled when the stream ended ({last - began:.0f} s after its preparation began)' if began is not None
+            else 'not settled when the stream ended (the log has no line about it)', False)
+
+
 def remakes(path, first, last):
     """[(start, end)] of the encoder's remakes that began in the stream (Unix seconds): from KPipeWire's line to the daemon's next
     line that names the encoder in use, or None where no such line follows"""
@@ -527,8 +572,14 @@ def pace(units, log, first=None):
         timed = [u['t'] for u in units if u['t'] is not None]
         if not timed:
             return [('the pictures have times to put against the log', False, 'none')]
-        made = remakes(log, first if first is not None else timed[0], timed[-1])
-        out.append(('the encoder is remade at most once in the stream', len(made) <= 1, f'{len(made)} time(s)'))
+        first = first if first is not None else timed[0]
+        made = remakes(log, first, timed[-1])
+        card = conversion(log, first, timed[-1])
+        if card:
+            out.append((CARD, card[0] != 'NOT SETTLED', card[1]))
+        # once settled in the stream it is remade; one that was not settled had no reason to be, and proves nothing by it
+        holds = len(made) <= 1 and (not card or card[0] != 'NOT SETTLED' and (len(made) == 1 or not card[2]))
+        out.append(('the encoder is remade at most once in the stream' + (', and once when the conversion settles in it' if card else ''), holds, f'{len(made)} time(s)'))
         for start, end in made[:1]:
             # the window ends 100 ms after the encoder is named again, and at the latest REMADE_WITHIN after it began
             named = end is not None and end - start <= REMADE_WITHIN
@@ -610,6 +661,9 @@ def main():
     def check(name, ok, detail=''):
         checks.append(ok)
         print(f"{'PASS' if ok else 'FAIL'} {name}{': ' + detail if detail else ''}")
+        if name == CARD:
+            word = 'NOT SETTLED' if not ok else 'READY' if detail.startswith('ready') else 'REFUSED' if detail.startswith('refused') else 'THE PROCESSOR ASKED FOR'
+            print(f"VERDICT of the card's conversion: {word}{'' if ok else ', every picture was converted by the processor'}")
 
     if args and args[0] == '--pictures':
         if len(args) != 2 or not log:

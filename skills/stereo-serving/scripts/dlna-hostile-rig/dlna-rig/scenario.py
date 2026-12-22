@@ -250,7 +250,7 @@ def readback(name, port, *expect):
                        timeout=180)
     with open(path, 'w') as f:
         f.write(out + err)
-    log(f'readback {name} (port {port}): rc {rc}; ' + ' | '.join(l for l in out.splitlines() if l.startswith(('FAIL', 'VERDICT', 'switch')) or 'one remake: ' in l))
+    log(f'readback {name} (port {port}): rc {rc}; ' + ' | '.join(l for l in out.splitlines() if l.startswith(('FAIL', 'VERDICT', 'switch')) or 'one remake: ' in l or "the card's conversion settled" in l))
     return rc == 0
 
 

@@ -87,6 +87,11 @@ A step of 250 ms or more that ends between the line "remaking the encoder" and 1
 That window closes 2 s after the remake's line at the latest, and a remake whose encoder is not named within those 2 s fails by itself: without an end, a freeze seconds later would be taken for the remake.
 A kept run is judged again without a card: `readback.py --pictures rows/S1/pictures.jsonl --remakes throwd.log`; take the remake's line out of a copy of the log and a long step fails.
 
+For an NVENC stream the same reading says how the preparation of the card's conversion ended: "ready after N s" (with ", before this stream" for a later stream of the same service), "refused: REASON", or "not settled when the stream ended (N s after its preparation began)".
+The line after it is a verdict of its own, apart from the rate: `VERDICT of the card's conversion: READY`, `REFUSED`, `THE PROCESSOR ASKED FOR` (`CONVERSION=processor`) or `NOT SETTLED`.
+NOT SETTLED fails the row, and so does a conversion that settled in the stream with no remake after it: until then the processor converts every picture, so such a stream, however even, says nothing about the card's path.
+The preparation took 8 s in the middle one of 274 kept runs and 67 s in the longest, and starts with the service's first NVENC stream: when S1 alone reads NOT SETTLED and S2 reads "ready ... before this stream", S1 was shorter than the preparation; when every stream reads NOT SETTLED, the card's path never ran.
+
 `ROWS` names the builds: `green` the ones under test, `installed` the image's own packages, and any other name a red, laid from `build2/kpw-install-NAME` and `build2/throw-usr-install-NAME` (`dlna-rig/setup.sh`).
 Run every new row red first, on the build without the change, and keep the failing output; a row that cannot fail on the fault it targets proves nothing.
 F5 is the example: turned 3 s after the remake, it passed on KPipeWire +stereo3d22, which lacks the fix (r888-0006), because the remake had already closed the process's first NVENC session alone and the turn rebuilt a later one, which NVIDIA's driver does not fault on; the fault needs the first session rebuilt, so the red is run with `CONVERSION=processor` (the daemon gets `KPIPEWIRE_NVENC_CONVERSION=processor`; nothing is remade).

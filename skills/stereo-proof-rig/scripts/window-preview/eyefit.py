@@ -8,7 +8,11 @@ each) by the eye's own view and the other eye's: pixel = c + own * V_own + other
 gives other = 0; one eye's picture under the other eye's gives own / other as the two lie over each other. The preview's
 place is found by the fit itself (whole device pixels round where the log puts the layer), so no depth is assumed.
 OPAQUE=1 judges the window without see-through parts (wp1309-whole) by one column. SCALE: the output's scale. BOUND: VERDICT PASS when |other| / own is at most this in every column of alpha 1/4, 1/2 and 3/4
-of both eyes (0.03: +stereo3d28 gave 0.55, 0.24 and 0.055 in the right eye and at most 0.007 in the left, whose own view it was)."""
+of both eyes (0.03: +stereo3d28 gave 0.55, 0.24 and 0.055 in the right eye and at most 0.007 in the left, whose own view it was).
+A column also fails when the window's picture is not there at all: its own view below FLOOR (0.15; the green rows gave 0.40 to
+0.82) or a fit below FIT (R2 0.5; the green rows gave 0.87 to 1.00). Without these two an empty or grey preview passed, since
+0 / 0 is "no other eye". eyefit-selftest.py ROW proves both on a green row: a grey capture and a capture with the left eye's
+half copied over the right one must each give VERDICT FAIL."""
 import glob, json, math, os, re, sys
 import numpy as np
 from PIL import Image
@@ -16,6 +20,7 @@ from PIL import Image
 ROW = sys.argv[1]
 TAGS = sys.argv[2:] or ["hover-s0-e1"]
 SCALE, BOUND, W = float(os.environ.get("SCALE", "1")), float(os.environ.get("BOUND", "0.03")), 1920
+FLOOR, FIT = float(os.environ.get("FLOOR", "0.15")), float(os.environ.get("FIT", "0.5"))
 OPAQUE = os.environ.get("OPAQUE") == "1"
 WW, WH, DISP = 640, 400, 24
 dev = lambda v: int(math.floor(v * SCALE + 0.5))
@@ -70,8 +75,11 @@ for tag in TAGS:
             r = fit(c, best[1], best[2])
             part = abs(r[1]) / max(r[0], 1e-6)
             bad = not (0 <= part <= BOUND)
-            ok = ok and not bad
+            gone = r[0] < FLOOR or r[2] < FIT
+            ok = ok and not bad and not gone
             print("%s %s eye, alpha %s: own view %.3f, the other eye's %.3f, other/own %.3f%s (fit R2 %.2f, moved %d,%d)" % (
-                tag, "right" if e else "left", al, r[0], r[1], part, " THE OTHER EYE'S PICTURE" if bad else "", r[2], best[1], best[2]))
+                tag, "right" if e else "left", al, r[0], r[1], part,
+                " THE WINDOW'S PICTURE IS NOT THERE" if gone else " THE OTHER EYE'S PICTURE" if bad else "", r[2], best[1], best[2]))
         seen += 1
-print("VERDICT", "PASS" if ok and seen else "FAIL", "%d eyes, bound %.2f" % (seen, BOUND))
+print("VERDICT", "PASS" if ok and seen else "FAIL", "%d eyes, bound %.2f, own view at least %.2f, fit at least %.2f" % (seen, BOUND, FLOOR, FIT))
+sys.exit(0 if ok and seen else 1)

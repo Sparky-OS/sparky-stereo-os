@@ -2,6 +2,8 @@
 # cmprows.py ROW_A ROW_B [GLOB]: the captures two rows have in common (GLOB, default hover-*.png), compared pixel for
 # pixel: per capture the number of differing pixels, per screen half for a 3D capture (both eyes side by side).
 # VERDICT PASS when every common capture has 0 differing pixels.
+# A capture that differs says where, so that a blinking text cursor of some window (one column, a line of text high)
+# is told from a difference in the preview: read the place against the windows list before the FAIL is believed.
 import glob
 import os
 import sys
@@ -29,7 +31,13 @@ for name in names:
     halves = ""
     if x.shape[1] == 2 * 1920:
         halves = " left %d right %d" % (d[:, :1920].sum(), d[:, 1920:].sum())
-    print(name, "differing px", int(d.sum()), halves)
+    where = ""
+    if d.any():
+        ys, xs = np.nonzero(d)
+        where = "; all inside x %d to %d, y %d to %d (in the half)" % (
+            (xs % 1920).min(), (xs % 1920).max(), ys.min(), ys.max()) if x.shape[1] == 2 * 1920 else "; all inside x %d to %d, y %d to %d" % (
+            xs.min(), xs.max(), ys.min(), ys.max())
+    print(name, "differing px", int(d.sum()), halves + where)
     total += int(d.sum())
 print("VERDICT", "PASS" if compared and total == 0 else "FAIL", f"{compared} captures compared, {total} differing px")
 sys.exit(0 if compared and total == 0 else 1)

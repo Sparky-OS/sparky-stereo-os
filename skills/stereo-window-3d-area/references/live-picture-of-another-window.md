@@ -24,7 +24,7 @@ Nothing in this route adds, removes or rescales depth by the preview's size: a 3
 
 ## The recipe: the item declares a 3D area
 
-KPipeWire +stereo3d29 carries it as `r1309-0001` (the item knows a pair), `r1309-0002` (the declared layer), `r1309-0003` (one connection for every layer, a refusal that lasts as long as its reason), `r1309-0004` (see-through parts kept), `r1309-0005` (formats with alpha asked for first), `r1309-0006` (the reason of a window that cannot be followed), `r1309-0007` (a failed connection never used again), `r1309-0008` (see-through parts laid over with less work), `r1309-0009` (alpha first for the shown item alone), `r1309-0010` (each connection frees its own), `r1309-0011` (each eye's own picture behind its see-through parts, a dropped frame keeps the last picture) and `r1309-0012` (a stream of one view asked for again); the stream and every recording client are untouched.
+KPipeWire +stereo3d29 carries it as `r1309-0001` (the item knows a pair), `r1309-0002` (the declared layer), `r1309-0003` (one connection for every layer, a refusal that lasts as long as its reason), `r1309-0004` (see-through parts kept), `r1309-0005` (formats with alpha asked for first), `r1309-0006` (the reason of a window that cannot be followed), `r1309-0007` (a failed connection never used again), `r1309-0008` (see-through parts laid over with less work), `r1309-0009` (alpha first for the shown item alone), `r1309-0010` (each connection frees its own), `r1309-0011` (each eye's own picture behind its see-through parts, a dropped frame keeps the last picture) and `r1309-0012` (a stream of one view asked for again); a recording client receives what it did before: the stream class gains one usage hint (`RenderWithAlpha`) that only the shown item sets.
 The shape is the [pattern that works on Wayland](../SKILL.md#the-pattern-that-works-on-wayland), inside a library that does not own the window and lives as long as the shell.
 
 1. **The item asks the stream, not the size.** `PipeWireSourceItem` takes the pair from `hasSideBySideViews()`; an aspect or a width is never a test for a pair.
@@ -72,6 +72,7 @@ The shape is the [pattern that works on Wayland](../SKILL.md#the-pattern-that-wo
     The item knows that its stream gave one view while its own window was not shown in depth, and that the window is now: it says so (`stereoStreamOutdated`), and whoever gave the stream asks for another (trap 30).
     The task manager asks through a second request object, because the first ignores the window it already has, and shows the old picture until the new stream has a node.
     A window that sits on a 2D output gets one view again and nothing is said; when nobody asks within three seconds, `stereoLayerFailure` and the journal say why the picture is flat.
+    Two states are not covered, read in the code by the second reader of round 4 and run by no row: 3D switched on between the request for the stream and its first frame (the item forgets "asked for while flat" as long as the stream is not ready, so that preview stays flat without a reason until the next hover), and the previewed window changing output while its preview stays open on an output that does not change (the item knows its own window's output, not the previewed window's).
 17. **What is made on a connection is freed by its own thread, as that thread's last act,** in this order: the reason, the end of the job queue and the list of layers in one step under the lock, then the layers, the watched surfaces, the globals and the queue.
     A window and a layer keep the connection they were made on, and news of a failure names the connection it is about, so nothing asks "the current one" (trap 34).
 
@@ -150,7 +151,7 @@ What the rows gave on the NVIDIA card, 20 December 2026, the fixed rows again on
 | Hover rows once each on an AMD card | | the same shifts and three layers in 3D; 0 differing pixels against the stock packages on the 2D output |
 | See-through windows at 125 % | | the columns equal to the 2D output's, each eye |
 | The see-through 3D window, whose view is behind each eye's parts (`eyefit.py`, 100 and 125 %, and one row with `GPU=mesa` on an AMD card, before trap 37's fix) | +28: the right eye 0.55, 0.24 and 0.055 of the left view, FAIL | at most 0.014 in both eyes |
-| `hold`: the compositor keeps every buffer of a see-through layer | +28: the right eye shows the left view alone | the picture before it stays, 3D; said once, 301 frames counted |
+| `hold`: the compositor keeps every buffer of a see-through layer | +28: the right eye shows the left view alone | the picture before it stays, 3D; said once; 268 counted in the final row, and the count is of attempts, since each retry counts again |
 | `fail20`: the connection fails twenty times | +28: 21 made, none freed | 21 made, 19 freed when the rounds ended, all 21 when plasmashell ended |
 | A window of 320x200 | | shift −15.25 px against −15.45 predicted |
 
@@ -327,7 +328,7 @@ A path without the copy would give the stream's DMA-BUF to the layer itself (`li
     **Symptom:** none seen in a session: read in the code as two orders of two threads; twenty forced failures left 13 more event files in plasmashell.
     **Cause:** the connection was marked failed before its watched surfaces were freed, the list of watches was the process's and not the connection's, and the news of a failure went to every window, one on the next connection included.
     **Fix:** recipe step 17.
-    **How found:** the second reader; `SCENARIOS=fail20` with `c3-shim.so` counts the failures, the connections made and freed, and the event files (15 before twenty failures and 28 after on the old code, 15 and 9 on the fixed one).
+    **How found:** the second reader; `SCENARIOS=fail20` with `c3-shim.so` counts the failures, the connections made and freed, and the event files (15 before twenty failures and 28 after on the old code, 16 and 9 on the fixed one).
     The compositor's count still grows by one registry (libstereo-declare's own) and one `wl_compositor` per failure in that row, because the stand-in fails the read and the socket lives; a socket that really failed takes them with it.
     The same row under the thread sanitizer found no race in the old code in one session and one in the first draft of the fix: a layer's constructor read `declared` after the job was over, while the connection's thread could already be closing the layer; what a job says is now kept in a local of the caller.
 35. **A program's switch edited while a row runs breaks the rows after it.**
@@ -347,3 +348,14 @@ A path without the copy would give the stream's DMA-BUF to the layer itself (`li
     The output is the same bit for bit, checked on random pixels against the old function; in isolation 25 ms became 8 to 9 ms.
     In the session (one row of two samples each, load 9 to 13) it was 20 pictures a second and 30 ms each, against 12 to 13 and 52 ms before the fix, and 25 to 29 and 22 ms on the generation with one blend: most of the loss came back, not all.
     **How found:** the cost rows divided by the pictures shown (`costtable.py`): the percentages of the two builds were nearly equal, because the slower one simply showed fewer pictures.
+38. **The judge of the eyes passed a picture with no window in it.**
+    **Symptom:** `eyefit.py` printed "own view 0.000, other/own 0.000, VERDICT PASS" for a plain grey capture of the row's size.
+    **Cause:** it judged only the part of the other eye's view against the eye's own; with no picture both are 0, and 0 is within the bound.
+    **Fix:** a column also fails when the eye's own view is below 0.15 or the fit's R2 below 0.5 (the green rows gave 0.40 to 0.82 and 0.87 to 1.00), and the script ends 1 on a FAIL.
+    `eyefit-selftest.py ROW` keeps the proof: on a green row it must pass, on a grey copy and on a copy with the left half in both eyes it must fail.
+    **How found:** the second reader of round 4 ran the judge on a grey picture; a judge is run on an empty input and on a both-eyes-equal input before its green is believed.
+39. **A comparison of two runs failed on a text cursor.**
+    **Symptom:** `cmprows.py` on the see-through 2D rows of two runs: 32 differing pixels in each of three captures, VERDICT FAIL, with nothing changed in between.
+    **Cause:** System Settings stands under the test windows with the keyboard in its search field; its text cursor blinks, and one run caught it shown and the other hidden (one column, sixteen rows, at the same place in both screen halves, outside the tooltip).
+    **Fix:** `cmprows.py` now says where the differing pixels are; a FAIL is read against the windows list of that capture before it is believed, and a row that needs an exact comparison keeps no window with a blinking cursor in the picture.
+    **How found:** the main session's rerun of round 4 failed that comparison; the differing pixels were white in one run and the field's dark grey in the other, inside the search field.

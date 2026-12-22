@@ -3,9 +3,9 @@
 **For** whoever changes how the stereo layer decides an unmarked picture in the shape of a pair: the rule as built, the three kinds of red and their fixtures, the colour test's place, how to add a case, and the traps met.
 
 **Check freshness first.**
-Written on 2026-12-20 from queue rows 1311 and 1314, on stereo-layer 1.26.0 (branch `order1311`, 538bd4b) and kio-extras +stereo3d6; brought to stereo-layer 1.26.5 (branch `order1316`), kio-extras +stereo3d9, Dolphin +stereo3d13 and KPhotoAlbum +stereo3d6 on 2026-12-22 by rows 1316 and 1318 (staged, not merged when written).
+Written on 2026-12-20 from queue rows 1311 and 1314, on stereo-layer 1.26.0 (branch `order1311`, 538bd4b) and kio-extras +stereo3d6; brought to stereo-layer 1.26.6 (branch `order1316`), kio-extras +stereo3d9, Dolphin +stereo3d14 and KPhotoAlbum +stereo3d7 on 2026-12-22 by rows 1316 and 1318 (staged, not merged when written).
 Published on that day (the repository's Release of 2026-12-17) were stereo-layer 1.25.0, kio-extras +stereo3d5 (image thumbnailer version 4, JPEG 6), Dolphin +stereo3d10 and KPhotoAlbum +stereo3d4; stereo-layer 1.26.0 and kio-extras +stereo3d6 (versions 5 and 7) were staged for the next round and installed by hand on two machines.
-stereo-layer 1.26.1 to 1.26.4, kio-extras +stereo3d7 and +stereo3d8, Dolphin +stereo3d11 and +stereo3d12, and KPhotoAlbum +stereo3d5 were built in between and never released: a row or a sentence that names one of them says when a behaviour began or where a row ran.
+stereo-layer 1.26.1 to 1.26.5, kio-extras +stereo3d7 and +stereo3d8, Dolphin +stereo3d11 to +stereo3d13, and KPhotoAlbum +stereo3d5 and +stereo3d6 were built in between and never released: a row or a sentence that names one of them says when a behaviour began or where a row ran.
 Before 1.26.0 the shape alone decided ([the first trap](#a-safety-net-judged-by-one-side-only)).
 
 ## The rule as built
@@ -48,8 +48,13 @@ Before 1.26.0 the shape alone decided ([the first trap](#a-safety-net-judged-by-
   Chosen, each such file is written or named with the reason, one file selected alone as several, a file whose choice another program removed while the menu stood open included (1.26.5) ([the freeze](#a-question-the-menu-asks-at-its-opening-that-belongs-to-the-click), [the greyed entry](#a-greyed-entry-whose-reason-only-a-mixed-selection-could-show)).
 - **One act, one message** (1.26.5): the menu's `failed` signal comes once for each act, with a line for each file that was not written; past six files it carries five lines and says how many more there are.
   A program shows the text as it comes, in a widget that shows several lines ([the trap](#a-message-bar-holds-one-message)).
+  The message stands any file name (1.26.6): a long name shortened in the middle to 40 characters, its line breaks as spaces, its markup as typed; the log has the path and the reason whole ([the trap](#a-label-that-guesses-rich-text-and-cannot-break-a-word)).
+- **One file is asked and told once in one act** (1.26.6): a picture and a link to it, or one path given twice, are one file ([the trap](#one-file-named-twice-in-one-act)).
+- **Every click of the menu is answered** (1.26.6): a swap on a file another program set to "Not 3D", a size of the views for a file that has none any more or is gone, a save whose kept correction could not be removed ([the trap](#a-store-write-whose-failure-nobody-read)); only a file that is already as the person asked stays without a sentence.
+  From a selection of pictures and videos together Dolphin (+stereo3d14) hands over both kinds, and each file is treated as what it is or named with the reason.
 - **A read-only file is not replaced by the save** (1.26.5; the main session's reading of "never touch the user file", not Daniel's words): the save writes a new file and renames it, which a folder allows whatever the old file's mode, so the file's own write permission is asked first (`faccessat()`), and the refusal says how to allow it.
-- **The sentences name the file, never its path** (1.26.5), and are translatable; the path stays in the log line.
+- **The sentences name the file, never its path** (1.26.5) nor the store's (1.26.6), and are translatable; the paths stay in the log line.
+- **A picture that is only too large is told by its size** (1.26.6), in every format, when it is opened and at the save ([the trap](#a-size-asked-from-a-reader-whose-read-failed)).
 - **`load()` hands an unmarked picture over turned** (1.26.2), so a caller adds only the rotation the file does not carry: `Picture::appliedOrientation(path)` (1.26.3) says what was applied ([the trap](#a-caller-that-turns-what-the-layer-already-turned)).
 - **Where a mark is looked for** (1.26.2): in all of a JPEG's marker segments before its first scan, all of a PNG's chunks before its first `IDAT`, and all of a JPEG XL's boxes, by their own lengths, never in a fixed number of bytes ([the trap](#a-mark-looked-for-in-a-fixed-number-of-bytes)).
 - **The colour test's place (row 1314):** halves that match are a side-by-side pair, and the colour test is not asked; where the halves are two pictures or too little to compare, the colour test runs first, as before, then too little stays a pair and two pictures is flat ([the anaglyph trap](#a-real-pair-read-as-a-red-cyan-anaglyph)).
@@ -115,7 +120,7 @@ The threshold 0.25 leans to pairs: 0.054 above the highest real pair, 0.008 unde
    `unmarkedwidetest` hands each sample to `Picture::fromImages()` with no mark on a 3D screen, through the public API only, so it also runs on a layer without the question (on 1.25.0: 94 of 272 rows fail, the 88 flat ones and the three pairs taken by their colours, with their copies).
    `unmarkedchoicetest` checks, through the public API and the layer's log lines, the cases never asked their halves (a kept left or right view, the `.pns` name, each with its "not asked" line counted), a kept swap deciding as no choice does, the save of a picture stored turned (orientations 1, 2, 3, 4, 6 and 8, each with a kept packing, a swap alone and "Not 3D", each read back), a whole decode that fails (`loadPair()` gives a drawing flat and a real pair a pair from the second decode, `load()` gives no picture and says why), turned pictures ([the table](#the-shown-shape-decides)), marks past the first MiB, twelve inks on a transparent background, and `unmarkedInPairShape()`.
    `heifsizetest` checks the size read from a HEIF's boxes, and that no cut or changed byte of them gives a wrong one or a crash; `filechoiceqmltest` checks the per-file menu, a real pair and a flat drawing in one list included, the save's answer for each kind of file alone and among others, every refusal driven through the menu (unreadable, read-only file, read-only folder, link, signed PNG, gone, choice cleared meanwhile), one message for each act of the menu, two files of one size that must not share an answer, and, counting the opens with inotify, that opening the menu opens no file for a kept swap.
-   `autotests/mutants.py` in the layer's tree puts one fault at a time into a copy of the source and builds and runs the suite, which must fail each time: `python3 -I autotests/mutants.py list` names them (31 on 1.26.5), `run NAME SRC BUILD` runs one.
+   `autotests/mutants.py` in the layer's tree puts one fault at a time into a copy of the source and builds and runs the suite, which must fail each time: `python3 -I autotests/mutants.py list` names them (60 on 1.26.6), `run NAME SRC BUILD` runs one.
    A new rule brings its mutation; a mutation whose text no longer matches the source says so and proves nothing, so read for the word "killed", never for the absence of an error.
 4. **Probe the installed layer** in a rig image with `libstereo-layer-dev`: [`probe2.cpp`](../scripts/unmarked-wide/probe2.cpp) prints, per file, the viewer's verdict (`Picture::load()`), the thumbnail's at bounds 128, 256, 512 and 1024 (`loadPair()`), the layout, source and colour-pair numbers, and the time of each route; [`probe.cpp`](../scripts/unmarked-wide/probe.cpp) is its short form.
    Run it with an empty `XDG_STATE_HOME`, so no per-file choice exists, and with the log category on.
@@ -139,7 +144,7 @@ The threshold 0.25 leans to pairs: 0.054 above the highest real pair, 0.008 unde
 The same verdicts came from the installed packages through `probe2.cpp` for all 297 files of the sets (the 272 above, lane 473y's `473y-34` and its copy, and 23 red-cyan pictures outside the band).
 The viewer and the thumbnails at 128, 256, 512 and 1024 agreed on every file, and no real pair, known pair or red-cyan picture found on 1.25.0 moved.
 94 files moved, each as its kind says: 74 flat pictures, 7 of the middle and 7 red-cyan pictures from pairs to flat, and 6 pair files from red-cyan to pairs.
-1.26.3, 1.26.4 and 1.26.5 (rows 1316 and 1318) give every one of the 297 files the same verdict on every route, and the same decision lines, figures and block counts included, as 1.26.0 (`probe2.cpp` on the installed packages, the layer's log lines compared line by line): none of them has transparency, an orientation, or is over the allocation limit.
+1.26.3 to 1.26.6 (rows 1316 and 1318) give every one of the 297 files the same verdict on every route, and the same decision lines, figures and block counts included, as 1.26.0 (`probe2.cpp` on the installed packages, the layer's log lines compared line by line): none of them has transparency, an orientation, or is over the allocation limit.
 The files nearest the 0.25 line are, on the pair side, the before-and-after of one retouched scene (0.235, and 0.222 as JPEG, of the hard middle; the highest real pair is at 0.196), and, on the flat side, a file manager's applications view at 3440x1440 (0.258 as JPEG, 0.292 as PNG) and the first guide drawing (0.277 as JPEG).
 
 ### Real starts on the packages (proof rig, Stereo KWin's virtual output at 1280x800)
@@ -361,6 +366,35 @@ For one thumbnail of a 12000x4000 JPEG the scaled decode took 40.9 to 55.2 ms an
 - **The rule:** "for one file as for several" is proved by a row that selects several refused files in a window and reads the capture; a test that counts signals passes on this fault.
 - **How found:** a second reader's row that selected three refused files; the rows of the round before had selected one, or several of which one was refused.
 
+### A label that guesses rich text and cannot break a word
+- **Symptom:** three files are refused in Dolphin; with a name of 224 characters among them the window grows past the screen and the reasons of the others leave it; with `a <b>scan<b> &amp;.jpg` first, all lines run together in bold and the name is altered.
+- **Cause:** `KMessageWidget` shows its text in a `QLabel`, which cannot break inside a word (QTBUG-1276), so the longest word sets the window's smallest width; and a label with the automatic format asks `Qt::mightBeRichText()`, which reads the text up to its first tag or line break, so only a name in the first line does it.
+- **Fix (1.26.6, in the layer, so no program changes):** the name is shortened in the middle between characters as a person sees them (`QTextBoundaryFinder`), a line break in it becomes a space, and a word joiner (U+2060, no width) after each `<` leaves no tag to find; the log keeps the path whole.
+- **The rule:** a file name is a person's text: a message that holds one is tried with a name at the length limit, with markup, and with a line break, in the first place and in the last, and the capture is read for the other files' lines.
+- **Measured (2026-12-22, a Dolphin window 640 px wide before the save):** the three reasons stand whole, one below the other; Dolphin's smallest window is 200 px wide with the message and without it.
+  A window made narrower while the message is up keeps the bar's height and cuts the last lines; that is the bar's own, whatever the names, and was so before.
+- **How found:** a second reader's row in a window with such names.
+
+### One file named twice in one act
+- **Symptom:** a picture and a link to it are selected and the correction saved: the picture is written, and the bar says of the link "Another program removed or saved it"; in the other order the link's "its correction is kept" is made untrue by the next file of the same act.
+- **Cause:** the store is keyed by the file's real path, the act by the names selected.
+- **Fix (1.26.6):** the act runs over files, each with all its selected names; the picture itself is written where it is among them, and every name is shown again.
+- **How found:** a second reader's test with the two names in both orders.
+
+### A store write whose failure nobody read
+- **Symptom:** the correction is saved into the file, nothing is said, and the picture then shows its eyes exchanged.
+- **Cause:** the save clears the kept choice last, and the return of that call was not read; with the store's folder not writable the kept swap stayed and was applied over the file's own.
+- **Fix (1.26.6):** the file stays written, and the person reads that its kept correction could not be removed, why, and what to do; a test then does what the sentence says and finds the picture right.
+- **The rule:** after the last step of an act, ask what the person sees if that step alone fails.
+- **How found:** a second reader made the store's folder read-only.
+
+### A size asked from a reader whose read failed
+- **Symptom:** a 12000x6000 PNG over the program's limit is told as "The file may be damaged", a JPEG of that size as too large.
+- **Cause:** the size was asked from the `QImageReader` after its read had failed; Qt's PNG reader has none left then, and Qt's page for `size()` says nothing of a failed read. Four bytes a pixel was also too low for 16 bits a channel.
+- **Fix (1.26.6):** a fresh reader is asked for the size and the pixel format from the header; the save hands on the same reason.
+- **The rule:** a sentence that names a cause has a row per format, and a truly damaged file of each beside it.
+- **How found:** a second reader opened large files of five formats; the only tests used JPEG.
+
 ### A caller that turns what the layer already turned
 - **Symptom:** after the layer's update, KPhotoAlbum +stereo3d4 shows a real pair stored with orientation 6 lying on its side and one with orientation 3 upside down; an ordinary pair beside them is right.
 - **Cause:** `load()` hands an unmarked picture over turned since 1.26.2; the viewer then turned it by its database's angle, which holds the same EXIF orientation.
@@ -376,8 +410,10 @@ For one thumbnail of a 12000x4000 JPEG the scaled decode took 40.9 to 55.2 ms an
   That angle is relative to the picture as KPhotoAlbum loads it, and its own loader leaves a JPEG XL and a HEIC unturned and knows no mirroring.
   +stereo3d5 took the layer's whole turn off the angle; a turn the format alone carries was never in it.
 - **A wrong fix, found by reading:** taking off only the EXIF part lays on its side a pair the person has already turned upright by hand in the album, because that person's angle does hold the format's turn.
-- **Fix (KPhotoAlbum +stereo3d6):** the viewer first asks whether the angle is still the one the file's EXIF gives (nobody turned the picture in the album).
-  Untouched, the layer's upright picture is shown as it comes; turned by hand, the angle less the layer's whole turn is applied; with "Use EXIF orientation information" off, a pair that would lie on its side is left to the album's own flat view, as published.
+- **A second wrong fix, built as +stereo3d6:** an untouched picture was shown as the layer hands it over, and one turned by hand was turned by the angle less the layer's whole turn.
+  The untouched state was a case of its own, so the first hand turn jumped ([a turn walked in one direction only](#a-turn-walked-in-one-direction-only)).
+- **Fix (KPhotoAlbum +stereo3d7; the main session's rule, no recorded design says how a hand turn of a pair is shown):** a picture the layer handed over turned is turned by the person's own turns alone, the album's angle less the file's EXIF angle, in every state; untouched, that is 0.
+  With the program's "Use Exif orientation information" off, a pair its EXIF orientation lays down is left to the album's own flat view while nobody has turned it (the album's angle is 0), as published; once turned it is a pair, as the two builds before showed it.
   A marked file, and a picture its reader already turned (AVIF), get the whole angle as before.
 - **The rule:** before a turn is taken off a stored angle, say what picture that angle is relative to, and walk each way a turn gets into it: EXIF at import, the format, the person's hand, the setting switched off.
   A successor is compared with the published build on every kind of file, not on the kind in the report.
@@ -385,7 +421,7 @@ For one thumbnail of a 12000x4000 JPEG the scaled decode took 40.9 to 55.2 ms an
 
 What a person sees in KPhotoAlbum's viewer on a 3D output (rig rows of 2026-12-22, each eye matched against the left half, the right half and the whole picture in eight orientations); "pair" is each eye its own view, "whole" both views side by side in each eye:
 
-| File | Published (+stereo3d4, layer 1.25.0) | +stereo3d5, layer 1.26.4 | +stereo3d6, layer 1.26.5 |
+| File | Published (+stereo3d4, layer 1.25.0) | +stereo3d5, layer 1.26.4 | +stereo3d6, layer 1.26.5; untouched, +stereo3d7 the same |
 |---|---|---|---|
 | pair, EXIF 3 | upright pair, its eyes exchanged | upright pair | upright pair |
 | pair, EXIF 5 | whole, upside down and mirrored | upright pair | upright pair |
@@ -411,7 +447,41 @@ What a person sees in KPhotoAlbum's viewer on a 3D output (rig rows of 2026-12-2
 The album's thumbnails and its flat view are KPhotoAlbum's own drawing and equal to the pixel in the three builds: they show a JPEG XL and a HEIC turned by their format on their side, the AVIF with EXIF 6 too turned twice, and a mirrored EXIF orientation without its mirroring.
 **Still open, KPhotoAlbum's own loading:** its image loader (`ImageManager/ImageLoaderThread.cpp`) would have to know a format's own turn, a reader that has already turned, and mirroring, and its database angle with it.
 Its default branch had no such change on 2026-12-22 (1a4afb1b), and no merge request or bug named JPEG XL, HEIF, AVIF or mirrored EXIF orientation.
-In +stereo3d6 the first quarter turn made by hand on a picture turned by its format changes the album and not the 3D view, which was already upright.
+In +stereo3d6 the first quarter turn to the right made by hand on a picture turned by its format changed nothing in the 3D view, and the first to the left showed it upside down.
+In +stereo3d7 each turn acts as pressed, in both directions; the album's flat picture of such a file lies a quarter off the 3D view, before and after a hand turn, as in the published build, until the album's own loading knows the format's turn (queue row 1338).
+A person who had turned such a file upright by hand in the album, because its thumbnail lay on its side, sees the 3D view a quarter past upright.
+
+Hand turns in the 3D view with the EXIF setting on, each cell read from the captures of both eyes (2026-12-22; "eyes exchanged" is right for a pair turned upside down as a whole, since what the left eye saw stands on the right then):
+
+| File | Key | +stereo3d4 (published) | +stereo3d5 | +stereo3d6 | +stereo3d7 |
+| --- | --- | --- | --- | --- | --- |
+| JPEG XL pair turned by its format | 9 (right) | pair, quarter right | pair, upright | pair, upright | pair, quarter right |
+| the same | 7 (left) | pair, quarter left | pair, upside down | pair, upside down | pair, quarter left |
+| the same | 8 (half turn) | pair, upside down | pair, quarter right | pair, quarter right | pair, upside down, eyes exchanged |
+| HEIC pair turned by its format | 9 | both views in each eye, upright | pair, upright | pair, upright | pair, quarter right |
+| the same | 7 | both views in each eye, upside down | pair, upside down | pair, upside down | pair, quarter left |
+| Pair with EXIF 6 | 9 | both views in each eye, quarter right | pair, quarter right | pair, quarter right | pair, quarter right |
+| the same | 7 | both views in each eye, quarter left | pair, quarter left | both views in each eye, quarter left | pair, quarter left |
+| the same | 8 | both views in each eye, upside down | pair, upside down | pair, upside down, eyes exchanged | pair, upside down, eyes exchanged |
+
+A plain pair, a marked pair with EXIF 6 and an AVIF its reader turned are the same in all four builds, each turned as pressed; a plain or marked pair turned upside down does not have its eyes exchanged, in any of them.
+With the setting off, +stereo3d7 shows every pair turned by hand as a pair, turned as pressed; the one state left to the flat view is a pair its EXIF orientation lays down with the album's angle at 0, which is the untouched one and the one after a turn and its undoing: the album keeps the angle only, so the two cannot be told apart.
+
+### A turn walked in one direction only
+- **Symptom:** on KPhotoAlbum +stereo3d6, a quarter turn to the right leaves a JPEG XL pair as it was, and a quarter turn to the left shows it upside down with its eyes exchanged; every row of the round's table was right.
+- **Cause:** the table held "untouched" and "turned upright by hand", which is one direction, once; the rule gave the untouched state its own case, so the step from it was never the step pressed.
+- **Fix:** one formula for every state, and a table whose states are untouched, each direction, a direction twice, a direction and back, and the half turn.
+- **The rule:** for an act with directions, walk every direction, the act twice and the act undone, and compare each state with the one before it, not only with the wanted end.
+  Walk them for each value of a setting that enters the rule: a first form of +stereo3d7, right in every state with the EXIF setting on, gave up pairs turned by hand with it off, and only the table of the setting off showed it.
+- **How found:** a second reader pressed the other key.
+- **When you run such a table:** the album's flat view decodes a HEIC again at each turn, and on a loaded machine 14 s were too short, so a capture showed the turn before; the HEIC rows were run again with 45 s before each capture. Read each cell against the one before it: a cell that repeats its neighbour is a late capture until a longer wait says otherwise.
+
+### A state inferred from a value two causes share
+- **Symptom:** a pair with EXIF orientation 6 loses its 3D view after one quarter turn to the left in +stereo3d6: each eye shows both views.
+- **Cause:** an album angle of 0 was read as "the EXIF setting is off"; a hand turn from 90 to 0 leaves the same angle with the setting on.
+- **Fix (+stereo3d7):** the program's setting itself is asked (`Settings::SettingsData::instance()->useEXIFRotate()`), and the angle beside it only says that nobody turned the picture.
+- **The rule:** when a value can have two causes, ask for the cause; a comment that says "this value means that" is the place to look for the second cause.
+- **How found:** the same second reading, by the cells of the turn to the left.
 
 
 ### A fixture whose writer applied the turn to the pixels

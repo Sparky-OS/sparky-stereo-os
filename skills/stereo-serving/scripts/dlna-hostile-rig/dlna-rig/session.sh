@@ -27,7 +27,7 @@ for i in $(seq 1 50); do [ -S "$XDG_RUNTIME_DIR/pipewire-0" ] && break; sleep 0.
 wireplumber > "$OUT/wireplumber.log" 2>&1 &
 python3 -I /recipe/tests/loopback/notifications.py "$OUT/notifications.jsonl" > "$OUT/notifications.log" 2>&1 &
 sleep 1
-if [ "${ROWSET:-all}" = twoenc ] || [ "${ROWSET:-all}" = remake ] || [ "${ROWSET:-all}" = resize ] || [ "${ROWSET:-all}" = told ]; then
+if [ "${ROWSET:-all}" = twoenc ] || [ "${ROWSET:-all}" = remake ] || [ "${ROWSET:-all}" = resize ] || [ "${ROWSET:-all}" = told ] || [ "${ROWSET:-all}" = gone ] || [ "${ROWSET:-all}" = codec ]; then
     # step 5 (twoenc) and the NVENC remake alone (remake): no daemon; KWin's checks off, since no desktop file names the harness (it measures KPipeWire, not permissions)
     CHECKS=1
     {
@@ -65,7 +65,7 @@ KWIN_SIZE=(--width 1280 --height 720)
 if [ "${ROWSET:-all}" = overlap ]; then
     export WAYLAND_DEBUG=server
 fi
-if [ "${ROWSET:-all}" = page ] || [ "${ROWSET:-all}" = nosearch ] || [ "$ROWSET" = recovery ] || [ "$ROWSET" = noanswer ] || [ "$ROWSET" = encoder ]; then
+if [ "${ROWSET:-all}" = page ] || [ "${ROWSET:-all}" = nosearch ] || [ "$ROWSET" = recovery ] || [ "$ROWSET" = noanswer ] || [ "$ROWSET" = encoder ] || [ "$ROWSET" = midencoder ]; then
     KWIN_SIZE=(--width 1600 --height 1000)
     export KWIN_SCREENSHOT_NO_PERMISSION_CHECKS=1
     CHECKS=1
@@ -98,6 +98,9 @@ fi
 [ "${ROWSET:-all}" = remakefail ] && PRELOAD=/build2/fail-open.so
 # row F6 (ROWSET rotatefail, continuation 8): the same, for the encoder rebuilt when the network screen turns
 [ "${ROWSET:-all}" = rotatefail ] && PRELOAD=/build2/fail-open.so
+# rows E14 and E15 (ROWSET midencoder, continuation 10): the video filter of the running Throw fails once
+[ "${ROWSET:-all}" = midencoder ] && PRELOAD=/build2/fail-open.so
+export FAIL_FILTER_MARKER="$OUT/ctl/fail-next-filter"
 # the page's row Q13 (ROWSET nosearch, continuation 4): GUPnP's context manager cannot be made (scripts/page/no-gupnp.c)
 [ "${ROWSET:-all}" = nosearch ] && PRELOAD=/build2/no-gupnp.so
 export FAIL_OPEN_MARKER="$OUT/ctl/fail-next-video-open"

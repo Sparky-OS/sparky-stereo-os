@@ -46,7 +46,7 @@ network namespace of their own (tv.sh), so every address below is a different ho
       codec list's sentence; W5 a header write that fails is not told as our refusal
 
 Usage: scenario.py OUT_DIR CLI red|green|nomark|red2|red3|swapred
-       (env ENCODER, NET, ROWSET all|n0|stream|unreadable|openh264|remakefail|rotate|rotatefail|encoder|words|cast|sound|c3|c4|page|nosearch, RIG_COMMIT)
+       (env ENCODER, NET, ROWSET all|n0|stream|unreadable|openh264|remakefail|rotate|rotatefail|encoder|midencoder|screengone|words|cast|sound|c3|c4|page|nosearch, RIG_COMMIT)
 """
 import calendar
 import json
@@ -678,6 +678,12 @@ def main():
         return verdict()
     if ROWSET == 'encoder':
         encoder_rows()
+        return verdict()
+    if ROWSET == 'screengone':
+        screengone_row()
+        return verdict()
+    if ROWSET == 'midencoder':
+        midencoder_row()
         return verdict()
     if ROWSET == 'rotate':
         rotate_row()
@@ -1334,6 +1340,62 @@ def encoder_rows():
     row('E13', f"the device's page names it: {words}", True, shown, start, page.capture('E13-encoder') or '')
     client.close()
     page.close()
+
+
+def midencoder_row():
+    """E14 (ROWSET midencoder; continuation 10): the video filter of a running Throw fails once (scripts/fail-open.c, consumed by the
+    next picture taken from it once ctl/fail-next-filter exists), so KPipeWire goes on with the next encoder of its order,
+    libx264, which NVENC's failure leaves: from then on the daemon's state, the device's entry and its page name libx264."""
+    page = Page()
+    start = now()
+    throw(RENDERER_ID)
+    name = f'Virtual-{RENDERER_ID}'
+    wait_for(lambda: name in screens(), 10)
+    client = EyesClient(name)
+    first = wait_for(lambda: status(RENDERER_ID).get('encoder'), 20)
+    # after the remake of the settled conversion, so the filter that fails is the one that stays
+    remade = ENCODER == 'libx264' or CONVERSION == 'processor' or bool(wait_for(lambda: 'remaking the encoder' in daemon_log(), 75, 1))
+    time.sleep(3)
+    page.device(RENDERER_NAME)
+    before = page.wait_text(f'The graphics card ({first})', 10)
+    ctl('fail-next-filter')
+    time.sleep(8)
+    st = status(RENDERER_ID)
+    d = devices().get(RENDERER_ID, {})
+    made = 'the video filter graph fails on purpose' in daemon_log()
+    row('E14', "the encoder changes in the middle of a Throw (NVENC's filter fails once on purpose): the Throw goes on, and the daemon's state and the "
+        "device's entry name the encoder in use from then on", ('h264_nvenc', True, True, 'throwing', 'libx264', 'libx264'),
+        (first, remade, made, st.get('state'), st.get('encoder'), d.get('encoder')), start, st.get('detail', ''))
+    row('E15', "the device's open page named the graphics card's encoder before and names the processor's after", (True, True),
+        (bool(before), page.wait_text('The processor (libx264)', 10)), start, page.capture('E15-encoder') or '')
+    client.close()
+    page.close()
+    stop(RENDERER_ID)
+
+
+def screengone_row():
+    """E16, E17 (ROWSET screengone; continuation 10): the network screen's stream goes while the Throw runs. E16: its PipeWire node is
+    destroyed, so KPipeWire's word (its stream ended) comes before KWin's (the screen was closed). E17: the person turns the
+    screen off, and KWin's word came first in every run seen. Both times the person is told of the screen, not of an encoder."""
+    for row_id, how in (('E16', 'node destroyed'), ('E17', 'screen turned off')):
+        start = now()
+        throw(RENDERER_ID)
+        name = f'Virtual-{RENDERER_ID}'
+        wait_for(lambda: name in screens(), 10)
+        client = EyesClient(name)
+        playing = wait_for(lambda: status(RENDERER_ID).get('state') == 'throwing', 30)
+        time.sleep(3)
+        node = re.findall(r'network screen created, node (\d+)', daemon_log())[-1]
+        t = time.time()
+        rc, o, e = run('pw-cli', 'destroy', node) if row_id == 'E16' else run('kscreen-doctor', f'output.{name}.disable')
+        log(f'{how}: rc {rc} {o.strip()[:120]} {e.strip()[:120]}')
+        wait_for(lambda: status(RENDERER_ID).get('state') in ('failed', 'stopped'), 20, 0.2)
+        took = round(time.time() - t, 2)
+        st = status(RENDERER_ID)
+        row(row_id, f"the network screen of a running Throw goes ({how}): the Throw ends within 10 s, and what is told is the closed screen, not "
+            "an encoder", (True, 'stopped', 'network-screen-closed', True), (bool(playing), st.get('state'), st.get('detail'), took < 10), start, f'after {took} s')
+        client.close()
+        time.sleep(2)
 
 
 def remakefail_row():

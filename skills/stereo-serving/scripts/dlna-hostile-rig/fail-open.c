@@ -5,9 +5,11 @@
  * every other call goes to libavcodec unchanged. Each call is written to stderr with what was done. With FAIL_OPEN_SIZE=WxH
  * (continuation 8) only an open of a picture of that size fails, so one chosen encoder is refused and not the first; with
  * FAIL_OPEN_EVERY=1 the marker is kept, so every such open fails (a failure that lasts, not one that passes).
+ * FAIL_OPEN_CODEC=NAME (an FFmpeg encoder's name) fails that encoder's opens alone (continuation 10: a card that refuses one codec).
  * FAIL_FILTER_MARKER (continuation 9): while that file exists, a frame asked of a video filter graph's end fails
  * (av_buffersink_get_frame returns AVERROR(EINVAL)), so a filter that stops working can be proved; FAIL_FILTER_TIMES=N removes the
- * file after N failures (default 1).
+ * file after N failures (default 1). FAIL_STALL_MARKER (continuation 10): while that file exists, such a graph gives no frame
+ * and no error (AVERROR(EAGAIN)), as an encoder that never drains.
  * Build: gcc -shared -fPIC -O2 -o fail-open.so fail-open.c -ldl $(pkg-config --cflags libavcodec) */
 #define _GNU_SOURCE
 #include <dlfcn.h>
@@ -33,7 +35,8 @@ int avcodec_open2(AVCodecContext *avctx, const AVCodec *codec, AVDictionary **op
     if (avctx) {
         snprintf(here, sizeof here, "%dx%d", avctx->width, avctx->height);
     }
-    const int chosen = !size || !*size || strcmp(size, here) == 0;
+    const char *name = getenv("FAIL_OPEN_CODEC");
+    const int chosen = (!size || !*size || strcmp(size, here) == 0) && (!name || !*name || (c && strcmp(name, c->name) == 0));
     const char *every = getenv("FAIL_OPEN_EVERY");
     const int lasting = every && *every;
     if (video && chosen && marker && access(marker, F_OK) == 0 && (lasting || unlink(marker) == 0)) {
@@ -62,6 +65,10 @@ int av_buffersink_get_frame(AVFilterContext *ctx, AVFrame *frame)
         }
         fprintf(stderr, "fail-open: the video filter graph fails on purpose (failure %d)\n", failures);
         return AVERROR(EINVAL);
+    }
+    const char *stall = getenv("FAIL_STALL_MARKER");
+    if (stall && av_buffersink_get_type(ctx) == AVMEDIA_TYPE_VIDEO && access(stall, F_OK) == 0) {
+        return AVERROR(EAGAIN);
     }
     return real(ctx, frame);
 }

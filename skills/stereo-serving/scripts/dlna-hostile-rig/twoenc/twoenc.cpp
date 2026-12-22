@@ -17,8 +17,10 @@
     SPDX-License-Identifier: LGPL-2.1-only OR LGPL-3.0-only OR LicenseRef-KDE-Accepted-LGPL
 */
 
+#include <QElapsedTimer>
 #include <QFile>
 #include <QGuiApplication>
+#include <QPointer>
 #include <QScreen>
 #include <QTextStream>
 #include <QTimer>
@@ -49,14 +51,33 @@ int main(int argc, char **argv)
     // QGuiApplication had closed its Wayland connection, and NVENC's buffers were then freed against a display that was
     // gone ("free(): invalid pointer", exit 134)
     PipeWireBaseEncodedStream *made = nullptr;
+    PipeWireEncodedStream *second = nullptr;
+    // what a program is told of its stream (session-told.sh, session-gone.sh): which encoder opened, and why it ended
+    const auto tell = [&app](PipeWireBaseEncodedStream *of, const char *who) {
+        QObject::connect(of, &PipeWireBaseEncodedStream::encoderOpened, &app, [who](const QString &name) {
+            fprintf(stderr, "told%s: encoderOpened %s\n", who, qPrintable(name));
+        });
+        QObject::connect(of, &PipeWireBaseEncodedStream::errorFound, &app, [who](const QString &error) {
+            fprintf(stderr, "told%s: errorFound %s\n", who, qPrintable(error));
+        });
+    };
     auto *screencasting = new Screencasting(&app);
-    auto *stream = screencasting->createOutputStream(app.screens().constFirst(), Screencasting::Hidden);
+    QPointer<ScreencastingStream> stream = screencasting->createOutputStream(app.screens().constFirst(), Screencasting::Hidden);
     QObject::connect(stream, &ScreencastingStream::failed, &app, [](const QString &error) {
         fprintf(stderr, "screencast failed: %s\n", qPrintable(error));
         QCoreApplication::exit(4);
     });
     QObject::connect(stream, &ScreencastingStream::created, &app, [&](quint32 nodeId) {
         fprintf(stderr, "node %u\n", nodeId);
+        // TWOENC_NODE=N (continuation 10): another node than the compositor's, for a stream whose source is not there
+        nodeId = qEnvironmentVariableIsSet("TWOENC_NODE") ? qEnvironmentVariable("TWOENC_NODE").toUInt() : nodeId;
+        // TWOENC_GONE_AT=S (continuation 10): S seconds in, the compositor ends its stream (a screen that is taken away)
+        if (qEnvironmentVariableIsSet("TWOENC_GONE_AT")) {
+            QTimer::singleShot(qEnvironmentVariableIntValue("TWOENC_GONE_AT") * 1000, &app, [stream] {
+                fprintf(stderr, "ending the compositor's stream\n");
+                delete stream.data();
+            });
+        }
         if (mode == QLatin1String("record")) {
             auto *record = new PipeWireRecord;
             made = record;
@@ -65,6 +86,7 @@ int main(int argc, char **argv)
             record->setConstantFramerate(true);
             record->setEncoder(PipeWireBaseEncodedStream::H264Main);
             record->setOutput(out);
+            tell(record, "");
             QObject::connect(record, &PipeWireBaseEncodedStream::stateChanged, &app, [record] {
                 fprintf(stderr, "record state %d\n", int(record->state()));
                 if (record->state() == PipeWireBaseEncodedStream::Idle) {
@@ -73,6 +95,7 @@ int main(int argc, char **argv)
             });
             record->start();
             QTimer::singleShot(seconds * 1000, record, [record] {
+                fprintf(stderr, "stopping as asked\n");
                 record->stop();
             });
             return;
@@ -86,13 +109,37 @@ int main(int argc, char **argv)
         encoded->setConstantFramerate(qEnvironmentVariable("TWOENC_CONSTANT", QStringLiteral("1")) != QLatin1String("0"));
         const bool hevc = args.size() > 4 && args.at(4) == QLatin1String("HEVCMain");
         encoded->setEncoder(baseline ? PipeWireBaseEncodedStream::H264Baseline : hevc ? PipeWireBaseEncodedStream::HEVCMain : PipeWireBaseEncodedStream::H264Main);
-        // what the program is told: which encoder opened, and why a stream ended (session-told.sh)
-        QObject::connect(encoded, &PipeWireBaseEncodedStream::encoderOpened, &app, [](const QString &name) {
-            fprintf(stderr, "told: encoderOpened %s\n", qPrintable(name));
-        });
-        QObject::connect(encoded, &PipeWireBaseEncodedStream::errorFound, &app, [](const QString &error) {
-            fprintf(stderr, "told: errorFound %s\n", qPrintable(error));
-        });
+        tell(encoded, "");
+        // TWOENC_SECOND=HEVCMain|H264Main (continuation 10): 5 s in, a second stream of the same screen in this process, in that
+        // codec, for 5 s
+        if (qEnvironmentVariableIsSet("TWOENC_SECOND")) {
+            QTimer::singleShot(5000, &app, [&second, &tell, nodeId] {
+                second = new PipeWireEncodedStream;
+                second->setNodeId(nodeId);
+                second->setMaxFramerate(30, 1);
+                second->setConstantFramerate(true);
+                second->setEncoder(qEnvironmentVariable("TWOENC_SECOND") == QLatin1String("HEVCMain") ? PipeWireBaseEncodedStream::HEVCMain
+                                                                                                    : PipeWireBaseEncodedStream::H264Main);
+                tell(second, " the second stream");
+                second->start();
+                QTimer::singleShot(5000, second, [second] {
+                    second->stop();
+                });
+            });
+        }
+        // TWOENC_DELETE_AT=S (continuation 10): S seconds in, the stream is destroyed as its program would, without a stop
+        if (qEnvironmentVariableIsSet("TWOENC_DELETE_AT")) {
+            QTimer::singleShot(qEnvironmentVariableIntValue("TWOENC_DELETE_AT") * 1000, &app, [&made] {
+                fprintf(stderr, "destroying the stream\n");
+                QElapsedTimer took;
+                took.start();
+                made->disconnect();
+                delete made;
+                made = nullptr;
+                fprintf(stderr, "destroyed in %lld ms\n", took.elapsed());
+                QCoreApplication::exit(0);
+            });
+        }
         auto *file = new QFile(out, &app);
         auto *list = new QFile(out + QLatin1String(".jsonl"), &app);
         if (!file->open(QIODevice::WriteOnly | QIODevice::Truncate) || !list->open(QIODevice::WriteOnly | QIODevice::Truncate)) {
@@ -106,7 +153,7 @@ int main(int argc, char **argv)
         });
         QObject::connect(encoded, &PipeWireEncodedStream::stateChanged, &app, [encoded, file, list] {
             fprintf(stderr, "encoded state %d\n", int(encoded->state()));
-            if (encoded->state() == PipeWireEncodedStream::Idle) {
+            if (encoded->state() == PipeWireEncodedStream::Idle && !qEnvironmentVariableIsSet("TWOENC_SECOND") && !qEnvironmentVariableIsSet("TWOENC_DELETE_AT")) {
                 file->flush();
                 list->flush();
                 QCoreApplication::exit(0);
@@ -140,7 +187,19 @@ int main(int argc, char **argv)
                 encoded->setFramePacking(packing);
             });
         }
+        // with a second stream the run ends by its time, whatever became of the first
+        if (qEnvironmentVariableIsSet("TWOENC_SECOND")) {
+            QTimer::singleShot((seconds + 1) * 1000, &app, [] {
+                QCoreApplication::exit(0);
+            });
+        }
         QTimer::singleShot(seconds * 1000, encoded, [encoded] {
+            fprintf(stderr, "stopping as asked\n");
+            // TWOENC_TOUCH_AT_STOP=FILE (continuation 10): the file made at the very stop, a fault that comes with it
+            if (qEnvironmentVariableIsSet("TWOENC_TOUCH_AT_STOP")) {
+                QFile file(qEnvironmentVariable("TWOENC_TOUCH_AT_STOP"));
+                (void)file.open(QIODevice::WriteOnly);
+            }
             encoded->stop();
         });
     });
@@ -148,9 +207,22 @@ int main(int argc, char **argv)
         fprintf(stderr, "no end within the time given\n");
         QCoreApplication::exit(6);
     });
+    // TWOENC_APP_GONE_AT=S (continuation 10): S seconds in, the application ends with its stream running, and the stream is
+    // destroyed after it, as a child of the application is (Spectacle's recorder)
+    if (qEnvironmentVariableIsSet("TWOENC_APP_GONE_AT")) {
+        QTimer::singleShot(qEnvironmentVariableIntValue("TWOENC_APP_GONE_AT") * 1000, &app, [] {
+            fprintf(stderr, "the application ends\n");
+            QCoreApplication::exit(0);
+        });
+    }
     const int rc = app.exec();
+    if (qEnvironmentVariableIsSet("TWOENC_APP_GONE_AT") && made) {
+        made->setParent(&app);
+        return rc;
+    }
+    delete second;
     delete made;
-    delete stream;
+    delete stream.data();
     delete screencasting;
     return rc;
 }

@@ -7,7 +7,7 @@
 #               build2/throw-usr-install[-OUTN]; PATCH, when set, is applied to a copy first (a red that changes one thing)
 #   eyes        the test client eyes-client.c, against the edition's libstereo-declare-dev (EDITION_REPO) and Debian's
 #               wayland-protocols (fetched, the only build here with a network)
-#   tools       the rows' preloads and helpers: fail-open.so, hide-registry.so, page/no-gupnp.so, page's fakeinput
+#   tools       the rows' preloads and helpers: fail-open.so, empty-buffers.so, hide-registry.so, page/no-gupnp.so, page's fakeinput
 # Each install folder gets BUILT-FROM: the source's git commit (or KPW_LABEL / THROW_LABEL), and "with PATCH" for a patched one.
 # Usage: RIG_SCRATCH=DIR DOCKER_HOST=... [RIG_IMAGE=dlna-rig:1] [RIG_PREFIX=dlna-rig] [OUTN=NAME] build.sh WHAT LOG
 set -uo pipefail
@@ -83,6 +83,7 @@ tools)
     timeout 600 docker run --name "$NAME" --pull=never --ulimit core=1 --cpus 2 --network none -v "$HERE":/src:ro -v "$S/build2":/out "$IMAGE" bash -c '
       set -e
       gcc -O2 -Wall -Wextra -shared -fPIC /src/fail-open.c -o /out/fail-open.so -ldl $(pkg-config --cflags --libs libavcodec libavfilter)
+      gcc -O2 -Wall -shared -fPIC /src/empty-buffers.c -o /out/empty-buffers.so -ldl $(pkg-config --cflags --libs libpipewire-0.3)
       g++ -std=c++20 -shared -fPIC /src/dlna-rig/write-fault.cpp -o /out/write-fault.so -ldl $(pkg-config --cflags --libs Qt6Network libavformat)
       gcc -O2 -Wall -Wextra -shared -fPIC /src/hide-registry.c -o /out/hide-registry.so -ldl -lpthread $(pkg-config --cflags --libs wayland-client)
       gcc -O2 -Wall -shared -fPIC /src/page/no-gupnp.c -o /out/no-gupnp.so
@@ -90,8 +91,8 @@ tools)
       wayland-scanner client-header /src/page/fake-input.xml fake-input-client-protocol.h
       wayland-scanner private-code /src/page/fake-input.xml fake-input-protocol.c
       cc -O2 -Wall -I. -o /out/fakeinput /src/page/fakeinput.c fake-input-protocol.c -lwayland-client -lm
-      sha256sum /out/fail-open.so /out/write-fault.so /out/hide-registry.so /out/no-gupnp.so /out/fakeinput
-      chown '"$(id -u):$(id -g)"' /out/fail-open.so /out/write-fault.so /out/hide-registry.so /out/no-gupnp.so /out/fakeinput' >> "$LOG" 2>&1 || RC=$?
+      sha256sum /out/fail-open.so /out/empty-buffers.so /out/write-fault.so /out/hide-registry.so /out/no-gupnp.so /out/fakeinput
+      chown '"$(id -u):$(id -g)"' /out/fail-open.so /out/empty-buffers.so /out/write-fault.so /out/hide-registry.so /out/no-gupnp.so /out/fakeinput' >> "$LOG" 2>&1 || RC=$?
     ;;
 *)
     echo "unknown build $WHAT" >> "$LOG"; RC=2

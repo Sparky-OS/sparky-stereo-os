@@ -59,7 +59,7 @@ echo "$RIG_HEAD" > "$OUT/run-head.txt"
 echo "start $(date -u --iso-8601=seconds)" > "$OUT/run-times.txt"
 # the page's rows show a few sets, so its list fits one screen (fixture.py FIXTURE_KEYS)
 FIXTURE_KEYS=
-case $ROWSET in page | nosearch | recovery | noanswer | encoder) FIXTURE_KEYS=pausing,chosen-mode,chosen-codec,two-profiles,cast-model,renderer-eu,sink-mpeg2 ;;
+case $ROWSET in page | nosearch | recovery | noanswer | encoder | midencoder) FIXTURE_KEYS=pausing,chosen-mode,chosen-codec,two-profiles,cast-model,renderer-eu,sink-mpeg2 ;;
 words) FIXTURE_KEYS=named,renderer-eu ;; esac
 timeout -k 5 60 docker run -d --name $P-$NAME-tv --pull=never --ulimit core=1 --cpus 2 --init --network none --cap-add NET_ADMIN -e FIXTURE_KEYS=$FIXTURE_KEYS \
     -v $RIG_SCRIPTS:/scripts:ro -v "$OUT:/out" $IMAGE bash /scripts/dlna-rig/tv.sh /out > "$OUT/tv-container.txt" 2>&1

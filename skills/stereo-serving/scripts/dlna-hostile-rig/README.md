@@ -18,10 +18,10 @@ Its fixture can be aimed at any other program that reads renderers on a network.
 | `readback.py` | The stream's reader, sharing nothing with the writer: MPEG-TS packets (188 and 192 bytes), PES, H.264 Annex B, every frame packing SEI field by field, AC-3 and AAC headers, picture times from the PTS and from arrival. |
 | `eyes-client.c` | The test picture: two flat-coloured eyes declared full side by side on a named output; `--noise` fills the middle third of each eye with new random pixels at every frame, for a real bitrate; `--counter` draws each frame's number in blocks at the top of the left eye and prints the number and the time every 30 frames. |
 | `eyes.py` | Names a decoded frame's halves by colour (the swap and packing rows). |
-| `fail-open.c`, `hide-registry.c`, `page/no-gupnp.c` | Preloads: the next video encoder open fails while a marker file exists (the failed-remake row; with `FAIL_OPEN_SIZE` only an open of that size, with `FAIL_OPEN_EVERY` every one, as the consumers' `keeperfail` run uses it), and with `FAIL_FILTER_MARKER` a frame asked of the video filter graph fails (the `told` row set); KWin's output device registry hidden from the daemon (the unreadable-format row); GUPnP's context manager refused (the page's row of televisions that cannot be searched). |
+| `fail-open.c`, `empty-buffers.c`, `hide-registry.c`, `page/no-gupnp.c` | Preloads: the next video encoder open fails while a marker file exists (the failed-remake row; with `FAIL_OPEN_SIZE` only an open of that size, with `FAIL_OPEN_EVERY` every one, as the consumers' `keeperfail` run uses it), and with `FAIL_FILTER_MARKER` a frame asked of the video filter graph fails (the `told` row set), with `FAIL_OPEN_CODEC` only one codec's opens, with `FAIL_STALL_MARKER` an encoder that takes frames and gives nothing; PipeWire buffers with no memory in them; KWin's output device registry hidden from the daemon (the unreadable-format row); GUPnP's context manager refused (the page's row of televisions that cannot be searched). |
 | `page/fakeinput.c`, `page/fake-input.xml` | KWin's fake input client of the proof-rig skill, for the page's keyboard rows. |
 | `consumers/` | The other programs on the same KPipeWire: KRdp's server with one FreeRDP client or two, and Spectacle, against a picture that changes every 300 ms, each frame an encoder accepts traced with the encoder's own name (`trace.c`), the client's picture sampled; `hold-sessions.c` keeps the card's encoder sessions taken; `image.sh` makes one image per KPipeWire generation, `run.sh` one run, `verify.py` its checks, `series.sh` a series with each run alone on the card. |
-| `twoenc/` | The two-encodes harness (grown from KPipeWire's `HeadlessTest.cpp`, Aleix Pol Gonzalez), its build, `compare.py` (an encoder's decisions compared, never its slices) and the row sets `twoenc`, `remake`, `resize` and `told` (`session-told.sh`: a stream that ends on its own tells its program). |
+| `twoenc/` | The two-encodes harness (grown from KPipeWire's `HeadlessTest.cpp`, Aleix Pol Gonzalez), its build, `compare.py` (an encoder's decisions compared, never its slices) and the row sets `twoenc`, `remake`, `resize` `told` (`session-told.sh`: a stream that ends on its own tells its program), `codec` (`session-codec.sh`, NVENC: a refusal of one codec leaves the other) and `gone` (`session-gone.sh`: every end told once, and only an end; `appgone` destroys the stream after its QCoreApplication). |
 
 ## What you need
 
@@ -48,7 +48,7 @@ ln -s kpw-install "$RIG_SCRATCH/build2/kpw-install-swapred"
 dlna-rig/run.sh NAME green libx264 later all
 dlna-rig/run.sh NAME green h264_nvenc later all
 # one row set: stream, unreadable, openh264, remakefail, rotate, rotatefail, cast, sound, c4 (the fourth round's new rows), twoenc, remake,
-# resize, told, encoder, words
+# resize, told, gone, codec, encoder, midencoder, screengone, words
 dlna-rig/run.sh NAME green libx264 start c4
 # the page's rows (the image needs the page's packages; rig-image.sh puts them in)
 dlna-rig/run.sh NAME green libopenh264 later page
@@ -63,6 +63,13 @@ RIG_GPU=amd HEVC=1 dlna-rig/run.sh NAME green hevc_vaapi start told
 # the encoder the Throw names (E11 to E13): the one KPipeWire chose, then with NVENC refused on purpose; SIGTERM during it
 dlna-rig/run.sh NAME green auto start encoder
 SMALL_FAILS=1 dlna-rig/run.sh NAME green auto start encoder
+# NVENC's filter fails once in a running Throw: the state, the entry and the page name the encoder in use from then on
+dlna-rig/run.sh NAME green h264_nvenc start midencoder
+# the network screen of a running Throw goes: the person is told of the screen (E16, E17); the harness's ends of a stream
+RIG_GPU=amd dlna-rig/run.sh NAME green libx264 start screengone
+RIG_GPU=amd dlna-rig/run.sh NAME green libx264 start gone
+# one NVENC codec refused, the other still used (NVENC)
+dlna-rig/run.sh NAME green h264_nvenc start codec
 # whole sentences: a name holding "%1", the Cast plan error, the codec list, an answer's header that cannot be written
 RIG_GPU=amd dlna-rig/run.sh NAME green libx264 start words
 ```
@@ -191,6 +198,8 @@ IMAGE=dlna-rig-consumers:20 GDB=1 consumers/run.sh remakegdb20 remake
 # Spectacle records ten seconds with libx264, or with the encoder ENCODER names; either way Spectacle must end after
 IMAGE=dlna-rig-consumers:22 consumers/run.sh spec22 spectacle
 IMAGE=dlna-rig-consumers:23 ENCODER=h264_nvenc consumers/run.sh spec23nv spectacle
+# the same stopped after 2 s, while the card's conversion is still being prepared (an empty compile cache each run)
+IMAGE=dlna-rig-consumers:27 ENCODER=h264_nvenc RECORD_S=2 consumers/run.sh spec27nv-2 spectacle
 # two streams in one server: a second client joins at the first frame, the first leaves while the second runs, then the
 # second leaves and the server, idle, gets SIGTERM (as its unit is stopped) and must end within 10 s
 IMAGE=dlna-rig-consumers:23 consumers/run.sh two23-1 two
@@ -199,9 +208,15 @@ IMAGE=dlna-rig-consumers:23 CONVERSION=processor consumers/run.sh two23p-1 two
 IMAGE=dlna-rig-consumers:23 CONVERSION=processor LEAVE_AT=15 consumers/run.sh two23p-15 two
 # a program asked to end: KRdp's server at SIGTERM with a client connected, Spectacle closed while it records
 IMAGE=dlna-rig-consumers:23 consumers/run.sh term23 term
-# (that row is red with Spectacle 6.7.4-1+stereo3d4: asked to quit while it records, it aborts, exit 134)
+# the same 2 s after the server's first frame
+IMAGE=dlna-rig-consumers:27 TERM_AT=2 consumers/run.sh term27-2 term
+# (the close row is red with Spectacle 6.7.4-1+stereo3d4: asked to quit while it records, it aborts, exit 134)
 IMAGE=dlna-rig-consumers:23 consumers/run.sh close23 close
 IMAGE=dlna-rig-consumers:23 CLOSE=term consumers/run.sh close23-term close
+# the recorded screen turned off under KRdp's server and under Spectacle; NVENC's filter failing once in KRdp's stream
+IMAGE=dlna-rig-consumers:27 ENCODER=libx264 consumers/run.sh gone27 gone
+IMAGE=dlna-rig-consumers:27 consumers/run.sh gonerec27 gonerec
+IMAGE=dlna-rig-consumers:27 consumers/run.sh midway27 midway
 # what is told when the small NVENC session KPipeWire keeps cannot open: fail-open.c refuses its open (256x144) once,
 # or every time with FAIL_OPEN_EVERY=1; ENCODER=auto lets KPipeWire choose, else NVENC is forced
 IMAGE=dlna-rig-consumers:23 FAIL_OPEN=256x144 ENCODER=auto consumers/run.sh keeperfail23-auto keeperfail
@@ -219,7 +234,11 @@ RIG_DIR=/path/to/evidence consumers/series.sh list
 
 KRdp has no channel by which the client asks for another size (no Display Control), so `resize` changes the size where a person does: it turns the screen KRdp streams (`kscreen-doctor output.Virtual-0.rotation.left`, then `.none`), and each turn changes the stream's size (1280x720 to 720x1280 and back); the run checks that KPipeWire's log says "Source size changed" twice.
 
-Read each run in `$RIG_DIR/consumers/NAME`: `window` has the UTC start and end, the load and the card's encoder sessions before; `card-before` and `card-after` the card's encoder sessions and the programs computing on it (where `nvidia-smi` is on the host); `scripts.sha256` the sums of the scripts and the fake input client that ran; `driver` ends with the checks and a verdict line; `krdp.log` has every accepted frame (`FRAME <time> <codec> <width> <height> <encoder>`: FFmpeg's name of the encoder that took the frame, and last its address, which a remade encoder may reuse) and KPipeWire's own lines; `times` has the marks; `term.txt` how the server of a `two` run ended after SIGTERM; `packages` names what ran.
+Read each run in `$RIG_DIR/consumers/NAME`: `window` has the UTC start and end, the load and the card's encoder sessions before; `card-before` and `card-after` the card's encoder sessions and the programs computing on it (where `nvidia-smi` is on the host); `scripts.sha256` the sums of the scripts and the fake input client that ran; `driver` ends with the checks and a verdict line; `krdp.log` has every accepted frame (`FRAME <time> <codec> <width> <height> <encoder>`: FFmpeg's name of the encoder that took the frame, and last its address, which a remade encoder may reuse) and KPipeWire's own lines; `times` has the marks; `term.txt` the exit status of the program under test (`running` when it had to be killed); `packages` names what ran.
+A run passes only on the program's expected exit status: 0, or 1 for Spectacle when its recording failed; 134 is an abort and 139 a segmentation fault, and a program that died of either has "ended" too.
+That check was once missing: two recordings that aborted in `free()` passed because the rig read only that Spectacle had ended.
+`VERIFY_DIR=KEPT_RUN python3 -I consumers/verify.py KIND` judges a kept run again after a check is corrected.
+The harness needs an image whose KPipeWire has the edition's interfaces (`setFramePacking`); it does not compile against the published +stereo3d20.
 What is missing is said in words with a non-zero exit, before anything runs: a fake input client that is not there (exit 2), a run kind the script does not know (exit 2), a program or a package the image lacks (exit 3, naming them and `image.sh`).
 `HOLD=all` takes every encoder session the driver gives, so other programs on that card get none while the run lasts.
 The check of the encoder reads the frames' own encoder name: the log names NVENC in other lines too (the forced choice, the small session), so a search of the whole log passes whichever encoder made the frames; run it once with `ENCODER=libx264` and see it fail.

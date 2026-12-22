@@ -1,9 +1,9 @@
 # A live picture of another window (previews)
 
-**For** whoever shows a window's live picture inside another program on a stereo desktop (the task manager's preview, a sharing dialog's chooser, any item that shows a window's PipeWire stream): how the stream says it carries a pair, how the item that shows it declares a 3D area, the rig row that proves it, and twelve traps.
+**For** whoever shows a window's live picture inside another program on a stereo desktop (the task manager's preview, a sharing dialog's chooser, any item that shows a window's PipeWire stream): how the stream says it carries a pair, how the item that shows it declares a 3D area without anything growing on the compositor, the rig rows that prove it, and the traps.
 
 **Check freshness first.**
-Written on 2026-12-20 from queue row 1309, with KWin 4:6.7.4-2+stereo3d82+lc1, KPipeWire 6.7.4-1+stereo3d24 (built on +stereo3d22; staged, not published), plasma-desktop 4:6.7.4-1+stereo3d5+lc1, plasma-workspace 4:6.7.4-2+stereo3d17+lc1, libstereo-declare 1.12.2 and Qt 6.11.2.
+Written on 2026-12-20 from queue row 1309 (two rounds), with KWin 4:6.7.4-2+stereo3d82+lc1, KPipeWire 6.7.4-1+stereo3d24 (built on +stereo3d23), plasma-desktop 4:6.7.4-1+stereo3d6+lc1 (both staged, not published), plasma-workspace 4:6.7.4-2+stereo3d17+lc1, libstereo-declare 1.12.2, libwayland 1.26.0 and Qt 6.11.2.
 
 Daniel, 2026-12-19: "so, the preview of the window is stereo, it must be treated as such (each eye aligned to the canvas on it's eye side of the final picture, like anything else."
 On a 3D output the left half of a window's stream is what the left eye sees in the preview's frame and the right half what the right eye sees, each filling the frame whole; the program neither squeezes nor stretches an eye, and the compositor scales once.
@@ -24,107 +24,195 @@ Nothing in this route adds, removes or rescales depth by the preview's size: a 3
 
 ## The recipe: the item declares a 3D area
 
-KPipeWire +stereo3d24 carries it as two patches, `r1309-0001` (the item knows a pair) and `r1309-0002` (the declared layer); the stream and every recording client are untouched.
-The shape is the [pattern that works on Wayland](../SKILL.md#the-pattern-that-works-on-wayland), inside a library that does not own the window.
+KPipeWire +stereo3d24 carries it as three patches on +stereo3d23's series: `r1309-0001` (the item knows a pair), `r1309-0002` (the declared layer) and `r1309-0003` (one connection for every layer, a refusal that lasts as long as its reason); the stream and every recording client are untouched.
+The shape is the [pattern that works on Wayland](../SKILL.md#the-pattern-that-works-on-wayland), inside a library that does not own the window and lives as long as the shell.
 
 1. **The item asks the stream, not the size.** `PipeWireSourceItem` takes the pair from `hasSideBySideViews()`; an aspect or a width is never a test for a pair.
-2. **A layer of its own, made on the GUI thread** (`PipeWireStereoLayer`): a `wl_subsurface` of the item's window, placed below it and set desynchronised, a `wp_viewporter` destination of the item's rectangle, an empty input region (the window keeps the pointer), and three `wl_shm` buffers that each hold both views at the stream's own resolution.
-3. **A thread of its own, with a private event queue.** The layer starts libstereo-declare on that thread with its queue (`stereo_declare_wayland_init(display, queue)`) and declares its surface there, once, before the first buffer is attached: `stereo_declare_wayland(surface, STEREO_SBS_FULL, STEREO_CLASS_NONE, 0)`.
-   The library keeps its state per thread, so `stereo_declare_wayland_finish()` on the layer's thread ends only the layer's state.
-4. **The hole:** over the item the window writes (0,0,0,0), a `QSGSimpleRectNode` of `Qt::transparent` with `QSGMaterial::Blending` off, so the subsurface shows through and what is drawn over the item stays over it.
-5. **Frames:** a frame in memory is copied into a free buffer; a DMA-BUF frame is read back on the render thread from the texture the item already imports (`glReadPixels`).
-   When the compositor holds all three buffers the frame is dropped, never queued.
-6. **Follow the rectangle in the frame that draws the hole:** the layer is placed from `QQuickWindow::beforeSynchronizing`, while the GUI thread waits, so the hole and the layer move together.
-7. **Go before the surface does:** a direct connection to `QNativeInterface::Private::QWaylandWindow::surfaceDestroyed` drops the layer (trap 3).
-8. **One eye, whole and flat, said once:** where the layer cannot be made, the item draws the left half of the stream as one whole window and the journal says why, once per reason, under `kpipewire_logging`:
-   `PipeWireSourceItem: a stream of two views side by side (a window on a 3D output) is shown as its left view, flat: the compositor takes no stereo content declaration (kde_stereo_content_manager_v1)`.
-   The other reasons: not a Wayland session, no subsurfaces, no `wp_viewporter`, no `wl_shm`, a window without an alpha channel, an item drawn translucent, an item rotated or mirrored, and a declaration that failed.
+2. **What can be shared is made once per process** (one connection): a thread of its own (a `QThread` subclass that runs one function) dispatching a private event queue; libstereo-declare started on that thread with that queue (`stereo_declare_wayland_init(display, queue)`), because the library keeps its state per thread and makes a registry of its own at each start; one `wl_registry`, one `wl_compositor`, `wl_subcompositor`, `wp_viewporter` and `wl_shm` (version 2, so it can be released).
+   The registry is freed on the compositor with `wl_fixes.destroy_registry` as soon as the globals are bound, where the compositor offers `wl_fixes` (libwayland 1.24 and newer): a registry has no destructor of its own, nor has a `wl_compositor`, nor a version 1 `wl_shm`.
+   The connection stays as long as libstereo-declare runs on it, because it also reads each window's depth: a global a layer needs that the compositor does not offer (subsurfaces, the viewporter, `wl_shm`, the declaration manager `kde_stereo_content_manager_v1`) is the reason every layer is refused, said by each pair it leaves flat, never a reason to end the connection (trap 5).
+3. **What follows a window is made once per window** (`PipeWireStereoWindow`): its `wl_surface`, followed through Qt's Wayland window signals reached by their names (step 11), and whether the compositor shows that surface in depth, read through libstereo-declare's `stereo_depth_wayland_watch()` (`kde_stereo_depth_v1`).
+4. **A layer holds only its own objects** (`PipeWireStereoLayer`): a `wl_surface`, a `wl_subsurface` of the item's window placed below it and **synchronised**, a `wp_viewport` with the item's rectangle as its destination, an empty input region (the window keeps the pointer), its declaration, `stereo_declare_wayland(surface, STEREO_SBS_FULL, STEREO_CLASS_NONE, 0)`, made once before the first buffer is attached, and up to three `wl_shm` buffers made when a frame needs one, each holding both views at the stream's own resolution.
+   All of it goes when the layer goes; a layer exists only while its item is shown.
+5. **The hole:** over the item the window writes (0,0,0,0), a `QSGSimpleRectNode` of `Qt::transparent` with `QSGMaterial::Blending` off, so the subsurface shows through and what is drawn over the item stays over it.
+6. **Layer and hole in one commit:** the layer's frame, place, size and removal are committed from `QQuickWindow::beforeSynchronizing` (the GUI thread waits then), and a synchronised subsurface applies them with the window's own commit of that frame, the frame that draws or stops drawing the hole.
+   A layer its item lets go of leaves the screen in the next frame the window draws and is destroyed after that frame is swapped.
+7. **Device pixels at every scale:** the layer sits on whole logical pixels of the window's surface, and the hole is drawn on the device pixels the compositor shows the layer on: KWin places a subsurface's corner at round(p × scale) from its parent's and gives it round(w × scale) pixels, so the hole is that rectangle divided by the scale (at 125 %, a picture at 46.4,66.4 of 204x128 has its layer at 46,66 and its hole at 46.4,66.4 of 204x128: device pixels 58,83 of 255x160).
+8. **Only where it is really shown:** no layer for an item not visible, fully transparent, outside its window or outside a clipping item (a list scrolled past it); an item cut by its window's edge or by a clipping item shows its left view, flat, and says so (a subsurface cannot be clipped to its parent).
+   So does an item that an effect draws into a texture and hides from its window (a `ShaderEffectSource` with `hideSource`; `layer.enabled` makes one beside its item), found by meta-object names (`inherits("QQuickShaderEffectSource")`, its `hideSource` and `sourceItem` against the item and its ancestors): its hole would reach only the texture (trap 24).
+   An effect that only copies the item (Qt5Compat's `DropShadow` keeps its source in the window) changes nothing.
+9. **A window not shown in depth draws the left view itself:** when the compositor says the window's surface is flat (a 2D output, a 3D-output window previewed in a panel of a 2D output), the item draws the left half of the stream as one whole window: no layer, no hole, nothing said.
+   Only where the compositor has no `kde_stereo_depth_v1` is a layer used wherever it is taken.
+10. **Frames:** a frame in memory is copied into a free buffer; a DMA-BUF frame is read back on the render thread from the texture the item already imports (`glReadPixels`, in `XBGR8888` where the compositor offers it).
+    When the compositor holds every buffer the frame is dropped, never queued, and nothing is said: a dropped frame is not a refusal.
+11. **No Qt private ABI at link time:** the window's Wayland interface is taken with `window->nativeInterface<QNativeInterface::Private::QWaylandWindow>()` (resolved by name at run time), and its `surfaceRoleCreated()`, `surfaceRoleDestroyed()` and `surfaceDestroyed()` are connected with `SIGNAL()` strings in direct connections, each connection checked: without them no layer is made and the reason is said.
+    Qt says `surfaceRoleDestroyed()` before it destroys the window's surface and `surfaceDestroyed()` after, and every layer of the window is torn down at the first of them.
+12. **One eye, whole and flat, said:** where no layer can be made, the item draws the left half of the stream as one whole window.
+    Two read-only properties with change signals say it: `stereoLayerActive` (the pair is in its layer) and `stereoLayerFailure` (why it is not, empty when it is or when nothing is wrong).
+    The journal says each reason once per process under `kpipewire_logging`:
+    `PipeWireSourceItem: a stream of two views side by side (a window on a 3D output) is shown as its left view, flat: the compositor takes no stereo content declaration (kde_stereo_content_manager_v1)`.
+    The reasons: not a Wayland session, no subsurfaces, no `wp_viewporter`, no `wl_shm`, no declaration global, Qt's window signals missing, a window without an alpha channel, an item drawn translucent, an item rotated or mirrored, an effect that hides it from its window, cut by the window's edge, cut by a clipping item, a declaration that failed, a buffer that could not be made, a frame that could not be read back from the GPU, a pair whose width is odd.
+13. **A refusal lasts as long as its reason:** a declaration, a buffer or a read-back that failed keeps the item flat only until its content ends or it changes window, stream or scene; the task manager reuses its items, so a refusal kept for the item's life would leave the next window flat.
 
-Settled point for a 2D output: the stream is one picture there and the item draws it as before.
-A window on a 3D output previewed on a 2D output's panel is still a pair; the item declares it, and Stereo KWin shows a declared surface's left view on a 2D output, so the 2D output shows one eye, whole (measured below).
+### The task manager's tooltip (plasma-desktop)
+
+plasma-desktop +stereo3d6 carries two patches for the preview's frame:
+- **The drop shadow stays:** the tooltip casts it with Qt5Compat's `DropShadow` from the preview item, whose pixels over the hole are transparent, and `DropShadow` draws a copy of its source over the shadow, which covered the hole.
+  While `stereoLayerActive` is true the shadow takes its shape from a black rectangle at the item's `paintedRect`, and the item is drawn above the shadow (`z: 1`); without a layer nothing changes.
+- **Upstream's 11a9198c by Niccolò Venerandi (KDE bug 518402, master only):** the scrollbar of a grouped task tooltip no longer covers the bottom of the previews; in 6.7.4 room for it was made only when the list was wider than all screens together.
 
 ## The places that show a window's live picture
 
 | Place | Drawn by | What the rig gave on a 3D output |
 | --- | --- | --- |
-| The task manager's preview (plasma-desktop, `PipeWireThumbnail.qml`) | `PipeWireSourceItem` | +stereo3d22: both eyes show the squeezed pair (aspect 3.067). +stereo3d24: one whole window per eye (aspect 1.594); the 2D program's eyes alike, the 3D windows' eyes differ by a shift |
-| The sharing dialog's chooser (xdg-desktop-portal-kde) | `PipeWireSourceItem` through the same QML module (its binary imports `org.kde.pipewire` and builds a `ScreencastingRequest` per window) | Not run: the portal is not in the rig; it gains the route with the module |
-| The camera indicator (plasma-workspace) | imports `org.kde.pipewire` | Not a window's picture |
-| The window switcher (Alt+Tab) and the overview (Meta+W) | KWin's own `WindowThumbnail`, not KPipeWire | The left view in both eyes, flat, on +stereo3d22 and +stereo3d24 alike: `WindowThumbnail`'s `eye` property (from the VR home work) is left at its flat default there; another route, another row |
+| The task manager's preview (plasma-desktop, `PipeWireThumbnail.qml`) | `PipeWireSourceItem` | +stereo3d20 to +stereo3d23: both eyes show the squeezed pair. +stereo3d24: one whole window per eye; the 2D program's eyes alike, the 3D windows' eyes differ by a shift |
+| The sharing dialog's window chooser (xdg-desktop-portal-kde, `PipeWireDelegate.qml` compiled into its binary) | `PipeWireSourceItem`, taken by a `ShaderEffectSource` with `hideSource` and drawn by `Kirigami.ShadowedTexture` with rounded corners | +stereo3d23: the squeezed pair. A +24 without trap 24's fix: the dialog's text colour where each window should be. +stereo3d24: each window's left view, whole and flat, "an effect draws it into a texture and hides it from its window" said once; 3D there needs the chooser to draw the item in its window |
+| Spectacle's recording (`kde-spectacle`), KRdp, krfb, sparky-stereo-throw | KPipeWire's stream and encoders, not the item | each starts with the new library loaded. KRdp (`--plasma`) streamed to an RDP client, survived the client leaving, and often aborted when asked to end, with +stereo3d23 (2 of 3 sessions) and +24 (5 of 6) alike. In the rig Spectacle showed no tray item and left no recording, krfb had no VNC client and the throw daemon no Cast device: nothing streamed through them |
+| The window switcher (Alt+Tab) and the overview (Meta+W) | KWin's own `WindowThumbnail`, not KPipeWire | The left view in both eyes, flat, on every KPipeWire build: `WindowThumbnail`'s `eye` property (from the VR home work) is left at its flat default there; another route, another row |
 
-## The rig row
+## The rig rows
 
-The scripts are in the proof rig's [`scripts/window-preview/`](../../stereo-proof-rig/scripts/window-preview), on top of its `capture.py`, `kwin_script.py`, `kwin_windows.py` and `fakeinput.c`.
+The scripts are in the proof rig's [`scripts/window-preview/`](../../stereo-proof-rig/scripts/window-preview), on top of its `capture.py`, `kwin_script.py`, `kwin_windows.py`, `fakeinput.c` and `refuse-shim.c`.
 
-1. **The image runs the edition's libraries:** the published repository with the edition's pins over Debian testing and deb-multimedia, then the generation under test installed with `dpkg -i` (or a built `libKPipeWire.so.6` given to plasmashell alone with `KPW_LIB`).
-2. **One session per row** (`run.sh IMAGE NAME OUTDIR VAR=VALUE...`, the NVIDIA card through CDI, `timeout` around it, the UTC start and end in `run.log`): KWin with two virtual outputs (`--output-count 2`, the first in its side-by-side 3D twin chosen through `kscreen-doctor` when `MODE3D=1`, the second 2D), the container's own PipeWire and WirePlumber, `kactivitymanagerd`, plasmashell with one panel of the task manager on each output, and three windows from `wpclient`: a 2D program (green bar), a window with a declared 3D area, a whole-window 3D program (red bar in the left eye, blue in the right, the right eye's texture 24 px to the left).
+1. **The image runs the edition's libraries:** the published repository with the edition's pins over Debian testing and deb-multimedia, then the generation under test installed with `dpkg -i` (or a built `libKPipeWire.so.6` given to plasmashell alone with `KPW_LIB`, and a built task manager applet through `QT_PLUGIN_PATH` in `PLASMA_ENV`: its QML is compiled into the plugin, so a changed `.qml` file is a rebuilt plugin).
+2. **One session per row** (`run.sh IMAGE NAME OUTDIR VAR=VALUE...`, the NVIDIA card through CDI, `timeout` around it, the UTC start and end in `run.log`): KWin with two virtual outputs (`--output-count 2`, the first in its side-by-side 3D twin chosen through `kscreen-doctor` when `MODE3D=1`, at `SCALE`, the second 2D), the container's own PipeWire and WirePlumber, `kactivitymanagerd`, plasmashell with one panel of the task manager on each output, and the windows of `wpclient` (`CLIENTS`; by default a 2D program with a green bar, a window with a declared 3D area, and a whole-window 3D program with a red bar in the left eye, blue in the right, the right eye's texture 24 px to the left).
 3. **The pointer rests on each task entry through KWin's fake input** (the entries found from a capture of each panel), and both eyes of the output are captured while the preview shows; `pw-dump` is kept beside each capture.
    `SWITCHER=1` adds the switcher and the overview, `WINREC=1` an ordinary recording client on each window, `OUTFRAME=1` the 2D output's own picture while it shows a preview.
-4. **`analyze.py ROW`** finds each preview box inside the tooltip's frame (from KWin's window list) in each eye and prints per preview: `pair` or `one-eye`, the aspect, where the colour bars are, and the shift of the content between the eyes against the predicted one (the window's 24 px scaled to the box).
+4. **Scenarios after the hover round** (`SCENARIOS`, the functions of `scenarios.sh`):
+   - `count`: the objects plasmashell holds on the compositor after 1, 20 and 200 previews shown and closed, counted inside KWin by `wlcount.c` (a preload that follows libwayland-server's protocol logger: every object made and destroyed per client and interface, written on request);
+   - `teardown`: fifty previews of a window that changes 60 times a second, each closed with a frame in flight, then every log searched for protocol errors;
+   - `switch`, `resize`, `twice`, `group`, `group2`, `big`: windows that change, a window resized while previewed, the same entry hovered twice, a group of more windows than the tooltip is wide (`group2` moves its list with a tilted wheel `hw:`, a mouse drag and a touch swipe, and logs where the layers went), a 1920x1080 window; the 3D output's own frames around each change kept with `output-frame` (`burst`);
+   - `refuse`, `memfd`, `once`, `qml`: a declaration refused for one window and the next window of the same item (with `refuse-shim.c`), frames in memory instead of DMA-BUF, a read-back failure (with `wp1309-shim.c`), and the window kinds of each refusal reason (`preview-window.qml`: no alpha, translucent, rotated);
+   - `starts`: the programs that load KPipeWire, started for real (the portal's chooser asked by `portal-ask.py`, Spectacle recording, KRdp on the Plasma protocols with an RDP client, krfb, sparky-stereo-throw; trap 25), judged by `chooser.py ROW` (the chooser's previews against the dialog's text colour, and what the backend's log says);
+   - `krdp`: KRdp's server, an RDP client for 10 s, the client gone, the server asked to end, `KRDP_N` times, each status and abort line kept (for a control with another KPipeWire installed over the same image).
+5. **`analyze.py ROW`** finds each preview box inside the tooltip's frame (from KWin's window list) in each eye and prints per preview: `pair` or `one-eye`, the aspect, where the colour bars are, and the shift of the content between the eyes against the predicted one (the window's 24 px scaled to the box).
    Each eye's box is found on its own: the tooltip itself sits at KWin's popped level for a tooltip (4 px between the eyes here, the same before and after the fix), and the content is measured inside each eye's box.
-5. **`area.py ROW CAPTURE`** counts the pixels that differ between the eyes outside and inside a window's 3D region.
-6. **`outframe.py ROW`** judges the 2D output's own picture like a capture and compares each preview with the same box in ScreenShot2's left and right eye.
-7. **`pwformats.py ROW...`** prints each stream's negotiated size, views, mode and pixel format, for comparing two builds.
+6. **The checks of a row:** `area.py ROW CAPTURE` (pixels that differ between the eyes outside and inside a 3D region), `outframe.py ROW` (the 2D output's own picture), `pwformats.py ROW...` (each stream's size, views, mode and format), `declcheck.py ROW` (every `kde_stereo_content_manager_v1.create` tied to its surface: only on subsurfaces, at most one each, none on a window), `edgecheck.py ROW CAPTURE SCALE` (per eye, the picture's size and place in device pixels against the logged hole, the edge columns, no wallpaper colour around it, both eyes compared; the tooltip's frame from KWin's window list, because at 100 % the panel has the tooltip's colour, and the shadow told from a picture's own dark grey by how exactly it is the background scaled), `burst.py` (the frames around a change: none shows the wallpaper through an opaque tooltip; KWin fades a tooltip in and out, and the wallpaper seen while the whole tooltip's band is off its steady colour is the fade, counted apart; `PICTURES` says how much of it lies inside the pictures), `shadowring.py` (the shadow's rows under each preview against a stock row), `cmprows.py A B` (differing pixels of every capture two rows share).
 
-Measured on 2026-12-20 (NVIDIA RTX 3060 through CDI; a 640x400 window's picture fills 204x128 px of its preview frame, so the 24 px of the test window predict 24 x 204 / 640 = 7.65 px):
+What the rows gave on the NVIDIA card, 20 December 2026, the package rows again on 22 December with the same verdicts (KWin +stereo3d82, KPipeWire +stereo3d23 as the base, the fixed library and applet given to plasmashell, then the packages):
 
-| Row | Result |
-| --- | --- |
-| +stereo3d20 and +stereo3d22, 3D output | every preview a squeezed pair: aspect 3.067, the bars at 0.01 to 0.17 and 0.50 to 0.66 of the box, both eyes identical |
-| the cause run (the item draws the left half, nothing else) | every preview one whole window: aspect 1.564, both eyes red |
-| +stereo3d24, 3D output | aspect 1.594 in both eyes; the 2D program's eyes identical (shift 0.00); the 3D windows red left and blue right, shift −7.75 px against −7.65 predicted; `area.py`: 0 differing pixels outside their 3D region, 13225 and 26102 inside |
-| +stereo3d24 with the declaration global hidden from plasmashell | the left view in both eyes, flat; the journal line above, once |
-| 2D outputs only, +stereo3d22 against +stereo3d24 | 0 differing pixels in all four captures |
-| the 2D output's own picture, a 3D window's preview | +stereo3d20: the squeezed pair; +stereo3d24: one whole window, equal to ScreenShot2's left eye (mean difference 0.0) and not to its right eye (38.26, 75.73) |
-| a recording client (KPipeWire's `PipeWireSourceStream`) | the first frame's size, stride, views and the SHA-256 of its rows identical between +stereo3d22 and +stereo3d24, on the 3D output (1280x400, two views) and on 2D (640x400, one) |
+| Row | Base or round 1 | Fixed |
+| --- | --- | --- |
+| Hover, 3D output | +23: the squeezed pair in both eyes (aspect 3.07) | one whole window per eye (aspect 1.56); the 3D windows' shift −7.75 px against −7.80 predicted; the 2D program's eyes alike; three layers, each declared once, none on a window |
+| Hover, 2D output, and a session with no 3D output | | 0 differing pixels against the base |
+| The 2D output's own picture of a 3D window's preview | | the left view, no layer |
+| Recording clients (`WINREC=1`) | | size, stride, views and SHA-256 of every frame as the base's (the format number is the session's, trap 17) |
+| `count`: objects held on the compositor before any preview, then after 1, 20 and 200 | round 1: 146, 174, 250, 970 | 146, 175, 175, 175 |
+| `teardown`: fifty closings with a frame in flight | | no protocol error; plasmashell alive |
+| `refuse` | round 1: the next window flat | the refused window flat with its reason once, then the next window and the same window in depth |
+| `memfd`, `once`, frames in memory (no DMA-BUF) | round 1: `memfd` flat, no line | each reason once; frames in memory shown in depth |
+| `qml` | | no alpha, translucent and rotated each said once; the control in depth |
+| Declaration global hidden | b42976d: flat, no line | flat, "the compositor takes no stereo content declaration" once |
+| Device pixels at 100, 125, 150 and 175 % | round 1 at 125 %: a column of wallpaper beside two of three pictures | 204x128, 255x160, 306x192, 357x224 exactly, at the holes' spacing, no wallpaper around |
+| `switch`, `resize`, `twice`, closing (bursts) | | no frame shows the wallpaper through an opaque tooltip; the fade's frames as the stock build's |
+| Drop shadow on the 3D output, against the 2D output's | stock applet over a layer: up to 599 levels off | within 3 levels |
+| `group`, `group2` | 6.7.4 without 11a9198c: every preview flat (cut by the scrollbar) | the whole previews in depth, the one at the edge flat and said; on a 2D output identical to upstream's fix alone |
+| `big`: a 1920x1080 window | | 16200 KiB of layer memory while shown, 0 after close |
+| The sharing dialog's chooser (`starts`, `chooser.py`) | +24 without trap 24's fix: 52527 pixels of the text colour in the dialog, layers made | 867 (its labels); each window's left view, the reason said once |
+| KRdp asked to end after its client left (`krdp`, `starts`) | +23: aborts in 2 of 3 sessions | +24: aborts in 5 of 6, clean in 1; too few sessions to compare rates; `libKPipeWireRecord`'s code is the same in both (trap 23) |
+
 
 ## Traps
 
 1. **Symptom:** on a 3D output a window's preview shows two small copies side by side, in both eyes alike, for every window, 2D programs included.
    **Cause:** the item drew the whole stream as one picture, and a window's stream on a 3D output is a pair by design; the compositor then drew that one picture in both eyes.
    **Fix:** this recipe.
-   **How found:** a run that takes the cause away alone: a build whose item only draws the stream's left half turned every preview into one whole window (aspect 1.564 from 3.067), both eyes red.
-2. **Symptom:** `stereo_declare_wayland_init()` returns `-EBUSY` when a layer starts libstereo-declare on plasmashell's GUI thread.
-   **Cause:** the library's state is per thread (`static _Thread_local` in `stereo-declare.c`), and plasmashell's GUI thread has already started it for Stereo Union's depth exchange (row 818 met it).
-   **Fix:** the thread that presents the frames starts its own state with its own event queue, declares there, and finishes there ([the Plasma widget's recipe](plasma-widget-3d-scene.md) takes `-EBUSY` as "started" instead, because it declares on the GUI thread).
-   **How found:** reading `stereo-declare.c` and row 818's recipe, then the rig: the layer declared inside a real plasmashell (the debug line "shown in a declared layer" once per preview, and the captures).
-3. **Symptom (predicted from the source, never met in the rig):** KWin ends plasmashell's connection with `wl_subsurface: error 0: no parent` when a tooltip closes.
-   **Cause:** Qt 6.11.2's `QWaylandWindow::reset()` destroys the window's `wl_surface` first and only then emits `wlSurfaceDestroyed`, which the native interface's `surfaceDestroyed` follows; a layer that moves its subsurface after that moves an orphan.
-   **Fix:** drop the layer in a direct connection to `surfaceDestroyed`, and move the subsurface only on the GUI thread or while it waits (`beforeSynchronizing`); destroying a subsurface stays valid after its parent is gone (`wl_subsurface.destroy`).
-   **How found:** reading `qwaylandwindow.cpp`; every rig session opens and closes two tooltips of three previews, and plasmashell and KWin were still running at the end of every row.
-4. **Symptom:** on a 3D output the preview has no drop shadow; on a 2D output it has.
-   **Cause:** the task manager's tooltip casts the shadow with Qt5Compat's `DropShadow` from the preview item's alpha, and the item's alpha over the hole is 0.
-   **Fix:** none yet (it is plasma-desktop's tooltip, not the item); the five rows under each preview read 203 to 208 with the shadow (2D output) and 218 to 220, the tooltip's own background, on the 3D output.
-   **How found:** reading `ToolTipInstance.qml` and `DropShadowBase.qml`, then the captures.
-5. **Symptom:** a capture of the 2D output shows a 3D window's preview as a pair, with the window's disparity.
+   **How found:** a run that takes the cause away alone: a build whose item only draws the stream's left half turned every preview into one whole window, both eyes red.
+2. **One registry per item.**
+   **Symptom:** none that a short session shows; the objects plasmashell holds on the compositor grow with every preview shown and never come back (counted inside KWin: 174 after one preview, 250 after 20 and 970 after 200 on round 1's build, with 405 registries; 175 after 1, 20 and 200 on the fixed one).
+   **Cause:** round 1 gave every item its own thread, event queue, registry and globals, and the protocol has no request that frees a `wl_registry`, a `wl_compositor` or a version 1 `wl_shm`: each preview left them on the compositor for the shell's life.
+   **Fix:** one connection per process for what can be shared, `wl_fixes.destroy_registry` for the registry, `wl_shm` at version 2 released at the end, a layer only for its own objects (recipe steps 2 to 4).
+   **How found:** the second reader of round 1, reading the protocol XML for each object's destructor; then the `count` row, red on round 1's build and green after.
+3. **A refusal kept for the item's life.**
+   **Symptom:** after one window's declaration was refused, the next window shown in the same preview stays flat.
+   **Cause:** the refusal was a flag on the item, and the task manager reuses its items for other windows.
+   **Fix:** forget it when the content ends or the item changes window, stream or scene (recipe step 13).
+   **How found:** the reader's W5; the `refuse` row, red on round 1's build (the next window in the same preview flat, its shift 0 against −7.75) and green after.
+4. **A buffer failure said nowhere.**
+   **Symptom:** a preview stays flat and the journal says nothing.
+   **Cause:** an early return when no buffer could be made or a frame could not be read back.
+   **Fix:** every path that leaves the pair flat goes through one refusal with its reason (recipe step 12).
+   **How found:** reading every early return (the reader's section 2); the `memfd` row, red on round 1's build (seven failed buffers, the previews flat, no line) and green after (the reason once), and the `once` row.
+5. **A failed connection hides the reason.**
+   **Symptom:** with the declaration global missing, a 3D window's preview shows its left view in both eyes and the journal says nothing.
+   **Cause:** the shared connection stopped when a global was missing, before it read the window's depth; the window's output stayed unknown, and an unknown output says nothing (it is also the state before the compositor has told).
+   **Fix:** the connection stays while the declaration library runs (it reads the depth), what a layer lacks is a reason for the layers alone, and a window with no connection at all counts as not told.
+   **How found:** the refused row of the second round's own final build (the global hidden from plasmashell): the right picture and no line, where round 1's build said it once.
+6. **Predicted from the source, never met:** `stereo_declare_wayland_init()` returns `-EBUSY` on a thread that already started libstereo-declare (`static _Thread_local` state, `stereo-declare.c` at c55546a); the layers never start it on the GUI thread, so they never meet it.
+   Round 1 stated it as met and named its cause in plasmashell differently in the page and in the commit; neither was measured.
+7. **Predicted from the source, never met:** KWin ends a client's connection with `wl_subsurface: error 0: no parent` when a subsurface is moved after its parent surface is gone.
+   **Cause:** Qt 6.11.2's `QWaylandWindow::reset()` destroys the window's `wl_surface` and emits `surfaceDestroyed()` after it.
+   **Fix:** tear the layers down at `surfaceRoleDestroyed()`, which comes before, and move a subsurface only while the GUI thread waits (recipe steps 6 and 11).
+   **How found:** reading `qwaylandwindow.cpp`; the `teardown` row (fifty closings with a frame in flight) has no protocol error in any log.
+8. **Symptom:** on a 3D output the preview has no drop shadow; with a layer active the shadow covers the picture.
+   **Cause:** the tooltip casts the shadow with Qt5Compat's `DropShadow` from the preview item's alpha, which is 0 over the hole; and `DropShadow` draws a copy of its source over the shadow, so a shadow made from an opaque stand-in covers the hole.
+   **Fix:** plasma-desktop's patch: the shadow from a black rectangle at `paintedRect` while `stereoLayerActive`, and the item above the shadow.
+   **How found:** reading `ToolTipInstance.qml` and Qt5Compat's `DropShadowBase.qml` (it draws its source over the shadow) before the change, then `shadowring.py` on the rows under each preview against the stock applet's rows.
+9. **Symptom:** every preview of a grouped task's tooltip is flat, with "is cut by" an item "clipping to" in the debug log.
+   **Cause:** stock 6.7.4's tooltip makes room for its scrollbar only when the list is wider than all screens together, so the scrollbar's band covers the bottom of the previews (the list clipped at y 184, the pictures reaching y 194).
+   **Fix:** carry upstream's 11a9198c (Niccolò Venerandi, merge request 4312, KDE bug 518402).
+   **How found:** the item's debug lines, then the upstream search on `ToolTipDelegate.qml`.
+10. **Symptom:** a capture of the 2D output shows a 3D window's preview as a pair, with the window's disparity.
    **Cause:** ScreenShot2 draws each eye of a declared surface itself, also on a 2D output; the capture is not the output's picture.
    **Fix:** read the output's own picture with KWin's screencast of that output (`output-frame`, `OUTPUT_NAME=Virtual-1`, bound at version 1 so it follows the output's mode).
    **How found:** `analyze.py` called the 2D output's capture "stereo"; its own picture equalled the left eye only.
-6. **Symptom:** the switcher and the overview show a 3D window flat.
-   **Cause:** they draw KWin's `WindowThumbnail`, whose `eye` stays at its flat default there; no PipeWire stream is involved.
-   **Fix:** another route (KWin's QML), not this one.
-   **How found:** `SWITCHER=1` captures, the same on both KPipeWire builds.
-7. **Symptom:** a preview row "changes the stream": the pixel format is BGRx in one row and BGRA in the next, and a recorder's `format` is 8 or 12.
-   **Cause:** the format is chosen per session (every stream of a session agrees), on either build.
-   **Fix:** compare a stream by size, stride, views, mark and the hash of its rows, never by the format number.
-   **How found:** `pwformats.py` over seven rows: +stereo3d22 and +stereo3d24 each gave both.
-8. **Symptom:** a shell script that makes one panel per output puts every panel on the first output.
-   **Cause:** a new `Panel` goes to screen 0 unless its `screen` is set.
-   **Fix:** `p.screen = s` before the widgets are added.
-   **How found:** the first session's panel list (`panels.txt`).
-9. **Symptom:** to prove the flat fallback in a real plasmashell, the proof rig's `refuse-shim.c` does not fit: the item never declares when it sees no manager.
-   **Cause:** the item asks first whether the compositor offers `kde_stereo_content_manager_v1`.
-   **Fix:** preload `hide-stereo.c` into plasmashell alone: it hides that global from every registry of the process (it wraps `wl_proxy_add_listener`, after row 888's `hide-registry.c`).
-   **How found:** the fallback row's journal line, once.
-10. **Symptom:** the package's archive-qualified link gate stops with `urlopen error` on a Debian package the offline closure lacks (Debian's glib).
-    **Cause:** the closure was solved with the edition's pin, and the gate solves from an empty status without it.
-    **Fix:** fetch the closure of the old and the new packages from an empty status without the pin as well, and merge it into the offline mirror.
-    **How found:** the first offline build's log.
-11. **Symptom:** a library whose code did not change (`libKPipeWireRecord`) has a new build ID, so its `-dbgsym` package swaps a `.build-id` folder and file.
-    **Cause:** Qt's resource compiler writes each resource file's time into the library, and in these builds that time is the changelog's date; the new date moves 32 bytes of `.rodata`.
-    **Fix:** none needed; explain the lines in the `dpkg-deb -c` comparison (`.text`, `.dynsym` and `.data.rel.ro` identical).
-    **How found:** comparing the sections, then decoding the differing bytes as milliseconds since 1970 (the old and the new changelog dates).
-12. **Symptom:** `libkpipewire6` gains `qt6-base-private-abi (= 6.11.2)` and `qt6-declarative-private-abi (= 6.11.2)`.
-    **Cause:** `QWaylandWindow::surfaceDestroyed` is private Qt API (`Qt_6_PRIVATE_API`), which gives the base pin; `dpkg-shlibdeps` looks the version node `Qt_6_PRIVATE_API@Qt_6_PRIVATE_API` up in the first needed library's symbols file that lists it, libQt6Quick's, which gives the declarative pin too.
-    **Fix:** none; trap 3 needs the signal. The package is rebuilt with each Qt version, as every package with these pins is.
+11. **Symptom:** `output-frame` asked for a burst of frames ends with SIGALRM and an empty result.
+    **Cause:** KWin sends an output's frames only when it changes; a still output sends none after the first.
+    **Fix:** `BURST_MS` ends the burst with the frames kept so far.
+    **How found:** the `switch` rows' empty results with return status 142, then a probe row on a still output.
+12. **Symptom:** a shim that wraps `glReadPixels` (to make a read-back fail) is never called, and the row stays green.
+    **Cause:** Qt's `QOpenGLFunctions` take `glReadPixels` through `eglGetProcAddress`, not through the dynamic linker; a wrapper found with `RTLD_NEXT` from a preload also misses the real functions of libepoxy and libGL.
+    **Fix:** wrap `eglGetProcAddress` and hand out the wrapper; find the real functions with `dlopen(..., RTLD_NOLOAD)` of the libraries already loaded.
+    **How found:** counting the wrapper's calls (0), then each lookup's caller.
+13. **Symptom:** the refusal "its window has no alpha channel" cannot be reached in a Qt Quick window on EGL.
+    **Cause:** on EGL Qt Quick gives every window an alpha channel; only the software backend (`QT_QUICK_BACKEND=software`) makes a window without one, and there the item shows nothing at all, as upstream's does without a GL context.
+    **Fix:** the row's window uses the software backend; the refusal's line and `stereoLayerFailure` are the proof, not the picture.
+    **How found:** the `qml` row: the window asked for no alpha buffer on EGL still had one; with the software backend the reason was said once and `ready` stayed false.
+14. **Symptom:** a check that the wallpaper's colour shows nowhere around a preview fails around every preview, on both builds.
+    **Cause:** the tooltip is translucent: its background blends what lies behind it, and test windows lay behind it.
+    **Fix:** `TOPROW=1` puts every test window in one row at the top, away from the tooltip, so only the wallpaper lies behind it.
+    **How found:** the background colour sampled beside the preview, pink over the magenta wallpaper.
+15. **Symptom:** the library exports new `std::` template symbols (`std::__future_base`, `std::deque`) that are not in the symbols file.
+    **Cause:** `QThread::create` goes through `std::async` and `std::future`, and a `std::deque` of jobs; their instantiations are weak symbols the library exports.
+    **Fix:** a `QThread` subclass that runs one function, and a `QList` for the jobs.
+    **How found:** comparing the built library's `objdump -T` exports with +stereo3d23's.
+16. **Symptom:** `libkpipewire6` gains `qt6-base-private-abi (= 6.11.2)` and `qt6-declarative-private-abi (= 6.11.2)`.
+    **Cause:** a direct connection to the member function `QWaylandWindow::surfaceDestroyed` links the private Qt symbol (`Qt_6_PRIVATE_API`); `dpkg-shlibdeps` looks the version node up in the first needed library's symbols file that lists it, libQt6Quick's, which gives the declarative pin too.
+    **Fix:** recipe step 11; the package's Depends then equals +stereo3d23's plus libstereo-declare1 and the libwayland-client0 floor of `wl_fixes` ([edition-packaging](../../edition-packaging/references/rebuilt-packages.md)).
     **How found:** `dpkg-shlibdeps -v -v -v` on the library: "Looking up symbol Qt_6_PRIVATE_API@Qt_6_PRIVATE_API ... Found in symbols file of libQt6Quick.so.6".
+17. **Symptom:** a preview row "changes the stream": the pixel format is BGRx in one row and BGRA in the next, and a recorder's `format` is 8 or 12.
+    **Cause:** the format is chosen per session (every stream of a session agrees), on either build.
+    **Fix:** compare a stream by size, stride, views, mark and the hash of its rows, never by the format number.
+    **How found:** `pwformats.py` over seven rows: each build gave both.
+18. **Symptom:** a shell script that makes one panel per output puts every panel on the first output.
+    **Cause:** a new `Panel` goes to screen 0 unless its `screen` is set.
+    **Fix:** `p.screen = s` before the widgets are added.
+    **How found:** the first session's panel list (`panels.txt`).
+19. **Symptom:** to prove the flat fallback in a real plasmashell, the proof rig's `refuse-shim.c` does not fit: the item never declares when it sees no manager.
+    **Cause:** the item asks first whether the compositor offers `kde_stereo_content_manager_v1`.
+    **Fix:** preload `hide-stereo.c` into plasmashell alone: it hides that global from every registry of the process (it wraps `wl_proxy_add_listener`, after row 888's `hide-registry.c`); `refuse-shim.c` then proves a refused declaration.
+    **How found:** the fallback row's journal line, once.
+20. **Symptom:** the package's archive-qualified link gate stops with `urlopen error` on a Debian package the offline closure lacks (Debian's glib).
+    **Cause:** the closure was solved with the edition's pin, and the gate solves from an empty status without it.
+    **Fix:** fetch the closure of the old and the new packages from an empty status without the pin as well (`-o Dir::Etc::preferences=/dev/null -o Dir::Etc::preferencesparts=/nonexistent`), against the same indexes the mirror carries, and merge it into the offline mirror; do it before the first build of every source, not after its gate stops.
+    **How found:** the first offline build's log; met again on plasma-desktop +stereo3d6 (Debian's libllvm22, after 8 minutes of compiling), because its fetch had been written from the first one's steps without this one.
+21. **Symptom:** the burst around a tooltip's closing counts 18 eye-frames "with the desktop seen through the tooltip", growing from 2 to 13469 pixels, though the layer is already gone.
+    **Cause:** KWin fades a tooltip out (and in): while it fades, the wallpaper shows through all of it, the pictures included, and a check that counts the wallpaper's colour inside a tooltip it calls shown counts the fade.
+    **Fix:** `burst.py` measures how far the tooltip's own band is from its steadiest colour in the burst (`fade`); the wallpaper seen while the band is off by more than 2 levels is the fade, counted apart; a hole without its layer shows the wallpaper while the band is steady.
+    **How found:** reading the frames one by one: the eyes were already alike (the layer gone) and the band's colour moved with the count; `PICTURES` then put most of it inside the pictures; the stock build, with no layer at all, shows the same while the tooltip fades (22 eye-frames on closing).
+22. **Symptom:** `edgecheck.py` finds no picture at 100 %, and at 125 % finds each picture 2 device pixels taller than its hole and the 3D-area window's picture 13 pixels narrower.
+    **Cause:** three faults of the check: at 100 % the panel has the tooltip's colour and the longest uncovered band is the panel; the kept drop shadow's darkest rows (the background times 0.20 and 0.28) were below the 0.3 the check took for a shadow; and the 3D-area window's own dark grey (32,32,32) passed as shadow.
+    **Fix:** the tooltip's frame from KWin's window list at the capture; a shadow is the background scaled by k from 0.05, within 1 + 12 k levels (the shadow is exact, the grey 3 levels off at k 0.14).
+    **How found:** a crop of the capture showed the pictures right; the colours of the rows under a picture and of the grey's first columns, printed one by one.
+23. **Symptom:** libraries whose code did not change (`libKPipeWireRecord`, the QML monitor plugin `libKPipeWireMonitorDeclarative`) have a new build ID, so their `-dbgsym` packages swap a `.build-id` folder and file.
+    **Cause:** Qt's resource compiler writes each resource file's time into the library, and in these builds that time is the changelog's date (the source date); the new date moves 32 bytes of `.rodata` in 8 places.
+    **Fix:** none needed; explain the lines in the `dpkg-deb -c` comparison (`.text`, `.dynsym` and `.data.rel.ro` identical).
+    **How found:** comparing the sections, then decoding the differing bytes as big-endian milliseconds since 1970: the old and the new changelog dates (measured again on +stereo3d24 against +stereo3d23).
+24. **Symptom:** on a 3D output the sharing dialog's window chooser shows one flat dark colour (Breeze's text colour, 35,38,41) where each window's preview should be, in both eyes, while the backend's log says each pair "is shown in a declared layer".
+    **Cause:** the chooser does not draw the item in its window: a `ShaderEffectSource` with `hideSource: true` takes the item's picture into a texture, and `Kirigami.ShadowedTexture` draws that texture with rounded corners over `Kirigami.Theme.textColor`; the item's hole lands in the texture, never in the window, so the layer under the window stays covered and the hole's transparent texels show the text colour.
+    **Fix:** before a layer, look in the item's window for a `ShaderEffectSource` whose `sourceItem` is the item or one of its ancestors and whose `hideSource` is true (meta-object names only, no private symbol); there the item draws its left view itself and says why. An effect with `hideSource` false (the one Qt5Compat's `DropShadow` makes for the stock tooltip's shadow) is left alone: refusing it would keep the tooltip flat for ever, since the stock shadow takes the item as its source until the layer is active.
+    **How found:** the chooser's capture had one colour inside every preview; the delegate's QML, read out of the backend binary's resources (a zstd frame holding the source), named the effect, and its colour was the text colour; red on the +24 without the fix (`chooser.py`: 52527 pixels of that colour) and green after (867, the labels).
+25. **Symptom:** the starts row says xdg-desktop-portal-kde is not installed although the image lists it, KRdp ends each client with "Could not open a new remote desktop session, error code 4294967295", and the image build stops on "Unable to locate package spectacle".
+    **Cause:** Debian installs the portal's backend in `/usr/lib/x86_64-linux-gnu/libexec`, not `/usr/libexec`; without `--plasma` KRdp asks the portal for its session, and the portal was not running (its remote desktop dialog also waits for a person's answer); Spectacle's package is `kde-spectacle`.
+    **Fix:** look for the backend in both folders; start `krdpserver --plasma` (Plasma's own screencast protocol); name the package `kde-spectacle`.
+    **How found:** `dpkg -L` in the image, `krdpserver --help`, and the package names read in Debian's and the edition's indexes.

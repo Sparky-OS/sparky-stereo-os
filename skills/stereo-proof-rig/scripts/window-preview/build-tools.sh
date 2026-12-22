@@ -2,7 +2,10 @@
 # SPDX-License-Identifier: MIT
 # build-tools.sh OUT (row 1309): inside an image of the rig's Debian with gcc, pkgconf, libwayland-dev, wayland-protocols,
 # libstereo-declare-dev, libpipewire-0.3-dev and plasma-wayland-protocols, build the rig's programs into OUT: fakeinput
-# (../fakeinput.c), wpclient, output-frame and hide-stereo.so. winrec is built with CMake against a KPipeWire build tree:
+# (../fakeinput.c), wpclient (with --name and --animate), output-frame (one frame, or a burst with FRAMES and BURST_MS),
+# hide-stereo.so and refuse-shim.so (preloaded into plasmashell), wlcount.so (preloaded into kwin_wayland: the objects of
+# every client, counted on the compositor's side; it needs libwayland-dev's wayland-server) and wp1309-shim.so (the
+# frame-path faults: no DMA-BUF, a read-back that fails). winrec is built with CMake against a KPipeWire build tree:
 # cmake -S winrec -B OUT/winrec -DKPW_SRC=KPIPEWIRE_SOURCE -DKPW_BUILD=KPIPEWIRE_BUILD && cmake --build OUT/winrec
 set -e
 out=$1; here=$(cd "$(dirname "$0")" && pwd); mkdir -p "$out"; cd "$out"
@@ -23,4 +26,9 @@ wayland-scanner private-code "$xml" zkde-screencast-unstable-v1-protocol.c
 cc -O2 -Wall -Wextra -I. -o output-frame "$here/output-frame.c" zkde-screencast-unstable-v1-protocol.c $(pkg-config --cflags --libs wayland-client libpipewire-0.3)
 # shellcheck disable=SC2046
 cc -O2 -Wall -shared -fPIC "$here/hide-stereo.c" -o hide-stereo.so -ldl $(pkg-config --cflags --libs wayland-client)
+# shellcheck disable=SC2046
+cc -O2 -Wall -shared -fPIC "$here/../refuse-shim.c" -o refuse-shim.so -ldl $(pkg-config --cflags --libs stereo-declare wayland-client)
+# shellcheck disable=SC2046
+cc -O2 -Wall -Wextra -shared -fPIC -o wlcount.so "$here/wlcount.c" $(pkg-config --cflags --libs wayland-server) -ldl
+cc -O2 -Wall -Wextra -shared -fPIC -o wp1309-shim.so "$here/wp1309-shim.c" -ldl
 echo built

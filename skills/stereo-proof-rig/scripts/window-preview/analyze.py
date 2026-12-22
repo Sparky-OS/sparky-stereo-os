@@ -14,6 +14,9 @@ Per preview, between the eyes: the box's place (the tooltip's own depth), then t
 that makes the right eye's best match of the left eye's (block matching on the same rows, 0.25 px steps), with the
 residual error; the 2D window's eyes must be alike (shift 0), a 3D window's must differ by its disparity scaled to the box.
 The verdict per preview: "pair" (the squeezed pair, the fault), "one-eye" (one whole window), or "unclear".
+Continuation 2: CAPTURES (environment, a glob in ROWDIR; default hover-s*-e*.png) picks other captures, each with its
+NAME-windows.json (scenarios.sh's cap); the screen is the hover-sS number, else 0. SCALE is Virtual-0's scale: KWin
+gives the tooltip's frame in logical pixels, the capture is in device pixels.
 """
 import glob, json, os, re, sys
 import numpy as np
@@ -109,9 +112,13 @@ def shift_between(left, right, max_shift=40):
     return {"shift": best[0], "error": round(best[1], 2), "error_at_0": round(zero, 2)}
 
 
-for png in sorted(glob.glob(os.path.join(row, "hover-s*-e*.png"))):
+SCALE = float(os.environ.get("SCALE", "1"))
+for png in sorted(glob.glob(os.path.join(row, os.environ.get("CAPTURES", "hover-s*-e*.png")))):
     tag = os.path.basename(png)[:-4]
-    scr = int(re.match(r"hover-s(\d+)", tag).group(1))
+    m = re.match(r"hover-s(\d+)", tag)
+    scr = int(m.group(1)) if m else 0
+    if not os.path.exists(os.path.join(row, tag + "-windows.json")):
+        continue
     wins = json.load(open(os.path.join(row, tag + "-windows.json")))["windows"]
     tips = [w for w in wins if w.get("tooltip") and not w.get("deleted")]
     img = np.asarray(Image.open(png).convert("RGB"))
@@ -124,7 +131,9 @@ for png in sorted(glob.glob(os.path.join(row, "hover-s*-e*.png"))):
         continue
     t = tips[-1]
     x, y, w, h = t["fg"]
-    x -= scr * W
+    if scr == 0 and SCALE != 1:
+        x, y, w, h = round(x * SCALE), round(y * SCALE), round(w * SCALE), round(h * SCALE)
+    x -= scr * round(W / SCALE)
     pad = 24
     per_eye = []
     for e, eye in enumerate(eyes):

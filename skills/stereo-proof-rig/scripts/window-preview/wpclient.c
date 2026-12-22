@@ -7,7 +7,9 @@
  * The eyes: a texture of 8x8 blocks whose colours come from a hash of the block; the right eye is the left eye's texture
  * moved DISP pixels to the left (a uniform disparity), and a bar at the top is red in the left eye and blue in the right.
  * The flat window shows the texture with a green bar. The pictures are drawn once (no animation), so captures are stable.
- * Usage: wpclient --flat|--area|--whole [--window WxH] [--disp N]; prints "ready" when its picture is committed. */
+ * Usage: wpclient --flat|--area|--whole [--window WxH] [--disp N] [--name NAME] [--animate]; prints "ready" when its
+ * picture is committed. --name sets the title and app id (one task entry each); the flat window takes the size the
+ * compositor configures (a resize by a KWin script), and --animate redraws it 60 times a second, its bar moving. */
 #define _GNU_SOURCE
 #include <stereo-declare.h>
 #include <wayland-client.h>
@@ -29,6 +31,7 @@ static struct wl_shm *shm;
 static struct xdg_wm_base *wm_base;
 static struct wp_viewporter *viewporter;
 static int configured, closed;
+static int want_w, want_h; /* the size the compositor configured, 0 when it leaves it to the window */
 
 static void global(void *data, struct wl_registry *registry, uint32_t name, const char *interface, uint32_t version)
 {
@@ -72,8 +75,8 @@ static void toplevel_configure(void *data, struct xdg_toplevel *toplevel, int32_
     (void)data;
     (void)toplevel;
     (void)states;
-    (void)width;
-    (void)height;
+    want_w = width;
+    want_h = height;
 }
 
 static void toplevel_close(void *data, struct xdg_toplevel *toplevel)
@@ -121,14 +124,74 @@ static void draw_eye(uint32_t *pixels, int stride_px, int x0, int w, int h, int 
     }
 }
 
+struct flat_buffer {
+    struct wl_buffer *buffer;
+    uint32_t *pixels;
+    int w, h, busy;
+};
+static struct flat_buffer flat_buffers[3];
+
+static void flat_release(void *data, struct wl_buffer *buffer)
+{
+    (void)buffer;
+    ((struct flat_buffer *)data)->busy = 0;
+}
+
+/* the flat window's picture at w x h, frame n: the texture, the green bar moved by n */
+static int draw_flat(struct wl_surface *surface, int w, int h, int n)
+{
+    static const struct wl_buffer_listener listener = {flat_release};
+    struct flat_buffer *b = NULL;
+    for (int i = 0; i < 3 && !b; i++) {
+        if (!flat_buffers[i].busy && flat_buffers[i].buffer && flat_buffers[i].w == w && flat_buffers[i].h == h) {
+            b = &flat_buffers[i];
+        }
+    }
+    for (int i = 0; i < 3 && !b; i++) {
+        if (!flat_buffers[i].busy) {
+            b = &flat_buffers[i];
+            if (b->buffer) {
+                wl_buffer_destroy(b->buffer);
+                munmap(b->pixels, (size_t)b->w * b->h * 4);
+            }
+            b->pixels = make_buffer(&b->buffer, w, h, WL_SHM_FORMAT_XRGB8888);
+            if (!b->pixels) {
+                b->buffer = NULL;
+                return -1;
+            }
+            b->w = w;
+            b->h = h;
+            wl_buffer_add_listener(b->buffer, &listener, b);
+        }
+    }
+    if (!b) {
+        return 0; /* every buffer held: this frame is skipped */
+    }
+    draw_eye(b->pixels, w, 0, w, h, 0, 0xff00c000);
+    if (n) {
+        /* a bar that moves across the picture, one column of 8 pixels a frame */
+        const int x0 = (n * 8) % w;
+        for (int y = h / 12; y < h / 12 + h / 10 && y < h; y++) {
+            for (int x = x0; x < x0 + 24 && x < w; x++) {
+                b->pixels[y * w + x] = 0xffffffff;
+            }
+        }
+    }
+    b->busy = 1;
+    wl_surface_attach(surface, b->buffer, 0, 0);
+    wl_surface_damage_buffer(surface, 0, 0, w, h);
+    wl_surface_commit(surface);
+    return 0;
+}
+
 int main(int argc, char **argv)
 {
     static const struct wl_registry_listener registry_listener = {global, global_remove};
     static const struct xdg_wm_base_listener wm_base_listener = {ping};
     static const struct xdg_surface_listener surface_listener = {surface_configure};
     static const struct xdg_toplevel_listener toplevel_listener = {.configure = toplevel_configure, .close = toplevel_close};
-    int win_w = 640, win_h = 400, disp = 24;
-    const char *mode = NULL;
+    int win_w = 640, win_h = 400, disp = 24, animate = 0;
+    const char *mode = NULL, *title = NULL;
     for (int i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "--flat") || !strcmp(argv[i], "--area") || !strcmp(argv[i], "--whole")) {
             mode = argv[i] + 2;
@@ -138,13 +201,17 @@ int main(int argc, char **argv)
             }
         } else if (!strcmp(argv[i], "--disp") && i + 1 < argc) {
             disp = atoi(argv[++i]);
+        } else if (!strcmp(argv[i], "--name") && i + 1 < argc) {
+            title = argv[++i];
+        } else if (!strcmp(argv[i], "--animate")) {
+            animate = 1;
         } else {
             mode = NULL;
             break;
         }
     }
     if (!mode) {
-        fprintf(stderr, "usage: wpclient --flat|--area|--whole [--window WxH] [--disp N]\n");
+        fprintf(stderr, "usage: wpclient --flat|--area|--whole [--window WxH] [--disp N] [--name NAME] [--animate]\n");
         return 2;
     }
     struct wl_display *display = wl_display_connect(NULL);
@@ -175,7 +242,10 @@ int main(int argc, char **argv)
     struct xdg_toplevel *toplevel = xdg_surface_get_toplevel(xdg_surface);
     xdg_toplevel_add_listener(toplevel, &toplevel_listener, NULL);
     char name[64];
-    snprintf(name, sizeof(name), "wp1309-%s", mode);
+    snprintf(name, sizeof(name), "%s", title ? title : "");
+    if (!title) {
+        snprintf(name, sizeof(name), "wp1309-%s", mode);
+    }
     xdg_toplevel_set_title(toplevel, name);
     xdg_toplevel_set_app_id(toplevel, name);
     wl_surface_commit(surface);
@@ -184,14 +254,13 @@ int main(int argc, char **argv)
 
     struct wl_buffer *buffer = NULL;
     if (!strcmp(mode, "flat")) {
-        uint32_t *p = make_buffer(&buffer, win_w, win_h, WL_SHM_FORMAT_XRGB8888);
-        if (!p) {
+        if (want_w > 0 && want_h > 0) {
+            win_w = want_w;
+            win_h = want_h;
+        }
+        if (draw_flat(surface, win_w, win_h, 0) < 0) {
             return 1;
         }
-        draw_eye(p, win_w, 0, win_w, win_h, 0, 0xff00c000);
-        wl_surface_attach(surface, buffer, 0, 0);
-        wl_surface_damage_buffer(surface, 0, 0, win_w, win_h);
-        wl_surface_commit(surface);
     } else if (!strcmp(mode, "whole")) {
         uint32_t *p = make_buffer(&buffer, 2 * win_w, win_h, WL_SHM_FORMAT_XRGB8888);
         if (!p) {
@@ -257,13 +326,16 @@ int main(int argc, char **argv)
     wl_display_roundtrip(display);
     printf("ready %s\n", mode);
     fflush(stdout);
+    int frame = 0;
+    (void)buffer;
     while (!closed) {
         while (wl_display_prepare_read(display) != 0) {
             wl_display_dispatch_pending(display);
         }
         wl_display_flush(display);
         struct pollfd fds = {wl_display_get_fd(display), POLLIN, 0};
-        if (poll(&fds, 1, -1) < 0 && errno != EINTR) {
+        const int flat = !strcmp(mode, "flat");
+        if (poll(&fds, 1, flat && animate ? 16 : -1) < 0 && errno != EINTR) {
             wl_display_cancel_read(display);
             break;
         }
@@ -276,6 +348,16 @@ int main(int argc, char **argv)
         }
         if (wl_display_dispatch_pending(display) < 0) {
             break;
+        }
+        if (flat && ((want_w > 0 && want_h > 0 && (want_w != win_w || want_h != win_h)) || animate)) {
+            /* the size the compositor configured (a resize), and the next frame of the moving bar */
+            if (want_w > 0 && want_h > 0) {
+                win_w = want_w;
+                win_h = want_h;
+            }
+            if (draw_flat(surface, win_w, win_h, animate ? ++frame : 0) < 0) {
+                break;
+            }
         }
     }
     stereo_declare_wayland_finish();

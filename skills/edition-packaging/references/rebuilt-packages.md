@@ -9,6 +9,11 @@
 - **Build in a freshly updated `debian:testing` (2026-10-04).**
   Testing moved to Qt 6.11.2 while an older build image still had 6.10.2, and KDE packages pin Qt's private ABI exactly, so the stale image produced packages that did not install on a fresh system.
   Record the Qt and KDE Frameworks versions of every build.
+- **A library that takes one Qt private symbol is pinned to one Qt version (found 2026-12-20, row 1309).**
+  A patch that called `QNativeInterface::Private::QWaylandWindow::surfaceDestroyed` gave libkpipewire6 `qt6-base-private-abi (= 6.11.2)` and `qt6-declarative-private-abi (= 6.11.2)`: `dpkg-shlibdeps` looks the version node `Qt_6_PRIVATE_API` up in the first needed library's symbols file that lists it (libQt6Quick's here, so the declarative pin came too).
+  From then on the next Qt version in testing leaves the library uninstallable until it is rebuilt, and with it everything that needs it (for KPipeWire: plasmashell's previews, KRdp, Spectacle's recording).
+  The way round used there: reach the private interface only through what is resolved by name at run time (`window->nativeInterface<QNativeInterface::Private::QWaylandWindow>()`, its virtual functions, and its signals connected with `SIGNAL()` strings, each connection checked and the failure said), never a call or a member pointer that links a symbol.
+  Check the built library before the package: `objdump -T LIB | grep -c Qt_6_PRIVATE_API` gives 0, and the package's `Depends` names no `-private-abi`.
 - **Debian's packaging stays as Debian has it (2026-10-04),** after a KWin build that switched its tests on.
   Add only our patch, our changelog entry and the dependencies our change needs.
   Debian builds KWin with `-DBUILD_TESTING=OFF` and its build-time tests disabled, since they need DRM devices; our tests run in our own harness during review, never inside the package build.

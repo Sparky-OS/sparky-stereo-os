@@ -3,6 +3,11 @@
 // output named by OUTPUT_NAME (default: the first output), the picture the
 // output composes (a 2D output: one view), read through PipeWire into memory buffers and written as a binary PPM.
 // Prints one JSON line: the stream's node, the negotiated format and size, the frames seen.
+// Burst mode (row 1309, continuation 2): FRAMES=N writes N consecutive frames as OUT-000.ppm ... (OUT without .ppm),
+// each cropped to CROP=x,y,w,h of the stream's picture (default: whole), kept in memory until the last one so no frame
+// is lost to file writing; START_FILE=F waits for F to exist before keeping frames (the action's moment), and each
+// frame's arrival time in microseconds of CLOCK_MONOTONIC goes into the JSON line. BURST_MS (default 6000): the burst ends
+// that long after it started, with the frames kept so far (an output that stops changing sends no more frames).
 // Needs: the zkde_screencast_unstable_v1 interface (a session with KWIN_WAYLAND_NO_PERMISSION_CHECKS=1, or a desktop
 // file naming it in X-KDE-Wayland-Interfaces), OpenGL compositing (a render node), and a PipeWire with a session manager.
 // Bound at version 1, so the stream follows the output's mode. Outputs are bound at wl_output version 4 for their name.
@@ -10,6 +15,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 #include <unistd.h>
 
 #include <pipewire/pipewire.h>
@@ -119,6 +125,10 @@ struct capture {
 	int skip;
 	int written;
 	const char *out;
+	int burst, kept, cx, cy, cw, ch;
+	uint8_t **crops;
+	long long *when;
+	const char *start_file;
 };
 
 static void param_changed(void *userdata, uint32_t id, const struct spa_pod *param)
@@ -188,6 +198,35 @@ static int write_ppm(struct capture *c, const struct spa_data *d)
 	return fclose(f);
 }
 
+// burst mode: the crop of this frame, as RGB, kept in memory
+static void keep(struct capture *c, const struct spa_data *d)
+{
+	int r, g, b, size;
+	if (layout(c->info.format, &r, &g, &b, &size) < 0)
+		return;
+	uint32_t w = c->info.size.width, h = c->info.size.height;
+	if (!c->cw) {
+		c->cw = w - c->cx;
+		c->ch = h - c->cy;
+	}
+	int32_t stride = d->chunk->stride ? d->chunk->stride : (int32_t)(w * size);
+	const uint8_t *base = (const uint8_t *)d->data + d->chunk->offset;
+	uint8_t *out = malloc((size_t)c->cw * c->ch * 3);
+	for (int y = 0; y < c->ch; y++) {
+		const uint8_t *p = base + (size_t)(y + c->cy) * stride + (size_t)c->cx * size;
+		for (int x = 0; x < c->cw; x++) {
+			out[(y * c->cw + x) * 3] = p[x * size + r];
+			out[(y * c->cw + x) * 3 + 1] = p[x * size + g];
+			out[(y * c->cw + x) * 3 + 2] = p[x * size + b];
+		}
+	}
+	struct timespec ts;
+	clock_gettime(CLOCK_MONOTONIC, &ts);
+	c->crops[c->kept] = out;
+	c->when[c->kept] = ts.tv_sec * 1000000LL + ts.tv_nsec / 1000;
+	c->kept++;
+}
+
 static void process(void *userdata)
 {
 	struct capture *c = userdata;
@@ -195,7 +234,17 @@ static void process(void *userdata)
 	if (!buffer)
 		return;
 	struct spa_data *d = &buffer->buffer->datas[0];
-	if (c->have_format && !c->written && d->data && d->chunk->size > 0 && !(d->chunk->flags & SPA_CHUNK_FLAG_CORRUPTED)) {
+	if (c->burst && c->have_format && d->data && d->chunk->size > 0 && !(d->chunk->flags & SPA_CHUNK_FLAG_CORRUPTED)) {
+		c->frames++;
+		if (!c->start_file || access(c->start_file, F_OK) == 0) {
+			keep(c, d);
+			if (c->kept >= c->burst)
+				pw_main_loop_quit(c->loop);
+		}
+		pw_stream_queue_buffer(c->stream, buffer);
+		return;
+	}
+	if (!c->burst && c->have_format && !c->written && d->data && d->chunk->size > 0 && !(d->chunk->flags & SPA_CHUNK_FLAG_CORRUPTED)) {
 		c->frames++;
 		if (c->frames > c->skip) {
 			c->written = write_ppm(c, d) == 0 ? 1 : -1;
@@ -203,6 +252,14 @@ static void process(void *userdata)
 		}
 	}
 	pw_stream_queue_buffer(c->stream, buffer);
+}
+
+static void burst_timeout(void *data, uint64_t expirations)
+{
+	(void)expirations;
+	struct capture *c = data;
+	fprintf(stderr, "output-frame: the burst's time is up with %d frames kept of %d seen\n", c->kept, c->frames);
+	pw_main_loop_quit(c->loop);
 }
 
 static const struct pw_stream_events stream_events = {
@@ -246,6 +303,14 @@ int main(int argc, char **argv)
 	struct capture c = {0};
 	c.out = argv[1];
 	c.skip = argc > 2 ? atoi(argv[2]) : 5;
+	c.burst = getenv("FRAMES") ? atoi(getenv("FRAMES")) : 0;
+	c.start_file = getenv("START_FILE");
+	if (getenv("CROP"))
+		sscanf(getenv("CROP"), "%d,%d,%d,%d", &c.cx, &c.cy, &c.cw, &c.ch);
+	if (c.burst > 0) {
+		c.crops = calloc(c.burst, sizeof(*c.crops));
+		c.when = calloc(c.burst, sizeof(*c.when));
+	}
 	c.loop = pw_main_loop_new(NULL);
 	c.stream = pw_stream_new_simple(pw_main_loop_get_loop(c.loop), "output-frame",
 					pw_properties_new(PW_KEY_MEDIA_TYPE, "Video", PW_KEY_MEDIA_CATEGORY, "Capture", PW_KEY_MEDIA_ROLE,
@@ -269,7 +334,32 @@ int main(int argc, char **argv)
 		fprintf(stderr, "output-frame: cannot connect to node %u\n", node_id);
 		return 1;
 	}
+	if (c.burst > 0) {
+		struct spa_source *timer = pw_loop_add_timer(pw_main_loop_get_loop(c.loop), burst_timeout, &c);
+		long ms = getenv("BURST_MS") ? atol(getenv("BURST_MS")) : 6000;
+		struct timespec value = {ms / 1000, (ms % 1000) * 1000000L}, interval = {0, 0};
+		pw_loop_update_timer(pw_main_loop_get_loop(c.loop), timer, &value, &interval, false);
+	}
 	pw_main_loop_run(c.loop);
+	if (c.burst > 0) {
+		printf("{\"node\": %u, \"format\": \"%s\", \"width\": %u, \"height\": %u, \"crop\": [%d, %d, %d, %d], \"frames_seen\": %d, \"kept\": %d, \"when_us\": [",
+		       node_id, spa_debug_type_find_short_name(spa_type_video_format, c.info.format), c.info.size.width,
+		       c.info.size.height, c.cx, c.cy, c.cw, c.ch, c.frames, c.kept);
+		for (int i = 0; i < c.kept; i++) {
+			char name[1024];
+			snprintf(name, sizeof(name), "%s-%03d.ppm", c.out, i);
+			FILE *f = fopen(name, "wb");
+			if (f) {
+				fprintf(f, "P6\n%d %d\n255\n", c.cw, c.ch);
+				fwrite(c.crops[i], 1, (size_t)c.cw * c.ch * 3, f);
+				fclose(f);
+			}
+			printf("%s%lld", i ? ", " : "", c.when[i]);
+		}
+		printf("]}\n");
+		fflush(stdout);
+		_exit(0);
+	}
 	printf("{\"node\": %u, \"outputs\": %d, \"format\": \"%s\", \"width\": %u, \"height\": %u, \"frames_seen\": %d, \"written\": %s}\n",
 	       node_id, outputs, spa_debug_type_find_short_name(spa_type_video_format, c.info.format), c.info.size.width,
 	       c.info.size.height, c.frames, c.written == 1 ? "true" : "false");

@@ -187,9 +187,9 @@ The library is shared with the whole shell (started once, `EBUSY` taken as start
 
 ## A live picture of another window (previews)
 
-On a 3D output Stereo KWin streams a window as a pair (two views side by side, `views` 2 in the PipeWire format, `kwin.screencast.stereo-layout` on the node), and the item that shows the stream draws each half to its eye, filling the preview's frame: KPipeWire's `PipeWireSourceItem` asks the stream (`hasSideBySideViews()`), declares a layer of its own below a hole on its own thread, and where it cannot, shows the left view, whole and flat, and says why once.
-The task manager's preview and the sharing dialog's chooser draw through that item; KWin's switcher and overview draw `WindowThumbnail` and are another route.
-[How the stream says it carries a pair, the recipe, the places, the rig row and twelve traps](references/live-picture-of-another-window.md) (queue row 1309).
+On a 3D output Stereo KWin streams a window as a pair (two views side by side, `views` 2 in the PipeWire format, `kwin.screencast.stereo-layout` on the node), and the item that shows the stream draws each half to its eye, filling the preview's frame: KPipeWire's `PipeWireSourceItem` asks the stream (`hasSideBySideViews()`), declares a layer of its own below a hole (one connection per process holds what the layers share), and where it cannot, shows the left view, whole and flat, and says why once.
+The task manager's preview draws through that item in depth; the sharing dialog's chooser hides the item behind an effect that rounds its corners, so its previews stay flat, said; KWin's switcher and overview draw `WindowThumbnail` and are another route.
+[How the stream says it carries a pair, the recipe, the places, the rig rows and twenty-five traps](references/live-picture-of-another-window.md) (queue row 1309).
 
 ## Caption and subtitle overlays: the same in both eyes
 

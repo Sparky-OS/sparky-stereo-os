@@ -15,6 +15,7 @@
 #                 TD=1 only lists the twins and the output starts 2D, so a program that draws per eye only on a stereo
 #                 screen, Dolphin's view, needs `kd output.Virtual-0.mode.2` first; Gwenview declares its pair on any output)
 #   seed ARGS     /halfsize/seed.py on the current file while the program runs
+#   (at the end) the program's exit status is printed and decides the case with the steps: 0 or 143, anything else is rc 6
 #   restart       the program ended and started again on the current file (a new process, the same home)
 #   rename NAME   the next restart, state and the end take NAME (the program's own steps renamed the fixture before)
 # First written for the guides of ORDER 38, extended for ORDER 746 (the file state and the fixture copy) and row 747 (the
@@ -88,6 +89,18 @@ done < "$steps"
 for log in "$out/$name".wl*.log; do
   grep -E 'kde_stereo_content|set_content|get_subsurface|place_below|wp_viewport#[0-9]+\.set_destination' "$log" | grep -v -E 'wl_registry'
 done > "$out/$name.decl.txt"
-kill $pp 2>/dev/null; sleep 1; kill $kp 2>/dev/null; exec 7>&- 8<&-; kill $fp 2>/dev/null; wait 2>/dev/null
+# The program's own end is part of the verdict: still running, it is ended here and has 20 s for it; a program that ended
+# before with another status than 0, or that answers SIGTERM with anything but 0 or 143, fails the case (rc 6).
+if kill -0 $pp 2>/dev/null; then
+  how="ended by the case"
+  kill $pp 2>/dev/null
+  ( i=0; while kill -0 $pp 2>/dev/null && [ $i -lt 20 ]; do sleep 1; i=$((i+1)); done; kill -9 $pp 2>/dev/null ) &
+else
+  how="ended by itself"
+fi
+wait $pp 2>/dev/null; ps=$?
+echo "$name program $how, status $ps"
+case $ps in 0|143) ;; *) rc=6 ;; esac
+sleep 1; kill $kp 2>/dev/null; exec 7>&- 8<&-; kill $fp 2>/dev/null; wait 2>/dev/null
 [ ! -f "$file" ] || cp "$file" "$out/$name.final.${fixture##*.}"
 echo "$name rc=$rc"; exit $rc

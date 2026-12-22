@@ -57,6 +57,8 @@ The rule is sView's (`StPngStereo::setupSter`); the layer extends the shared sav
 
 Stereo KWin on a virtual 1280x800 output with its 3D twin modes (`KWIN_VIRTUAL_STEREO_MODES=1`), the program on llvmpipe, one fresh session per case; a capture is 2560 wide while a pair is declared and 1280 when everything is flat.
 The scripts are in [`scripts/correction-save`](../scripts/correction-save/): the fixtures (labelled eyes, the sTER chunk written by the script), the case runner, the file-state parser and the eye verdict.
+A case is judged by the file's state (`state` steps: the bytes, the marks, the store) and the program's own exit status, never by the click having been sent: the steps click at coordinates, and a menu that grows moves its entries.
+"Half size views" and "Full size views" (stereo-layer 1.25) stand above the save in the menu of an unmarked picture that keeps a packing, so its save is at 785,585 (`w2-plain`, `w1-tb-g`), while a marked picture and one that keeps only a swap have it at 785,517 (`w2-swap`, `w1-sbs-g`); before that was corrected, the old click landed on "Picture and depth", nothing was written and the case still ended with 0 (row 1316, 2026-12-22).
 
 | Row | Published set (r1212a) | stereo-layer 1.24.1, Gwenview +stereo3d12 |
 |---|---|---|

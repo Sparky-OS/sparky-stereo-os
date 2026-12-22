@@ -93,6 +93,13 @@ int main(int argc, char **argv)
                     QCoreApplication::exit(0);
                 }
             });
+            // TWOENC_STOP_WHEN_TOLD (continuation 10): the program answers the end it is told of with a stop of its own
+            if (qEnvironmentVariableIsSet("TWOENC_STOP_WHEN_TOLD")) {
+                QObject::connect(record, &PipeWireBaseEncodedStream::errorFound, record, [record] {
+                    fprintf(stderr, "stopping when told\n");
+                    record->stop();
+                });
+            }
             record->start();
             QTimer::singleShot(seconds * 1000, record, [record] {
                 fprintf(stderr, "stopping as asked\n");

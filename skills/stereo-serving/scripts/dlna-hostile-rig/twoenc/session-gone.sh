@@ -5,6 +5,8 @@
 # ("told: errorFound ..."). Cases:
 #   gone       the compositor ends its stream 4 s in: told once, and the stream ends by itself, not by its stop at 12 s
 #   gonerec    the same under a recording (PipeWireRecord, as Spectacle records): and its file can be read
+#   recstop    the same, and the program stops its recorder the moment it is told: the file keeps every frame (as many as in
+#              gonerec, within 5), those the encoder still holds included
 #   nonode     a stream of a node that is not there: told once, the stream ends by itself
 #   nocreate   a stream that cannot be created (no PipeWire to connect to), destroyed 3 s in: told once, destroyed at once
 #   saturated  the encoder never gives a packet (told, not an end), then the encoder opened for another bitrate is refused at
@@ -55,6 +57,11 @@ one() { # one CASE MODE itself|stop|destroyed EXPECTED-TOLD [VAR=VALUE...]
     [ "$told" = "$want" ] && [ "$ended" = "$how" ] && [ $rc = 0 ] || v=FAIL
     if [ "$mode" = record ]; then
         ffprobe -v error -select_streams v -count_frames -show_entries stream=duration,nb_read_frames -of csv=p=0 "$out" > "$D/$c.ffprobe" 2>&1 || v=FAIL
+        if [ "$c" = recstop ]; then
+            local kept all; kept=$(cut -d, -f2 "$D/recstop.ffprobe" | head -1); all=$(cut -d, -f2 "$D/gonerec.ffprobe" | head -1)
+            [ "${kept:-0}" -ge "$((${all:-999} - 5))" ] 2> /dev/null || v=FAIL
+        fi
+        [ -s "$D/$c.ffprobe" ] || v=FAIL
         ended="$ended; its file: $(paste -sd' ' "$D/$c.ffprobe" | cut -c1-120)"
     fi
     [ $v = PASS ] || FAILED=$((FAILED + 1))
@@ -62,6 +69,7 @@ one() { # one CASE MODE itself|stop|destroyed EXPECTED-TOLD [VAR=VALUE...]
 }
 one gone encoded itself "$GONE" TWOENC_GONE_AT=4
 one gonerec record itself "$GONE" TWOENC_GONE_AT=4
+one recstop record itself "$GONE" TWOENC_GONE_AT=4 TWOENC_STOP_WHEN_TOLD=1
 one nonode encoded itself "$GONE" TWOENC_NODE=999999
 one nocreate encoded destroyed "Could not connect to the compositor's stream: Failed to connect to PipeWire" TWOENC_DELETE_AT=3 PIPEWIRE_REMOTE=not-there
 one saturated encoded itself "$NOOUT|Could not restart the video encoder" TWOENC_BITRATE_AT=8

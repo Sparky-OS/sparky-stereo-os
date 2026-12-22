@@ -7,6 +7,8 @@
 #   again      HEVC twice, hevc_nvenc's small session refused: tried once, said once, and hevc_nvenc makes neither
 #   midway     one H.264 stream made by h264_nvenc whose filter fails once 6 s in: KPipeWire goes on with libx264, and the
 #              program is told the encoder that is in use from then on
+#   nexttime   on an empty compile cache a program ends 2 s into its stream, while the card's conversion is being prepared, and its
+#              helper is gone with it; the next program prepares the conversion again and has it
 # Usage: session-codec.sh OUT_DIR
 set -u
 OUT=${1:?out}
@@ -48,6 +50,26 @@ opened=$(sed -n 's/^told: encoderOpened //p' "$D/$c.log" | paste -sd' ')
 v=PASS; [ "$opened" = "h264_nvenc libx264" ] && [ $rc = 0 ] && grep -q 'on purpose' "$D/$c.log" || { v=FAIL; FAILED=$((FAILED + 1)); }
 RAN=$((RAN + 1))
 echo "$v $c: the program was told of the encoders [$opened], expected [h264_nvenc libx264]; exit $rc" >> "$D/verdict.txt"
+# the helper's processes still there; a comm holds the first 15 letters of a name
+helpers() { cat /proc/[0-9]*/comm 2> /dev/null | grep -c '^kpipewire-prepa'; }
+c=nexttime
+export CUDA_CACHE_PATH=$D/cache
+for part in cut whole; do
+    seconds=2; [ $part = whole ] && seconds=25
+    echo "$c-$part start $(date -u +%Y-%m-%dT%H:%M:%S.%NZ)" >> "$D/times.txt"
+    KPIPEWIRE_FORCE_ENCODER=h264_nvenc QT_LOGGING_RULES='kpipewire_record_logging.debug=true' QT_MESSAGE_PATTERN='%{time yyyy-MM-ddThh:mm:ss.zzz}Z %{message}' \
+        timeout -k 5 60 /build2/twoenc-build/twoenc encoded "$D/$c.out" $seconds H264Main > "$D/$c-$part.log" 2>&1
+    rc=$?
+    declare "rc_$part=$rc"
+    echo "$c-$part exit $rc $(date -u +%Y-%m-%dT%H:%M:%S.%NZ)" >> "$D/times.txt"
+    sleep 1
+    declare "left_$part=$(helpers)"
+done
+v=PASS
+grep -q 'is being prepared' "$D/$c-cut.log" && ! grep -q 'conversion for NVENC is ready' "$D/$c-cut.log" && [ "$rc_cut $left_cut $rc_whole $left_whole" = "0 0 0 0" ] \
+    && grep -q 'conversion for NVENC is ready' "$D/$c-whole.log" || { v=FAIL; FAILED=$((FAILED + 1)); }
+RAN=$((RAN + 1))
+echo "$v $c: the first program ended while the conversion was prepared (exit $rc_cut, helpers left $left_cut); the next one: [$(sed -n 's/.*\(is ready: .*\)/\1/p' "$D/$c-whole.log" | head -1)], exit $rc_whole, helpers left $left_whole" >> "$D/verdict.txt"
 kill $EYES 2> /dev/null
 echo "VERDICT: $([ $FAILED = 0 ] && echo PASS || echo FAIL) ($((RAN - FAILED)) of $RAN cases as expected)" >> "$D/verdict.txt"
 cat "$D/verdict.txt"

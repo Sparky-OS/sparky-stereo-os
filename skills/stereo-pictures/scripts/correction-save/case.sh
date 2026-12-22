@@ -29,6 +29,9 @@ work=$HOME/work; mkdir -p "$work" "$XDG_STATE_HOME" "$XDG_CACHE_HOME"
 cp "/fx/$fixture" "$work/$fixture"
 file=$work/$fixture
 [ -z "${SEED:-}" ] || python3 /halfsize/seed.py "$file" $SEED > "$out/$name.seed.txt" 2>&1
+# The services the bus starts by itself (kded6, kactivitymanagerd, ksecretd, the portal, a file manager asked over D-Bus)
+# get the bus's environment, not this script's: without the session's display every one of them aborts (row 1316).
+dbus-update-activation-environment WAYLAND_DISPLAY=sub QT_QPA_PLATFORM=wayland "XDG_RUNTIME_DIR=$XDG_RUNTIME_DIR" "XDG_STATE_HOME=$XDG_STATE_HOME" "XDG_CACHE_HOME=$XDG_CACHE_HOME"
 kwin_wayland --virtual --socket=sub --width ${W:-1280} --height ${H:-800} >"$out/$name.kwin.log" 2>&1 &
 kp=$!
 i=0; while [ ! -S "$XDG_RUNTIME_DIR/sub" ] && [ $i -lt 60 ]; do sleep 0.5; i=$((i+1)); done

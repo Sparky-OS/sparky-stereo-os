@@ -3,7 +3,7 @@
 **For** whoever shows a window's live picture inside another program on a stereo desktop (the task manager's preview, a sharing dialog's chooser, any item that shows a window's PipeWire stream): how the stream says it carries a pair, how the item that shows it declares a 3D area without anything growing on the compositor, the rig rows that prove it, and the traps.
 
 **Check freshness first.**
-Written on 2026-12-20 and 2026-12-22 from queue row 1309 (three rounds), with KWin 4:6.7.4-2+stereo3d82+lc1, KPipeWire 6.7.4-1+stereo3d28 (built on +stereo3d27, which carries the second round's +stereo3d24), plasma-desktop 4:6.7.4-1+stereo3d7+lc1 (both staged, not published), plasma-workspace 4:6.7.4-2+stereo3d17+lc1, libstereo-declare 1.12.2, libwayland 1.26.0 and Qt 6.11.2.
+Written on 2026-12-20 and 2026-12-22 from queue row 1309 (four rounds), with KWin 4:6.7.4-2+stereo3d82+lc1, KPipeWire 6.7.4-1+stereo3d29 (its base +stereo3d27 carries the second round's +stereo3d24), plasma-desktop 4:6.7.4-1+stereo3d8+lc1 (both staged, not published), plasma-workspace 4:6.7.4-2+stereo3d17+lc1, libstereo-declare 1.12.2, libwayland 1.26.0 and Qt 6.11.2.
 
 Daniel, 2026-12-19: "so, the preview of the window is stereo, it must be treated as such (each eye aligned to the canvas on it's eye side of the final picture, like anything else."
 On a 3D output the left half of a window's stream is what the left eye sees in the preview's frame and the right half what the right eye sees, each filling the frame whole; the program neither squeezes nor stretches an eye, and the compositor scales once.
@@ -24,7 +24,7 @@ Nothing in this route adds, removes or rescales depth by the preview's size: a 3
 
 ## The recipe: the item declares a 3D area
 
-KPipeWire +stereo3d28 carries it as `r1309-0001` (the item knows a pair), `r1309-0002` (the declared layer), `r1309-0003` (one connection for every layer, a refusal that lasts as long as its reason), `r1309-0004` (see-through parts kept), `r1309-0005` (formats with alpha asked for first), `r1309-0006` (the reason of a window that cannot be followed), `r1309-0007` (a failed connection never used again) and `r1309-0008` (see-through parts laid over with less work); the stream and every recording client are untouched.
+KPipeWire +stereo3d29 carries it as `r1309-0001` (the item knows a pair), `r1309-0002` (the declared layer), `r1309-0003` (one connection for every layer, a refusal that lasts as long as its reason), `r1309-0004` (see-through parts kept), `r1309-0005` (formats with alpha asked for first), `r1309-0006` (the reason of a window that cannot be followed), `r1309-0007` (a failed connection never used again), `r1309-0008` (see-through parts laid over with less work), `r1309-0009` (alpha first for the shown item alone), `r1309-0010` (each connection frees its own), `r1309-0011` (each eye's own picture behind its see-through parts, a dropped frame keeps the last picture) and `r1309-0012` (a stream of one view asked for again); the stream and every recording client are untouched.
 The shape is the [pattern that works on Wayland](../SKILL.md#the-pattern-that-works-on-wayland), inside a library that does not own the window and lives as long as the shell.
 
 1. **The item asks the stream, not the size.** `PipeWireSourceItem` takes the pair from `hasSideBySideViews()`; an aspect or a width is never a test for a pair.
@@ -58,10 +58,22 @@ The shape is the [pattern that works on Wayland](../SKILL.md#the-pattern-that-wo
 13. **A refusal lasts as long as its reason:** a declaration, a buffer or a read-back that failed keeps the item flat only until its content ends or it changes window, stream or scene; the task manager reuses its items, so a refusal kept for the item's life would leave the next window flat.
 14. **See-through parts:** a window's picture is often see-through somewhere (the rounded corners of KWin's decoration, a translucent terminal), and what the scene drew behind the item goes with the hole.
     A DMA-BUF frame with any alpha below 255 is kept, and two `QSGRenderNode`s draw it: the first reads what the scene drew behind the item from the window's own framebuffer, lays each view over it (`view + (1 - alpha) x behind`, alpha too), fills the layer's buffer in a format with alpha and commits the layer before the window's swap; the second clears the hole.
-    Between them the item's left view is drawn: an effect that takes the item as its source gets it with its alpha, and a frame whose layer could not be filled shows it, never the hole.
+    Between them the item's left view is drawn: an effect that takes the item as its source gets it with its alpha, and the first frame of a layer that could not be filled yet shows it, never the hole.
+    What the scene drew behind the item is seen by both eyes, so nothing of one eye's picture may be drawn there.
+    A thumbnail with a `DropShadow` is the picture, its shadow and the picture again over each other, and the first two show through the last: the item composes all three into each eye's half of the layer from that eye's view (`stereoLayerShadowRadius`, `stereoLayerShadowOffset`; trap 32).
+    Around the item only the window's own surface is left, one for both eyes, and there the shadow is what both views cast (the smaller of the two at each pixel).
+    When the compositor holds every buffer, the layer keeps the picture it has and asks for another frame, as the opaque way does; the journal says it once and the debug log gives the count when the layer ends.
     The layer is as transparent as the tooltip is there, so the compositor's blur behind the tooltip is still seen.
     An opaque frame takes the shorter way of step 10 with a buffer without alpha, and `stereoLayerTranslucent` says which of the two a layer shows.
-15. **The formats with alpha are asked for first** by a stream that is shown (`UsageHint::Render`), or the see-through parts are lost by chance (trap 17); a recorder's list keeps its order.
+15. **The shown item asks for the formats with alpha first**, by a usage hint that only it sets (`UsageHint::RenderWithAlpha`), or the see-through parts are lost by chance (trap 17).
+    Every program that reads a `PipeWireSourceStream` itself keeps the order it had: the default hint is theirs too (trap 33).
+    The DMA-BUF formats taken as having alpha are ARGB, BGRA, ABGR and RGBA.
+16. **A stream asked for before 3D was switched on is asked for again.**
+    The item knows that its stream gave one view while its own window was not shown in depth, and that the window is now: it says so (`stereoStreamOutdated`), and whoever gave the stream asks for another (trap 30).
+    The task manager asks through a second request object, because the first ignores the window it already has, and shows the old picture until the new stream has a node.
+    A window that sits on a 2D output gets one view again and nothing is said; when nobody asks within three seconds, `stereoLayerFailure` and the journal say why the picture is flat.
+17. **What is made on a connection is freed by its own thread, as that thread's last act,** in this order: the reason, the end of the job queue and the list of layers in one step under the lock, then the layers, the watched surfaces, the globals and the queue.
+    A window and a layer keep the connection they were made on, and news of a failure names the connection it is about, so nothing asks "the current one" (trap 34).
 
 ### The task manager's tooltip (plasma-desktop)
 
@@ -97,13 +109,17 @@ The scripts are in the proof rig's [`scripts/window-preview/`](../../stereo-proo
    - `starts`: the programs that load KPipeWire, started for real (the portal's chooser asked by `portal-ask.py`, Spectacle recording, KRdp on the Plasma protocols with an RDP client, krfb, sparky-stereo-throw; trap 25), judged by `chooser.py ROW` (the chooser's previews against the dialog's text colour, and what the backend's log says);
    - `krdp`: KRdp's server, an RDP client for 10 s, the client gone, the server asked to end, `KRDP_N` times, each status and abort line kept (for a control with another KPipeWire installed over the same image).
    - `dead`: the layers' connection made to fail while a preview shows (`c3-shim.so`, a stand-in), hovered again while it still fails and after; `C3_NO_INTERFACE=1` and `C3_NO_SIGNALS=1` of the same shim need no scenario;
+   - `hold`: every buffer of a see-through window's layer kept from being given back (`C3_HOLD_FILE` of the same shim, a stand-in) while the window changes, with three captures during it; `on3d`: 3D off, the preview opened, 3D on; `fail20`: the connection failed twenty times while previews open and close;
    - `off3d`, `minimize`, `across`, `removed`: 3D switched off on the output and on again while a preview shows, the previewed window minimized, the window on the 2D output and across both, the 3D output removed and given back;
    - `cost`: plasmashell's and KWin's processor time and the buffers given to each surface (`WLCOUNT_ATTACH=1`) over 20 s without and with the preview of a window that changes 60 times a second, twice, read by `costread.py`; alone in its container, the two builds in turn.
+   Every row ends with a line of its own, `SESSION VERDICT PASS` or `FAIL` (`verdict.sh`): plasmashell and KWin still running at the end and no crash line in plasmashell's log.
+   The session's status alone is 0 also when plasmashell died, and a row whose image is gone starts nothing.
+   `GPU=mesa` with `RENDER_NODE` runs a row on a Mesa card; if that card drives your screens, one timed row and no loop.
 5. **`analyze.py ROW`** finds each preview box inside the tooltip's frame (from KWin's window list) in each eye and prints per preview: `pair` or `one-eye`, the aspect, where the colour bars are, and the shift of the content between the eyes against the predicted one (the window's 24 px scaled to the box from the window's real width, read from KWin's window list; a fixed 640 printed half the figure for a window of 320).
    Each eye's box is found on its own: the tooltip itself sits at KWin's popped level for a tooltip (4 px between the eyes here, the same before and after the fix), and the content is measured inside each eye's box.
-6. **The checks of a row:** `area.py ROW CAPTURE` (pixels that differ between the eyes outside and inside a 3D region), `outframe.py ROW` (the 2D output's own picture), `pwformats.py ROW...` (each stream's size, views, mode and format), `declcheck.py ROW` (every `kde_stereo_content_manager_v1.create` tied to its surface: only on subsurfaces, at most one each, none on a window), `edgecheck.py ROW CAPTURE SCALE` (per eye, the picture's size and place in device pixels against the logged hole, the edge columns, no wallpaper colour around it, both eyes compared; the tooltip's frame from KWin's window list, because at 100 % the panel has the tooltip's colour, and the shadow told from a picture's own dark grey by how exactly it is the background scaled), `burst.py` (the frames around a change: none shows the wallpaper through an opaque tooltip; KWin fades a tooltip in and out, and the wallpaper seen while the whole tooltip's band is off its steady colour is the fade, counted apart; `PICTURES` says how much of it lies inside the pictures), `shadowring.py` (the shadow's rows under each preview against a stock row), `cmprows.py A B` (differing pixels of every capture two rows share), `glasscmp.py ROW3D ROW2D` (each eye against the stock picture of the same window on a 2D output: the columns of a `--glass` window, the corners of a decorated one), `blackcheck.py ROW BURST CAPTURE` (in every kept frame the clear column of a `--glass` window shows the tooltip, never black), `fmtcount.py ROW...` (which formats the streams got; the stock control must have one with alpha, trap 17).
+6. **The checks of a row:** `area.py ROW CAPTURE` (pixels that differ between the eyes outside and inside a 3D region), `outframe.py ROW` (the 2D output's own picture), `pwformats.py ROW...` (each stream's size, views, mode and format), `declcheck.py ROW` (every `kde_stereo_content_manager_v1.create` tied to its surface: only on subsurfaces, at most one each, none on a window), `edgecheck.py ROW CAPTURE SCALE` (per eye, the picture's size and place in device pixels against the logged hole, the edge columns, no wallpaper colour around it, both eyes compared; the tooltip's frame from KWin's window list, because at 100 % the panel has the tooltip's colour, and the shadow told from a picture's own dark grey by how exactly it is the background scaled), `burst.py` (the frames around a change: none shows the wallpaper through an opaque tooltip; KWin fades a tooltip in and out, and the wallpaper seen while the whole tooltip's band is off its steady colour is the fade, counted apart; `PICTURES` says how much of it lies inside the pictures), `shadowring.py` (the shadow's rows under each preview against a stock row), `cmprows.py A B` (differing pixels of every capture two rows share), `glasscmp.py ROW3D ROW2D` (each eye's colour against the stock picture of the same window on a 2D output: the columns of a `--glass` window, the corners of a decorated one; colour only), `eyefit.py ROW` (each eye fitted against its own view and the other eye's in the see-through columns; the other's share at most 0.03 of its own: the right eye had 0.55, 0.24 and 0.055 before the fix, no eye more than 0.014 after), `blackcheck.py ROW BURST CAPTURE` (in every kept frame the clear column of a `--glass` window shows the tooltip, never black), `fmtcount.py ROW...` (which formats the streams got; the stock control must have one with alpha, trap 17).
 
-What the rows gave on the NVIDIA card, 20 December 2026, the fixed rows again on 22 December on packages as installed (+stereo3d24, then +stereo3d28 for the hover, burst, see-through, stand-in and output rows), with the same verdicts but for the `count` row's slide objects (KWin +stereo3d82, KPipeWire +stereo3d23 as the base, the fixed library and applet given to plasmashell, then the packages):
+What the rows gave on the NVIDIA card, 20 December 2026, the fixed rows again on 22 December on packages as installed (+stereo3d24, then +stereo3d28 and +stereo3d29 for the hover, burst, see-through, stand-in and output rows), with the same verdicts but for the `count` row's slide objects (KWin +stereo3d82, KPipeWire +stereo3d23 as the base, the fixed library and applet given to plasmashell, then the packages):
 
 | Row | Base or round 1 | Fixed |
 | --- | --- | --- |
@@ -128,19 +144,26 @@ What the rows gave on the NVIDIA card, 20 December 2026, the fixed rows again on
 | See-through columns and KWin's rounded corners, 3D output against the stock picture on a 2D output (`--glass`, `glasscmp.py`) | +24: black where the tooltip should show, up to 238 levels off | within 4 levels in the columns and 12 at the corners |
 | Qt's window interface or its signals absent (`c3-shim.so`, a stand-in) | +24: flat, `stereoLayerFailure` empty | flat, the reason once in the journal and on each item |
 | `dead`: the layers' connection fails (a stand-in) | +24: its objects used again, plasmashell crashes at a later preview | flat with the reason, then in depth on a new connection; plasmashell alive |
-| `off3d`: 3D switched off and on while a preview shows | | off: the left view, whole; on: in depth again at once when the preview was opened in 3D, else at the next hover (trap 30) |
+| `off3d`: 3D switched off and on while a preview shows | | off: the left view, whole; on: in depth again at once |
+| `on3d`: 3D off, the preview opened, 3D on | +28: flat with no reason until the next hover | in depth with no new hover; a window of the 2D output stays one view with no reason |
 | `minimize`, `across`, `removed` | | in depth while minimized and after; a window mostly on the 2D output is the flat picture on both panels, mostly on the 3D output in depth on the 3D panel; the 3D output removed: the left view on the other output, in depth again when it is back |
-| Hover rows once each on an AMD card (`GPU=mesa`) | | the same shifts and three layers in 3D; 0 differing pixels against the stock packages on the 2D output |
+| Hover rows once each on an AMD card | | the same shifts and three layers in 3D; 0 differing pixels against the stock packages on the 2D output |
 | See-through windows at 125 % | | the columns equal to the 2D output's, each eye |
+| The see-through 3D window, whose view is behind each eye's parts (`eyefit.py`, 100 and 125 %, and one row with `GPU=mesa` on an AMD card, before trap 37's fix) | +28: the right eye 0.55, 0.24 and 0.055 of the left view, FAIL | at most 0.014 in both eyes |
+| `hold`: the compositor keeps every buffer of a see-through layer | +28: the right eye shows the left view alone | the picture before it stays, 3D; said once, 301 frames counted |
+| `fail20`: the connection fails twenty times | +28: 21 made, none freed | 21 made, 19 freed when the rounds ended, all 21 when plasmashell ended |
 | A window of 320x200 | | shift −15.25 px against −15.45 predicted |
 
-What a preview of a 1920x1080 window that changes 60 times a second costs (`cost`, 20 s each, processor in % of one thread, the published packages' flat pair against the layer, in turn on a loaded machine; the panel idle takes 3 to 5 %):
+What a preview of a 1920x1080 window that asks for 60 pictures a second costs (`cost`, 20 s a sample, read by `costtable.py`): installed packages on both sides, one KWin (+stereo3d82), the two in turn, three rows of two samples, 22 December.
+The machine's load ran from 8 to 76, so the rates say little by themselves (the published preview showed 11 to 61 pictures a second); the processor time for each picture shown moves less:
 
-| Window | Published: plasmashell, preview frames a second | Layer: plasmashell, preview frames a second |
+| Window | Published (flat pair): plasmashell for each picture | Layer (+stereo3d29): plasmashell for each picture |
 | --- | --- | --- |
-| Opaque | 13 to 16 %, 57 to 60 | 41 to 44 %, 39 to 48 |
-| See-through only at its corners | 13 to 16 %, 53 to 60 | 29 to 43 %, 17 to 27 |
-| See-through in broad columns | 14 to 18 %, 54 to 59 | 54 to 62 %, 19 to 25 (before `r1309-0008`: 62 to 69 %, 15 to 18) |
+| Opaque | 1.9 to 3.0 ms | 7 to 12 ms |
+| See-through in broad columns | 1.6 to 2.7 ms | 29 to 37 ms |
+
+At the lightest load of those rows (8 to 23) that was 17 % of a thread and 51 to 56 pictures a second against 26 to 30 % and 16 to 19 for the opaque window, and 16 to 18 % and 60 against 50 to 55 % and 12 to 14 for the see-through one.
+KWin's own share did not separate from the noise: do not quote a figure for it from these rows.
 
 The cost is the way through the processor: each frame read back from the GPU at the stream's full size and written into `wl_shm`.
 A path without the copy would give the stream's DMA-BUF to the layer itself (`linux-dmabuf`), and draw a see-through frame's two views on the GPU into a buffer it can hand on; not built.
@@ -265,7 +288,7 @@ A path without the copy would give the stream's DMA-BUF to the layer itself (`li
     **Cause:** the layer's buffers had no alpha (`XBGR8888`), and a layer with alpha alone would show the desktop there: the layer lies under the window, and the hole erases the tooltip's own pixels behind the item.
     **Fix:** recipe step 14.
     **How found:** the second reader of round 2 read the buffer formats; a window with four columns of alpha 0, 1/4, 1/2 and 3/4 (`wpclient --glass`) and System Settings with its decoration, each eye against the stock picture of the same window on a 2D output (`glasscmp.py`): up to 238 levels off before, within 4 after, the corners 47 levels off before, within 12 after (two scalers, the compositor's and Qt's).
-    One thing is not exact: over a 3D window's see-through 3D content the soft shadow has the left view's shape in both eyes.
+    That colour check could not tell whose picture is behind the see-through parts, and this page said that only the soft shadow had the left view's shape in both eyes; the whole left view was there (trap 32).
 28. **An unknown output hides the reason.**
     **Symptom:** a pair stays flat on a 3D output, `stereoLayerFailure` is empty and the journal says nothing.
     **Cause:** without Qt's Wayland interface of the window (or its signals) nobody tells which output the window is on, and the item took "not known" for "a 2D output, nothing to say", which it also is for the moment before the compositor has told.
@@ -277,14 +300,50 @@ A path without the copy would give the stream's DMA-BUF to the layer itself (`li
     **Fix:** recipe step 2, the last paragraph: failed is a state of the connection, told to every layer and window, and a call says whether it ran.
     **How found:** the second reader's question what `get()` returns after the loop ends; `SCENARIOS=dead` with `c3-shim.so` failing the read: the crash before, and after it the left view with the reason, then the 3D picture on a new connection.
     A stand-in: with a real error on the socket Qt ends the program itself, because the `wl_display` is shared.
-30. **A preview opened while 3D was off stays flat when 3D comes back.**
-    **Symptom:** 3D is switched on again on the output while a preview shows, and that preview stays one flat window with no reason given, until it is opened again.
-    **Cause:** KWin decides one view or two when the stream is asked for (`ScreencastManager::streamWindow`, from the window's output), so a stream asked for while the output was 2D carries one view for its life; the item cannot tell it from the stream of a window of a 2D output, which is flat for good reason and says nothing.
-    **Fix:** none here, the stream is KWin's; the next hover asks for a new stream and is in depth.
-    A preview opened in 3D goes flat and comes back by itself, because its stream keeps its two views.
-    **How found:** `SCENARIOS=off3d`, one capture with the preview left open through both switches and one with it opened in between.
+30. **A preview opened while 3D was off stayed flat when 3D came.**
+    **Symptom:** 3D was switched on on the output while a preview showed, and that preview stayed one flat window with no reason given, until it was opened again.
+    **Cause:** KWin decides one view or two when the stream is asked for (`ScreencastManager::streamWindow`, from the window's output), so a stream asked for while the output was 2D carries one view for its life.
+    This page said that the item could not tell it from the stream of a window of a 2D output; it could, by its own window: the stream came while that window was not shown in depth, and now it is.
+    **Fix:** recipe step 16; the preview was a pair in its layer 144 to 270 ms after the switch began (three rows), in the switch's own time, with no new hover.
+    Setting the same window again on the same request asks for nothing, because `setUuid()` ignores an equal value; clearing it first would ask, and leave a moment without a picture (read in the code, not run).
+    **How found:** the second reader of round 3, in the row's own log: the item was told "shown in depth" while its stream kept one view. `SCENARIOS=on3d`; the same row with a task manager that never asks again shows the reason in the property and once in the journal, and with a window on the 2D output one view and no reason.
 31. **A scenario that moves a window that is not there passes.**
     **Symptom:** the `across` row shows 3D on the 3D panel for a window said to be on the 2D output.
     **Cause:** the row's `CLIENTS` had another name than the one the scenario moves (`wp1309-whole`), so nothing moved.
     **Fix:** read the window's own rectangle in the capture's `-windows.json` before the verdict.
     **How found:** the same row on two builds disagreed.
+32. **One eye's picture under the other eye's see-through parts.**
+    **Symptom:** in the preview of a see-through 3D window the right eye saw a ghost of the left view at screen depth behind its own; at an alpha of 1/4 the left view was 0.55 of the right eye's own.
+    **Cause:** the tooltip drew a copy of the thumbnail and its shadow on its own surface under the layer, and the thumbnail item draws the left view; the window's surface is one for both eyes.
+    **Fix:** recipe step 14: the picture, its shadow and the picture again are composed inside each eye's half of the layer.
+    **How found:** the second reader fitted each eye's pixels to the two views the test window draws; `eyefit.py` does it.
+    The colour check beside it (`glasscmp.py`) passed, since the two views have nearly the same mean colour: a check of colour does not judge whose picture it is.
+33. **A default that changed what every direct user of the stream received.**
+    **Symptom:** a program that reads a `PipeWireSourceStream` itself was offered RGBA, BGRA and ABGR first where it had the hash's order before, and the package's changelog said that nothing changed for recorders.
+    **Cause:** the order was tied to `UsageHint::Render`, which is the default hint: only the encoder sets another.
+    **Fix:** recipe step 15, a hint value nobody has by default; the changelog of the next generation says what the earlier one did.
+    **How found:** the second reader listed who calls `setUsageHint()`. `pwoffer.c`, a preload that prints the formats given to `pw_stream_connect()`, with `QT_HASH_SEED=0`: the direct client's list on the generation before, on the changed one and on the fixed one.
+34. **A failed connection's objects freed under a window that still used them, and one connection left behind at each failure.**
+    **Symptom:** none seen in a session: read in the code as two orders of two threads; twenty forced failures left 13 more event files in plasmashell.
+    **Cause:** the connection was marked failed before its watched surfaces were freed, the list of watches was the process's and not the connection's, and the news of a failure went to every window, one on the next connection included.
+    **Fix:** recipe step 17.
+    **How found:** the second reader; `SCENARIOS=fail20` with `c3-shim.so` counts the failures, the connections made and freed, and the event files (15 before twenty failures and 28 after on the old code, 15 and 9 on the fixed one).
+    The compositor's count still grows by one registry (libstereo-declare's own) and one `wl_compositor` per failure in that row, because the stand-in fails the read and the socket lives; a socket that really failed takes them with it.
+    The same row under the thread sanitizer found no race in the old code in one session and one in the first draft of the fix: a layer's constructor read `declared` after the job was over, while the connection's thread could already be closing the layer; what a job says is now kept in a local of the caller.
+35. **A program's switch edited while a row runs breaks the rows after it.**
+    **Symptom:** a chain of rows stops with a syntax error in a script that passes `bash -n`.
+    **Cause:** bash reads a script as it runs it; an edit in place moves the text under it.
+    **Fix:** write the new script beside the old one and rename it over (`sed -i` does), or wait for the chain.
+    **How found:** the error named a line past the new end of the file.
+36. **The thread sanitizer in a real plasmashell.**
+    **Symptom:** plasmashell, with a library built with `-fsanitize=thread` and `libtsan` preloaded, ends at the second connection with `CHECK failed: sanitizer_thread_registry.cpp ... live_.try_emplace(user_id, tid)`; Qt's locks and queued calls give false races.
+    **Cause:** Qt is not built with the sanitizer: it does not see a `QThread` end nor what a `QMutex` orders.
+    **Fix:** for that build alone the layers' `QMutex`, `QWaitCondition` and `QThread` are the standard library's through `tsan-sync.h` (put in by `sed`), with `TSAN_OPTIONS=ignore_noninstrumented_modules=1:suppressions=tsan.supp:exitcode=0:log_path=...`; what it says is about that code and not about Qt's own locks.
+    **How found:** the sanitizer's own stack at the first try named `QThread::start`.
+37. **Two more blends for each see-through pixel halved the pictures a changing preview shows.**
+    **Symptom:** the first build with trap 32's fix showed 12 to 13 pictures a second of a 1920x1080 see-through window where the build before it showed 25 to 29, at the same processor load.
+    **Cause:** the window's picture is composed at its own full size (3840x1080 for the pair), one pixel at a time, and three blends took the place of one.
+    **Fix:** whole rows, four pixels at a time, each step (multiply, round, add, hold at 255) a plain loop over sixteen channels: GCC at `-O2` turns them into vector operations; a branch per pixel, or the alpha looked up inside the loop, stops it.
+    The output is the same bit for bit, checked on random pixels against the old function; in isolation 25 ms became 8 to 9 ms.
+    In the session (one row of two samples each, load 9 to 13) it was 20 pictures a second and 30 ms each, against 12 to 13 and 52 ms before the fix, and 25 to 29 and 22 ms on the generation with one blend: most of the loss came back, not all.
+    **How found:** the cost rows divided by the pictures shown (`costtable.py`): the percentages of the two builds were nearly equal, because the slower one simply showed fewer pictures.

@@ -13,7 +13,7 @@ def attaches(row, label):
     except FileNotFoundError:
         pass
     return out
-for row in sys.argv[1:]:
+for row in (sys.argv[1:] if __name__ == "__main__" else []):
     print(os.path.basename(row.rstrip("/")), open(os.path.join(row, "run.log")).read().split("\n")[0])
     maps = {l.split()[0]: l.split()[1:] for l in open(os.path.join(row, "smaps.txt"))} if os.path.exists(os.path.join(row, "smaps.txt")) else {}
     for l in open(os.path.join(row, "cost.txt")):

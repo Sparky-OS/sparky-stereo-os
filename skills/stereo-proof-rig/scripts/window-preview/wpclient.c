@@ -222,6 +222,47 @@ static int draw_flat(struct wl_surface *surface, int w, int h, int n)
     return 0;
 }
 
+/* the pair of the whole window, frame n (a bar that moves in the upper half of both views); --whole --animate */
+static int draw_pair(struct wl_surface *surface, int w, int h, int disp, int n)
+{
+    static const struct wl_buffer_listener listener = {flat_release};
+    struct flat_buffer *b = NULL;
+    for (int i = 0; i < 3 && !b; i++) {
+        if (!flat_buffers[i].busy) {
+            b = &flat_buffers[i];
+        }
+    }
+    if (!b) {
+        return 0;
+    }
+    if (!b->buffer) {
+        b->pixels = make_buffer(&b->buffer, 2 * w, h, glass ? WL_SHM_FORMAT_ARGB8888 : WL_SHM_FORMAT_XRGB8888);
+        if (!b->pixels) {
+            return -1;
+        }
+        wl_buffer_add_listener(b->buffer, &listener, b);
+        draw_eye(b->pixels, 2 * w, 0, w, h, 0, 0xffff0000);
+        draw_eye(b->pixels, 2 * w, w, w, h, disp, 0xff0000ff);
+        if (glass) {
+            make_glass(b->pixels, 2 * w, 0, w, h, 0);
+            make_glass(b->pixels, 2 * w, w, w, h, 0);
+        }
+    }
+    const int x0 = (n * 8) % w;
+    for (int y = h / 6; y < h / 6 + h / 10; y++) {
+        for (int x = 0; x < w; x++) {
+            const int bar = x >= x0 && x < x0 + 24;
+            b->pixels[y * 2 * w + x] = bar ? 0xffffffff : texel(x, y);
+            b->pixels[y * 2 * w + w + x] = bar ? 0xffffffff : texel(x + disp, y);
+        }
+    }
+    b->busy = 1;
+    wl_surface_attach(surface, b->buffer, 0, 0);
+    wl_surface_damage_buffer(surface, 0, 0, 2 * w, h);
+    wl_surface_commit(surface);
+    return 0;
+}
+
 int main(int argc, char **argv)
 {
     static const struct wl_registry_listener registry_listener = {global, global_remove};
@@ -381,7 +422,7 @@ int main(int argc, char **argv)
         }
         wl_display_flush(display);
         struct pollfd fds = {wl_display_get_fd(display), POLLIN, 0};
-        const int flat = !strcmp(mode, "flat");
+        const int flat = !strcmp(mode, "flat"), moving = flat || !strcmp(mode, "whole");
         /* 60 frames a second by the clock: an event that arrives (a buffer let go) is no reason for a frame */
         struct timespec now;
         clock_gettime(CLOCK_MONOTONIC, &now);
@@ -390,7 +431,7 @@ int main(int argc, char **argv)
             next = t;
         }
         const int64_t wait = next > t ? (next - t + 999) / 1000 : 0;
-        if (poll(&fds, 1, flat && animate ? (int)wait : -1) < 0 && errno != EINTR) {
+        if (poll(&fds, 1, moving && animate ? (int)wait : -1) < 0 && errno != EINTR) {
             wl_display_cancel_read(display);
             break;
         }
@@ -409,6 +450,9 @@ int main(int argc, char **argv)
         const int due = animate && after >= next;
         if (due) {
             next = after - next > 100000 ? after + 16667 : next + 16667;
+        }
+        if (!flat && moving && due && draw_pair(surface, win_w, win_h, disp, ++frame) < 0) {
+            break;
         }
         if (flat && ((want_w > 0 && want_h > 0 && (want_w != win_w || want_h != win_h)) || due)) {
             /* the size the compositor configured (a resize), and the next frame of the moving bar */

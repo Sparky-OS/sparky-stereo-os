@@ -5,7 +5,8 @@
 # (../fakeinput.c), wpclient (with --name and --animate), output-frame (one frame, or a burst with FRAMES and BURST_MS),
 # hide-stereo.so and refuse-shim.so (preloaded into plasmashell), wlcount.so (preloaded into kwin_wayland: the objects of
 # every client, counted on the compositor's side; it needs libwayland-dev's wayland-server) and wp1309-shim.so (the
-# frame-path faults: no DMA-BUF, a read-back that fails). winrec is built with CMake against a KPipeWire build tree:
+# frame-path faults: no DMA-BUF, a read-back that fails), c3-shim.so (a missing Qt interface, a dead connection, buffers the
+# compositor keeps) and pwoffer.so (the formats each stream offers). winrec is built with CMake against a KPipeWire build tree:
 # cmake -S winrec -B OUT/winrec -DKPW_SRC=KPIPEWIRE_SOURCE -DKPW_BUILD=KPIPEWIRE_BUILD && cmake --build OUT/winrec
 set -e
 out=$1; here=$(cd "$(dirname "$0")" && pwd); mkdir -p "$out"; cd "$out"
@@ -33,4 +34,6 @@ cc -O2 -Wall -Wextra -shared -fPIC -o wlcount.so "$here/wlcount.c" $(pkg-config 
 cc -O2 -Wall -Wextra -shared -fPIC -o wp1309-shim.so "$here/wp1309-shim.c" -ldl
 # shellcheck disable=SC2046
 c++ -std=c++20 -O2 -Wall -fPIC -shared -o c3-shim.so "$here/c3-shim.cpp" $(pkg-config --cflags Qt6Core) -ldl
+# shellcheck disable=SC2046
+cc -O2 -Wall -shared -fPIC -o pwoffer.so "$here/pwoffer.c" $(pkg-config --cflags libpipewire-0.3) -ldl
 echo built

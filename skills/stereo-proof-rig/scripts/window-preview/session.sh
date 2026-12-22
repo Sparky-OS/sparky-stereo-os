@@ -17,6 +17,7 @@
 #      scenarios.sh run after the hover round, in order).
 # Continuation 3: APPS (space-separated programs of the image started after CLIENTS, each a window with KWin's own
 #      decoration, placed at 40,40), PLACES (more places, "NAME": [X, Y], separated by commas).
+# Continuation 4: WINREC_ENV (the environment of winrec only).
 set -uo pipefail
 OUT=${OUT:?}; BIN=${BIN:?}; TOOLS=${TOOLS:?}
 W=${W:-1920}; H=${H:-1080}; MODE3D=${MODE3D:-1}; HOVER_WAIT=${HOVER_WAIT:-3}
@@ -130,7 +131,7 @@ if [ "${WINREC:-0}" = 1 ]; then
 for w in json.load(open(sys.argv[1]))["windows"] or []:
     if w["caption"].startswith("wp1309-"): print(w["caption"], w["id"])' "$OUT/windows-start.json" > "$XDG_RUNTIME_DIR/winrec.txt"
 	while read -r cap id; do
-		env WAYLAND_DISPLAY=wl-1309 QT_QPA_PLATFORM=wayland ${KPW_LIB:+LD_LIBRARY_PATH=$KPW_LIB} timeout 25 "$BIN/winrec" "$id" 5 > "$OUT/winrec-$cap.txt" 2> "$OUT/winrec-$cap.log"
+		env WAYLAND_DISPLAY=wl-1309 QT_QPA_PLATFORM=wayland ${KPW_LIB:+LD_LIBRARY_PATH=$KPW_LIB} ${WINREC_ENV:-} timeout 25 "$BIN/winrec" "$id" 5 > "$OUT/winrec-$cap.txt" 2> "$OUT/winrec-$cap.log"
 		log "winrec $cap rc=$? $(head -1 "$OUT/winrec-$cap.txt")"
 	done < "$XDG_RUNTIME_DIR/winrec.txt"
 fi

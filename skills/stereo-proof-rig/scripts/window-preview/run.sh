@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 # run.sh IMAGE NAME OUTDIR [ENV=VALUE ...] [-- extra docker args] (row 1309): one rig session (session.sh) in IMAGE, as
 # uid 1000, no network, the NVIDIA card through CDI unless GPU=mesa (RENDER_NODE alone) or GPU=none (Mesa's llvmpipe; KWin then cancels every capture,
-# see login-splash.md), with `timeout` around it and the UTC start and end in OUTDIR/run.log.
+# see login-splash.md), with `timeout` around it, the UTC start and end and the row's verdict line (verdict.sh) in OUTDIR/run.log.
 # RIG is the folder mounted at /rig: session.sh, scenarios.sh, entries.py, portal-ask.py and preview-window.qml from here,
 # bin/ (what build-tools.sh builds: wpclient, fakeinput, output-frame, hide-stereo.so, refuse-shim.so, wlcount.so,
 # wp1309-shim.so; winrec) and tools/ (capture.py, kwin_script.py, kwin_windows.py from ../). DOCKER_HOST is yours to set.
@@ -28,4 +28,5 @@ timeout "${RUN_TIMEOUT:-420}" docker run --rm --name "$NAME" --pull=never --ulim
 	"$IMAGE" dbus-run-session -- bash /rig/session.sh > "$OUTDIR/docker.log" 2>&1
 rc=$?
 echo "END $(date -u --iso-8601=seconds) $NAME rc=$rc" | tee -a "$OUTDIR/run.log"
+"$(dirname "$0")/verdict.sh" "$OUTDIR" || rc=1
 exit $rc

@@ -437,3 +437,51 @@ sc_cost() {
 	done
 	log "cost: $(tr '\n' '|' < "$OUT/cost.txt")"; log "plasmashell $(alive)"; away; sleep 1
 }
+
+# ---- continuation 4 ----
+# Point 2: the compositor holds every buffer of a see-through pair's layer (c3-shim.so, C3_HOLD_FILE=/tmp/wp1309-hold) while
+# the window goes on changing: three captures of both eyes during it
+sc_hold() {
+	hover 0 0; sleep 3; cap hold-a-before 0; flatlog "hold: before"
+	touch /tmp/wp1309-hold; log "no buffer is given back"; sleep 1.5
+	cap hold-b-held 0; sleep 0.7; cap hold-c-held 0; sleep 0.7; cap hold-d-held 0; flatlog "hold: held"
+	rm -f /tmp/wp1309-hold; away; sleep 1.5; hover 0 0; sleep 3; cap hold-e-after 0; flatlog "hold: a later preview"
+	log "held back $(grep -c "release is held back" "$OUT/plasmashell.log"), told: $(grep -h "held every buffer" "$OUT/plasmashell.log" | cut -c1-200 | tr '\n' '|')"
+	log "plasmashell $(alive)"; away; sleep 1
+}
+
+# Point 4: 3D off, the preview opened, 3D on: the preview is a pair in its layer without another hover
+sc_on3d() {
+	local n t0 i
+	mode3d 0; sleep 3; hover 0 "${ENTRY:-0}"; sleep 3; cap on3d-a-off 0; flatlog "on3d: off"
+	n=$(grep -c "shows its pair in its layer" "$OUT/plasmashell.log"); t0=$(date +%s%N); mode3d 1
+	log "on3d: the mode asked for took $(( ($(date +%s%N) - t0) / 1000000 )) ms"
+	for i in $(seq 100); do [ "$(grep -c "shows its pair in its layer" "$OUT/plasmashell.log")" -gt "$n" ] && break; sleep 0.05; done
+	log "on3d: in its layer $([ "$i" -lt 100 ] && echo "after $(( ($(date +%s%N) - t0) / 1000000 )) ms from the switch's start" || echo "never in 5 s")"
+	sleep 5; cap on3d-b-on 0; flatlog "on3d: on, the preview as it was"
+	log "on3d reason: $(grep -h "one view" "$OUT/plasmashell.log" | tail -1 | cut -c1-260)"
+	away; sleep 1.5; hover 0 "${ENTRY:-0}"; sleep 3; cap on3d-c-again 0; flatlog "on3d: hovered again"
+	# the same twice more in one session
+	mode3d 0; sleep 3; away; sleep 1.5; hover 0 "${ENTRY:-0}"; sleep 3; mode3d 1; sleep 5; cap on3d-d-second 0; flatlog "on3d: a second time"
+	log "plasmashell $(alive)"; away; sleep 1
+}
+
+# Point 5: the layers' connection fails FAIL_N times in one session while previews open and close; the event files each
+# connection holds counted in /proc
+fds() { ls -l "/proc/$ps_pid/fd" 2> /dev/null | grep -c 'anon_inode:\[eventfd\]'; }
+sc_fail20() {
+	local n=${FAIL_N:-20} i
+	hover 0 0; sleep 2.5; away; sleep 1.5; log "fail20: event files before $(fds)"; wlc f00
+	for i in $(seq 1 $((n * 4))); do
+		[ "$(grep -c "the layers. read fails" "$OUT/plasmashell.log")" -ge "$n" ] && break # a failure needs an event to read
+		hover 0 $((i % 2)); sleep "$(python3 -c "print(0.3 + ($i % 7) * 0.25)")"
+		touch /tmp/wp1309-dead; sleep "$(python3 -c "print(0.05 + ($i % 3) * 0.2)")"
+		[ $((i % 2)) = 0 ] && { hover 0 $(((i + 1) % 2)); sleep 0.2; }
+		rm -f /tmp/wp1309-dead; away; sleep "$(python3 -c "print(0.2 + ($i % 4) * 0.3)")"
+		[ "$(alive)" = running ] || { log "fail20: plasmashell GONE at failure $i"; break; }
+	done
+	sleep 1; hover 0 0; sleep 3; cap fail20-after 0; flatlog "fail20: after"; away; sleep 1.5
+	log "fail20: event files after $(fds)"; wlc f20
+	log "fail20: failures $(grep -c "the layers. read fails" "$OUT/plasmashell.log") in $i rounds, made $(grep -c "connection is made" "$OUT/plasmashell.log") freed $(grep -c "connection is freed" "$OUT/plasmashell.log") last: $(grep -h "connection is freed" "$OUT/plasmashell.log" | tail -1 | grep -o 'left:.*')"
+	log "plasmashell $(alive), it answers: $(timeout 10 qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript 'print(panels().length)' 2> /dev/null | tail -1) panels"
+}

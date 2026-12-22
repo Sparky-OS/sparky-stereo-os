@@ -69,8 +69,12 @@ grep -q '^allow-interfaces=dummy0' /etc/avahi/avahi-daemon.conf || sed -i '/^\[s
 # name, whose address on Avahi's interface is 10.81.0.1, where the device listens (a static hosts-file name resolved to no
 # address in the first try)
 # ROWSET words: the same device as a model whose table row lists AV1, which no computer here encodes for a Throw
-if [ "${ROWSET:-all}" = cast ] || [ "${ROWSET:-all}" = words ]; then
-    MODEL=Chromecast; [ "${ROWSET:-all}" = words ] && MODEL="Google TV Streamer"
+# ROWSET german: that model too, in a session whose language is German
+if [ "${ROWSET:-all}" = german ]; then
+    localedef -i de_DE -f UTF-8 de_DE.UTF-8 || { echo "de_DE.UTF-8 could not be made" >> "$OUT/times.txt"; exit 6; }
+fi
+if [ "${ROWSET:-all}" = cast ] || [ "${ROWSET:-all}" = words ] || [ "${ROWSET:-all}" = german ]; then
+    MODEL=Chromecast; [ "${ROWSET:-all}" = cast ] || MODEL="Google TV Streamer"
     cat > /etc/avahi/services/cast-fixture.service <<XML
 <?xml version="1.0" standalone='no'?>
 <!DOCTYPE service-group SYSTEM "avahi-service.dtd">

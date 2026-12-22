@@ -10,6 +10,8 @@
 set -u
 OUT=${1:?out dir}
 export XDG_RUNTIME_DIR=$OUT/run HOME=$OUT/home LANG=C.UTF-8
+# ROWSET german (continuation 12): the person's language is German; KI18n reads LANGUAGE only beside a real UTF-8 locale
+[ "${ROWSET:-all}" = german ] && export LANG=de_DE.UTF-8 LANGUAGE=de
 mkdir -p "$XDG_RUNTIME_DIR" "$HOME/.config"
 printf '[Daemon]\nAutolock=false\nLockOnResume=false\n' > "$HOME/.config/kscreenlockerrc"
 chmod 700 "$XDG_RUNTIME_DIR"
@@ -65,7 +67,7 @@ KWIN_SIZE=(--width 1280 --height 720)
 if [ "${ROWSET:-all}" = overlap ]; then
     export WAYLAND_DEBUG=server
 fi
-if [ "${ROWSET:-all}" = page ] || [ "${ROWSET:-all}" = nosearch ] || [ "$ROWSET" = recovery ] || [ "$ROWSET" = noanswer ] || [ "$ROWSET" = encoder ] || [ "$ROWSET" = midencoder ]; then
+if [ "${ROWSET:-all}" = page ] || [ "${ROWSET:-all}" = nosearch ] || [ "$ROWSET" = recovery ] || [ "$ROWSET" = noanswer ] || [ "$ROWSET" = encoder ] || [ "$ROWSET" = midencoder ] || [ "$ROWSET" = german ]; then
     KWIN_SIZE=(--width 1600 --height 1000)
     export KWIN_SCREENSHOT_NO_PERMISSION_CHECKS=1
     CHECKS=1
@@ -126,11 +128,20 @@ if [ -n "${SMALL_FAILS:-}" ]; then
     FORCE+=(FAIL_OPEN_SIZE=256x144 FAIL_OPEN_EVERY=1 FAIL_OPEN_MARKER="$OUT/ctl/small-fails")
     touch "$OUT/ctl/small-fails"
 fi
+if [ "${ROWSET:-all}" = german ]; then
+    # no daemon by hand and nothing of the rig in its environment: the desktop's start gives the bus its environment, and the
+    # bus starts the installed service when its name is first asked for (the same program its systemd unit runs)
+    dbus-update-activation-environment --all
+    dbus-send --session --print-reply --dest=org.freedesktop.DBus /org/freedesktop/DBus org.freedesktop.DBus.StartServiceByName \
+        string:org.sparky.Throw uint32:0 > "$OUT/activation.txt" 2>&1
+else
 env LD_PRELOAD=$PRELOAD "${FORCE[@]}" QT_LOGGING_RULES="org.sparky.throw.debug=true;kpipewire_record_logging.debug=true" "${GDBRUN_TRACE[@]}" "${GDBRUN[@]}" "$DAEMON" >> "$OUT/throwd.log" 2>&1 &
-COPY=$!
+fi
+COPY=${!:-}
 for i in $(seq 1 150); do dbus-send --session --print-reply --dest=org.freedesktop.DBus / org.freedesktop.DBus.NameHasOwner string:org.sparky.Throw 2> /dev/null | grep -q true && break; sleep 0.2; done
 OWNER=$(dbus-send --session --print-reply --dest=org.freedesktop.DBus /org/freedesktop/DBus org.freedesktop.DBus.GetConnectionUnixProcessID \
     string:org.sparky.Throw 2> /dev/null | awk '/uint32/ {print $2}')
+[ "${ROWSET:-all}" = german ] && COPY=$OWNER
 echo "rows $ROWS, rowset ${ROWSET:-all}, encoder ${ENCODER:-libx264}, network ${NET:-start}: daemon $DAEMON (pid $COPY, owner of org.sparky.Throw: pid ${OWNER:-none}), command $CLI, KWin permission checks $([ -n "$CHECKS" ] && echo off || echo on)" > "$OUT/session.txt"
 echo "${OWNER:-}" > "$OUT/daemon.pid"
 PARENT=$(awk '{print $4}' "/proc/${OWNER:-0}/stat" 2> /dev/null)
@@ -174,7 +185,7 @@ elif [ -z "${GDB:-}" ] && kill -0 "$OWNER" 2> /dev/null; then
         echo "FAIL: the session's daemon (pid $OWNER) still ran 10 s after SIGTERM" >> "$OUT/session.txt"
         RC=1
     else
-        st=; [ "$OWNER" = "$COPY" ] && { st=0; wait "$OWNER" 2> /dev/null || st=$?; st=", exit $st"; }
+        st=; [ "$ROWSET" != german ] && [ "$OWNER" = "$COPY" ] && { st=0; wait "$OWNER" 2> /dev/null || st=$?; st=", exit $st"; }
         echo "the session's daemon (pid $OWNER) ended within 10 s of SIGTERM$st" >> "$OUT/session.txt"
     fi
 fi

@@ -202,7 +202,13 @@ The Throw page (`kcmshell6 kcm_sparkystereo_throw`, Plasma's Qt Quick style) run
 Proved by rebuilding, KPipeWire +stereo3d27 is made from the published +stereo3d20 by the build repository's `headset-stream-1034/next-source.sh` (`SOURCE=kpipewire NEXT=27`) and built by its `build.sh`: the Lean Code stages, the link gate against Debian testing, deb-multimedia and the edition's published tree, and the build record.
 Its exported symbols against +stereo3d20: none removed, nine added (`setFramePacking`, `canWriteFramePacking`, `FramePacking::isValid`, `framePacking`, and row 1309's five of `PipeWireSourceItem`; r888-0005 to r888-0019 add none), the sonames unchanged, no data member or virtual function added to a public class, so nothing built against +stereo3d20 needs a rebuild.
 Proved by rebuilding, sparky-stereo-throw 0.4.6 is built by its recipe's `build-in-container.sh` on a builder image with the recipe's build dependencies and the Lean Code stages' own (`gcc node-acorn nodejs perl python3-yaml`, which `lean/debian_prepare.py` adds), with KPipeWire +stereo3d27 offered to the link gate as a sibling (`EXTRA`) and the published 0.3.0 as its predecessor (`PREVIOUS`); its own tests pass (2 of 2, the codec plan's among them) and its `Depends` gain `libkpipewirerecord6 (>= 6.7.4-1+stereo3d27)` from the symbols file (the four symbols carry +stereo3d27, the first of the series meant for publication, so the Throw is never installed on a library whose streams end untold).
-The build makes the problems engine's journal catalogs from the `.po` files and stops on a sentence of a failed Throw that a language does not have ("... is missing from po/de/sparky-stereo-throw.po"): such a sentence enters `strings.py` together with its nine translations.
+The build makes the problems engine's journal catalogs from the `.po` files and stops on a sentence of a failed Throw that a language does not have ("... is missing from po/de/sparky-stereo-throw.po"): that tool refuses an entry with no translation, so the recipe gives it a copy of the catalogues with English where a translation is owed.
+
+A sentence enters `po/tools/strings.py` in the same change that puts it into the code, with a context that says where a person meets it and what each `%N` is; its translations follow when they come.
+The build holds this since 0.4.8: `debian/rules` runs `check-sources.py` (every sentence the C++ and the QML show is in the table, and nothing a person reads is plain English), `check-po.py` (no placeholder lost, "Throw" kept) and `make-po.py --check` (the catalogues are what the table gives), and stops at a fault.
+Translations owed do not stop it: its last line is "LANGUAGES: 124 sentences owed in 9 languages" or "LANGUAGES: complete", and the file beside the packages names each.
+`tests/words-check.sh` runs the same steps and their controls in seconds, before a build.
+A sentence that takes another as an argument takes it after a colon or as a whole sentence: "because %2" cannot be built in German, Japanese or Korean, and "it" for a device's name has no gender to agree with in five of the nine languages, so the part names the television.
 A builder image with its own source list for the edition's tree under another key name makes apt refuse both ("Conflicting values set for option Signed-By"): the recipe writes its own `file:/repo` source, so the builder image carries none.
 Staged as source closures: each `.dsc` with every file it names, the buildinfo, the changes, the build record and the successor record, with `SHA256SUMS`; against the published generations the only files that left or arrived are the debug files under `/usr/lib/debug/.build-id/`, whose names are the rebuilt binaries' new build IDs.
 Installed: `apt-get -s` of a fresh Debian testing machine with the edition's published tree lists 781 `Inst` lines and no `Remv`; on a machine with the published Throw and KPipeWire the upgrade is eight `Inst` lines (KPipeWire's six packages, its development files' companion, the Throw) and no `Remv` once the development files go with the rest.
@@ -667,6 +673,23 @@ KRdp asks for no constant rate, so the repeat timer sends one repeat after each 
   Give the source step the staged source's own `SOURCE_DATE_EPOCH`; the `.dsc` files are then the same bytes.
   A source that carries files from the rest of the tree (the Throw's Lean Code toolkit) can differ in their modification times alone: compare contents and modes there.
   **How found:** `git merge-tree` at the review; it needs no checkout and changes nothing, so run it before each hand-back.
+- **Symptom:** "106 of 106 translated" in all nine languages, `msgfmt --statistics` clean, and a person in Germany reads English for every failure of a television.
+  **Cause:** the statistics count the catalogue, and a sentence that never entered the catalogue is not there to be counted.
+  Ten rounds had put 101 sentences into the code and not into the table; the package had a source check that said so, but no part of the build ran it, and the words proof stopped at an earlier step.
+  The check was itself blind to 14 more (sentences kept in a variable, chosen by `?:` or handed to a function) and to 17 texts that were plain English and never given to KI18n.
+  **Fix:** compare the program's sentences with the table in the build, and let the proof run every step whatever the earlier ones gave.
+  Read the sources by tokens, follow a sentence to where it is written, and let the check stop at what it cannot read instead of passing over it.
+  Then start the installed service in a second language and read one refusal where a person reads it (row set `german`): a service that never sets its translation domain passes every check of the catalogue.
+  **How found:** a reviewer ran the source check by hand; the 14 and the 17 by listing what the check had read beside a plain search for quoted English in the sources.
+- **Symptom:** a German session shows English although the catalogue is installed and `LANGUAGE=de` is set.
+  **Cause:** KI18n reads `LANGUAGE` only beside a real locale; with `LANG=C.UTF-8` it stays English.
+  **Fix:** `localedef -i de_DE -f UTF-8 de_DE.UTF-8` in the container (the image needs `/usr/share/i18n`, mounted from the host by `run.sh`), then `LANG=de_DE.UTF-8 LANGUAGE=de`.
+  **How found:** the same program with both locales.
+- **Symptom:** a file the build writes beside its packages (here the list of owed translations) is in neither the `.changes` nor the `.buildinfo`; under another name it is there, and `Binary:` lists a package that does not exist.
+  **Cause:** the Lean Code stage registers every `PACKAGE_VERSION_ARCH.*` anew and drops the rest, and dpkg takes the part before the first `_` of a `NAME_VERSION_ARCH.*` file for a binary package.
+  **Fix:** `dpkg-distaddfile` with a name that has the source's own name and no architecture: `sparky-stereo-throw_VERSION.languages.json`; the recipe's `build.sh` then looks for it in both files and stops without it.
+  **How found:** reading the built `.changes` and the `Binary:` line of the `.buildinfo`, not the build's exit status, which was 0 both times.
+
 ## Not proven yet
 
 - A real television (Daniel's Sonys: the main session's run in his window); a real Cast device paused, or falling behind.

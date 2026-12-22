@@ -10,6 +10,8 @@ When the language is in the tree and the packages still lack it, read [a languag
 3. **Add the code to every list**, tests and generators together, then run each changed test red (remove one new entry in a scratch copy, the test must name it) and green.
 4. **Say what only a rebuild can fix**: `tests/translations-shipped.py` reports the language missing from the built packages until the next publication round. Do not silence it.
 
+A complete catalogue proves nothing about the program: let the build compare the sentences the sources show with the table, as `sparky-stereo-throw` does ([the trap and its fix](../../stereo-serving/references/throw-to-a-dlna-renderer.md#the-package-and-its-installed-proof)).
+
 ## Where lists hide
 
 - Tuples and sets in Python tests: `('en', 'pl', 'pt_BR', 'fr', 'de', 'ja', ...)`, `LANGS =`, `REQUIRED =`, `languages =` plus a plural-forms table keyed by language (`nplurals`).

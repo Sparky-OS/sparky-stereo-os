@@ -48,7 +48,7 @@ ln -s kpw-install "$RIG_SCRATCH/build2/kpw-install-swapred"
 dlna-rig/run.sh NAME green libx264 later all
 dlna-rig/run.sh NAME green h264_nvenc later all
 # one row set: stream, unreadable, openh264, remakefail, rotate, rotatefail, cast, sound, c4 (the fourth round's new rows), twoenc, remake,
-# resize, told, gone, codec, encoder, midencoder, screengone, words
+# resize, told, gone, codec, encoder, midencoder, screengone, words, german
 dlna-rig/run.sh NAME green libx264 start c4
 # the page's rows (the image needs the page's packages; rig-image.sh puts them in)
 dlna-rig/run.sh NAME green libopenh264 later page
@@ -72,6 +72,8 @@ RIG_GPU=amd dlna-rig/run.sh NAME green libx264 start gone
 dlna-rig/run.sh NAME green h264_nvenc start codec
 # whole sentences: a name holding "%1", the Cast plan error, the codec list, an answer's header that cannot be written
 RIG_GPU=amd dlna-rig/run.sh NAME green libx264 start words
+# the installed service started by the session bus in a German session: a refusal in German, one whose German is owed in English
+RIG_IMAGE=an-image-with-the-packages dlna-rig/run.sh NAME installed auto start german
 ```
 
 `ROWS` names the builds: `green` the ones under test, `installed` the image's own packages, and any other name a red, laid from `build2/kpw-install-NAME` and `build2/throw-usr-install-NAME` (`dlna-rig/setup.sh`).

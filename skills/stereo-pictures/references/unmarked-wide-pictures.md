@@ -128,7 +128,8 @@ The threshold 0.25 leans to pairs: 0.054 above the highest real pair, 0.008 unde
 The same verdicts came from the installed packages through `probe2.cpp` for all 297 files of the sets (the 272 above, lane 473y's `473y-34` and its copy, and 23 red-cyan pictures outside the band).
 The viewer and the thumbnails at 128, 256, 512 and 1024 agreed on every file, and no real pair, known pair or red-cyan picture found on 1.25.0 moved.
 94 files moved, each as its kind says: 74 flat pictures, 7 of the middle and 7 red-cyan pictures from pairs to flat, and 6 pair files from red-cyan to pairs.
-@@SETS@@
+1.26.2 (rows 1316 and 1318) gives every one of the 297 files the same verdict on every route, and the same decision lines, figures and block counts included, as 1.26.0 and 1.26.1 (`probe2.cpp` on the installed packages, the layer's log lines compared line by line): none of them has transparency, an orientation, or is over the allocation limit.
+The files nearest the 0.25 line are, on the pair side, the before-and-after of one retouched scene (0.235, and 0.222 as JPEG, of the hard middle; the highest real pair is at 0.196), and, on the flat side, a file manager's applications view at 3440x1440 (0.258 as JPEG, 0.292 as PNG) and the first guide drawing (0.277 as JPEG).
 
 ### Real starts on the packages (proof rig, Stereo KWin's virtual output at 1280x800)
 
@@ -141,9 +142,14 @@ The viewer and the thumbnails at 128, 256, 512 and 1024 agreed on every file, an
 | Dolphin, 3D output, on a cache 1.25.0 filled | with kio-extras +stereo3d5: as on 1.25.0, every cell; with +stereo3d6: none differs | +stereo3d5: as on 1.25.0; +stereo3d6: all five pairs differ, the left eye equals the 2D control |
 | Dolphin, the second visit of that folder (+stereo3d6) | no thumbnail made again, no line of the layer | the same |
 | Dolphin's right-click (1.26.0) | no "3D Input Format" for a drawing judged flat (Gwenview offers the list for any local picture) | "3D Input Format" offered |
-@@DOLPHINROWS@@
+| Dolphin's right-click (1.26.1 and 1.26.2, each with its Dolphin) | "3D Input Format" offered, "Automatic" checked, "Swap left and right eyes" greyed; "Side by side, left eye first" makes its thumbnail a pair (1642 pixels differ between the eyes in its cell), "Not 3D" and "Automatic" make it flat again (0); a 4:3 photograph beside it has no entry | "3D Input Format" offered |
+| Dolphin, a drawing and a real pair (bark) selected together, "Swap left and right eyes" chosen | 1.26.1: the drawing keeps a swap and is cut in two; 1.26.2: no entry in the store, its thumbnail flat | both: the swap is kept; 1.26.2: its left eye afterwards equals its right eye before, to the pixel |
+| Dolphin, 3D output, on a cache 1.26.0 filled, then 1.26.2 | the ten drawings and the eight drawn files on a transparent background flat; the two of black ink moved from a pair to flat | the five pairs stay pairs (254 to 1046 pixels differ in each cell) |
 | Dolphin's folder preview, on a cache 1.25.0 filled | kio-extras +stereo3d6: the folder's icon shows four near-square cut drawings until the folder is entered; since +stereo3d7: the whole drawings before it is entered | |
-@@TURNEDROW@@
+| Turned files on 1.26.2: the real pair and the drawing stored 1600x4000 and shown 4000x1600 as JPEG, JPEG XL, HEIC and AVIF | flat and upright, in Dolphin (all four) and Gwenview (JPEG and JPEG XL run) | a pair in both programs in all four formats, the eyes the same (Gwenview's left eyes differ by at most 0.4 of 255 on average from the JPEG's, by 7.4 from its right eye); Dolphin offers "3D Input Format" |
+| A pair stored 4000x1600 and shown 1600x4000 (1.26.2) | | flat in both programs, no "3D Input Format" in Dolphin |
+| A pair stored mirrored, shown right by orientation 2 (1.26.2) | | a pair in both programs, its eyes in Gwenview those of the pair that is not mirrored |
+| A drawing marked past the first MiB: `sTER` in a PNG, a JPS descriptor in a `.jpg` (1.26.2) | shown as the pair its mark says, in Dolphin | |
 | Showfoto, digiKam's preview, Koko, KolourPaint, KPhotoAlbum's viewer (1.26.0, 3D output) | eyes equal | eyes differ inside the picture |
 
 Each row ran in the [proof rig](../../stereo-proof-rig/SKILL.md) with the packages installed; the 3D grid needs the output in its 3D mode first ([the runner's `kd` step](../scripts/correction-save/case.sh)).
@@ -176,6 +182,20 @@ Qt's allocation limit stops the whole decode, and the limit is set for the whole
 In a fresh process it is Qt's default, 256 MB in Qt 6.11 (measured; `QT_IMAGEIO_MAXALLOC` changes it), about 67 million pixels at 4 bytes a pixel.
 KIO's image thumbnailer sets its own after the layer's first call, the larger of 64 MiB and a third of the available physical memory (kio-extras 26.08.3, `thumbnail/imagecreator.cpp`, `maximumThumbnailRam()`), so the next pictures in that worker meet it; Gwenview sets 2000 MB at its start (26.04.0, `app/mainwindow.cpp`).
 Since 1.26.2 a thumbnail of a picture over the limit is read again scaled where its reader can, so its halves are still asked ([the rule](#the-rule-as-built)); the scaled read of a JPEG takes about a third of the whole decode's time and an eighth of its peak memory ([measured for row 1318](#the-sample-always-from-a-scaled-decode-measured-not-switched)).
+
+### What a change of the selection costs in Dolphin
+
+The longest time the window's thread was away from its event loop within 2.5 s of the act, medians in ms, eight selections and five right-clicks per cell (proof rig, one run per cell, builds alternated, a station with other work running, row 1316, 2026-12-22):
+
+| Case | Act | +stereo3d10 (1.26.0) | +stereo3d11 (1.26.1) | +stereo3d12 (1.26.2) |
+|---|---|---|---|---|
+| one 12000x4000 PNG, no choice kept | select it | 12.6 | 3.0 | 4.8 |
+| the same PNG with a kept packing | select it | 616 | 1265 | 4.6 |
+| 2000 pictures inside the band | select all | 92 | 360 | 84 |
+| 2000 pictures inside the band | right-click, the first left out | 66 | 296 | 331 |
+
+The whole decode at a selection was met only for a file with a kept packing, where the menu says the size of its views, and +stereo3d10 had it too.
+What +stereo3d11 added was a header read per selected file; +stereo3d12 makes those reads when the context menu opens, so a right-click on 2000 selected pictures waits about 0.3 s there.
 
 ### Which readers scale under the limit
 
@@ -239,7 +259,7 @@ For one thumbnail of a 12000x4000 JPEG the scaled decode took 40.9 to 55.2 ms an
 - **Cause:** transparency was drawn over black before the comparison, so black ink over a black ground left no edge in either half: too little to compare, a doubt, a pair.
   Light, blue and dark grey ink over black kept their edges, which is why only pure black ink showed it.
 - **Fix (1.26.2):** transparency is drawn over mid grey (128, 128, 128): black and white ink both keep their edges (the layer's tests draw both at 1x and 3x), and a transparent area still gets one colour in both branches.
-  @@ALPHA@@
+  No verdict of the 297 files of the sets moved with it (they have no transparency); the eight drawn files of the review are flat on 1.26.2's packages in `load()` and in the thumbnails at 128 to 1024 (`probe2.cpp`), and in Dolphin's grid on a 3D output over a cache 1.26.0 filled, where the two of black ink went from a pair to flat.
 - **How found:** the review of row 1311's third continuation drew 48 files at 960x300, 1920x720 and 2400x800: pure black ink on transparency gave "too little to compare" in all 12, every other ink or ground "flat" in all 36; then the rig row of eight of them on 1.26.0's packages (two cut, six flat), and the layer's new test rows (`inkOnTransparency`), red on 1.26.0.
 
 ### One verdict bought with the wrong shape
@@ -262,6 +282,13 @@ For one thumbnail of a 12000x4000 JPEG the scaled decode took 40.9 to 55.2 ms an
   A video shown as a pair counts for no picture beside it.
 - **How found:** a second reading; no row had two files.
   Every row of a per-file menu has a twin with two files of different kinds.
+
+### A kept swap makes a colour-confused pair flat (open)
+- **Symptom:** a real unmarked pair the colour test takes for red-cyan (`pov-popped`) is a pair; the person chooses "Swap left and right eyes" for it, and its thumbnail turns flat instead of swapped (1.26.0's rule, met on 1.26.1 and 1.26.2).
+- **Cause:** a file with a choice is never asked its halves, so nothing stands before the colour test any more, and it takes the pair as an anaglyph ([its place in the order](#the-rule-as-built)).
+- **Fix:** none yet: asking the halves would test a file that has the person's choice, which the settled rule forbids; the decision is open.
+  By the rule, "Side by side, right eye first" is a kept packing and returns before the pixels (read, not run for this file).
+- **How found:** the first rig row of two selected files used that pair; the row now uses a pair the colour test leaves alone.
 
 ### A mark looked for in a fixed number of bytes
 - **Symptom:** a marked file is judged by its shape, or offered a packing by its shape, when something large stands before its mark: a JPS whose `_JPSJPS_` descriptor follows 1.1 MiB of other segments is flat on 1.26.1 for a drawing's pixels, and gets the by-shape menu.
@@ -315,3 +342,9 @@ For one thumbnail of a 12000x4000 JPEG the scaled decode took 40.9 to 55.2 ms an
 - **Fix:** none in the rule: every doubt stays a pair (row 1311's brief), and the threshold of 12 blocks is what keeps a blank half from deciding.
   The person's "Not 3D" for the file corrects it, and since Dolphin +stereo3d12 the "3D Input Format" menu is offered on every unmarked picture inside the band, flat or not, so the correction is reachable from the file manager too ([where the person corrects it](#the-rule-as-built)).
 - **How found:** the block counts in the generator's rows (0 and 9 against 0; 128 and 128 for the noise at 3840x1080).
+
+### A routing table run on the wrong tree
+- **Symptom:** a report says "157 symptoms, 0 differ" for a new row of the task table, while the row moves six rankings.
+- **Cause:** row 1318's first table was run on the finder's recorded checkout of November, which does not hold the new row, so it said nothing about it.
+- **Fix:** run `sparky-stereo-skills find --all --limit 3` for each symptom on main and on the changed tree (`git archive` copies) and list every ranking that differs; after the row was narrowed, 3 of 157 differ and one changes its order, a picture symptom that gains its expected first place.
+- **How found:** a second reading ran the symptoms on both trees.

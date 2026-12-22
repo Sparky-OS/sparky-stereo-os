@@ -43,7 +43,9 @@ Every line below says whether it was read in the source, proved by a test or a s
 
 - The protocol's own text: "Invalid or unsupported properties fail the stream and create no output. The compositor must not silently substitute a mono view, a different pixel size or a different refresh", and "A client requiring these properties must not fall back to an older request when version 7 is unavailable. Closing the stream removes the output".
 - KWin names the output `Virtual-` plus the name, puts the description in its model, sets `networked`, checks that the mode it made has the asked size and refresh, and answers `failed` with "Virtual panel configuration could not be applied" otherwise (`ScreencastManager::streamVirtualPanel`).
-- The output lives as long as the client's stream object: a daemon that loses its Wayland connection loses the output, which is the removal a Throw's end needs.
+- The output lives as long as the client's stream object or the connection that owns it.
+  Proved in [the recovery tests](throw-to-a-dlna-renderer.md#traps), a fatal dispatch can leave the socket and screen alive. Tell every affected Throw, disconnect and reconnect on the next request.
+  Read in the shared daemon, one registry survives between Throws and the screen creation deadline includes the first sync.
 - `zkde_screencast` is a restricted interface: a client gets it only when its desktop file lists it (`X-KDE-Wayland-Interfaces`), as KRdp's does.
 - For a Cast device: the device's name in `name` (the `id` of its DNS-SD record, so a returning device is the same output and its saved placement comes back), its friendly name in `description`, the device table's mode, scale 1, millimetres 0, headset 0.
 
@@ -205,7 +207,29 @@ The rows (lane script `scripts/b/run-loopback.sh`; 31, and 32 with the installed
 The stream's side by side frame (the last frame of the device's capture, through `ffmpeg -sseof`) is kept marked: `mark_pns.py` of skill stereo-proof-rig writes PNG's `sTER` (mode 1, left eye first) and reads it back; the 2D frame stays a plain PNG; no red-cyan copy is made.
 Red: the same session with no Throw (the published set and KWin +66 only) fails every row, the rows of an absence included, since each also measures its presence (the device listed, the screen made, the setup interface asked); the daemon without B11's two methods on the bus fails the read side, volume and device page rows only (C2, C3, I1 to I4, V1, V2).
 
+## Cast buffering
+
+Read in the shared writer since 0.4.2, the 1 MiB sample budget triggers a flush for non-TS containers.
+This changes where Matroska clusters or MP4 fragments can end compared with 0.3.0.
+With a long interval between key frames a muxer can retain enough samples that the next write releases more than the remaining space in the 4 MiB socket budget.
+Keep the flush to bound that pending output.
+Proved on loopback, both formats decode through a refusal and a skipped P frame.
+A real Cast receiver's buffering and playback with the new boundaries remain unproved.
+
 ## Traps
+
+- **Symptom:** Proved in A2 on the shared server, idle connections could evict a working reader.
+  **Cause:** Read in the old admission loop, it chose the oldest connection even when active.
+  **Fix:** Proved in A2, keep the active GET when admitting idle sockets. Proved on loopback, release it before answering a replacement GET.
+  **How found:** Proved by the receiving kernel's socket states in [the server tests](../scripts/dlna-hostile-rig/README.md#checking-the-queue-and-the-page). C1 checks the unmarked Cast stream separately.
+- **Symptom:** Proved on the shared writer, refusing an oversized output could advance the muxer without sending its bytes.
+  **Cause:** Read in the writer, one input can release an entire cluster or fragment.
+  **Fix:** Read in `Muxer::maxWriteSize`, reserve pending samples, the delayed audio block and container overhead. Flush explicitly at a 1 MiB sample budget.
+  **How found:** Proved by checking the writer clock across a refusal and decoding H.264 in Matroska and HEVC in fragmented MP4 on loopback.
+- **Symptom:** Proved in a keyboard test, the expected daemon could miss a Throw.
+  **Cause:** Proved in a reproduction, a CLI query during restart activated a second daemon.
+  **Fix:** Proved in Q9a, wait for the intended PID to own the bus name before asking for devices.
+  **How found:** Proved by comparing the bus activation and daemon logs.
 
 - **Symptom (history, fixed in +stereo3d66):** a network output made by the v7 request without the split-eye flag offered no 3D formats and no eye swap in Display Settings, and its stream was one view.
   **Cause:** `BackendOutput::initializeVirtualOutput` gave such an output one 2D mode, `otherStereoFormats` false and no `VirtualStereo` capability (the capability, and the swap, were only on real DRM outputs, `drm_output.cpp`); `OutputScreenCastSource` drew each eye only for a split-eye display; `OutputConfigurationStore` took `otherStereoFormats` from the split-eye flag for every virtual output with an initial mode.

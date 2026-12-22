@@ -89,7 +89,7 @@ The scripts are in the proof rig's [`scripts/window-preview/`](../../stereo-proo
    Each eye's box is found on its own: the tooltip itself sits at KWin's popped level for a tooltip (4 px between the eyes here, the same before and after the fix), and the content is measured inside each eye's box.
 6. **The checks of a row:** `area.py ROW CAPTURE` (pixels that differ between the eyes outside and inside a 3D region), `outframe.py ROW` (the 2D output's own picture), `pwformats.py ROW...` (each stream's size, views, mode and format), `declcheck.py ROW` (every `kde_stereo_content_manager_v1.create` tied to its surface: only on subsurfaces, at most one each, none on a window), `edgecheck.py ROW CAPTURE SCALE` (per eye, the picture's size and place in device pixels against the logged hole, the edge columns, no wallpaper colour around it, both eyes compared; the tooltip's frame from KWin's window list, because at 100 % the panel has the tooltip's colour, and the shadow told from a picture's own dark grey by how exactly it is the background scaled), `burst.py` (the frames around a change: none shows the wallpaper through an opaque tooltip; KWin fades a tooltip in and out, and the wallpaper seen while the whole tooltip's band is off its steady colour is the fade, counted apart; `PICTURES` says how much of it lies inside the pictures), `shadowring.py` (the shadow's rows under each preview against a stock row), `cmprows.py A B` (differing pixels of every capture two rows share).
 
-What the rows gave on the NVIDIA card, 20 December 2026, the package rows again on 22 December with the same verdicts (KWin +stereo3d82, KPipeWire +stereo3d23 as the base, the fixed library and applet given to plasmashell, then the packages):
+What the rows gave on the NVIDIA card, 20 December 2026, every fixed row again on 22 December on the packages as installed, with the same verdicts (KWin +stereo3d82, KPipeWire +stereo3d23 as the base, the fixed library and applet given to plasmashell, then the packages):
 
 | Row | Base or round 1 | Fixed |
 | --- | --- | --- |
@@ -172,6 +172,7 @@ What the rows gave on the NVIDIA card, 20 December 2026, the package rows again 
     **Cause:** the tooltip is translucent: its background blends what lies behind it, and test windows lay behind it.
     **Fix:** `TOPROW=1` puts every test window in one row at the top, away from the tooltip, so only the wallpaper lies behind it.
     **How found:** the background colour sampled beside the preview, pink over the magenta wallpaper.
+    The `big` row meets it too: `analyze.py` says `unclear`, because the 1920x1080 window's own texture shows through the tooltip around its preview; compare the picture's box between the eyes instead (from the green bar's corner in each eye: 0 pixels differ).
 15. **Symptom:** the library exports new `std::` template symbols (`std::__future_base`, `std::deque`) that are not in the symbols file.
     **Cause:** `QThread::create` goes through `std::async` and `std::future`, and a `std::deque` of jobs; their instantiations are weak symbols the library exports.
     **Fix:** a `QThread` subclass that runs one function, and a `QList` for the jobs.

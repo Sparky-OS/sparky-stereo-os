@@ -12,8 +12,16 @@
 # Usage: readback.py CAPTURE.pcap PORT OUT_DIR [--expect-sei TYPE:CONTENT | --expect-last-sei TYPE:CONTENT | --expect-no-sei]
 #        [--fps N] [--min-seconds N] [--switch-at T:to3d|T:to2d] [--size WxH] [--sound ac3-6|aac-2] [--from T]
 #        (--from T: only the pictures that arrived from Unix time T on are judged; needs a capture)
+#        [--remakes THROWD_LOG]
 #        readback.py --ts FILE.ts [same expectations]        (a transport stream file, no capture: no arrival times)
+#        readback.py --pictures PICTURES.jsonl --remakes THROWD_LOG        (the pace alone, judged again from a kept run)
+# --remakes: with NVENC, KPipeWire makes its encoder again once in a stream, when the card's conversion is ready ("The card's
+# conversion is settled - remaking the encoder" in the daemon's log), and no picture leaves until the new one gives its first
+# (92 to 405 ms measured, longer under load). That one step is reported by its name and may take up to 1 s; every other step
+# stays under 250 ms, and a second remake in one stream is a fault. Without a capture there is no clock to put a step against
+# the log, so --ts takes no --remakes.
 # Prints one line per check and a verdict line; exits 0 only when every check passes.
+import datetime
 import json
 import os
 import struct
@@ -448,6 +456,7 @@ def read_ts(body, at=None, from_t=None):
                     sps = {'parse_error': str(e)}
         units.append({'pts': pts, 'idr': 5 in types, 'nal_types': types, 'frame_packing': fp, 't': arrived})
     result['sps'] = sps
+    result['_first'] = next((u['t'] for u in units if u['t'] is not None), None)
     if from_t is not None:
         # judged from a moment on (--from): the pictures that arrived before it are counted apart
         result['pictures_before_from'] = sum(1 for u in units if u['t'] is not None and u['t'] < from_t)
@@ -483,6 +492,55 @@ def read_ts(body, at=None, from_t=None):
     idrs = [u for u in units if u['idr']]
     result['last_idr_frame_packing'] = idrs[-1]['frame_packing'] if idrs else []
     return result
+
+
+# ---------------------------------------------------------------- pace
+REMAKE, REMADE = "The card's conversion is settled - remaking the encoder", ' is encoded by '
+
+
+def remakes(path, first, last):
+    """[(start, end)] of the encoder's remakes that began in the stream (Unix seconds): from KPipeWire's line to the daemon's next
+    line that names the encoder in use, or None where no such line follows"""
+    lines = []
+    with open(path, encoding='utf-8', errors='replace') as f:
+        for line in f:
+            stamp, _, words = line.partition(' ')
+            if REMAKE in words or REMADE in words:
+                try:
+                    at = datetime.datetime.fromisoformat(stamp.replace('Z', '+00:00')).timestamp()
+                except ValueError:
+                    fail(f'{path}: a line of the remake without a time: {line.strip()[:120]}')
+                lines.append((at, REMAKE in words))
+    found = [(t, next((u for u, again in lines[i + 1:] if not again), None)) for i, (t, again) in enumerate(lines) if again]
+    return [(a, b) for a, b in found if first <= a <= last]
+
+
+def pace(units, log, first=None):
+    """(name, holds, detail) of the checks of the steps between two pictures (PTS). log: the daemon's log, or None. first: when
+    the stream's first picture arrived, where units begins later"""
+    steps = [(((b['pts'] - a['pts']) & ((1 << 33) - 1)) / 90, a, b) for a, b in zip(units, units[1:]) if a['pts'] is not None and b['pts'] is not None]
+    if not steps:
+        return [('there are steps between pictures', False, 'none')]
+    out = []
+    if log:
+        timed = [u['t'] for u in units if u['t'] is not None]
+        if not timed:
+            return [('the pictures have times to put against the log', False, 'none')]
+        made = remakes(log, first if first is not None else timed[0], timed[-1])
+        out.append(('the encoder is remade at most once in the stream', len(made) <= 1, f'{len(made)} time(s)'))
+        for start, end in made[:1]:
+            at = [s for s in steps if s[0] >= 250 and s[2]['t'] is not None and start < s[2]['t'] <= (start if end is None else end) + 0.1]
+            if at:
+                step = max(at, key=lambda s: s[0])
+                steps.remove(step)
+                out.append((f"the encoder's one remake: {step[0]:.0f} ms, under 1000 ms", step[0] < 1000,
+                            f"the step ends {(step[2]['t'] - start) * 1000:.0f} ms after the remake began"
+                            + (f", {(step[2]['t'] - end) * 1000:.0f} ms after the encoder was named again" if end is not None else '')))
+            else:
+                out.append(("the encoder's one remake made no step of 250 ms", True, ''))
+    longest = max(s[0] for s in steps)
+    out.append((f"the longest {'other ' if any('one remake: ' in o[0] for o in out) else ''}step between two pictures (PTS) is under 250 ms", longest < 250, f'{longest:.1f} ms'))
+    return out
 
 
 # ---------------------------------------------------------------- checks
@@ -530,6 +588,11 @@ def main():
         i = args.index('--from')
         from_t = float(args[i + 1])
         del args[i:i + 2]
+    log = None
+    if '--remakes' in args:
+        i = args.index('--remakes')
+        log = args[i + 1]
+        del args[i:i + 2]
     want_sound = None
     if '--sound' in args:
         i = args.index('--sound')
@@ -542,7 +605,19 @@ def main():
         checks.append(ok)
         print(f"{'PASS' if ok else 'FAIL'} {name}{': ' + detail if detail else ''}")
 
+    if args and args[0] == '--pictures':
+        if len(args) != 2 or not log:
+            fail('usage: readback.py --pictures PICTURES.jsonl --remakes THROWD_LOG')
+        with open(args[1], encoding='utf-8') as f:
+            units = [json.loads(line) for line in f]
+        print(f'input: {len(units)} pictures of {args[1]}, the log {log}')
+        for result in pace(units, log):
+            check(*result)
+        print(f"VERDICT: {'PASS' if all(checks) else 'FAIL'} ({sum(checks)} of {len(checks)} checks)")
+        sys.exit(0 if all(checks) else 1)
     if args and args[0] == '--ts':
+        if log:
+            fail('--remakes needs a capture: a transport stream file has no arrival times')
         with open(args[1], 'rb') as f:
             body = f.read()
         out_dir = None
@@ -585,6 +660,7 @@ def main():
         print(f"body: {len(body)} bytes")
     r = read_ts(body, at, from_t)
     units = r.pop('_units', [])
+    first = r.pop('_first', None)
     if out_dir:
         with open(os.path.join(out_dir, 'transport-stream.json'), 'w') as f:
             json.dump(r, f, indent=1)
@@ -605,8 +681,8 @@ def main():
         print('frame steps from the PTS (ms): ' + json.dumps(r.get('pts_step_ms')) + '; from the arrival times (ms): '
               + json.dumps(r.get('arrival_step_ms')))
         if fps is not None:
-            gap = (r.get('pts_delta_min_max_ticks') or [0, 10 ** 9])[1] / 90000
-            check('the longest step between two pictures (PTS) is under 250 ms', gap < 0.25, f"{gap * 1000:.1f} ms")
+            for result in pace(units, log, first):
+                check(*result)
             # reported as measured (continuation 2, step 7)
             got = r.get('frames_per_second')
             print(f"frame rate asked: {fps:g} a second; measured mean {got} a second over {r.get('pts_span_seconds')} s")

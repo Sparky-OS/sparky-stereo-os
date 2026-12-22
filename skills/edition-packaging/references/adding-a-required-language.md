@@ -10,7 +10,7 @@ When the language is in the tree and the packages still lack it, read [a languag
 3. **Add the code to every list**, tests and generators together, then run each changed test red (remove one new entry in a scratch copy, the test must name it) and green.
 4. **Say what only a rebuild can fix**: `tests/translations-shipped.py` reports the language missing from the built packages until the next publication round. Do not silence it.
 
-A complete catalogue proves nothing about the program: let the build compare the sentences the sources show with the table, as `sparky-stereo-throw` does ([the trap and its fix](../../stereo-serving/references/throw-to-a-dlna-renderer.md#the-package-and-its-installed-proof)).
+A complete catalogue proves nothing about the program: let the build compare the sentences the sources show with the table, stop at every call or plain text it does not know, and say beside its count what it does not count, as `sparky-stereo-throw` does ([the trap and its fix](../../stereo-serving/references/throw-to-a-dlna-renderer.md#the-package-and-its-installed-proof)).
 
 ## Where lists hide
 

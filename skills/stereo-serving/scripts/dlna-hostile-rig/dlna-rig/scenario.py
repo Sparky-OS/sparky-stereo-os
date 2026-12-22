@@ -45,12 +45,13 @@ network namespace of their own (tv.sh), so every address below is a different ho
       state, the device's data and the page; N1 (ROWSET words) a name holding "%1"; V1..V3 the Cast plan's refusal and the
       codec list's sentence; W5 a header write that fails is not told as our refusal
   Continuation 12: DE1..DE6 (ROWSET german) the installed service in a German session: a translated refusal is told in German,
-      one whose translation is owed in English
+      one whose translation is owed in English (which of the two is read from the installed catalogue)
 
 Usage: scenario.py OUT_DIR CLI red|green|nomark|red2|red3|swapred
        (env ENCODER, NET, ROWSET all|n0|stream|unreadable|openh264|remakefail|rotate|rotatefail|encoder|german|midencoder|screengone|words|cast|sound|c3|c4|page|nosearch, RIG_COMMIT)
 """
 import calendar
+import gettext
 import json
 import os
 import re
@@ -243,11 +244,13 @@ def readback(name, port, *expect):
             f.write('no stream port: the daemon never asked the renderer to play a stream\nVERDICT: FAIL (nothing was fetched)\n')
         return False
     time.sleep(2)
+    if '--fps' in expect:
+        expect += ('--remakes', os.path.join(OUT, 'throwd.log'))  # the one long step a stream may have is named by the daemon's log
     rc, out, err = run('python3', '-I', '/scripts/readback.py', os.path.join(OUT, 'pc0.pcap'), str(port), os.path.join(ROWS_DIR, name), *expect,
                        timeout=180)
     with open(path, 'w') as f:
         f.write(out + err)
-    log(f'readback {name} (port {port}): rc {rc}; ' + ' | '.join(l for l in out.splitlines() if l.startswith(('FAIL', 'VERDICT', 'switch'))))
+    log(f'readback {name} (port {port}): rc {rc}; ' + ' | '.join(l for l in out.splitlines() if l.startswith(('FAIL', 'VERDICT', 'switch')) or 'one remake: ' in l))
     return rc == 0
 
 
@@ -1316,11 +1319,21 @@ def words_rows():
     stop(ID[key])
 
 
+def installed_words(language, context, sentence, *values):
+    """(the sentence as the installed catalogue gives it with its values, whether it has a translation there)"""
+    path = f'/usr/share/locale/{language}/LC_MESSAGES/sparky-stereo-throw.mo'
+    with open(path, 'rb') as f:
+        words = gettext.GNUTranslations(f).pgettext(context, sentence)
+    whole = re.sub(r'%(\d)', lambda m: values[int(m[1]) - 1], words)
+    return whole, words != sentence
+
+
 def german_rows():
     """ROWSET german (continuation 12): the installed service, started by the session bus in a session whose language is German
     (LANG=de_DE.UTF-8, LANGUAGE=de). A Cast device kept with AV1, which no computer encodes for a Throw: the refusal is German
-    where a person reads it (the notification, the command's output, the settings page). A television kept with HEVC: its
-    sentence has no translation yet (or has one: then DE4 and DE6 name the owed one and fail, which is their end)."""
+    where a person reads it (the notification, the command's output, the settings page). A television kept with HEVC: what is
+    expected is read from the installed catalogue, German where the sentence has a translation and English only where it has
+    none, and the row says which; so an English sentence shown for an entry that has its German is red."""
     start = now()
     pid = daemon_pid()
     env = dict(e.split(b'=', 1) for e in open(f'/proc/{pid}/environ', 'rb').read().split(b'\0') if b'=' in e)
@@ -1349,17 +1362,20 @@ def german_rows():
     said = wait_for(lambda: [n for n in told() if german in n['body']], 10)
     row('DE3', 'the notification says the same sentence', True, bool(said), start, json.dumps(told(), ensure_ascii=False))
     start = now()
-    english = ('The Throw to Fixture chosen-codec cannot start as chosen: a television is thrown to in H.264 only, not in HEVC. '
-               'Open Details and select Use H.264.')
+    due, translated = installed_words('de', "@info a Throw cannot start as chosen; %1 the television's name, %2 a codec",
+                                      'The Throw to %1 cannot start as chosen: a television is thrown to in H.264 only, not in %2. Open Details and select '
+                                      'Use H.264.', 'Fixture chosen-codec', 'HEVC')
+    which = 'the German of the installed catalogue' if translated else 'English, since the installed catalogue has no German for it'
+    log(f'DE4 and DE6 expect {which}: {due}')
     tv = wait_for(lambda: devices().get(ID['chosen-codec']), 40)
     rc, words = throw(ID['chosen-codec'], 20)
-    row('DE4', 'the Throw to a television kept with HEVC: its sentence, whose German is owed, is told in English', (True, True, True),
-        (bool(tv), rc != 0, english in words), start, words)
+    row('DE4', 'the Throw to a television kept with HEVC is refused, and its sentence is told as the catalogue has it: ' + which, (True, True, True),
+        (bool(tv), rc != 0, due in words), start, words)
     page = Page()
     start = now()
     shown = page.wait_text(german, 30)
     row('DE5', 'the settings page shows the German sentence on the line of the Cast device', True, shown, start, page.capture('DE5-german') or '')
-    row('DE6', "the page shows the television's sentence in English", True, page.has(english), start)
+    row('DE6', "the page shows the television's sentence as the catalogue has it: " + which, True, page.has(due), start)
     page.close()
 
 

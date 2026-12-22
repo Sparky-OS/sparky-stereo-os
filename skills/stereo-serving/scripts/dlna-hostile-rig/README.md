@@ -72,9 +72,17 @@ RIG_GPU=amd dlna-rig/run.sh NAME green libx264 start gone
 dlna-rig/run.sh NAME green h264_nvenc start codec
 # whole sentences: a name holding "%1", the Cast plan error, the codec list, an answer's header that cannot be written
 RIG_GPU=amd dlna-rig/run.sh NAME green libx264 start words
-# the installed service started by the session bus in a German session: a refusal in German, one whose German is owed in English
+# the installed service started by the session bus in a German session: a refusal in German, and one told as the installed catalogue has it
 RIG_IMAGE=an-image-with-the-packages dlna-rig/run.sh NAME installed auto start german
 ```
+
+DE4 and DE6 take the sentence they expect from the installed catalogue: its German where the entry has one, the English only where it has none, and each row says which it compared.
+They stay green when the translations enter, and turn red when English is shown for an entry that has its German.
+Their red: an image whose `/usr/share/locale/de` has the entry's German and whose `/usr/local/share/locale/de`, which KI18n finds first, has the catalogue without it.
+
+Every row that judges the pace reads `throwd.log` too (`readback.py --remakes`): with NVENC the encoder is remade once in a stream, when the card's conversion is ready.
+A step of 250 ms or more that ends between the line "remaking the encoder" and 100 ms after the line that names the encoder again is reported as "the encoder's one remake: N ms" and may take up to 1000 ms; every other step stays under 250 ms, and a second remake in one stream fails.
+A kept run is judged again without a card: `readback.py --pictures rows/S1/pictures.jsonl --remakes throwd.log`; take the remake's line out of a copy of the log and a long step fails.
 
 `ROWS` names the builds: `green` the ones under test, `installed` the image's own packages, and any other name a red, laid from `build2/kpw-install-NAME` and `build2/throw-usr-install-NAME` (`dlna-rig/setup.sh`).
 Run every new row red first, on the build without the change, and keep the failing output; a row that cannot fail on the fault it targets proves nothing.

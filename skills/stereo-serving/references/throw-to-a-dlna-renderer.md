@@ -59,7 +59,7 @@ Every line says whether it was read in a source, proved in the container, or is 
    Proved in P6 and P7, count a local refusal to answer HEAD or a bad request too. A new valid GET starts a fresh watch.
    Proved in W1–W4, distinguish a failed send, output too large for the available buffer, and failure to prepare the stream. Warn immediately, discard the damaged reader and wait up to eight seconds for a new GET. A fresh reader starts with its own muxer.
    Read in the daemon, the eight-second end condition applies to DLNA. Cast keeps its own end conditions.
-6. **Drive the set** (proved, E1 to E9, G1): `Stop`, where only fault 701 of this first Stop is ignored; `SetAVTransportURI` with a DIDL-Lite `object.item.videoItem` titled "Desktop of <computer name>", its `res protocolInfo` `http-get:*:<spelling>:<the same flags>`; `Play` with `Speed` 1; `GetTransportInfo` every 2 s.
+6. **Drive the set** (proved, E1 to E9, G1): `Stop`, where only fault 701 of this first Stop is ignored; `SetAVTransportURI` with a DIDL-Lite `object.item.videoItem` titled "Desktop of <computer name>" (a sentence of the table since 0.4.9, since a television shows it), its `res protocolInfo` `http-get:*:<spelling>:<the same flags>`; `Play` with `Speed` 1; `GetTransportInfo` every 2 s.
    `STOPPED` or `NO_MEDIA_PRESENT` not asked by the daemon: "<device> closed the Throw."; three unanswered polls in a row: "<device> no longer answers."; each fault with the set's own `errorDescription` and `errorCode`; a request that cannot be sent is "could not be reached", never "refused"; one that never left this computer is "This computer did not send its request to <device>, because …", never "did not answer".
    A choice the set cannot take is told whole, with the set's name and what to do (K9, K10, E9): "The Throw to <device> cannot start as chosen: 3840x2160@30 is not a mode <device> takes in H.264. Choose another mode on its page."
    Proved in N1, a name read from the network is never a format string: a set named "TV %1 %2 100%" is told by its own name, all values given to one substitution (`QString::arg` with several strings), never a chain of `.arg()` calls.
@@ -205,9 +205,16 @@ Proved by rebuilding, sparky-stereo-throw 0.4.6 is built by its recipe's `build-
 The build makes the problems engine's journal catalogs from the `.po` files and stops on a sentence of a failed Throw that a language does not have ("... is missing from po/de/sparky-stereo-throw.po"): that tool refuses an entry with no translation, so the recipe gives it a copy of the catalogues with English where a translation is owed.
 
 A sentence enters `po/tools/strings.py` in the same change that puts it into the code, with a context that says where a person meets it and what each `%N` is; its translations follow when they come.
-The build holds this since 0.4.8: `debian/rules` runs `check-sources.py` (every sentence the C++ and the QML show is in the table, and nothing a person reads is plain English), `check-po.py` (no placeholder lost, "Throw" kept) and `make-po.py --check` (the catalogues are what the table gives), and stops at a fault.
-Translations owed do not stop it: its last line is "LANGUAGES: 124 sentences owed in 9 languages" or "LANGUAGES: complete", and the file beside the packages names each.
-`tests/words-check.sh` runs the same steps and their controls in seconds, before a build.
+The build holds this since 0.4.8, and since 0.4.9 for the whole family of calls: `debian/rules` runs three checks and stops at a fault.
+`check-sources.py` reads every KI18n call that has a context, plural forms with both their sentences, and compares them with the table both ways: a sentence the table lacks and a table entry no source shows are both faults.
+It stops, naming it, at a call without a context, at any other name of a translation family (`tr`, `qsTranslate`, `QT_TR_NOOP`, gettext's), at what it cannot follow to a literal, and at plain words: a literal of two or more words anywhere, one word in a place it knows to be shown, unless `po/tools/not-sentences.txt` lists it with a reason.
+It does not see one word kept first in a variable it has no name for, the log, words made by another library or machine (D-Bus, FFmpeg, PipeWire, Qt, a television's own answer, the Cast channel's codes), the words of `data/devices.json`, or the descriptions of the unit and the package; its header is that list, and a new blind spot goes there the day it is found.
+`check-po.py` stops at a placeholder lost, doubled or not in the English (`%10` for `%1`), at a plural with the wrong number of forms and at "Throw" translated away.
+`make-po.py --check` stops when the catalogues, or the translated keys of the notification, desktop and settings-page files, are not what the table gives.
+Translations owed do not stop it: its last line is "LANGUAGES: 130 sentences owed in 9 languages" (0.4.9) or "LANGUAGES: complete", and the file beside the packages names each.
+A translation equal to its English counts as owed unless the table marks the entry as the same, with its reason.
+A count of owed translations says what it does not count: "complete" means that nothing these checks can see is owed, and the list above stays outside it.
+`tests/words-check.sh` runs the same steps before a build, with their controls: `tests/words-forms.py` plants each form of a call and of a plain text in a copy, one at a time, and expects the stop with that form named.
 A sentence that takes another as an argument takes it after a colon or as a whole sentence: "because %2" cannot be built in German, Japanese or Korean, and "it" for a device's name has no gender to agree with in five of the nine languages, so the part names the television.
 A builder image with its own source list for the edition's tree under another key name makes apt refuse both ("Conflicting values set for option Signed-By"): the recipe writes its own `file:/repo` source, so the builder image carries none.
 Staged as source closures: each `.dsc` with every file it names, the buildinfo, the changes, the build record and the successor record, with `SHA256SUMS`; against the published generations the only files that left or arrived are the debug files under `/usr/lib/debug/.build-id/`, whose names are the rebuilt binaries' new build IDs.
@@ -678,9 +685,22 @@ KRdp asks for no constant rate, so the repeat timer sends one repeat after each 
   Ten rounds had put 101 sentences into the code and not into the table; the package had a source check that said so, but no part of the build ran it, and the words proof stopped at an earlier step.
   The check was itself blind to 14 more (sentences kept in a variable, chosen by `?:` or handed to a function) and to 17 texts that were plain English and never given to KI18n.
   **Fix:** compare the program's sentences with the table in the build, and let the proof run every step whatever the earlier ones gave.
-  Read the sources by tokens, follow a sentence to where it is written, and let the check stop at what it cannot read instead of passing over it.
+  Read the sources by tokens, follow a sentence to where it is written, and let the check stop at what it cannot follow; what it passes over is then only what it does not know to be a sentence (the next trap).
   Then start the installed service in a second language and read one refusal where a person reads it (row set `german`): a service that never sets its translation domain passes every check of the catalogue.
   **How found:** a reviewer ran the source check by hand; the 14 and the 17 by listing what the check had read beside a plain search for quoted English in the sources.
+- **Symptom:** the source check ends with 0 while a new sentence is English in every language: `i18ncp("@info ...", "%1 second", "%1 seconds", n)`, a QML `text: "Waiting"`, a notification's title given as plain text.
+  **Cause:** a check that knows a list of call names passes over every other name.
+  This one knew three calls with a context and seven without; its header said "never passed over", and the "complete" it printed covered only what it had read.
+  **Fix:** match the family by its shape (`i18n` with its `k`, `x`, `kl` prefixes and `d`, `c`, `p` suffixes) and make every name near it that is not read a fault; make plain words a fault wherever they stand, with a list of exceptions that each carry a reason; plant one red for each form and keep them as a test; write what the check still cannot see in its header.
+  A sentence about a check says what it reads, never "nothing" or "never".
+  **How found:** a second reader planted `i18ncp`, the form KDE's own guidelines ask for with a number, and some seventy other forms one at a time, and about fifty ended with 0.
+  With the new check, 160 planted forms stop it or the check beside it, each named; on the package before it 127 of them passed unseen.
+- **Symptom:** a stream row fails now and then on "the longest step between two pictures (PTS) is under 250 ms", with 306 ms on one build and 405 ms on another, under a loaded machine; the next run passes.
+  **Cause:** KPipeWire makes its NVENC encoder again once in a stream, when the card's conversion is ready, and no picture leaves until the new one gives its first: 92 to 405 ms on every generation measured, longer under load.
+  **Fix:** the pace check reads the daemon's log: the long step that ends at that remake is reported as "the encoder's one remake: N ms" and may take up to 1 s, every other step stays under 250 ms, and a second remake in one stream fails.
+  The step is measured from the remake's end ("... is encoded by ..." in the log): it ended 42 and 47 ms after that line, and 291 and 375 ms after "remaking the encoder".
+  The freeze itself is there for a person on an NVIDIA card, once, early in a Throw; the row names it, it does not cure it.
+  **How found:** a second reader put the end of each long step beside the log's times.
 - **Symptom:** a German session shows English although the catalogue is installed and `LANGUAGE=de` is set.
   **Cause:** KI18n reads `LANGUAGE` only beside a real locale; with `LANG=C.UTF-8` it stays English.
   **Fix:** `localedef -i de_DE -f UTF-8 de_DE.UTF-8` in the container (the image needs `/usr/share/i18n`, mounted from the host by `run.sh`), then `LANG=de_DE.UTF-8 LANGUAGE=de`.

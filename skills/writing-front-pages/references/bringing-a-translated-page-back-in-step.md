@@ -285,6 +285,22 @@ When a program's catalogue (a JSON file per language, or a shell file of `LOCALn
 5. **Each placeholder as often as the English has it,** and a pronoun the English uses for two things in one sentence is replaced by the two nouns.
    - When a placeholder holds a file path (`{0}`) or an error number (`{1}`), place it so grammar never depends on the inserted value's gender or final sound: attach any article to a fixed noun (`la page {0}`, `die Seite {0}`), avoid attaching Turkish vowel-harmony suffixes directly to `{0}` or `{1}` (`{0} sayfası`, `{1} hatasıyla`), and for Korean follow the particle-invariant pattern in [translating-a-swiftui-app.md](../../upstream-outreach/references/translating-a-swiftui-app.md) (for example `{0} 페이지가` or `오류({1})로`, matching `Gui.h`'s `전체 글꼴({1})을`).
    - When an existing catalogue mixes two forms of address or two failure phrasings across its entries (for example German using both formal `Sie` and bare infinitives across error messages, Spanish splitting `usted` and `tú`, or Korean using `-지 못했습니다` for `"Could not"` alongside `-ㄹ 수 없습니다` for `"cannot"`), inspect the closest sibling error messages in the catalogue, count sentence-level entries separately from button labels and third-person descriptions, and record the split in `DOUBTS.md`.
+6. **A reason that stands alone and inside a carrying sentence (`: %2.`).**
+   Read the carrying sentence and every sibling reason in that language's catalogue before drafting.
+   Leave out the final stop so the carrying sentence supplies its own, and match the sibling reasons' clause form and first letter (lower case in German, Polish and the Romance languages; a polite clause without a final stop in Japanese and Korean).
+   Write the two hardest composed sentences of each language whole into `DOUBTS.md`, and give the readers every reason both ways on their sheet.
+7. **An OBS locale file (`Key="text"`) is one line inside ASCII double quotes.**
+   No straight `"`, backslash, tab or line break inside a translation; the language's own quotation marks or none.
+   OBS's own words (preview, source, filter) are in `/usr/share/obs/obs-studio/locale/LANG.ini`, and a plugin's in `/usr/share/obs/obs-modules/core/PLUGIN/locale/LANG.ini` (`dpkg -L obs-plugins` lists them); the media source is the key `FFmpegSource`.
+8. **A list entry named inside a sentence keeps its shipped name, word for word, and is marked as a name.**
+   Where the English writes an entry bare or in lower case inside prose ("Automatic follows...", "Frames in turn and both views in one block..."), take the entry's string from the shared catalogue and put the language's own quotation marks round it.
+   Unmarked, an adverb entry reads as the adverb (German "Automatisch folgt"), and a capital in mid-sentence reads as a spelling fault.
+9. **The context page paraphrases each hard sentence whole.**
+   For a sentence with a possessive, a bare entry name or an idiom, give one plain paraphrase of the whole sentence beside the referents: "the desktop refused the preview's 3D area", "the screen the preview is on", "if its picture holds a left-eye and a right-eye picture".
+   Referents alone were not enough: of 32 corrections by the readers of one batch, most fell in four such sentences.
+10. **Read the catalogue's punctuation habits before judging a draft's.**
+   A habit belongs to one catalogue, not to the language: one pack's Japanese starts a new sentence where the English has a colon inside a sentence and keeps the full-width colon for a leading `%1`; one program's Korean labels put a space before a bracket and its running sentences do not.
+   List every shipped sentence with that mark and count, then judge.
 
 ### Traps when adding sentences to a translated catalogue
 
@@ -308,6 +324,26 @@ When a program's catalogue (a JSON file per language, or a shell file of `LOCALn
   **Cause:** The paired particle form was written after a path although a wording with a fixed noun after the placeholder exists, and drafts followed one English phrasing without checking every sibling failure entry in the program's own headers.
   **Fix:** Place a fixed noun after `{0}` (`{0} 페이지가`) or put the numeric placeholder in parentheses after a fixed noun (`오류({1})로`) as described in [translating-a-swiftui-app.md](../../upstream-outreach/references/translating-a-swiftui-app.md), and compare every new failure sentence against sibling error entries in the program's own catalogue (`Gui.h`, `Stereo.h`) before keeping an earlier draft.
   **How it was found:** Auditing five drafted failure sentences for Spirula Studio's guide entry against `Gui.h` and `Stereo.h` across thirteen languages, together with an independent review of the drafts.
+- **Symptom:** "its screen is in 2D" comes out in German as "Ihr Bildschirm", which a person reads as "your screen"; "the desktop refused its 3D area" comes out in Spanish, French and Chinese as the desktop's own area.
+  **Cause:** the English possessive sits beside the wrong noun, and the language's possessive either cannot tell the two nouns apart or, capitalised after a colon, is the formal "your".
+  **Fix:** say whose it is ("the screen with the preview", "the preview's 3D area"); German can keep a possessive only where gender alone decides (`ihren` after a masculine noun).
+  **How it was found:** two readers apart, each on other languages, corrected the same sentence the same way.
+- **Symptom:** "If it holds two eyes" reads in Japanese, Chinese and Polish as a picture of two physical eyes.
+  **Cause:** the pack's shorthand "eye" for "the picture for one eye" was translated word for word.
+  **Fix:** "a picture for each eye" in the translation, and in the English at its next change; the neighbours' own form for "both eyes" is read first (Polish needs `obu oczu` or `oboje oczu`, never a plain numeral).
+  **How it was found:** three readers named it apart.
+- **Symptom:** a translator's report says a program's locale files "were not installed on this machine", and a name stays unverified in eight languages.
+  **Cause:** one folder was read (`/usr/share/obs/obs-plugins`); the files are under another.
+  **Fix:** an absence is written only with the command that showed it, and that command is the package's file list (`dpkg -L`), not a folder listing.
+  **How it was found:** the reviewer ran `dpkg -L obs-plugins | grep locale` before repeating the sentence.
+- **Symptom:** two failure sentences in one Spanish catalogue end in formal `Inténtelo de nuevo.` while every other sentence there says `tú`.
+  **Cause:** sentences drafted apart from the catalogue took the formal form.
+  **Fix:** grep the neighbour file for imperatives and possessives before a sentence that tells the person what to do is drafted or accepted; count them, and leave the drafts under judgment out of the count.
+  **How it was found:** a second model read five earlier drafts against the catalogue's 101 shipped sentences.
+- **Symptom:** readers disagree on a correct sentence (Korean "can no longer encode" against "became unable to encode" for an English "could no longer").
+  **Cause:** both are right Korean; the catalogue itself uses the present for several English pasts.
+  **Fix:** record the split and the readers' reasons with the decision; do not write such a choice into a rule as a fault.
+  **How it was found:** the third reader listed the catalogue's own present-tense sentences beside the first reader's past ones.
 
 ## Bringing a translated catalogue to one voice
 

@@ -102,6 +102,14 @@ fi
 [ "${ROWSET:-all}" = rotatefail ] && PRELOAD=/build2/fail-open.so
 # rows E14 and E15 (ROWSET midencoder, continuation 10): the video filter of the running Throw fails once
 [ "${ROWSET:-all}" = midencoder ] && PRELOAD=/build2/fail-open.so
+# rows NL1 to NL3 (ROWSET newlogin): no H.264 encoder is found while the marker exists (scripts/fail-open.c); it is there before
+# the daemon starts, as on a computer without the encoder
+if [ "${ROWSET:-all}" = newlogin ]; then
+    gcc -O2 -Wall -Wextra -shared -fPIC /scripts/fail-open.c -o "$OUT/fail-open.so" -ldl $(pkg-config --cflags --libs libavcodec libavfilter) || exit 42
+    PRELOAD=$OUT/fail-open.so
+    export HIDE_H264_MARKER="$OUT/ctl/hide-h264"
+    touch "$HIDE_H264_MARKER"
+fi
 export FAIL_FILTER_MARKER="$OUT/ctl/fail-next-filter"
 # the page's row Q13 (ROWSET nosearch, continuation 4): GUPnP's context manager cannot be made (scripts/page/no-gupnp.c)
 [ "${ROWSET:-all}" = nosearch ] && PRELOAD=/build2/no-gupnp.so
@@ -153,8 +161,9 @@ if [ "${OWNER:-}" != "$COPY" ] && ! { [ -n "${GDB:-}" ] && [ "$PARENT" = "$COPY"
 fi
 # the session's daemon is watched to the end: if it dies, D-Bus starts another (without the session's environment), and
 # rows after that would be answered by it; the death is written down and the run fails
-# (the page's rows restart the daemon on purpose, row Q9: there the scenario keeps daemon.pid and says each restart)
-if [ "${ROWSET:-all}" != page ]; then
+RESTARTS=; case ${ROWSET:-all} in page | newlogin) RESTARTS=1 ;; esac
+# (the page's rows and the new login's restart the daemon on purpose, rows Q9 and NL3: there the scenario keeps daemon.pid and says each restart)
+if [ -z "$RESTARTS" ]; then
 (
     while kill -0 "$OWNER" 2> /dev/null; do sleep 0.5; done
     echo "the session's daemon (pid $OWNER) is gone $(date -u +%Y-%m-%dT%H:%M:%S.%NZ)" >> "$OUT/times.txt"
@@ -163,15 +172,15 @@ fi
 python3 -I /scripts/dlna-rig/scenario.py "$OUT" "$CLI" "$ROWS"
 RC=$?
 echo "scenario exit $RC" >> "$OUT/session.txt"
-[ "${ROWSET:-all}" = page ] && OWNER=$(cat "$OUT/daemon.pid")
+[ -n "$RESTARTS" ] && OWNER=$(cat "$OUT/daemon.pid")
 if kill -0 "$OWNER" 2> /dev/null; then
     echo "the session's daemon (pid $OWNER) was alive at the end of the rows" >> "$OUT/session.txt"
 else
     echo "FAIL: the session's daemon (pid $OWNER) died during the rows ($(grep "is gone" "$OUT/times.txt" | tail -1)); later rows were answered by another" >> "$OUT/session.txt"
     RC=1
 fi
-# Q9 replaces the daemon outside this shell's job list. Stop it before KWin.
-if [ "$ROWSET" = page ] && [ -n "$OWNER" ]; then
+# Q9 and NL3 replace the daemon outside this shell's job list. Stop it before KWin.
+if [ -n "$RESTARTS" ] && [ -n "$OWNER" ]; then
     kill "$OWNER" 2>/dev/null
     for i in $(seq 1 30); do kill -0 "$OWNER" 2>/dev/null || break; sleep .1; done
 elif [ -z "${GDB:-}" ] && kill -0 "$OWNER" 2> /dev/null; then

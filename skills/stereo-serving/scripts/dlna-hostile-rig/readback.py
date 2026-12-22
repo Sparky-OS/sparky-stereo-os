@@ -17,8 +17,8 @@
 #        readback.py --pictures PICTURES.jsonl --remakes THROWD_LOG        (the pace alone, judged again from a kept run)
 # --remakes: with NVENC, KPipeWire makes its encoder again once in a stream, when the card's conversion is ready ("The card's
 # conversion is settled - remaking the encoder" in the daemon's log), and no picture leaves until the new one gives its first
-# (92 to 405 ms measured, longer under load). That one step is reported by its name and may take up to 1 s; every other step
-# stays under 250 ms, and a second remake in one stream is a fault. Without a capture there is no clock to put a step against
+# (67 to 405 ms measured, longer under load). That one step is reported by its name and may take up to 1 s; every other step
+# stays under 250 ms, and a second remake in one stream, or one that names no encoder again within 2 s, is a fault. Without a capture there is no clock to put a step against
 # the log, so --ts takes no --remakes.
 # Prints one line per check and a verdict line; exits 0 only when every check passes.
 import datetime
@@ -496,6 +496,7 @@ def read_ts(body, at=None, from_t=None):
 
 # ---------------------------------------------------------------- pace
 REMAKE, REMADE = "The card's conversion is settled - remaking the encoder", ' is encoded by '
+REMADE_WITHIN = 2.0  # seconds; the line that names the encoder came 92, 244 and 333 ms after the remake's in streams that were well
 
 
 def remakes(path, first, last):
@@ -529,13 +530,18 @@ def pace(units, log, first=None):
         made = remakes(log, first if first is not None else timed[0], timed[-1])
         out.append(('the encoder is remade at most once in the stream', len(made) <= 1, f'{len(made)} time(s)'))
         for start, end in made[:1]:
-            at = [s for s in steps if s[0] >= 250 and s[2]['t'] is not None and start < s[2]['t'] <= (start if end is None else end) + 0.1]
+            # the window ends 100 ms after the encoder is named again, and at the latest REMADE_WITHIN after it began
+            named = end is not None and end - start <= REMADE_WITHIN
+            out.append((f'the stream names its encoder again within {REMADE_WITHIN:g} s of the remake', named,
+                        'never' if end is None else f'{(end - start) * 1000:.0f} ms'))
+            closes = min(end + 0.1 if named else start + REMADE_WITHIN, start + REMADE_WITHIN)
+            at = [s for s in steps if s[0] >= 250 and s[2]['t'] is not None and start < s[2]['t'] <= closes]
             if at:
                 step = max(at, key=lambda s: s[0])
                 steps.remove(step)
                 out.append((f"the encoder's one remake: {step[0]:.0f} ms, under 1000 ms", step[0] < 1000,
                             f"the step ends {(step[2]['t'] - start) * 1000:.0f} ms after the remake began"
-                            + (f", {(step[2]['t'] - end) * 1000:.0f} ms after the encoder was named again" if end is not None else '')))
+                            + (f", {abs(step[2]['t'] - end) * 1000:.0f} ms {'after' if step[2]['t'] >= end else 'before'} the encoder was named again" if end is not None else '')))
             else:
                 out.append(("the encoder's one remake made no step of 250 ms", True, ''))
     longest = max(s[0] for s in steps)

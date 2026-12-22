@@ -690,6 +690,9 @@ def main():
     if ROWSET == 'screengone':
         screengone_row()
         return verdict()
+    if ROWSET == 'newlogin':
+        newlogin_rows()
+        return verdict()
     if ROWSET == 'midencoder':
         midencoder_row()
         return verdict()
@@ -1410,6 +1413,50 @@ def encoder_rows():
     page.close()
 
 
+def newlogin_rows():
+    """NL1 to NL3 (ROWSET newlogin): the act that the refusal advises, done as a person does it. The service starts on a computer where
+    no H.264 encoder is found (scripts/fail-open.c while ctl/hide-h264 exists); the encoder arrives while the service runs, as with an
+    installed update; then the service is started again, as a new login starts it."""
+    want = ('The Throw to Software TV cannot start: no H.264 encoder was found on this computer, and a television is sent H.264 only. '
+            'Install system updates, log out and log in again, then try again. If the problem continues, report it to Sparky Stereo OS.')
+    marker = os.path.join(OUT, 'ctl', 'hide-h264')
+
+    def found():
+        """what a program started now finds: the same preload and marker as the daemon's, asked for libx264"""
+        rc, out, err = run('env', f'LD_PRELOAD={OUT}/fail-open.so', f'HIDE_H264_MARKER={marker}', 'python3', '-I', '-c',
+                           'import ctypes; f = ctypes.CDLL(None).avcodec_find_encoder_by_name; f.restype = ctypes.c_void_p; print(bool(f(b"libx264")))')
+        return out.strip()
+
+    def tried():
+        before = daemon_log().count('asking "Software TV" to play')
+        rc, words = throw(RENDERER_ID, 40)
+        st = status(RENDERER_ID)
+        return rc, words, st, daemon_log().count('asking "Software TV" to play') - before
+
+    start = now()
+    pid = daemon_pid()
+    here = found()
+    entry = devices().get(RENDERER_ID, {}).get('planError')
+    rc, words, st, asked = tried()
+    row('NL1', 'no H.264 encoder when the service starts: the television is listed with the whole sentence, the Throw is refused with it and the '
+        'television is asked nothing', ('False', want, True, True, 0), (here, entry, rc != 0, want in words, asked), start, json.dumps([rc, words, st])[:700])
+    start = now()
+    os.unlink(marker)
+    here = found()
+    rc, words, st, asked = tried()
+    row('NL2', 'the encoder arrives while the service runs (a program started now finds it): the same service still refuses, with the same sentence, '
+        'which is why the sentence says to log out', ('True', True, True, True, 0), (here, daemon_pid() == pid, rc != 0, want in words, asked), start,
+        json.dumps([rc, words, st])[:700])
+    start = now()
+    new = restart_daemon('NL3a')
+    wait_for(lambda: devices().get(RENDERER_ID), 60, 1)
+    entry = devices().get(RENDERER_ID, {}).get('planError')
+    rc, words, st, asked = tried()
+    row('NL3', 'the service started again, as a new login starts it: the television is listed without the sentence and the Throw starts',
+        (True, '', 0, 'throwing', 1), (new != pid, entry, rc, st.get('state'), asked), start, json.dumps([rc, words, st])[:700])
+    stop(RENDERER_ID)
+
+
 def midencoder_row():
     """E14 (ROWSET midencoder; continuation 10): the video filter of a running Throw fails once (scripts/fail-open.c, consumed by the
     next picture taken from it once ctl/fail-next-filter exists), so KPipeWire goes on with the next encoder of its order,
@@ -2081,9 +2128,9 @@ class Page:
             self.fake.terminate()
 
 
-def restart_daemon():
+def restart_daemon(rid='Q9a'):
     """The daemon stopped and started again with the same command and environment (the page's row Q9: a choice kept across a
-    restart); its new process is written to daemon.pid."""
+    restart; the row set newlogin); its new process is written to daemon.pid."""
     import signal
     pid = daemon_pid()
     argv = open(f'/proc/{pid}/cmdline', 'rb').read().split(b'\0')[:-1]
@@ -2105,7 +2152,7 @@ def restart_daemon():
         except GLib.Error:
             return False
     up = wait_for(owns_name, 15, .1)
-    row('Q9a', 'the restarted process owns the Throw bus name before any CLI call', True, bool(up), now())
+    row(rid, 'the restarted process owns the Throw bus name before any CLI call', True, bool(up), now())
     if not up:
         raise RuntimeError('the replacement daemon did not acquire its name')
     with open(os.path.join(OUT, 'daemon.pid'), 'w') as f:

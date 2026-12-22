@@ -112,11 +112,20 @@ def shift_between(left, right, max_shift=40):
     return {"shift": best[0], "error": round(best[1], 2), "error_at_0": round(zero, 2)}
 
 
+def window_widths(wins, aspect):
+    """the widths of the test windows a preview of this aspect can be of, from KWin's own window list at the capture: the
+    disparity is a number of the window's own pixels, so the shift predicted in the preview follows from the real width
+    (a fixed 640 printed half the true figure for a window of 320). More than one width is printed as more than one."""
+    tests = [w["fg"] for w in wins if w.get("caption", "").startswith("wp1309-") and w["fg"][3]]
+    fit = [g for g in tests if abs(g[2] / g[3] - aspect) < 0.12]
+    return sorted({g[2] for g in fit or tests})
+
+
 SCALE = float(os.environ.get("SCALE", "1"))
 for png in sorted(glob.glob(os.path.join(row, os.environ.get("CAPTURES", "hover-s*-e*.png")))):
     tag = os.path.basename(png)[:-4]
     m = re.match(r"hover-s(\d+)", tag)
-    scr = int(m.group(1)) if m else 0
+    scr = int(m.group(1)) if m else 1 if tag.endswith(("-from2d", "-other")) else 0
     if not os.path.exists(os.path.join(row, tag + "-windows.json")):
         continue
     wins = json.load(open(os.path.join(row, tag + "-windows.json")))["windows"]
@@ -169,7 +178,7 @@ for png in sorted(glob.glob(os.path.join(row, os.environ.get("CAPTURES", "hover-
             L = eyes[0][bl[1]:bl[1] + hh, bl[0]:bl[0] + ww]; R = eyes[1][br[1]:br[1] + hh, br[0]:br[0] + ww]
             p["box_shift"] = [br[0] - bl[0], br[1] - bl[1]]
             p["content"] = shift_between(L, R)
-            p["expected_3d_shift"] = round(-DISP * ww / 640.0, 2)
+            p["expected_3d_shift"] = [round(-DISP * ww / float(v), 2) for v in window_widths(wins, ww / hh)]
         previews.append(p)
     entry["previews"] = previews
     results.append(entry)
@@ -182,7 +191,7 @@ for r in results:
         s += " halves=" + "/".join(str(q["halves"]) if q else "-" for q in p["eyes"])
         s += " bars=" + "/".join(";".join("%s@%s" % (k, ",".join("%.2f-%.2f" % (a, b) for a, b in v)) for k, v in sorted(q["bars"].items())) if q else "-" for q in p["eyes"])
         if "content" in p:
-            s += " box_shift=%s content_shift=%.2f err=%.2f err0=%.2f expect3d=%.2f" % (p["box_shift"], p["content"]["shift"], p["content"]["error"], p["content"]["error_at_0"], p["expected_3d_shift"])
+            s += " box_shift=%s content_shift=%.2f err=%.2f err0=%.2f expect3d=%s" % (p["box_shift"], p["content"]["shift"], p["content"]["error"], p["content"]["error_at_0"], "|".join("%.2f" % v for v in p["expected_3d_shift"]) or "?")
         line.append(s)
     if "verdict" in r:
         line.append(r["verdict"])

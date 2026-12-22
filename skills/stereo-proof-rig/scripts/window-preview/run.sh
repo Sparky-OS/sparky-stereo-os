@@ -1,7 +1,7 @@
 #!/bin/bash
 # SPDX-License-Identifier: MIT
 # run.sh IMAGE NAME OUTDIR [ENV=VALUE ...] [-- extra docker args] (row 1309): one rig session (session.sh) in IMAGE, as
-# uid 1000, no network, the NVIDIA card through CDI unless GPU=none (Mesa's llvmpipe; KWin then cancels every capture,
+# uid 1000, no network, the NVIDIA card through CDI unless GPU=mesa (RENDER_NODE alone) or GPU=none (Mesa's llvmpipe; KWin then cancels every capture,
 # see login-splash.md), with `timeout` around it and the UTC start and end in OUTDIR/run.log.
 # RIG is the folder mounted at /rig: session.sh, scenarios.sh, entries.py, portal-ask.py and preview-window.qml from here,
 # bin/ (what build-tools.sh builds: wpclient, fakeinput, output-frame, hide-stereo.so, refuse-shim.so, wlcount.so,
@@ -13,6 +13,9 @@ envs=(); dargs=()
 while [ $# -gt 0 ]; do case $1 in --) shift; dargs=("$@"); break ;; *) envs+=(-e "$1"); shift ;; esac; done
 if [ "${GPU:-nvidia}" = none ]; then
 	gpu=(-e LIBGL_ALWAYS_SOFTWARE=1)
+elif [ "${GPU:-nvidia}" = mesa ]; then
+	# a Mesa card by its render node alone, for the final rows once each; if it drives your screens, no loops on it
+	gpu=(--device "${RENDER_NODE:?the render node}" --group-add "$(stat -c %g "$RENDER_NODE")" --cap-add SYS_NICE)
 else
 	# RENDER_NODE: the NVIDIA card's render node, whose group the container joins (never the node that drives your screens)
 	gpu=(--device nvidia.com/gpu=0 --group-add "$(stat -c %g "${RENDER_NODE:?the NVIDIA card render node}")" --cap-add SYS_NICE)

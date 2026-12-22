@@ -9,6 +9,8 @@
  *                     the request and its object arguments by id
  *   WLCOUNT_TICK=MS   with WLCOUNT_LOG: a 20 ms timer in the compositor's event loop; each time it comes MS or more
  *                     late, "loop late N ms" is logged (the compositor's own stalls)
+ *   WLCOUNT_ATTACH=1  with WLCOUNT_LOG and WLCOUNT_DIR: each count file also says how many buffers every surface was
+ *                     given so far: "pid PID comm COMM attach wl_surface@ID N" (two counts give the frames between them)
  * libwayland-server's own API only (wl_display_get_client_list, wl_client_for_each_resource, a protocol logger). */
 #define _GNU_SOURCE
 #include <dlfcn.h>
@@ -61,6 +63,30 @@ static void comm_of(pid_t pid, char *out, size_t size)
         snprintf(out, size, "?");
 }
 
+static int g_attach;
+static struct attached {
+    pid_t pid;
+    uint32_t id;
+    long n;
+} g_attached[4096];
+static int g_attached_n;
+
+static void count_attach(pid_t pid, uint32_t id)
+{
+    int i;
+    for (i = g_attached_n - 1; i >= 0; i--)
+        if (g_attached[i].pid == pid && g_attached[i].id == id)
+            break;
+    if (i < 0) {
+        if (g_attached_n == 4096)
+            return;
+        i = g_attached_n++;
+        g_attached[i].pid = pid;
+        g_attached[i].id = id;
+    }
+    g_attached[i].n++;
+}
+
 static void dump(const char *label)
 {
     char path[700];
@@ -83,6 +109,9 @@ static void dump(const char *label)
         for (int i = 0; i < t.n; i++)
             fprintf(f, "pid %d comm %s %s %d\n", (int)pid, comm, t.names[i], t.counts[i]);
         fprintf(f, "pid %d comm %s total %d\n", (int)pid, comm, t.total);
+        for (int i = 0; i < g_attached_n; i++)
+            if (g_attached[i].pid == pid)
+                fprintf(f, "pid %d comm %s attach wl_surface@%u %ld\n", (int)pid, comm, g_attached[i].id, g_attached[i].n);
     }
     fclose(f);
 }
@@ -139,6 +168,13 @@ static void logger(void *data, enum wl_protocol_logger_type type, const struct w
     if (type != WL_PROTOCOL_LOGGER_REQUEST || !g_log)
         return;
     const char *iface = wl_resource_get_class(message->resource);
+    if (g_attach && !strcmp(iface, "wl_surface") && !strcmp(message->message->name, "attach") && message->arguments[0].o) {
+        pid_t who;
+        uid_t u;
+        gid_t g;
+        wl_client_get_credentials(wl_resource_get_client(message->resource), &who, &u, &g);
+        count_attach(who, wl_resource_get_id(message->resource));
+    }
     if (!watched(iface))
         return;
     if (!strcmp(iface, "wl_display") && strcmp(message->message->name, "get_registry"))
@@ -214,6 +250,7 @@ struct wl_display *wl_display_create(void)
         if (g_log)
             wl_display_add_protocol_logger(display, logger, NULL);
     }
+    g_attach = getenv("WLCOUNT_ATTACH") != NULL;
     const char *tick = getenv("WLCOUNT_TICK");
     if (tick && g_log) {
         g_tick_limit = atol(tick);

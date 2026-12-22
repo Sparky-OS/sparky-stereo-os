@@ -31,4 +31,6 @@ cc -O2 -Wall -shared -fPIC "$here/../refuse-shim.c" -o refuse-shim.so -ldl $(pkg
 # shellcheck disable=SC2046
 cc -O2 -Wall -Wextra -shared -fPIC -o wlcount.so "$here/wlcount.c" $(pkg-config --cflags --libs wayland-server) -ldl
 cc -O2 -Wall -Wextra -shared -fPIC -o wp1309-shim.so "$here/wp1309-shim.c" -ldl
+# shellcheck disable=SC2046
+c++ -std=c++20 -O2 -Wall -fPIC -shared -o c3-shim.so "$here/c3-shim.cpp" $(pkg-config --cflags Qt6Core) -ldl
 echo built

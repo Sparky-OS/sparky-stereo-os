@@ -192,17 +192,18 @@ sc_twice() {
 	away; sleep 1
 }
 
-# Settled 9: a group of more windows than the tooltip is wide, shown, then its list turned by the wheel
-sc_group() {
-	hover 0 0; sleep 3.5; cap group-shown 0; wlc group-shown
+# Settled 9: a group of more windows than the tooltip is wide, shown, then the vertical wheel turned over it, which does
+# not move its list (every capture shows the same windows); groupscroll moves it
+sc_groupwheel() {
+	hover 0 0; sleep 3.5; cap groupwheel-shown 0; wlc groupwheel-shown
 	local i xy
 	# into the tooltip, straight up from the entry, where the wheel turns its list
 	xy=$(entry 0 0); step "m:${xy%,*},$((${xy#*,} - 110))"; sleep 1
 	for i in 1 2 3; do step "w:15"; sleep 0.8; done
-	sleep 1.5; cap group-scrolled 0; wlc group-scrolled
+	sleep 1.5; cap groupwheel-after3 0; wlc groupwheel-after3
 	for i in 1 2 3 4 5 6; do step "w:15"; sleep 0.8; done
-	sleep 1.5; cap group-end 0; wlc group-end
-	away; sleep 1.5; wlc group-closed
+	sleep 1.5; cap groupwheel-after9 0; wlc groupwheel-after9
+	away; sleep 1.5; wlc groupwheel-closed
 }
 
 # Settled 11: the bytes held for one preview of a 1920x1080 window, while shown and after it closed
@@ -325,16 +326,114 @@ sc_krdp() {
 # Settled 9, the list turned: the group's tooltip shown, then its list moved by each input a person has (a tilted wheel
 # or a touchpad, a mouse drag, a touch swipe), each followed by a capture and the layers' places from the log
 layers_now() { grep -o 'the layer at QRect([^)]*)' "$OUT/plasmashell.log" | tail -${1:-8} | sed 's/the layer at //' | tr '\n' ' '; }
-sc_group2() {
-	hover 0 0; sleep 3.5; cap group2-shown 0; wlc group2-shown
+sc_groupscroll() {
+	hover 0 0; sleep 3.5; cap groupscroll-shown 0; wlc groupscroll-shown
 	local xy x y i
 	xy=$(entry 0 0); x=${xy%,*}; y=$((${xy#*,} - 110))
 	step "m:$x,$y"; sleep 1
 	for i in 1 2 3 4 5 6; do step "hw:15"; sleep 0.5; done
-	sleep 1.5; cap group2-hwheel 0; wlc group2-hwheel; log "group2 after the horizontal wheel: $(layers_now)"
+	sleep 1.5; cap groupscroll-hwheel 0; wlc groupscroll-hwheel; log "groupscroll after the horizontal wheel: $(layers_now)"
 	step "m:1400,$y"; sleep 0.5; step "p:272"; for i in $(seq 1 20); do step "m:$((1400 - i * 40)),$y"; done; step "r:272"; sleep 2
-	cap group2-drag 0; wlc group2-drag; log "group2 after the mouse drag: $(layers_now)"
+	cap groupscroll-drag 0; wlc groupscroll-drag; log "groupscroll after the mouse drag: $(layers_now)"
 	step "sw:1400,$y,200,$y,600"; sleep 2.5
-	cap group2-swipe 0; wlc group2-swipe; log "group2 after the touch swipe: $(layers_now)"
-	away; sleep 1.5; wlc group2-closed
+	cap groupscroll-swipe 0; wlc groupscroll-swipe; log "groupscroll after the touch swipe: $(layers_now)"
+	away; sleep 1.5; wlc groupscroll-closed
+}
+
+# ---- continuation 3 ----
+
+flatlog() { log "$1: $(grep -h "shows its pair\|shown as its left view\|connection failed\|connection is made" "$OUT/plasmashell.log" | tail -n "${2:-1}" | sed 's/^kpipewire_logging: PipeWireSourceItem: //; s/PipeWireThumbnail_QMLTYPE_[0-9]*([^)]*)//' | cut -c1-260 | tr '\n' '|')"; }
+
+# Settled 5: the layers' connection fails while a preview shows (c3-shim.so, C3_DEAD_FILE=/tmp/wp1309-dead), the entry
+# hovered again while it keeps failing, then again once the reads work
+sc_dead() {
+	hover 0 0; sleep 3; cap dead-a-before 0; flatlog "dead: before"
+	touch /tmp/wp1309-dead; log "the layers' reads fail"; sleep 2; cap dead-b-failed 0; flatlog "dead: failed while shown" 2
+	log "plasmashell $(alive)"
+	away; sleep 1.5; hover 0 0; sleep 3; cap dead-c-again 0; flatlog "dead: shown again, still failing" 2
+	away; sleep 1.5; rm -f /tmp/wp1309-dead; log "the layers' reads work"
+	hover 0 1; sleep 3; cap dead-d-next 0; flatlog "dead: the next entry" 2
+	away; sleep 1.5; hover 0 0; sleep 3; cap dead-e-after 0; flatlog "dead: the first entry again" 2
+	log "plasmashell $(alive), it answers: $(timeout 10 qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript 'print(panels().length)' 2> /dev/null | tail -1) panels"
+	away; sleep 1
+}
+
+mode3d() { # 1 or 0: Virtual-0's own mode with or without 3D, as Display Settings switches it
+	local id; id=$(kscreen-doctor -j 2> /dev/null | python3 -I -c 'import json, sys
+d = json.load(sys.stdin); o = [o for o in d["outputs"] if o["name"] == "Virtual-0"][0]
+c = [m for m in o["modes"] if m.get("stereo3D") == int(sys.argv[1]) and m["size"]["width"] == int(sys.argv[2])]
+print(c[0]["id"] if c else "")' "$1" "$W")
+	kscreen-doctor "output.Virtual-0.mode.$id" >> "$OUT/kscreen-doctor.log" 2>&1; log "Virtual-0 mode $id (3D $1) rc=$?"
+}
+
+# Settled 7: 3D switched off on the output while a preview shows, and on again
+sc_off3d() {
+	hover 0 "${ENTRY:-0}"; sleep 3; cap off3d-a-on 0; flatlog "off3d: on"
+	mode3d 0; sleep 3; cap off3d-b-off 0; flatlog "off3d: off, the preview as it was"
+	mode3d 1; sleep 3; cap off3d-b2-back 0; flatlog "off3d: on again, the preview never left"
+	mode3d 0; sleep 3
+	away; sleep 1.5; hover 0 "${ENTRY:-0}"; sleep 3; cap off3d-c-off-again 0; flatlog "off3d: off, hovered again"
+	mode3d 1; sleep 3; cap off3d-d-on 0; flatlog "off3d: on again, the preview as it was"
+	away; sleep 1.5; hover 0 "${ENTRY:-0}"; sleep 3; cap off3d-e-on-again 0; flatlog "off3d: on, hovered again"
+	log "plasmashell $(alive)"; away; sleep 1
+}
+
+wscript() { python3 -I "$TOOLS/kwin_script.py" "$OUT/kwin.log" "workspace.windowList().forEach(function (w) { if (String(w.resourceClass) == '$1') { $2 } });" > /dev/null 2>&1; }
+
+# Settled 7: the previewed window (wp1309-whole) minimized while its preview shows, hovered again, and brought back
+sc_minimize() {
+	local e=${ENTRY:-0}
+	hover 0 "$e"; sleep 3; cap minimize-a-before 0; flatlog "minimize: before"
+	wscript wp1309-whole "w.minimized = true;"; sleep 2.5; cap minimize-b-minimized 0; flatlog "minimize: minimized while shown"
+	away; sleep 1.5; hover 0 "$e"; sleep 3; cap minimize-c-hovered 0; flatlog "minimize: hovered minimized"
+	wscript wp1309-whole "w.minimized = false;"; sleep 2.5; cap minimize-d-back 0; flatlog "minimize: brought back while shown"
+	away; sleep 1.5; hover 0 "$e"; sleep 3; cap minimize-e-hovered 0; flatlog "minimize: hovered again"
+	log "plasmashell $(alive)"; away; sleep 1
+}
+
+# Settled 7: wp1309-whole on the 2D output, then across both outputs (its middle on the 3D one, then on the 2D one),
+# previewed from the panel of the 3D output and from that of the 2D one
+sc_across() {
+	local e=${ENTRY:-0} p x
+	for p in on2d:$((W + 100)) mostly3d:$((W - 440)) mostly2d:$((W - 200)); do
+		x=${p#*:}; p=${p%:*}
+		wscript wp1309-whole "w.frameGeometry = {x: $x, y: 40, width: w.frameGeometry.width, height: w.frameGeometry.height};"; sleep 1.5
+		hover 0 "$e"; sleep 3; cap "across-$p-from3d" 0; flatlog "across: $p from the 3D output's panel"
+		away; sleep 1.5
+		hover 1 "$e"; sleep 3; cap "across-$p-from2d" 1; flatlog "across: $p from the 2D output's panel"
+		away; sleep 1.5
+	done
+	log "plasmashell $(alive)"
+}
+
+# Settled 7: the 3D output removed while a preview shows on it, and given back
+sc_removed() {
+	hover 0 "${ENTRY:-0}"; sleep 3; cap removed-a-before 0; flatlog "removed: before"
+	kscreen-doctor output.Virtual-0.disable >> "$OUT/kscreen-doctor.log" 2>&1; log "Virtual-0 disabled rc=$?"; sleep 4
+	kscreen-doctor -o 2> /dev/null | sed "s/\x1b\[[0-9;]*m//g" > "$OUT/outputs-removed.txt"
+	flatlog "removed: gone"; log "plasmashell $(alive)"; cap removed-b-other 1
+	kscreen-doctor output.Virtual-0.enable >> "$OUT/kscreen-doctor.log" 2>&1; log "Virtual-0 enabled rc=$?"; sleep 5
+	kscreen-doctor -o 2> /dev/null | sed "s/\x1b\[[0-9;]*m//g" > "$OUT/outputs-back.txt"
+	hover 0 "${ENTRY:-0}"; sleep 3; cap removed-c-back 0; flatlog "removed: given back, hovered"
+	log "plasmashell $(alive)"; away; sleep 1
+}
+
+# Settled 6: the processor time of plasmashell and of the compositor, the buffers each of their surfaces was given
+# (wlcount.so, WLCOUNT_ATTACH=1) and the bytes held, over COST_S seconds without and with the preview of entry 0, whose
+# window changes 60 times a second
+ticks() { awk '{ sub(/^.*\) /, ""); print $12 + $13 }' "/proc/$1/stat"; }
+sc_cost() {
+	local s=${COST_S:-20} k label p0 p1 k0 k1 t0 t1
+	k=$kw
+	away; sleep 2
+	for label in idle shown idle2 shown2; do
+		case $label in shown*) hover 0 0; sleep 4 ;; *) away; sleep 3 ;; esac
+		wlc "cost-$label-a"; p0=$(ticks "$ps_pid"); k0=$(ticks "$k"); t0=$(date +%s%N)
+		sleep "$s"
+		p1=$(ticks "$ps_pid"); k1=$(ticks "$k"); t1=$(date +%s%N); wlc "cost-$label-b"
+		echo "$label $(( (t1 - t0) / 1000000 )) ms plasmashell_ticks $((p1 - p0)) kwin_ticks $((k1 - k0)) hz $(getconf CLK_TCK) load $(cut -d' ' -f1-3 /proc/loadavg)" >> "$OUT/cost.txt"
+		smaps "cost-$label"
+		[ "$label" = shown ] && cap cost-shown 0
+	done
+	log "cost: $(tr '\n' '|' < "$OUT/cost.txt")"; log "plasmashell $(alive)"; away; sleep 1
 }

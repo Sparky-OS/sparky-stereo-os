@@ -15,6 +15,8 @@
 #      separate task entries; default the three windows), WPBIN (the folder of that wpclient), KWIN2_ENV (environment
 #      of the session's KWin only, for the counter wlcount.so), HOVER=0 (no hover round), SCENARIOS (functions of
 #      scenarios.sh run after the hover round, in order).
+# Continuation 3: APPS (space-separated programs of the image started after CLIENTS, each a window with KWin's own
+#      decoration, placed at 40,40), PLACES (more places, "NAME": [X, Y], separated by commas).
 set -uo pipefail
 OUT=${OUT:?}; BIN=${BIN:?}; TOOLS=${TOOLS:?}
 W=${W:-1920}; H=${H:-1080}; MODE3D=${MODE3D:-1}; HOVER_WAIT=${HOVER_WAIT:-3}
@@ -112,6 +114,11 @@ for spec in $CLIENTS; do
 	fi
 	n=$((n + 1)); sleep 1.5
 done
+for app in ${APPS:-}; do
+	env "${penv[@]}" "${plib[@]}" XDG_CURRENT_DESKTOP=KDE KDE_FULL_SESSION=true KDE_SESSION_VERSION=6 XDG_SESSION_TYPE=wayland "$app" > "$OUT/app-$app.log" 2>&1 & echo $! > "$XDG_RUNTIME_DIR/client-app-$app.pid"
+	places="$places, \"$app\": [40, 40]"; sleep 5
+done
+[ -n "${PLACES:-}" ] && places="$places, $PLACES"
 python3 -I "$TOOLS/kwin_script.py" "$OUT/kwin.log" "
 var at = $places};
 workspace.windowList().forEach(function (w) { var a = at[String(w.resourceClass)]; if (a) { w.frameGeometry = {x: a[0], y: a[1], width: w.frameGeometry.width, height: w.frameGeometry.height}; } });" > /dev/null 2>&1

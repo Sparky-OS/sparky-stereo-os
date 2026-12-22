@@ -22,6 +22,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 #include <sys/mman.h>
 #include <unistd.h>
 
@@ -124,10 +125,26 @@ static void draw_eye(uint32_t *pixels, int stride_px, int x0, int w, int h, int 
     }
 }
 
+static int corner; /* --corner: only the corners see-through, 8 pixels each way, as a rounded decoration has them */
+static int glass; /* --glass: the lower half in four columns of alpha 0, 1/4, 1/2 and 3/4 (premultiplied, as wl_shm takes it) */
+
+/* `solid`: one colour in the see-through columns (the 2D window, measured by its levels); else the texture stays (a 3D
+ * window, whose shift is measured) */
+static void make_glass(uint32_t *pixels, int stride_px, int x0, int w, int h, int solid)
+{
+    for (int y = h / 2; y < h; y++) {
+        for (int x = 0; x < w; x++) {
+            uint32_t *p = &pixels[y * stride_px + x0 + x];
+            const uint32_t a = (uint32_t)(x * 4 / w) * 64, c = solid ? 0xc87828 : *p;
+            *p = a << 24 | ((c >> 16 & 255) * a + 127) / 255 << 16 | ((c >> 8 & 255) * a + 127) / 255 << 8 | ((c & 255) * a + 127) / 255;
+        }
+    }
+}
+
 struct flat_buffer {
     struct wl_buffer *buffer;
     uint32_t *pixels;
-    int w, h, busy;
+    int w, h, busy, painted;
 };
 static struct flat_buffer flat_buffers[3];
 
@@ -154,11 +171,12 @@ static int draw_flat(struct wl_surface *surface, int w, int h, int n)
                 wl_buffer_destroy(b->buffer);
                 munmap(b->pixels, (size_t)b->w * b->h * 4);
             }
-            b->pixels = make_buffer(&b->buffer, w, h, WL_SHM_FORMAT_XRGB8888);
+            b->pixels = make_buffer(&b->buffer, w, h, glass || corner ? WL_SHM_FORMAT_ARGB8888 : WL_SHM_FORMAT_XRGB8888);
             if (!b->pixels) {
                 b->buffer = NULL;
                 return -1;
             }
+            b->painted = 0;
             b->w = w;
             b->h = h;
             wl_buffer_add_listener(b->buffer, &listener, b);
@@ -167,7 +185,16 @@ static int draw_flat(struct wl_surface *surface, int w, int h, int n)
     if (!b) {
         return 0; /* every buffer held: this frame is skipped */
     }
-    draw_eye(b->pixels, w, 0, w, h, 0, 0xff00c000);
+    if (n && b->painted) {
+        /* only the bar changes: the rows it was in are drawn again, so that a big window keeps 60 a second */
+        for (int y = h / 12; y < h / 12 + h / 10 && y < h; y++) {
+            for (int x = 0; x < w; x++) {
+                b->pixels[y * w + x] = texel(x, y);
+            }
+        }
+    } else {
+        draw_eye(b->pixels, w, 0, w, h, 0, 0xff00c000);
+    }
     if (n) {
         /* a bar that moves across the picture, one column of 8 pixels a frame */
         const int x0 = (n * 8) % w;
@@ -177,6 +204,17 @@ static int draw_flat(struct wl_surface *surface, int w, int h, int n)
             }
         }
     }
+    if (corner && !(n && b->painted)) {
+        for (int y = 0; y < 8 && y < h; y++) {
+            for (int x = 0; x < 8 && x < w; x++) {
+                b->pixels[y * w + x] = b->pixels[y * w + w - 1 - x] = b->pixels[(h - 1 - y) * w + x] = b->pixels[(h - 1 - y) * w + w - 1 - x] = 0;
+            }
+        }
+    }
+    if (glass && !(n && b->painted)) {
+        make_glass(b->pixels, w, 0, w, h, 1);
+    }
+    b->painted = 1;
     b->busy = 1;
     wl_surface_attach(surface, b->buffer, 0, 0);
     wl_surface_damage_buffer(surface, 0, 0, w, h);
@@ -205,13 +243,17 @@ int main(int argc, char **argv)
             title = argv[++i];
         } else if (!strcmp(argv[i], "--animate")) {
             animate = 1;
+        } else if (!strcmp(argv[i], "--corner")) {
+            corner = 1;
+        } else if (!strcmp(argv[i], "--glass")) {
+            glass = 1;
         } else {
             mode = NULL;
             break;
         }
     }
     if (!mode) {
-        fprintf(stderr, "usage: wpclient --flat|--area|--whole [--window WxH] [--disp N] [--name NAME] [--animate]\n");
+        fprintf(stderr, "usage: wpclient --flat|--area|--whole [--window WxH] [--disp N] [--name NAME] [--animate] [--glass|--corner]\n");
         return 2;
     }
     struct wl_display *display = wl_display_connect(NULL);
@@ -262,12 +304,16 @@ int main(int argc, char **argv)
             return 1;
         }
     } else if (!strcmp(mode, "whole")) {
-        uint32_t *p = make_buffer(&buffer, 2 * win_w, win_h, WL_SHM_FORMAT_XRGB8888);
+        uint32_t *p = make_buffer(&buffer, 2 * win_w, win_h, glass ? WL_SHM_FORMAT_ARGB8888 : WL_SHM_FORMAT_XRGB8888);
         if (!p) {
             return 1;
         }
         draw_eye(p, 2 * win_w, 0, win_w, win_h, 0, 0xffff0000);
         draw_eye(p, 2 * win_w, win_w, win_w, win_h, disp, 0xff0000ff);
+        if (glass) {
+            make_glass(p, 2 * win_w, 0, win_w, win_h, 0);
+            make_glass(p, 2 * win_w, win_w, win_w, win_h, 0);
+        }
         struct wp_viewport *viewport = wp_viewporter_get_viewport(viewporter, surface);
         wp_viewport_set_destination(viewport, win_w, win_h);
         const int result = stereo_declare_wayland(surface, STEREO_SBS_FULL, STEREO_CLASS_GAME, STEREO_GAME_3D);
@@ -327,6 +373,7 @@ int main(int argc, char **argv)
     printf("ready %s\n", mode);
     fflush(stdout);
     int frame = 0;
+    int64_t next = 0;
     (void)buffer;
     while (!closed) {
         while (wl_display_prepare_read(display) != 0) {
@@ -335,7 +382,15 @@ int main(int argc, char **argv)
         wl_display_flush(display);
         struct pollfd fds = {wl_display_get_fd(display), POLLIN, 0};
         const int flat = !strcmp(mode, "flat");
-        if (poll(&fds, 1, flat && animate ? 16 : -1) < 0 && errno != EINTR) {
+        /* 60 frames a second by the clock: an event that arrives (a buffer let go) is no reason for a frame */
+        struct timespec now;
+        clock_gettime(CLOCK_MONOTONIC, &now);
+        const int64_t t = now.tv_sec * INT64_C(1000000) + now.tv_nsec / 1000;
+        if (next == 0) {
+            next = t;
+        }
+        const int64_t wait = next > t ? (next - t + 999) / 1000 : 0;
+        if (poll(&fds, 1, flat && animate ? (int)wait : -1) < 0 && errno != EINTR) {
             wl_display_cancel_read(display);
             break;
         }
@@ -349,7 +404,13 @@ int main(int argc, char **argv)
         if (wl_display_dispatch_pending(display) < 0) {
             break;
         }
-        if (flat && ((want_w > 0 && want_h > 0 && (want_w != win_w || want_h != win_h)) || animate)) {
+        clock_gettime(CLOCK_MONOTONIC, &now);
+        const int64_t after = now.tv_sec * INT64_C(1000000) + now.tv_nsec / 1000;
+        const int due = animate && after >= next;
+        if (due) {
+            next = after - next > 100000 ? after + 16667 : next + 16667;
+        }
+        if (flat && ((want_w > 0 && want_h > 0 && (want_w != win_w || want_h != win_h)) || due)) {
             /* the size the compositor configured (a resize), and the next frame of the moving bar */
             if (want_w > 0 && want_h > 0) {
                 win_w = want_w;

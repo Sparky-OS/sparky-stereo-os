@@ -150,6 +150,10 @@ An unprivileged process may mount a new `/proc` only when no other mount lies ov
 - **Symptom:** in a build guest, `bash: /run/as-build-user.sh: No such file or directory`.
   **Cause:** the guest's root was made by a `buildguest-build.sh` from before 2026-12-23. **Fix:** make it again.
   **How found:** one recipe started in a guest with the earlier init stopped at its first build step.
+- **Symptom:** the gate ends a build with `the connection was cut: received 899018 bytes of the signed 1101136`; before 2026-12-23 it said `corrupt download, signed size or SHA-256 differs` for this too.
+  **Cause:** the server's answer ended early, and Python's `response.read(n)` gives the short rest without an error. What cuts it in a build guest is not known; the file was another one each time.
+  **Fix:** start the build again. `corrupt download` now means that all the bytes came and their SHA-256 is wrong, and it prints both sums. A `+lc1` source built again brings its own copy of the gate (`debian/sparky-lean-toolkit`) and so the message of its day.
+  **How found:** four builds of one recipe in the guest stopped at a download; the last had the new message in its source's copy of the gate.
 - **Symptom:** a stopped build's container goes on using the processor.
   **Cause:** Ctrl-C and TERM reach the launcher, not the daemon's containers; bash runs a trap only when its foreground command ends; a signal ignored when the shell starts (INT in a job started with `&` by a script) cannot be trapped.
   **Fix:** wait in the background and poll (`docker wait NAME &`), trap the three signals, and watch the launcher's own PID from the part that serves.

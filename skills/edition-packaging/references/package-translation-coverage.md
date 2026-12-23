@@ -72,6 +72,27 @@ Read the project's own current contribution and translation rules. KDE routes tr
    For example, a MIME label goes through GIO's `content_type_get_description` after installing the package and letting dpkg run the shared MIME database trigger.
    Keep the expected and observed values for both builds.
 
+## Prove a catalogue by the lookup its program does
+
+A translation is proved when the program's own question returns it. A listing of the package (`msgunfmt`, `dpkg-deb -c`) shows that a text is somewhere.
+
+1. Read the domain from the source of the program that shows the sentence: `KLocalizedString::setApplicationDomain`, `TRANSLATION_DOMAIN` in its `CMakeLists.txt`, `textdomain`, the first argument of `i18nd`, or the module name for the QML of a System Settings page. One source can hold several programs, each with its own domain.
+2. Generate the locale (`localedef -i ja_JP -f UTF-8 ja_JP.UTF-8`, with `LOCPATH` for a folder of your own) and ask with that `LANG`: gettext returns the English under C and C.UTF-8 whatever the catalogue holds.
+3. Ask with the context, as the code does (`pgettext`; in the file, context, byte 4, sentence).
+4. Compare the answer with the reviewed text, and require that it differs from the English except where a list names the equality with its reason.
+
+## The journal's message catalogue is a home of sentences too
+
+A service that writes a `MESSAGE_ID` to the journal has its explanation in `/usr/lib/systemd/catalog/NAME.catalog`, and each translation in a file of its own beside it, `NAME.LANG.catalog` (`krdp.pt_BR.catalog`). A person meets it with `journalctl -x`.
+
+- The fields `Defined-By`, `Support` and `Documentation` and every `@FIELD@` stay as they are; `Subject` and the body are translated.
+- `journalctl --update-catalog --root=DIR` compiles the files of a scratch root without touching the machine; `SYSTEMD_LOG_LEVEL=debug` shows each file it reads.
+- Read back with `LC_ALL=pt_BR.UTF-8 journalctl --root=DIR --dump-catalog ID`, in generated locales. A language with no entry gives the English with no word about it, so compare each answer with the sheet.
+- **Symptom:** every catalogue of the package is complete and a person still reads an English explanation in the journal.
+  **Cause:** the check read `.mo` files only.
+  **Fix:** count the message identifiers of `NAME.catalog` in each `NAME.LANG.catalog`, and read the texts back as above.
+  **How found:** the round's check, extended to the journal's catalogues, named two entries of KRdp +stereo3d35 (queue row 1323).
+
 ## Check live-caption adapter catalogues
 
 - Count the adapter's JSON keys separately from the entries extracted by Kaption and captiond's upstream `Messages.sh`. Kaption and Qaption share one upstream domain. The edition's settings adapter owns a separate key set.

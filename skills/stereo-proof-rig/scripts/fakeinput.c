@@ -17,6 +17,8 @@
  *   kp:29       press a key and leave it down; kr:29 releases it (a click with Ctrl held: kp:29 b:272 kr:29; rows 679, 680)
  *   w:VALUE     turn the wheel: one vertical axis event of VALUE (15 is one notch down, -15 one notch up, as a
  *               mouse wheel sends; row 50, FreeCAD's zoom)
+ *   hw:VALUE    one horizontal axis event of VALUE (15 to the right, -15 to the left, as a tilted wheel or a
+ *               touchpad sends; row 1309, a horizontal list)
  *   td:X,Y      one finger down at X,Y and left down; tm:X,Y moves it; tu lifts it (a long press that slides to a
  *               key's alternative: td:, s:, tm:, tu; row 71)
  *   sw:X1,Y1,X2,Y2,MS  a swipe: down at X1,Y1, twenty moves to X2,Y2 over MS milliseconds, up (a list scrolled by
@@ -166,6 +168,14 @@ static int step(struct wl_display *display, const char *a)
 			if (c == 0)
 				wait_ms(90);
 		}
+	} else if (strncmp(a, "hw:", 3) == 0) {
+		double v = 0;
+		int used = 0;
+		if (sscanf(a + 3, "%lf%n", &v, &used) != 1 || a[3 + used] != '\0') {
+			fprintf(stderr, "fakeinput: malformed step %s\n", a);
+			return 2;
+		}
+		org_kde_kwin_fake_input_axis(fake, WL_POINTER_AXIS_HORIZONTAL_SCROLL, wl_fixed_from_double(v));
 	} else if (strncmp(a, "w:", 2) == 0) {
 		double v = 0;
 		int used = 0;

@@ -38,9 +38,12 @@ Extensions to the PNG 1.2 Specification, version 1.4.0, section 3.6 ("sTER Indic
 | Not 3D on a picture that stays a pair by its shape (2:1 to 3.6:1) | PNG has no mark that says a picture is not 3D, and without a mark the picture is shown as a pair by its shape |
 | A signed PNG (`dSIG`, "In pairs, immediately after IHDR and before IEND") | any change would break the signature |
 | A broken datastream | the chunks are truncated or invalid |
+| A file the person cannot write (mode 0444, any format, since stereo-layer 1.26.5) | the file is read-only; allow writing to it in its properties, then save again |
 
 Nothing is padded, cut or converted to make a picture fit.
 Every other chunk and any bytes after IEND are kept in their order; the candidate goes through the same transaction as a JPS or MPO save: written beside the original, read back, shown through the picture loader and compared with the chosen eyes, attributes kept, renamed only while the original is unchanged.
+A rename asks the folder's permission, not the file's, so until 1.26.4 the save replaced a read-only file and kept its mode; since 1.26.5 it asks the file's own first (`faccessat()` with `AT_EACCESS`) and refuses.
+As root that question always says yes, so a test of it runs as an ordinary user.
 The sentences are in the ten languages, and the layer's `picturesavetest` checks the width refusal in each.
 The rule is sView's (`StPngStereo::setupSter`); the layer extends the shared save with it, and every program on the layer's menu gains it (Gwenview, Dolphin, Koko, KPhotoAlbum, digiKam and Showfoto, Kdenlive's 3D stills).
 
@@ -57,6 +60,8 @@ The rule is sView's (`StPngStereo::setupSter`); the layer extends the shared sav
 
 Stereo KWin on a virtual 1280x800 output with its 3D twin modes (`KWIN_VIRTUAL_STEREO_MODES=1`), the program on llvmpipe, one fresh session per case; a capture is 2560 wide while a pair is declared and 1280 when everything is flat.
 The scripts are in [`scripts/correction-save`](../scripts/correction-save/): the fixtures (labelled eyes, the sTER chunk written by the script), the case runner, the file-state parser and the eye verdict.
+A case is judged by the file's state (`state` steps: the bytes, the marks, the store) and the program's own exit status, never by the click having been sent: the steps click at coordinates, and a menu that grows moves its entries.
+"Half size views" and "Full size views" (stereo-layer 1.25) stand above the save in the menu of an unmarked picture that keeps a packing, so its save is at 785,585 (`w2-plain`, `w1-tb-g`), while a marked picture and one that keeps only a swap have it at 785,517 (`w2-swap`, `w1-sbs-g`); before that was corrected, the old click landed on "Picture and depth", nothing was written and the case still ended with 0 (row 1316, 2026-12-22).
 
 | Row | Published set (r1212a) | stereo-layer 1.24.1, Gwenview +stereo3d12 |
 |---|---|---|

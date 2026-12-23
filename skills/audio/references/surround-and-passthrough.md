@@ -51,7 +51,7 @@ The renderer compares each speaker's impulse with an independent libmysofa looku
 - A compact JSON module configuration fails near the next module: the PipeWire module parser modifies an args delimiter in place. Pretty JSON avoids adjacent closing delimiters. The parse_modules warning identified the location.
 - Settings appear unsaved immediately after a restart: WirePlumber saves state after a delay. The test waits for its actual `sm-settings` file, rather than the unrelated stream-properties file, before restarting and then waits for the saved setting to be restored.
 - Pulse reports PCM for an encoded-only stream: PipeWire 1.6.9's create-playback reply initializes the encoding as PCM even while the graph negotiates IEC958/AC3. Inspect actual Node and Link formats and compare the receiver bytes; never treat this reply alone as proof of decoded audio.
-- Bubblewrap cannot create namespaces under Docker's default sandbox: run the isolated qualification container with the documented seccomp, AppArmor and systempaths exceptions. Keep it disposable, without host devices or session mounts. A minimal unprivileged bwrap probe distinguishes this environment issue from a package defect.
+- Bubblewrap cannot create namespaces under Docker's default sandbox: run the isolated qualification as an ordinary user, in a container that is never root, with the shared `SPARKY_OPEN_ARGS` ([the build launcher and the host](../../edition-packaging/references/the-build-launcher-and-the-host.md)). Keep it disposable, without host devices or session mounts. A minimal unprivileged bwrap probe distinguishes this environment issue from a package defect.
 
 ## Licences and standards
 

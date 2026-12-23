@@ -56,6 +56,7 @@ A guest root made before 2026-12-23 lacks it: make it again with `buildguest-bui
 
 A build stopped by HUP or TERM, by Ctrl-C in its terminal, or whose launcher alone is killed, leaves nothing: containers, the committed image, the request folder and unnamed volumes go.
 INT sent to the launcher's PID alone (`kill -INT PID`) does not stop it (measured on 2026-12-23: 20 s later the launcher, both containers and the image were still there, and the build kept the processors). Stop one PID with TERM, or send INT to the whole group as the terminal does (`kill -INT -- -PGID`).
+TERM waits for the end too when a launcher has a TERM trap of its own; on 2026-12-23 none of the 154 files that call `sparky_build_serve` has one.
 When every process of the launcher is killed at once, or the power goes, nothing can clean up.
 The next start of the same recipe then finds the rest by its labels (`sparky.build.recipe`, `sparky.build.step`, `sparky.build.by`) and by the folder `sparky-build-user.*` in `TMPDIR`, says what it removes, and begins.
 A build that still runs is told apart by its launcher's PID and start time and is never touched.

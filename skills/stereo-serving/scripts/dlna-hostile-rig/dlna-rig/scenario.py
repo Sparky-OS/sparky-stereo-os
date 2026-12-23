@@ -44,11 +44,14 @@ network namespace of their own (tv.sh), so every address below is a different ho
   Continuation 9: E11..E13 (ROWSET encoder) the encoder that made the stream, read from its bytes, is the one named by the
       state, the device's data and the page; N1 (ROWSET words) a name holding "%1"; V1..V3 the Cast plan's refusal and the
       codec list's sentence; W5 a header write that fails is not told as our refusal
+  Continuation 12: DE1..DE6 (ROWSET german) the installed service in a German session: a translated refusal is told in German,
+      one whose translation is owed in English (which of the two is read from the installed catalogue)
 
 Usage: scenario.py OUT_DIR CLI red|green|nomark|red2|red3|swapred
-       (env ENCODER, NET, ROWSET all|n0|stream|unreadable|openh264|remakefail|rotate|rotatefail|encoder|midencoder|screengone|words|cast|sound|c3|c4|page|nosearch, RIG_COMMIT)
+       (env ENCODER, NET, ROWSET all|n0|stream|unreadable|openh264|remakefail|rotate|rotatefail|encoder|german|midencoder|screengone|words|cast|sound|c3|c4|page|nosearch, RIG_COMMIT)
 """
 import calendar
+import gettext
 import json
 import os
 import re
@@ -66,6 +69,13 @@ ROWSET = os.environ.get('ROWSET', 'all')
 # CONVERSION=processor (run.sh): NVENC's pictures converted on the processor, so nothing is remade and a size change
 # rebuilds the process's first NVENC session (F5, F6)
 CONVERSION = os.environ.get('CONVERSION', '')
+# what the stream rows expect of the card's conversion: a row passes on that verdict alone (readback.py --expect), and says it in its claim.
+# No row here plants a refusal of the card; one that does passes '--expect', 'REFUSED' to readback() itself, and says so
+MAY_BE_NVENC = ENCODER == 'auto' or 'nvenc' in ENCODER
+EXPECT = 'PROCESSOR' if MAY_BE_NVENC and CONVERSION == 'processor' else ''
+CARD_CLAIM = (f"nothing is expected of the card's conversion: {ENCODER} is no NVENC encoder" if not MAY_BE_NVENC
+              else "the card's conversion is switched off (CONVERSION=processor), so the row expects THE PROCESSOR ASKED FOR" if EXPECT
+              else "the row expects READY of the card's conversion" + (', where the daemon names an NVENC encoder' if ENCODER == 'auto' else ''))
 RENDERER_ID = '8f0a1c2e-0888-4d1a-9e2f-00000000a888'
 RENDERER_NAME = 'Software TV'
 ROWS_DIR = os.path.join(OUT, 'rows')
@@ -241,11 +251,17 @@ def readback(name, port, *expect):
             f.write('no stream port: the daemon never asked the renderer to play a stream\nVERDICT: FAIL (nothing was fetched)\n')
         return False
     time.sleep(2)
+    if '--fps' in expect:
+        expect += ('--remakes', os.path.join(OUT, 'throwd.log'))  # the one long step a stream may have is named by the daemon's log
+        if ENCODER != 'auto':
+            expect += ('--encoder', ENCODER)  # what session.sh told KPipeWire to use; the daemon's log names what it used
+        if EXPECT and '--expect' not in expect:
+            expect += ('--expect', EXPECT)
     rc, out, err = run('python3', '-I', '/scripts/readback.py', os.path.join(OUT, 'pc0.pcap'), str(port), os.path.join(ROWS_DIR, name), *expect,
                        timeout=180)
     with open(path, 'w') as f:
         f.write(out + err)
-    log(f'readback {name} (port {port}): rc {rc}; ' + ' | '.join(l for l in out.splitlines() if l.startswith(('FAIL', 'VERDICT', 'switch'))))
+    log(f'readback {name} (port {port}): rc {rc}; ' + ' | '.join(l for l in out.splitlines() if l.startswith(('FAIL', 'VERDICT', 'switch')) or 'one remake: ' in l or "the card's" in l or 'the encoder is the one asked for' in l))
     return rc == 0
 
 
@@ -436,7 +452,7 @@ def stream_rows():
     ok = readback('S1', stream_port(n - 1), '--from', f'{t_from:.3f}', '--expect-no-sei', '--fps', '30', '--min-seconds', '15', '--size', '1920x1080')
     e_ok, labels = eyes('S1', '2d', 'red')
     row('S1', 'a Throw in 2D: throwing, gmediarender PLAYING; the bytes it fetched are a live MPEG-TS with the DLNA answer, H.264 1920x1080, '
-        'the 30 pictures a second asked within 5 % at both ends (the mean, shortest and longest step reported), no frame packing SEI; the decoded picture is the left eye (red) (rows/S1-*)',
+        'the 30 pictures a second asked within 5 % at both ends (the mean, shortest and longest step reported), no frame packing SEI; the decoded picture is the left eye (red) (rows/S1-*); ' + CARD_CLAIM,
         (0, 'throwing', 'PLAYING', True, ['red']), (rc, st.get('state'), st2.get('playerState'), ok, labels), start)
 
     # S2: switched to side by side while it runs; the switch against the next key frame
@@ -448,7 +464,7 @@ def stream_rows():
     ok = readback('S2', stream_port(n - 1), '--from', f'{t_from:.3f}', '--expect-sei', '3:1', '--fps', '30', '--min-seconds', '15', '--switch-at', f'{t0:.3f}:to3d')
     e_ok, labels = eyes('S2', 'sbs', 'red,blue')
     row('S2', 'side by side (half) set while it runs: every frame packing SEI is type 3 with content 1, a marked key frame arrives within 1 s '
-        'of the switch and no later key frame is unmarked; the decoded halves are the left eye then the right (red, blue) (rows/S2-*)',
+        'of the switch and no later key frame is unmarked; the decoded halves are the left eye then the right (red, blue) (rows/S2-*); ' + CARD_CLAIM,
         (0, True, True, ['red', 'blue']), (rc, switched, ok, labels), start)
 
     # S3: the output's eye swap
@@ -466,7 +482,7 @@ def stream_rows():
     ok = readback('S3', stream_port(n - 1), '--from', f'{t_from:.3f}', '--expect-last-sei', '3:1', '--expect-sei', '3:1', '--fps', '30', '--min-seconds', '12')
     e_ok, labels = eyes('S3', 'sbs', 'blue,red')
     row('S3', f"the output's eye swap while {ENCODER} encodes: the Throw goes on, every frame packing SEI stays type 3 with content 1 (left eye "
-        "first), and the decoded halves are exchanged: frame 0 holds the right eye (blue, red) (rows/S3-*)",
+        "first), and the decoded halves are exchanged: frame 0 holds the right eye (blue, red) (rows/S3-*); " + CARD_CLAIM,
         ('throwing', True, ['blue', 'red']), (st.get('state'), ok, labels), start)
 
     # S4: top and bottom
@@ -478,7 +494,7 @@ def stream_rows():
     ok = readback('S4', stream_port(n - 1), '--from', f'{t_from:.3f}', '--expect-sei', '4:1', '--fps', '30', '--min-seconds', '15', '--switch-at', f'{t0:.3f}:to3d')
     e_ok, labels = eyes('S4', 'tb', 'red,blue')
     row('S4', 'top and bottom (half) set while it runs: every frame packing SEI is type 4 with content 1, a marked key frame within 1 s of the '
-        'switch; the decoded top half is the left eye (red, blue) (rows/S4-*)', (0, True, True, ['red', 'blue']), (rc, switched, ok, labels), start)
+        'switch; the decoded top half is the left eye (red, blue) (rows/S4-*); ' + CARD_CLAIM, (0, True, True, ['red', 'blue']), (rc, switched, ok, labels), start)
 
     # S5: 3D back to 2D
     start = now()
@@ -491,7 +507,7 @@ def stream_rows():
     ok = readback('S5', stream_port(n - 1), '--from', f'{t_from:.3f}', '--fps', '30', '--min-seconds', '15', '--switch-at', f'{t0:.3f}:to2d')
     e_ok, labels = eyes('S5', '2d', 'red')
     row('S5', f'side by side, then 2D again while {ENCODER} encodes: a key frame without a 3D mark within 1 s of the switch and no 3D mark '
-        'from it on; the decoded picture is one eye (red) (rows/S5-*)', (0, True, True, ['red']), (rc, switched, ok, labels), start)
+        'from it on; the decoded picture is one eye (red) (rows/S5-*); ' + CARD_CLAIM, (0, True, True, ['red']), (rc, switched, ok, labels), start)
 
 
 def recovery_rows():
@@ -676,11 +692,17 @@ def main():
     if ROWSET == 'words':
         words_rows()
         return verdict()
+    if ROWSET == 'german':
+        german_rows()
+        return verdict()
     if ROWSET == 'encoder':
         encoder_rows()
         return verdict()
     if ROWSET == 'screengone':
         screengone_row()
+        return verdict()
+    if ROWSET == 'newlogin':
+        newlogin_rows()
         return verdict()
     if ROWSET == 'midencoder':
         midencoder_row()
@@ -899,7 +921,7 @@ def main():
     row('E5', 'a set that never answers SetAVTransportURI: told as not answered within the 10 s total time, not as a refusal', ('failed', True, False),
         (s5.get('state'), 'did not answer within 10 seconds' in d5, 'refused' in d5), start, d5)
     row('E6', 'a set that answers SetAVTransportURI with a body that is not SOAP: told as not answering as a television does', ('failed', True),
-        (s6.get('state'), 'because the reply was not in the expected format' in d6), start, d6)
+        (s6.get('state'), 'could not use the reply from' in d6 and ': the reply was not in the expected format.' in d6), start, d6)
     row('E9', "a Throw to the set whose chosen mode (3840x2160 at 30) it does not list: refused in the whole sentence, word for word, the mode "
         'not replaced, nothing fetched', ('failed', k9, False), (s9.get('state'), d9, bool(records('chosen-mode-http'))), start, d9)
     wait_for(lambda: all(status(ID[k]).get('state') in ('failed', 'stopped') for k in ('never-fetches', 'closes')),
@@ -1133,7 +1155,7 @@ def openh264_rows():
     time.sleep(6)
     st1 = status(RENDERER_ID)
     listed = name in screens()
-    m2 = ("This computer’s H.264 encoder cannot write the 3D mark of side by side, left eye first for Software TV. "
+    m2 = ("This computer’s H.264 encoder cannot write the 3D mark for the format of the screen for Software TV: side by side, left eye first. "
           "Both eyes appear in one 2D picture. Open Display Settings now and set this screen to 2D before stopping. "
           "Otherwise the next Throw to Software TV cannot start.")
     row('M2', 'libopenh264, which writes no mark: side by side set while throwing: the Throw goes on and warns at once, word for word, that '
@@ -1155,16 +1177,16 @@ def openh264_rows():
     ok = readback('M2', stream_port(-1), '--from', f'{t_from:.3f}', '--expect-no-sei')
     log(f'M2 stream from the first switch on: no frame packing SEI: {ok}')
     start = now()
+    m3 = ("This computer’s H.264 encoder cannot write the 3D mark for the format saved for Software TV: side by side, left eye first. "
+          "Both eyes would appear in one 2D picture. The Throw has not started.")
     asked = daemon_log().count('asking "Software TV" to play')
     throw(RENDERER_ID, 20)
     st3 = status(RENDERER_ID)
     asked_after = daemon_log().count('asking "Software TV" to play')
-    row('M3', 'the next Throw to the same set, whose screen KWin keeps in side by side: it does not start and says why, before the set is '
+    row('M3', 'the next Throw to the same set, whose screen KWin keeps in side by side: it does not start and says why, word for word, before the set is '
         'asked to play anything; it advises nothing the person cannot do (no Display Settings step); the stream of the Throw before carried '
-        'no mark from the first switch on', ('failed', True, True, 0, False, True), (st3.get('state'), 'cannot write the 3D mark' in st3.get('detail', ''),
-                                                                                   'The Throw has not started' in st3.get('detail', ''), asked_after - asked,
-                                                                                   'Display Settings' in st3.get('detail', ''), ok), start,
-        st3.get('detail', ''))
+        'no mark from the first switch on', ('failed', m3, 0, True), (st3.get('state'), st3.get('detail'), asked_after - asked, ok), start,
+        json.dumps(st3)[:500])
     row('M4', 'the saved format refusal names no internal desktop or media library',
         (True, []), ('H.264 encoder' in st3.get('detail',''), [word for word in ('FFmpeg', 'KWin', 'libx264', 'h264_vaapi', 'h264_nvenc', 'libopenh264') if word in st3.get('detail', '') + st1.get('warning','')]), start, st3.get('detail', ''))
     # finding 4, a fact for the report (not a row): can the person set this network screen to 2D once the Throw is refused?
@@ -1311,6 +1333,66 @@ def words_rows():
     stop(ID[key])
 
 
+def installed_words(language, context, sentence, *values):
+    """(the sentence as the installed catalogue gives it with its values, whether it has a translation there)"""
+    path = f'/usr/share/locale/{language}/LC_MESSAGES/sparky-stereo-throw.mo'
+    with open(path, 'rb') as f:
+        words = gettext.GNUTranslations(f).pgettext(context, sentence)
+    whole = re.sub(r'%(\d)', lambda m: values[int(m[1]) - 1], words)
+    return whole, words != sentence
+
+
+def german_rows():
+    """ROWSET german (continuation 12): the installed service, started by the session bus in a session whose language is German
+    (LANG=de_DE.UTF-8, LANGUAGE=de). A Cast device kept with AV1, which no computer encodes for a Throw: the refusal is German
+    where a person reads it (the notification, the command's output, the settings page). A television kept with HEVC: what is
+    expected is read from the installed catalogue, German where the sentence has a translation and English only where it has
+    none, and the row says which; so an English sentence shown for an entry that has its German is red."""
+    start = now()
+    pid = daemon_pid()
+    env = dict(e.split(b'=', 1) for e in open(f'/proc/{pid}/environ', 'rb').read().split(b'\0') if b'=' in e)
+    exe = os.readlink(f'/proc/{pid}/exe')
+    row('DE1', 'the service is the installed program, started by the session bus, with the session\'s language and nothing preloaded',
+        ('/usr/lib/x86_64-linux-gnu/libexec/sparky-stereo-throwd', 'de_DE.UTF-8', 'de', None, None),
+        (exe, env.get(b'LANG', b'').decode(), env.get(b'LANGUAGE', b'').decode(), env.get(b'LD_PRELOAD'), env.get(b'KPIPEWIRE_FORCE_ENCODER')),
+        start, f'pid {pid}, parent {open(f"/proc/{pid}/stat").read().split()[3]}')
+
+    def told():
+        try:
+            return [json.loads(line) for line in open(os.path.join(OUT, 'notifications.jsonl'), encoding='utf-8')]
+        except OSError:
+            return []
+
+    german = ('Der Throw zu Cast fixture kann nicht wie gewählt starten: dieser Rechner hat keinen AV1-Encoder, den ein Throw nutzen kann. '
+              'Wählen Sie auf seiner Seite einen anderen Codec oder Modus.')
+    start = now()
+    cid = '5d7a9c4e81ab4c3d9e2f000000000881'
+    found = wait_for(lambda: devices().get(cid), 40)
+    rc, _, e = run(CLI, 'choose', cid, 'av1')
+    log(f'choose av1: rc {rc} {e.strip()}')
+    rc, words = throw(cid, 20)
+    row('DE2', "the Throw to a Cast device kept with AV1 is refused, and the command's output says why in German", (True, True, True),
+        (bool(found), rc != 0, german in words), start, words)
+    said = wait_for(lambda: [n for n in told() if german in n['body']], 10)
+    row('DE3', 'the notification says the same sentence', True, bool(said), start, json.dumps(told(), ensure_ascii=False))
+    start = now()
+    due, translated = installed_words('de', "@info a Throw cannot start as chosen; %1 the television's name, %2 a codec",
+                                      'The Throw to %1 cannot start as chosen: a television is thrown to in H.264 only, not in %2. Open Details and select '
+                                      'Use H.264.', 'Fixture chosen-codec', 'HEVC')
+    which = 'the German of the installed catalogue' if translated else 'English, since the installed catalogue has no German for it'
+    log(f'DE4 and DE6 expect {which}: {due}')
+    tv = wait_for(lambda: devices().get(ID['chosen-codec']), 40)
+    rc, words = throw(ID['chosen-codec'], 20)
+    row('DE4', 'the Throw to a television kept with HEVC is refused, and its sentence is told as the catalogue has it: ' + which, (True, True, True),
+        (bool(tv), rc != 0, due in words), start, words)
+    page = Page()
+    start = now()
+    shown = page.wait_text(german, 30)
+    row('DE5', 'the settings page shows the German sentence on the line of the Cast device', True, shown, start, page.capture('DE5-german') or '')
+    row('DE6', "the page shows the television's sentence as the catalogue has it: " + which, True, page.has(due), start)
+    page.close()
+
+
 def encoder_rows():
     """ROWSET encoder (continuation 9): the encoder that makes the picture is named truthfully in the daemon's state, in the device's
     entry and on its page. The truth is read from the stream the television fetched: x264 writes its name into the first picture
@@ -1340,6 +1422,50 @@ def encoder_rows():
     row('E13', f"the device's page names it: {words}", True, shown, start, page.capture('E13-encoder') or '')
     client.close()
     page.close()
+
+
+def newlogin_rows():
+    """NL1 to NL3 (ROWSET newlogin): the act that the refusal advises, done as a person does it. The service starts on a computer where
+    no H.264 encoder is found (scripts/fail-open.c while ctl/hide-h264 exists); the encoder arrives while the service runs, as with an
+    installed update; then the service is started again, as a new login starts it."""
+    want = ('The Throw to Software TV cannot start: no H.264 encoder was found on this computer, and a television is sent H.264 only. '
+            'Install system updates, log out and log in again, then try again. If the problem continues, report it to Sparky Stereo OS.')
+    marker = os.path.join(OUT, 'ctl', 'hide-h264')
+
+    def found():
+        """what a program started now finds: the same preload and marker as the daemon's, asked for libx264"""
+        rc, out, err = run('env', f'LD_PRELOAD={OUT}/fail-open.so', f'HIDE_H264_MARKER={marker}', 'python3', '-I', '-c',
+                           'import ctypes; f = ctypes.CDLL(None).avcodec_find_encoder_by_name; f.restype = ctypes.c_void_p; print(bool(f(b"libx264")))')
+        return out.strip()
+
+    def tried():
+        before = daemon_log().count('asking "Software TV" to play')
+        rc, words = throw(RENDERER_ID, 40)
+        st = status(RENDERER_ID)
+        return rc, words, st, daemon_log().count('asking "Software TV" to play') - before
+
+    start = now()
+    pid = daemon_pid()
+    here = found()
+    entry = devices().get(RENDERER_ID, {}).get('planError')
+    rc, words, st, asked = tried()
+    row('NL1', 'no H.264 encoder when the service starts: the television is listed with the whole sentence, the Throw is refused with it and the '
+        'television is asked nothing', ('False', want, True, True, 0), (here, entry, rc != 0, want in words, asked), start, json.dumps([rc, words, st])[:700])
+    start = now()
+    os.unlink(marker)
+    here = found()
+    rc, words, st, asked = tried()
+    row('NL2', 'the encoder arrives while the service runs (a program started now finds it): the same service still refuses, with the same sentence, '
+        'which is why the sentence says to log out', ('True', True, True, True, 0), (here, daemon_pid() == pid, rc != 0, want in words, asked), start,
+        json.dumps([rc, words, st])[:700])
+    start = now()
+    new = restart_daemon('NL3a')
+    wait_for(lambda: devices().get(RENDERER_ID), 60, 1)
+    entry = devices().get(RENDERER_ID, {}).get('planError')
+    rc, words, st, asked = tried()
+    row('NL3', 'the service started again, as a new login starts it: the television is listed without the sentence and the Throw starts',
+        (True, '', 0, 'throwing', 1), (new != pid, entry, rc, st.get('state'), asked), start, json.dumps([rc, words, st])[:700])
+    stop(RENDERER_ID)
 
 
 def midencoder_row():
@@ -2013,9 +2139,9 @@ class Page:
             self.fake.terminate()
 
 
-def restart_daemon():
+def restart_daemon(rid='Q9a'):
     """The daemon stopped and started again with the same command and environment (the page's row Q9: a choice kept across a
-    restart); its new process is written to daemon.pid."""
+    restart; the row set newlogin); its new process is written to daemon.pid."""
     import signal
     pid = daemon_pid()
     argv = open(f'/proc/{pid}/cmdline', 'rb').read().split(b'\0')[:-1]
@@ -2037,7 +2163,7 @@ def restart_daemon():
         except GLib.Error:
             return False
     up = wait_for(owns_name, 15, .1)
-    row('Q9a', 'the restarted process owns the Throw bus name before any CLI call', True, bool(up), now())
+    row(rid, 'the restarted process owns the Throw bus name before any CLI call', True, bool(up), now())
     if not up:
         raise RuntimeError('the replacement daemon did not acquire its name')
     with open(os.path.join(OUT, 'daemon.pid'), 'w') as f:
@@ -2088,12 +2214,12 @@ def page_rows():
     screen = f'Virtual-{RENDERER_ID}'
     wait_for(lambda: screen in screens(), 10)
     set_stereo(screen, 1)
-    warned = page.wait_text('cannot write the 3D mark of side by side', 20)
+    warned = page.wait_text('cannot write the 3D mark for the format of the screen for Software TV: side by side, left eye first.', 20)
     row('Q16', 'the warning names the two eyes and offers Display Settings on the row', (True, True),
         (page.has('Both eyes appear in one 2D picture'), 'Display Settings…' in page.texts()), start)
     pics['Q3'] = page.capture('Q3-warning')
     set_stereo(screen, 0)
-    gone = wait_for(lambda: not page.has('cannot write the 3D mark of side by side'), 20, 1)
+    gone = wait_for(lambda: not page.has('cannot write the 3D mark for the format of the screen for Software TV: side by side, left eye first.'), 20, 1)
     row('Q3', 'side by side set on a Throw whose encoder (libopenh264) cannot mark it: the page shows the running warning at once, and it goes '
         'when the screen is set back to 2D', (True, True), (warned, bool(gone)), start, pics['Q3'] or '')
     # Q4: Stop, from the page

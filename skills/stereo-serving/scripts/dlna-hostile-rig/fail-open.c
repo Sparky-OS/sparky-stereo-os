@@ -10,6 +10,8 @@
  * (av_buffersink_get_frame returns AVERROR(EINVAL)), so a filter that stops working can be proved; FAIL_FILTER_TIMES=N removes the
  * file after N failures (default 1). FAIL_STALL_MARKER (continuation 10): while that file exists, such a graph gives no frame
  * and no error (AVERROR(EAGAIN)), as an encoder that never drains.
+ * HIDE_H264_MARKER (row set newlogin): while that file exists, no H.264 encoder is found by its name
+ * (avcodec_find_encoder_by_name returns NULL), as on a computer without one; the file gone, the encoder is there again.
  * Build: gcc -shared -fPIC -O2 -o fail-open.so fail-open.c -ldl $(pkg-config --cflags libavcodec) */
 #define _GNU_SOURCE
 #include <dlfcn.h>
@@ -48,6 +50,20 @@ int avcodec_open2(AVCodecContext *avctx, const AVCodec *codec, AVDictionary **op
         fprintf(stderr, "fail-open: the video encoder %s at %s opens as usual\n", c->name, here);
     }
     return real(avctx, codec, options);
+}
+
+const AVCodec *avcodec_find_encoder_by_name(const char *name)
+{
+    static const AVCodec *(*real)(const char *);
+    if (!real) {
+        real = (const AVCodec *(*)(const char *))dlsym(RTLD_NEXT, "avcodec_find_encoder_by_name");
+    }
+    const char *marker = getenv("HIDE_H264_MARKER");
+    if (marker && name && strstr(name, "264") && access(marker, F_OK) == 0) {
+        fprintf(stderr, "fail-open: the encoder %s is not found, on purpose (marker %s)\n", name, marker);
+        return NULL;
+    }
+    return real(name);
 }
 
 int av_buffersink_get_frame(AVFilterContext *ctx, AVFrame *frame)

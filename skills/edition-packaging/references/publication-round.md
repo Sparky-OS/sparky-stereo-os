@@ -1991,3 +1991,10 @@ The round's reason: accepted fixes had gone to two machines as hand-installed fi
 - **Cause:** the substitution runs inside the folder; the script that makes the view stood outside it and carried the round's name in two paths.
 - **Fix:** such a script takes the folder as an argument, reads the name from it, and refuses when the folder's content names another round. Prove it: copy the folder, rename the copy with the README's lines as they are printed, run the next step on it.
 - **How it was found:** a reader followed the steps in order with another name in mind.
+
+### An installability run that stops recording and goes on for hours
+- **Symptom:** `check-installable.py` keeps asking apt about later packages, but a package known to be refused left no file under `report/apt`.
+- **Cause:** the tool gives one question 300 seconds. On a machine at load 60 one took longer; the exception is raised in the loop that records the answers, and it surfaces only after every queued question has ended.
+- **Fix:** run it through a wrapper that lengthens the time limits (the lane's `check-installable-patient.py`), and after the first quarter of the run look for a refusal you expect. The profile without NVIDIA's archive, asked of every package, decides who is refused; the second profile is then needed only for the names the first refused.
+- **How it was found:** the run had passed `marble-maps` in the alphabet and recorded nothing for it, while the same question asked by hand in its container was refused.
+- **Related:** a shell script edited in place while bash is still running it continues at the wrong byte: two rig chains lost their last line that way. Write the new version beside it and rename it over.

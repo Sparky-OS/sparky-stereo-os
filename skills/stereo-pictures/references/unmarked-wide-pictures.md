@@ -3,9 +3,9 @@
 **For** whoever changes how the stereo layer decides an unmarked picture in the shape of a pair: the rule as built, the three kinds of red and their fixtures, the colour test's place, how to add a case, and the traps met.
 
 **Check freshness first.**
-Written on 2026-12-20 from queue rows 1311 and 1314, on stereo-layer 1.26.0 (branch `order1311`, 538bd4b) and kio-extras +stereo3d6; brought to stereo-layer 1.26.8 (branch `order1316`), kio-extras +stereo3d9, Dolphin +stereo3d15 and KPhotoAlbum +stereo3d7 on 2026-12-23 by rows 1316 and 1318 (staged, not merged when written).
+Written on 2026-12-20 from queue rows 1311 and 1314, on stereo-layer 1.26.0 (branch `order1311`, 538bd4b) and kio-extras +stereo3d6; brought to stereo-layer 1.26.9 (branch `order1316`), kio-extras +stereo3d9, Dolphin +stereo3d15 and KPhotoAlbum +stereo3d7 on 2026-12-23 by rows 1316 and 1318 (staged, not merged when written).
 Published on that day (the repository's Release of 2026-12-17) were stereo-layer 1.25.0, kio-extras +stereo3d5 (image thumbnailer version 4, JPEG 6), Dolphin +stereo3d10 and KPhotoAlbum +stereo3d4; stereo-layer 1.26.0 and kio-extras +stereo3d6 (versions 5 and 7) were staged for the next round and installed by hand on two machines.
-stereo-layer 1.26.1 to 1.26.7, kio-extras +stereo3d7 and +stereo3d8, Dolphin +stereo3d11 to +stereo3d14, and KPhotoAlbum +stereo3d5 and +stereo3d6 were built in between and never released: a row or a sentence that names one of them says when a behaviour began or where a row ran.
+stereo-layer 1.26.1 to 1.26.8, kio-extras +stereo3d7 and +stereo3d8, Dolphin +stereo3d11 to +stereo3d14, and KPhotoAlbum +stereo3d5 and +stereo3d6 were built in between and never released: a row or a sentence that names one of them says when a behaviour began or where a row ran.
 Before 1.26.0 the shape alone decided ([the first trap](#a-safety-net-judged-by-one-side-only)).
 
 ## The rule as built
@@ -58,9 +58,11 @@ Before 1.26.0 the shape alone decided ([the first trap](#a-safety-net-judged-by-
 - **A read-only file is not replaced by the save** (1.26.5; the main session's reading of "never touch the user file", not Daniel's words): the save writes a new file and renames it, which a folder allows whatever the old file's mode, so the file's own write permission is asked first (`faccessat()`), and the refusal says how to allow it.
 - **The sentences name the file, never its path** (1.26.5) nor the store's (1.26.6), and are translatable; the paths stay in the log line.
 - **A picture that could not be read gets one of three sentences** (1.26.8; the first two since 1.26.6), when it is opened, and at the save for PNG and JPEG (another format is refused there for its format):
-  "is larger than this program can read" where it is over Qt's allocation limit at the least its reader counts; "The file may be damaged" where it fits at the most; and one that is true either way, with the size where the file says it, between the two, or where nobody says the size ([the reader](#a-size-asked-from-a-reader-whose-read-failed), [the count](#a-memory-limit-counted-at-the-pictures-own-depth), [a reader that says nothing](#a-memory-limit-counted-from-a-reader-that-says-nothing-about-itself)).
-  Proved at Qt's default limit of 256 MB with a good file over the limit, the same file cut short, and a small file cut short, for 42 kinds of file ending at the depths each can hold.
-  The either-way sentence is the true one for JPEG XL and DDS of more than 32 bits a pixel, XCF with alpha, camera raw, an 8-bit HEIF between half the limit and the limit, every Krita and OpenRaster picture (their reader says no size), and a HEIF file of more than 16 MiB.
+  - "is larger than this program can read", with its size, where it is over Qt's allocation limit at the least its reader counts;
+  - "The file may be damaged" alone, only where the reader's count is stated and the picture fits at it (1.26.9), or the program has no limit;
+  - one that is true either way, with the size where the file says it, for every other failed read under a limit ([the reader](#a-size-asked-from-a-reader-whose-read-failed), [the count](#a-memory-limit-counted-at-the-pictures-own-depth), [a reader that says nothing](#a-memory-limit-counted-from-a-reader-that-says-nothing-about-itself), [a measured count](#a-count-measured-on-one-writers-files-taken-as-a-bound)).
+  Proved at Qt's default limit of 256 MB with a good file over the limit, the same file cut short, and a small file cut short, for 42 kinds of file ending at the depths each can hold, and with 76 files of other writers and options (4:4:4, alpha, 10 and 12 bits, layers and frames larger than the canvas, a clean aperture).
+  A cut copy of a HEIC, an AVIF, a JPEG XL, an XCF, a Krita or an OpenRaster picture and a camera's raw file is therefore told either way too, however small it is.
 - **`load()` hands an unmarked picture over turned** (1.26.2), so a caller adds only the rotation the file does not carry: `Picture::appliedOrientation(path)` (1.26.3) says what was applied ([the trap](#a-caller-that-turns-what-the-layer-already-turned)).
 - **Where a mark is looked for** (1.26.2): in all of a JPEG's marker segments before its first scan, all of a PNG's chunks before its first `IDAT`, and all of a JPEG XL's boxes, by their own lengths, never in a fixed number of bytes ([the trap](#a-mark-looked-for-in-a-fixed-number-of-bytes)).
 - **The colour test's place (row 1314):** halves that match are a side-by-side pair, and the colour test is not asked; where the halves are two pictures or too little to compare, the colour test runs first, as before, then too little stays a pair and two pictures is flat ([the anaglyph trap](#a-real-pair-read-as-a-red-cyan-anaglyph)).
@@ -126,7 +128,7 @@ The threshold 0.25 leans to pairs: 0.054 above the highest real pair, 0.008 unde
    `unmarkedwidetest` hands each sample to `Picture::fromImages()` with no mark on a 3D screen, through the public API only, so it also runs on a layer without the question (on 1.25.0: 94 of 272 rows fail, the 88 flat ones and the three pairs taken by their colours, with their copies).
    `unmarkedchoicetest` checks, through the public API and the layer's log lines, the cases never asked their halves (a kept left or right view, the `.pns` name, each with its "not asked" line counted), a kept swap deciding as no choice does, the save of a picture stored turned (orientations 1, 2, 3, 4, 6 and 8, each with a kept packing, a swap alone and "Not 3D", each read back), a whole decode that fails (`loadPair()` gives a drawing flat and a real pair a pair from the second decode, `load()` gives no picture and says why), turned pictures ([the table](#the-shown-shape-decides)), marks past the first MiB, twelve inks on a transparent background, and `unmarkedInPairShape()`.
    `heifsizetest` checks the size read from a HEIF's boxes, and that no cut or changed byte of them gives a wrong one or a crash; `filechoiceqmltest` checks the per-file menu, a real pair and a flat drawing in one list included, the save's answer for each kind of file alone and among others, every refusal driven through the menu (unreadable, read-only file, read-only folder, link, signed PNG, gone, choice cleared meanwhile), one message for each act of the menu, every act over a pair, a flat picture, a damaged one, one without a choice and a video the program left out, two files of one size that must not share an answer, and, counting the opens with inotify, that opening the menu opens no file for a kept swap.
-   `autotests/mutants.py` in the layer's tree puts one fault at a time into a copy of the source and builds and runs the suite, which must fail each time: `python3 -I autotests/mutants.py list` names them (93 on 1.26.8), `run NAME SRC BUILD` runs one.
+   `autotests/mutants.py` in the layer's tree puts one fault at a time into a copy of the source and builds and runs the suite, which must fail each time: `python3 -I autotests/mutants.py list` names them (98 on 1.26.9), `run NAME SRC BUILD` runs one.
    A new rule brings its mutation; a mutation whose text no longer matches the source says so and proves nothing, so read for the word "killed", never for the absence of an error.
 4. **Probe the installed layer** in a rig image with `libstereo-layer-dev`: [`probe2.cpp`](../scripts/unmarked-wide/probe2.cpp) prints, per file, the viewer's verdict (`Picture::load()`), the thumbnail's at bounds 128, 256, 512 and 1024 (`loadPair()`), the layout, source and colour-pair numbers, and the time of each route; [`probe.cpp`](../scripts/unmarked-wide/probe.cpp) is its short form.
    Run it with an empty `XDG_STATE_HOME`, so no per-file choice exists, and with the log category on.
@@ -420,25 +422,61 @@ For one thumbnail of a 12000x4000 JPEG the scaled decode took 40.9 to 55.2 ms an
 ### A memory limit counted from a reader that says nothing about itself
 - **Symptom:** a good 16-bit JPEG XL, AVIF or HEIC over the program's limit is told as "The file may be damaged" (1.26.7); so are a large HEIC of 8 bits, every large JPEG 2000 and every large Krita picture.
 - **Cause:** a reader that says no pixel format was counted at 32 bits a pixel, and one that says no size was not counted at all; both silences ended in the only cause left.
-  And what a reader says is not always what it counts:
+  And what a reader says is not always what it counts ([which are exact](#a-count-measured-on-one-writers-files-taken-as-a-bound)):
 
-  | Reader | Says before a decode | Counts, bits a pixel |
-  |---|---|---|
-  | Qt's own and KImageFormats' PNG, JPEG, TIFF, BMP, EXR, QOI, TGA, PCX, SGI, PSD, PNM, PFM, HDR and the like | size and depth | the depth, at least 32 |
-  | WebP, GIF, JPS, MPO | size, no depth | 32 |
-  | AVIF | size, no depth | 32 at 8 bits a sample, 64 above |
-  | JPEG XL, DDS | size, no depth | 32, 64, or 128 in floating point |
-  | XCF, camera raw | size, no depth | 48 to 64, whatever it decodes to |
-  | HEIF, HEIC | nothing without a decode, nothing of a picture it refuses | 37 to 53 at 8 bits a sample, 73 to 105 above: its library counts its own planes too |
-  | JPEG 2000 | size and depth, no size of a picture over the limit | 32 for each component: 32, 96, 128 |
-  | XBM | nothing of a picture it refuses, unless it is asked by its format's name | 32 |
-  | Krita, OpenRaster | neither | 32 or 64 |
+  | Reader | Says before a decode |
+  |---|---|
+  | Qt's own and KImageFormats' PNG, JPEG, TIFF, BMP, EXR, QOI, TGA, PCX, SGI, PSD, PNM, PFM, HDR and the like | size and depth |
+  | WebP, GIF, JPS, MPO, AVIF, JPEG XL, DDS, XCF, camera raw | size, no depth |
+  | HEIF, HEIC | nothing without a decode, nothing of a picture it refuses |
+  | JPEG 2000 | size and depth, no size of a picture over the limit |
+  | XBM | nothing of a picture it refuses, unless it is asked by its format's name |
+  | Krita, OpenRaster | neither |
 
-  Measured on 2026-12-23 with Qt 6.11.2 and KImageFormats 6.32, a 4000x3000 picture of each kind read under a falling limit; not run: EPS, ICO, CUR, ANI, ICNS, MNG and the makers' raw formats beside DNG.
-- **Fix (1.26.8):** each reader is counted at the least and the most it can take, the size and the depth that it does not say are read from the file's own boxes (HEIF, AVIF, JPEG 2000), and where the two counts give two answers, or nobody says the size, the sentence names neither cause alone.
+  Read on 2026-12-23 with Qt 6.11.2 and KImageFormats 6.32; not run: EPS, ICO, CUR, ANI, ICNS, MNG and the makers' raw formats beside DNG.
+- **Fix (1.26.8, the most of it corrected in 1.26.9):** each reader is counted at the least and the most it can take, the size and the depth that it does not say are read from the file's own boxes (HEIF, AVIF, JPEG 2000), and where the two counts give two answers, or nobody says the size, the sentence names neither cause alone.
 - **The rule:** a value a library leaves out is unknown, not its smallest; a sentence that names a cause is read again for every input where the value it rests on is missing.
 - **A limit of the decoder beside Qt's:** an 8-bit HEIC of 9000x7600 with a fine pattern was refused with Qt's limit off too. Its one coded picture took 18.9 MB, and libde265 takes no unit of more than 16 MiB (`max_NAL_size_bytes`); the same size at a lower quality (5.7 MB) reads, 5000x4000 at 26.8 MB does not, and FFmpeg reads the refused file.
 - **How found:** a second reader's table of large files at 16 bits a channel in four formats; then a table of every readable format, and the smallest limit under which each file still reads.
+
+### A count measured on one writer's files taken as a bound
+- **Symptom:** two good pictures are told as "The file may be damaged" alone (1.26.8): an XCF of 1920x1080 with one large layer, and a HEIC in 4:4:4 of 5760x5760.
+- **Cause:** the most each reader counts for a pixel had been measured on files of one writer, Qt's own, and written into the code as if no file could need more.
+  XCF's reader counts each layer, and a layer may be larger than the canvas; that file needed a limit of 367 MB, while 1920x1080 at 64 bits a pixel is 16 MB.
+  HEIF's library counts its own planes, and Qt's writer makes only 4:2:0: across chroma, depth and alpha the same size took 36 to 193 bits a pixel, where the code's most was 64 and 128.
+- **Fix (1.26.9):** "may be damaged" alone is said only where the count is stated, by Qt, by the format or by the file's own boxes; everywhere else the reader is unsettled: it keeps its least, for the sentence with the size, and has no most.
+
+  | Reader | Count, bits a pixel | Why |
+  |---|---|---|
+  | any that says a pixel format | exact: that depth, at least 32 | Qt: "calculated for a minimum of 32 bits per pixel" (`QImageReader::setAllocationLimit()`) |
+  | WebP, GIF, JPS, MPO | exact: 32 | 8 bits a sample by the format; a GIF frame or an MPO view larger than the picture took no more |
+  | JPEG 2000 | exact: 32 for each component | the reader's source counts so, and the boxes say the components |
+  | DDS | 32 to 128 | no pixel format of a DDS is wider: [`DXGI_FORMAT_R32G32B32A32_FLOAT`](https://learn.microsoft.com/en-us/windows/win32/api/dxgiformat/ne-dxgiformat-dxgi_format), "A four-component, 128-bit floating-point format" |
+  | HEIF, HEIC, AVCI, HEJ2 | unsettled | its library's planes follow the chroma, the depth and the alpha, and its HEVC decoder takes no coded picture of more than 16 MiB |
+  | AVIF | unsettled | 4:4:4 and alpha at 8, 10 and 12 bits held at 32 and 64, but the reader takes the picture whole before it cuts it to its clean aperture (`clap`), and says the cut size: 8400x8200 shown as 1920x1080 needs 263 MB |
+  | JPEG XL | unsettled | a frame may be larger than the canvas (`JxlLayerInfo.have_crop`): 1920x1080 needed 294 MB |
+  | XCF | unsettled | so may a layer |
+  | Krita, OpenRaster | unsettled | no size said |
+  | camera raw, and any reader that is added and says no pixel format | unsettled | nobody states its count |
+
+  Two kinds of file are damaged alone whatever their name: one that no reader knows as its own, since none refused it for its size, and one whose reader says the size and the depth of its files and neither of this one (a TIFF cut before its directory).
+- **The rule:** a measurement gives a least that was seen, never a most; a bound is quoted from who states it, and a table of figures from one writer is not a source.
+- **What a narrower sentence would take:** XCF's layers, HEIF's chroma and alpha, AVIF's `clap` or JPEG XL's frames parsed in the layer; it was decided not to.
+- **How found:** a second reader made files with other writers and options: libheif's own encoder with `chroma=444`, an XCF written by hand with a layer larger than its canvas; then AVIF and JPEG XL were tried the same way through libavif and libjxl.
+
+What each reader logs when it refuses a good picture and when a cut copy fails, measured on 2026-12-23 with `QT_LOGGING_RULES='*=true'` and a message handler (the layer uses none of it):
+
+| Reader | The limit refuses a good picture | A copy cut in half fails |
+|---|---|---|
+| Qt's PNG, JPEG, TIFF, BMP, WebP, GIF, PNM, XBM, XPM, WBMP; KImageFormats' JPS, MPO, DDS, QOI, TGA, PCX, SGI, PIC, PSD, EXR, HDR, PFM, PXR, RAS, SCT, IFF, TIM, FF, Krita, OpenRaster | `qt.gui.imageio` warning, "QImageIOHandler: Rejecting image as it exceeds the current allocation limit of N megabytes", some with a line of their own after it | never that line; a line of the reader's own category, or none at all (PNG, WebP, EXR, DDS, QOI, PCX, SGI, PNM, SCT, MPO, Krita, OpenRaster); XPM's own line ("XPM pixels missing on image line N") is in Qt's category, so the text tells and the category does not; a WBMP cut short is no picture to any reader; JPEG, JPS, BMP, GIF and XBM give what there is of the picture |
+| AVIF | the same, then `kf.imageformats.plugins.avif` warning "Memory cannot be allocated" | its category: "ERROR: Failed to parse input: BMFF parsing failed" |
+| JPEG XL | the same, then its category: "Memory cannot be allocated"; with a frame larger than the canvas only "Unexpected event 1 instead of JXL_DEC_FULL_IMAGE" | "JXL Metadata decoding error", or that same "Unexpected event 1" |
+| camera raw (DNG) | the same, or far over the limit only `kf.imageformats.plugins.raw` warning "Rejecting image as it exceeds the current allocation limit." | none; its library writes "Unexpected end of file" to stderr |
+| JPEG 2000 | only `kf.imageformats.plugins.jp2` critical "Rejecting image as it exceeds the current allocation limit." | its category: "Failed to decode the codestream in the JP2 file" |
+| XCF | only `kf.imageformats.plugins.xcf` debug "Rejecting image as it exceeds the current allocation limit.", a category level that is off by default | its category, debug: "short read" or a run length that does not decode |
+| HEIF | only `kf.imageformats.plugins.heif` warning "heif_decode_image error: Memory allocation error: Security limit exceeded: ..." | its category: "Invalid input: Unexpected end of file" |
+
+So Qt's own line never came with a damaged file, but its absence proves nothing for five readers, and a JPEG XL refused inside its library says the same as a cut one.
 
 ### A file deleted between the menu and the click
 - **Symptom:** a pair is deleted by another program while the menu is open; a packing chosen then is kept for a file that is not there and nothing is said (1.26.7); a deleted flat picture is told as shown flat.

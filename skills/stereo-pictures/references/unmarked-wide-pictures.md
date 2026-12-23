@@ -150,7 +150,7 @@ The threshold 0.25 leans to pairs: 0.054 above the highest real pair, 0.008 unde
 The same verdicts came from the installed packages through `probe2.cpp` for all 297 files of the sets (the 272 above, lane 473y's `473y-34` and its copy, and 23 red-cyan pictures outside the band).
 The viewer and the thumbnails at 128, 256, 512 and 1024 agreed on every file, and no real pair, known pair or red-cyan picture found on 1.25.0 moved.
 94 files moved, each as its kind says: 74 flat pictures, 7 of the middle and 7 red-cyan pictures from pairs to flat, and 6 pair files from red-cyan to pairs.
-1.26.3 to 1.26.7 (rows 1316 and 1318) give every one of the 297 files the same verdict on every route, and the same decision lines, figures and block counts included, as 1.26.0 (`probe2.cpp` on the installed packages, the layer's log lines compared line by line): none of them has transparency, an orientation, or is over the allocation limit.
+1.26.3 to 1.26.8 (rows 1316 and 1318) give every one of the 297 files the same verdict on every route, and the same decision lines, figures and block counts included, as 1.26.0 (`probe2.cpp` on the installed packages, the layer's log lines compared line by line): none of them has transparency, an orientation, or is over the allocation limit.
 The files nearest the 0.25 line are, on the pair side, the before-and-after of one retouched scene (0.235, and 0.222 as JPEG, of the hard middle; the highest real pair is at 0.196), and, on the flat side, a file manager's applications view at 3440x1440 (0.258 as JPEG, 0.292 as PNG) and the first guide drawing (0.277 as JPEG).
 
 ### Real starts on the packages (proof rig, Stereo KWin's virtual output at 1280x800)

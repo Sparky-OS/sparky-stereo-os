@@ -14,6 +14,8 @@ The wider recipes are [adding a required language](adding-a-required-language.md
 3. **Write the form check first, and run it three ways before handing it over:** on the input as it stands, on a correct sample in every language, and on a planted fault of each kind it must catch.
 4. **Draft.** The drafter also writes a readers' page: for each hard sentence, the meaning it used.
 5. **Readers who did not draft.** One reader for the languages somebody here can read, two readers apart for those nobody here reads. Each returns one line per change, as a file a script can read, with its reason.
+   Of the two readers apart, one first translates each draft back into English without the source, then compares: it reads differently from a reader who starts from the English.
+   Where both correct one sentence differently, one of them gets both lines and writes the text that stands, with whose wording it is; the merge script stops on a difference that has no such decision.
 6. **Decide each reader's line, apply by script,** and keep the list of what was applied. A line that is taste alone is not taken.
 7. **Enter by script,** in the order of the English file, and stop on a key that is already defined.
 8. **Prove:** the catalogue compiles; the comparison of step 1 now finds nothing owed; the built package's catalogues hold every translation of the table; the installed program says one sentence in each language.
@@ -80,3 +82,25 @@ A form check (presence, placeholders, names, white space) says nothing about how
   **Cause:** the container's commands stood inside a single-quoted string of the host script (`docker run ... bash -c '...'`), and an apostrophe in a comment added later ended the quote; the shell ran the rest itself.
   **Fix:** what runs in a container is a file of its own, mounted read-only and started by name, and its first line refuses to run anywhere else (it tests for the container's marker and for a path only the container has).
   **How found:** the probe's output file was empty while files it should have made in the container stood in the host's `/tmp`.
+
+- **Symptom:** a statement of fact comes back softer or as an inability: "the eyes were not swapped" drafted as "could not be swapped" (Japanese) and as "the eyes did not change" (Korean).
+  **Cause:** the passive of the English has a potential or an intransitive reading in the language, and a form check cannot see it.
+  **Fix:** the readers' page names the sentences that are refusals stated as fact and asks for the active, plain form; the object is named as the control names it ("left and right eyes").
+  **How found:** two readers working apart made the same correction, and the drafter had listed it as its first doubt.
+- **Symptom:** a pronoun sends the step to the wrong thing: "save it there" reads as saving the copy, "until it is removed" as removing the picture.
+  **Cause:** in languages with gender, two nouns of one gender stand before the pronoun (the copy and the correction; the picture and the correction).
+  **Fix:** repeat the noun where two candidates share a gender; this is the one place where a repeated noun is right.
+  **How found:** one reader marked the same two sentences in three and four languages.
+- **Symptom:** a common word of the draft is the catalogue's own term for something else (Spanish "la imagen derecha" for an upright picture is the catalogue's right-eye picture).
+  **Cause:** the term list held only the words the English sentences share with the catalogue, not what the draft's new words already mean there.
+  **Fix:** search each new word of a draft in the language's catalogue before it goes to the readers.
+  **How found:** the reader knew the catalogue's sentence about the right-eye picture.
+- **Symptom:** a near-twin check (one opening) and the earlier catalogue's word order pull apart.
+  **Cause:** the English gives several sentences one opening, one of which carries a parenthesis right after its subject, while the catalogue puts the verb first.
+  **Fix:** choose one order for the family, let the sentence with the parenthesis decide, and tell the readers which catalogue line it departs from; a reader may still split the family where one sentence states a fact and the others a failure, and the check is then told so.
+  **How found:** the drafter's own assertion failed on the reviewed Polish after a reader's deliberate change.
+- **Symptom:** a term check reports a missing word on a correct sentence, or one language's file mixes two apostrophes.
+  **Cause:** a catalogue written by several hands mixes the straight and the typographic apostrophe, while a control's name copied letter for letter carries one of them.
+  **Fix:** one apostrophe in the whole draft, the one the quoted control names carry, and the same one in the term check.
+  **How found:** by counting both marks in the catalogue (French: 11 and 40).
+- **Number forms (Qt):** the draft holds a list in Qt's order for the language (Polish 3; German, Spanish, French, Brazilian Portuguese 2; Japanese, Korean, both Chinese 1), every text holds `%n`, and the readers' page says which order the check expects. In the catalogue it is one entry with `msgid_plural` and `msgstr[N]`.

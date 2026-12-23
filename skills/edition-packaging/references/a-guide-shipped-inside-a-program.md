@@ -21,7 +21,7 @@ The guide's text is somebody else's finished work; this page is about carrying i
 4. **One template, nothing to fetch.**
    `<html lang>`, `<meta charset>`, the style inline, `color-scheme: light dark` with `@media (prefers-color-scheme: dark)` colours.
    A `Content-Security-Policy` of `default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'`, so a page that tried to load something would be refused.
-   A guide with pictures adds `img-src 'self' file:` and nothing else: a page opened from a file has an opaque origin, so `'self'` alone shows no picture in Firefox.
+   A guide with pictures adds `img-src 'self' file:` and nothing else (Firefox 153 shows the pictures of a page opened from a file with `'self'` alone as well; other engines were not tried).
    `rel="noopener noreferrer"` on outside links; no script, font or `@import`, and no picture but the ones the recipe lists; the desktop's own font stack (`system-ui` and the CJK families).
 5. **A check that fails the build** (`debian/guide.py check`), one rule per line, each proved red by its own mutation in `tests/test-guide.py`:
    - a page missing, empty or cut short;

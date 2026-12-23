@@ -10,6 +10,8 @@
 set -u
 OUT=${1:?out dir}
 export XDG_RUNTIME_DIR=$OUT/run HOME=$OUT/home LANG=C.UTF-8
+# ROWSET german (continuation 12): the person's language is German; KI18n reads LANGUAGE only beside a real UTF-8 locale
+[ "${ROWSET:-all}" = german ] && export LANG=de_DE.UTF-8 LANGUAGE=de
 mkdir -p "$XDG_RUNTIME_DIR" "$HOME/.config"
 printf '[Daemon]\nAutolock=false\nLockOnResume=false\n' > "$HOME/.config/kscreenlockerrc"
 chmod 700 "$XDG_RUNTIME_DIR"
@@ -65,7 +67,7 @@ KWIN_SIZE=(--width 1280 --height 720)
 if [ "${ROWSET:-all}" = overlap ]; then
     export WAYLAND_DEBUG=server
 fi
-if [ "${ROWSET:-all}" = page ] || [ "${ROWSET:-all}" = nosearch ] || [ "$ROWSET" = recovery ] || [ "$ROWSET" = noanswer ] || [ "$ROWSET" = encoder ] || [ "$ROWSET" = midencoder ]; then
+if [ "${ROWSET:-all}" = page ] || [ "${ROWSET:-all}" = nosearch ] || [ "$ROWSET" = recovery ] || [ "$ROWSET" = noanswer ] || [ "$ROWSET" = encoder ] || [ "$ROWSET" = midencoder ] || [ "$ROWSET" = german ]; then
     KWIN_SIZE=(--width 1600 --height 1000)
     export KWIN_SCREENSHOT_NO_PERMISSION_CHECKS=1
     CHECKS=1
@@ -100,6 +102,14 @@ fi
 [ "${ROWSET:-all}" = rotatefail ] && PRELOAD=/build2/fail-open.so
 # rows E14 and E15 (ROWSET midencoder, continuation 10): the video filter of the running Throw fails once
 [ "${ROWSET:-all}" = midencoder ] && PRELOAD=/build2/fail-open.so
+# rows NL1 to NL3 (ROWSET newlogin): no H.264 encoder is found while the marker exists (scripts/fail-open.c); it is there before
+# the daemon starts, as on a computer without the encoder
+if [ "${ROWSET:-all}" = newlogin ]; then
+    gcc -O2 -Wall -Wextra -shared -fPIC /scripts/fail-open.c -o "$OUT/fail-open.so" -ldl $(pkg-config --cflags --libs libavcodec libavfilter) || exit 42
+    PRELOAD=$OUT/fail-open.so
+    export HIDE_H264_MARKER="$OUT/ctl/hide-h264"
+    touch "$HIDE_H264_MARKER"
+fi
 export FAIL_FILTER_MARKER="$OUT/ctl/fail-next-filter"
 # the page's row Q13 (ROWSET nosearch, continuation 4): GUPnP's context manager cannot be made (scripts/page/no-gupnp.c)
 [ "${ROWSET:-all}" = nosearch ] && PRELOAD=/build2/no-gupnp.so
@@ -126,11 +136,20 @@ if [ -n "${SMALL_FAILS:-}" ]; then
     FORCE+=(FAIL_OPEN_SIZE=256x144 FAIL_OPEN_EVERY=1 FAIL_OPEN_MARKER="$OUT/ctl/small-fails")
     touch "$OUT/ctl/small-fails"
 fi
+if [ "${ROWSET:-all}" = german ]; then
+    # no daemon by hand and nothing of the rig in its environment: the desktop's start gives the bus its environment, and the
+    # bus starts the installed service when its name is first asked for (the same program its systemd unit runs)
+    dbus-update-activation-environment --all
+    dbus-send --session --print-reply --dest=org.freedesktop.DBus /org/freedesktop/DBus org.freedesktop.DBus.StartServiceByName \
+        string:org.sparky.Throw uint32:0 > "$OUT/activation.txt" 2>&1
+else
 env LD_PRELOAD=$PRELOAD "${FORCE[@]}" QT_LOGGING_RULES="org.sparky.throw.debug=true;kpipewire_record_logging.debug=true" "${GDBRUN_TRACE[@]}" "${GDBRUN[@]}" "$DAEMON" >> "$OUT/throwd.log" 2>&1 &
-COPY=$!
+fi
+COPY=${!:-}
 for i in $(seq 1 150); do dbus-send --session --print-reply --dest=org.freedesktop.DBus / org.freedesktop.DBus.NameHasOwner string:org.sparky.Throw 2> /dev/null | grep -q true && break; sleep 0.2; done
 OWNER=$(dbus-send --session --print-reply --dest=org.freedesktop.DBus /org/freedesktop/DBus org.freedesktop.DBus.GetConnectionUnixProcessID \
     string:org.sparky.Throw 2> /dev/null | awk '/uint32/ {print $2}')
+[ "${ROWSET:-all}" = german ] && COPY=$OWNER
 echo "rows $ROWS, rowset ${ROWSET:-all}, encoder ${ENCODER:-libx264}, network ${NET:-start}: daemon $DAEMON (pid $COPY, owner of org.sparky.Throw: pid ${OWNER:-none}), command $CLI, KWin permission checks $([ -n "$CHECKS" ] && echo off || echo on)" > "$OUT/session.txt"
 echo "${OWNER:-}" > "$OUT/daemon.pid"
 PARENT=$(awk '{print $4}' "/proc/${OWNER:-0}/stat" 2> /dev/null)
@@ -142,8 +161,9 @@ if [ "${OWNER:-}" != "$COPY" ] && ! { [ -n "${GDB:-}" ] && [ "$PARENT" = "$COPY"
 fi
 # the session's daemon is watched to the end: if it dies, D-Bus starts another (without the session's environment), and
 # rows after that would be answered by it; the death is written down and the run fails
-# (the page's rows restart the daemon on purpose, row Q9: there the scenario keeps daemon.pid and says each restart)
-if [ "${ROWSET:-all}" != page ]; then
+RESTARTS=; case ${ROWSET:-all} in page | newlogin) RESTARTS=1 ;; esac
+# (the page's rows and the new login's restart the daemon on purpose, rows Q9 and NL3: there the scenario keeps daemon.pid and says each restart)
+if [ -z "$RESTARTS" ]; then
 (
     while kill -0 "$OWNER" 2> /dev/null; do sleep 0.5; done
     echo "the session's daemon (pid $OWNER) is gone $(date -u +%Y-%m-%dT%H:%M:%S.%NZ)" >> "$OUT/times.txt"
@@ -152,15 +172,15 @@ fi
 python3 -I /scripts/dlna-rig/scenario.py "$OUT" "$CLI" "$ROWS"
 RC=$?
 echo "scenario exit $RC" >> "$OUT/session.txt"
-[ "${ROWSET:-all}" = page ] && OWNER=$(cat "$OUT/daemon.pid")
+[ -n "$RESTARTS" ] && OWNER=$(cat "$OUT/daemon.pid")
 if kill -0 "$OWNER" 2> /dev/null; then
     echo "the session's daemon (pid $OWNER) was alive at the end of the rows" >> "$OUT/session.txt"
 else
     echo "FAIL: the session's daemon (pid $OWNER) died during the rows ($(grep "is gone" "$OUT/times.txt" | tail -1)); later rows were answered by another" >> "$OUT/session.txt"
     RC=1
 fi
-# Q9 replaces the daemon outside this shell's job list. Stop it before KWin.
-if [ "$ROWSET" = page ] && [ -n "$OWNER" ]; then
+# Q9 and NL3 replace the daemon outside this shell's job list. Stop it before KWin.
+if [ -n "$RESTARTS" ] && [ -n "$OWNER" ]; then
     kill "$OWNER" 2>/dev/null
     for i in $(seq 1 30); do kill -0 "$OWNER" 2>/dev/null || break; sleep .1; done
 elif [ -z "${GDB:-}" ] && kill -0 "$OWNER" 2> /dev/null; then
@@ -174,7 +194,7 @@ elif [ -z "${GDB:-}" ] && kill -0 "$OWNER" 2> /dev/null; then
         echo "FAIL: the session's daemon (pid $OWNER) still ran 10 s after SIGTERM" >> "$OUT/session.txt"
         RC=1
     else
-        st=; [ "$OWNER" = "$COPY" ] && { st=0; wait "$OWNER" 2> /dev/null || st=$?; st=", exit $st"; }
+        st=; [ "$ROWSET" != german ] && [ "$OWNER" = "$COPY" ] && { st=0; wait "$OWNER" 2> /dev/null || st=$?; st=", exit $st"; }
         echo "the session's daemon (pid $OWNER) ended within 10 s of SIGTERM$st" >> "$OUT/session.txt"
     fi
 fi

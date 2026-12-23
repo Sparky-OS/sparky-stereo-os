@@ -48,7 +48,7 @@ ln -s kpw-install "$RIG_SCRATCH/build2/kpw-install-swapred"
 dlna-rig/run.sh NAME green libx264 later all
 dlna-rig/run.sh NAME green h264_nvenc later all
 # one row set: stream, unreadable, openh264, remakefail, rotate, rotatefail, cast, sound, c4 (the fourth round's new rows), twoenc, remake,
-# resize, told, gone, codec, encoder, midencoder, screengone, words
+# resize, told, gone, codec, encoder, midencoder, screengone, words, german, newlogin
 dlna-rig/run.sh NAME green libx264 start c4
 # the page's rows (the image needs the page's packages; rig-image.sh puts them in)
 dlna-rig/run.sh NAME green libopenh264 later page
@@ -72,7 +72,72 @@ RIG_GPU=amd dlna-rig/run.sh NAME green libx264 start gone
 dlna-rig/run.sh NAME green h264_nvenc start codec
 # whole sentences: a name holding "%1", the Cast plan error, the codec list, an answer's header that cannot be written
 RIG_GPU=amd dlna-rig/run.sh NAME green libx264 start words
+# the act a refusal advises, done: no H.264 encoder when the service starts, the encoder there while it runs, a new login (NL1 to NL3)
+RIG_GPU=amd dlna-rig/run.sh NAME green libx264 start newlogin
+# the installed service started by the session bus in a German session: a refusal in German, and one told as the installed catalogue has it
+RIG_IMAGE=an-image-with-the-packages dlna-rig/run.sh NAME installed auto start german
 ```
+
+DE4 and DE6 take the sentence they expect from the installed catalogue: its German where the entry has one, the English only where it has none, and each row says which it compared.
+They stay green when the translations enter, and turn red when English is shown for an entry that has its German.
+Their red: an image whose `/usr/share/locale/de` has the entry's German and whose `/usr/local/share/locale/de`, which KI18n finds first, has the catalogue without it.
+
+Every row that judges the pace reads `throwd.log` too (`readback.py --remakes`): with NVENC the encoder is remade once in a stream, when the card's conversion is ready.
+A step of 250 ms or more that ends between the line "remaking the encoder" and 100 ms after the line that names the encoder again is reported as "the encoder's one remake: N ms" and may take up to 1000 ms; every other step stays under 250 ms, and a second remake in one stream fails.
+That window closes 2 s after the remake's line at the latest, and a remake whose encoder is not named within those 2 s fails by itself: without an end, a freeze seconds later would be taken for the remake.
+A kept run is judged again without a card: `readback.py --pictures rows/S1/pictures.jsonl --remakes throwd.log`; take the remake's line out of a copy of the log and a long step fails.
+
+### What an NVENC stream's row says of the card
+
+**A stream that reads READY may be mostly the processor's.**
+KPipeWire prepares the card's conversion while the processor converts, so a stream that begins before the preparation ends is the processor's until the encoder is made again; in four kept streams that read READY that was 62 to 98 % of the pictures.
+Read the share on the verdict's line, and take a rate for the card only from the line below it:
+
+```
+PASS the card's conversion settled and the encoder followed (the row expects READY): ready after 21.0 s
+VERDICT of the card's conversion: READY: the card converted 72 of the stream's 698 pictures, the processor the 626 before the encoder was made again
+the card's rate, over its own pictures alone: 30.07 a second over 72 pictures (measured, not judged: see the README)
+```
+
+| Verdict | What the daemon's log showed | The row passes |
+|---|---|---|
+| READY | ready before this stream's encoder was made, so the card converted all of it; or the encoder that began on the processor was made again and its pictures arrived | with `--expect READY`, and without `--expect` |
+| REFUSED | KPipeWire's reason, after the colon; no count, because a refusal can come after pictures the card made | with `--expect REFUSED` alone |
+| THE PROCESSOR ASKED FOR | `CONVERSION=processor` | with `--expect PROCESSOR` alone |
+| NOT SETTLED | the stream ended before the preparation it waited for did | never |
+| NOT REMADE | the conversion was ready, and the encoder that began on the processor was not made again | never |
+| NO PICTURE | the encoder was made again and none of its key frames arrived after the daemon named it | never |
+| CANNOT BE TOLD | the log does not say who converted, or its lines may be another stream's; the reason follows the colon | never |
+
+**A row passes only on the verdict it expects**, and its check says what happened in its own words: a stream the card refused prints `FAIL the card's conversion was refused and the processor converted (the row expects READY)`.
+`dlna-rig/scenario.py` passes `--expect PROCESSOR` when the run was started with `CONVERSION=processor`; every other stream row expects READY, and each row's claim line says which.
+No row of the scenario plants a refusal; one that does passes `--expect REFUSED` itself.
+
+- No limit is set on the share: nothing measured says where one would stand.
+- The card's pictures count from the first key frame that arrives after the line that names the encoder again ("... is encoded by ..."), not after "remaking the encoder": a key frame of the old encoder can still arrive between the two, and it is the processor's.
+  Its rate is measured and not judged: over a short tail it says little (11 pictures gave 32.57 a second), and the 5 % check stays over the whole judged stream.
+  It leaves out the pictures before `--from`, which the count has.
+- Each stream is judged by its own lines, from KPipeWire's "Setting up stream" on, so the daemon needs `QT_LOGGING_RULES` with `kpipewire_record_logging.debug=true` (the rig sets it) and the reading stops without that line.
+  A refusal in one stream does not colour the next, because KPipeWire tries the card again for each.
+  A later stream the card converts from its start has no line of its own: the verdict then says "ready before this stream, which has no line of its own".
+  KPipeWire writes the "is ready" line once, when a program asks and not when the preparation ends, so the line can stand inside the first stream that asks after it: between that stream's "Setting up stream" and its first "Using encoding options" it is that stream's own, and the verdict says "ready when this stream's encoder asked, before it was made".
+  The order of the lines decides, not their times: both can carry one millisecond.
+- KPipeWire's lines name no stream, so a stream that overlaps another fails the row: whose lines they are cannot be told.
+  A stream is open from its "Setting up stream" to the line `finished`; the judged one fails when another is still open at its set-up, or is set up before it ends.
+  It fails too when a `finished` closes no open stream or stands before the open one's encoder was made (a producer that was never set up writes one as well), when pictures go on for more than 1 s after its own `finished` (in 30 kept streams the last picture came 7 to 209 ms before it), when the log begins after a stream did, and when a line of `kpipewire_record_logging` is none that KPipeWire writes, so torn or new.
+  `finished without a stream` is another line, of a stream that could not be made: only a line that ends with the one word `finished` closes a stream.
+- **`--encoder NAME`** is the encoder the row asked for; `dlna-rig/scenario.py` passes the one it started the daemon with, unless that is `auto`.
+  When the daemon names another, the row fails with both names, `asked for "h264_nvenc", the daemon names "libx264"`: without it, a row meant for the card that ran on the processor's encoder said nothing and passed.
+  With `auto` a stream that names an NVENC encoder at any time has its verdict all the same, and two encoders in one stream fail.
+- A run kept before `transport-stream.json` had `earlier_pictures` says "at least N": it does not hold when the pictures before the judged part arrived.
+
+**What reads CANNOT BE TOLD although the stream may be good:** two streams that overlap, a daemon stopped so late that a line is cut, and a line another program wrote into the middle of one of KPipeWire's.
+The reading never guesses there; run the row again, with one stream at a time.
+A line torn before the name of its category is not seen.
+The stream whose "is ready" line came in the millisecond of its set-up, with its encoder 58 ms later (one of 30 kept streams), reads READY: the line stands before the encoder was made.
+
+The preparation took 8 s in the middle one of 273 kept runs and 67 s in the longest, and starts with the service's first NVENC stream: when S1 alone reads NOT SETTLED and S2 reads "ready before this stream", S1 was shorter than the preparation; when every stream reads NOT SETTLED, the card's path never ran.
+Two things this reading would get wrong, neither seen in a run: a "being prepared" line written just after the "is ready" line by another thread would read NOT SETTLED on a stream the card converted; and a screen that changes its size during the preparation rebuilds the encoder without the remake's line, which would read NOT REMADE.
 
 `ROWS` names the builds: `green` the ones under test, `installed` the image's own packages, and any other name a red, laid from `build2/kpw-install-NAME` and `build2/throw-usr-install-NAME` (`dlna-rig/setup.sh`).
 Run every new row red first, on the build without the change, and keep the failing output; a row that cannot fail on the fault it targets proves nothing.

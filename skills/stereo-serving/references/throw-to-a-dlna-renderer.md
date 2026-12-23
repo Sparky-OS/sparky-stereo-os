@@ -59,7 +59,7 @@ Every line says whether it was read in a source, proved in the container, or is 
    Proved in P6 and P7, count a local refusal to answer HEAD or a bad request too. A new valid GET starts a fresh watch.
    Proved in W1–W4, distinguish a failed send, output too large for the available buffer, and failure to prepare the stream. Warn immediately, discard the damaged reader and wait up to eight seconds for a new GET. A fresh reader starts with its own muxer.
    Read in the daemon, the eight-second end condition applies to DLNA. Cast keeps its own end conditions.
-6. **Drive the set** (proved, E1 to E9, G1): `Stop`, where only fault 701 of this first Stop is ignored; `SetAVTransportURI` with a DIDL-Lite `object.item.videoItem` titled "Desktop of <computer name>", its `res protocolInfo` `http-get:*:<spelling>:<the same flags>`; `Play` with `Speed` 1; `GetTransportInfo` every 2 s.
+6. **Drive the set** (proved, E1 to E9, G1): `Stop`, where only fault 701 of this first Stop is ignored; `SetAVTransportURI` with a DIDL-Lite `object.item.videoItem` titled "Desktop of <computer name>" (a sentence of the table since 0.4.9, since a television shows it), its `res protocolInfo` `http-get:*:<spelling>:<the same flags>`; `Play` with `Speed` 1; `GetTransportInfo` every 2 s.
    `STOPPED` or `NO_MEDIA_PRESENT` not asked by the daemon: "<device> closed the Throw."; three unanswered polls in a row: "<device> no longer answers."; each fault with the set's own `errorDescription` and `errorCode`; a request that cannot be sent is "could not be reached", never "refused"; one that never left this computer is "This computer did not send its request to <device>, because …", never "did not answer".
    A choice the set cannot take is told whole, with the set's name and what to do (K9, K10, E9): "The Throw to <device> cannot start as chosen: 3840x2160@30 is not a mode <device> takes in H.264. Choose another mode on its page."
    Proved in N1, a name read from the network is never a format string: a set named "TV %1 %2 100%" is told by its own name, all values given to one substitution (`QString::arg` with several strings), never a chain of `.arg()` calls.
@@ -202,7 +202,23 @@ The Throw page (`kcmshell6 kcm_sparkystereo_throw`, Plasma's Qt Quick style) run
 Proved by rebuilding, KPipeWire +stereo3d27 is made from the published +stereo3d20 by the build repository's `headset-stream-1034/next-source.sh` (`SOURCE=kpipewire NEXT=27`) and built by its `build.sh`: the Lean Code stages, the link gate against Debian testing, deb-multimedia and the edition's published tree, and the build record.
 Its exported symbols against +stereo3d20: none removed, nine added (`setFramePacking`, `canWriteFramePacking`, `FramePacking::isValid`, `framePacking`, and row 1309's five of `PipeWireSourceItem`; r888-0005 to r888-0019 add none), the sonames unchanged, no data member or virtual function added to a public class, so nothing built against +stereo3d20 needs a rebuild.
 Proved by rebuilding, sparky-stereo-throw 0.4.6 is built by its recipe's `build-in-container.sh` on a builder image with the recipe's build dependencies and the Lean Code stages' own (`gcc node-acorn nodejs perl python3-yaml`, which `lean/debian_prepare.py` adds), with KPipeWire +stereo3d27 offered to the link gate as a sibling (`EXTRA`) and the published 0.3.0 as its predecessor (`PREVIOUS`); its own tests pass (2 of 2, the codec plan's among them) and its `Depends` gain `libkpipewirerecord6 (>= 6.7.4-1+stereo3d27)` from the symbols file (the four symbols carry +stereo3d27, the first of the series meant for publication, so the Throw is never installed on a library whose streams end untold).
-The build makes the problems engine's journal catalogs from the `.po` files and stops on a sentence of a failed Throw that a language does not have ("... is missing from po/de/sparky-stereo-throw.po"): such a sentence enters `strings.py` together with its nine translations.
+The build makes the problems engine's journal catalogs from the `.po` files and stops on a sentence of a failed Throw that a language does not have ("... is missing from po/de/sparky-stereo-throw.po"): that tool refuses an entry with no translation, so the recipe gives it a copy of the catalogues with English where a translation is owed.
+
+A sentence enters `po/tools/strings.py` in the same change that puts it into the code, with a context that says where a person meets it and what each `%N` is; its translations follow when they come.
+The build holds this since 0.4.8, and since 0.4.9 for the whole family of calls: `debian/rules` runs three checks and stops at a fault.
+`check-sources.py` reads every KI18n call that has a context, plural forms with both their sentences, and compares them with the table both ways: a sentence the table lacks and a table entry no source shows are both faults.
+It stops, naming it, at a call without a context, at one that reads another catalogue (`i18ndc("kde", …)`, `withDomain("kde")`, `toString("kde")`, a `TRANSLATION_DOMAIN` set or taken away in a `CMakeLists.txt`, a `.cmake` file or `debian/rules`, a definition whose name is put together, or a QML call with no domain, which takes the domain of the program that opened the page), at what shows the English of a translated sentence or takes the language from the person (`untranslatedText()`, `toString(QStringList{"en_US"})`, `setLanguages()`, and [what sets the settings KI18n and Qt read the language from](#traps), in the code or in a unit, a D-Bus service file or a desktop entry), at a macro that makes a text of its argument (`QT_STRINGIFY`), at an escape it cannot decode, at a file that is not UTF-8, at any other name of a translation family (`tr`, `qsTranslate`, `QT_TR_NOOP`, gettext's), at what it cannot follow to a literal, and at plain words: a literal of two or more words anywhere, one word in a place it knows to be shown, unless `po/tools/not-sentences.txt` lists it with a reason.
+`tests/words-forms.py` plants 694 forms: the check stops at 608, 66 are known to pass and each is named in its header, and 20 are allowed, which it must not stop; a form nobody planted may pass.
+Known to pass are, among others, one word where the check does not know the place (kept first in a variable it has no name for, returned by a function, in a list, through a macro of ours or an unlisted call or property, by the name of an enum or a key), a literal that begins with "@", a translated sentence shown as it is through a second variable, words between angle brackets, a sentence inside `${…}` of a QML template, the log, words made by another library or machine (D-Bus, FFmpeg, PipeWire, Qt, a television's own answer, the Cast channel's codes), the words of `data/devices.json`, and the descriptions of the unit and the package.
+Whoever finds a new form plants it in `tests/words-forms.py` the same day, and stops it in the check or adds its line to the header.
+`check-po.py` stops at a placeholder lost, doubled or not in the English (`%10` for `%1`), at a plural with the wrong number of forms and at "Throw" translated away.
+`make-po.py --check` stops when the catalogues, or the translated keys of the notification, desktop and settings-page files, are not what the table gives, and at a key of those files that is in neither of its two lists (what a person reads, what a program reads).
+It reads those files as their readers do, a JSON parser and the Desktop Entry rules, and stops at a key given twice.
+Translations owed do not stop it: its last line is "LANGUAGES: 130 sentences owed in 9 languages" (0.4.9 to 0.4.13) or "LANGUAGES: complete", and the file beside the packages names each.
+A translation equal to its English counts as owed unless the table marks the entry as the same, with its reason.
+A count of owed translations says what it does not count: "complete" means that nothing these checks can see is owed, and the list above stays outside it.
+`tests/words-check.sh` runs the same steps before a build, with their controls: `tests/words-forms.py` plants each form of a call and of a plain text in a copy, one at a time, and expects the stop with that form named.
+A sentence that takes another as an argument takes it after a colon or as a whole sentence: "because %2" cannot be built in German, Japanese or Korean, and "it" for a device's name has no gender to agree with in five of the nine languages, so the part names the television.
 A builder image with its own source list for the edition's tree under another key name makes apt refuse both ("Conflicting values set for option Signed-By"): the recipe writes its own `file:/repo` source, so the builder image carries none.
 Staged as source closures: each `.dsc` with every file it names, the buildinfo, the changes, the build record and the successor record, with `SHA256SUMS`; against the published generations the only files that left or arrived are the debug files under `/usr/lib/debug/.build-id/`, whose names are the rebuilt binaries' new build IDs.
 Installed: `apt-get -s` of a fresh Debian testing machine with the edition's published tree lists 781 `Inst` lines and no `Remv`; on a machine with the published Throw and KPipeWire the upgrade is eight `Inst` lines (KPipeWire's six packages, its development files' companion, the Throw) and no `Remv` once the development files go with the rest.
@@ -667,6 +683,127 @@ KRdp asks for no constant rate, so the repeat timer sends one repeat after each 
   Give the source step the staged source's own `SOURCE_DATE_EPOCH`; the `.dsc` files are then the same bytes.
   A source that carries files from the rest of the tree (the Throw's Lean Code toolkit) can differ in their modification times alone: compare contents and modes there.
   **How found:** `git merge-tree` at the review; it needs no checkout and changes nothing, so run it before each hand-back.
+- **Symptom:** "106 of 106 translated" in all nine languages, `msgfmt --statistics` clean, and a person in Germany reads English for every failure of a television.
+  **Cause:** the statistics count the catalogue, and a sentence that never entered the catalogue is not there to be counted.
+  Ten rounds had put 101 sentences into the code and not into the table; the package had a source check that said so, but no part of the build ran it, and the words proof stopped at an earlier step.
+  The check was itself blind to 14 more (sentences kept in a variable, chosen by `?:` or handed to a function) and to 17 texts that were plain English and never given to KI18n.
+  **Fix:** compare the program's sentences with the table in the build, and let the proof run every step whatever the earlier ones gave.
+  Read the sources by tokens, follow a sentence to where it is written, and let the check stop at what it cannot follow; what it passes over is then only what it does not know to be a sentence (the next trap).
+  Then start the installed service in a second language and read one refusal where a person reads it (row set `german`): a service that never sets its translation domain passes every check of the catalogue.
+  **How found:** a reviewer ran the source check by hand; the 14 and the 17 by listing what the check had read beside a plain search for quoted English in the sources.
+- **Symptom:** the source check ends with 0 while a new sentence is English in every language: `i18ncp("@info ...", "%1 second", "%1 seconds", n)`, a QML `text: "Waiting"`, a notification's title given as plain text.
+  **Cause:** a check that knows a list of call names passes over every other name.
+  This one knew three calls with a context and seven without; its header said "never passed over", and the "complete" it printed covered only what it had read.
+  **Fix:** match the family by its shape (`i18n` with its `k`, `x`, `kl` prefixes and `d`, `c`, `p` suffixes) and make every name near it that is not read a fault; make plain words a fault wherever they stand, with a list of exceptions that each carry a reason; plant one red for each form and keep them as a test; write what the check still cannot see in its header.
+  A sentence about a check says what it reads, never "nothing" or "never".
+  **How found:** a second reader planted `i18ncp`, the form KDE's own guidelines ask for with a number, and some seventy other forms one at a time, and about fifty ended with 0.
+  The first new check stopped at 160 planted forms, of which 127 had passed unseen before; a third reader then took names out of its lists of shown places and no form turned red, because 32 of the names had no form of their own.
+  Since 0.4.10 every name in the check's lists of shown places has a planted form of its own, and the test stops when a name has none.
+  A fourth reader then planted 52 more, and 42 passed without a word in the header: another catalogue named by `withDomain()` or by CMake, a sentence translated once and also printed as it is, words after a QML regular expression that holds `//`.
+  A fifth reader found some fifteen more: the English asked of a sentence that has its translation (`untranslatedText()`), a macro of Qt's that makes a text of its argument, a sentence kept in a namespace and shown by its qualified name, words behind `n++ / 2` in QML, a catalogue named in an included CMake file, a word in braces (`setText({"Stopped"})`), and a new key in the settings page's `.json` that the header said was held.
+  0.4.12 held 390 forms; 0.4.13 holds 694: 608 stop the check, 66 are known to pass, each named in its header, and 20 are allowed.
+  Taking each new rule out of a copy of the check found a planted form that tested nothing: a line without its closing comment stopped the check whether or not the rule was there.
+  The test proves that the header names the planted forms that pass; it does not prove that no other form passes, and the header says so in its first lines.
+- **Symptom:** the check holds the recipe with 0 faults, every planted form reads as expected, and the gated build stops in its first seconds with ten and more faults, all in files under `debian/sparky-lean-toolkit`.
+  **Cause:** a new rule read every file under `debian`, and the build puts files of its own there before it runs the check: the edition's build tool, which sets `LC_ALL` for the programs it starts, and its compiled Python.
+  **Fix:** the rule leaves out that one folder by its path, and two planted forms hold it: the build's tool passes, a folder of the same name elsewhere in `debian` does not.
+  Run a check that the build runs on the prepared source too, not on the recipe alone.
+  **How found:** the first gated build after the rule was written.
+- **Symptom:** a refusal says "Install system updates and try again"; the person installs them, tries again and reads the same refusal.
+  **Cause:** a sentence advises an act that a running service cannot see: the Throw's service asks for the encoders once and keeps the answer (`static const` in `encodable()`), it lives as long as the login session, and a library replaced on the disk is not the one a running process has loaded.
+  **Fix:** the sentence names the act that works, "Install system updates, log out and log in again, then try again.", and a row does the act step by step (row set `newlogin`): refused when the service starts without the encoder, refused again with the encoder there while the service runs, started after the service was started again.
+  **How found:** a reader read the `static const` and the service's unit, which has no idle exit; the row then showed it (NL2).
+- **Symptom:** a translators' page says of a sentence "nearly this one is already translated", and no catalogue has it; its glossary calls a settled word owed.
+  **Cause:** the page points at a translation that the same round deleted from the table as shown by no source.
+  **Fix:** the script that makes the page takes the older sentence and its translations from the last commit that had them (`git show COMMIT:PATH`), and a check of the page stops at a pointer to a sentence the table does not have, at a sample value that is no label or identifier of the code, and at a name called owed that the page itself gives.
+  **How found:** a reader looked each quoted sentence up in the catalogues of the package.
+- **Symptom:** a stream row fails now and then on "the longest step between two pictures (PTS) is under 250 ms", with 306 ms on one build and 405 ms on another, under a loaded machine; the next run passes.
+  **Cause:** KPipeWire makes its NVENC encoder again once in a stream, when the card's conversion is ready, and no picture leaves until the new one gives its first: 67 to 405 ms on every generation measured, longer under load (67, 93 and 154 ms in the reviewer's runs, 113 ms in the author's run at a load of 18, 306 and 405 ms in the author's runs under a heavier load).
+  **Fix:** the pace check reads the daemon's log: the long step that ends at that remake is reported as "the encoder's one remake: N ms" and may take up to 1 s, every other step stays under 250 ms, and a second remake in one stream fails.
+  That window has an end: it closes when the log names the new encoder, or 2 s after "remaking the encoder", whichever comes first, and a remake with no encoder named within the 2 s is a fault of its own.
+  Left open until the encoder's line, it excused a 931 ms freeze four seconds after the remake.
+  The step is measured from the remake's end ("... is encoded by ..." in the log): it ended 42 and 47 ms after that line, and 291 and 375 ms after "remaking the encoder".
+  The freeze itself is there for a person on an NVIDIA card, once, early in a Throw; the row names it, it does not cure it.
+  **How found:** a second reader put the end of each long step beside the log's times.
+- **Symptom:** a stream run on NVENC passes every check but the picture rate (or every check, on a quiet machine), and `throwd.log` has "The card's conversion for NVENC is being prepared; the processor converts meanwhile" once for each of its five streams, with no line "is ready" or "is refused" after any of them.
+  **Cause:** the row judged only the stream.
+  The card's conversion had not settled 195 s after its preparation began, so the processor converted every picture of all five streams, and the card's path never ran; "the encoder is remade at most once" passed with 0 remakes.
+  Why it did not settle (a slow helper at a machine load of 65 to 70, or one that hung) is not known.
+  **Fix:** `readback.py --remakes` says for each NVENC stream how the preparation ended ("ready after N s", "refused: REASON", "not settled when the stream ended (N s ...)") and gives it a verdict of its own, apart from the rate; NOT SETTLED fails the row, and so does a conversion that settled in the stream with no remake after it.
+  A row passes only on what it is about: read the line that shows the path ran, never the absence of a fault.
+  **How found:** a reader put the run's log beside an earlier run's, where "is ready: prepared in 20035 ms" and the remake follow the first line.
+- **Symptom:** the verdict on the card's conversion reads READY, "before this stream", with no remake, and the processor converted every picture.
+  **Cause:** "before this stream" was decided by the time of the "is ready" line against the stream's first judged picture alone.
+  A preparation that begins and ends between the stream's start and that picture needs the remake all the same, because the stream's encoder began on the processor; 42 of 273 kept preparations took under 3 s.
+  **Fix:** a stream's lines count from its own "Setting up stream"; when its encoder logged "is being prepared", READY needs the remake, and without one the verdict is NOT REMADE and the row fails.
+  The same reading ends two more wrong greens: a refusal in one stream no longer colours the next, and a row that asked for NVENC (`--encoder`) fails when the daemon names another encoder.
+  **How found:** a reader altered a kept log so that the verdict was reached by a wrong cause: "is ready" moved before the first picture, the remake taken out.
+  Do this for every verdict of a checker: one altered log for each wrong way to reach it.
+- **Symptom:** a stream reads READY and its rate is taken for the card's, but most of its pictures are the processor's: 62, 90, 95 and 98 % in four kept streams, by the counts of the verdict's line.
+  **Cause:** READY says that the encoder was remade for the card, not when; a remake 50 ms before the last picture reads READY too.
+  **Fix:** the verdict's line gives the pictures by count ("the card converted 72 of the stream's 698 pictures, the processor the 626 before the encoder was made again"), and the line below it a rate over the card's pictures alone.
+  Take the card's rate from there, or from a stream that was ready before it began.
+  A remake after which no picture arrives reads NO PICTURE and fails.
+  **How found:** the same reader counted the pictures on each side of the remake's line.
+- **Symptom:** a stream reads READY, "ready before this stream", while another stream's preparation was still running, or while its own encoder began on the processor.
+  **Cause:** KPipeWire's lines name no stream.
+  Where two streams overlap, the second takes the first one's "is ready" for its own, and a "is ready" line written after a stream's set-up was read as if it stood before it.
+  **Fix:** a stream is open from "Setting up stream" to KPipeWire's line `finished`, and one that overlaps another fails, "whose lines they are cannot be told".
+  With no other stream open, the ready line is this stream's when it stands before the stream's first "Using encoding options", in the order of the lines.
+  KPipeWire writes it when a program asks, not when the preparation ends: a first rule that wanted it before the set-up failed a stream the card had converted whole, whose own encoder had asked, and said "the card converted 0 of the stream's 679 pictures".
+  Compare the places of two lines, not their times: both can carry one millisecond.
+  The price is that two streams that overlap are never judged: run them one after the other.
+  **How found:** a reader wrote three logs with two streams in them and read what the checker said; another traced the false red in KPipeWire's source to the call that writes the line.
+- **Symptom:** a stream reads READY although another stream's refusal or remake stands in its lines.
+  **Cause:** a `finished` was taken for the end of whatever stream was open.
+  A log that begins too late has the end of a stream it never set up, and a producer that is taken down before it was set up writes `finished` too.
+  **Fix:** a `finished` that closes no open stream, or one before the open stream's encoder was made, fails the row, and so do pictures that go on after the stream's own; `finished without a stream` is another line and closes none.
+  **How found:** a reader cut the head off a kept log, and planted a `finished` in the middle of a stream.
+- **Symptom:** a row is red, and its verdict line says "READY: the card converted 588 of the stream's 588 pictures", or "REFUSED: the card converted 0" for a stream the card converted for half its time.
+  **Cause:** the exit status and the verdict were worked out apart, and a person reads the words.
+  **Fix:** one word for what the log does not prove, CANNOT BE TOLD, with its reason; a count only where every picture's maker is known.
+  A test of a checker reads both: no row that fails for the log's own lines may carry the good word.
+  **How found:** a reader compared exit status and printed words over 37 altered logs.
+- **Symptom:** a row meant for the card is green, and its line reads "PASS the card's conversion settled and the encoder followed: refused: ...".
+  **Cause:** a refusal and the processor asked for were verdicts that hold, whatever the row was about, and the check had one sentence for all three.
+  **Fix:** the row says what it expects (`readback.py --expect READY`, `REFUSED` or `PROCESSOR`; READY when it says nothing) and passes on that alone, and the check's line says what happened.
+  **How found:** a reader planted a refusal in the log of a row that nobody had meant to be refused.
+- **Symptom:** a program that has all its translations shows English, or German words with French numbers, and every sentence is in the catalogue.
+  **Cause:** something took the language from the person before the sentence was read.
+  Measured with KI18n 6.32 and Qt 6.11 in a German session: `setlocale(LC_ALL, "C")`, `std::locale::global()`, `uselocale()`, `clearenv()` or `unsetenv("LANG")` before the first sentence gives English; `qputenv("LANGUAGE", "fr")` gives French; `QLocale::setDefault()` leaves the sentence and changes the numbers in it; `LC_NUMERIC=C` changes the numbers alone.
+  `Environment=LC_ALL=C` in the unit, or `env LANG=C` in an `Exec=` line, does the same with no word of it in the code.
+  **Fix:** the words check stops at each of these calls (the variable's name written there or held in a variable; a name it cannot follow is a fault too), and at the lines of a unit, a D-Bus service file or a desktop entry; `setlocale(LC_ALL, "")` and `QLocale::system()` may stand, because they are the person's own.
+  **How found:** a reader planted `setlocale()` and `qputenv()` through a variable, and the check that guards the ten languages passed both; which of them change a sentence was then measured with one small program.
+- **Symptom:** the check that stops `setenv("LANG", …)` is green, and the program still speaks English.
+  **Cause:** the function's name stands there without a call, so the check reads nothing: `#define SET_IT setenv`, `auto f = &setlocale`, `using L = std::locale`; or the variables are changed with no such function: `environ` written, `execle()` with a list of its own, `XDG_DATA_DIRS` (KI18n looks for its catalogues there), `env -S`, a script or an `environment.d` file the package installs.
+  Measured with KI18n: the macro, the pointer, the `using`, `environ` and `XDG_DATA_DIRS` each give English.
+  **Fix:** a name of the family that is not called is a fault of its own, "named and not called", because what it is given cannot be followed; `environ` may stand where it is declared or handed on whole to a program.
+  What acts on later starts or on the whole session (`systemctl --user set-environment`, D-Bus's `UpdateActivationEnvironment`) is in the header as known to pass.
+  **How found:** a reader planted 47 forms, and 28 were silent.
+- **Symptom:** the check of a file's translated keys passes, and the page or the entry shows other words.
+  **Cause:** the check read the lines of the file with a pattern, the program reads it with a parser: a second key on the same line, `"Name" : ...` with a space before the colon, or `Comment = ...` with spaces around the sign was not seen, and a JSON reader takes the last of two equal keys.
+  **Fix:** read the file as its reader does (a JSON parser that keeps every pair; the Desktop Entry rules, where spaces around "=" are ignored), and make a key given twice a fault.
+  **How found:** a reader wrote the same key a second time in three ways.
+- **Symptom:** the check finds the key `Name=`, and the desktop shows an entry without a name.
+  **Cause:** Python opens a text with every line ending made one, so a lone carriage return ends a line for the check and not for KConfig: `# a note\rName=Throw` is one comment to its reader.
+  **Fix:** read the bytes, split at the line feed alone, and make a carriage return inside a line a fault; a byte-order mark and a byte that is not UTF-8 end with a sentence that names the file and the line, not with a traceback.
+  **How found:** a reader put a lone carriage return before the key and asked `kreadconfig6` for it.
+- **Symptom:** a script that writes several files together leaves one new beside two old, or replaces a link by a file and leaves the link's target old.
+  **Cause:** "written beside, renamed at the end" is whole for one file, not for three: a folder in a file's place stops the second rename, a signal can come between two, and two runs at once use the same temporary names.
+  **Fix:** look at every target first and refuse a link or a folder by its name; make the new files, and a copy of the old ones, in a folder of the run's own under the same folder; hold a lock and the signals while the files are renamed; put the old ones back when a rename fails.
+  Python's standard library has all of it (`fcntl.flock`, `signal.pthread_sigmask`, `os.replace`).
+  SIGKILL and a power cut between two renames remain; the run's own folder then stays beside the files with the old copies in it, so the next run looks for one, says what it holds and goes on.
+  Every signal that can be caught belongs in the list (SIGXCPU was forgotten), and a file made new takes the mode of the one it replaces.
+  **How found:** a reader put a folder and a link in a file's place, ended the program before the third rename and started two runs together.
+- **Symptom:** a German session shows English although the catalogue is installed and `LANGUAGE=de` is set.
+  **Cause:** KI18n reads `LANGUAGE` only beside a real locale; with `LANG=C.UTF-8` it stays English.
+  **Fix:** `localedef -i de_DE -f UTF-8 de_DE.UTF-8` in the container (the image needs `/usr/share/i18n`, mounted from the host by `run.sh`), then `LANG=de_DE.UTF-8 LANGUAGE=de`.
+  **How found:** the same program with both locales.
+- **Symptom:** a file the build writes beside its packages (here the list of owed translations) is in neither the `.changes` nor the `.buildinfo`; under another name it is there, and `Binary:` lists a package that does not exist.
+  **Cause:** the Lean Code stage registers every `PACKAGE_VERSION_ARCH.*` anew and drops the rest, and dpkg takes the part before the first `_` of a `NAME_VERSION_ARCH.*` file for a binary package.
+  **Fix:** `dpkg-distaddfile` with a name that has the source's own name and no architecture: `sparky-stereo-throw_VERSION.languages.json`; the recipe's `build.sh` then looks for it in both files and stops without it.
+  **How found:** reading the built `.changes` and the `Binary:` line of the `.buildinfo`, not the build's exit status, which was 0 both times.
+
 ## Not proven yet
 
 - A real television (Daniel's Sonys: the main session's run in his window); a real Cast device paused, or falling behind.
@@ -678,6 +815,10 @@ KRdp asks for no constant rate, so the repeat timer sends one repeat after each 
 - Spectacle's recording when Spectacle is asked to end while it records is lost, by the D-Bus quit and by SIGTERM alike: each leaves a 48-byte file that nothing reads.
   Both do so on the published KPipeWire too, so it is Spectacle's to correct.
   The D-Bus quit also ends in an abort: read in the source of the installed 4:6.7.4-1+stereo3d4+lc1, `~PipeWireRecord` reports the state Rendering (`src/Platforms/VideoPlatformWayland.cpp`, lines 354 to 356) and `src/SpectacleCore.cpp` line 456 makes a notification with a picture after the application has gone.
+- The card's conversion for NVENC on the Throw 0.4.10 to 0.4.12: in the one stream run on 0.4.10 it had not settled after 195 s, so the processor converted every picture (0.4.9 with the same library was ready after 21 s and went on with the card).
+- `scenario.py` passing `--encoder` in a whole run of the rig: the desktop's network screen needs a graphics card's render node even for libx264, so the line was read by running the scenario's own function on a kept libx264 capture.
+- That the header of the words check names every form that passes: it names the planted ones.
+- The stream rows on a card with the checker as it is now (overlapping streams, `--expect`): it was proved on altered and kept logs.
 - The kept session on a driver other than 615.71.09, and with HEVC first (the runs opened H.264).
 - KRdp's remake on a person's machine: the rig forced NVENC; a session reaches it only where KPipeWire picks NVENC (VA-API is tried first), and a reconnect, a monitor added or a change of mode within one server process was read in the source, not run.
 - RenderingControl's volume from the page; the page's icons (Breeze's, named in the rig's settings, were not drawn there: every button carries its text and its accessible name).

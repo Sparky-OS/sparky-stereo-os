@@ -246,11 +246,13 @@ def readback(name, port, *expect):
     time.sleep(2)
     if '--fps' in expect:
         expect += ('--remakes', os.path.join(OUT, 'throwd.log'))  # the one long step a stream may have is named by the daemon's log
+        if ENCODER != 'auto':
+            expect += ('--encoder', ENCODER)  # what session.sh told KPipeWire to use; the daemon's log names what it used
     rc, out, err = run('python3', '-I', '/scripts/readback.py', os.path.join(OUT, 'pc0.pcap'), str(port), os.path.join(ROWS_DIR, name), *expect,
                        timeout=180)
     with open(path, 'w') as f:
         f.write(out + err)
-    log(f'readback {name} (port {port}): rc {rc}; ' + ' | '.join(l for l in out.splitlines() if l.startswith(('FAIL', 'VERDICT', 'switch')) or 'one remake: ' in l or "the card's conversion settled" in l))
+    log(f'readback {name} (port {port}): rc {rc}; ' + ' | '.join(l for l in out.splitlines() if l.startswith(('FAIL', 'VERDICT', 'switch')) or 'one remake: ' in l or "the card's" in l or 'the encoder is the one asked for' in l))
     return rc == 0
 
 

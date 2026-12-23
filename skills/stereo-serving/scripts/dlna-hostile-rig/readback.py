@@ -12,18 +12,23 @@
 # Usage: readback.py CAPTURE.pcap PORT OUT_DIR [--expect-sei TYPE:CONTENT | --expect-last-sei TYPE:CONTENT | --expect-no-sei]
 #        [--fps N] [--min-seconds N] [--switch-at T:to3d|T:to2d] [--size WxH] [--sound ac3-6|aac-2] [--from T]
 #        (--from T: only the pictures that arrived from Unix time T on are judged; needs a capture)
-#        [--remakes THROWD_LOG]
+#        [--remakes THROWD_LOG [--encoder NAME]]
 #        readback.py --ts FILE.ts [same expectations]        (a transport stream file, no capture: no arrival times)
-#        readback.py --pictures PICTURES.jsonl --remakes THROWD_LOG        (the pace alone, judged again from a kept run)
+#        readback.py --pictures PICTURES.jsonl --remakes THROWD_LOG [--encoder NAME]        (the pace alone, judged again
+#        from a kept run; transport-stream.json beside the pictures tells how many arrived before the judged part)
 # --remakes: with NVENC, KPipeWire makes its encoder again once in a stream, when the card's conversion is ready ("The card's
 # conversion is settled - remaking the encoder" in the daemon's log), and no picture leaves until the new one gives its first
 # (67 to 405 ms measured, longer under load). That one step is reported by its name and may take up to 1 s; every other step
 # stays under 250 ms, and a second remake in one stream, or one that names no encoder again within 2 s, is a fault.
-# Of an NVENC stream it also says how the preparation of the card's conversion ended: ready (after how long, before or in this
-# stream), refused (with the reason), the processor asked for, or NOT SETTLED when the stream ended. A stream that ended
-# unsettled was converted by the processor from its first picture to its last: it says nothing about the card's path, and does
-# not pass. That verdict has a line of its own, apart from the rate. Without a capture there is no clock to put a step against
-# the log, so --ts takes no --remakes.
+# Of an NVENC stream it also says who converted its pictures, on a line of its own, apart from the rate: the card or the
+# processor, each by count (a READY stream may be mostly the processor's: the share is on that line, and the card's rate below
+# it is over the card's pictures alone). READY: ready before this stream, or the encoder that began on the processor was made
+# again once the conversion was ready. REFUSED, with the reason; THE PROCESSOR ASKED FOR. These three pass. NOT SETTLED: the
+# stream ended before the conversion was ready. NOT REMADE: it was ready and the encoder was not made again. NO PICTURE: it was
+# made again and none of its pictures arrived. These three do not pass: such a stream says nothing about the card's path.
+# Each stream is judged by its own lines, from "Setting up stream" on, and a refusal in one does not colour the next.
+# --encoder: the encoder the row asked for; the stream fails when the daemon's log names another one, with both names.
+# Without a capture there is no clock to put a step against the log, so --ts takes no --remakes.
 # Prints one line per check and a verdict line; exits 0 only when every check passes.
 import datetime
 import json
@@ -461,9 +466,11 @@ def read_ts(body, at=None, from_t=None):
         units.append({'pts': pts, 'idr': 5 in types, 'nal_types': types, 'frame_packing': fp, 't': arrived})
     result['sps'] = sps
     result['_first'] = next((u['t'] for u in units if u['t'] is not None), None)
+    result['_earlier'] = []
     if from_t is not None:
         # judged from a moment on (--from): the pictures that arrived before it are counted apart
         result['pictures_before_from'] = sum(1 for u in units if u['t'] is not None and u['t'] < from_t)
+        result['_earlier'] = [(u['t'], u['idr']) for u in units if u['t'] is not None and u['t'] < from_t]
         units = [u for u in units if u['t'] is None or u['t'] >= from_t]
     result['_units'] = units
     result['video_pid'] = vpid
@@ -503,45 +510,89 @@ REMAKE, REMADE = "The card's conversion is settled - remaking the encoder", ' is
 REMADE_WITHIN = 2.0  # seconds; the line that names the encoder came 92, 244 and 333 ms after the remake's in streams that were well
 
 
-PREPARING, READY, REFUSED = "conversion for NVENC is being prepared", "conversion for NVENC is ready", "conversion for NVENC is refused"
+SETUP, PREPARING, READY, REFUSED = 'Setting up stream', "conversion for NVENC is being prepared", "conversion for NVENC is ready", "conversion for NVENC is refused"
 PROCESSOR = 'The picture for NVENC is converted on the processor, not on the card:'
-CARD = 'the card\'s conversion settled before the stream ended'
+CARD, ENCODER = "the card's conversion settled and the encoder followed", 'the encoder is the one asked for'
 
 
-def conversion(path, first, last):
-    """how the card's conversion for NVENC stood when the stream of first..last (Unix seconds) ended: (state, words, in the stream), or
-    None for another encoder. A process prepares it once, so a line "is being prepared" after a settled one is a new process"""
-    encoder, began, state = None, None, None
-    with open(path, encoding='utf-8', errors='replace') as f:
-        for line in f:
-            stamp, _, words = line.partition(' ')
-            what = next((w for w in (REMADE, PREPARING, READY, REFUSED, PROCESSOR) if w in words), None)
-            if not what:
-                continue
-            try:
-                at = datetime.datetime.fromisoformat(stamp.replace('Z', '+00:00')).timestamp()
-            except ValueError:
-                fail(f'{path}: a line of the encoder without a time: {line.strip()[:120]}')
-            if at > last:
-                continue
-            if what == REMADE:
-                encoder = words.split(REMADE, 1)[1].strip().strip('"')
+class Stream:
+    """what the daemon's log says of the one stream whose pictures arrived from first to last (Unix seconds).
+
+    KPipeWire's lines name no stream, so the stream's own lines are those from its "Setting up stream" on. At every encoder it
+    makes for NVENC it says, in this order: the processor was asked for or has to do (PROCESSOR, with the reason), or the card's
+    conversion is being prepared (PREPARING), or, where the card converts, nothing. It says once in a process that the
+    preparation is READY or REFUSED. A stream that began with PREPARING gets the card only by a REMAKE."""
+
+    def __init__(self, path, first, last):
+        self.began = self.prepared = self.ready = self.refused = self.reason = self.remade = self.shared = None
+        self.names, before = [], None  # before: how the process's preparation stood when this stream was set up
+        lines = []
+        with open(path, encoding='utf-8', errors='replace') as f:
+            for line in f:
+                stamp, _, words = line.partition(' ')
+                what = next((w for w in (SETUP, REMADE, REMAKE, PREPARING, READY, REFUSED, PROCESSOR) if w in words), None)
+                if not what:
+                    continue
+                try:
+                    at = datetime.datetime.fromisoformat(stamp.replace('Z', '+00:00')).timestamp()
+                except ValueError:
+                    fail(f'{path}: a line of the encoder without a time: {line.strip()[:120]}')
+                if at <= last:
+                    lines.append((at, what, words.strip()))
+        starts = [i for i, (at, what, _) in enumerate(lines) if what == SETUP and at <= first]
+        if not starts:
+            fail(f'{path}: no line "{SETUP}" before the first picture, so the stream\'s own lines cannot be told: the daemon needs '
+                 'QT_LOGGING_RULES=kpipewire_record_logging.debug=true')
+        self.began = lines[starts[-1]][0]
+        self.shared = any(what == SETUP and at > first for at, what, _ in lines)
+        for at, what, words in lines[:starts[-1]]:
+            if what == READY:
+                before = ('READY', '')
+            elif what == REFUSED:
+                before = ('REFUSED', words.split(REFUSED, 1)[1].strip(' ()'))
             elif what == PREPARING:
-                if state or began is None:
-                    began, state = at, None
+                before = ('PREPARING', '')  # a process prepares once: this line after a settled one is a new process
+        for at, what, words in lines[starts[-1]:]:
+            if what == REMADE:
+                self.names.append(words.split(REMADE, 1)[1].strip().strip('"'))
+            elif what == PREPARING:
+                self.prepared = self.prepared or at
+                self.ready = self.refused = self.reason = before = None
             elif what == READY:
-                took = f'ready after {at - began:.1f} s' if began is not None else 'ready'
-                state = ('READY', took if at >= first else took + ', before this stream', at >= first)
-            elif not state or state[0] != 'REFUSED':
-                reason = words.split(PROCESSOR, 1)[1] if what == PROCESSOR else words.split(REFUSED, 1)[1]
-                asked = 'KPIPEWIRE_NVENC_CONVERSION' in reason
-                state = ('THE PROCESSOR ASKED FOR' if asked else 'REFUSED', ('' if asked else 'refused: ') + reason.strip().strip('"'), at >= first and what == REFUSED)
-    if not encoder or 'nvenc' not in encoder:
-        return None
-    if state:
-        return state
-    return ('NOT SETTLED', f'not settled when the stream ended ({last - began:.0f} s after its preparation began)' if began is not None
-            else 'not settled when the stream ended (the log has no line about it)', False)
+                self.ready, self.refused = at, None
+            elif what == REFUSED:
+                self.ready, self.refused = None, words.split(REFUSED, 1)[1].strip(' ()')
+            elif what == REMAKE:
+                self.remade, self.reason = self.remade or at, None
+            elif what == PROCESSOR:
+                self.reason = words.split(PROCESSOR, 1)[1].strip().strip('"')
+        self.before = before
+
+    def conversion(self, last, card):
+        """(the verdict's word, its words, holds). card: how many pictures of the remade encoder arrived"""
+        took = '' if self.ready is None or self.prepared is None else f'ready after {self.ready - self.prepared:.1f} s'
+        if self.reason is not None:
+            asked = 'KPIPEWIRE_NVENC_CONVERSION' in self.reason
+            return ('THE PROCESSOR ASKED FOR', self.reason, True) if asked else ('REFUSED', 'refused: ' + self.reason, True)
+        if self.refused is not None:
+            return 'REFUSED', 'refused: ' + self.refused, True
+        if self.prepared is not None:
+            if self.ready is None:
+                return 'NOT SETTLED', f'not settled when the stream ended ({last - self.prepared:.0f} s after its preparation began)', False
+            if self.remade is None:
+                return 'NOT REMADE', took + ', and the encoder that began on the processor was not made again', False
+            if not card:
+                return 'NO PICTURE', took + ', and no picture of the encoder made again arrived before the stream ended', False
+            return 'READY', took, True
+        if self.ready is not None:
+            return 'READY', 'ready as this stream was set up', True
+        if self.before and self.before[0] == 'READY':
+            return 'READY', 'ready before this stream, which has no line of its own: KPipeWire writes one only where the card does not convert', True
+        if self.before and self.before[0] == 'PREPARING':
+            return 'NOT SETTLED', 'not settled when the stream ended (still being prepared when this stream was set up, which has no line of its own)', False
+        if self.before:
+            return 'REFUSED', f'refused before this stream, which has no line of its own: {self.before[1]}', True
+        return 'NOT SETTLED', 'not settled when the stream ended (the log has no line about it)', False
 
 
 def remakes(path, first, last):
@@ -561,9 +612,31 @@ def remakes(path, first, last):
     return [(a, b) for a, b in found if first <= a <= last]
 
 
-def pace(units, log, first=None):
-    """(name, holds, detail) of the checks of the steps between two pictures (PTS). log: the daemon's log, or None. first: when
-    the stream's first picture arrived, where units begins later"""
+def card_pictures(units, earlier, began):
+    """(the pictures of units that the card converted, how many of the stream's it converted, how many the stream has, whether that is all that can be told).
+    began: when the encoder was remade for the card; None: never. The remade encoder's first picture is a key frame, so its
+    pictures count from the first one that arrived after the remake; what was still on its way before that is the processor's.
+    earlier: the stream's pictures before units: their times, or their number where a kept run has no more"""
+    known = not isinstance(earlier, int)
+    count = len(earlier) if known else earlier
+    if began is None:
+        return [], 0, count + len(units), False
+    all_ = ([{'t': t, 'idr': k, 'pts': None} for t, k in earlier] if known else []) + units
+    at = next((i for i, u in enumerate(all_) if u['t'] is not None and u['t'] >= began and u['idr']), len(all_))
+    made = all_[at:]
+    doubt = bool(count) and not known and bool(units) and began < units[0]['t']
+    return [u for u in made if u['pts'] is not None], len(made), count + len(units), doubt
+
+
+def rate(units):
+    pts = [u['pts'] for u in units if u['pts'] is not None]
+    span = (pts[-1] - pts[0]) & ((1 << 33) - 1) if len(pts) > 1 else 0
+    return f'{(len(pts) - 1) / (span / 90000):.2f} a second over {len(pts)} pictures' if span else f'none: {len(pts)} picture(s)'
+
+
+def pace(units, log, first=None, encoder=None, earlier=0):
+    """(name, holds, detail, line below it) of the checks of the steps between two pictures (PTS). log: the daemon's log, or None.
+    first: when the stream's first picture arrived, where units begins later. encoder: the one the row asked for. earlier: see card_pictures"""
     steps = [(((b['pts'] - a['pts']) & ((1 << 33) - 1)) / 90, a, b) for a, b in zip(units, units[1:]) if a['pts'] is not None and b['pts'] is not None]
     if not steps:
         return [('there are steps between pictures', False, 'none')]
@@ -573,19 +646,39 @@ def pace(units, log, first=None):
         if not timed:
             return [('the pictures have times to put against the log', False, 'none')]
         first = first if first is not None else timed[0]
-        made = remakes(log, first, timed[-1])
-        card = conversion(log, first, timed[-1])
-        if card:
-            out.append((CARD, card[0] != 'NOT SETTLED', card[1]))
+        stream = Stream(log, first, timed[-1])
+        made = remakes(log, stream.began, timed[-1])
+        if stream.shared:
+            out.append(('no other stream was set up during this one', False, "KPipeWire's lines name no stream: whose they are cannot be told"))
+        named = list(dict.fromkeys(stream.names))
+        if encoder:
+            out.append((ENCODER, named == [encoder], f'asked for "{encoder}", the daemon names ' + (' and then '.join(f'"{n}"' for n in named) or 'none')))
+        card = None
+        if named and 'nvenc' in named[-1]:
+            theirs, count, total, doubt = card_pictures(units, earlier, stream.remade)
+            card = stream.conversion(timed[-1], count)
+            if card[0] == 'READY' and stream.prepared is None:
+                theirs, count = units, total
+            elif card[0] != 'READY':
+                theirs, count = [], 0
+            share = f"the card converted {'at least ' if doubt and count else ''}{count} of the stream's {total} pictures"
+            if doubt and count:
+                share += f'; whose the {total - count} before them are, the kept run does not say'
+            elif 0 < count < total:
+                share += f', the processor the {total - count} before the encoder was made again'
+            lines = f"VERDICT of the card's conversion: {card[0]}: {share}"
+            if count:
+                lines += f"\nthe card's rate, over its own pictures alone: {rate(theirs)} (measured, not judged: see the README)"
+            out.append((CARD, card[2], card[1], lines))
         # once settled in the stream it is remade; one that was not settled had no reason to be, and proves nothing by it
-        holds = len(made) <= 1 and (not card or card[0] != 'NOT SETTLED' and (len(made) == 1 or not card[2]))
+        holds = len(made) <= 1 and (not card or card[0] != 'NOT SETTLED' and (len(made) == 1 or stream.prepared is None))
         out.append(('the encoder is remade at most once in the stream' + (', and once when the conversion settles in it' if card else ''), holds, f'{len(made)} time(s)'))
         for start, end in made[:1]:
             # the window ends 100 ms after the encoder is named again, and at the latest REMADE_WITHIN after it began
-            named = end is not None and end - start <= REMADE_WITHIN
-            out.append((f'the stream names its encoder again within {REMADE_WITHIN:g} s of the remake', named,
+            again = end is not None and end - start <= REMADE_WITHIN
+            out.append((f'the stream names its encoder again within {REMADE_WITHIN:g} s of the remake', again,
                         'never' if end is None else f'{(end - start) * 1000:.0f} ms'))
-            closes = min(end + 0.1 if named else start + REMADE_WITHIN, start + REMADE_WITHIN)
+            closes = min(end + 0.1 if again else start + REMADE_WITHIN, start + REMADE_WITHIN)
             at = [s for s in steps if s[0] >= 250 and s[2]['t'] is not None and start < s[2]['t'] <= closes]
             if at:
                 step = max(at, key=lambda s: s[0])
@@ -650,6 +743,13 @@ def main():
         i = args.index('--remakes')
         log = args[i + 1]
         del args[i:i + 2]
+    encoder = None
+    if '--encoder' in args:
+        i = args.index('--encoder')
+        encoder = args[i + 1]
+        del args[i:i + 2]
+        if not log:
+            fail("--encoder needs --remakes: the encoder in use is named by the daemon's log")
     want_sound = None
     if '--sound' in args:
         i = args.index('--sound')
@@ -658,20 +758,24 @@ def main():
     at = None
     checks = []
 
-    def check(name, ok, detail=''):
+    def check(name, ok, detail='', below=''):
         checks.append(ok)
-        print(f"{'PASS' if ok else 'FAIL'} {name}{': ' + detail if detail else ''}")
-        if name == CARD:
-            word = 'NOT SETTLED' if not ok else 'READY' if detail.startswith('ready') else 'REFUSED' if detail.startswith('refused') else 'THE PROCESSOR ASKED FOR'
-            print(f"VERDICT of the card's conversion: {word}{'' if ok else ', every picture was converted by the processor'}")
+        print(f"{'PASS' if ok else 'FAIL'} {name}{': ' + detail if detail else ''}" + ('\n' + below if below else ''))
 
     if args and args[0] == '--pictures':
         if len(args) != 2 or not log:
-            fail('usage: readback.py --pictures PICTURES.jsonl --remakes THROWD_LOG')
+            fail('usage: readback.py --pictures PICTURES.jsonl --remakes THROWD_LOG [--encoder NAME]')
         with open(args[1], encoding='utf-8') as f:
             units = [json.loads(line) for line in f]
         print(f'input: {len(units)} pictures of {args[1]}, the log {log}')
-        for result in pace(units, log):
+        try:  # beside the pictures, where the run was kept whole: the ones that arrived before the judged part
+            with open(os.path.join(os.path.dirname(args[1]), 'transport-stream.json'), encoding='utf-8') as f:
+                kept = json.load(f)
+            earlier = kept.get('earlier_pictures') or kept.get('pictures_before_from') or 0
+        except OSError:
+            earlier = 0
+        first = earlier[0][0] if isinstance(earlier, list) and earlier else None
+        for result in pace(units, log, first, encoder, earlier):
             check(*result)
         print(f"VERDICT: {'PASS' if all(checks) else 'FAIL'} ({sum(checks)} of {len(checks)} checks)")
         sys.exit(0 if all(checks) else 1)
@@ -721,6 +825,7 @@ def main():
     r = read_ts(body, at, from_t)
     units = r.pop('_units', [])
     first = r.pop('_first', None)
+    r['earlier_pictures'] = r.pop('_earlier', [])
     if out_dir:
         with open(os.path.join(out_dir, 'transport-stream.json'), 'w') as f:
             json.dump(r, f, indent=1)
@@ -729,7 +834,7 @@ def main():
                 f.write(json.dumps({'t': u['t'], 'pts': u['pts'], 'idr': u['idr'], 'frame_packing': [
                     {k: m.get(k) for k in ('frame_packing_arrangement_type', 'content_interpretation_type', 'quincunx_sampling_flag',
                                            'frame_packing_arrangement_cancel_flag')} for m in u['frame_packing']]}) + '\n')
-    print('transport stream: ' + json.dumps({k: v for k, v in r.items() if k != 'frame_packing_messages_distinct'}))
+    print('transport stream: ' + json.dumps({k: v for k, v in r.items() if k not in ('frame_packing_messages_distinct', 'earlier_pictures')}))
     for m in r.get('frame_packing_messages_distinct', []):
         print('frame packing SEI: ' + json.dumps(m))
     check('the body is MPEG-TS', 'error' not in r or r.get('packet_size') is not None, r.get('error', f"{r.get('packet_size')}-byte packets"))
@@ -741,11 +846,11 @@ def main():
         print('frame steps from the PTS (ms): ' + json.dumps(r.get('pts_step_ms')) + '; from the arrival times (ms): '
               + json.dumps(r.get('arrival_step_ms')))
         if fps is not None:
-            for result in pace(units, log, first):
+            for result in pace(units, log, first, encoder, r['earlier_pictures']):
                 check(*result)
             # reported as measured (continuation 2, step 7)
             got = r.get('frames_per_second')
-            print(f"frame rate asked: {fps:g} a second; measured mean {got} a second over {r.get('pts_span_seconds')} s")
+            print(f"frame rate asked: {fps:g} a second; the whole stream's measured mean {got} a second over {r.get('pts_span_seconds')} s")
             # continuation 3, settled 8: the stream runs at the rate it declares, within 5 % at both ends (35 to 41 for 30 is a fault)
             check(f'the rate asked, within 5 % at both ends: the mean (PTS) is from {0.95 * fps:g} to {1.05 * fps:g} a second',
                   got is not None and 0.95 * fps <= got <= 1.05 * fps, f"{got} a second; steps {json.dumps(r.get('pts_step_ms'))} ms")

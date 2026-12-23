@@ -311,6 +311,8 @@ Read the traps before a change to this part, and add the next lesson there as yo
 
 HDMI®, HDMI® High-Definition Multimedia Interface and the HDMI® Logo are trademarks or registered trademarks of HDMI Licensing Administrator, Inc.
 
+[The build launcher and the host](references/the-build-launcher-and-the-host.md): how a recipe's root installs packages in Docker and the gate still runs, with nobody able to write the build machine's kernel settings; the check that keeps it, how to read a container's rights, four traps.
+
 A package of ours that apt cannot newly install because Debian testing replaced the library generation it names, the source unchanged: [a rebuild for a Debian library transition](references/a-rebuild-for-a-debian-library-transition.md) (version number, gate predecessor and index, proof of the red).
 
 [Debian Frameworks transitions](references/frameworks-transition.md) gives the whole-set measurement and successor recipe, with five source-preparation traps.

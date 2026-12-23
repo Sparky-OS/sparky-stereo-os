@@ -22,7 +22,7 @@ The shared code is `sparky-os/repo/build-provenance.sh` and `sparky-os/repo/as-b
 
    No `--security-opt`, no `--cap-add`.
    `sparky_build_serve` stands before the Docker command that waits for the container: `docker run`, `docker start -a NAME` or `docker wait NAME`.
-   Its exit status is that command's own.
+   Its exit status is that command's own. Interrupted by HUP, INT or TERM, it removes the build's containers and image and exits 129, 130 or 143.
    A launcher in Python starts `sparky-os/repo/run-build-container.sh` with the options of `docker run`.
 2. The recipe, in the container, as root: `apt-get install`, `apt-get build-dep`, `useradd`, `chown`.
 3. Each step that reaches the gate (`dpkg-buildpackage`, `lean.release check-link`, a script that runs either) goes through
@@ -33,20 +33,60 @@ The shared code is `sparky-os/repo/build-provenance.sh` and `sparky-os/repo/as-b
 
    in the place of `runuser -u builder -- env ...`.
    Environment, folder, output and exit status are as with `runuser`; standard input is empty.
+   The status is the end of the command, read from `docker wait`; 125 with a sentence means that Docker did not tell.
    The launcher answers by committing the container and running the command from the copy as that user, with the system paths open, no capability and no way to gain one.
-4. The build folder is a mount (`/work`, `/out`), because the second container shares the first one's mounts, network and limits and nothing else.
+4. The build folder is a mount (`/work`, `/out`), because the second container shares the first one's mounts and network, takes the same `--cpus`, `--cpuset-cpus`, `--memory` and `--shm-size`, and nothing else.
+   What a step writes anywhere else, `/tmp` and the home folder included, stays behind and is named at its end.
    A recipe with no such folder gets a volume: `--mount type=volume,dst=/work`, removed with `docker rm -v`.
 5. A container that is never root needs no second one: `--user "$(id -u):$(id -g)" "${SPARKY_OPEN_ARGS[@]}"`.
 
 The cost, measured on KRdp's recipe: one commit is 28 s and 1.6 GB for the length of the build, on 450 s for the whole recipe (container of 2.2 GB, a busy machine), and the packages are the same bytes as from the old launcher.
 
+## In a build guest
+
+`tools/recipe-in-guest` runs the same recipe files in a QEMU guest, where no container holds the open paths.
+The guest has its own kernel, so its root writes its own `/proc/sys` and never the host's; `buildguest-init.sh` therefore gives the guest an `/run/as-build-user.sh` of its own, which is `runuser` with an empty standard input.
+A guest root made before 2026-12-23 lacks it: make it again with `buildguest-build.sh`.
+
+## What an interrupted build leaves
+
+A build stopped by HUP, INT or TERM, or whose launcher alone is killed, leaves nothing: containers, the committed image, the request folder and unnamed volumes go.
+When every process of the launcher is killed at once, or the power goes, nothing can clean up.
+The next start of the same recipe then finds the rest by its labels (`sparky.build.recipe`, `sparky.build.step`, `sparky.build.by`) and by the folder `sparky-build-user.*` in `TMPDIR`, says what it removes, and begins.
+A build that still runs is told apart by its launcher's PID and start time and is never touched.
+To look by hand:
+
+```sh
+docker ps -a --filter label=sparky.build.recipe --format '{{.Names}} {{.Status}} {{.Label "sparky.build.recipe"}}'
+docker images --filter label=sparky.build.step
+```
+
+## The image build
+
+`sparky-os/iso-build/build-beta.sh` stays `--privileged`: it mounts a root file system and packs it.
+Its `rootfs.sh` and `pack.sh` lay a read-only bind over the chroot's own `/proc/sys` right after they mount `/proc` there, so the scripts of the packages installed in the chroot cannot write the host's settings.
+procps's own script stops there by itself, because `ischroot` says yes; the bind is for every script that does not ask.
+`mmdebstrap --mode=root` mounts the chroot's `/proc` read-only by itself.
+
 ## The check that keeps it
 
 `python3 sparky-os/tests/supply-chain/check-host-proc.py` reads every file of the build repository and starts nothing.
 It must print `0 findings`; `tests/supply-chain/test-wiring.sh` runs it.
-It refuses `systempaths=unconfined` in any quoting or variable, `--privileged`, a Docker API call with its own path lists, `SYS_ADMIN` for root, the host's `/proc` or `/sys` mounted into a container, `SPARKY_OPEN_ARGS` without an ordinary `--user`, and any `--security-opt` it does not know.
-On the tree before this change it finds 180 places in 179 files.
-What it cannot see: options that come from the caller's environment, and a container started by hand.
+It reads each launch as Docker does: options up to the image's name, with the variables and arrays that the file sets.
+It refuses:
+
+- the open paths in any quoting or variable: `systempaths=unconfined`, `--privileged`, an API call with its own path lists, and any `--security-opt` it does not know;
+- `SPARKY_OPEN_ARGS` without an ordinary `--user` before the image's name;
+- `SYS_ADMIN`, `SYS_MODULE`, `SYS_RAWIO`, `SYS_PTRACE` or `ALL` added for root, joined with `=`, on the next line or through a variable;
+- the host's `/`, `/proc` or `/sys`, Docker's socket or a block device given to a container;
+- the host's `--pid`, `--ipc`, `--uts`, `--userns` or `--cgroupns`;
+- `docker exec` as root.
+
+An option, or the value of one of these options, from a variable that the file does not set is a finding of its own, "cannot-judge", and never a pass.
+Each file that stays is in the check's `EXCEPTIONS` with its reason, and an exception that finds nothing is a fault.
+On the tree before this change the first form of the check found 180 places in 179 files.
+
+What it does not see: a container started by hand or with options from the caller's environment; the folder behind a `-v` whose path is a variable that the file does not set; `/dev` as a mount; `--network=host`; other capabilities; options read from another file or handed to an API; a word built by a command substitution.
 
 ## Read a container's rights
 
@@ -84,7 +124,18 @@ An unprivileged process may mount a new `/proc` only when no other mount lies ov
   **How found:** a file written by root in a `--tmpfs` was absent in the second container, and present with the volume.
 - **Symptom:** `as-build-user: /run/sparky-build-user/requests is missing`.
   **Cause:** the launcher did not call `sparky_build_user_init`, or did not pass `"${SPARKY_PROV_ARGS[@]}"`.
-  **Fix:** step 1.
+  **Fix:** step 1. **How found:** the script looks for the fifo before it asks, because without one the request would wait for ever; a recipe started by hand in a container without the launcher shows it.
+- **Symptom:** a gate step is reported as passed and its packages are missing or were never judged; the build user's container still runs.
+  **Cause:** the launcher took the step's status from `docker inspect` in a loop on `State.Running`. One question that Docker did not answer ended the loop, and `State.ExitCode` of a container that still runs reads 0.
+  **Fix:** the status comes from `docker wait`, or from `ExitCode` only beside a `State.Status` of `exited`; everything else is 125 with a sentence. In a launcher of your own, write `status=$(docker wait "$NAME")`, never `docker inspect -f '{{.State.ExitCode}}'`.
+  **How found:** a reviewer asked what each Docker question does when it fails; a stand-in `docker` that fails one `inspect` while a step ends with 7 made the helper answer 0 (`lean/tests/test_provenance_init.py`).
+- **Symptom:** in a build guest, `bash: /run/as-build-user.sh: No such file or directory`.
+  **Cause:** the guest's root was made by a `buildguest-build.sh` from before 2026-12-23. **Fix:** make it again.
+  **How found:** one recipe started in a guest with the earlier init stopped at its first build step.
+- **Symptom:** a stopped build's container goes on using the processor.
+  **Cause:** Ctrl-C and TERM reach the launcher, not the daemon's containers; bash runs a trap only when its foreground command ends; a signal ignored when the shell starts (INT in a job started with `&` by a script) cannot be trapped.
+  **Fix:** wait in the background and poll (`docker wait NAME &`), trap the three signals, and watch the launcher's own PID from the part that serves.
+  **How found:** one row per signal, sent to the launcher alone and to its process group, with the containers, images, volumes and folders counted afterwards.
 
 ## The way not taken
 

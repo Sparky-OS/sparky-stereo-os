@@ -445,7 +445,7 @@ For one thumbnail of a 12000x4000 JPEG the scaled decode took 40.9 to 55.2 ms an
   | XBM | nothing of a picture it refuses, unless it is asked by its format's name |
   | Krita, OpenRaster | neither |
 
-  Read on 2026-12-23 with Qt 6.11.2 and KImageFormats 6.32; not run: EPS, ANI, ICNS, MNG and the makers' raw formats beside DNG.
+  Read on 2026-12-23 with Qt 6.11.2 and KImageFormats 6.32; not run: EPS, ICNS, MNG and the makers' raw formats beside DNG. ANI was run later the same day by a second reader: its reader says a size it does not take (a cursor holding a 3000x2000 PNG is told as 256 by 256 or 0 by 0), so it belongs on the ICO line; owed.
 - **Fix (1.26.8, the most of it corrected in 1.26.9):** each reader is counted at the least and the most it can take, the size and the depth that it does not say are read from the file's own boxes (HEIF, AVIF, JPEG 2000), and where the two counts give two answers, or nobody says the size, the sentence names neither cause alone.
 - **The rule:** a value a library leaves out is unknown, not its smallest; a sentence that names a cause is read again for every input where the value it rests on is missing.
 - **A limit of the decoder beside Qt's:** an 8-bit HEIC of 9000x7600 with a fine pattern was refused with Qt's limit off too. Its one coded picture took 18.9 MB, and libde265 takes no unit of more than 16 MiB (`max_NAL_size_bytes`); the same size at a lower quality (5.7 MB) reads, 5000x4000 at 26.8 MB does not, and FFmpeg reads the refused file.
@@ -463,7 +463,7 @@ For one thumbnail of a 12000x4000 JPEG the scaled decode took 40.9 to 55.2 ms an
   | any that says a pixel format | exact: that depth, at least 32 | Qt: "calculated for a minimum of 32 bits per pixel" (`QImageReader::setAllocationLimit()`) |
   | WebP, GIF, JPS, MPO | exact: 32 | 8 bits a sample by the format; an MPO view larger than the picture took no more. The size is a WebP's canvas and a GIF's logical screen (1.26.10) |
   | ICO, CUR | unsettled, no size told (1.26.10) | its reader says the size and the depth of the entry in the file's directory, 256 pixels a side at the most, and takes the PNG in it whole |
-  | XBM | exact: 32 | one bit a pixel; its reader says its size when asked by the name "xbm", whatever the file's own name (1.26.10) |
+  | XBM | exact: 32 | one bit a pixel; its reader says its size when asked by the name "xbm"; the layer asks so when no reader knows the file by its name or content (1.26.10). Owed: an XBM under a name whose own reader answers with a small size (`.wbmp`) is still told as damaged alone |
   | JPEG 2000 | exact: 32 for each component | the reader's source counts so, and the codestream's SIZ marker says the components and the size, by the samples' spacing in the grid (1.26.10; the header box before) |
   | DDS | 32 to 128 | no pixel format of a DDS is wider: [`DXGI_FORMAT_R32G32B32A32_FLOAT`](https://learn.microsoft.com/en-us/windows/win32/api/dxgiformat/ne-dxgiformat-dxgi_format), "A four-component, 128-bit floating-point format" |
   | HEIF, HEIC, AVCI, HEJ2 | unsettled | its library's planes follow the chroma, the depth and the alpha, and its HEVC decoder takes no coded picture of more than 16 MiB |
@@ -501,9 +501,9 @@ For one thumbnail of a 12000x4000 JPEG the scaled decode took 40.9 to 55.2 ms an
   | JP2 and bare codestream, samples of 6000x5000 two steps apart | too large, "12000 by 10000" | too large, 6000 by 5000 |
   | the same of 5000x4000, which fits, cut to 60 % | too large | damaged |
 
-- **Asking a file as an XBM is safe for other files, measured:** that reader's size needs two `#define NAME NUMBER` lines at the top, each at most 32767.
+- **Asking a file as an XBM changes the sentence for one other kind of file, measured:** that reader's size needs two `#define NAME NUMBER` lines at the top, each at most 32767.
   Of the 71315 files under `/usr/include`, `/usr/share`, `/usr/lib` and `/etc` of the rig none says a size that way.
-  A C header that begins with two such lines whose product is over 67 million would be told as a large picture; it is no picture under any other sentence either.
+  A C header that begins with two such lines whose product is over 67 million is told as a large picture, with the advice to save a smaller copy: two lines `#define MAX_WIDTH 16384` and `#define MAX_HEIGHT 16384` give "The picture, 16384 by 16384 pixels, is larger than this program can read", where 1.26.9 said the file may be damaged (run on both builds, 2026-12-23). An include guard before the two lines keeps the older sentence. Owed: believe the size only when an array declaration follows.
 - **The rule:** for each reader ask two questions, what it says and what it allocates, and give the test a file in which the two differ; a file in which they are equal passes with either.
 - **How found:** a second reader read each reader's `option(Size)` beside its allocation in the source, and made the file in which they differ with Pillow, ImageMagick and a few lines of Python.
 

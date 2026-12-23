@@ -30,6 +30,7 @@ Any human contributor can run the same shell commands directly from the skill wi
 | Throwing the desktop to a DLNA television as a KWin output, with the 3D mark its own player switches by | [stereo-serving](stereo-serving/SKILL.md), its [DLNA reference](stereo-serving/references/throw-to-a-dlna-renderer.md) |
 | Photos, format marks or thumbnails | [stereo-pictures](stereo-pictures/SKILL.md) |
 | A screenshot of a 3D screen; a wide PNG with both eyes and no mark | [stereo-pictures](stereo-pictures/SKILL.md#a-screenshot-of-a-3d-screen) |
+| Normal images in Gwenview or Dolphin shown as pairs; unmarked pairs shown flat | [stereo-pictures](stereo-pictures/SKILL.md), its [unmarked wide pictures reference](stereo-pictures/references/unmarked-wide-pictures.md) |
 | A 3D model, point cloud or splat: its thumbnail, F3D, CloudCompare, a viewer | [3d-models](3d-models/SKILL.md) |
 | Colour precision or HDR metadata | [deep-colour](deep-colour/SKILL.md) |
 | Artwork, animated pairs or theme assets | [stereo-artwork](stereo-artwork/SKILL.md) |

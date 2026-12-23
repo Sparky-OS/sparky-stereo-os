@@ -230,6 +230,7 @@ An unprivileged process may mount a new `/proc` only when no other mount lies ov
   **Fix:** follow the container's end, and believe only a `docker wait` that ended with 0:
 
   ```sh
+  failed=0
   docker wait "$name" > /dev/null & ended=$!
   while :; do
   	if ! kill -0 "$ended" 2> /dev/null; then

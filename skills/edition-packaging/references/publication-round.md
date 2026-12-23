@@ -1977,14 +1977,45 @@ The round's reason: accepted fixes had gone to two machines as hand-installed fi
 ### Sentences that are English everywhere: the check, and what it cannot see
 - **What it does:** for every package of the cohort, read from the built `.deb` files: each sentence of the JSON sets, the shell `LOCALn=` files, the gettext and Qt catalogues and the journal catalogues that is byte-equal to English, or absent, in all nine languages; a set with no file for a language is a fault of its own. A list of allowed entries carries a reason beside each (a proper name, a credit line, a terminal's help), a stale entry is a fault, and an entry that says OWED keeps the run red.
 - **Run it red first:** on the predecessors it has to name the sentences already known. Here it named the thirteen, then four of a third package and six of a fourth that nobody had looked for.
-- **What it cannot see:** a sentence in compiled code or QML that no patch line passes to a translation call; keys of `.desktop`, `.policy` and `.notifyrc` files; a wrong translation; one English word inside a translated sentence. It first missed a sentence that Marble's Qt front end passes to `tr()`, since only `i18n()` calls and `.mo` files were read: list the source's own ways of marking a sentence before trusting a green.
+- **What it cannot see:** a sentence in compiled code or QML that no patch line passes to a translation call; keys of `.desktop`, `.policy` and `.notifyrc` files (it counts them and says so); a wrong translation; one English word inside a translated sentence. It first missed a sentence that Marble's Qt front end passes to `tr()`, since only `i18n()` calls and `.mo` files were read: list the source's own ways of marking a sentence before trusting a green.
 - **How it was found:** no check of the round compared a language file with the English one for a source of our own.
 
 ### A catalogue patch in the tree that no source's series names
 - **Symptom:** a patch with reviewed translations stands in the build tree for a month, the receivers' table names the package, and `msgunfmt` finds none of its sentences in the published `.mo` or `.qm` files.
 - **Cause:** the patch was written for a generation that stayed a recipe. The next generation was started from the published source, whose `debian/patches/series` never had it.
-- **Fix:** append the patch to the series in the next rebuild, and prove it on the built package with `msgunfmt` (and `lconvert` for `.qm`) in two languages.
+- **Fix:** append the patch to the series in the next rebuild, and prove it on the built package by the program's own lookup in every language, never by finding the sentence in some `.mo` file (the next section is what that cost here).
 - **How it was found:** `grep` for the patch's file name in the `series` of every published generation of that source: no hit.
+
+### The catalogue holds the translation and the program still shows English: the wrong domain
+- **Symptom:** `msgunfmt` finds "Stereo 3D" translated in the package's `marble.mo` in nine languages, the round's check is green, and the button of Marble Maps is English in every one of them.
+- **Cause:** gettext looks in one catalogue only, the one of the domain the program sets. Marble Maps calls `KLocalizedString::setApplicationDomain("marble-maps")`; the patch had put the entry into `po/LANG/marble.po`, the domain of another program of the same source. The check merged all the catalogues of a source, so it accepted a sentence its program cannot find.
+- **Fix:** put the entry into the catalogue of the program's domain. Read the domain from the source, never from the package's name: `setApplicationDomain`, `TRANSLATION_DOMAIN`, `textdomain`, the domain argument of `i18nd`, the module name of a System Settings page. Then ask as the program asks: that domain, that context, a generated UTF-8 locale per language (never C or C.UTF-8, where gettext translates nothing), and compare the answer with the reviewed text and with the English.
+- **The check now:** `english-everywhere.py` looks each sentence up in the domain of the code that shows it, and says `NODOMAIN` where it cannot tell the domain, instead of passing. Its red is kept on the faulty build, its green on the next one.
+- **How it was found:** a second reader ran the lookup in three languages for a claim that rested on a listing.
+
+### The round's stage owes translations that no row's note lists
+- **Symptom:** a fix that passed on both test machines is staged and accepted; six of its sentences are English in all nine other languages; neither its report nor its review says so.
+- **Cause:** the fix was urgent and its rows measured the fault. No step of a row compares the package's sentences with its catalogues, and the round trusts the row's note.
+- **Fix:** run the whole-cohort check at the start of the preparation, before anything is built on the stage. What it names gets a successor that changes catalogues, changelog and version only, made in two turns. First the sheet: each text traced to the line that shows it, each term as the shipped catalogues already say it, a draft. Then readers who did not draft it, one of them by translating back; their strings are taken out of their reports by a script, never retyped, and the script writes for each string who decided it.
+- **How it was found:** by the check, written only for the second pass of the preparation, after the stage had been taken.
+
+### A whole script on the check's allow list hides every later sentence of it
+- **Symptom:** a new English sentence in a script is not reported, because the list allows that script "as a log's own words".
+- **Cause:** the entry names a file. Five phrases of the same file reached a person all along, inside translated sentences, as arguments.
+- **Fix:** one entry per sentence with its own reason, written by a script from the check's rows; the check refuses an entry that names a file, reports an entry nothing uses, and has a word of its own (`LATER`, with the row that owes it) for what the published version already says.
+- **How it was found:** a reader planted an `echo` in an allowed script and the check stayed green.
+
+### A build in a container changes the station's kernel settings
+- **Symptom:** `/proc/sys/kernel/core_pattern` of the machine that builds is `core`, though its own settings hand crashes to the journal's collector; from that minute no crash of any program is recorded.
+- **Cause:** a build brings in `procps`, whose maintainer script applies every `sysctl.d` file. Docker mounts `/proc/sys` read-only, but a launcher that gives the link gate its nested sandbox (`--security-opt systempaths=unconfined`) leaves it writable for root, and `kernel.core_pattern` belongs to the whole machine.
+- **Fix:** `-e container=docker` on the launcher's `docker run`: the script skips the settings when the first process carries that word. Prove it at each build: the container's `/var/log/apt/term.log` sets up `procps` and does not hold "Applying updated sysctl configuration", and `core_pattern` on the station reads the same before and after.
+- **How it was found:** the station's value differed from its files; the scripts of `procps` named the condition, and one container's start time matched the change.
+
+### Two sources for one set of binaries in a stage folder
+- **Symptom:** a closure folder holds `NAME_V.dsc` and `NAME_V+lc1.dsc`; only the second has binaries, and the official part would publish both.
+- **Cause:** the recipe writes the authored source beside the Lean Code source made from it, and the official part links every `.dsc` it finds in a stage folder.
+- **Fix:** list the authored pair in the round's `exclude-source-files.txt`, the list the official part reads; the published source stays the one the binaries name. Prove it by running the official part's own source step on a copy of the folder, with and without the list.
+- **How it was found:** a reader counted the sources of each folder.
 
 ### A README whose rename does not reach a script beside the folder
 - **Symptom:** the round's folder is renamed by the README's own words, and the README's next step stops on a folder that no longer exists.

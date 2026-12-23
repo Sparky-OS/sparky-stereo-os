@@ -22,7 +22,7 @@ The shared code is `sparky-os/repo/build-provenance.sh` and `sparky-os/repo/as-b
 
    No `--security-opt`, no `--cap-add`.
    `sparky_build_serve` stands before the Docker command that waits for the container: `docker run`, `docker start -a NAME` or `docker wait NAME`.
-   Its exit status is that command's own. Interrupted by HUP, INT or TERM, it removes the build's containers and image and exits 129, 130 or 143.
+   Its exit status is that command's own. Interrupted by HUP, INT or TERM, it removes the build's containers and image and exits 129, 130 or 143 (INT must reach it itself: see "What an interrupted build leaves").
    A launcher in Python starts `sparky-os/repo/run-build-container.sh` with the options of `docker run`.
 2. The recipe, in the container, as root: `apt-get install`, `apt-get build-dep`, `useradd`, `chown`.
 3. Each step that reaches the gate (`dpkg-buildpackage`, `lean.release check-link`, a script that runs either) goes through
@@ -50,7 +50,8 @@ A guest root made before 2026-12-23 lacks it: make it again with `buildguest-bui
 
 ## What an interrupted build leaves
 
-A build stopped by HUP, INT or TERM, or whose launcher alone is killed, leaves nothing: containers, the committed image, the request folder and unnamed volumes go.
+A build stopped by HUP or TERM, by Ctrl-C in its terminal, or whose launcher alone is killed, leaves nothing: containers, the committed image, the request folder and unnamed volumes go.
+INT sent to the launcher's PID alone (`kill -INT PID`) does not stop it (measured on 2026-12-23: 20 s later the launcher, both containers and the image were still there, and the build kept the processors). Stop one PID with TERM, or send INT to the whole group as the terminal does (`kill -INT -- -PGID`).
 When every process of the launcher is killed at once, or the power goes, nothing can clean up.
 The next start of the same recipe then finds the rest by its labels (`sparky.build.recipe`, `sparky.build.step`, `sparky.build.by`) and by the folder `sparky-build-user.*` in `TMPDIR`, says what it removes, and begins.
 A build that still runs is told apart by its launcher's PID and start time and is never touched.

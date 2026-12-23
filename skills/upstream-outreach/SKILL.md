@@ -214,6 +214,8 @@ When a proposal combines established techniques, and before any text about it go
 
 ## Lessons from the lanes, October to November 2026
 
+[Discussion topics for a standards workshop](references/discussion-topics-for-a-standards-workshop.md): the recipe for saying what a workshop should discuss, each step with the public page that asks for it (the organiser's form kept, every document of the person's own listed as read or not before anything is written, a topic per need of a person, an outcome a chair can minute, what the room itself gives, follow-on by venue with its AI rule, the explainer beside it, a quotation check with its two reds), with ten traps, among them the check that passes whatever it is given (row 1380).
+
 [A meeting abstract for a standards group](references/meeting-abstract-for-a-standards-group.md): the recipe for the short text a chair shares on the group's list before a review (read the list first, credit its open proposals by name, check each relation against the clause, commit only to what was promised), with four traps.
 
 [The first thread on a standards group's list](references/first-thread-on-a-standards-list.md): the recipe for the post that follows when a chair asks for one topic on the public list (one use case, the clauses by number, what implementations do today, open questions that name their possible answers, an experiment described and not built, no names of people), with five traps and the private gap map that orders the threads after it.

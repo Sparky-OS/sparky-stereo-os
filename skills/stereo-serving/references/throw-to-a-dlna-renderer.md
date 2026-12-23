@@ -207,13 +207,14 @@ The build makes the problems engine's journal catalogs from the `.po` files and 
 A sentence enters `po/tools/strings.py` in the same change that puts it into the code, with a context that says where a person meets it and what each `%N` is; its translations follow when they come.
 The build holds this since 0.4.8, and since 0.4.9 for the whole family of calls: `debian/rules` runs three checks and stops at a fault.
 `check-sources.py` reads every KI18n call that has a context, plural forms with both their sentences, and compares them with the table both ways: a sentence the table lacks and a table entry no source shows are both faults.
-It stops, naming it, at a call without a context, at one that reads another catalogue (`i18ndc("kde", …)`, `withDomain("kde")`, `toString("kde")`, a `TRANSLATION_DOMAIN` set or taken away in a `CMakeLists.txt`, a `.cmake` file or `debian/rules`, a definition whose name is put together, or a QML call with no domain, which takes the domain of the program that opened the page), at what shows the English of a translated sentence or takes the language from the person (`untranslatedText()`, `toString(QStringList{"en_US"})`, `setLanguages()`), at a macro that makes a text of its argument (`QT_STRINGIFY`), at an escape it cannot decode, at a file that is not UTF-8, at any other name of a translation family (`tr`, `qsTranslate`, `QT_TR_NOOP`, gettext's), at what it cannot follow to a literal, and at plain words: a literal of two or more words anywhere, one word in a place it knows to be shown, unless `po/tools/not-sentences.txt` lists it with a reason.
-It stops the forms of a shown text that `tests/words-forms.py` plants (344 of its 390) and lists the forms it is known to pass (the other 46) in its header; a form nobody planted may pass.
+It stops, naming it, at a call without a context, at one that reads another catalogue (`i18ndc("kde", …)`, `withDomain("kde")`, `toString("kde")`, a `TRANSLATION_DOMAIN` set or taken away in a `CMakeLists.txt`, a `.cmake` file or `debian/rules`, a definition whose name is put together, or a QML call with no domain, which takes the domain of the program that opened the page), at what shows the English of a translated sentence or takes the language from the person (`untranslatedText()`, `toString(QStringList{"en_US"})`, `setLanguages()`, and [what sets the settings KI18n and Qt read the language from](#traps), in the code or in a unit, a D-Bus service file or a desktop entry), at a macro that makes a text of its argument (`QT_STRINGIFY`), at an escape it cannot decode, at a file that is not UTF-8, at any other name of a translation family (`tr`, `qsTranslate`, `QT_TR_NOOP`, gettext's), at what it cannot follow to a literal, and at plain words: a literal of two or more words anywhere, one word in a place it knows to be shown, unless `po/tools/not-sentences.txt` lists it with a reason.
+It stops the forms of a shown text that `tests/words-forms.py` plants (541 of its 597) and lists the forms it is known to pass (the other 56) in its header; a form nobody planted may pass.
 Known to pass are, among others, one word where the check does not know the place (kept first in a variable it has no name for, returned by a function, in a list, through a macro of ours or an unlisted call or property, by the name of an enum or a key), a literal that begins with "@", a translated sentence shown as it is through a second variable, words between angle brackets, a sentence inside `${…}` of a QML template, the log, words made by another library or machine (D-Bus, FFmpeg, PipeWire, Qt, a television's own answer, the Cast channel's codes), the words of `data/devices.json`, and the descriptions of the unit and the package.
 Whoever finds a new form plants it in `tests/words-forms.py` the same day, and stops it in the check or adds its line to the header.
 `check-po.py` stops at a placeholder lost, doubled or not in the English (`%10` for `%1`), at a plural with the wrong number of forms and at "Throw" translated away.
 `make-po.py --check` stops when the catalogues, or the translated keys of the notification, desktop and settings-page files, are not what the table gives, and at a key of those files that is in neither of its two lists (what a person reads, what a program reads).
-Translations owed do not stop it: its last line is "LANGUAGES: 130 sentences owed in 9 languages" (0.4.9 to 0.4.12) or "LANGUAGES: complete", and the file beside the packages names each.
+It reads those files as their readers do, a JSON parser and the Desktop Entry rules, and stops at a key given twice.
+Translations owed do not stop it: its last line is "LANGUAGES: 130 sentences owed in 9 languages" (0.4.9 to 0.4.13) or "LANGUAGES: complete", and the file beside the packages names each.
 A translation equal to its English counts as owed unless the table marks the entry as the same, with its reason.
 A count of owed translations says what it does not count: "complete" means that nothing these checks can see is owed, and the list above stays outside it.
 `tests/words-check.sh` runs the same steps before a build, with their controls: `tests/words-forms.py` plants each form of a call and of a plain text in a copy, one at a time, and expects the stop with that form named.
@@ -700,7 +701,7 @@ KRdp asks for no constant rate, so the repeat timer sends one repeat after each 
   Since 0.4.10 every name in the check's lists of shown places has a planted form of its own, and the test stops when a name has none.
   A fourth reader then planted 52 more, and 42 passed without a word in the header: another catalogue named by `withDomain()` or by CMake, a sentence translated once and also printed as it is, words after a QML regular expression that holds `//`.
   A fifth reader found some fifteen more: the English asked of a sentence that has its translation (`untranslatedText()`), a macro of Qt's that makes a text of its argument, a sentence kept in a namespace and shown by its qualified name, words behind `n++ / 2` in QML, a catalogue named in an included CMake file, a word in braces (`setText({"Stopped"})`), and a new key in the settings page's `.json` that the header said was held.
-  0.4.12 holds 390 forms: 344 stop the check and 46 are known to pass, each named in its header.
+  0.4.12 held 390 forms; 0.4.13 holds 597: 541 stop the check and 56 are known to pass, each named in its header.
   Taking each new rule out of a copy of the check found a planted form that tested nothing: a line without its closing comment stopped the check whether or not the rule was there.
   The test proves that the header names the planted forms that pass; it does not prove that no other form passes, and the header says so in its first lines.
 - **Symptom:** a refusal says "Install system updates and try again"; the person installs them, tries again and reads the same refusal.
@@ -739,6 +740,32 @@ KRdp asks for no constant rate, so the repeat timer sends one repeat after each 
   Take the card's rate from there, or from a stream that was ready before it began.
   A remake after which no picture arrives reads NO PICTURE and fails.
   **How found:** the same reader counted the pictures on each side of the remake's line.
+- **Symptom:** a stream reads READY, "ready before this stream", while another stream's preparation was still running, or while its own encoder began on the processor.
+  **Cause:** KPipeWire's lines name no stream.
+  Where two streams overlap, the second takes the first one's "is ready" for its own, and a "is ready" line written after a stream's set-up was read as if it stood before it.
+  **Fix:** a stream is open from "Setting up stream" to KPipeWire's line `finished`, and one that overlaps another fails, "whose lines they are cannot be told"; "ready before this stream" needs the ready line before the set-up.
+  The price is a false red now and then, when the conversion becomes ready in the moment a stream is set up: the rig's README has the one that was seen.
+  **How found:** a reader wrote three logs with two streams in them and read what the checker said; set-ups and `finished` lines balance in the kept logs, so the line was there to use.
+- **Symptom:** a row meant for the card is green, and its line reads "PASS the card's conversion settled and the encoder followed: refused: ...".
+  **Cause:** a refusal and the processor asked for were verdicts that hold, whatever the row was about, and the check had one sentence for all three.
+  **Fix:** the row says what it expects (`readback.py --expect READY`, `REFUSED` or `PROCESSOR`; READY when it says nothing) and passes on that alone, and the check's line says what happened.
+  **How found:** a reader planted a refusal in the log of a row that nobody had meant to be refused.
+- **Symptom:** a program that has all its translations shows English, or German words with French numbers, and every sentence is in the catalogue.
+  **Cause:** something took the language from the person before the sentence was read.
+  Measured with KI18n 6.32 and Qt 6.11 in a German session: `setlocale(LC_ALL, "C")`, `std::locale::global()`, `uselocale()`, `clearenv()` or `unsetenv("LANG")` before the first sentence gives English; `qputenv("LANGUAGE", "fr")` gives French; `QLocale::setDefault()` leaves the sentence and changes the numbers in it; `LC_NUMERIC=C` changes the numbers alone.
+  `Environment=LC_ALL=C` in the unit, or `env LANG=C` in an `Exec=` line, does the same with no word of it in the code.
+  **Fix:** the words check stops at each of these calls (the variable's name written there or held in a variable; a name it cannot follow is a fault too), and at the lines of a unit, a D-Bus service file or a desktop entry; `setlocale(LC_ALL, "")` and `QLocale::system()` may stand, because they are the person's own.
+  **How found:** a reader planted `setlocale()` and `qputenv()` through a variable, and the check that guards the ten languages passed both; which of them change a sentence was then measured with one small program.
+- **Symptom:** the check of a file's translated keys passes, and the page or the entry shows other words.
+  **Cause:** the check read the lines of the file with a pattern, the program reads it with a parser: a second key on the same line, `"Name" : ...` with a space before the colon, or `Comment = ...` with spaces around the sign was not seen, and a JSON reader takes the last of two equal keys.
+  **Fix:** read the file as its reader does (a JSON parser that keeps every pair; the Desktop Entry rules, where spaces around "=" are ignored), and make a key given twice a fault.
+  **How found:** a reader wrote the same key a second time in three ways.
+- **Symptom:** a script that writes several files together leaves one new beside two old, or replaces a link by a file and leaves the link's target old.
+  **Cause:** "written beside, renamed at the end" is whole for one file, not for three: a folder in a file's place stops the second rename, a signal can come between two, and two runs at once use the same temporary names.
+  **Fix:** look at every target first and refuse a link or a folder by its name; make the new files, and a copy of the old ones, in a folder of the run's own under the same folder; hold a lock and the signals while the files are renamed; put the old ones back when a rename fails.
+  Python's standard library has all of it (`fcntl.flock`, `signal.pthread_sigmask`, `os.replace`).
+  SIGKILL and a power cut between two renames remain.
+  **How found:** a reader put a folder and a link in a file's place, ended the program before the third rename and started two runs together.
 - **Symptom:** a German session shows English although the catalogue is installed and `LANGUAGE=de` is set.
   **Cause:** KI18n reads `LANGUAGE` only beside a real locale; with `LANG=C.UTF-8` it stays English.
   **Fix:** `localedef -i de_DE -f UTF-8 de_DE.UTF-8` in the container (the image needs `/usr/share/i18n`, mounted from the host by `run.sh`), then `LANG=de_DE.UTF-8 LANGUAGE=de`.
@@ -762,6 +789,7 @@ KRdp asks for no constant rate, so the repeat timer sends one repeat after each 
 - The card's conversion for NVENC on the Throw 0.4.10 to 0.4.12: in the one stream run on 0.4.10 it had not settled after 195 s, so the processor converted every picture (0.4.9 with the same library was ready after 21 s and went on with the card).
 - `scenario.py` passing `--encoder` in a whole run of the rig: the desktop's network screen needs a graphics card's render node even for libx264, so the line was read by running the scenario's own function on a kept libx264 capture.
 - That the header of the words check names every form that passes: it names the planted ones.
+- The stream rows on a card with the checker as it is now (overlapping streams, `--expect`): it was proved on altered and kept logs.
 - The kept session on a driver other than 615.71.09, and with HEVC first (the runs opened H.264).
 - KRdp's remake on a person's machine: the rig forced NVENC; a session reaches it only where KPipeWire picks NVENC (VA-API is tried first), and a reconnect, a monitor added or a change of mode within one server process was read in the source, not run.
 - RenderingControl's volume from the page; the page's icons (Breeze's, named in the rig's settings, were not drawn there: every button carries its text and its accessible name).

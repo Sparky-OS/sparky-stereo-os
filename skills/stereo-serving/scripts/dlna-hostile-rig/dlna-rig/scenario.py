@@ -69,6 +69,13 @@ ROWSET = os.environ.get('ROWSET', 'all')
 # CONVERSION=processor (run.sh): NVENC's pictures converted on the processor, so nothing is remade and a size change
 # rebuilds the process's first NVENC session (F5, F6)
 CONVERSION = os.environ.get('CONVERSION', '')
+# what the stream rows expect of the card's conversion: a row passes on that verdict alone (readback.py --expect), and says it in its claim.
+# No row here plants a refusal of the card; one that does passes '--expect', 'REFUSED' to readback() itself, and says so
+MAY_BE_NVENC = ENCODER == 'auto' or 'nvenc' in ENCODER
+EXPECT = 'PROCESSOR' if MAY_BE_NVENC and CONVERSION == 'processor' else ''
+CARD_CLAIM = (f"nothing is expected of the card's conversion: {ENCODER} is no NVENC encoder" if not MAY_BE_NVENC
+              else "the card's conversion is switched off (CONVERSION=processor), so the row expects THE PROCESSOR ASKED FOR" if EXPECT
+              else "the row expects READY of the card's conversion" + (', where the daemon names an NVENC encoder' if ENCODER == 'auto' else ''))
 RENDERER_ID = '8f0a1c2e-0888-4d1a-9e2f-00000000a888'
 RENDERER_NAME = 'Software TV'
 ROWS_DIR = os.path.join(OUT, 'rows')
@@ -248,6 +255,8 @@ def readback(name, port, *expect):
         expect += ('--remakes', os.path.join(OUT, 'throwd.log'))  # the one long step a stream may have is named by the daemon's log
         if ENCODER != 'auto':
             expect += ('--encoder', ENCODER)  # what session.sh told KPipeWire to use; the daemon's log names what it used
+        if EXPECT and '--expect' not in expect:
+            expect += ('--expect', EXPECT)
     rc, out, err = run('python3', '-I', '/scripts/readback.py', os.path.join(OUT, 'pc0.pcap'), str(port), os.path.join(ROWS_DIR, name), *expect,
                        timeout=180)
     with open(path, 'w') as f:
@@ -443,7 +452,7 @@ def stream_rows():
     ok = readback('S1', stream_port(n - 1), '--from', f'{t_from:.3f}', '--expect-no-sei', '--fps', '30', '--min-seconds', '15', '--size', '1920x1080')
     e_ok, labels = eyes('S1', '2d', 'red')
     row('S1', 'a Throw in 2D: throwing, gmediarender PLAYING; the bytes it fetched are a live MPEG-TS with the DLNA answer, H.264 1920x1080, '
-        'the 30 pictures a second asked within 5 % at both ends (the mean, shortest and longest step reported), no frame packing SEI; the decoded picture is the left eye (red) (rows/S1-*)',
+        'the 30 pictures a second asked within 5 % at both ends (the mean, shortest and longest step reported), no frame packing SEI; the decoded picture is the left eye (red) (rows/S1-*); ' + CARD_CLAIM,
         (0, 'throwing', 'PLAYING', True, ['red']), (rc, st.get('state'), st2.get('playerState'), ok, labels), start)
 
     # S2: switched to side by side while it runs; the switch against the next key frame
@@ -455,7 +464,7 @@ def stream_rows():
     ok = readback('S2', stream_port(n - 1), '--from', f'{t_from:.3f}', '--expect-sei', '3:1', '--fps', '30', '--min-seconds', '15', '--switch-at', f'{t0:.3f}:to3d')
     e_ok, labels = eyes('S2', 'sbs', 'red,blue')
     row('S2', 'side by side (half) set while it runs: every frame packing SEI is type 3 with content 1, a marked key frame arrives within 1 s '
-        'of the switch and no later key frame is unmarked; the decoded halves are the left eye then the right (red, blue) (rows/S2-*)',
+        'of the switch and no later key frame is unmarked; the decoded halves are the left eye then the right (red, blue) (rows/S2-*); ' + CARD_CLAIM,
         (0, True, True, ['red', 'blue']), (rc, switched, ok, labels), start)
 
     # S3: the output's eye swap
@@ -473,7 +482,7 @@ def stream_rows():
     ok = readback('S3', stream_port(n - 1), '--from', f'{t_from:.3f}', '--expect-last-sei', '3:1', '--expect-sei', '3:1', '--fps', '30', '--min-seconds', '12')
     e_ok, labels = eyes('S3', 'sbs', 'blue,red')
     row('S3', f"the output's eye swap while {ENCODER} encodes: the Throw goes on, every frame packing SEI stays type 3 with content 1 (left eye "
-        "first), and the decoded halves are exchanged: frame 0 holds the right eye (blue, red) (rows/S3-*)",
+        "first), and the decoded halves are exchanged: frame 0 holds the right eye (blue, red) (rows/S3-*); " + CARD_CLAIM,
         ('throwing', True, ['blue', 'red']), (st.get('state'), ok, labels), start)
 
     # S4: top and bottom
@@ -485,7 +494,7 @@ def stream_rows():
     ok = readback('S4', stream_port(n - 1), '--from', f'{t_from:.3f}', '--expect-sei', '4:1', '--fps', '30', '--min-seconds', '15', '--switch-at', f'{t0:.3f}:to3d')
     e_ok, labels = eyes('S4', 'tb', 'red,blue')
     row('S4', 'top and bottom (half) set while it runs: every frame packing SEI is type 4 with content 1, a marked key frame within 1 s of the '
-        'switch; the decoded top half is the left eye (red, blue) (rows/S4-*)', (0, True, True, ['red', 'blue']), (rc, switched, ok, labels), start)
+        'switch; the decoded top half is the left eye (red, blue) (rows/S4-*); ' + CARD_CLAIM, (0, True, True, ['red', 'blue']), (rc, switched, ok, labels), start)
 
     # S5: 3D back to 2D
     start = now()
@@ -498,7 +507,7 @@ def stream_rows():
     ok = readback('S5', stream_port(n - 1), '--from', f'{t_from:.3f}', '--fps', '30', '--min-seconds', '15', '--switch-at', f'{t0:.3f}:to2d')
     e_ok, labels = eyes('S5', '2d', 'red')
     row('S5', f'side by side, then 2D again while {ENCODER} encodes: a key frame without a 3D mark within 1 s of the switch and no 3D mark '
-        'from it on; the decoded picture is one eye (red) (rows/S5-*)', (0, True, True, ['red']), (rc, switched, ok, labels), start)
+        'from it on; the decoded picture is one eye (red) (rows/S5-*); ' + CARD_CLAIM, (0, True, True, ['red']), (rc, switched, ok, labels), start)
 
 
 def recovery_rows():

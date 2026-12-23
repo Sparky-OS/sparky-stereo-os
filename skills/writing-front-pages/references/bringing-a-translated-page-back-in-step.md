@@ -271,6 +271,8 @@ When a program embeds its own multi-language message headers (for example `SS_MS
 
 ## Adding sentences to a message catalogue that is already translated
 
+For a whole batch, and for Android string resources, read [translating a batch of program sentences](../../edition-packaging/references/translating-a-batch-of-program-sentences.md).
+
 When a program's catalogue (a JSON file per language, or a shell file of `LOCALnnn="text"` lines) gains new sentences beside translated ones, the new sentences take the neighbours' words; they do not bring fresh ones.
 
 1. **Count the neighbours' words before drafting.**

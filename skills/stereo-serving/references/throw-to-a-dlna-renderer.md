@@ -208,7 +208,7 @@ A sentence enters `po/tools/strings.py` in the same change that puts it into the
 The build holds this since 0.4.8, and since 0.4.9 for the whole family of calls: `debian/rules` runs three checks and stops at a fault.
 `check-sources.py` reads every KI18n call that has a context, plural forms with both their sentences, and compares them with the table both ways: a sentence the table lacks and a table entry no source shows are both faults.
 It stops, naming it, at a call without a context, at one that reads another catalogue (`i18ndc("kde", …)`, `withDomain("kde")`, `toString("kde")`, a `TRANSLATION_DOMAIN` set or taken away in a `CMakeLists.txt`, a `.cmake` file or `debian/rules`, a definition whose name is put together, or a QML call with no domain, which takes the domain of the program that opened the page), at what shows the English of a translated sentence or takes the language from the person (`untranslatedText()`, `toString(QStringList{"en_US"})`, `setLanguages()`, and [what sets the settings KI18n and Qt read the language from](#traps), in the code or in a unit, a D-Bus service file or a desktop entry), at a macro that makes a text of its argument (`QT_STRINGIFY`), at an escape it cannot decode, at a file that is not UTF-8, at any other name of a translation family (`tr`, `qsTranslate`, `QT_TR_NOOP`, gettext's), at what it cannot follow to a literal, and at plain words: a literal of two or more words anywhere, one word in a place it knows to be shown, unless `po/tools/not-sentences.txt` lists it with a reason.
-It stops the forms of a shown text that `tests/words-forms.py` plants (541 of its 597) and lists the forms it is known to pass (the other 56) in its header; a form nobody planted may pass.
+`tests/words-forms.py` plants 692 forms: the check stops at 607, 66 are known to pass and each is named in its header, and 19 are allowed, which it must not stop; a form nobody planted may pass.
 Known to pass are, among others, one word where the check does not know the place (kept first in a variable it has no name for, returned by a function, in a list, through a macro of ours or an unlisted call or property, by the name of an enum or a key), a literal that begins with "@", a translated sentence shown as it is through a second variable, words between angle brackets, a sentence inside `${…}` of a QML template, the log, words made by another library or machine (D-Bus, FFmpeg, PipeWire, Qt, a television's own answer, the Cast channel's codes), the words of `data/devices.json`, and the descriptions of the unit and the package.
 Whoever finds a new form plants it in `tests/words-forms.py` the same day, and stops it in the check or adds its line to the header.
 `check-po.py` stops at a placeholder lost, doubled or not in the English (`%10` for `%1`), at a plural with the wrong number of forms and at "Throw" translated away.
@@ -701,7 +701,7 @@ KRdp asks for no constant rate, so the repeat timer sends one repeat after each 
   Since 0.4.10 every name in the check's lists of shown places has a planted form of its own, and the test stops when a name has none.
   A fourth reader then planted 52 more, and 42 passed without a word in the header: another catalogue named by `withDomain()` or by CMake, a sentence translated once and also printed as it is, words after a QML regular expression that holds `//`.
   A fifth reader found some fifteen more: the English asked of a sentence that has its translation (`untranslatedText()`), a macro of Qt's that makes a text of its argument, a sentence kept in a namespace and shown by its qualified name, words behind `n++ / 2` in QML, a catalogue named in an included CMake file, a word in braces (`setText({"Stopped"})`), and a new key in the settings page's `.json` that the header said was held.
-  0.4.12 held 390 forms; 0.4.13 holds 597: 541 stop the check and 56 are known to pass, each named in its header.
+  0.4.12 held 390 forms; 0.4.13 holds 692: 607 stop the check, 66 are known to pass, each named in its header, and 19 are allowed.
   Taking each new rule out of a copy of the check found a planted form that tested nothing: a line without its closing comment stopped the check whether or not the rule was there.
   The test proves that the header names the planted forms that pass; it does not prove that no other form passes, and the header says so in its first lines.
 - **Symptom:** a refusal says "Install system updates and try again"; the person installs them, tries again and reads the same refusal.
@@ -743,9 +743,22 @@ KRdp asks for no constant rate, so the repeat timer sends one repeat after each 
 - **Symptom:** a stream reads READY, "ready before this stream", while another stream's preparation was still running, or while its own encoder began on the processor.
   **Cause:** KPipeWire's lines name no stream.
   Where two streams overlap, the second takes the first one's "is ready" for its own, and a "is ready" line written after a stream's set-up was read as if it stood before it.
-  **Fix:** a stream is open from "Setting up stream" to KPipeWire's line `finished`, and one that overlaps another fails, "whose lines they are cannot be told"; "ready before this stream" needs the ready line before the set-up.
-  The price is a false red now and then, when the conversion becomes ready in the moment a stream is set up: the rig's README has the one that was seen.
-  **How found:** a reader wrote three logs with two streams in them and read what the checker said; set-ups and `finished` lines balance in the kept logs, so the line was there to use.
+  **Fix:** a stream is open from "Setting up stream" to KPipeWire's line `finished`, and one that overlaps another fails, "whose lines they are cannot be told".
+  With no other stream open, the ready line is this stream's when it stands before the stream's first "Using encoding options", in the order of the lines.
+  KPipeWire writes it when a program asks, not when the preparation ends: a first rule that wanted it before the set-up failed a stream the card had converted whole, whose own encoder had asked, and said "the card converted 0 of the stream's 679 pictures".
+  Compare the places of two lines, not their times: both can carry one millisecond.
+  The price is that two streams that overlap are never judged: run them one after the other.
+  **How found:** a reader wrote three logs with two streams in them and read what the checker said; another traced the false red in KPipeWire's source to the call that writes the line.
+- **Symptom:** a stream reads READY although another stream's refusal or remake stands in its lines.
+  **Cause:** a `finished` was taken for the end of whatever stream was open.
+  A log that begins too late has the end of a stream it never set up, and a producer that is taken down before it was set up writes `finished` too.
+  **Fix:** a `finished` that closes no open stream, or one before the open stream's encoder was made, fails the row, and so do pictures that go on after the stream's own; `finished without a stream` is another line and closes none.
+  **How found:** a reader cut the head off a kept log, and planted a `finished` in the middle of a stream.
+- **Symptom:** a row is red, and its verdict line says "READY: the card converted 588 of the stream's 588 pictures", or "REFUSED: the card converted 0" for a stream the card converted for half its time.
+  **Cause:** the exit status and the verdict were worked out apart, and a person reads the words.
+  **Fix:** one word for what the log does not prove, CANNOT BE TOLD, with its reason; a count only where every picture's maker is known.
+  A test of a checker reads both: no row that fails for the log's own lines may carry the good word.
+  **How found:** a reader compared exit status and printed words over 37 altered logs.
 - **Symptom:** a row meant for the card is green, and its line reads "PASS the card's conversion settled and the encoder followed: refused: ...".
   **Cause:** a refusal and the processor asked for were verdicts that hold, whatever the row was about, and the check had one sentence for all three.
   **Fix:** the row says what it expects (`readback.py --expect READY`, `REFUSED` or `PROCESSOR`; READY when it says nothing) and passes on that alone, and the check's line says what happened.
@@ -756,15 +769,26 @@ KRdp asks for no constant rate, so the repeat timer sends one repeat after each 
   `Environment=LC_ALL=C` in the unit, or `env LANG=C` in an `Exec=` line, does the same with no word of it in the code.
   **Fix:** the words check stops at each of these calls (the variable's name written there or held in a variable; a name it cannot follow is a fault too), and at the lines of a unit, a D-Bus service file or a desktop entry; `setlocale(LC_ALL, "")` and `QLocale::system()` may stand, because they are the person's own.
   **How found:** a reader planted `setlocale()` and `qputenv()` through a variable, and the check that guards the ten languages passed both; which of them change a sentence was then measured with one small program.
+- **Symptom:** the check that stops `setenv("LANG", …)` is green, and the program still speaks English.
+  **Cause:** the function's name stands there without a call, so the check reads nothing: `#define SET_IT setenv`, `auto f = &setlocale`, `using L = std::locale`; or the variables are changed with no such function: `environ` written, `execle()` with a list of its own, `XDG_DATA_DIRS` (KI18n looks for its catalogues there), `env -S`, a script or an `environment.d` file the package installs.
+  Measured with KI18n: the macro, the pointer, the `using`, `environ` and `XDG_DATA_DIRS` each give English.
+  **Fix:** a name of the family that is not called is a fault of its own, "named and not called", because what it is given cannot be followed; `environ` may stand where it is declared or handed on whole to a program.
+  What acts on later starts or on the whole session (`systemctl --user set-environment`, D-Bus's `UpdateActivationEnvironment`) is in the header as known to pass.
+  **How found:** a reader planted 47 forms, and 28 were silent.
 - **Symptom:** the check of a file's translated keys passes, and the page or the entry shows other words.
   **Cause:** the check read the lines of the file with a pattern, the program reads it with a parser: a second key on the same line, `"Name" : ...` with a space before the colon, or `Comment = ...` with spaces around the sign was not seen, and a JSON reader takes the last of two equal keys.
   **Fix:** read the file as its reader does (a JSON parser that keeps every pair; the Desktop Entry rules, where spaces around "=" are ignored), and make a key given twice a fault.
   **How found:** a reader wrote the same key a second time in three ways.
+- **Symptom:** the check finds the key `Name=`, and the desktop shows an entry without a name.
+  **Cause:** Python opens a text with every line ending made one, so a lone carriage return ends a line for the check and not for KConfig: `# a note\rName=Throw` is one comment to its reader.
+  **Fix:** read the bytes, split at the line feed alone, and make a carriage return inside a line a fault; a byte-order mark and a byte that is not UTF-8 end with a sentence that names the file and the line, not with a traceback.
+  **How found:** a reader put a lone carriage return before the key and asked `kreadconfig6` for it.
 - **Symptom:** a script that writes several files together leaves one new beside two old, or replaces a link by a file and leaves the link's target old.
   **Cause:** "written beside, renamed at the end" is whole for one file, not for three: a folder in a file's place stops the second rename, a signal can come between two, and two runs at once use the same temporary names.
   **Fix:** look at every target first and refuse a link or a folder by its name; make the new files, and a copy of the old ones, in a folder of the run's own under the same folder; hold a lock and the signals while the files are renamed; put the old ones back when a rename fails.
   Python's standard library has all of it (`fcntl.flock`, `signal.pthread_sigmask`, `os.replace`).
-  SIGKILL and a power cut between two renames remain.
+  SIGKILL and a power cut between two renames remain; the run's own folder then stays beside the files with the old copies in it, so the next run looks for one, says what it holds and goes on.
+  Every signal that can be caught belongs in the list (SIGXCPU was forgotten), and a file made new takes the mode of the one it replaces.
   **How found:** a reader put a folder and a link in a file's place, ended the program before the third rename and started two runs together.
 - **Symptom:** a German session shows English although the catalogue is installed and `LANGUAGE=de` is set.
   **Cause:** KI18n reads `LANGUAGE` only beside a real locale; with `LANG=C.UTF-8` it stays English.

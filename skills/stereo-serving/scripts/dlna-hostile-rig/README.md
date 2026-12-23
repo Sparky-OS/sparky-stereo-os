@@ -101,12 +101,13 @@ the card's rate, over its own pictures alone: 30.07 a second over 72 pictures (m
 
 | Verdict | What the daemon's log showed | The row passes |
 |---|---|---|
-| READY | ready before this stream was set up, so the card converted all of it; or the encoder that began on the processor was made again and its pictures arrived | with `--expect READY`, and without `--expect` |
-| REFUSED | KPipeWire's reason, after the colon | with `--expect REFUSED` alone |
+| READY | ready before this stream's encoder was made, so the card converted all of it; or the encoder that began on the processor was made again and its pictures arrived | with `--expect READY`, and without `--expect` |
+| REFUSED | KPipeWire's reason, after the colon; no count, because a refusal can come after pictures the card made | with `--expect REFUSED` alone |
 | THE PROCESSOR ASKED FOR | `CONVERSION=processor` | with `--expect PROCESSOR` alone |
-| NOT SETTLED | the stream ended before the preparation did, or the "is ready" line stands after the stream's set-up and no line says how its encoder began | never |
+| NOT SETTLED | the stream ended before the preparation it waited for did | never |
 | NOT REMADE | the conversion was ready, and the encoder that began on the processor was not made again | never |
 | NO PICTURE | the encoder was made again and none of its key frames arrived after the daemon named it | never |
+| CANNOT BE TOLD | the log does not say who converted, or its lines may be another stream's; the reason follows the colon | never |
 
 **A row passes only on the verdict it expects**, and its check says what happened in its own words: a stream the card refused prints `FAIL the card's conversion was refused and the processor converted (the row expects READY)`.
 `dlna-rig/scenario.py` passes `--expect PROCESSOR` when the run was started with `CONVERSION=processor`; every other stream row expects READY, and each row's claim line says which.
@@ -118,16 +119,22 @@ No row of the scenario plants a refusal; one that does passes `--expect REFUSED`
   It leaves out the pictures before `--from`, which the count has.
 - Each stream is judged by its own lines, from KPipeWire's "Setting up stream" on, so the daemon needs `QT_LOGGING_RULES` with `kpipewire_record_logging.debug=true` (the rig sets it) and the reading stops without that line.
   A refusal in one stream does not colour the next, because KPipeWire tries the card again for each.
-  A later stream the card converts from its start has no line of its own: the verdict then says "ready before this stream, which has no line of its own", and it says so only when the "is ready" line stands before the stream's set-up.
+  A later stream the card converts from its start has no line of its own: the verdict then says "ready before this stream, which has no line of its own".
+  KPipeWire writes the "is ready" line once, when a program asks and not when the preparation ends, so the line can stand inside the first stream that asks after it: between that stream's "Setting up stream" and its first "Using encoding options" it is that stream's own, and the verdict says "ready when this stream's encoder asked, before it was made".
+  The order of the lines decides, not their times: both can carry one millisecond.
 - KPipeWire's lines name no stream, so a stream that overlaps another fails the row: whose lines they are cannot be told.
   A stream is open from its "Setting up stream" to the line `finished`; the judged one fails when another is still open at its set-up, or is set up before it ends.
+  It fails too when a `finished` closes no open stream or stands before the open one's encoder was made (a producer that was never set up writes one as well), when pictures go on for more than 1 s after its own `finished` (in 30 kept streams the last picture came 7 to 209 ms before it), when the log begins after a stream did, and when a line of `kpipewire_record_logging` is none that KPipeWire writes, so torn or new.
+  `finished without a stream` is another line, of a stream that could not be made: only a line that ends with the one word `finished` closes a stream.
 - **`--encoder NAME`** is the encoder the row asked for; `dlna-rig/scenario.py` passes the one it started the daemon with, unless that is `auto`.
   When the daemon names another, the row fails with both names, `asked for "h264_nvenc", the daemon names "libx264"`: without it, a row meant for the card that ran on the processor's encoder said nothing and passed.
+  With `auto` a stream that names an NVENC encoder at any time has its verdict all the same, and two encoders in one stream fail.
 - A run kept before `transport-stream.json` had `earlier_pictures` says "at least N": it does not hold when the pictures before the judged part arrived.
 
-**A false red to know:** when the conversion becomes ready in the moment a stream is set up, its "is ready" line can stand after the set-up while the encoder is made for the card all the same, with no line of its own.
-One of 30 kept streams did this (the line came in the same millisecond, the encoder 58 ms later), and it reads NOT SETTLED.
-Run the row again, or let the stream before it last longer than the preparation.
+**What reads CANNOT BE TOLD although the stream may be good:** two streams that overlap, a daemon stopped so late that a line is cut, and a line another program wrote into the middle of one of KPipeWire's.
+The reading never guesses there; run the row again, with one stream at a time.
+A line torn before the name of its category is not seen.
+The stream whose "is ready" line came in the millisecond of its set-up, with its encoder 58 ms later (one of 30 kept streams), reads READY: the line stands before the encoder was made.
 
 The preparation took 8 s in the middle one of 273 kept runs and 67 s in the longest, and starts with the service's first NVENC stream: when S1 alone reads NOT SETTLED and S2 reads "ready before this stream", S1 was shorter than the preparation; when every stream reads NOT SETTLED, the card's path never ran.
 Two things this reading would get wrong, neither seen in a run: a "being prepared" line written just after the "is ready" line by another thread would read NOT SETTLED on a stream the card converted; and a screen that changes its size during the preparation rebuilds the encoder without the remake's line, which would read NOT REMADE.

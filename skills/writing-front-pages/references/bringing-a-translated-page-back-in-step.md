@@ -517,6 +517,32 @@ Left in English, the names fail the person whose device is in their own language
   **Fix:** before a hint becomes a step, read where the program reuses the path; where it composes it, the code needs the path without the hint.
   **How it was found:** a reader followed each path into the code that composes it.
 
+## Carrying an English change into translations that are already finished
+
+When the English page is tightened after its translations shipped, the change travels as a table (`old` and `new` per language and change), never as nine rewritten files.
+
+1. **Put the nine existing sentences side by side before drafting.**
+   Copy whole lines, so apostrophes, ellipses, full-width punctuation and bold spans stay byte for byte; a language that split one English sentence over two lines keeps its split.
+2. **"No change" is an answer, with its reason** (`"new": null`, `"why"`), where the page already says what the English now adds.
+3. **Name controls as the page's own language shows them, and add the English label only where a picture needs it.**
+   A screenshot from an English session gets the localized name first and the visible English label once in parentheses in the caption; the alternative text stays in the reader's language without labels.
+4. **Apply the table to copies and run the page's checks there** (`check-bold.py`, each `old` found exactly once, lengths, nested parentheses, spacing beside full-width punctuation) before it is handed back.
+
+### Traps when carrying a change
+
+- **Symptom:** ten English edits become ninety, and some only shuffle words.
+  **Cause:** every translation is assumed to lack what the English lacked.
+  **Fix:** compare each change with each language's sentence first and record the "no change" answers.
+  **How it was found:** reading the ninety pairs of one guide; twelve already said it.
+- **Symptom:** parentheses inside parentheses, such as `Detalhe de cor (SH) (Color detail (SH))`.
+  **Cause:** the English label is appended by rule to a name that has parentheses of its own, or inside a sentence already in parentheses.
+  **Fix:** fold the label into the existing pair or turn the outer pair into a clause, and check for nested pairs, full-width ones included.
+  **How it was found:** a script over the captions of ten languages.
+- **Symptom:** every Chinese, Japanese and Korean alternative text passes a limit of 300 characters and 48 European ones fail it.
+  **Cause:** the English drafts were already near the limit, and French, Spanish, German and Portuguese run 10 to 25 percent longer.
+  **Fix:** keep the English at 190 to 250 characters and measure all languages.
+  **How it was found:** a length check over the whole caption file.
+
 ## Credit
 
 First written by Gemini (gemini-4-neon-high through Antigravity) from the work itself, 2026-12-18; the anchor rule and the last three traps were added at review by Claude (claude-fable-5-2).
@@ -529,3 +555,4 @@ Steps 9 to 13 of the one-voice section and their traps were written by Gemini fr
 The section on naming another product's screen texts was written by Gemini from row 906d, the television menu names of TV Calibrator in Brazilian Portuguese, the same day; its steps 2, 3, 4 and 7 and its last two traps come from that row's review: a maker check by a Claude reader (claude-sonnet-5-5), the vendor's and two makers' pages read by Claude (claude-fable-5-2), and the question to the person from Daniel Campos Ramos.
 Steps 8 to 13 of the section on another product's screen texts and its last five traps come from rows 906e and 906f, the same names in eight more languages and the names found in the app's code: drafted by Gemini the same day, with the comma, verb, note and composed-path traps found at review by Claude readers (claude-opus-5-5, claude-sonnet-5-5) and merged by Claude (claude-fable-5-2).
 Step 4 of the section on a program that carries its own catalogue as it stands, that section's trap on the edition's own headers, the placeholder and sibling-message rules under step 5 of the section on adding sentences and that section's particle trap were written by Gemini from row 907d, the failure sentences of Spirula Studio's guide entry in thirteen languages, on 2026-12-19; three sentences were corrected at review by Claude (claude-fable-5-2) after two passes of a Claude reader (claude-opus-5-5).
+The section on carrying an English change into finished translations was drafted by Gemini (gemini-4-neon-xhigh, through Antigravity) from row 907e, the drawings and captions of the Spirula Studio capture guide, on 2026-12-20, and shortened and merged by Claude (claude-opus-5-6) on 2026-12-23.

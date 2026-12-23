@@ -3,7 +3,7 @@
 First done for Spirula Studio's scanning guide: ten Markdown files become ten self-contained pages at build time.
 The program opens the page of its own language from its first window and from its Help menu.
 When the page cannot be shown, the program says which cause it proved, with the path.
-The guide's text is somebody else's finished work; this page is only about carrying it, opening it and telling a failure.
+The guide's text is somebody else's finished work; this page is about carrying it with its drawings and pictures, opening it, telling a failure, and trying what it says.
 
 ## The recipe
 
@@ -21,10 +21,12 @@ The guide's text is somebody else's finished work; this page is only about carry
 4. **One template, nothing to fetch.**
    `<html lang>`, `<meta charset>`, the style inline, `color-scheme: light dark` with `@media (prefers-color-scheme: dark)` colours.
    A `Content-Security-Policy` of `default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'`, so a page that tried to load something would be refused.
-   `rel="noopener noreferrer"` on outside links; no script, font, picture or `@import`; the desktop's own font stack (`system-ui` and the CJK families).
+   A guide with pictures adds `img-src 'self' file:` and nothing else: a page opened from a file has an opaque origin, so `'self'` alone shows no picture in Firefox.
+   `rel="noopener noreferrer"` on outside links; no script, font or `@import`, and no picture but the ones the recipe lists; the desktop's own font stack (`system-ui` and the CJK families).
 5. **A check that fails the build** (`debian/guide.py check`), one rule per line, each proved red by its own mutation in `tests/test-guide.py`:
    - a page missing, empty or cut short;
-   - any `script`, `link`, `img`, `iframe`, `object`, `embed`, `video`, `audio`, `source`, `form`, `base`, `svg`, `on*`, `src` or `srcset`; `@import`, `url(` or `@font-face` in the style;
+   - any `script`, `link`, `iframe`, `object`, `embed`, `video`, `audio`, `source`, `form`, `base`, `svg`, `on*`, `src` or `srcset`; `@import`, `url(` or `@font-face` in the style;
+   - an `img` whose file is not in the package, a picture of the recipe that no page shows, a picture without its alternative text and caption in the page's language;
    - an address that is not in the allowed list, in the links and in the plain text;
    - each required credit link, by its address, and the name of its author in the same list item;
    - a wrong `<html lang>`, a missing or different Content-Security-Policy;
@@ -32,11 +34,14 @@ The guide's text is somebody else's finished work; this page is only about carry
    - the page's headings, list items, links, bold and code counted against the Markdown source through the same parser;
    - a source that differs from `SHA256SUMS`, a page of a language the edition does not list;
    - each page's `<h1>` against the label of the program's entry;
-   - every control name the page bolds, against the labels the program shows in the session language the page is for (trap below).
-   Prove the pages readable on both desktops by measured contrast ratios of the page's own colours (WCAG 2: 7 for text, 4.5 for links and code).
+   - every bold run of every page against the program's **whole** catalogue in the session language the page is for, not against a chosen list (trap below).
+     The names are looked up as the screen shows them: a menu path is split at `>`, a preset reads `label (its command-line name)`, a line such as `Cameras: {0} - points: {1}` gives the words before each value.
+     A bold phrase that is no control stands in a small data file per language, so that a wrong control name can never pass as "just emphasis".
+   Compute the contrast ratios of the page's own light and dark colours in the test (WCAG 2: 7 for text, 4.5 for links and code).
 6. **Install under the program's own data directory** (`/usr/share/<program>/guide/guide.<code>.html`), never `/usr/share/doc`.
    Debian Policy 4.7.4.1, section 12.3, reads: "Packages must not require the existence of any files in /usr/share/doc/ in order to function."
    It goes on: "Any files that are used or read by programs but are also useful as stand alone documentation should be installed elsewhere, such as under /usr/share/package/, and then included via symbolic links in /usr/share/doc/package."
+   So the link goes the other way: `/usr/share/doc/<package>/guide` points to the pages, made by the recipe and seen in `dpkg-deb -c`; the program never reads it.
    The data directory of a program with two backends belongs to the package both depend on; compare `dpkg-deb -c` of both.
 7. **The program's entry.**
    - The label is the guide's own title in each language the guide has, in the program's own translation mechanism (for compile-time catalogues, one macro with a slot per language, so a missing slot is a compile error).
@@ -49,7 +54,9 @@ The guide's text is somebody else's finished work; this page is only about carry
    - The page does not exist: stat says "no such file" (`ENOENT`, `ENOTDIR`).
    - The page is damaged: it exists and is empty, or is not a regular file.
    - The page cannot be read: stat fails with another error, or `open` for reading fails on a regular, non-empty file.
-   - No program to show it could be started: the opener is absent from `PATH`.
+   - No program to show it could be started: `exec` of the opener failed with "no such file" or "not permitted"; a fork or `exec` that failed for want of memory or of process slots names no cause.
+   - An `exec` failure and an exit are told apart by a pipe the child closes on `exec`: the parent reads the child's `errno` from it, or end of file when the opener really started.
+     A status such as 127 cannot do it, since an opener may end with 127 of its own; the parent repeats a read that `EINTR` interrupted.
    - An opener started and ended with a status other than zero: the sentence carries the status.
    - A sentence names a cause only where a status or an error proves that cause; where the page is good and the viewer failed, the path goes to the clipboard, as the program already does for a link it cannot open (`link_no_browser`).
    - The sentences are written once, reviewed, and put into the catalogue as they stand; a fault found in one goes into the report.
@@ -57,19 +64,45 @@ The guide's text is somebody else's finished work; this page is only about carry
    - The program's generic `open_url` detaches its opener by a double fork, so the status of the program that shows the page is lost by design.
    - The guide's entry starts the opener as a child the program reaps (`waitpid(WNOHANG)` once per frame, no thread, no blocked window), and leaves `open_url` for every other link as it was.
    - A non-zero status that comes within the bound is told; a later one is not, and a zero status is not told.
-   - Measure the bound on the real `xdg-open` (xdg-utils 1.2.1) and write the numbers beside it (`xdg-timing.py` of the lane's rig does it case by case).
-   - On a KDE session `xdg-open` hands the page to `kde-open`: with the browser already running it exits 0 in about a quarter of a second, with a page that does not exist it exits 4 in about a seventh, and with the browser not yet running or with no handler installed it stays alive for as long as the browser or KDE's "Open With" dialog lives.
-   - On a generic desktop it runs the handler in the foreground, so it stays alive while a freshly started browser lives, and with no browser installed it ends with 3 in under a tenth of a second.
-   - So a failure comes within a fraction of a second, a long-lived `xdg-open` is a browser that took the page, and a bound of a few seconds loses no failure and never reports a browser that closed much later.
+   - Measure the bound with the real `xdg-open`, in a Plasma session that runs under a systemd user manager ([a Plasma session in a guest](../../stereo-proof-rig/references/plasma-session-in-a-guest.md)), and write the numbers beside it.
+     A container with a bare `kwin_wayland` is not that session: `kde-open` and the portal behave differently there.
+   - Measured there with xdg-utils 1.2.1 and Plasma 6.7.4: the page opens and `xdg-open` ends with 0 in 0.15 to 0.33 seconds, whether the browser was running or not; with no browser but a text editor installed, the editor shows the page's source, also with 0.
+   - A page that does not exist: KDE shows its own error window, and `xdg-open` ends with 4 only when the person closes it (after 75 seconds in the row, so long past any bound).
+   - No program at all: KDE's "Choose Application" window; choosing one gives 0, and **cancelling it gives 4, the status of every other failure** (`kde-open` ends with 1 in both cases and `xdg-open` turns any status but 0 into 4).
+     So a status cannot tell a person's own cancel from a failure; a design that must never report a cancel needs another signal than the status.
+   - On a desktop `xdg-open` does not know, it runs the handler in the foreground and stays alive while a freshly started browser lives.
    - A zero status proves that the opener finished its job and handed the page over; it does not prove that a window opened.
 10. **A test that runs in the build** (`add_test`, and `ctest -R` from `override_dh_auto_test`): one row per failure and per route, the empty-`PATH` row through the real watcher, the opener-failed row with a stand-in script that exits 4, a signal, a zero status, a late exit, two clicks.
     Run it first on the source without the change and keep the failing output; then one mutation of the program per row, each failing with its own message.
 11. **Rig rows on the installed package**, one per failure, plus the entry rows for every language (a stand-in `xdg-open` appends its argument to a file, so no browser starts):
     - page removed, emptied, replaced by a folder, unreadable to the account the program runs as, no opener on `PATH`, opener exiting 4;
-    - each row asserts the failure window by its rectangle from the automation tree (a width derived from the sentence's length and the window's wrap, never only its id) and the clipboard's content where the design says a path is copied, with a sentinel put there first;
+    - each row asserts the failure window by its rectangle from the automation tree (never only its id) and the clipboard's content where the design says a path is copied, with a sentinel put there first; on Wayland the click is a real input event (trap below);
     - captures of each window in English, Japanese and Polish, read by a person.
-12. **One real browser, once.**
-    A Debian main browser inside the rig, the real `xdg-open`, the page opened and captured light and dark; the browser belongs to the rig and is never added to the package.
+12. **The built pages in real browsers.**
+    A Debian main browser and the edition's own, inside the rig, driven through Marionette: every page at desk and phone width, light and dark, every picture loaded (`naturalWidth`), no box wider than the page, no text cut.
+    One row opens the page through the real `xdg-open` and passes only when a browser process holds the page, not when its name stands in the opener's own command line.
+    The browser belongs to the rig and is never added to the package.
+13. **Every statement of the guide is tried in the program it ships with.**
+    Write the statements as a list a row can answer with true, false or "not run: reason", and run them on the edition's build: options that upstream's build has may be compiled out here (a video codec, a download).
+    A sentence a row shows false is corrected in the source language and listed for the translators.
+
+## Drawings and pictures in the page
+
+1. **A drawing only where a picture explains in two seconds what a paragraph would** (light, movement, overlap); a screen of the program gets a real capture, never a schematic.
+2. **No words inside the drawing.**
+   Static SVG whose only `<text>` is the digits `1` to `9` beside the shapes they name, no title, no link, no font, no script: one file serves every language, and the caption under it explains each numeral.
+3. **Captions and alternative texts are data beside the page** (`captions.json`, `pictures.json`: file, the heading or line it follows, `alt` and `caption` per language), not text pasted into ten files.
+   The build places them and fails on a missing language, a missing file or a picture no entry names.
+   A caption holds no `*`: the page wraps it in emphasis, and a nested bold run beside CJK punctuation or a Korean particle does not close.
+4. **Readable on light and dark pages:** a drawing carries its own light card with a border; good and bad differ by solid and dashed borders and by a tick and a cross, never by colour alone; strokes are 2 units or more on a 960-unit width.
+5. **Checked by numbers, then by eye.**
+   The script that writes the drawings also asserts that everything lies inside the `viewBox`, that no two numerals touch and that no line crosses a numeral; painting order, angles of reflection and the direction of a stereo shift are judged on the rendered picture.
+6. **Screens are captured from a clean account.**
+   A fresh home folder of an invented person with her own `Scans` folder, the build that ships, the desktop's own window frame, a session in the guide's source language; no container path, no key focus ring, no error line of an earlier act in the log.
+   Each capture has its row (what was opened, clicked, typed), so that the next version is captured again by running it.
+7. **A stereo picture in an `<img>` is a flat pair.**
+   Measured with a full side-by-side PNG that carries `sTER` (`.pns`): the edition's browser on a 3D output, the same browser on a 2D output and a plain browser all draw the file's pixels, both eyes side by side; the mark is not read there.
+   Say so before a guide's text promises 3D in its own page.
 
 ## Traps
 
@@ -90,9 +123,9 @@ The guide's text is somebody else's finished work; this page is only about carry
   How found: rendering one Chinese page and reading the stars.
 - **A control name is checked in the session language the page is for.**
   Symptom: the Polish page bolds labels nobody sees.
-  Cause: the English labels were given "as the program shows them", and in a Polish session the program shows three of them in Polish (`Stereo.h`, the `_pl` forms).
+  Cause: the English labels were given "as the program shows them", and in a Polish session the program shows the edition's own entries in Polish (the `_pl` forms of its headers) and upstream's in English.
   Fix: the check reads the labels from the program's catalogue files for the route the page belongs to; a Polish page must name the Polish forms and not the English ones.
-  How found: an independent reader compared the page with the catalogue; the old page then failed the new rule, and that failure is kept as the rule's red.
+  How found: an independent reader compared the page with the catalogue; a check of a chosen list had passed the page, the check of every bold run fails it.
 - **A language with no page is a route, not a failure.**
   Symptom: a language added later would open nothing.
   Cause: the table of pages had no row for it.
@@ -106,7 +139,7 @@ The guide's text is somebody else's finished work; this page is only about carry
 - **A row is written after a fault and never run on it.**
   Symptom: a new row passes the very build it was written for.
   Cause: it was only run on the fixed build.
-  Fix: run it on the kept evidence of the faulty build (here the 136 px dump) and keep that red.
+  Fix: run it on the kept evidence of the faulty build and keep that red.
   How found: running the new rule on the kept dump.
 - **The opener's exit is lost by design.**
   Symptom: an opener that starts and then fails (no handler) is never told.
@@ -115,14 +148,39 @@ The guide's text is somebody else's finished work; this page is only about carry
   How found: reading `launch_detached`; the unit test's opener-failed row is red on the source without the watcher.
 - **A long-lived `xdg-open` is not a failure.**
   Symptom: a rule "still running means failed" would tell every person who opens the guide in a browser that was not yet running.
-  Cause: on a generic desktop `xdg-open` stays in the foreground while the browser it started lives.
+  Cause: on a desktop `xdg-open` does not know, it stays in the foreground while the browser it started lives; on Plasma it lives as long as KDE's own window for the case.
   Fix: tell only a non-zero status within the bound.
-  How found: running the real `xdg-open` case by case with the time taken: browser not running and already running, a page that does not exist, no handler.
+  How found: running the real `xdg-open` case by case with the time taken.
+- **A timing table made in a bare container is not the person's session.**
+  Symptom: "a page that does not exist ends with 4 in a seventh of a second" stood in this page; in a Plasma session it stays for as long as the person reads KDE's error window.
+  Cause: the container had no KDE portal and no session around `kde-open`, so nothing could be shown and it ended at once.
+  Fix: measure in the guest of step 9, with the portal's backend installed as the edition installs it, and keep a capture of what was on the screen when the status came.
+  How found: the same rows in both places, side by side; the first guest without the portal gave the container's numbers.
+- **A copy made by the program reaches no clipboard after a synthetic click.**
+  Symptom: rows that click through the program's automation find the clipboard empty on Wayland, now and then one passes.
+  Cause: `wl_data_device.set_selection` needs the serial of a real input event; a click made inside the program has none, and the toolkit uses the last serial it knows.
+  Fix: prove a clipboard claim with a fake-input device of the compositor ([the proof rig](../../stereo-proof-rig/SKILL.md)), and keep the synthetic rows only as the red.
+  How found: the same row with both clicks; the real one held in every language, the synthetic one in one of six.
+- **The input device leaves and the program ends.**
+  Symptom: a rig program dies with a null pointer in `wl_proxy_get_version` a moment after a row's click.
+  Cause: the rig's input tool was started per click; when the only pointer leaves the seat, GLFW 3.4 forgets its pointer and its cursor timer still calls `wl_pointer_set_cursor` on it.
+  Fix: one input client for the whole session, that sends its first event before the row starts (a client may connect only then); a person who unplugs the only mouse meets the same fault, so it is a finding for the program.
+  How found: the crash report's addresses resolved with the package's debug symbols, then GLFW's `seatHandleCapabilities` beside `setCursorImage`.
+- **A long row meets the screen locker.**
+  Symptom: a training stops advancing after five minutes and every later capture is black with "The screen locker is broken".
+  Cause: KWin's own idle lock in a session without logind.
+  Fix: `Autolock=false` in `kscreenlockerrc` before KWin starts.
+  How found: the capture of the stuck session.
+- **A file chooser takes the first letters of a path.**
+  Symptom: a row adds the person's whole home folder instead of the folder it typed.
+  Cause: the path was typed before the chooser had its window.
+  Fix: wait for the new window in the compositor's list, then type.
+  How found: the capture after the row.
 - **A sentence names a cause only where a status proves it.**
   Symptom: "the program cannot read the page" shown for a page that is absent.
   Cause: one branch for every failure of `stat`.
   Fix: `ENOENT` and `ENOTDIR` are missing; any other stat error and a failed `open` are unreadable; a non-regular or empty file is damaged.
-  How found: a unit-test row per case, with a mutation that sends each to the wrong sentence.
+  How found: reading the branches against the sentences; since then one unit-test row per result, and one mutation per branch that turns its row red.
 - **A permission row run as root passes.**
   Symptom: the unreadable-page row passes when the page is not unreadable.
   Cause: root reads a file of mode 000.
@@ -138,11 +196,21 @@ The guide's text is somebody else's finished work; this page is only about carry
   Cause: the fork allows three lines of prose in a block.
   Fix: trailing comments on enumerators, a three-line header.
   How found: running the fork's checks before the commit.
-- **`check_i18n.sh` of the fork fails on one old line** (`ImGui::TextUnformatted(label.c_str())` in `GuiApp.cpp`, present before the change).
-  Read its origin with `git show HEAD:` before touching it; a change that is not yours stays out of the diff.
-- **A target that needs the whole application is slow to prove.**
-  `ninja guide_link_test` first builds every shader.
-  Compile the test's three objects with `ninja -t commands OBJECT | tail -1 | bash` and link them with the catalogue library alone; the package build compiles the GUI sources anyway, and runs the registered test.
+- **A gate of the fork fails on a line that is not yours.**
+  Symptom: `check_i18n.sh` ends with 1 and names a line of `GuiApp.cpp` that the change never touched.
+  Cause: a commit of the fork older than the change; the gate had not been run since.
+  Fix: run every gate on the base first and keep its output; a line that is not yours stays out of the diff and goes into the report with the commit that brought it (`git log -S`).
+  How found: the same output on the base.
+- **A unit test builds the whole application first.**
+  Symptom: `ninja guide_link_test` compiles every shader for more than an hour before the test's own three files.
+  Cause: the test links a library whose sources are made by those shaders' target.
+  Fix: while working, compile the test's objects with `ninja -t commands OBJECT | tail -1 | bash` and link them with the catalogue library alone; the package build builds the whole anyway and runs the registered test.
+  How found: `ninja -n guide_link_test`.
+- **A change that only builds on Linux.**
+  Symptom: the file that starts the opener includes headers Windows has not, in a program its author ships for Windows.
+  Cause: nobody compiled it there.
+  Fix: compile the changed files with MinGW (`x86_64-w64-mingw32-g++-posix -c`, the Windows version macros set) on the base and on the change.
+  How found: a reader's question; the base of this work failed the same command.
 - **A unit test nobody registered never runs in the package.**
   Symptom: a test written for the fork has no line in the build log.
   Cause: it was a target no one built and no `add_test` named.
@@ -153,12 +221,24 @@ The guide's text is somebody else's finished work; this page is only about carry
   Cause: it depends on a package of SparkyLinux's own repository, which the round's pool does not hold.
   Fix: add `core` and `tiamat` of `repo.sparkylinux.org` with their key to the rig's sources.
   How found: the apt error naming the package.
-- **A container's key files are not in the lane's folder.**
-  The builder image needs the edition's repository key, deb-multimedia's, SparkyLinux's and NVIDIA's CUDA key.
-- **A `--rm` container leaves no id for the lane's list.**
-  Name and record every container, and remove it by name after reading its output.
+- **The builder image stops on a key file.**
+  Symptom: `apt-get update` in the image's build says a repository is not signed, or the recipe's script names a missing key.
+  Cause: the build reads four repositories (the edition's, deb-multimedia's, SparkyLinux's and NVIDIA's CUDA one), and none of their keys is part of a fresh clone.
+  Fix: list the keys the recipe's script asks for before the first build and give each by its variable or file; a key's fingerprint is read before it is trusted.
+  How found: reading the script's own checks after the first stop.
+- **A container that removed itself cannot be shown or cleaned by name.**
+  Symptom: the list of what a lane started has a gap, and an image it made stays with nobody's name on it.
+  Cause: `docker run --rm` leaves no id behind.
+  Fix: `--name` with the lane's prefix on every run and the full id written down when it starts (`--cidfile`); images and folders go on the same list.
+  How found: the check before the hand-back.
 - **A build floor of your own is not the tools' floor.**
   Symptom: a build stops at a free-space number the recipe never asks for.
-  Cause: a floor raised by hand in the rig's environment above the recipe's own (the recipe asks 2 GiB on `/` and 1 GiB on the build disk), and a skill line then said the tools refuse.
+  Cause: a floor raised by hand in the rig's environment above the recipe's own (the recipe asks 2 GiB on the build disk and 1 GiB on `/`), and a skill line then said the tools refuse.
   Fix: run the recipe's script with its own floors; trace any "the tools refuse" to the line that sets it; when a disk is short, clear or move.
   How found: grepping the rig's scripts for the number in the message.
+
+## Credit
+
+The recipe and its first traps were written by Claude (claude-sonnet-5-5) from row 907c.
+The section on drawings and pictures is drawn from the draft Gemini (gemini-4-neon-xhigh, through Antigravity) wrote in row 907e with the ten drawings themselves; its rules on carrying an English change into finished translations are in [bringing a translated page back in step](../../writing-front-pages/references/bringing-a-translated-page-back-in-step.md).
+The rows in a Plasma guest, the clipboard with real input, the check of every bold name and the traps that go with them were added by Claude (claude-opus-5-6) from the same row's fifth continuation.

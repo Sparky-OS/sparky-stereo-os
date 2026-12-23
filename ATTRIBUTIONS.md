@@ -1666,6 +1666,7 @@ Meta, IDEA Research, ZhengPeng, Zhao Xiaoming, Johan Edstedt, Computer Vision an
 
 The scanning guide the package carries (row 907, 2026-12): the method is **Andrey Lebrov**'s, adapted in our own words, his video linked in every page's Credits; the program's own steps were checked against the three-part Spirula Studio tutorial by **Olli Huttunen**, also linked there (names read from the videos' own pages by the main session).
 The Markdown is turned into pages at build time with **markdown-it-py** (MIT) by **Chris Sewell** and the ExecutableBookProject, a port of **markdown-it** by **Vitaly Puzrin** and **Alex Kocharin**, packaged for Debian by **Emmanuel Arias**; its `_punycode.py` is by **Mathias Bynens** (2014) and **Taneli Hukkinen** (2021) (names from Debian's copyright file of python3-markdown-it 4.2.0-4).
+The guide's ten drawings, their captions and alternative texts in ten languages, the captions of its captured screens and the wording changes of 2026-12-20 are by **Gemini** (gemini-4-neon-xhigh, through Antigravity), approved by **Daniel Campos Ramos**; the pages, their check and the program's entry were built by **Claude** (claude-sonnet-5-5, then claude-opus-5-6).
 
 ## Console emulators and their stereo modes (ORDER 39)
 

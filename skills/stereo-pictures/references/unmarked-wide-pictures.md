@@ -459,7 +459,14 @@ For one thumbnail of a 12000x4000 JPEG the scaled decode took 40.9 to 55.2 ms an
   | Krita, OpenRaster | unsettled | no size said |
   | camera raw, and any reader that is added and says no pixel format | unsettled | nobody states its count |
 
-  Two kinds of file are damaged alone whatever their name: one that no reader knows as its own, since none refused it for its size, and one whose reader says the size and the depth of its files and neither of this one (a TIFF cut before its directory).
+  Two kinds of file are damaged alone whatever their name: one that no reader knows as its own, and one whose reader says the size and the depth of its files and neither of this one (a TIFF cut before its directory).
+- **Where the table does not hold yet (found at the review of 1.26.9; the same on 1.26.8):** four kinds of good file over the limit are still told "may be damaged" alone.
+  An animated WebP: over the limit its reader says the format and no size, so the "exact" line answers for a file it never measured.
+  An ICO or CUR that holds a large PNG: Qt says at most 256x256 with a depth and decodes the PNG whole.
+  A GIF whose first frame is smaller than its screen: Qt says the frame's size and allocates the screen.
+  An XBM without its `.xbm` ending: its reader gives up under the limit, so no reader knows the file.
+  And one cut file is told as too large: a JPEG 2000 whose samples lie two grid steps apart, cut in half, is given twice its size.
+  "Exact" for WebP and GIF is therefore proved only for a still WebP and for a GIF whose first frame fills its screen; the fixes are the next round of this work.
 - **The rule:** a measurement gives a least that was seen, never a most; a bound is quoted from who states it, and a table of figures from one writer is not a source.
 - **What a narrower sentence would take:** XCF's layers, HEIF's chroma and alpha, AVIF's `clap` or JPEG XL's frames parsed in the layer; it was decided not to.
 - **How found:** a second reader made files with other writers and options: libheif's own encoder with `chroma=444`, an XCF written by hand with a layer larger than its canvas; then AVIF and JPEG XL were tried the same way through libavif and libjxl.

@@ -196,6 +196,7 @@ The rule, the recipe for a program, the proof with fixtures that measure the sha
 Inside the band an unmarked picture with no per-file choice is flat only when its two halves are certainly two different pictures (stereo-layer 1.26.0, `stereo_policy_picture_two_pictures()` on the layer's one reduction); every doubt stays a pair, halves that match are a side-by-side pair before the colour test is asked, and each decision writes one line with its figure in `org.sparky.stereo.picture`.
 Since 1.26.2 the picture is judged as it is shown, after its file's own orientation, and the menu's swap and save go only into the files shown as pairs; since 1.26.3 a save that would show other eyes than those seen is refused, and a swap kept alone does not say what the file is; since 1.26.5 the menu tells every refusal of one act in one message, and a read-only file is not replaced.
 The rule as built, the three kinds of red as fixtures in the layer's own tests (with their generators, licences and probes in `scripts/unmarked-wide/`), the colour test's place, the thumbnailer's version that every change of the verdict decides, the recipe for a new case and the traps: [unmarked wide pictures](references/unmarked-wide-pictures.md).
+Reviewed sentences go into the layer's nine catalogues by a script that refuses a changed text, number forms included: [entering translations into the layer](references/entering-translations-into-the-layer.md) (four traps).
 
 ## Stereo files that open anywhere (ORDER 644)
 

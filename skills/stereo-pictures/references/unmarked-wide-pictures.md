@@ -3,7 +3,7 @@
 **For** whoever changes how the stereo layer decides an unmarked picture in the shape of a pair: the rule as built, the three kinds of red and their fixtures, the colour test's place, how to add a case, and the traps met.
 
 **Check freshness first.**
-Written on 2026-12-20 from queue rows 1311 and 1314, on stereo-layer 1.26.0 (branch `order1311`, 538bd4b) and kio-extras +stereo3d6; brought to stereo-layer 1.26.9 (branch `order1316`), kio-extras +stereo3d9, Dolphin +stereo3d15 and KPhotoAlbum +stereo3d7 on 2026-12-23 by rows 1316 and 1318, and to stereo-layer 1.26.10 (branch `order1366`) on the same day by row 1366 (staged, not merged when written).
+Written on 2026-12-20 from queue rows 1311 and 1314, on stereo-layer 1.26.0 (branch `order1311`, 538bd4b) and kio-extras +stereo3d6; brought to stereo-layer 1.26.9 (branch `order1316`), kio-extras +stereo3d9, Dolphin +stereo3d15 and KPhotoAlbum +stereo3d7 on 2026-12-23 by rows 1316 and 1318, and to stereo-layer 1.26.10 (branch `order1366`) and 1.26.11 (branch `order1373-c14`, not packaged when written) on the same day by rows 1366 and 1374.
 Published on that day (the repository's Release of 2026-12-17) were stereo-layer 1.25.0, kio-extras +stereo3d5 (image thumbnailer version 4, JPEG 6), Dolphin +stereo3d10 and KPhotoAlbum +stereo3d4; stereo-layer 1.26.0 and kio-extras +stereo3d6 (versions 5 and 7) were staged for the next round and installed by hand on two machines.
 stereo-layer 1.26.1 to 1.26.9, kio-extras +stereo3d7 and +stereo3d8, Dolphin +stereo3d11 to +stereo3d14, and KPhotoAlbum +stereo3d5 and +stereo3d6 were built in between and never released: a row or a sentence that names one of them says when a behaviour began or where a row ran.
 Before 1.26.0 the shape alone decided ([the first trap](#a-safety-net-judged-by-one-side-only)).
@@ -128,7 +128,7 @@ The threshold 0.25 leans to pairs: 0.054 above the highest real pair, 0.008 unde
    `unmarkedwidetest` hands each sample to `Picture::fromImages()` with no mark on a 3D screen, through the public API only, so it also runs on a layer without the question (on 1.25.0: 94 of 272 rows fail, the 88 flat ones and the three pairs taken by their colours, with their copies).
    `unmarkedchoicetest` checks, through the public API and the layer's log lines, the cases never asked their halves (a kept left or right view, the `.pns` name, each with its "not asked" line counted), a kept swap deciding as no choice does, the save of a picture stored turned (orientations 1, 2, 3, 4, 6 and 8, each with a kept packing, a swap alone and "Not 3D", each read back), a whole decode that fails (`loadPair()` gives a drawing flat and a real pair a pair from the second decode, `load()` gives no picture and says why), turned pictures ([the table](#the-shown-shape-decides)), marks past the first MiB, twelve inks on a transparent background, and `unmarkedInPairShape()`.
    `heifsizetest` checks the size read from a HEIF's boxes, and that no cut or changed byte of them gives a wrong one or a crash; `filechoiceqmltest` checks the per-file menu, a real pair and a flat drawing in one list included, the save's answer for each kind of file alone and among others, every refusal driven through the menu (unreadable, read-only file, read-only folder, link, signed PNG, gone, choice cleared meanwhile), one message for each act of the menu, every act over a pair, a flat picture, a damaged one, one without a choice and a video the program left out, two files of one size that must not share an answer, and, counting the opens with inotify, that opening the menu opens no file for a kept swap.
-   `autotests/mutants.py` in the layer's tree puts one fault at a time into a copy of the source and builds and runs the suite, which must fail each time: `python3 -I autotests/mutants.py list` names them (111 on 1.26.10), `run NAME SRC BUILD` runs one.
+   `autotests/mutants.py` in the layer's tree puts one fault at a time into a copy of the source and builds and runs the suite, which must fail each time: `python3 -I autotests/mutants.py list` names them (118 on 1.26.11), `run NAME SRC BUILD` runs one.
    A new rule brings its mutation; a mutation whose text no longer matches the source says so and proves nothing, so read for the word "killed", never for the absence of an error.
 4. **Probe the installed layer** in a rig image with `libstereo-layer-dev`: [`probe2.cpp`](../scripts/unmarked-wide/probe2.cpp) prints, per file, the viewer's verdict (`Picture::load()`), the thumbnail's at bounds 128, 256, 512 and 1024 (`loadPair()`), the layout, source and colour-pair numbers, and the time of each route; [`probe.cpp`](../scripts/unmarked-wide/probe.cpp) is its short form.
    Run it with an empty `XDG_STATE_HOME`, so no per-file choice exists, and with the log category on.
@@ -463,7 +463,7 @@ For one thumbnail of a 12000x4000 JPEG the scaled decode took 40.9 to 55.2 ms an
   | any that says a pixel format | exact: that depth, at least 32 | Qt: "calculated for a minimum of 32 bits per pixel" (`QImageReader::setAllocationLimit()`) |
   | WebP, GIF, JPS, MPO | exact: 32 | 8 bits a sample by the format; an MPO view larger than the picture took no more. The size is a WebP's canvas and a GIF's logical screen (1.26.10) |
   | ICO, CUR | unsettled, no size told (1.26.10) | its reader says the size and the depth of the entry in the file's directory, 256 pixels a side at the most, and takes the PNG in it whole |
-  | XBM | exact: 32 | one bit a pixel; its reader says its size when asked by the name "xbm"; the layer asks so when no reader knows the file by its name or content (1.26.10). Owed: an XBM under a name whose own reader answers with a small size (`.wbmp`) is still told as damaged alone |
+  | XBM | exact: 32 | one bit a pixel; its reader says its size when asked by the name "xbm"; the layer asks so when no reader knows the file by its name or content (1.26.10) and takes the answer where [an array follows](#a-header-that-looks-like-an-xbm) (1.26.11). Owed: an XBM under a name whose own reader answers with a small size (`.wbmp`) is still told as damaged alone |
   | JPEG 2000 | exact: 32 for each component | the reader's source counts so, and the codestream's SIZ marker says the components and the size, by the samples' spacing in the grid (1.26.10; the header box before) |
   | DDS | 32 to 128 | no pixel format of a DDS is wider: [`DXGI_FORMAT_R32G32B32A32_FLOAT`](https://learn.microsoft.com/en-us/windows/win32/api/dxgiformat/ne-dxgiformat-dxgi_format), "A four-component, 128-bit floating-point format" |
   | HEIF, HEIC, AVCI, HEJ2 | unsettled | its library's planes follow the chroma, the depth and the alpha, and its HEVC decoder takes no coded picture of more than 16 MiB |
@@ -473,7 +473,7 @@ For one thumbnail of a 12000x4000 JPEG the scaled decode took 40.9 to 55.2 ms an
   | Krita, OpenRaster | unsettled | no size said |
   | camera raw, and any reader that is added and says no pixel format | unsettled | nobody states its count |
 
-  Two kinds of file are damaged alone: one that no reader knows and that says no size over the limit, asked by its ending and then as an XBM, and one whose reader says the size and the depth of its files and neither of this one (a TIFF cut before its directory).
+  Two kinds of file are damaged alone: one that no reader knows and that says no size over the limit, asked by its ending and then as an XBM, and one whose reader says the size and the depth of its files and not the depth of this one (a TIFF cut before its directory, [a PSD whose mode and depth no picture has](#a-size-said-and-no-pixel-format)).
 - **The rule:** a measurement gives a least that was seen, never a most; a bound is quoted from who states it, and a table of figures from one writer is not a source.
 - **What a narrower sentence would take:** XCF's layers, HEIF's chroma and alpha, AVIF's `clap` or JPEG XL's frames parsed in the layer; it was decided not to.
 - **How found:** a second reader made files with other writers and options: libheif's own encoder with `chroma=444`, an XCF written by hand with a layer larger than its canvas; then AVIF and JPEG XL were tried the same way through libavif and libjxl.
@@ -501,9 +501,6 @@ For one thumbnail of a 12000x4000 JPEG the scaled decode took 40.9 to 55.2 ms an
   | JP2 and bare codestream, samples of 6000x5000 two steps apart | too large, "12000 by 10000" | too large, 6000 by 5000 |
   | the same of 5000x4000, which fits, cut to 60 % | too large | damaged |
 
-- **Asking a file as an XBM changes the sentence for one other kind of file, measured:** that reader's size needs two `#define NAME NUMBER` lines at the top, each at most 32767.
-  Of the 71315 files under `/usr/include`, `/usr/share`, `/usr/lib` and `/etc` of the rig none says a size that way.
-  A C header that begins with two such lines whose product is over 67 million is told as a large picture, with the advice to save a smaller copy: two lines `#define MAX_WIDTH 16384` and `#define MAX_HEIGHT 16384` give "The picture, 16384 by 16384 pixels, is larger than this program can read", where 1.26.9 said the file may be damaged (run on both builds, 2026-12-23). An include guard before the two lines keeps the older sentence. Owed: believe the size only when an array declaration follows.
 - **The rule:** for each reader ask two questions, what it says and what it allocates, and give the test a file in which the two differ; a file in which they are equal passes with either.
 - **How found:** a second reader read each reader's `option(Size)` beside its allocation in the source, and made the file in which they differ with Pillow, ImageMagick and a few lines of Python.
 
@@ -520,6 +517,24 @@ What each reader logs when it refuses a good picture and when a cut copy fails, 
 | HEIF | only `kf.imageformats.plugins.heif` warning "heif_decode_image error: Memory allocation error: Security limit exceeded: ..." | its category: "Invalid input: Unexpected end of file" |
 
 So Qt's own line never came with a damaged file, but its absence proves nothing for five readers, and a JPEG XL refused inside its library says the same as a cut one.
+
+### A header that looks like an XBM
+- **Symptom:** a C header is told "The picture, 16384 by 16384 pixels, is larger than this program can read" (1.26.10), with the advice to save a smaller copy.
+- **Cause:** a file no reader knows is asked for its size once more as an XBM, and that reader says one after two lines of `#define NAME NUMBER`, each at most 32767, whatever follows: `#define MAX_WIDTH 16384` and `#define MAX_HEIGHT 16384` are enough, also after a comment.
+  An include guard before the two lines hides the fault, so an ordinary header does not show it.
+- **Fix (1.26.11):** the size is taken only where the file goes on as an XBM: comments and more definitions (a hot spot), then an array whose first value is hexadecimal, which is what the reader itself looks for.
+  The same is asked of a file named `.xbm`; a header under that name was told as too large by 1.26.9 as well.
+- **Measured (2026-12-23):** of 412 text, damaged and foreign files under picture endings the four that begin with two such lines, their product over the limit, moved from too large to damaged, and nothing else moved; of the 76 pictures of other writers none moved.
+  188 real XBM files of an installed system, their two sizes raised to 16384, are all still told by that size.
+- **The rule:** a size a reader says of a file it does not know is a guess; look for what the reader needs next before a person is told of it.
+- **How found:** a second reader wrote text files that begin like the format, beside damaged and foreign files under 67 picture endings.
+  A sweep of 71315 installed files had found none, so a sweep of what is there does not replace a file made for the fault.
+
+### A size said and no pixel format
+- **Symptom:** a damaged PSD of 1500x1100 is told as "larger than this program can read, or the file may be damaged".
+- **Cause:** its header says the bitmap mode with 8 bits a channel, which no picture has; its reader says the size and no format, and the rule for damaged headers asked for a file that says neither. A comment claimed that the other half was met with no reader.
+- **Fix (1.26.11):** a reader that says both of its pictures and leaves the format out has shown a damaged header, with or without a size.
+- **How found:** the second reader wrote the header by hand, one mode and depth after the other. A comment that says "met with no reader" is a list of what was tried: say what was tried, or make the file.
 
 ### A file deleted between the menu and the click
 - **Symptom:** a pair is deleted by another program while the menu is open; a packing chosen then is kept for a file that is not there and nothing is said (1.26.7); a deleted flat picture is told as shown flat.

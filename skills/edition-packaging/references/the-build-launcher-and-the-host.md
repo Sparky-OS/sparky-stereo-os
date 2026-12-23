@@ -1,7 +1,7 @@
 # The build launcher and the host
 
 **For** anyone who starts a package build in a Docker container, or writes a recipe that does: how root installs the build dependencies and the Lean Code gate still runs its programs under bubblewrap, without any process that can change the kernel settings of the machine the build runs on.
-Written on 2026-12-23 (row 1358) by Claude Opus 5.6; measured with Docker 29.10.2, bubblewrap 0.13.1, procps 2:4.0.8-1.1 and Linux 7.3.7.
+Written on 2026-12-23 (rows 1358 and 1367) by Claude Opus 5.6; measured with Docker 29.10.2, bubblewrap 0.13.1, procps 2:4.0.8-1.1 and Linux 7.3.7.
 
 A container shares the host's kernel.
 `/proc/sys`, `/proc/sysrq-trigger` and `/proc/irq` in the container are the host's own, and root in the container is the kernel's root for them.
@@ -21,6 +21,7 @@ The shared code is `sparky-os/repo/build-provenance.sh` and `sparky-os/repo/as-b
    ```
 
    No `--security-opt`, no `--cap-add`.
+   `sparky_provenance_init` stops when the image is not on this machine and names it, and its arguments carry `--pull=never`. A `docker run` or `docker create` that does not take them says `--pull=never` itself.
    `sparky_build_serve` stands before the Docker command that waits for the container: `docker run`, `docker start -a NAME` or `docker wait NAME`.
    Its exit status is that command's own. Interrupted by HUP, INT or TERM, it removes the build's containers and image and exits 129, 130 or 143 (INT must reach it itself: see "What an interrupted build leaves").
    A launcher in Python starts `sparky-os/repo/run-build-container.sh` with the options of `docker run`.
@@ -33,12 +34,15 @@ The shared code is `sparky-os/repo/build-provenance.sh` and `sparky-os/repo/as-b
 
    in the place of `runuser -u builder -- env ...`.
    Environment, folder, output and exit status are as with `runuser`; standard input is empty.
-   The status is the end of the command, read from `docker wait`; 125 with a sentence means that Docker did not tell.
+   The status is the end of the command, read from `docker wait`; 125 with a sentence means that Docker did not tell, or that the request could not be written.
+   When the answer itself cannot be written, the launcher removes the build and ends with 125, because the recipe would wait for it for ever.
    The launcher answers by committing the container and running the command from the copy as that user, with the system paths open, no capability and no way to gain one.
 4. The build folder is a mount (`/work`, `/out`), because the second container shares the first one's mounts and network, takes the same `--cpus`, `--cpuset-cpus`, `--memory` and `--shm-size`, and nothing else.
-   What a step writes anywhere else, `/tmp` and the home folder included, stays behind and is named at its end.
+   What a step writes anywhere else, `/tmp` and the home folder included, stays behind and is named at its end (the first 20 lines), also when the step's end could not be read.
+   Two things are not named. The container's own memory file systems, `/dev`, `/dev/shm` and `/dev/mqueue`, are not looked at: `docker diff` reads the container's layer and they are not in it. A changed `/tmp`, `/var/tmp`, `/run`, `/root` or home folder with no file left in it is dropped from the list, because every program that makes and removes a temporary file changes it.
    A recipe with no such folder gets a volume: `--mount type=volume,dst=/work`, removed with `docker rm -v`.
 5. A container that is never root needs no second one: `--user "$(id -u):$(id -g)" "${SPARKY_OPEN_ARGS[@]}"`.
+   Its launcher calls `sparky_never_root` first: when root starts the launcher, that number is 0.
 
 The cost, measured on KRdp's recipe: one commit is 28 s and 1.6 GB for the length of the build, on 450 s for the whole recipe (container of 2.2 GB, a busy machine), and the packages are the same bytes as from the old launcher.
 
@@ -65,29 +69,40 @@ docker images --filter label=sparky.build.step
 ## The image build
 
 `sparky-os/iso-build/build-beta.sh` stays `--privileged`: it mounts a root file system and packs it.
-Its `rootfs.sh` and `pack.sh` lay a read-only bind over the chroot's own `/proc/sys` right after they mount `/proc` there, so the scripts of the packages installed in the chroot cannot write the host's settings.
+Its `rootfs.sh` and `pack.sh` lay a read-only bind over the chroot's own `/proc/sys` right after they mount `/proc` there, and over its `/proc/sysrq-trigger`, so the scripts of the packages installed in the chroot cannot write the host's settings through them.
+A mount that fails stops the script (`tests/supply-chain/test-build-loops.sh`, with a stand-in `mount`; the real bind was measured in the first round for `/proc/sys` alone).
 procps's own script stops there by itself, because `ischroot` says yes; the bind is for every script that does not ask.
 `mmdebstrap --mode=root` mounts the chroot's `/proc` read-only by itself.
 
 ## The check that keeps it
 
 `python3 sparky-os/tests/supply-chain/check-host-proc.py` reads every file of the build repository and starts nothing.
-It must print `0 findings`; `tests/supply-chain/test-wiring.sh` runs it.
-It reads each launch as Docker does: options up to the image's name, with the variables and arrays that the file sets.
+It must print `0 findings`; `tests/supply-chain/test-wiring.sh` runs it, its own tests, `test-build-loops.sh` and the helper's tests (`lean/tests/test_provenance_init.py`, about 90 s, with a stand-in `docker`).
+It reads each launch as Docker does: options up to the image's name, with the variables and arrays that the file sets, a command kept in an array or a variable (`"${cmd[@]}"`, `$D run`), Docker's own options before the command (`docker -H ... run`), and the lists of words that a Python file builds.
 It refuses:
 
 - the open paths in any quoting or variable: `systempaths=unconfined`, `--privileged`, an API call with its own path lists, and any `--security-opt` it does not know;
-- `SPARKY_OPEN_ARGS` without an ordinary `--user` before the image's name;
+- `SPARKY_OPEN_ARGS` without an ordinary `--user` before the image's name, in every value that the user's variable takes; group 0 is not ordinary;
 - `SYS_ADMIN`, `SYS_MODULE`, `SYS_RAWIO`, `SYS_PTRACE` or `ALL` added for root, joined with `=`, on the next line or through a variable;
-- the host's `/`, `/proc` or `/sys`, Docker's socket or a block device given to a container;
-- the host's `--pid`, `--ipc`, `--uts`, `--userns` or `--cgroupns`;
-- `docker exec` as root.
+- the host's `/`, `/proc`, `/sys`, `/run`, `/var` or Docker's folder, or an engine's socket, given to a container, in any spelling (`//proc`, `/srv/../proc`) and also as the device of a volume;
+- a disk, the host's memory (`/dev/mem`), the whole of `/dev`, or `--device-cgroup-rule`;
+- `--sysctl`, `nsenter`, and the host's `--pid`, `--ipc`, `--uts`, `--userns` or `--cgroupns`;
+- `docker exec` as root;
+- a `run` or `create` without `--pull=never`.
 
-An option, or the value of one of these options, from a variable that the file does not set is a finding of its own, "cannot-judge", and never a pass.
+What it cannot judge is a finding of its own, "cannot-judge": an option, or the value of one of these options, from a variable that the file does not set, and `--user "$(id -u)"` with the open paths in a launcher that does not refuse root.
+A variable counts as the image only by its name (`IMAGE`, `BASE_IMAGE`, `img`), so an image in `"$1"` gets a name first: `image=$1`.
 Each file that stays is in the check's `EXCEPTIONS` with its reason, and an exception that finds nothing is a fault.
-On the tree before this change the first form of the check found 180 places in 179 files.
+On the tree before row 1358 the first form of the check found 180 places in 179 files.
 
-What it does not see: a container started by hand or with options from the caller's environment; the folder behind a `-v` whose path is a variable that the file does not set; `/dev` as a mount; `--network=host`; other capabilities; options read from another file or handed to an API; a word built by a command substitution.
+What it does not see:
+
+- a container started by hand, or with options from the caller's environment: `${NET:---network none}` is read as its default, and `${x:+--user 1000}` as given;
+- the folder behind a `-v` whose path is a variable that the file does not set; `/dev`, `/etc` or `/home` as a mount; `--volumes-from`; `--network=host`; other capabilities;
+- options read from another file or handed to an API in other words; a word built by a command substitution; the callers of a function that hands its words to `docker`;
+- root from the image: `docker exec` or an image whose own user is root, when the launch names no user;
+- `systemd-nspawn`, `unshare` and `chroot`; `docker build`, `docker pull` and `docker compose run`, which may ask a registry;
+- in a page, everything but the open paths and an unknown `--security-opt`.
 
 ## Read a container's rights
 
@@ -139,8 +154,25 @@ An unprivileged process may mount a new `/proc` only when no other mount lies ov
   **How found:** one row per signal, sent to the launcher alone and to its process group, with the containers, images, volumes and folders counted afterwards.
 - **Symptom:** a build starts and ends with `Unable to find image 'NAME' locally` and `error getting credentials`, and a passphrase window may open on the desktop of the build machine.
   **Cause:** the image is not there, so Docker asks the registry for it and first asks the credential helper of the person's `~/.docker/config.json`.
-  **Fix:** `docker image inspect NAME` before the launcher, `--pull=never` on a `docker run` of your own, and for a test rig a `DOCKER_CONFIG` folder of its own, left empty.
-  **How found:** an image whose build script had stopped before its commit; the recipe's log held the helper's gpg time-out.
+  **Fix:** build or load the image. A launcher now stops at `sparky_provenance_init` with `the image NAME is not on this machine`, and a launch without the helper says `--pull=never` and ends with `No such image` and 125.
+  An empty `DOCKER_CONFIG` folder is not the cure: it silences the helper, and Docker still asks the registry for the name, so a build may run in an image that nobody chose, or fail minutes later with the registry's words.
+  **How found:** an image whose build script had stopped before its commit; the recipe's log held the helper's gpg time-out. Then every `docker run` and `docker create` of the tree was listed with its `--pull` word.
+- **Symptom:** a build waits for ever after a step has ended; the log says `echo: write error: No space left on device` in `build-provenance.sh`.
+  **Cause:** the disk of the launcher's `TMPDIR` is full. The step's status could not be written, `mv` did not run, and the recipe waited for a file that nobody would make.
+  **Fix:** free the disk. The launcher now ends with 125, says the step's status and removes the containers; a step whose request cannot be written does not run and gives 125.
+  **How found:** a memory file system of 64 kB as `TMPDIR`, filled while the step ran: the old helper still waited after 30 s, the new one ended in 2.
+- **Symptom:** a script under `set -e` goes on after a command failed in it: here `mount -o remount,bind,ro` never ran and the build continued with a writable `/proc/sys`.
+  **Cause:** the shell's own rule. `set -e` does not act on a command that fails before `&&` or `||`, except the last one of the list. In `mountpoint -q X || { mount --bind X X && mount -o remount,bind,ro X; }` a failing `mount --bind` stands before `&&`, so nothing stops.
+  **Fix:** two commands in the braces: `|| { mount --bind X X; mount -o remount,bind,ro X; }`. The braces are the last part of the `||` list, so a failure in them counts. The function must be called plainly: `set -e` is off in everything called from an `if`, before `&&` or `||`, or after `!`.
+  **How found:** a reviewer ran both forms with a failing first command in bash, dash and busybox sh.
+- **Symptom:** a disk guard says nothing and the disk fills.
+  **Cause:** its loop asked `docker inspect` whether the container runs; one question without an answer ended the loop, and the build went on alone.
+  **Fix:** follow the end, not a question: `docker wait NAME > /dev/null & ended=$!; while kill -0 "$ended" 2> /dev/null; do ...; done`.
+  **How found:** a stand-in `docker` that fails its first `inspect`; four launchers built on with 1 GB free.
+- **Symptom:** a step that ends itself with a signal (`kill -TERM $$`) is reported with status 0.
+  **Cause:** it was process 1 of its container, and the kernel drops a signal that process 1 sends to itself without a handler, so the shell went on to its end. Process 1 also has to take in processes whose parent has ended, which a build tool does not do.
+  **Fix:** the second container is created with `--init`: Docker's `docker-init` is process 1 and the statuses are those of `runuser` again (137, 143, 139).
+  **How found:** one row per way to end, through the helper with and without `--init` and through `runuser`.
 - **Symptom:** in the container, `fatal: not a git repository: .../.git/worktrees/NAME`, from a recipe that asks git for its files.
   **Cause:** the build tree is a `git worktree`: its `.git` is a file that names a folder of the main clone, and the container does not have that folder.
   **Fix:** start the launcher from a clone. **How found:** the same recipe at the same commit finished from the clone.

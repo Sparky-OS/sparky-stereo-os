@@ -226,6 +226,11 @@ The guide's text is somebody else's finished work; this page is about carrying i
   Cause: the build reads four repositories (the edition's, deb-multimedia's, SparkyLinux's and NVIDIA's CUDA one), and none of their keys is part of a fresh clone.
   Fix: list the keys the recipe's script asks for before the first build and give each by its variable or file; a key's fingerprint is read before it is trusted.
   How found: reading the script's own checks after the first stop.
+- **The link gate stops a build of hours on a sibling's file name.**
+  Symptom: `invalid Debian archive: ... cannot read archive '/repo/pool/...': No such file or directory` from `override_dh_builddeb`, after everything compiled.
+  Cause: `SPARKY_LC_SIBLINGS_FILE` named two packages of the published tree with their versions, copied from an earlier run; the newer tree holds newer files.
+  Fix: write the list from the tree at the start of each build, and stop before the compile unless exactly one readable package answers each name (`dpkg-deb -f` on it).
+  How found: the last lines of the build log, then `ls` of the tree beside the list.
 - **A container that removed itself cannot be shown or cleaned by name.**
   Symptom: the list of what a lane started has a gap, and an image it made stays with nobody's name on it.
   Cause: `docker run --rm` leaves no id behind.

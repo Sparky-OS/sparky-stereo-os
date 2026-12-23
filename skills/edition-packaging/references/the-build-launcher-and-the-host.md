@@ -215,7 +215,7 @@ An unprivileged process may mount a new `/proc` only when no other mount lies ov
   The step's status could not be written, `mv` did not run, and the recipe waited for a file that nobody would make.
   **Fix:** free the disk.
   The launcher now ends with 125, says the step's status and removes the containers; a step whose request cannot be written does not run and gives 125.
-  **How found:** a memory file system of 64 kB as `TMPDIR`, filled while the step ran: the old helper still waited after 30 s, the new one ended after about 3 (the whole row, 11:23:01 to 11:23:04).
+  **How found:** a memory file system of 64 kB as `TMPDIR`, filled while the step ran: the old helper still waited after 30 s, the new one ended with its step of 3 s (three rows of 3 to 4 s each, 13:27:02 to 13:27:13).
 - **Symptom:** a script under `set -e` goes on after a command failed in it: here `mount -o remount,bind,ro` never ran and the build continued with a writable `/proc/sys`.
   **Cause:** the shell's own rule.
   `set -e` does not act on a command that fails before `&&` or `||`, except the last one of the list.

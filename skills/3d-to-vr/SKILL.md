@@ -7,7 +7,9 @@ description: >-
   receiver, iPhone SDK and signing, the Catch frontend, KRdp and RDP, DLNA to a phone): the transport, the decoding (HEVC, late frames), the
   lens output and the lifecycle proof. Load it when a headset or phone shows one eye, a swapped eye, a black frame, a
   stalled or late stream, a Cardboard QR profile that does not load, iio-sensor-proxy head tracking, head-tracked audio,
-  or when a phone or headset becomes one more output of Stereo KWin. Not for VR games on a 3D TV (vr-to-3d) or USB-C 3D
+  head tracking unavailable on a slow link (STEREO_STATE 3 reason 7), a head that holds while KRdp tracks ("a pose
+  ... ms old"), the phone's on-screen menu worked from the computer's controller (MENU_KEY on the pose channel), or when a phone or
+  headset becomes one more output of Stereo KWin. Not for VR games on a 3D TV (vr-to-3d) or USB-C 3D
   glasses (drivers).
 ---
 
@@ -21,6 +23,7 @@ description: >-
 
 For the native iPhone port, read [the historical Linux build/signing audit](references/iphone-arm.md) (its last section is the headset video channel: HEVC with VideoToolbox, the rig, and why KRdp may go live with HEVC and send nothing), with its [unsigned hosted-macOS build route and paired-session, decoded-frame and explicit software-choice checks](references/iphone-build.md).
 For the three-app phone session, use [the Mac setup, SSH, signing, renewal and observation page](references/iphone-session.md), with [the Xcode signing/keychain and iOS 16 installer facts](references/iphone-mac-signing.md); do not start until the reviewed unsigned builds and session helper are green.
+To design or restyle a phone receiver's own screens before any UI code is written, read [a phone program's screens designed from the platform's own elements](references/phone-screens-from-platform-elements.md): the inventory read from the sources, the sibling platform's look mapped to native elements, modes told apart at a glance, in-viewer text a lens can read, the ten-language fit, and drawings checked by their numbers.
 The [historical account/anisette audit](references/iphone-auth.md) and [function icons and shared-pairing costs](references/iphone-functions.md) retain the earlier findings.
 
 For the stream's quality against the person's numbers (at least 60 Hz and at most 10 % artifacts, or 30 Hz with no drop and 5 %), use [the headset stream's quality](references/headset-stream-quality.md): the artifact measure on the pictures the receiver decoded, the rate from the acknowledgements, and the sender's traps (lifted dark tones over HEVC, HEVC lost when the receiver answers early, one frame in three dropped at 60 Hz, a bit rate that never adapts).
@@ -29,6 +32,7 @@ For the desktop's own windows in a tracked 3D room drawn by the compositor (wind
 
 For [what depth the Flat Headset's screen gets](references/flat-headset-depth.md) (10 and 4 at 1920 from the iPhone app, which sends no size; the headset kind with the panel's millimetres from the Android app, 82 and 33 on a 142 mm panel), its rule in KWin's source, a try of another depth for one session and the rig that measures both eyes without a phone, read that page.
 For [a message over the picture](references/headset-message.md), trace which codec delivered a frame before changing what the two eyes see.
+The same page has [the computer's controller working the phone's menu](references/headset-message.md#the-menu-over-the-picture-worked-from-the-computers-controller) over the pose channel (MENU_KEY), with its checks against the phone's own code.
 
 For reverse camera/sensor work, start with the [RDP sensor and emulator preflight](references/rdp-sensors-preflight.md).
 It distinguishes the embedding's build overrides from upstream defaults and checks the actual SDK, container and JDK before an endpoint test.

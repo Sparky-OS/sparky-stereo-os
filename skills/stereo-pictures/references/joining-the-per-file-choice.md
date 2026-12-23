@@ -202,7 +202,7 @@ A proof that reads only the picture can pass on the wrong entry; a proof that re
 - **Symptom:** one test of the layer aborts in a hand-made harness: `could not connect to display`, `Could not load the Qt platform plugin "xcb"`.
   **Cause:** the package's rules run the tests with `QT_QPA_PLATFORM=offscreen`; the harness did not.
 - **Symptom:** a program cannot be started on one file from a command line (KPhotoAlbum opens a database).
-  **Fix:** a database beside the fixtures (`-c DIR/index.xml`, Enter for "Create database"), End and Enter in the browser for the thumbnails, Home, Right as many times as the file's place in the order of names, Enter for the viewer; remove `index.xml` and `.thumbnails` before each start so the dialog always comes.
+  **Fix:** a database beside the fixtures (`--db DIR/index.xml`; KPhotoAlbum 6.2.0 lists no `-c`), Enter for "Create database", Enter again for the dialog that follows in a rig without FFmpeg ("Video thumbnails are not available"), End and Enter in the browser for the thumbnails, Home, Right as many times as the file's place in the order of names, Enter for the viewer; remove `index.xml` and `.thumbnails` before each start so the dialog always comes (row 1311: without the second Enter, End and Enter answer the FFmpeg dialog and the next keys open the browser's map).
 - **Symptom:** the first key sent to Showfoto or digiKam does nothing.
   **Cause:** a dialog about model files is on top at every start in a home without them.
   **Fix:** Escape first, then a click in the picture area.

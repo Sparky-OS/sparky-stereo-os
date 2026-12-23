@@ -26,7 +26,7 @@ for (var i = 0; i < ws.length; i++) {
             utility: w.utility, tooltip: w.tooltip, x11: w.x11Client !== undefined ? w.x11Client : null, opacity: w.opacity,
             hidden: w.hidden, deleted: w.deleted, rn: String(w.resourceName), dock: w.dock, desk: w.desktopWindow,
             notif: w.notification, osd: w.onScreenDisplay, splash: w.splash, menu: w.popupMenu || w.dropdownMenu || w.menu,
-            above: w.keepAbove, below: w.keepBelow});
+            above: w.keepAbove, below: w.keepBelow, id: String(w.internalId)});
 }
 print("%s " + JSON.stringify(out));
 """ % tag)

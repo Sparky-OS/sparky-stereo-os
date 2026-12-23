@@ -6,8 +6,9 @@ description: >-
   KDE's game controller stack: raw controller models that keep every axis, button and hat, profile labels, the SDL
   database consumer, uaccess udev rules, build evidence with pahole, rig packages for flight and racing controllers, and
   a shell usable without a mouse. Load it when a joystick, wheel or pedal set loses an axis or button in KDE, a
-  controller is not recognised, a profile label is wrong, Plasma cannot be driven from a gamepad, or a gamepad regressed
-  in the kernel's HID driver.
+  controller is not recognised, a profile label is wrong, Plasma cannot be driven from a gamepad, a gamepad regressed
+  in the kernel's HID driver, or a program must read a pad's button combination (Start held with the D-pad) without
+  grabbing it from the game.
 ---
 
 # KDE controller input
@@ -142,6 +143,18 @@ A flat handheld display should keep ordinary 2D behavior; a headset name is not 
 For gesture work, locate the existing recognizer, recorder and configuration path before writing another one.
 A working recorder does not establish that every planned depth/throw action exists or that upstream accepted the code.
 Record recognizer output, configured action and visible result separately.
+
+## Reading a pad's combination without grabbing it (2026-12-19)
+
+To act on a button combination while a game keeps the pad, read the event node without `EVIOCGRAB`: every program, the game included, still gets every event.
+KRdp does this for the phone headset's menu: Start held with the pad's up or down, behind a switch on its settings page, on by default.
+It finds the pads through udev's `ID_INPUT_JOYSTICK=1` and follows one pad at a time.
+Where Start, up and down are on a pad comes from the desktop's controller table, the SDL database this skill's page uses: a helper process links libSDL2, switches SDL's HIDAPI drivers off with `SDL_HINT_OVERRIDE` and only asks the database for the pad's GUID; SDL's Linux driver opens each joystick node read-only for its identity, closes it and writes nothing (measured under umockdev).
+A pad the table does not know is read on the kernel's codes (`BTN_START` with the pad keys or the hat axis); `evtest` shows which physical button sends a code.
+A node under `/sys/devices/virtual/input/` is a program's controller (uinput gives its devices no parent); one that presses within 1 s of a real pad is taken as that pad's copy (a program's, such as Steam's) and makes no second press.
+A Bluetooth pad that BlueZ serves through uhid sits under `/sys/devices/virtual/misc/uhid/` and is a real pad, never a copy.
+This was tested with copies 1 to 300 ms late and a uhid pad with a uinput copy, in umockdev; not with Steam itself or a real Bluetooth pad.
+It is tested with pipes and umockdev ([the computer's controller and the phone's menu](../3d-to-vr/references/headset-message.md#the-menu-over-the-picture-worked-from-the-computers-controller)).
 
 ## Traps
 

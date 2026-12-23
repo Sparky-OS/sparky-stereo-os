@@ -1,0 +1,5 @@
+called_from_lib:libQt6Core.so.6
+called_from_lib:libQt6Gui.so.6
+called_from_lib:libQt6Qml.so.6
+called_from_lib:libQt6Quick.so.6
+called_from_lib:libpipewire-0.3.so.0

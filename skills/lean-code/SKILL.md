@@ -114,6 +114,13 @@ The [reproducible sources reference](references/reproducible-sources.md) has the
 3. For a unit or a rule: `systemd-analyze verify` and `udevadm verify` accept it.
 4. For C and C++ headers: build something against them; the objects match the ones built against the authored headers (outside debug information, where a removed inline comment moves column numbers).
 
+## The gate in Docker
+
+The link and start gate runs programs under bubblewrap, which mounts its own `/proc`; in Docker only an ordinary user may do that, in a container that has the system paths open and no root.
+A recipe runs `dpkg-buildpackage` and `check-link` through `bash /run/as-build-user.sh USER ...`; its root keeps Docker's default rights.
+The gate's verdict is that step's own exit status, read from its end; 125 means that Docker did not tell, and is a failure.
+"bwrap: No permissions to create a new namespace" and "Can't mount proc on /proc: Operation not permitted" both mean the step ran in root's container: [the launcher's recipe, the check and the traps](../edition-packaging/references/the-build-launcher-and-the-host.md).
+
 ## Measuring energy
 
 [Measuring what Lean Code saves in energy](references/measuring-energy.md) covers AMD processors without RAPL, the three meter controls, the two file states and their proof, and what makes an annual estimate defensible.

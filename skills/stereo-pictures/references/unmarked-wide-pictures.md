@@ -3,9 +3,9 @@
 **For** whoever changes how the stereo layer decides an unmarked picture in the shape of a pair: the rule as built, the three kinds of red and their fixtures, the colour test's place, how to add a case, and the traps met.
 
 **Check freshness first.**
-Written on 2026-12-20 from queue rows 1311 and 1314, on stereo-layer 1.26.0 (branch `order1311`, 538bd4b) and kio-extras +stereo3d6; brought to stereo-layer 1.26.7 (branch `order1316`), kio-extras +stereo3d9, Dolphin +stereo3d15 and KPhotoAlbum +stereo3d7 on 2026-12-23 by rows 1316 and 1318 (staged, not merged when written).
+Written on 2026-12-20 from queue rows 1311 and 1314, on stereo-layer 1.26.0 (branch `order1311`, 538bd4b) and kio-extras +stereo3d6; brought to stereo-layer 1.26.8 (branch `order1316`), kio-extras +stereo3d9, Dolphin +stereo3d15 and KPhotoAlbum +stereo3d7 on 2026-12-23 by rows 1316 and 1318 (staged, not merged when written).
 Published on that day (the repository's Release of 2026-12-17) were stereo-layer 1.25.0, kio-extras +stereo3d5 (image thumbnailer version 4, JPEG 6), Dolphin +stereo3d10 and KPhotoAlbum +stereo3d4; stereo-layer 1.26.0 and kio-extras +stereo3d6 (versions 5 and 7) were staged for the next round and installed by hand on two machines.
-stereo-layer 1.26.1 to 1.26.6, kio-extras +stereo3d7 and +stereo3d8, Dolphin +stereo3d11 to +stereo3d14, and KPhotoAlbum +stereo3d5 and +stereo3d6 were built in between and never released: a row or a sentence that names one of them says when a behaviour began or where a row ran.
+stereo-layer 1.26.1 to 1.26.7, kio-extras +stereo3d7 and +stereo3d8, Dolphin +stereo3d11 to +stereo3d14, and KPhotoAlbum +stereo3d5 and +stereo3d6 were built in between and never released: a row or a sentence that names one of them says when a behaviour began or where a row ran.
 Before 1.26.0 the shape alone decided ([the first trap](#a-safety-net-judged-by-one-side-only)).
 
 ## The rule as built
@@ -52,12 +52,15 @@ Before 1.26.0 the shape alone decided ([the first trap](#a-safety-net-judged-by-
   A program shows the text as it comes, in a widget that shows several lines ([the trap](#a-message-bar-holds-one-message)).
   The message stands any file name (1.26.6): a long name shortened in the middle to 40 characters, its line breaks as spaces, its markup as typed; the log has the path and the reason whole ([the trap](#a-label-that-guesses-rich-text-and-cannot-break-a-word)).
 - **One file is asked and told once in one act** (1.26.6): a picture and a link to it, or one path given twice, are one file ([the trap](#one-file-named-twice-in-one-act)).
-- **Every click of the menu is answered** (1.26.6): a swap on a file another program set to "Not 3D", a size of the views for a file that has none any more or is gone, a save whose kept correction could not be removed ([the trap](#a-store-write-whose-failure-nobody-read)); only a file that is already as the person asked stays without a sentence.
+- **Every click of the menu is answered** (1.26.6): a swap on a file another program set to "Not 3D", a size of the views for a file that has none any more, a save whose kept correction could not be removed ([the trap](#a-store-write-whose-failure-nobody-read)); only a file that is already as the person asked stays without a sentence.
+  A file that is not there any more is named so by every act (1.26.8), selected alone or among others, in the menu's list or left out of it, and nothing is kept for it ([the trap](#a-file-deleted-between-the-menu-and-the-click)).
   From a selection of pictures and videos together Dolphin hands over both kinds, and each file is treated as what it is or named with the reason; it also hands over the selected pictures and videos shown flat that the menu is not for, in a selection of one kind too since +stereo3d15.
 - **A read-only file is not replaced by the save** (1.26.5; the main session's reading of "never touch the user file", not Daniel's words): the save writes a new file and renames it, which a folder allows whatever the old file's mode, so the file's own write permission is asked first (`faccessat()`), and the refusal says how to allow it.
 - **The sentences name the file, never its path** (1.26.5) nor the store's (1.26.6), and are translatable; the paths stay in the log line.
-- **A picture that is only too large is told by its size** (1.26.6; grey, palette and one-bit pictures 1.26.7), when it is opened and at the save ([the reader](#a-size-asked-from-a-reader-whose-read-failed), [the count](#a-memory-limit-counted-at-the-pictures-own-depth)).
-  Proved at 12000x6000 and Qt's default limit for PNG (colour, grey of 8 and 16 bits, palette, one bit), JPEG and TIFF; the layer's tests add PNG of 16 bits a channel in colour, WebP and BMP under a small limit.
+- **A picture that could not be read gets one of three sentences** (1.26.8; the first two since 1.26.6), when it is opened, and at the save for PNG and JPEG (another format is refused there for its format):
+  "is larger than this program can read" where it is over Qt's allocation limit at the least its reader counts; "The file may be damaged" where it fits at the most; and one that is true either way, with the size where the file says it, between the two, or where nobody says the size ([the reader](#a-size-asked-from-a-reader-whose-read-failed), [the count](#a-memory-limit-counted-at-the-pictures-own-depth), [a reader that says nothing](#a-memory-limit-counted-from-a-reader-that-says-nothing-about-itself)).
+  Proved at Qt's default limit of 256 MB with a good file over the limit, the same file cut short, and a small file cut short, for 42 kinds of file ending at the depths each can hold.
+  The either-way sentence is the true one for JPEG XL and DDS of more than 32 bits a pixel, XCF with alpha, camera raw, an 8-bit HEIF between half the limit and the limit, every Krita and OpenRaster picture (their reader says no size), and a HEIF file of more than 16 MiB.
 - **`load()` hands an unmarked picture over turned** (1.26.2), so a caller adds only the rotation the file does not carry: `Picture::appliedOrientation(path)` (1.26.3) says what was applied ([the trap](#a-caller-that-turns-what-the-layer-already-turned)).
 - **Where a mark is looked for** (1.26.2): in all of a JPEG's marker segments before its first scan, all of a PNG's chunks before its first `IDAT`, and all of a JPEG XL's boxes, by their own lengths, never in a fixed number of bytes ([the trap](#a-mark-looked-for-in-a-fixed-number-of-bytes)).
 - **The colour test's place (row 1314):** halves that match are a side-by-side pair, and the colour test is not asked; where the halves are two pictures or too little to compare, the colour test runs first, as before, then too little stays a pair and two pictures is flat ([the anaglyph trap](#a-real-pair-read-as-a-red-cyan-anaglyph)).
@@ -123,7 +126,7 @@ The threshold 0.25 leans to pairs: 0.054 above the highest real pair, 0.008 unde
    `unmarkedwidetest` hands each sample to `Picture::fromImages()` with no mark on a 3D screen, through the public API only, so it also runs on a layer without the question (on 1.25.0: 94 of 272 rows fail, the 88 flat ones and the three pairs taken by their colours, with their copies).
    `unmarkedchoicetest` checks, through the public API and the layer's log lines, the cases never asked their halves (a kept left or right view, the `.pns` name, each with its "not asked" line counted), a kept swap deciding as no choice does, the save of a picture stored turned (orientations 1, 2, 3, 4, 6 and 8, each with a kept packing, a swap alone and "Not 3D", each read back), a whole decode that fails (`loadPair()` gives a drawing flat and a real pair a pair from the second decode, `load()` gives no picture and says why), turned pictures ([the table](#the-shown-shape-decides)), marks past the first MiB, twelve inks on a transparent background, and `unmarkedInPairShape()`.
    `heifsizetest` checks the size read from a HEIF's boxes, and that no cut or changed byte of them gives a wrong one or a crash; `filechoiceqmltest` checks the per-file menu, a real pair and a flat drawing in one list included, the save's answer for each kind of file alone and among others, every refusal driven through the menu (unreadable, read-only file, read-only folder, link, signed PNG, gone, choice cleared meanwhile), one message for each act of the menu, every act over a pair, a flat picture, a damaged one, one without a choice and a video the program left out, two files of one size that must not share an answer, and, counting the opens with inotify, that opening the menu opens no file for a kept swap.
-   `autotests/mutants.py` in the layer's tree puts one fault at a time into a copy of the source and builds and runs the suite, which must fail each time: `python3 -I autotests/mutants.py list` names them (70 on 1.26.7), `run NAME SRC BUILD` runs one.
+   `autotests/mutants.py` in the layer's tree puts one fault at a time into a copy of the source and builds and runs the suite, which must fail each time: `python3 -I autotests/mutants.py list` names them (93 on 1.26.8), `run NAME SRC BUILD` runs one.
    A new rule brings its mutation; a mutation whose text no longer matches the source says so and proves nothing, so read for the word "killed", never for the absence of an error.
 4. **Probe the installed layer** in a rig image with `libstereo-layer-dev`: [`probe2.cpp`](../scripts/unmarked-wide/probe2.cpp) prints, per file, the viewer's verdict (`Picture::load()`), the thumbnail's at bounds 128, 256, 512 and 1024 (`loadPair()`), the layout, source and colour-pair numbers, and the time of each route; [`probe.cpp`](../scripts/unmarked-wide/probe.cpp) is its short form.
    Run it with an empty `XDG_STATE_HOME`, so no per-file choice exists, and with the log category on.
@@ -373,7 +376,7 @@ For one thumbnail of a 12000x4000 JPEG the scaled decode took 40.9 to 55.2 ms an
 - **Symptom:** a pair, a drawing, a 4:3 photograph and a flat film are selected in Dolphin and "Swap left and right eyes" is chosen: the pair is swapped and nothing is said of the other three (1.26.6); choosing a packing names the film and the photograph.
 - **Cause:** the list of files the program left out was read inside the function of one act; the swap, the size of the views and the save never read it, and each had its own way to pass over a file of the list.
   In a selection of pictures alone Dolphin +stereo3d14 did not hand the list over at all.
-- **Fix (1.26.7, Dolphin +stereo3d15):** each act says which files it did, which were already as asked and which it has a reason for; one function walks the whole selection and gives every other file a sentence, so a file passed over in silence is not possible in any act.
+- **Fix (1.26.7, Dolphin +stereo3d15):** each act says which files it did, which were already as asked and which it has a reason for; one function walks the whole selection and gives every other file a sentence, so none of the files selected is passed over in silence (proved for a pair, a flat picture, a damaged one, one with nothing kept, a video and, since 1.26.8, a file that is gone).
 - **The rule:** a rule for "every act" of a menu lists the acts, and its test has one row per act over the same mixed selection; a mutation that takes the rule out of one act must fail that act's row alone.
 - **How found:** a second reader looked for every place that reads the list of files left out, and found one.
 
@@ -413,6 +416,36 @@ For one thumbnail of a 12000x4000 JPEG the scaled decode took 40.9 to 55.2 ms an
 - **Fix (1.26.7):** 32 bits a pixel, or the picture's own depth where that is more.
 - **The rule:** a program that repeats a toolkit's arithmetic quotes the toolkit's sentence beside it, and its tests have a row per depth and format on each side of the minimum, each with a damaged file of the same kind: one colour file passes both a missing minimum and a fixed one.
 - **How found:** a second reader's table of depths for each format; the round before had tried formats, all in colour.
+
+### A memory limit counted from a reader that says nothing about itself
+- **Symptom:** a good 16-bit JPEG XL, AVIF or HEIC over the program's limit is told as "The file may be damaged" (1.26.7); so are a large HEIC of 8 bits, every large JPEG 2000 and every large Krita picture.
+- **Cause:** a reader that says no pixel format was counted at 32 bits a pixel, and one that says no size was not counted at all; both silences ended in the only cause left.
+  And what a reader says is not always what it counts:
+
+  | Reader | Says before a decode | Counts, bits a pixel |
+  |---|---|---|
+  | Qt's own and KImageFormats' PNG, JPEG, TIFF, BMP, EXR, QOI, TGA, PCX, SGI, PSD, PNM, PFM, HDR and the like | size and depth | the depth, at least 32 |
+  | WebP, GIF, JPS, MPO | size, no depth | 32 |
+  | AVIF | size, no depth | 32 at 8 bits a sample, 64 above |
+  | JPEG XL, DDS | size, no depth | 32, 64, or 128 in floating point |
+  | XCF, camera raw | size, no depth | 48 to 64, whatever it decodes to |
+  | HEIF, HEIC | nothing without a decode, nothing of a picture it refuses | 37 to 53 at 8 bits a sample, 73 to 105 above: its library counts its own planes too |
+  | JPEG 2000 | size and depth, no size of a picture over the limit | 32 for each component: 32, 96, 128 |
+  | XBM | nothing of a picture it refuses, unless it is asked by its format's name | 32 |
+  | Krita, OpenRaster | neither | 32 or 64 |
+
+  Measured on 2026-12-23 with Qt 6.11.2 and KImageFormats 6.32, a 4000x3000 picture of each kind read under a falling limit; not run: EPS, ICO, CUR, ANI, ICNS, MNG and the makers' raw formats beside DNG.
+- **Fix (1.26.8):** each reader is counted at the least and the most it can take, the size and the depth that it does not say are read from the file's own boxes (HEIF, AVIF, JPEG 2000), and where the two counts give two answers, or nobody says the size, the sentence names neither cause alone.
+- **The rule:** a value a library leaves out is unknown, not its smallest; a sentence that names a cause is read again for every input where the value it rests on is missing.
+- **A limit of the decoder beside Qt's:** an 8-bit HEIC of 9000x7600 with a fine pattern was refused with Qt's limit off too. Its one coded picture took 18.9 MB, and libde265 takes no unit of more than 16 MiB (`max_NAL_size_bytes`); the same size at a lower quality (5.7 MB) reads, 5000x4000 at 26.8 MB does not, and FFmpeg reads the refused file.
+- **How found:** a second reader's table of large files at 16 bits a channel in four formats; then a table of every readable format, and the smallest limit under which each file still reads.
+
+### A file deleted between the menu and the click
+- **Symptom:** a pair is deleted by another program while the menu is open; a packing chosen then is kept for a file that is not there and nothing is said (1.26.7); a deleted flat picture is told as shown flat.
+- **Cause:** only the size of the views looked at the file; the packing, "Not 3D", "Automatic" and the swap write the store, which takes any path.
+- **Fix (1.26.8):** every act first looks whether each selected file is there, in the menu's list or left out of it, and names one that is gone in its own sentence.
+- **The rule:** an act on a file a menu was opened for asks for the file at the click; its rows delete the file in between, in each act, with one that does the act beside it.
+- **How found:** a second reader's row over a selection with a deleted file.
 
 ### A caller that turns what the layer already turned
 - **Symptom:** after the layer's update, KPhotoAlbum +stereo3d4 shows a real pair stored with orientation 6 lying on its side and one with orientation 3 upside down; an ordinary pair beside them is right.

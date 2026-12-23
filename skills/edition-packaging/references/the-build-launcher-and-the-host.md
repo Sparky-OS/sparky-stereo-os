@@ -136,6 +136,13 @@ An unprivileged process may mount a new `/proc` only when no other mount lies ov
   **Cause:** Ctrl-C and TERM reach the launcher, not the daemon's containers; bash runs a trap only when its foreground command ends; a signal ignored when the shell starts (INT in a job started with `&` by a script) cannot be trapped.
   **Fix:** wait in the background and poll (`docker wait NAME &`), trap the three signals, and watch the launcher's own PID from the part that serves.
   **How found:** one row per signal, sent to the launcher alone and to its process group, with the containers, images, volumes and folders counted afterwards.
+- **Symptom:** a build starts and ends with `Unable to find image 'NAME' locally` and `error getting credentials`, and a passphrase window may open on the desktop of the build machine.
+  **Cause:** the image is not there, so Docker asks the registry for it and first asks the credential helper of the person's `~/.docker/config.json`.
+  **Fix:** `docker image inspect NAME` before the launcher, `--pull=never` on a `docker run` of your own, and for a test rig a `DOCKER_CONFIG` folder of its own, left empty.
+  **How found:** an image whose build script had stopped before its commit; the recipe's log held the helper's gpg time-out.
+- **Symptom:** in the container, `fatal: not a git repository: .../.git/worktrees/NAME`, from a recipe that asks git for its files.
+  **Cause:** the build tree is a `git worktree`: its `.git` is a file that names a folder of the main clone, and the container does not have that folder.
+  **Fix:** start the launcher from a clone. **How found:** the same recipe at the same commit finished from the clone.
 
 ## The way not taken
 

@@ -98,7 +98,8 @@ On the tree before row 1358 the first form of the check found 180 places in 179 
 What it does not see:
 
 - a container started by hand, or with options from the caller's environment: `${NET:---network none}` is read as its default, and `${x:+--user 1000}` as given;
-- the folder behind a `-v` whose path is a variable that the file does not set; `/dev`, `/etc` or `/home` as a mount; `--volumes-from`; `--network=host`; other capabilities;
+- the folder behind a `-v` whose path is a variable that the file does not set; `/dev`, `/etc` or `/home` as a mount; `--volumes-from`; `--network=host`; other capabilities, and any capability given to an ordinary user's container;
+- a launch without `-e container=docker` (the shared arguments hold it);
 - options read from another file or handed to an API in other words; a word built by a command substitution; the callers of a function that hands its words to `docker`;
 - root from the image: `docker exec` or an image whose own user is root, when the launch names no user;
 - `systemd-nspawn`, `unshare` and `chroot`; `docker build`, `docker pull` and `docker compose run`, which may ask a registry;

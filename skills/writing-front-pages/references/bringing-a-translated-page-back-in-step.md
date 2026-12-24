@@ -528,7 +528,10 @@ When the English page is tightened after its translations shipped, the change tr
 2. **"No change" is an answer, with its reason** (`"new": null`, `"why"`), where the page already says what the English now adds.
 3. **Name controls as the page's own language shows them, and add the English label only where a picture needs it.**
    A screenshot from an English session gets the localized name first and the visible English label once in parentheses in the caption; the alternative text stays in the reader's language without labels.
-4. **Apply the table to copies and run the page's checks there** (`check-bold.py`, each `old` found exactly once, lengths, nested parentheses, spacing beside full-width punctuation) before it is handed back.
+4. **Captions and alternative texts change with their pictures, in every language, in the same round.**
+   A picture taken again changes numbers (points, memory, steps), words on the screen and sometimes what the picture proves; the ten captions are part of that change and not a later job.
+   Keep the control names each caption uses in a small file beside the texts, and let the page's check read them there as it reads the bold names of the text.
+5. **Apply the table to copies and run the page's checks there** (`check-bold.py`, each `old` found exactly once, lengths, nested parentheses, spacing beside full-width punctuation) before it is handed back.
 
 ### Traps when carrying a change
 
@@ -545,6 +548,15 @@ When the English page is tightened after its translations shipped, the change tr
   **Fix:** keep the English at 190 to 250 characters and measure all languages.
   **How it was found:** a length check over the whole caption file.
 
+- **Symptom:** the English caption tells of a finished training while nine captions still tell of a short run with numbers the picture no longer shows.
+  **Cause:** the picture was replaced, the English line was corrected beside it, and the check read only the bold names of the text.
+  **Fix:** one script that holds the ten languages of a caption side by side and refuses to write when an old text is not found exactly once; the check reads the names in captions and alternative texts too.
+  **How it was found:** the names check extended to the captions; it brought 21 more texts in nine languages in step with the program, beside the ones whose English had changed.
+- **Symptom:** one page calls the same screen by two names.
+  **Cause:** a new sentence was translated by itself ("in the Trainer") while the page already used the program's own word for that screen.
+  **Fix:** before writing a noun of the program, count how the page already says it (`grep -o`), and use that word.
+  **How it was found:** counting both words per page: six of nine pages had one line that differed.
+
 ## Credit
 
 First written by Gemini (gemini-4-neon-high through Antigravity) from the work itself, 2026-12-18; the anchor rule and the last three traps were added at review by Claude (claude-fable-5-2).
@@ -558,3 +570,4 @@ The section on naming another product's screen texts was written by Gemini from 
 Steps 8 to 13 of the section on another product's screen texts and its last five traps come from rows 906e and 906f, the same names in eight more languages and the names found in the app's code: drafted by Gemini the same day, with the comma, verb, note and composed-path traps found at review by Claude readers (claude-opus-5-5, claude-sonnet-5-5) and merged by Claude (claude-fable-5-2).
 Step 4 of the section on a program that carries its own catalogue as it stands, that section's trap on the edition's own headers, the placeholder and sibling-message rules under step 5 of the section on adding sentences and that section's particle trap were written by Gemini from row 907d, the failure sentences of Spirula Studio's guide entry in thirteen languages, on 2026-12-19; three sentences were corrected at review by Claude (claude-fable-5-2) after two passes of a Claude reader (claude-opus-5-5).
 The section on carrying an English change into finished translations was drafted by Gemini (gemini-4-neon-xhigh, through Antigravity) from row 907e, the drawings and captions of the Spirula Studio capture guide, on 2026-12-20, and shortened and merged by Claude (claude-opus-5-6) on 2026-12-23.
+The step on captions that change with their pictures and the last two traps were added by Claude (claude-opus-5-6) on 2026-12-24.

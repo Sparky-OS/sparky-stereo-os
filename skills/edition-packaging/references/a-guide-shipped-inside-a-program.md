@@ -54,11 +54,22 @@ The guide's text is somebody else's finished work; this page is about carrying i
    - The page does not exist: stat says "no such file" (`ENOENT`, `ENOTDIR`).
    - The page is damaged: it exists and is empty, or is not a regular file.
    - The page cannot be read: stat fails with another error, or `open` for reading fails on a regular, non-empty file.
-   - No program to show it could be started: `exec` of the opener failed with "no such file" or "not permitted"; a fork or `exec` that failed for want of memory or of process slots names no cause.
-   - An `exec` failure and an exit are told apart by a pipe the child closes on `exec`: the parent reads the child's `errno` from it, or end of file when the opener really started.
-     A status such as 127 cannot do it, since an opener may end with 127 of its own; the parent repeats a read that `EINTR` interrupted.
-   - An opener started and ended with a status other than zero: the sentence carries the status.
+   - No program to show it could be started: the fork failed, the system refused to run the opener, or the opener ended with one of the four statuses that say the same.
+   - A refused `exec` is told from an exit by a pipe the child closes on `exec`: the child writes one byte when `exec` returns, and the parent reads that byte, or end of file when the opener really started.
+     The byte carries no `errno`, so the sentence says that no program could be started and never why; the parent repeats a read that `EINTR` interrupted.
+   - The four statuses are read from the tools' own words, not from a list of failures:
+
+     | Status | Who says it | What it means |
+     | --- | --- | --- |
+     | 3 | `xdg-open`'s manual | "A required tool could not be found." |
+     | 4 | `xdg-open`'s manual | "The action failed."; the same for a cancelled chooser, an absent portal and an absent program |
+     | 126, 127 | the shell, as POSIX defines them | found and not runnable; not found |
+
+     All four get "no program to show it".
+     Every other status that is not zero, and a signal, gets the sentence that carries the number.
    - A sentence names a cause only where a status or an error proves that cause; where the page is good and the viewer failed, the path goes to the clipboard, as the program already does for a link it cannot open (`link_no_browser`).
+   - A sentence that says "copied to the clipboard" is shown when that is true: on Wayland the failure waits until the program's own window has the keyboard focus, is copied then and told then (trap below).
+     A failure of the page itself copies nothing and is told at once.
    - The sentences are written once, reviewed, and put into the catalogue as they stand; a fault found in one goes into the report.
 9. **A watched opener, with a bound.**
    - The program's generic `open_url` detaches its opener by a double fork, so the status of the program that shows the page is lost by design.
@@ -70,6 +81,8 @@ The guide's text is somebody else's finished work; this page is about carrying i
    - A page that does not exist: KDE shows its own error window, and `xdg-open` ends with 4 only when the person closes it (after 75 seconds in the row, so long past any bound).
    - No program at all: KDE's "Choose Application" window; choosing one gives 0, and **cancelling it gives 4, the status of every other failure** (`kde-open` ends with 1 in both cases and `xdg-open` turns any status but 0 into 4).
      So a status cannot tell a person's own cancel from a failure; a design that must never report a cancel needs another signal than the status.
+     Told with "no program to show it", the sentence is true for a cancel as well: nothing was chosen, nothing shows the page, and the path is at hand.
+     A chooser that stays open longer than the bound and is then cancelled is not told.
    - On a desktop `xdg-open` does not know, it runs the handler in the foreground and stays alive while a freshly started browser lives.
    - A zero status proves that the opener finished its job and handed the page over; it does not prove that a window opened.
 10. **A test that runs in the build** (`add_test`, and `ctest -R` from `override_dh_auto_test`): one row per failure and per route, the empty-`PATH` row through the real watcher, the opener-failed row with a stand-in script that exits 4, a signal, a zero status, a late exit, two clicks.
@@ -100,9 +113,14 @@ The guide's text is somebody else's finished work; this page is about carrying i
 6. **Screens are captured from a clean account.**
    A fresh home folder of an invented person with her own `Scans` folder, the build that ships, the desktop's own window frame, a session in the guide's source language; no container path, no key focus ring, no error line of an earlier act in the log.
    Each capture has its row (what was opened, clicked, typed), so that the next version is captured again by running it.
-7. **A stereo picture in an `<img>` is a flat pair.**
-   Measured with a full side-by-side PNG that carries `sTER` (`.pns`): the edition's browser on a 3D output, the same browser on a 2D output and a plain browser all draw the file's pixels, both eyes side by side; the mark is not read there.
-   Say so before a guide's text promises 3D in its own page.
+   The acts are the page's own steps, on the installed package, from the first window to the capture; an act the page does not name (a turn of the wheel to bring a whole ring into view) is written beside the picture.
+   A caption says what the capture shows after those steps: a training of the default length, not "a short run" taken to save time, and no word that the screen shows only while the run lasts.
+   A second table, "page step, what the build showed", finds the sentences a picture alone does not: here an empty view after training, and that the page's own remedy brings the scene back while its first half alone does not.
+7. **A stereo picture in a page is one clean view that links to the pair.**
+   A full side-by-side PNG that carries `sTER` (`.pns`) in an `<img>` is drawn as the file's pixels, both eyes side by side, by the edition's browser on a 3D output, the same browser on a 2D output and a plain browser; the mark is not read there.
+   So the builder cuts the left view out of the pair, the page shows that file, and the picture is a link to the marked pair, which is installed as it is; caption and alternative text say "one view, the left eye's" and what the link opens.
+   The builder stops when the pair has no `sTER` chunk, a layout other than 1 (left view first; PNG Extensions 1.4.0, section 3.6) or a width that does not hold two views: a cut that guesses would put half of each eye in the page.
+   Following the link was the same in three browsers: a "what should be done with this file" window names it a PNG stereo image, and the page stays where it is.
 
 ## Traps
 
@@ -242,8 +260,43 @@ The guide's text is somebody else's finished work; this page is about carrying i
   Fix: run the recipe's script with its own floors; trace any "the tools refuse" to the line that sets it; when a disk is short, clear or move.
   How found: grepping the rig's scripts for the number in the message.
 
+- **"Copied to the clipboard" while the clipboard holds something else.**
+  Symptom: a person copies a word in another window while the desktop's "Choose Application" is open, cancels it, reads "copied to the clipboard" and pastes the word.
+  Cause: the program asked for the selection with the serial of its last input, the click that started the opener; KWin refuses a selection whose serial is older than the one it holds.
+  Fix: keep the failure until the program's window has the keyboard focus, copy then, and show the sentence then; entering the window gives the newest serial.
+  How found: the plain row (cancel, then paste) passed on the old build too, so it proved nothing; the row that copies a word in between was red on the old build and green on the new one.
+  The price is said in the design: the path then replaces the word the person copied meanwhile.
+- **A row that cannot fail.**
+  Symptom: a row is green on every build, the faulty one included.
+  Causes met in one guide, each with what showed it:
+  - a control that expects "empty" also passes when the reading tool prints nothing because it failed (the tool's exit status was not read);
+  - the red with a synthetic click and the green with a real one clicked two different entries (the two scripts read side by side);
+  - "no text cut" never measured the drawn text against its box (a page with a cut line planted in it is the row that shows it);
+  - a trial wrote FALSE for its statement and ended with 0 (a statement made false on purpose);
+  - "a dataset is made" was judged by a button the program also offers after a failed reconstruction (0 photos placed in the log beside a green row);
+  - files counted as maps were the run's own markers of a finished step (their sizes: a few bytes);
+  - the control of a comparison still held the first run's photos, because both ran in one program (the count of photos in the log).
+  Fix: one planted red per check, kept beside its green, and the exit status of a trial taken from its verdict.
+  How found: running each check on an input made wrong on purpose before its green was believed.
+- **A capture row is judged off by the height of a notice bar.**
+  Symptom: a browser row that compares a region of the screen with a picture fails on one browser, and the picture is there.
+  Cause: the row computed the page's place from the window's corner, and that browser had put a notice bar above the page.
+  Fix: ask the page (`mozInnerScreenX`, `mozInnerScreenY`), never the window's frame.
+  How found: the capture beside the region the row had cut.
+- **A test scene folds onto half its ring.**
+  Symptom: the reconstruction says 24 of 24 cameras placed and 100 percent, and the view shows cameras along half a circle only.
+  Cause: the made-up object had the same pattern on opposite faces, so photos taken from opposite sides matched as one place and pairs of cameras landed on each other.
+  Fix: a pattern of its own for every face of the object; then read the angles of the placed cameras, which must be one step apart all the way round.
+  How found: the camera centres read from the reconstruction's own file, projected on their plane: 24 cameras on 13 angles, 15 degrees apart, over 180 degrees.
+- **`pkexec` ends without a window in a container.**
+  Symptom: a button that opens a package's page and its installer does nothing, and nothing is logged.
+  Cause: `kde-open` forks and leaves, its child is given to process 1, and `pkexec` ends with "Refusing to render service to dead parents." when its parent is process 1; an opener whose output is not read hides the line.
+  Fix: a small parent that takes orphans (`prctl(PR_SET_CHILD_SUBREAPER)`) stands where `systemd --user` stands on a real desktop, and the session is started under it.
+  How found: with that parent in place the same click opens the licence window; without it nothing opens.
+
 ## Credit
 
 The recipe and its first traps were written by Claude (claude-sonnet-5-5) from row 907c.
 The section on drawings and pictures is drawn from the draft Gemini (gemini-4-neon-xhigh, through Antigravity) wrote in row 907e with the ten drawings themselves; its rules on carrying an English change into finished translations are in [bringing a translated page back in step](../../writing-front-pages/references/bringing-a-translated-page-back-in-step.md).
 The rows in a Plasma guest, the clipboard with real input, the check of every bold name and the traps that go with them were added by Claude (claude-opus-5-6) from the same row's fifth continuation.
+The statuses and their sentences, the copy made with the focus, the clean view cut from a stereo pair, the pictures taken after the page's own steps and the traps on rows that cannot fail were added by Claude (claude-opus-5-6) from the round after it.

@@ -1452,8 +1452,8 @@ fn readJoint(p: *const Prof, horiz: bool, reach: i32) JRead {
     return o;
 }
 
-/// The joints read again at 1:1 (stage m2d; on the bricks: "too much mortar ... mortar usually has a "u" shape to it in a
-/// depression"). The scan at 512 cannot see a joint of two pixels at 2048; here the picture's grey across its
+/// The joints read again at 1:1 (stage m2d): a mortar joint is thin and usually lies in a "u"-shaped
+/// depression. The scan at 512 cannot see a joint of two pixels at 2048; here the picture's grey across its
 /// joints at full size gives the joints' place (the phase corrected by the profile's centre), their width at half
 /// depth, the bevel (from half depth to a tenth), the joints' own colour, and the joint's profile inside: where the
 /// joint's sides are darker than its middle on the side under a piece, a hollow lit from above, chosen among
@@ -1656,7 +1656,7 @@ fn jointsAtFull(g: *P.Graph, st: *Struct, path: [*:0]const u8, try_framed: bool,
     const round = @min(tw(g, ti, 7), 2 * joint);
     if (round < tw(g, ti, 7)) note("joints at 1:1: the corners rounded {d:.4} of a piece (no more than twice the joint)\n", .{round});
     g.nodes[ti] = tilesNodeV(layout, @intFromFloat(gm.nx), @intFromFloat(gm.ny), gm.bond, joint, bevel, round, tw(g, ti, 9), size, gm.phx, gm.phy, x);
-    // stage m2e (the floor's one-pixel joint "stair-stepped and of uneven width"):
+    // stage m2e (the floor's one-pixel joint was stair-stepped and of uneven width):
     // the layout's warp moved the joint by up to 3 pixels at 2048, more than the joint is wide; no wider than a
     // quarter of the joint now (jointwarp=keep: as before), and the edges filtered over their pixel (Tiles version 4)
     if (joint_wobble and w50 < 3.0) {

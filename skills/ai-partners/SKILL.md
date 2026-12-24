@@ -143,6 +143,30 @@ For KDE changes, apply [the development practices reference](../native-linux/ref
 When evaluating objections to AI-assisted contributions, use [arguments against AI-assisted work and what answers each](references/arguments-against-ai-assisted-work.md).
 It maps concerns to observable requirements, separates measurements from policies, and keeps unresolved legal, cultural and autonomy questions visible.
 
+## What a comment, a commit message and a changelog entry say
+
+A comment explains the code to the person who reads the file: what the code does, why it must (the fault it prevents, the clause of the specification, the measurement) and what would break without it.
+A patch header explains the patch, a commit message says what changed for the reader of the files, and a changelog entry says what changed in the package.
+None of them records how the work was arranged.
+
+| It belongs there | It belongs in the private record |
+| --- | --- |
+| The technical reason, the measured number and its date, the clause, the upstream commit | Who asked for it, who decided it and when, and anybody's words about it |
+| A rule of the edition, stated as the edition's: "The edition's build starts in 3D" | The number of a queue row or an order, the lane, the milestone, the round |
+| Credit: copyright, `Author:`, `From:`, `Signed-off-by`, a maintainer line, a trailer, ATTRIBUTIONS.md | Who reviewed or approved it, and what it waits for |
+| `Forwarded: no`, `Forwarded: not-needed` or the address where it was sent ([DEP-3](https://dep-team.pages.debian.net/deps/dep3/)) | Why nobody has sent it yet |
+
+Three corrections, before and after:
+
+- A source comment that carries a row number: `// The shape rule's 2.40:1 false positive (row NNN): a mono scope film is no pair` becomes `// The shape rule's 2.40:1 false positive: a mono scope film is no pair`.
+- A source comment that quotes a person: `// back to its own network once the hotspot is off (NAME, DATE: "...")` becomes `// back to its own network by itself once the hotspot is off`.
+  When the quote was the only reason, write the reason in the code's terms: "the channel depends on the phone and on the computer's Wi-Fi hardware, so the two programs negotiate it".
+- A patch header: `Forwarded: no, held by NAME until the release` becomes `Forwarded: no`; a technical reason goes into the description.
+
+Take out only the record: a comment that explains the code keeps its length, and a comment that held nothing else goes.
+Never invent a reason that the file, the code or the commit does not give; say what the code does and list the place for its author.
+A correction that touches many files has its own recipe and traps: [taking records out of comments](references/records-out-of-comments.md).
+
 ## Security habits for what an assistant writes
 
 Added on 2026-11-04 from OpenSSF's guides, compared with what the edition already did.

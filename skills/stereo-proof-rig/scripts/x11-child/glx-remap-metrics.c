@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-2.0-or-later (from Sparky Stereo OS, written for the open simulators)
+// SPDX-License-Identifier: GPL-2.0-or-later (from the open-sims lane of Sparky Stereo OS)
 // Isolate drawable stereo capability from simulator render pipelines.
 #include <GL/gl.h>
 #include <GL/glx.h>

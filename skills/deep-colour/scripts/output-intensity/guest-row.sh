@@ -1,6 +1,6 @@
 #!/bin/bash
 # guest-row.sh ROOT NAME "KERNEL ARGS": one boot of the guest (KVM, 4 CPUs, no display, no network), bounded by
-# timeout; prints the UTC start and end and the row's R| lines. Adapted from the guest-row.sh.
+# timeout; prints the UTC start and end and the row's R| lines. Adapted from the first-colour-profile guest's own guest-row.sh.
 G=${GUEST_DIR:?the guest folder: prep/vmlinuz, initramfs.cpio.gz, the roots and out/}
 root=$1 name=$2 args=$3
 [ -e "$G/out/rows/$name" ] && { echo "$name: a row of this name was run already"; exit 2; }

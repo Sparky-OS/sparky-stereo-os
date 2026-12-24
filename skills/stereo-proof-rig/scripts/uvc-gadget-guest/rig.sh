@@ -8,7 +8,7 @@
 #         | next (staged, then NEXT: a successor's packages over the staged set) | c7 (next, then the packages in C7)
 #         | c8 (next, then the packages in C8)
 #         | c9 (C9 alone over the image: the packages over the published set, which carries the staged set
-#           of the earlier continuations since round r1211a)
+#           of the earlier sets since round r1211a)
 #         | c9probe (c9, then PROBE: a probe's root/ laid over the guest's root, its libspa-*.so over the installed ones)
 #         | c12 (c9probe, then C12: the c12 packages over the c11 ones, which are given as PROBE)
 #   ROW   a script in rows/ (rows/ROW.sh), run as root in the guest; SECONDS its limit (default 300)

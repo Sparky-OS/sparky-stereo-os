@@ -3,7 +3,7 @@
 # transfers) built for it, and the published camera stack: PipeWire, WirePlumber, GStreamer, Qt Multimedia, Kamoso,
 # sparky-stereo-camera, xdg-desktop-portal, Xvfb, FFmpeg, and the build tools for the feeder and the Qt probes.
 # Debian testing with the edition's published tree pinned first (o=Sparky Stereo OS, 1001) and deb-multimedia beside it.
-# Adapted from the tests/network-folder-mount/guest-build.sh.
+# Adapted from tests/network-folder-mount/guest-build.sh.
 # usage: guest-build.sh OUT KERNEL_IMAGE_DEB EDITION_TREE     (writes OUT/{root.ext4,initrd.img,vmlinuz,BUILD-INFO})
 # Environment: DOCKER_HOST (your socket), PREFIX (names of containers and images; default cm682b-), BASE (a Debian testing
 # amd64 image already on the daemon, taken by digest under your prefix), IDS (the file that gets every container's full id).

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// output-frame OUT.ppm [SKIP] (from the flat-output-frame.c): one frame of KWin's own screencast of the
+// output-frame OUT.ppm [SKIP] (from flat-output-frame.c): one frame of KWin's own screencast of the
 // output named by OUTPUT_NAME (default: the first output), the picture the
 // output composes (a 2D output: one view), read through PipeWire into memory buffers and written as a binary PPM.
 // Prints one JSON line: the stream's node, the negotiated format and size, the frames seen.

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Stage m3: the final page at dial-up on the AMD iGPU and with the WebAssembly player (the RTX's,
+# Stage m3: the final page at dial-up on the AMD iGPU and with the WebAssembly player (on the RTX:
 # m3_final_nv.sh) (the dial-up matrix ran the page before three changes: a job stops at
 # its next operator once its picture is in, passes timed by GPU timestamps, the panel's headline and legend).
 # m3_final.sh OUTBASE

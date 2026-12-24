@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-"""glasscmp.py ROW3D ROW2D: settled 3. Each eye of a preview on a 3D output against the stock one-eye
+"""glasscmp.py ROW3D ROW2D: each eye of a preview on a 3D output against the stock one-eye
 picture of the same window on a 2D output, the tooltip aligned by its own depth (the whole shift that matches best in
 -6..6 px). For each task entry: the greatest and the mean level difference inside every preview's rectangle (one pixel
 from its edge left out: the two are resampled by different programs there), for a test window with see-through columns

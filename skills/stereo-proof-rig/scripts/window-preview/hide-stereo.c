@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: MIT */
 /* hide-stereo (rig only, never shipped): preloaded into plasmashell, it hides the Wayland global
  * kde_stereo_content_manager_v1 from every wl_registry the process makes, so the process meets a compositor that
- * takes no stereo declaration. After the hide-registry.c: it wraps wl_proxy_add_listener (wl_registry_add_listener
+ * takes no stereo declaration. After hide-registry.c: it wraps wl_proxy_add_listener (wl_registry_add_listener
  * is an inline call to it) and, for a wl_registry, installs its own listener that forwards every other global to the
  * caller's listener with the caller's data, which the proxy keeps as its user data.
  * Build: cc -O2 -Wall -shared -fPIC hide-stereo.c -o hide-stereo.so -ldl $(pkg-config --cflags --libs wayland-client)

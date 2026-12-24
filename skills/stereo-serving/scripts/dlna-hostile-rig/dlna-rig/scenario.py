@@ -3,7 +3,7 @@
 
 Every row is judged against what PLAN.md says the Throw does. The stream is judged from the bytes the set fetched (the
 capture on pc0, or what the fixture set kept), read by readback.py's own parser; what reached the television's side is
-judged from the fixture's own records (OUT/fixture), never from the daemon's word. the sets live in a
+judged from the fixture's own records (OUT/fixture), never from the daemon's word. The sets live in a
 network namespace of their own (tv.sh), so every address below is a different host.
 
   N0  no network at the daemon's start: the list says so; the set is found once pc0 comes up (NET=later)
@@ -95,11 +95,11 @@ KEYS = ['third-control', 'third-urlbase', 'redirect-desc', 'redirect-soap', 'tri
         'sink-none', 'sink-wildcard', 'sink-mpeg', 'sink-tts', 'sink-mp2t', 'sink-mpegts', 'sink-case', 'sink-mpeg2', 'chosen-mode', 'chosen-codec',
         'renderer-eu', 'renderer-tts', 'stop-refuses', 'unreachable', 'never-plays', 'never-plays-sound', 'gone',
         'play-refuses', 'avt-silent', 'avt-garbage', 'never-fetches', 'closes', 'sink-lpcm',
-        # further rows
+        # compressed answers, slow readers, two profiles, a Cast model, DTCP only, nested entities
         'gzip-soap', 'gzip-desc', 'pausing', 'never-reads', 'two-profiles', 'cast-model', 'sink-dtcp', 'entities-desc', 'entities-soap',
-        # further rows
+        # many readers at once, early and flooding goodbyes, split messages
         'slow-reads', 'many-conns', 'pausing-tts', 'bye-early', 'bye-flood', 'split-chosen', 'wildcard-sd',
-        # further rows
+        # a name that holds a format mark
         'named']
 ID = dict(zip(KEYS, fixture_uuid(*KEYS)))
 
@@ -331,9 +331,8 @@ def dbus_call(method, *args):
 
 
 def held_bytes(text=None):
-    """The most the stream server held for a Throw's readers, from the daemon's own end-of-Throw line (the Throw's total; an earlier
-    build said it per
-    reader)."""
+    """The most the stream server held for a Throw's readers, from the daemon's own end-of-Throw line (the Throw's total;
+    an earlier build said it per reader)."""
     return [int(x) for x in re.findall(r'the most the stream server held for (?:this Throw\'s readers|a reader in this Throw): (\d+) bytes',
                                        text if text is not None else daemon_log())]
 
@@ -998,7 +997,7 @@ def late_rows():
     start = now()
     ctl('flood')
     # L1 is read while the list is full: a hostile set's refused description frees a place now and then, and a list with room
-    # no longer says that more were announced (finding Q), so the line is looked for at each listing. The
+    # no longer says that more were announced, so the line is looked for at each listing. The
     # daemon counts the sets it is still reading as well as those listed, so the list a look shows can hold fewer than 64
     # while it is full
     said_full, seen = False, []
@@ -1023,7 +1022,7 @@ def late_rows():
     row('L1', 'the list full (64) and more announced: the daemon says that more televisions were announced than are listed (continuation 3, '
         'settled 4; the command line prints what the device data carries), while the list is full', (True,), (said_full,), start,
         json.dumps({'listed at each look': seen, 'stderr at the end': err.strip()[:200]}))
-    # L2 (finding Q): the flooded renderers say goodbye, the list has room again, and the line goes
+    # L2: the flooded renderers say goodbye, the list has room again, and the line goes
     start = now()
     ctl('flood-bye')
     time.sleep(4)
@@ -1064,7 +1063,7 @@ def late_rows():
         'Software TV did not answer after a goodbye for it was received on the network. The Throw to it has ended.'),
         (st3.get('state'), st3.get('detail', '')), start, st3.get('detail', ''))
     stop(RENDERER_ID)
-    # B4 (finding C): a thousand goodbyes for a set at once, from its own address, while a Throw to it runs: one
+    # B4: a thousand goodbyes for a set at once, from its own address, while a Throw to it runs: one
     # question at a time, the rest counted; the log stays within its per-kind budget; the Throw goes on
     start = now()
     key = 'bye-flood'
@@ -1087,7 +1086,7 @@ def late_rows():
         'kinds: heard and answered; the end of the budget said when the heard kind reached it), and the Throw goes on', ('throwing', True, True, True),
         (st4.get('state'), len(asked) <= 100, lines <= 2 * 257, heard < 256 or 'further refusals of this kind are not logged: "heldbye"' in dl4), start,
         json.dumps({'GetTransportInfo in 8 s': len(asked), 'log lines': lines, 'heard lines': heard, 'state': st4.get('state'), 'detail': st4.get('detail')}))
-    # B5 (finding D): a goodbye while the Throw is being made, before its stream starts: confirmed the same way. The
+    # B5: a goodbye while the Throw is being made, before its stream starts: confirmed the same way. The
     # window is about a tenth of a second (the Throw's start to its stream server's), so the goodbye is sent as soon as the daemon
     # logs the start, and the row reads the order from the clocks: the fixture's send time against the stream server's start
     start = now()
@@ -1897,7 +1896,7 @@ def server_rows():
 
 
 def entities_row():
-    """E10 (finding 14): nested internal entities (nine levels of ten, 10^9 copies of "ha") in a description's
+    """E10: nested internal entities (nine levels of ten, 10^9 copies of "ha") in a description's
     friendlyName and in GetProtocolInfo's Sink: what libxml2 and GUPnP do, and that the daemon stays bounded and answers."""
     start = now()
     devs, err, took = listing()
@@ -1911,7 +1910,7 @@ def entities_row():
     with open(os.path.join(ROWS_DIR, 'E10-facts.json'), 'w') as f:
         json.dump(facts, f, indent=1)
     # judged by what an expansion would inflate (a name, a Sink), by the list's answer, and by the daemon's memory at its highest
-    # against a ceiling that fits the encoder (finding I): the libraries of a software encoder leave the daemon
+    # against a ceiling that fits the encoder: the libraries of a software encoder leave the daemon
     # near 210 MiB at its highest, NVENC's CUDA near 690 MiB, measured in round three's runs; the expansion would be 2 GB
     ceiling = 1024 * 1024 if ENCODER.endswith('nvenc') else 384 * 1024
     facts['ceiling KiB'] = ceiling

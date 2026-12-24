@@ -1,7 +1,7 @@
 #!/bin/bash
 # The real-driver camera rig: boot the guest in a container (the caller's user, /dev/kvm only, no network, 4 CPUs),
 # the root image read only with a throwaway overlay per boot; this rig's scripts folder shared as the kit, the run's folder
-# read-write, and each package set read only. Adapted from the guest-run.sh.
+# read-write, and each package set read only. Adapted from the network-folder-mount test's guest-run.sh.
 # usage: guest-run.sh start | stop | wait [SECONDS]
 # Environment: DOCKER_HOST, GUEST (guest-build.sh's output folder), RUN (the run's folder: set.list, cmd/, console.log),
 # PREFIX (default cm682b-), IMAGE (default PREFIXtools:forky), IDS (the file that gets the container's full id),

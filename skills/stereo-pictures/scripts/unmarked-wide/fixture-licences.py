@@ -8,7 +8,7 @@
 # copyright file, ATTRIBUTIONS.md of Sparky-OS/sparky-stereo-os for Robbie Sproule's photographs, and the README of that
 # repository for the edition's documents (the guide drawings): "The documents are licensed under the Creative Commons
 # Attribution 4.0 International licence (CC BY 4.0): share and adapt them, giving credit to Sparky Stereo OS."
-# Lane 473y's scene with photographs as plain textures (473y-34) has no recorded source for those photographs, so it is
+# The scene with photographs as plain textures (473y-34) has no recorded source for those photographs, so it is
 # not a fixture; the full-size sets keep it for the probes.
 import os
 import sys

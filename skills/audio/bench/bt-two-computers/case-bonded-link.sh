@@ -1,6 +1,6 @@
 #!/bin/bash
 # case-bonded-link.sh RUNDIR ROOT_IMG AIR_DIR [person]: what happens when a link comes up between two computers that are
-# already paired (the third fault): the two are paired first (without "person": the request that appears on its own,
+# already paired: the two are paired first (without "person": the request that appears on its own,
 # accepted by the stand-ins as in case-accept.sh; with "person": A's person pairs in KDE Connect with
 # kdeconnect-cli --pair-bluetooth, both people confirm the Bluetooth PIN and B's person accepts KDE Connect's request), the
 # link is dropped, then kdeconnectd starts again on A as at a new login (after-login, 90 s later); if nothing came back by

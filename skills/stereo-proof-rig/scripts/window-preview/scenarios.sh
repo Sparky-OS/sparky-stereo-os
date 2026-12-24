@@ -120,7 +120,7 @@ sc_memfd() {
 	away; sleep 1
 }
 
-# Settled 4 and step 6: one hover while the read-back fails (WP_READBACK_FAIL) or with no DMA-BUF (WP_NO_DMABUF)
+# One hover while the read-back fails (WP_READBACK_FAIL) or with no DMA-BUF (WP_NO_DMABUF)
 sc_once() {
 	hover 0 0; sleep 3; cap once 0; wlc once-shown
 	away; sleep 1.5; wlc once-closed
@@ -323,7 +323,7 @@ sc_krdp() {
 	done
 }
 
-# Settled 9, the list turned: the group's tooltip shown, then its list moved by each input a person has (a tilted wheel
+# The list turned: the group's tooltip shown, then its list moved by each input a person has (a tilted wheel
 # or a touchpad, a mouse drag, a touch swipe), each followed by a capture and the layers' places from the log
 layers_now() { grep -o 'the layer at QRect([^)]*)' "$OUT/plasmashell.log" | tail -${1:-8} | sed 's/the layer at //' | tr '\n' ' '; }
 sc_groupscroll() {

@@ -173,7 +173,7 @@ row_before_upgrade() {
 	row red-reproduced-0.1.2-two-problems $? "apply: $(echo "$out" | tr '\n' '|'); problems: [$p]"
 	sparky-stereo-problems list | head -8 >"$RUN/problems-0.1.2.txt"
 	echo "$idT $idI" >"$RUN/imac-ids"
-	# as run on the A10 laptop: automatic white balance off, the temperature 3000, automatic on again; then a
+	# as run on the A10 laptop on 2026-11-26: automatic white balance off, the temperature 3000, automatic on again; then a
 	# reset (sharpness to the clamped default 100). The store holds the person's 3000, and the next plug-in refuses it with a problem.
 	replug 31 cam-a10 "EasyCamera"
 	CLI control cam-a10 white_balance_automatic 0

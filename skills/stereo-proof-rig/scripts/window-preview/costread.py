@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-"""costread.py ROWDIR...: settled 6's table from sc_cost: processor load in percent of one processor, the buffers a second
+"""costread.py ROWDIR...: the cost table from sc_cost: processor load in percent of one processor, the buffers a second
 each surface of plasmashell and of the test window was given, and the layer's buffers."""
 import os, re, sys
 def attaches(row, label):

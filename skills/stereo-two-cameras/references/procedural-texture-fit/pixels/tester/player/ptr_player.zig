@@ -25,7 +25,7 @@ const quad = @import("ops/quad.zig");
 const grid = @import("ops/grid.zig");
 const stack = @import("ops/stack.zig");
 
-// the order of the modern.zig: Scatter is 6 (its second input is a seed of its own size), Quad 9, Grid 10, Stack 11
+// the order of modern.zig: Scatter is 6 (its second input is a seed of its own size), Quad 9, Grid 10, Stack 11
 const list = .{ noise, cells, tiles, ramp, layer, shade, scatter, wear, tint, quad, grid, stack };
 const K_SCATTER = 6;
 const K_QUAD = 9;
@@ -196,7 +196,7 @@ fn parseScript(text: []const u8, g: *Graph) Fail!void {
     if (!have_out) return fail("no out line", .{});
 }
 
-/// Draw modern operator k on the canvas c.cv (the modern.apply, on our own pictures)
+/// Draw modern operator k on the canvas c.cv (modern.apply, on our own pictures)
 fn apply(k: usize, w: []const u32, inp: []const Bm) Fail!Bm {
     var pins: [MAXIN]c.Pix = undefined;
     for (inp, 0..) |p, i| {

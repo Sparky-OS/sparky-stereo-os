@@ -170,6 +170,19 @@ A source that moves to a new **upstream** version is not this case: read [studyi
   - Cause: Debian replaced three `update-initramfs -u -k all` calls with the `update-initramfs` trigger, which runs once at the end.
   - Check: the trigger makes the images `update_initramfs` in `/etc/initramfs-tools/update-initramfs.conf` asks for; the edition's file says `all`, so every kernel's image is still made.
 
+### Running the tests our patches add, against the packages that ship
+
+A test that needs a display, a compositor or a GPU does not run in the package build, so it runs afterwards in a container that installs the new packages and builds only the test.
+
+- **A Qt test alone:** unpack the patched source, and configure one folder of `tests/auto` as a project of its own (`find_package(Qt6 COMPONENTS BuildInternals ...)`); its `CMakeLists.txt` has the branch for that.
+- **"The imported target ... references the file ... but this file does not exist"** (`QmlTypeRegistrarPrivate_resources_1`, `QmlLSPrivate`):
+  - Cause: Debian lists some object files and static libraries under `debian/not-installed`, while Qt's exported targets still name them.
+  - Fix: an empty object or archive at each missing path of `/usr/lib/*/cmake`. No test links them, and CMake only asks that they exist.
+- **A test that links a plugin's static part** (`Qt::FFmpegMediaPluginImplPrivate`) cannot be built alone: configure the whole source with `-DQT_BUILD_TESTS=ON -DQT_BUILD_TESTS_BY_DEFAULT=OFF` and build that test's target.
+- **Read the skipped rows before the green counts.** Our Qt Quick test passed with two rows run and six skipped. Its rows ask for three settings: the software renderer, and two views (`QTEST_STEREO_TWO_VIEWS=1`) on Stereo KWin with either render loop. In a container, copy `kwin_wayland` out of `/usr/bin` first, since the installed file's capability stops it, and start it with `KWIN_VIRTUAL_STEREO_MODES=1 --virtual`.
+- **A red row is run on the published packages before it is anyone's fault,** with the same container and the same settings. Where the two builds fail different rows, repeat the test five times on each: Qt's repaint manager test fails one to three of the same three rows in every run on a virtual compositor, on both builds.
+- **A test Debian brought in with a security patch** may use helpers of a newer Qt and not compile. It is Debian's, not ours; say so and leave it.
+
 ## A rebuilt package moved to a new upstream release
 
 Learned on Xwayland 24.1.13 to 24.1.15 (ORDER 562, November 2026).

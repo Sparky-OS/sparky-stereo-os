@@ -3,10 +3,9 @@
 # new (a new account, the second output added live, then a new activity), image-own on a 3D and on a 2D output (an
 # account set on Plasma's Image with a picture of its own, moved at its login where the look moves it, then the second
 # output), slideshow (an account the person set to Slideshow, then the second output); then internet (in one login, the look's
-# check of a new account's web and torrent defaults beside these
-# desktops). The homes of
-# image-own and slideshow are the prep rows of rows-step4.sh (PREP). Stereo Variety quiet. One fresh container per row on the
-# AMD card's render node, bounded at 60 s; OUT/rows.tsv: exit code, UTC start and end.
+# check of a new account's web and torrent defaults beside these desktops). The homes of image-own and slideshow are the prep
+# rows of rows-step4.sh (PREP). Stereo Variety quiet. One fresh container per row on the AMD card's render node, bounded at
+# 60 s; OUT/rows.tsv: exit code, UTC start and end.
 set -uo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd); OUT=$(mkdir -p "$1" && cd "$1" && pwd); shift
 NODE=${NODE:-/dev/dri/renderD128}

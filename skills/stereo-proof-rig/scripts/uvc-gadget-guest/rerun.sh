@@ -5,12 +5,10 @@
 # geo-published geo-c10 geo-c11 geo-c12 catch-c10 (the default, in that order; about an hour and a half),
 # for c11: refuse-published refuse-c11 count-published-A count-c10-A count-c11-A count-published-B count-c10-B
 # count-c11-B count-published-C count-c10-C count-c11-C count-published-D count-c10-D count-c11-D c11-oneprocessor (about
-# two and a half hours), for c10: published c8-streamoff
-# c10-stall-red c10 c10-stall c10-closewatch c10-oneprocessor, and the earlier sets' boots: c9
-# c9-closewatch smoke staged staged-closewatch c8
-# c8-closewatch stage-c2 closewatch-c2 held probe-a passlog next closewatch-next probe-b (the staged and c8 boots install
-# the earlier stages over r1208a's own set: run them with TREE=/var/lib/sparky-lanes/sparky-repo-r1208a and an OUT of
-# their own, since the guest is built from TREE).
+# two and a half hours), for c10: published c8-streamoff c10-stall-red c10 c10-stall c10-closewatch c10-oneprocessor, and
+# the earlier sets' boots: c9 c9-closewatch smoke staged staged-closewatch c8 c8-closewatch stage-c2 closewatch-c2 held
+# probe-a passlog next closewatch-next probe-b (the staged and c8 boots install the earlier stages over r1208a's own set:
+# run them with TREE=/var/lib/sparky-lanes/sparky-repo-r1208a and an OUT of their own, since the guest is built from TREE).
 #   c12 (the crash of Kamoso's camera thread at the effect step; the guest from TREE, r1212a): mem-SET,
 #     rows/memptrhold.sh (a frame held downstream in the streaming thread while the pipeline goes to PAUSED, then read in
 #     place, ten cycles at four processors): published (DmaBuf buffers, green), c10 and c11 (MemPtr buffers, red: the held

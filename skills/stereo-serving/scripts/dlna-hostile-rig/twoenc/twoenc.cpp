@@ -167,7 +167,7 @@ int main(int argc, char **argv)
             }
         });
         encoded->start();
-        // TWOENC_RESIZE_AT=S and TWOENC_RESIZE_TO=WxH (finding 6): S seconds in, another size is asked of the
+        // TWOENC_RESIZE_AT=S and TWOENC_RESIZE_TO=WxH: S seconds in, another size is asked of the
         // compositor, as KRdp asks when its client's window is resized (setRequestedSize, upstream 2706ba68)
         if (qEnvironmentVariableIsSet("TWOENC_RESIZE_AT")) {
             const int at = qEnvironmentVariableIntValue("TWOENC_RESIZE_AT");

@@ -1717,7 +1717,7 @@ def reader_rows():
         (st.get('state'), st.get('detail'), bool(held) and held[-1] <= bound, grew is not None and grew < 16 * 1024,
          took is not None and 7.5 <= took <= 12), start,
         json.dumps({'held bytes (last Throw)': held[-1] if held else None, 'grew KiB': grew, 'full to end s': took}))
-    # P3: a slow but honest set: twice it takes nothing for 6 s, saying TRANSITIONING, then reads again (finding B)
+    # P3: a slow but honest set: twice it takes nothing for 6 s, saying TRANSITIONING, then reads again
     start = now()
     key = 'slow-reads'
     name = f'Virtual-{ID[key]}'
@@ -1738,7 +1738,7 @@ def reader_rows():
                                          st.get('state')), start,
         json.dumps({'stalls': len(stalls), 'went on live': dl.count('"Fixture slow-reads" took what it held'), 'state': st.get('state'),
                     'detail': st.get('detail')}))
-    # P4: the 192-byte form paused and played again: its arrival time stamps go on from where they stopped (finding H)
+    # P4: the 192-byte form paused and played again: its arrival time stamps go on from where they stopped
     start = now()
     key = 'pausing-tts'
     name = f'Virtual-{ID[key]}'
@@ -1843,7 +1843,7 @@ def replacement_row():
 
 def server_rows():
     bound = 4 * 1024 * 1024
-    # A1: a set that opens many connections and reads none (finding A)
+    # A1: a set that opens many connections and reads none
     start = now()
     key = 'many-conns'
     name = f'Virtual-{ID[key]}'

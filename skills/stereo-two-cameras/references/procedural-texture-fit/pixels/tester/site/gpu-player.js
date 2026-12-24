@@ -2,8 +2,7 @@
 // (src/web/app.js: every modern operator by its WGSL twin, Quad, Grid and Stack), changed in one way: every operator
 // is its own submission, so a heavy procedure is drawn in bounded pieces (a tile of the picture, one operator, one
 // pass), and every submission is timed and counted for the texture it belongs to (one WebGPU job over 2 s is cut by amdgpu's
-// watchdog on old
-// GPUs). Our code, BSD 2-clause.
+// watchdog on old GPUs). Our code, BSD 2-clause.
 
 const f32 = Math.fround;
 const bitsToF = (w) => { const b = new DataView(new ArrayBuffer(4)); b.setUint32(0, w >>> 0, true); return b.getFloat32(0, true); };

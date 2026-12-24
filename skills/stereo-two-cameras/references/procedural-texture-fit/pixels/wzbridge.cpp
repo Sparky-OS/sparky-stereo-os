@@ -30,8 +30,7 @@ extern "C" void wzb_fail(const char *what, int line)
   if (g_jb_on) longjmp(g_jb, 1);   // the fitter tries values no artist typed: a failed check refuses the candidate
 #else
   // WebAssembly without the exception extension has no longjmp: the drawing path says the check and stops (found
-  // while building Stereo
-  // Werkkzeug); the fitter, which needs the refusal, runs natively
+  // while building Stereo Werkkzeug); the fitter, which needs the refusal, runs natively
   fprintf(stderr, "%s\n", g_fail);
 #endif
   __builtin_trap();

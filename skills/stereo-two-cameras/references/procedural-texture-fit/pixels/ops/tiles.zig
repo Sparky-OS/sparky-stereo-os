@@ -22,9 +22,9 @@
 //! tile of a small central square and four trapezoids around it, the long side at the tile's border, the short side
 //! at the square; square inserts over the corners where four tiles meet, as the inserts layout draws them).
 //! Version 4 (stage m2e, for the floor tiles, whose one-pixel joint was stair-stepped and of uneven
-//! width): the edge between a joint and a piece filtered over the
-//! pixel it falls in (the rise starts half a pixel outside the piece and takes at least one pixel), so a joint of one
-//! or two pixels is drawn as an even line at any angle; the words are version 3's.
+//! width): the edge between a joint and a piece filtered over the pixel it falls in (the rise starts half a pixel outside
+//! the piece and takes at least one pixel), so a joint of one or two pixels is drawn as an even line at any angle; the words
+//! are version 3's.
 //! Output: red, green and blue: 0 in the joints, the piece's shade (between the floor value and 0.85) inside, rising
 //! across the bevel; inserts (octagons and inserts layouts) at 1, above every piece, so a Layer can take them apart. Alpha: the height, 0 in the joint, 1 on
 //! a piece's face.

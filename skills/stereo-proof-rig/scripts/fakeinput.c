@@ -4,39 +4,32 @@
  * KWIN_WAYLAND_NO_PERMISSION_CHECKS=1 to take it without asking).  Each argument is one step:
  *   k:29+35     press the evdev keys in order, then release them in reverse (here Ctrl+H)
  *   m:X,Y       move the pointer to X,Y (absolute, logical pixels)
- *   mr:DX,DY    move the pointer by DX,DY, as a mouse does (relative motion: what aims a compositor's own pointer device, such as Plasma
- *   Stereo VR Home's laser, which takes the mouse's motion and not its
- * place)
+ *   mr:DX,DY    move the pointer by DX,DY, as a mouse does (relative motion: what aims a compositor's own pointer
+ *               device, such as Plasma Stereo VR Home's laser, which takes the mouse's motion and not its place)
  *   b:272       press and release a pointer button (272 = BTN_LEFT)
  *   s:MS        wait MS milliseconds
  *   d:272       a double click: press, release, 90 ms, press, release (272 = BTN_LEFT)
- *   t:X,Y       a tap of one finger on a touch screen at X,Y (logical pixels): down, 80 ms, up (KWin shows its on-screen keyboard only
- *   when the last input came from a touch screen or a
- * pen)
- *   h:X,Y       a long touch: one finger down at X,Y for 1200 ms, then up (longer than Qt's long press, 800 ms by default: a task
- *   manager button's
- * menu)
+ *   t:X,Y       a tap of one finger on a touch screen at X,Y (logical pixels): down, 80 ms, up (KWin shows
+ *               its on-screen keyboard only when the last input came from a touch screen or a pen)
+ *   h:X,Y       a long touch: one finger down at X,Y for 1200 ms, then up (longer than Qt's long press, 800 ms by
+ *               default: a task manager button's menu)
  *   p:272       press a pointer button and leave it down; r:272 releases it (a drag: p:, m: steps, r:)
  *   kp:29       press a key and leave it down; kr:29 releases it (a click with Ctrl held: kp:29 b:272 kr:29)
- *   w:VALUE     turn the wheel: one vertical axis event of VALUE (15 is one notch down, -15 one notch up, as a mouse wheel sends,
- *   FreeCAD's
- * zoom)
- *   hw:VALUE    one horizontal axis event of VALUE (15 to the right, -15 to the left, as a tilted wheel or a touchpad sends, a
- *   horizontal
- * list)
- *   td:X,Y      one finger down at X,Y and left down; tm:X,Y moves it; tu lifts it (a long press that slides to a key's alternative:
- *   td:, s:, tm:,
- * tu)
+ *   w:VALUE     turn the wheel: one vertical axis event of VALUE (15 is one notch down, -15 one notch up, as a
+ *               mouse wheel sends: FreeCAD's zoom)
+ *   hw:VALUE    one horizontal axis event of VALUE (15 to the right, -15 to the left, as a tilted wheel or a
+ *               touchpad sends: a horizontal list)
+ *   td:X,Y      one finger down at X,Y and left down; tm:X,Y moves it; tu lifts it (a long press that slides to a
+ *               key's alternative: td:, s:, tm:, tu)
  *   sw:X1,Y1,X2,Y2,MS  a swipe: down at X1,Y1, twenty moves to X2,Y2 over MS milliseconds, up (a list scrolled by
- * touch)
+ *               touch)
  * fakeinput --serve IN ACK: stay connected (KWin's fake input device, and with it the seat's pointer, lives only
- * while the client is connected) and run each line read from IN as steps, writing "ok" to ACK after each line, or
- * "error" when a step is malformed (a line that was one comma-joined token used to run only its first step and answer ok; a step is now
- * read whole or refused, and the lines stop at the first refused
- * step).
+ * while the client is connected) and run each line read from IN as steps, writing "ok" to ACK after each line, or "error"
+ * when a step is malformed (a line that was one comma-joined token used to run only its first step and answer ok; a step is
+ * now read whole or refused, and the lines stop at the first refused step).
  * Steps are separated by white space; a comma belongs to a step (m:X,Y) and never separates steps.
  * Each step is printed with its CLOCK_MONOTONIC time in milliseconds (the clock of the probe).
- * First written for a player's eye swap proof; the d: step and the times.
+ * First written for a player's eye swap proof; the d: step (a double click) and the printed times came later.
  * Build: wayland-scanner client-header/private-code fake-input.xml, then cc fakeinput.c fake-input-protocol.c -lwayland-client -lm
  * (-lm: wayland-util.h's inline wl_fixed_from_double calls round() in libwayland 1.26)
  */

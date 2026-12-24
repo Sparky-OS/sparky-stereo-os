@@ -488,9 +488,8 @@ fn readStructure(g: *P.Graph, pic: *const Pic, rd: *const P.Reading, opt: MOpt) 
         note("structure: refused, no layout's cell agrees with the picture's by 0.25 or more (best {d:.3})\n", .{best_key});
         return out;
     }
-    // stage m2d: framed
-    // tiles,
-    // tried where the inserts layout won, both laid as a map of their parts (inserts dark, joints darker than faces)
+    // stage m2d: framed tiles, tried where the inserts layout won, both laid as a map of their parts (inserts dark,
+    // joints darker than faces)
     var x3 = V3{};
     var layout_v: u32 = best.layout;
     if (best.layout == 8) {
@@ -1203,10 +1202,9 @@ pub fn run(path: [*:0]const u8, prefix: []const u8, opt: MOpt) void {
     P.writeFile(std.fmt.bufPrint(&name, "{s}.log", .{prefix}) catch unreachable, logbuf.items);
 }
 
-/// How soft the dark marks' edges are and how far they stand out (stage
-/// m2d): the darkest fifth's border pixels' mean slope over the
-/// darkest fifth's difference from the rest (a sharp edge is steep for its contrast, a blurred one gentle), and that
-/// difference over the rest's spread.
+/// How soft the dark marks' edges are and how far they stand out (stage m2d): the darkest fifth's border pixels'
+/// mean slope over the darkest fifth's difference from the rest (a sharp edge is steep for its contrast, a blurred
+/// one gentle), and that difference over the rest's spread.
 pub fn markEdge(t: []const f32, n: usize) [2]f32 {
     const q = R.quantile(t, 0.2);
     var md: f64 = 0;
@@ -1680,10 +1678,10 @@ fn jointsAtFull(g: *P.Graph, st: *Struct, path: [*:0]const u8, try_framed: bool,
     }
 }
 
-/// stage m2e (on=hue): the picture's
-/// coloured pixels told apart by their hue (HSV's, on the colours blurred over three pixels), the main hue their
-/// mean; those more than 15 degrees warmer or cooler than it, each where it covers half a percent of the picture or more (spots count), laid as patches of their own colours (Noise mask at the patches' size and edge,
-/// a Ramp at the field's ranks from those pixels' colours), the warmer first. Every number said.
+/// stage m2e (on=hue): the picture's coloured pixels told apart by their hue (HSV's, on the colours blurred over three
+/// pixels), the main hue their mean; those more than 15 degrees warmer or cooler than it, each where it covers half a
+/// percent of the picture or more (spots count), laid as patches of their own colours (Noise mask at the patches' size and
+/// edge, a Ramp at the field's ranks from those pixels' colours), the warmer first. Every number said.
 fn hueGroups(g: *P.Graph, pic: *const Pic, nb: Built, colour_in: usize, rungs: *std.ArrayList(Rung)) usize {
     const n = pic.n;
     const hue_blur: usize = 12;
@@ -1787,10 +1785,9 @@ fn hueGroups(g: *P.Graph, pic: *const Pic, nb: Built, colour_in: usize, rungs: *
     return colour;
 }
 
-/// stage m2e (on=bevel,
-/// on=shadow): the pieces'
-/// bevel widened to the width whose slopes the picture's light agrees with best, the light read on it (laid even under
-/// the reading's threshold, said, since the eye asked), then Shade (bevel) or Shade with its cast shadow (shadow)
+/// stage m2e (on=bevel, on=shadow): the pieces' bevel widened to the width whose slopes the picture's light agrees with
+/// best, the light read on it (laid even under the reading's threshold, said, since the eye asked), then Shade (bevel)
+/// or Shade with its cast shadow (shadow)
 fn bevelAndLight(g: *P.Graph, pic: *const Pic, st: *Struct, colour_in: usize, shadow: bool, rungs: *std.ArrayList(Rung)) usize {
     const n = pic.n;
     const ti = st.tiles;
@@ -1858,9 +1855,8 @@ fn bevelAndLight(g: *P.Graph, pic: *const Pic, st: *Struct, colour_in: usize, sh
     return c;
 }
 
-/// stage m2e (on=shadow): the light laid with its
-/// cast shadow (Shade version 2), the shadow's length and strength those whose drawing agrees best with the
-/// picture's own detail (the grey less its blur over eight pixels, at 512)
+/// stage m2e (on=shadow): the light laid with its cast shadow (Shade version 2), the shadow's length and strength
+/// those whose drawing agrees best with the picture's own detail (the grey less its blur over eight pixels, at 512)
 fn castShadow(g: *P.Graph, pic: *const Pic, colour: usize, relief: usize, lx: f32, ly: f32, depth: f32) usize {
     const n = pic.n;
     const pb = R.blur(pic.t, n, 8);

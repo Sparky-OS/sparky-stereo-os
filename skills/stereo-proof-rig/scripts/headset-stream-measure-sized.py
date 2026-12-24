@@ -67,14 +67,13 @@ def area(n_out, n_in):
             i += 1
     return m
 def shrink(src, sw, sh):
-    # KWin's shrink into the stream's canvas: area integration since KWin +stereo3d75 (a still photograph at 640x360 counts 0
-    # % against this reference on
-    # +75)
+    # KWin's shrink into the stream's canvas: area integration since KWin +stereo3d75 (a still photograph at 640x360 counts
+    # 0 % against this reference on +75)
     if not a.single_sample:
         return (area(sh, src.shape[0]) @ src @ area(sw, src.shape[1]).T).astype(np.float32)
     # +73 and +74: one bilinear sample at each output pixel's centre (GL_LINEAR): at a half the 2x2 mean, at a third the
-    # middle pixel of each 3x3 (an area mean there counted 62.7 % of a still photograph's blocks, this sample 0
-    # %)
+    # middle pixel of each 3x3 (an area mean there counted 62.7 % of a still photograph's blocks, this sample
+    # 0 %)
     h, w = src.shape
     def taps(n_out, n_in):
         x = (np.arange(n_out) + 0.5) * n_in / n_out - 0.5

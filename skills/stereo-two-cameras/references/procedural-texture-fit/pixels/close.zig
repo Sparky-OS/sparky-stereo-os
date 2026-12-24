@@ -712,10 +712,8 @@ fn structLayers(cx: *Ctx, C: *const View, H: *const View) void {
         var d1_0: f32 = 0;
         var b0 = [3]f32{ 0, 0, 0 };
         // stage m2d: finer grain cells too (a grain of 256 cells across adds its detail at 8 to 12 pixels, where the
-        // picture's faces are already
-        // matched)
-        // stage m2e: on=finegrain tries only
-        // the finest grains, of 1024 and 2048 cells across the picture (one or two pixels at 2048)
+        // picture's faces are already matched) stage m2e: on=finegrain tries only the finest grains, of 1024 and
+        // 2048 cells across the picture (one or two pixels at 2048)
         const fine = refused(cx.on, "finegrain");
         if (fine) note("grain: the finest grains only, asked for by eye (on=finegrain): 1024 and 2048 cells\n", .{});
         const gcs = if (fine) [_]f64{ 1024, 2048, 2048 } else if (cx.grain_cap) [_]f64{ 256, 512, 1024 } else [_]f64{ 256, 256, 256 };
@@ -743,8 +741,8 @@ fn structLayers(cx: *Ctx, C: *const View, H: *const View) void {
                     first = false;
                 }
                 const dist = @log((d1 + 1e-4) / (p1 + 1e-4)) * @log((d1 + 1e-4) / (p1 + 1e-4)) + @log((d3 + 1e-4) / (p3 + 1e-4)) * @log((d3 + 1e-4) / (p3 + 1e-4)) + @log((d12 + 1e-4) / (p12 + 1e-4)) * @log((d12 + 1e-4) / (p12 + 1e-4));
-                // stage m2d: the grain may not raise a band of the
-                // drawn faces above the picture's (or above the faces without grain, where they are above it already)
+                // stage m2d: the grain may not raise a band of the drawn faces above the picture's (or above the
+                // faces without grain, where they are above it already)
                 const over = cx.grain_cap and (d1 > @max(p1, 1.02 * b0[0]) or d3 > @max(p3, 1.02 * b0[1]) or d12 > @max(p12, 1.02 * b0[2]));
                 note("  grain {d:.2} of {d} cells, stain {d:.2}: the faces' detail {d:.4} {d:.4} {d:.4} (the picture's {d:.4} {d:.4} {d:.4}){s}\n", .{ gr, @as(i32, @intFromFloat(gc)), sn, d1, d3, d12, p1, p3, p12, if (over) ": raises a band above the picture's, not taken" else "" });
                 if (!over and dist < best_d) {

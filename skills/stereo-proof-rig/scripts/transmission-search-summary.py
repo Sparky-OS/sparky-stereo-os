@@ -8,10 +8,9 @@ numbers, pictures encoded and shown, dropped, held), where it settled and when; 
 (receiver-frames.log: take, left number, right number, nanoseconds since boot, the same clock) the pictures taken a
 second after the settle (from 1 s after it to the row's end) and before; the sizes the receiver says it got; the
 calibration's line shown and hidden; check.py's rate, latency and load; ROW_DIR.load beside the row folder when the row script wrote the station's load there.
-`calibration` gives
-the calibration's seconds (from its "calibrating" line to the settle) and the pictures
-the receiver took a second during it, whether the moving picture reached the phone while the search measured; the
-drains before each new size and the windows that ended at once are in `events` and the window's `endedAtOnce`."""
+`calibration` gives the calibration's seconds (from its "calibrating" line to the settle) and the pictures the receiver took
+a second during it, whether the moving picture reached the phone while the search measured; the drains before each new size
+and the windows that ended at once are in `events` and the window's `endedAtOnce`."""
 import json, os, re, sys
 
 stamp = re.compile(r'^\[\s*(\d+\.\d+)\]')

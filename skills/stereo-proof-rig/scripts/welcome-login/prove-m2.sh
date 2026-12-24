@@ -145,8 +145,8 @@ print('menu' if new or any(w['active'] and w['cls'] in ('plasmashell', 'org.kde.
 		row m3 task-click-$click "task bar, a mouse click on an inactive window's button: the active window ($click)" "org.kde.dolphin" "$(active $T/tm-click.json)" "$T/tm-click.png"
 		note m3 task-hold-$click "task bar, a long touch on an inactive window's button ($click)" "$(menu $T/tm-click.json $T/tm-hold.json)" "$T/tm-hold.png"
 	done
-	# the touch page as shipped: shown where the hardware layer says a touch
-	# screen of the computer's own is there, not where it says none, and not on the rig's own machine (no touch screen)
+	# the touch page as shipped: shown where the hardware layer says a touch screen of the computer's own is there, not where
+	# it says none, and not on the rig's own machine (no touch screen)
 	for found in true false shipped; do
 		if [ $found = shipped ]; then ov=; else ov=SPARKY_STEREO_HAS_TABLET_MODE=/bin/$found; fi
 		run m3-cond-$found kw63-rig:candidate QUIET_FIRST_RUN=1 LOGINS=1 WAIT=10 AFTER=4 $ov APP_WAIT=14 \
@@ -239,10 +239,9 @@ if [[ " $STEPS " == *" m8 "* ]]; then
 fi
 
 if [[ " $STEPS " == *" m9 "* ]]; then
-	# M9: the three pages of 2026-11-25: a real click on
-	# each button, Variety's on a new account (its first start) and on one that started it before; the depth page's drawing
-	# at the rig's limits (KWin's 10 sunk, 4 popped), the keys page flat; the wallpaper page's condition; the pages in four
-	# languages
+	# M9: the three pages of 2026-11-25: a real click on each button, Variety's on a new account (its first start) and on one
+	# that started it before; the depth page's drawing at the rig's limits (KWin's 10 sunk, 4 popped), the keys page flat;
+	# the wallpaper page's condition; the pages in four languages
 	DP=02-Your3DDepth.qml; WP=03-ChangingWallpaper.qml; KP=04-WindowsKeysAndSessions.qml
 	for ran in 0 1; do
 		run m9-clicks-ran$ran kw63-rig:candidate QUIET_FIRST_RUN=1 LOGINS=1 WAIT=10 AFTER=4 USER_SETUP=/lane/m9-setup.sh VARIETY_RAN=$ran \

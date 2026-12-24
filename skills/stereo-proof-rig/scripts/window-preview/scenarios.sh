@@ -340,7 +340,7 @@ sc_groupscroll() {
 	away; sleep 1.5; wlc groupscroll-closed
 }
 
-# ---- further rows ----
+# ---- failures, turned lists and moved windows ----
 
 flatlog() { log "$1: $(grep -h "shows its pair\|shown as its left view\|connection failed\|connection is made" "$OUT/plasmashell.log" | tail -n "${2:-1}" | sed 's/^kpipewire_logging: PipeWireSourceItem: //; s/PipeWireThumbnail_QMLTYPE_[0-9]*([^)]*)//' | cut -c1-260 | tr '\n' '|')"; }
 

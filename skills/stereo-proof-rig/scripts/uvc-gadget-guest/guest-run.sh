@@ -10,8 +10,7 @@
 # KERNEL_EXTRA (more of the guest kernel's command line, for example slub_debug=FZPU kfence.sample_interval=5).
 # GUEST_SMP (virtual processors, default 4; 1 slows the guest, as the proof that the camera's stop does not
 # depend on a program's speed). GUEST_MEM (MiB, default 8192: Kamoso's effects drawer at MJPG 2592x1944 takes 3.5 to 4.2 GiB on the software renderer, and a 6 GiB
-# guest without swap killed
-# it).
+# guest without swap killed it).
 set -euo pipefail
 : "${DOCKER_HOST:?the socket}"
 G=${GUEST:?guest-build.sh output}; RUN=${RUN:?the run folder}; IDS=${IDS:?file for container ids}

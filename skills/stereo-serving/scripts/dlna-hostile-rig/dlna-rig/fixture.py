@@ -107,7 +107,7 @@ DEVICES = {
     'never-fetches': {'sink': ['http-get:*:video/mpeg:DLNA.ORG_PN=AVC_TS_NA_ISO'], 'state': ('TRANSITIONING', 'OK')},
     'closes': {'sink': [AVC_EU], 'fetch': True, 'closes_after': 8},
     'gone': {'sink': ['http-get:*:video/mpeg:DLNA.ORG_PN=AVC_TS_HD_60_AAC_MULT5_ISO'], 'fetch': True, 'first_stop': 701},
-    # further rows
+    # compressed answers, a slow reader, two profiles, a Cast model's name, DTCP only, nested entities
     'gzip-soap': {'sink': [AVC_EU]},  # GetProtocolInfo answered compressed: about 20 KiB on the wire, 20 MiB decoded
     'gzip-desc': {'sink': [AVC_EU]},  # the description compressed: small on the wire, 1 MiB decoded
     'pausing': {'sink': [AVC_EU], 'fetch': True, 'first_stop': 701, 'pausable': True},
@@ -118,7 +118,7 @@ DEVICES = {
     'sink-dtcp': {'sink': ['http-get:*:video/mpeg:DLNA.ORG_PN=DTCP_AVC_TS_HD_NA_ISO', 'http-get:*:video/vnd.dlna.mpeg-tts:DLNA.ORG_PN=DTCP_AVC_TS_HD_NA_T']},
     'entities-desc': {'sink': [AVC_EU]},  # nested internal entities in the description's friendlyName
     'entities-soap': {'sink': [AVC_EU]},  # nested internal entities in GetProtocolInfo's Sink
-    # further rows
+    # many readers at once, early and flooding goodbyes, a set whose entries split the choice
     'slow-reads': {'sink': [AVC_EU], 'fetch': True, 'first_stop': 701, 'slow_reads': True},
     'many-conns': {'sink': [AVC_EU], 'fetch': True, 'first_stop': 701, 'many_conns': True},
     'pausing-tts': {'sink': ['http-get:*:video/vnd.dlna.mpeg-tts:DLNA.ORG_PN=AVC_TS_HD_60_AAC_T'], 'fetch': True, 'first_stop': 701, 'pausable': True},

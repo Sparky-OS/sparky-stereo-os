@@ -1,8 +1,8 @@
-// probe-cost.cpp FILE [BOUND] : one thumbnail, as a file manager's worker
-// makes it, in a fresh process: Picture::loadPair(FILE, BOUNDxBOUND) once (BOUND 256 by default), with the verdict, its source
-// number, the wall time of the call in milliseconds and the process's peak resident memory (getrusage ru_maxrss, in KiB)
-// before and after the call. The peak after the call is the most the call needed on top of what Qt held before it. The
-// layer's own log lines go to stderr with QT_LOGGING_RULES=org.sparky.stereo.picture.debug=true.
+// probe-cost.cpp FILE [BOUND] : one thumbnail, as a file manager's worker makes it, in a fresh process:
+// Picture::loadPair(FILE, BOUNDxBOUND) once (BOUND 256 by default), with the verdict, its source number, the wall time of
+// the call in milliseconds and the process's peak resident memory (getrusage ru_maxrss, in KiB) before and after the call.
+// The peak after the call is the most the call needed on top of what Qt held before it. The layer's own log lines go to
+// stderr with QT_LOGGING_RULES=org.sparky.stereo.picture.debug=true.
 // Build: g++ -O2 -std=c++17 -fPIC probe-cost.cpp -o probe-cost $(pkg-config --cflags --libs Qt6Gui) -I/usr/include/stereo-layer -lstereo-layer
 #include <QElapsedTimer>
 #include <QFileInfo>

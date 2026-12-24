@@ -43,7 +43,9 @@ Written on 2026-12-24 from one correction of about 3,000 files in fifteen reposi
   **Cause:** a comment line that one patch adds is a context line, or a removed line, of a later one.
   **Fix:** leave that line in both; it can change in one comments-only patch at the end of the series at the package's next build.
   A recipe that puts only its new patches on a staged source needs the old text too, so changing both patches is no way out.
+  Filling a paragraph again does the same harm as rewording it: the words stay, the line does not.
   **How found:** a list of added comment lines compared with the context and removed lines of every other patch of the same package.
+  Run it after the last change to any patch, refills included; then apply the series.
 - **Symptom:** a comparison comment loses its range: "rows 40-699" is gone from a picture test.
   **Cause:** the pattern for a queue row also matches a row of a picture, a table or a layout.
   **Fix:** leave out ranges and words such as "below" and "holds" in the pattern, and list every small number the change took out.

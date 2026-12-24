@@ -63,3 +63,31 @@ Written on 2026-12-24 from one correction of about 3,000 files in fifteen reposi
 - **Symptom:** a whole patch counts as failed on a machine set to another language.
   **Cause:** a tool's message was read in the session's language.
   **Fix:** run every tool whose text is read under `LC_ALL=C`.
+- **Symptom:** `script --help` ends in the middle of a sentence, or loses its first lines.
+  **Cause:** many scripts print their own header (`sed -n '2,20p' "$0"`), and Python programs print `__doc__`, so a comment there is text a person reads, cut at line numbers.
+  **Fix:** a header a script prints is a string: it keeps its published bytes and goes on the list for the owner of the next version, with the line that prints it.
+  **How found:** the command that prints was taken out of each changed script and run on the old and on the new file; 24 scripts printed another text, and `bash -n` and the proof without comments had passed every one.
+- **Symptom:** an artist's or a maker's name is gone from beside the thing he made.
+  **Cause:** "his ASCII art (2019)" and "his word (2026-10-02)" have the same shape: a person and a date.
+  **Fix:** ask what stands beside the name. A thing the person made is a credit: write "NAME, YEAR", with the full name as ATTRIBUTIONS.md has it. A decision, a wish, a decision's date or quoted words are a record.
+  **How found:** every removed name that stood within a few words of a year or of a word of making, read one by one in a table with the old text, the new text and the verdict.
+- **Symptom:** a figure has no date: "Measured: 26 of 26".
+  **Cause:** the pass took every ISO date for the date of a decision.
+  **Fix:** the date of a measurement tells the reader which version and which machine state the figure is about; it stays with the figure. Only the date of a decision goes.
+  **How found:** every removed date with "measured", "counted", "run" or a figure within the same sentence.
+- **Symptom:** a page no longer says what a file is for, though every sentence left in it is true.
+  **Cause:** the sentences that explained the thing stood in the same paragraph as the record and left with it; a search for losses that skips every sentence with a record word cannot see them.
+  **Fix:** compare the technical words (paths, options, numbers with units, names of programs) of all that was removed, records included, with the new text; put back, in words of the code, what no longer stands anywhere.
+  **How found:** a second reader, on a README that had lost four sentences about where a settings file lives.
+- **Symptom:** the check says "0 findings", and a reader finds "study item J19", "decided in review", "the project lead asked for it" in ten minutes.
+  **Cause:** a checker knows only the forms it was given, and its author plants only the forms he thought of.
+  **Fix:** the plants come from a second person who has not read the patterns. Each form he finds goes into the check as one planted red and as the nearest innocent wording that must stay green ("settled 3 ms after the swap", "Lane 3 of the PCIe link").
+  **How found:** 20 forms planted by a reader, of which the check found three.
+- **Symptom:** a correct comment is hard to read: lines of one or two words in the middle of a paragraph.
+  **Cause:** a replacement inside one line leaves the old line breaks where they were.
+  **Fix:** fill the paragraph again to the width it had, from the short line to the paragraph's end, words and order unchanged. Stop at a list item, a table, a heading and a sentence that starts its own line; inside a patch keep the number of lines, so the hunk's counts hold.
+  **How found:** every added line shorter than 62 % of its neighbours that the next word would have fitted.
+- **Symptom:** the proof says "equal without comments" for a file in which a tool's own line changed.
+  **Cause:** some comments are instructions: `#DEBHELPER#`, the `### BEGIN INIT INFO` block, `# CONFIG_X is not set`, sudo's `#includedir`, `# nosec`, `# mypy:`, an editor's modeline.
+  **Fix:** the stripper keeps these lines, so a change in one is a change of code; what the proof does not read (a binary file, a file over its size limit) is named, never passed over.
+  **How found:** a reader asked of the proof what it does not see.

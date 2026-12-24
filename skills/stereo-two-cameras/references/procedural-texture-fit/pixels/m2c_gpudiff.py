@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The browser's drawings against the native ones (milestone 2c): per texture and path, the largest difference in
+"""The browser's drawings against the native ones (stage m2c): per texture and path, the largest difference in
 levels of 255, the mean, and the share of pixels that differ at all and by more than 2.
 
 m2c_gpudiff.py NATIVEDIR OUTDIR TAG [NAME ...]  -> a table on stdout (markdown)"""

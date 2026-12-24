@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-"""eyefit-selftest.py ROW [TAG]: proves on a green row that eyefit.py can fail (row 1309, the second reading of continuation 4).
+"""eyefit-selftest.py ROW [TAG]: proves on a green row that eyefit.py can fail (the second reading).
 ROW is a row that eyefit.py passes (a see-through 3D window's preview on a 3D output; TAG defaults to hover-s0-e1).
 Three runs: the row as it is must give VERDICT PASS; a copy whose capture is plain grey must give VERDICT FAIL (the window's
 picture is not there); a copy whose right half is the left half must give VERDICT FAIL (the other eye's picture).

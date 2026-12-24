@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """A found procedure (the fitter's script of hex words) as the typed text an artist reads and
-lane 503's playback module takes: NAME OPERATOR INPUTS VALUES, one operator per line.
+the playback module takes: NAME OPERATOR INPUTS VALUES, one operator per line.
 
 Usage: script2text.py FOUND.script [SIZE-EXPONENT] > FOUND.txt      (default size 9: 512 pixels)
 """
@@ -11,7 +11,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from opkinds import kinds as _kinds
 PACK = dict(PACK)
 for _k, _v in _kinds().items():
-    PACK.setdefault(_k, _v)   # the modern operators of milestone 2b
+    PACK.setdefault(_k, _v)   # the modern operators of stage m2b
 size = int(sys.argv[2]) if len(sys.argv) > 2 else 9
 out = None
 for line in open(sys.argv[1]):

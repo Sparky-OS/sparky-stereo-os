@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""transmission-search-summary.py ROW_DIR...: one JSON line per rig row of KRdp's automatic transmission search (row 1034,
-continuation 16).
+"""transmission-search-summary.py ROW_DIR...: one JSON line per rig row of KRdp's automatic transmission
+search.
 
 From the server's stamped lines (FH_RIG_TIMESTAMPS: seconds since boot) the search's windows (size sent, rate cap,
 numbers, pictures encoded and shown, dropped, held), where it settled and when; from the receiver's takes
 (receiver-frames.log: take, left number, right number, nanoseconds since boot, the same clock) the pictures taken a
 second after the settle (from 1 s after it to the row's end) and before; the sizes the receiver says it got; the
 calibration's line shown and hidden; check.py's rate, latency and load; ROW_DIR.load beside the row folder when the row script wrote the station's load there.
-Continuation 19: `calibration` gives the calibration's seconds (from its "calibrating" line to the settle) and the pictures
+`calibration` gives
+the calibration's seconds (from its "calibrating" line to the settle) and the pictures
 the receiver took a second during it, whether the moving picture reached the phone while the search measured; the
 drains before each new size and the windows that ended at once are in `events` and the window's `endedAtOnce`."""
 import json, os, re, sys

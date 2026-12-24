@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-"""verify.py CASE_DIR MACHINE LANG red|old|green [LANG_DIR]: the rig row's verdict for System Monitor's Overview (row 182).
+"""verify.py CASE_DIR MACHINE LANG red|old|green [LANG_DIR]: the rig row's verdict for System Monitor's Overview.
 Expectations come from the machines read by hand (the recordings' sysfs, nvidia-smi on the station), not from the
 probe's output. red, the published state: KDE's Overview opens with one GPU face for every card together. old, the
 reviewed 0.1.0 build: its start page's title and its thread labels, as measured (the faults this build had). green:

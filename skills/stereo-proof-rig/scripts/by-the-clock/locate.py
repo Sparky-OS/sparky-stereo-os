@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2026 Daniel Ramos (Capitain Jack)
 # SPDX-License-Identifier: GPL-2.0-or-later
-"""locate.py SCREEN TEMPLATE [X0 Y0 X1 Y1]: where an icon is in a screenshot (queue row 602). Plasma's tray orders its entries by
+"""locate.py SCREEN TEMPLATE [X0 Y0 X1 Y1]: where an icon is in a screenshot. Plasma's tray orders its entries by
 their translated names, so an entry's place changes with the language and with the entries around it; the rig finds it
 instead of assuming it. Normalized cross-correlation of grey levels over the region (default: the panel, y 1028 to 1068):
 a dimmed icon (drawn at a lower opacity over the panel) is a linear change of the same picture and matches as well.

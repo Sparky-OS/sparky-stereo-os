@@ -2,7 +2,7 @@
 # bg-overlay.py PAIR.png...: the matrix's three-bg page (make-pages.py) in a full side by side capture: the four corner
 # panels of the orthographic overlay compared pixel for pixel between the eyes (0 differing expected: a 2D item over the
 # scene), and the drawn background's disparity, right minus left in output pixels (the sunk limit expected), by the rig's
-# block matcher (eyes.py) over the canvas with the boxes and the panels left out. One JSON line per capture. Row 1207.
+# block matcher (eyes.py) over the canvas with the boxes and the panels left out. One JSON line per capture.
 import json, os, subprocess, sys
 import numpy as np
 from PIL import Image

@@ -3,7 +3,7 @@
 # allowproxy.py PORT LOG SUFFIX...: an HTTP CONNECT proxy that lets a rig reach only the named hosts (a host equal to a
 # suffix or ending in "." + suffix), on port 443 only, and never an address of a private, loopback or link-local network.
 # Every request is one JSON line in LOG (time, method, host, port, verdict, bytes each way). Anything else is refused
-# with 403 and logged. Row 1207: the Stereo Browser in the rig reaches Onshape's own hosts and nothing else.
+# with 403 and logged. The Stereo Browser in the rig reaches Onshape's own hosts and nothing else.
 import asyncio, ipaddress, json, socket, sys, time
 
 PORT = int(sys.argv[1]); LOG = sys.argv[2]; SUFFIXES = [s.lower().strip(".") for s in sys.argv[3:]]

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-"""pwformats.py ROWDIR...: the negotiated format of every video stream node in each hover pw-dump of a row 1309 row:
+"""pwformats.py ROWDIR...: the negotiated format of every video stream node in each hover pw-dump of a row:
 (node name, media class, size, views, multiview mode and flags, pixel format, modifier, kwin.screencast.stereo-layout),
 as a sorted list per capture, so two rows (base and final) can be compared line for line."""
 import glob, json, os, sys

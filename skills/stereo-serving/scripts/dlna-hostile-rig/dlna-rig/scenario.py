@@ -1,9 +1,9 @@
 #!/usr/bin/python3 -I
-"""Row 888: the rows of the DLNA proof, run in the person's session (session.sh) as uid 1000.
+"""The rows of the DLNA proof, run in the person's session (session.sh) as uid 1000.
 
 Every row is judged against what PLAN.md says the Throw does. The stream is judged from the bytes the set fetched (the
 capture on pc0, or what the fixture set kept), read by readback.py's own parser; what reached the television's side is
-judged from the fixture's own records (OUT/fixture), never from the daemon's word. Continuation 2: the sets live in a
+judged from the fixture's own records (OUT/fixture), never from the daemon's word. the sets live in a
 network namespace of their own (tv.sh), so every address below is a different host.
 
   N0  no network at the daemon's start: the list says so; the set is found once pc0 comes up (NET=later)
@@ -27,24 +27,24 @@ network namespace of their own (tv.sh), so every address below is a different ho
           to the same set, whose screen KWin keeps in side by side, does not start
   G1  a set that stops answering during a Throw: three unanswered polls end it; its screen and its sound output go
   X1  a thousand announcements: at most 64 sets, the daemon answers, gmediarender still listed
-  L1  (continuation 3) the list full and more announced: said
+  L1  the list full and more announced: said
   B1..B3  goodbyes during a Throw: from another address (ignored); from the set's own while it still answers (a forged one:
-      asked at once, ignored); a true one (gmediarender stopped first: the Throw ends); last, since the flood fills the 64 places
-  Continuation 3 also: K9, K10 compared word for word; K12 one profile entry; K13 a Cast model's name; K14 DTCP only; Z1, Z2
+      asked at once, ignored); a true one (gmediarender stopped first: the Throw ends); last, since the flood fills the 64 places.
+  Also: K9, K10 compared word for word; K12 one profile entry; K13 a Cast model's name; K14 DTCP only; Z1, Z2
       compressed answers; E10 nested entities; P1 paused and playing again; P2 a reader that never reads; F1 (ROWSET
       remakefail) the remade encoder cannot be made; F4 (ROWSET openh264) a fact: is the network screen offered once refused
-  Continuation 4: Z1 asks with Accept-Encoding: identity; K15 the combinations one entry holds and the default said; K16 a
+  Z1 asks with Accept-Encoding: identity; K15 the combinations one entry holds and the default said; K16 a
       mode and a sound from two entries; E9 word for word; E10 a memory ceiling per encoder; P1 the first key frame after
       the pause is a new picture (the frame counter); P2 ends after 8 s of nothing taken; P3 a slow but honest set goes on;
       P4 the 192-byte form's arrival stamps across a pause; A1 one bound and at most four connections per Throw; L2 the
       list has room again; B4 a flood of goodbyes; B5 a goodbye before the stream starts; M2 (openh264) the running warning
       and its way back; the page (ROWSET page)
-  Continuation 8: F5 (ROWSET rotate) the network screen turned and turned back while the Throw runs; F6 (ROWSET rotatefail)
+  F5 (ROWSET rotate) the network screen turned and turned back while the Throw runs; F6 (ROWSET rotatefail)
       the encoder rebuilt for the turned screen cannot be made
-  Continuation 9: E11..E13 (ROWSET encoder) the encoder that made the stream, read from its bytes, is the one named by the
+  E11..E13 (ROWSET encoder) the encoder that made the stream, read from its bytes, is the one named by the
       state, the device's data and the page; N1 (ROWSET words) a name holding "%1"; V1..V3 the Cast plan's refusal and the
       codec list's sentence; W5 a header write that fails is not told as our refusal
-  Continuation 12: DE1..DE6 (ROWSET german) the installed service in a German session: a translated refusal is told in German,
+  DE1..DE6 (ROWSET german) the installed service in a German session: a translated refusal is told in German,
       one whose translation is owed in English (which of the two is read from the installed catalogue)
 
 Usage: scenario.py OUT_DIR CLI red|green|nomark|red2|red3|swapred
@@ -95,11 +95,11 @@ KEYS = ['third-control', 'third-urlbase', 'redirect-desc', 'redirect-soap', 'tri
         'sink-none', 'sink-wildcard', 'sink-mpeg', 'sink-tts', 'sink-mp2t', 'sink-mpegts', 'sink-case', 'sink-mpeg2', 'chosen-mode', 'chosen-codec',
         'renderer-eu', 'renderer-tts', 'stop-refuses', 'unreachable', 'never-plays', 'never-plays-sound', 'gone',
         'play-refuses', 'avt-silent', 'avt-garbage', 'never-fetches', 'closes', 'sink-lpcm',
-        # continuation 3
+        # further rows
         'gzip-soap', 'gzip-desc', 'pausing', 'never-reads', 'two-profiles', 'cast-model', 'sink-dtcp', 'entities-desc', 'entities-soap',
-        # continuation 4
+        # further rows
         'slow-reads', 'many-conns', 'pausing-tts', 'bye-early', 'bye-flood', 'split-chosen', 'wildcard-sd',
-        # continuation 9
+        # further rows
         'named']
 ID = dict(zip(KEYS, fixture_uuid(*KEYS)))
 
@@ -331,8 +331,9 @@ def dbus_call(method, *args):
 
 
 def held_bytes(text=None):
-    """The most the stream server held for a Throw's readers, from the daemon's own end-of-Throw line (continuation 4: the Throw's
-    total; continuation 3's build said it per reader)."""
+    """The most the stream server held for a Throw's readers, from the daemon's own end-of-Throw line (the Throw's total; an earlier
+    build said it per
+    reader)."""
     return [int(x) for x in re.findall(r'the most the stream server held for (?:this Throw\'s readers|a reader in this Throw): (\d+) bytes',
                                        text if text is not None else daemon_log())]
 
@@ -814,7 +815,7 @@ def main():
     sink_row('K10', 'chosen-codec', "the person's codec HEVC (Codec=hevc) for a television: told in the whole sentence, the codec named "
              '(continuation 3, compared word for word); no container or sound shown', (k10, '', ''),
              [lambda dv: dv.get('planError'), lambda dv: dv.get('container'), lambda dv: dv.get('soundId')])
-    # continuation 3: one profile entry, no Cast table row, protected streams, the compressed answers
+    # One profile entry, no Cast table row, protected streams, the compressed answers
     sink_row('K12', 'two-profiles', "the second reading's Sink (AVC_TS_HD_50_AC3_ISO in video/mpeg, AVC_TS_HD_60_AAC_T in the 192-byte form): "
              'mode, sound and spelling from ONE entry, the best by raster then rate (the 60 Hz one): 192-byte, 1920x1080 at 30, AAC',
              ('video/vnd.dlna.mpeg-tts', '1920x1080@30', 'aac', ''),
@@ -827,7 +828,7 @@ def main():
               lambda dv: dv.get('generation') or ''])
     sink_row('K14', 'sink-dtcp', 'a Sink whose MPEG-TS entries are all DTCP link-protected: told as that, with the profile names', (True,),
              [lambda dv: 'only with DTCP link protection (DTCP_AVC_TS_HD_NA_ISO, DTCP_AVC_TS_HD_NA_T)' in (dv.get('planError') or '')])
-    # continuation 4, settled 5: the combinations one entry holds, the default said, and a choice no entry holds refused
+    # The combinations one entry holds, the default said, and a choice no entry holds refused
     k15_split = ('Fixture two-profiles takes Dolby Digital (AC-3), 5.1 sound only with 1920x1080@25, 1280x720@50. Automatic takes the largest '
                  'picture at the highest rate first, 1920x1080@30 with AAC sound; choose Dolby Digital (AC-3), 5.1 under Sound format to have it.')
     k15_combos = [['1920x1080@30', 'aac'], ['1920x1080@25', 'ac3-5.1'], ['1280x720@60', 'aac'], ['1280x720@50', 'ac3-5.1']]
@@ -904,7 +905,7 @@ def main():
     row('K2b', 'the wildcard set refuses the stream with fault 714: its own words are told', (True,),
         ('refused the stream: Illegal MIME-type (error 714)' in d3,), start, d3)
 
-    # E4 to E9: the other ways a Throw to a television fails, each with its own sentence (continuation 2, step 4); the
+    # E4 to E9: the other ways a Throw to a television fails, each with its own sentence; the
     # two that take long (never-fetches 20 s, closes 8 s of playing) run beside the others
     start = now()
     for key in ('never-fetches', 'closes'):
@@ -997,7 +998,7 @@ def late_rows():
     start = now()
     ctl('flood')
     # L1 is read while the list is full: a hostile set's refused description frees a place now and then, and a list with room
-    # no longer says that more were announced (continuation 4, finding Q), so the line is looked for at each listing. The
+    # no longer says that more were announced (finding Q), so the line is looked for at each listing. The
     # daemon counts the sets it is still reading as well as those listed, so the list a look shows can hold fewer than 64
     # while it is full
     said_full, seen = False, []
@@ -1022,7 +1023,7 @@ def late_rows():
     row('L1', 'the list full (64) and more announced: the daemon says that more televisions were announced than are listed (continuation 3, '
         'settled 4; the command line prints what the device data carries), while the list is full', (True,), (said_full,), start,
         json.dumps({'listed at each look': seen, 'stderr at the end': err.strip()[:200]}))
-    # L2 (continuation 4, finding Q): the flooded renderers say goodbye, the list has room again, and the line goes
+    # L2 (finding Q): the flooded renderers say goodbye, the list has room again, and the line goes
     start = now()
     ctl('flood-bye')
     time.sleep(4)
@@ -1040,7 +1041,7 @@ def late_rows():
     row('B1', 'a goodbye for gmediarender sent from another address (10.88.0.4) during a Throw: ignored and logged; the Throw goes on',
         ('throwing', True), (st1.get('state'), 'ignored a goodbye for Software TV sent from 10.88.0.4' in daemon_log()), start)
     # B2: a goodbye from gmediarender's own address while it still answers: anyone on the network can send one (SSDP has no
-    # sender check), so the set is asked at once and the Throw goes on (continuation 3, settled 3)
+    # sender check), so the set is asked at once and the Throw goes on
     start = now()
     ctl('byebye-own')
     time.sleep(12)
@@ -1063,7 +1064,7 @@ def late_rows():
         'Software TV did not answer after a goodbye for it was received on the network. The Throw to it has ended.'),
         (st3.get('state'), st3.get('detail', '')), start, st3.get('detail', ''))
     stop(RENDERER_ID)
-    # B4 (continuation 4, finding C): a thousand goodbyes for a set at once, from its own address, while a Throw to it runs: one
+    # B4 (finding C): a thousand goodbyes for a set at once, from its own address, while a Throw to it runs: one
     # question at a time, the rest counted; the log stays within its per-kind budget; the Throw goes on
     start = now()
     key = 'bye-flood'
@@ -1086,7 +1087,7 @@ def late_rows():
         'kinds: heard and answered; the end of the budget said when the heard kind reached it), and the Throw goes on', ('throwing', True, True, True),
         (st4.get('state'), len(asked) <= 100, lines <= 2 * 257, heard < 256 or 'further refusals of this kind are not logged: "heldbye"' in dl4), start,
         json.dumps({'GetTransportInfo in 8 s': len(asked), 'log lines': lines, 'heard lines': heard, 'state': st4.get('state'), 'detail': st4.get('detail')}))
-    # B5 (continuation 4, finding D): a goodbye while the Throw is being made, before its stream starts: confirmed the same way. The
+    # B5 (finding D): a goodbye while the Throw is being made, before its stream starts: confirmed the same way. The
     # window is about a tenth of a second (the Throw's start to its stream server's), so the goodbye is sent as soon as the daemon
     # logs the start, and the row reads the order from the clocks: the fixture's send time against the stream server's start
     start = now()
@@ -1139,7 +1140,7 @@ def unreadable_row():
 def openh264_rows():
     """M2, M3: libopenh264 writes no frame packing SEI; a television switches to 3D only by it. Side by side set while the Throw runs:
     the Throw goes on, flat, and warns at once that KWin keeps the format and the next Throw will be refused until the screen is set
-    back to 2D, which it can be while this Throw runs (continuation 4, settled 6; M2b sets it back). The next Throw to a set whose
+    back to 2D, which it can be while this Throw runs (M2b sets it back). The next Throw to a set whose
     screen KWin keeps in side by side does not start (M3)."""
     name = f'Virtual-{RENDERER_ID}'
     start = now()
@@ -1201,7 +1202,7 @@ def openh264_rows():
 
 
 def cast_row():
-    """C1 (ROWSET cast, continuation 3, settled 7): the Cast route keeps its published stream in this package. A Cast Throw to the
+    """C1 (ROWSET cast): the Cast route keeps its published stream in this package. A Cast Throw to the
     package's own fake Cast device (tests/fake-cast-device.py, setup.sh), its screen set to side by side as a person sets it: the
     stream the device fetched carries no frame packing mark (read by readback.py from the capture, remuxed to MPEG-TS by FFmpeg's
     copy, the bitstream unchanged)."""
@@ -1232,7 +1233,7 @@ def cast_row():
 
 
 def sound_row():
-    """U2 (ROWSET sound, continuation 3): "nothing upmixed", measured. A Throw to the set whose Sink names AC-3 (renderer-eu,
+    """U2 (ROWSET sound): "nothing upmixed", measured. A Throw to the set whose Sink names AC-3 (renderer-eu,
     AVC_TS_HD_50_AC3_ISO: AC-3 5.1); a stereo tone, 1 kHz on the left and 1.5 kHz on the right, played by pw-play into the
     Throw's sound output; the AC-3 the set fetched, decoded by FFmpeg, each channel's level read by its astats filter. The
     front pair carries the tone; the centre, the LFE and the side or rear pair must be silent."""
@@ -1291,7 +1292,7 @@ NoLongerEncoded = f'This computer could no longer encode the picture for {RENDER
 
 
 def words_rows():
-    """ROWSET words (continuation 9): a television's name is never a format string; a Cast plan that cannot be met says so whole, on
+    """ROWSET words: a television's name is never a format string; a Cast plan that cannot be met says so whole, on
     the list and at the Throw; the codec list says why a codec cannot be encoded; an answer the socket did not take is not told as
     a refusal of ours."""
     start = now()
@@ -1343,7 +1344,7 @@ def installed_words(language, context, sentence, *values):
 
 
 def german_rows():
-    """ROWSET german (continuation 12): the installed service, started by the session bus in a session whose language is German
+    """ROWSET german: the installed service, started by the session bus in a session whose language is German
     (LANG=de_DE.UTF-8, LANGUAGE=de). A Cast device kept with AV1, which no computer encodes for a Throw: the refusal is German
     where a person reads it (the notification, the command's output, the settings page). A television kept with HEVC: what is
     expected is read from the installed catalogue, German where the sentence has a translation and English only where it has
@@ -1394,7 +1395,7 @@ def german_rows():
 
 
 def encoder_rows():
-    """ROWSET encoder (continuation 9): the encoder that makes the picture is named truthfully in the daemon's state, in the device's
+    """ROWSET encoder: the encoder that makes the picture is named truthfully in the daemon's state, in the device's
     entry and on its page. The truth is read from the stream the television fetched: x264 writes its name into the first picture
     (an SEI message, "x264 - core"), NVENC does not. The Throw is left running: session.sh stops the daemon during it."""
     page = Page()
@@ -1469,7 +1470,7 @@ def newlogin_rows():
 
 
 def midencoder_row():
-    """E14 (ROWSET midencoder; continuation 10): the video filter of a running Throw fails once (scripts/fail-open.c, consumed by the
+    """E14 (ROWSET midencoder): the video filter of a running Throw fails once (scripts/fail-open.c, consumed by the
     next picture taken from it once ctl/fail-next-filter exists), so KPipeWire goes on with the next encoder of its order,
     libx264, which NVENC's failure leaves: from then on the daemon's state, the device's entry and its page name libx264."""
     page = Page()
@@ -1500,7 +1501,7 @@ def midencoder_row():
 
 
 def screengone_row():
-    """E16, E17 (ROWSET screengone; continuation 10): the network screen's stream goes while the Throw runs. E16: its PipeWire node is
+    """E16, E17 (ROWSET screengone): the network screen's stream goes while the Throw runs. E16: its PipeWire node is
     destroyed, so KPipeWire's word (its stream ended) comes before KWin's (the screen was closed). E17: the person turns the
     screen off, and KWin's word came first in every run seen. Both times the person is told of the screen, not of an encoder."""
     for row_id, how in (('E16', 'node destroyed'), ('E17', 'screen turned off')):
@@ -1527,7 +1528,7 @@ def screengone_row():
 def remakefail_row():
     """F1 (ROWSET remakefail, NVENC): the encoder KPipeWire remakes once the card's conversion settles cannot be made (its open fails
     on purpose: scripts/fail-open.c, consumed by the next video encoder open once ctl/fail-next-video-open exists): the Throw is told
-    and ends, and nothing waits for pictures from a null encoder (continuation 3, settled 9)."""
+    and ends, and nothing waits for pictures from a null encoder."""
     start = now()
     name = f'Virtual-{RENDERER_ID}'
     throw(RENDERER_ID)
@@ -1563,7 +1564,7 @@ def turn_moment():
 
 
 def rotate_row():
-    """F5 (ROWSET rotate; continuation 8, settled 2): the network screen is turned and turned back while the Throw runs, as
+    """F5 (ROWSET rotate): the network screen is turned and turned back while the Throw runs, as
     Display Settings turns a screen (the network screen offers one mode, so a turn is the change of size a person can make
     there): each turn changes the size of the stream KWin gives, and KPipeWire rebuilds the encoder for it
     (reconfigureStream). With NVENC the turn comes 3 s after the remake of the settled conversion. The Throw goes on, or
@@ -1597,7 +1598,7 @@ def rotate_row():
 
 
 def rotatefail_row():
-    """F6 (ROWSET rotatefail; continuation 8, settled 2): the encoder KPipeWire rebuilds for the turned network screen cannot be
+    """F6 (ROWSET rotatefail): the encoder KPipeWire rebuilds for the turned network screen cannot be
     made (its open fails on purpose: scripts/fail-open.c, consumed by the next video encoder open once ctl/fail-next-video-open
     exists, set after the remake of the settled conversion with NVENC): the Throw is told and ends, as F1 for the remake, and
     the daemon lives; nothing waits for pictures from an encoder that is not there."""
@@ -1627,8 +1628,8 @@ def rotatefail_row():
 
 
 def reader_rows():
-    """P1..P4, A1: a reader that stops reading never makes the daemon keep the stream (continuation 3, settled 2), a slow but
-    honest set is not ended, and one bound holds for a whole Throw (continuation 4, settled 1, 2 and 7). The Throws carry the
+    """P1..P4, A1: a reader that stops reading never makes the daemon keep the stream, a slow but
+    honest set is not ended, and one bound holds for a whole Throw. The Throws carry the
     noise client, so the stream has a bitrate that fills buffers in seconds; P1's client also numbers its frames."""
     bound = 4 * 1024 * 1024
     # P1: paused on the television, then playing again
@@ -1896,7 +1897,7 @@ def server_rows():
 
 
 def entities_row():
-    """E10 (continuation 3, finding 14): nested internal entities (nine levels of ten, 10^9 copies of "ha") in a description's
+    """E10 (finding 14): nested internal entities (nine levels of ten, 10^9 copies of "ha") in a description's
     friendlyName and in GetProtocolInfo's Sink: what libxml2 and GUPnP do, and that the daemon stays bounded and answers."""
     start = now()
     devs, err, took = listing()
@@ -1910,7 +1911,7 @@ def entities_row():
     with open(os.path.join(ROWS_DIR, 'E10-facts.json'), 'w') as f:
         json.dump(facts, f, indent=1)
     # judged by what an expansion would inflate (a name, a Sink), by the list's answer, and by the daemon's memory at its highest
-    # against a ceiling that fits the encoder (continuation 4, finding I): the libraries of a software encoder leave the daemon
+    # against a ceiling that fits the encoder (finding I): the libraries of a software encoder leave the daemon
     # near 210 MiB at its highest, NVENC's CUDA near 690 MiB, measured in round three's runs; the expansion would be 2 GB
     ceiling = 1024 * 1024 if ENCODER.endswith('nvenc') else 384 * 1024
     facts['ceiling KiB'] = ceiling
@@ -1924,8 +1925,8 @@ def entities_row():
 class Page:
     """The Throw page of System Settings (kcmshell6 kcm_sparkystereo_throw) on the rig's KWin, read and driven through its
     accessibility tree (AT-SPI: the names a screen reader speaks, every control's action), its keys sent through KWin's fake
-    input (scripts/page: the proof-rig skill's fakeinput), its pictures taken by KWin's ScreenShot2 (continuation 4, items
-    9 to 11). Needs the rig image with the page's packages (rig-image.sh: Python GI, AT-SPI, Plasma's Qt Quick style)."""
+    input (scripts/page: the proof-rig skill's fakeinput), its pictures taken by KWin's
+    ScreenShot2. Needs the rig image with the page's packages (rig-image.sh: Python GI, AT-SPI, Plasma's Qt Quick style)."""
 
     def __init__(self):
         import gi

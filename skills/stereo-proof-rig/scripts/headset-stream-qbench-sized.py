@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""headset-stream-qbench-sized.py CONTENT.png SIZE FRAMES RATE CASE GRAPH OPTIONS: the quantiser line at one transmission size (row 1034,
-continuation 21). The picture that goes into the encoder is the stream's canvas as KWin draws it since the area shrink:
+"""headset-stream-qbench-sized.py CONTENT.png SIZE FRAMES RATE CASE GRAPH OPTIONS: the quantiser line at one transmission
+size. The picture that goes into the encoder is the stream's canvas as KWin draws it since the area shrink:
 each eye of a 1920x1080 phone (960x1080, the content panning PAN pixels a picture, one content pixel on one view pixel, as the
 rig picture draws it) shrunk by area integration to SIZE's half, the two eyes side by side. It is encoded the way KPipeWire
 does (RGBA frames into GRAPH, the encoder with OPTIONS), decoded, turned to RGB as FreeRDP's receiver does (full-range BT.709,

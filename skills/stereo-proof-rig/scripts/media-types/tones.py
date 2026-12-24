@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 # tones.py WAV...: what a recording plays over time, for samples whose seconds carry their own tone: every 50 ms window
 # whose peak is above -60 dBFS gets its strongest frequency (rounded to 50 Hz), and runs of the same frequency are
-# printed as [start_s, end_s, Hz]; silences of 50 ms or more show as gaps between runs. Row 642, continuation 17.
+# printed as [start_s, end_s, Hz]; silences of 50 ms or more show as gaps between runs.
 import json
 import os
 import sys

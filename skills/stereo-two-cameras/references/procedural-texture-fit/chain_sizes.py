@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-# The fair baseline for DPFR (Daniel, 2026-11-10): what a traditional asset ships besides the picture.
+# The fair baseline for DPFR: what a traditional asset ships besides the picture.
 # Usage: chain_sizes.py PICTURE.png [...]  prints, per picture, the JPEG q90 bytes of the picture, of its
 # lower-resolution copies (box-averaged levels down to 1 pixel, as a mip chain), and of two device copies
 # (half and quarter size), plus the same chain as PNG.

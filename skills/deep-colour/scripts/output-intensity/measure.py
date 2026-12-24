@@ -1,4 +1,4 @@
-"""Measure the guest's 16-bit scanout grabs of the colour chart for row 687.
+"""Measure the guest's 16-bit scanout grabs of the colour chart.
 
     CHART_DIR=DIR [SBS_HALF=1] python3 -I measure.py ROWDIR [--edid EDID] [--control ROWDIR] [--anaglyph-from ROWDIR] [--json OUT]
 

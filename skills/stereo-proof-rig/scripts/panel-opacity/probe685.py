@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-# probe685.py COMMAND ...: one step of queue row 685's panel probe inside a running Plasma session of the login rig
+# probe685.py COMMAND ...: one step of the panel probe inside a running Plasma session of the login rig
 # (stereo-proof-rig/scripts/login-splash/login.sh with DESKTOP_PROBE=/rig685/panel-probe.sh). Adapted from the skill's
 # translucency-probe/probe.py (same D-Bus calls, KWin window log and capture).
 #   state NAME              Plasma's own view of every panel (scripting: id, location, opacity, floating) and the

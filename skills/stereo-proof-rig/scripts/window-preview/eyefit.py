@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-"""eyefit.py ROW [CAPTURE...]: whose picture is in each eye behind a see-through 3D window's preview (row 1309, continuation 4).
+"""eyefit.py ROW [CAPTURE...]: whose picture is in each eye behind a see-through 3D window's preview.
 The test window wp1309-glass3d (wpclient --whole --glass) shows a known texture, moved by 24 pixels in the right view, its
 lower half in four columns of alpha 0, 1/4, 1/2 and 3/4. Both views are made here as the client makes them, scaled to the
 preview, and each eye's pixels in each column are fitted (least squares, the three channels together, with a constant for

@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
-"""The eye's choice among the seed reading's candidates where the reading found none above its threshold (milestone
-2d; Daniel on the poinsettias: "so far nothing came out - come on, there must be a font that has this type of
-drawing"). m2d_seedbelow.py NAME.seed K PICTURE.ppm OUT.chosen "why"
+"""The eye's choice among the seed reading's candidates where the reading found none above its threshold (stage
+m2d). m2d_seedbelow.py NAME.seed K PICTURE.ppm OUT.chosen "why"
 K counts the candidates of the whole motif (the `cand 0` lines), each character once. The block the fitter reads
 (seed, label, cp, gv, box, repeat, colour, like, drawing, key) is written from that candidate's line, the reading's
 repeat line, and the picture's two shades (Otsu's threshold, the mean colour of each side); the record says that the

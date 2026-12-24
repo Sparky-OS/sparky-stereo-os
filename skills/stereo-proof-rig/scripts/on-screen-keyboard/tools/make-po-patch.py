@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-# make-po-patch.py SRC OUT.patch: the edition's strings of Plasma Keyboard as Fcitx 5's keyboard (row 71) in the nine
+# make-po-patch.py SRC OUT.patch: the edition's strings of Plasma Keyboard as Fcitx 5's keyboard in the nine
 # translated languages, appended to the catalogues of a plasma-keyboard 6.7.4 source (po/LANG/plasma-keyboard.po, the
 # settings page's po/LANG/kcm_plasmakeyboard.po; Japanese gets a plasma-keyboard catalogue of its own), each checked with
 # msgfmt -c, as one patch. A first draft with AI assistance, pending review by native speakers.

@@ -3,7 +3,7 @@
 # ogg-drop-first.py IN OUT N: writes IN (one logical Ogg stream whose packets each fit in one segment run) to OUT
 # without its packet number N (counted from 0, headers included), each page's CRC recomputed (Ogg's CRC-32, polynomial
 # 0x04C11DB7, no reflection, RFC 3533 section 6). For telling whether the loss of one packet alone gives a decoder's
-# fault (row 642, continuation 15: VLC's Ogg demuxer drops the first Speex audio packet).
+# fault (VLC's Ogg demuxer drops the first Speex audio packet).
 import struct
 import sys
 

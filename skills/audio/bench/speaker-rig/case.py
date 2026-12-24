@@ -1,5 +1,5 @@
 #!/usr/bin/python3 -I
-"""The speaker page's proof rows, run inside a rig container as the user "rig" in the private PipeWire session (ORDER 23).
+"""The speaker page's proof rows, run inside a rig container as the user "rig" in the private PipeWire session.
 
   case.py ROW [--ref]     rows: defaults level distance bass testsignal refusal stereo71
 Each row drives the real SpeakerSetup type through harness.qml (apply, test), plays a known file with pw-cat, reads what the fake

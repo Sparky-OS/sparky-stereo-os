@@ -6,7 +6,7 @@ import json, sys
 import numpy as np
 d, tag = sys.argv[1], sys.argv[2]
 S = '/var/tmp/procedures-from-pixels-508'
-# p2p render of each scene procedure by the final program of milestone 2e (8e613345): m3/native/NAME.ppm
+# p2p render of each scene procedure by the final program of stage m2e (8e613345): m3/native/NAME.ppm
 native = {n: 'm3/native/%s.ppm' % n for n in ('red_brick_03', 'floor_tiles_06', 'metal_plate', 'patterned_terracotta_tiling', 'rock_05', 'bark_brown_02', 'rusty_metal_02')}
 
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Milestone 1e's known answers: .kkrieger's Text textures drawn with the machine's own fonts (Arial, Times New Roman,
-Verdana, as installed) beside the stand-ins of milestone 1d and the shipped game's title screen.
+"""Stage m1e's known answers: .kkrieger's Text textures drawn with the machine's own fonts (Arial, Times New Roman,
+Verdana, as installed) beside the stand-ins of stage m1d and the shipped game's title screen.
 known_answers.py REAL_DIR STANDIN_DIR TITLE.jpg CAPTION_FONT OUT_DIR"""
 import os, sys
 from PIL import Image, ImageDraw, ImageFont

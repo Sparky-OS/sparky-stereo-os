@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-# seam.py CLIP [OUT.json]  (row 635, the first video wallpapers): the loop's seam. Decodes every frame (both eyes, full size), measures the mean
+# seam.py CLIP [OUT.json]  (the first video wallpapers): the loop's seam. Decodes every frame (both eyes, full size), measures the mean
 # absolute difference of each frame from the one before it, per eye, and the same from the last frame to the first,
 # the step a looping player shows at the seam. A seam step inside the spread of ordinary steps is seamless; a step of 0
 # means the last frame repeats the first (a held frame at each loop).

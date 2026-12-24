@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Overview of milestone 2: per texture the picture, one procedure for the whole picture and the tiled procedures,
+"""Overview: per texture the picture, one procedure for the whole picture and the tiled procedures,
 three textures to a row, with the bytes.
 
 m2overview.py SCRATCH EVDIR OUT.jpg CAPTIONFONT NAME[:VARIANTLABEL] ...   (EVDIR/NAME-tiled.jpg and NAME.json from m2compose)"""

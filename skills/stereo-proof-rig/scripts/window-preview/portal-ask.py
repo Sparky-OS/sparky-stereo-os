@@ -1,4 +1,4 @@
-"""portal-ask.py SECONDS [TYPES] (row 1309, step 7): ask the session's xdg-desktop-portal for a screencast of one
+"""portal-ask.py SECONDS [TYPES]: ask the session's xdg-desktop-portal for a screencast of one
 window (TYPES 2) or one output (1), as a sharing program does (CreateSession, SelectSources, Start), so that the
 portal's backend shows its chooser; prints each step's answer and waits SECONDS before it leaves, while the rig
 captures the chooser. Nothing is chosen: the rig closes the chooser itself."""

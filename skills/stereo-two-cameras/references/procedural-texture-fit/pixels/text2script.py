@@ -11,7 +11,7 @@ for m in re.finditer(r'\.name = "(\w+)", \.kinds = "(\w*)"', open(src).read()):
 sys.path.insert(0, here)
 from opkinds import kinds as _kinds
 for _k, _v in _kinds().items():
-    kinds.setdefault(_k, _v)   # the modern operators of milestone 2b
+    kinds.setdefault(_k, _v)   # the modern operators of stage m2b
 last = None
 for line in sys.stdin:
     # quoted strings (a Text operator's text and font name) are taken out first: they may hold spaces
@@ -31,7 +31,7 @@ for line in sys.stdin:
         while len(vals) < len(k):
             vals += ["1", vals[-1]]
     if len(vals) < len(k) and op in ("Tiles", "Scatter", "Cells") and vals and vals[0] == "1":
-        # a version 1 node of an operator whose version 2 added words (milestone 2c) stores only its own
+        # a version 1 node of an operator whose version 2 added words (stage m2c) stores only its own
         k = k[:len(vals)]
     if len(vals) != len(k):
         sys.exit("%s: %s takes %d values, %d given" % (name, op, len(k), len(vals)))

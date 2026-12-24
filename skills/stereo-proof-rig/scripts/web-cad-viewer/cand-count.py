@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
 # cand-count.py ROWDIR: a signal measurement row (steps/still-signals*.txt): for each "log CAND NAME" window, the presents of
-# two eyes the host logged in it, with their times after the window's start (the step log's seconds). Row 1207.
+# two eyes the host logged in it, with their times after the window's start (the step log's seconds).
 import datetime, re, sys, os
 d = sys.argv[1]
 marks = []

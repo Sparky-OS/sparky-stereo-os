@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-"""kwin-windows-icons.py KWINLOG: the rig's kwin_windows.py (ORDER 249) with each window's minimized state and its iconGeometry,
-the rectangle of its button in the task manager as the task manager hands it to KWin (ORDER 63/720, the touch rows).
+"""kwin-windows-icons.py KWINLOG: the rig's kwin_windows.py with each window's minimized state and its iconGeometry,
+the rectangle of its button in the task manager as the task manager hands it to KWin (the touch rows).
 
 Loads a small KWin script through org.kde.kwin.Scripting that prints every window of workspace.stackingOrder
 (caption, class, frame and client geometry, full screen, popup, transient, active, opacity), reads its line back

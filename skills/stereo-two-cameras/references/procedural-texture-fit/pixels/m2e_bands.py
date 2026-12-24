@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Band energies of a picture and a drawing, region by region (milestone 2e): does a quarter's (or a tile's) fit
+"""Band energies of a picture and a drawing, region by region (stage m2e): does a quarter's (or a tile's) fit
 lose the scale above its own canvas? m2e_bands.py PICTURE DRAWING COLS ROWS [SIDE]
 Both are read at SIDE (default 1024), luminance; each region (a tile of COLS x ROWS) is cut and its Laplacian pyramid
 band energies (standard deviation of each band, box filters of 2^k pixels) printed for the picture and the drawing,

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Milestone 2b's sheets and table, from the final fits and their drawings (every sheet is looked at before a word
+"""Stage m2b's sheets and table, from the final fits and their drawings (every sheet is looked at before a word
 is written about it).
 
 m2b_sheets.py SCRATCH EVIDENCE CAPTIONFONT
 SCRATCH/m2b/fit5/NAME.{script,log,rNN.script} the fits; SCRATCH/m2b/nat/ their drawings (the whole at 2048 with the
-tiles' Tints, the rungs at 512); SCRATCH/m2/ev and ev-seed milestone 2's tiled drawings and byte counts (its json).
+tiles' Tints, the rungs at 512); SCRATCH/m2/ev and ev-seed stage m2's tiled drawings and byte counts (its json).
 Writes EVIDENCE/overview-photos.jpg, overview-motifs.jpg, what-each-operator-bought.jpg, sheets/NAME.jpg,
 table.md and found/NAME.txt."""
 import json, os, re, subprocess, sys

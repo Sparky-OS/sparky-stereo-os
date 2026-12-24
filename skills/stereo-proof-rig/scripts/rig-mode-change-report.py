@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-# rig-mode-change-report.py ROW_FOLDER [MAX_GAP_MS]: did the picture follow a size change during a row (row 1034, trap 16)?
+# rig-mode-change-report.py ROW_FOLDER [MAX_GAP_MS]: did the picture follow a size change during a row (trap 16)?
 # Prints one JSON object; exit 0 when the picture followed, 1 when it did not.
-# FH_RIG_EXPECT_SIZE=WxH (row 1034, continuation 7): the stream keeps the size its consumer asked for (KWin fits the
+# FH_RIG_EXPECT_SIZE=WxH: the stream keeps the size its consumer asked for (KWin fits the
 # output's picture into it); exit 0 only when every picture the receiver and the encoder saw had that size, with the
 # same gap limit, the same eye matching and frames after the last step.
 #

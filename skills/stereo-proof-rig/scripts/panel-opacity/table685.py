@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-# table685.py ROWS_DIR: one line per row of queue row 685 (rows685.sh), from analyze685.py: each panel's place, the
+# table685.py ROWS_DIR: one line per row (rows685.sh), from analyze685.py: each panel's place, the
 # opacity Plasma reports, plasmashellrc's panelOpacity before the login (from the seed, when there was one) and after it,
 # whether this row's update script ran, the panel's alpha with no window and with a window maximized (8-bit, the
 # median of its glass), and on a 3D output the panel's own pixels that differ between the eyes. Prints Markdown, and

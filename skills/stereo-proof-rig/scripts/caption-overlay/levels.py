@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-2.0-or-later
-"""levels.py CASE_DIR [CAPTURE]: the separation between the eyes of each element of one rig case (row 822), as JSON.
+"""levels.py CASE_DIR [CAPTURE]: the separation between the eyes of each element of one rig case, as JSON.
 
 The capture is ScreenShot2's picture of a 3D output, both eyes side by side, left eye first, in device pixels. The separation
 is an element's place in the left eye minus its place in the right eye: positive in front of the screen, negative behind it.

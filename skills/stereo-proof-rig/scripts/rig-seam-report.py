@@ -4,7 +4,7 @@
 content is seam-edges.png (left band red, the split window's right band green, the plain window's right band blue), against
 that eye's own source: the left eye's inner edge is its window's right band, the right eye's its window's left band (red).
 A picture is in the split mode (a 960-wide window, 1:1) or the plain mode (a 1920-wide window fitted at 0.5 by KWin into
-960x540 at y 270) by its frame number against the mode change (at.log, picture-frames.log). Row 1034, continuation 8."""
+960x540 at y 270) by its frame number against the mode change (at.log, picture-frames.log)."""
 import json, pathlib, re, sys
 import numpy as np
 row = pathlib.Path(sys.argv[1])

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Row 682, continuation 12: read boots of the kamosoeffect row (Kamoso's effect step repeated) and of the memptrhold row.
+"""Read boots of the kamosoeffect row (Kamoso's effect step repeated) and of the memptrhold row.
 
 usage: kamoso-effect-count.py RUN...   (each RUN a boot's folder from rig.sh)
 
@@ -7,7 +7,7 @@ Per boot: the set (installed.txt), the effect choices made, Kamoso's starts, its
 thread, the library, the address), and from GStreamer's pipewiresrc log of each start (kamoso-effect-gst-N.log.gz, when the
 run folder's kamoso-gst-debug asked for pipewiresrc at level 5): how often PipeWire took the link's buffers away while a frame
 was still held downstream ("remove buffer ... queued: 0"), and how often pipewiresrc's negotiation ended at its 30 s timeout
-("error during negotiation", the remaining case of continuation 11). For a memptrhold boot, its cycles and faults.
+("error during negotiation", the remaining case). For a memptrhold boot, its cycles and faults.
 """
 import gzip
 import pathlib

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The per-view drawing against the prediction (ORDER 508, milestone 3): m3_views.py DIR TAG
+"""The per-view drawing against the prediction: m3_views.py DIR TAG
 xrtest.js drew the scene into a left and a right view with parallel axes 64 mm apart and both frustums meeting at
 D = 3 m. For points of the scene (the wall's centre, the crate's top, the barrel's top, the floor in front) the
 prediction is: the same row in both views (no vertical disparity), and a horizontal disparity, right view minus left,

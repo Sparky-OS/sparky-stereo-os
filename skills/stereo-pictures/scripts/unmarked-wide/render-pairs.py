@@ -1,6 +1,6 @@
 #!/usr/bin/python3 -I
-# render-pairs.py OUTDIR [NAME...]: real stereo pairs made from two cameras with POV-Ray, for the set that must stay pairs
-# (row 1311). Parallel axes, the right camera moved along the camera's right vector by the baseline; the zero-parallax
+# render-pairs.py OUTDIR [NAME...]: real stereo pairs made from two cameras with POV-Ray, for the set that must stay
+# pairs. Parallel axes, the right camera moved along the camera's right vector by the baseline; the zero-parallax
 # plane is set by cropping, never by turning the cameras (skill stereo-two-cameras). Each pair is written unmarked, side by
 # side, left eye first, as PNG (or JPEG where the case says so), with a line per file: the kind, the eye size, the
 # baseline, the convergence distance and the predicted disparities of the nearest and farthest surface in pixels.

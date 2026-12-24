@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Copy the milestone 3 runs' screenshots into the evidence folder as JPEG (quality 80, full size; a chosen set, see the code) and their records
+"""Copy the stage m3 runs' screenshots into the evidence folder as JPEG (quality 80, full size; a chosen set, see the code) and their records
 as small JSON: m3_evidence.py RUNS-DIR EVIDENCE-DIR. The submission logs stay in the scratch folder (large)."""
 import glob, json, os, sys
 from PIL import Image

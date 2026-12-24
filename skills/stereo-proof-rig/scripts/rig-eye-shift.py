@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """rig-eye-shift.py ROW...: the horizontal shift between the two eyes of each kept picture (taken-*.ppm), the panel's halves
 compared over the rows that carry the content, shifts -24..24 panel pixels; the shift with the least mean difference and
-that difference. Row 1034, continuation 8 (one separation at two transmission sizes, measured)."""
+that difference. For one separation at two transmission sizes."""
 import json, pathlib, sys
 import numpy as np
 for name in sys.argv[1:]:

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The browser's drawings beside the native ones (milestone 2c): per texture, at 1:1 around the corner of four tiles,
+"""The browser's drawings beside the native ones (stage m2c): per texture, at 1:1 around the corner of four tiles,
 the native drawing, WebGPU's whole, WebGPU's sixteen tiles put together, the WebAssembly module in the browser, and the
 difference of WebGPU against native multiplied by 32 (black: the same); then the timings table from the result files.
 

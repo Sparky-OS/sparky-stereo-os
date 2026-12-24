@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The relief (the material's height, a 16-bit PGM from p2p render height=) as an 8-bit picture for a sheet
-(milestone 2e): m2e_relief.py IN.pgm OUT.ppm [lit]   grey: black low, white high; lit: the height lit from the top
+(stage m2e): m2e_relief.py IN.pgm OUT.ppm [lit]   grey: black low, white high; lit: the height lit from the top
 left (a hillshade), so the order of the layers in the relief can be seen."""
 import sys
 import numpy as np

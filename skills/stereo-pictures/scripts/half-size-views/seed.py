@@ -3,7 +3,8 @@
 installed libstereo-policy (the store every program on the layer reads), as the layer's menu keeps it: LAYOUT and ORDER
 are the stereo_policy_layout and stereo_policy_order numbers (1 0 is "Side by side, left eye first", 2 0 "Top and
 bottom, left eye first"); VIEWS, when given, is the size of the views kept beside it (0 half, 1 full), through
-stereo_policy_set_file_views(), which only a library of row 747 or later has. Prints the entry as the library reads it."""
+stereo_policy_set_file_views(), which only a library that keeps the views' size has. Prints the entry as the library reads
+it."""
 import ctypes, sys
 
 

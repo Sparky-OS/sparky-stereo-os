@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""mkfix.py OUT: the fixtures of row 747, each eye labelled by its colour (the left eye red, the right eye blue) and
+"""mkfix.py OUT: the fixtures, each eye labelled by its colour (the left eye red, the right eye blue) and
 holding one black disc that is round only when the eye is shown at its right shape, over a fine noise that any resampling
 of an eye would change (so the buffer handed over can be compared with the file sample for sample).
 

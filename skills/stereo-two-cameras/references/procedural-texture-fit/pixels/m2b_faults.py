@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Milestone 2b, the three faults of milestone 2's tiles, before and after (one sheet).
+"""Stage m2b, the three faults of stage m2's tiles, before and after (one sheet).
 
 m2b_faults.py SCRATCH OUT.jpg CAPTIONFONT NAME...
 Per picture, three columns at a glance (the 16 tiles of 512 put side by side, hard borders, reduced to 512): the
-picture, milestone 2's tiles (the whole picture's procedure retuned per tile, its kind kept), the same with the three
+picture, stage m2's tiles (the whole picture's procedure retuned per tile, its kind kept), the same with the three
 faults fixed (a tile's noise at the picture's frequencies, the light at the picture's place, colours retuned by
 brightness and saturation only); then the corner where four tiles meet at 1:1 (256 pixels around it) for the three."""
 import sys

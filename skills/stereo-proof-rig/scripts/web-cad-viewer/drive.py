@@ -8,7 +8,7 @@
 #   clicknow TEXT (a click on the element with that text, no wait after it) | timed NAME T... (shots NAME-T at T seconds
 #   after the end of the last js, fake or click step, the time each was taken in shots.jsonl as "after")
 # Results go to $CASE: NAME.png (ScreenShot2 CaptureScreen of Virtual-0: both eyes side by side on a 3D output),
-# shots.jsonl, NAME.json, steps.log (each step with its UTC time). Row 1207.
+# shots.jsonl, NAME.json, steps.log (each step with its UTC time).
 import json, os, shlex, subprocess, sys, time
 sys.path.insert(0, "/rig-scripts")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

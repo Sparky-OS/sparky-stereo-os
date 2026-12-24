@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-# seam_raw.py SCRIPT [OUT.json]  (row 635, the first video wallpapers): the loop's seam before encoding. Loads the author's make-*.py as a module
+# seam_raw.py SCRIPT [OUT.json]  (the first video wallpapers): the loop's seam before encoding. Loads the author's make-*.py as a module
 # (its main() runs only as a program), renders frames 0, 1, 249, 250, 358 and 359 with its own frame(), and measures the
 # mean absolute step of the seam (359 to 0) against ordinary steps (0 to 1, 249 to 250, 358 to 359), and frame 360
 # against frame 0 (the script's claim: frame N == frame 0).

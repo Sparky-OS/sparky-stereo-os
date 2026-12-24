@@ -1,5 +1,5 @@
 #!/usr/bin/python3 -I
-# One boot of the rig (ORDER 639): QEMU with KVM under your own user, no display, the guest's console in a file, its
+# One boot of the rig: QEMU with KVM under your own user, no display, the guest's console in a file, its
 # frames written to OUTDIR through a 9p share; with --fw, OVMF and a standard VGA give the guest the firmware's
 # framebuffer (efifb), and the screen is read through QMP screendump just before the GPU's driver appears.
 #   run-case.py OUTDIR TAG INITRD 'KERNEL ARGS' [--fw[=WxH]]   (the firmware's framebuffer, 1024x768 by default: a laptop's

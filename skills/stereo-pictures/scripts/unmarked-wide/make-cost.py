@@ -1,6 +1,6 @@
 #!/usr/bin/python3 -I
-# make-cost.py SETS: the pictures row 1311 times its test on, in SETS/cost: at 3840x1080 and 12000x4000, a real pair
-# (lane 473y's bark photograph by Robbie Sproule, CC-BY-2.0, each eye resized), the first guide drawing (resized) and
+# make-cost.py SETS: the pictures the pair test is timed on, in SETS/cost: at 3840x1080 and 12000x4000, a real pair
+# (a bark photograph by Robbie Sproule, CC-BY-2.0, each eye resized), the first guide drawing (resized) and
 # the worst case for the search, two halves of independent noise (no block finds a match, so every block searches the
 # whole window). Unmarked PNGs.
 import os

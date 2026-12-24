@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2026 Daniel Ramos (Capitain Jack)
 # SPDX-License-Identifier: GPL-2.0-or-later
-"""idle.py: what plasmashell does while nobody touches it (queue row 602, finding 1a: an entry by the clock must not poll).
+"""idle.py: what plasmashell does while nobody touches it (finding 1a: an entry by the clock must not poll).
 
 snap PID FILE        per thread of PID: its name and its voluntary and involuntary context switches (a voluntary switch is the
                      thread going to sleep, so each is one wake-up after it); the process's read and write calls (/proc/PID/io)

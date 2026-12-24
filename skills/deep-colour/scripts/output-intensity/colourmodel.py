@@ -1,4 +1,4 @@
-"""Colour model for row 687: the chart, KWin's output conversion with a colour intensity, and the measures.
+"""Colour model for the chart, KWin's output conversion with a colour intensity, and the measures.
 
 Everything here is plain arithmetic from published definitions:
 - the ColorChecker Classic (after November 2014) CIELAB D50 values, X-Rite (2016), as colour-science ships them
@@ -171,7 +171,7 @@ def xyz_to_ictcp(xyz, white_nits=203.0):
 
 
 def apply_kwin(prim, s, lin, iterations=10):
-    """Exactly the steps of applyOutputIntensity() in KWin's colormanagement.glsl (row 687), in double: the screen's
+    """Exactly the steps of applyOutputIntensity() in KWin's colormanagement.glsl, in double: the screen's
     linear RGB (its white adapted to D65) to Oklab's LMS with the white made equal LMS, the chroma scaled, only the change
     added to the colour, and above 1 the largest scale that keeps the colour in [0, 1] (bisection, `iterations` steps)."""
     m = OK_M1 @ to_xyz_matrix(BT709) @ np.linalg.inv(to_xyz_matrix(BT709)) @ bradford(prim["w"], D65) @ to_xyz_matrix(prim)

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Bytes of one procedure and of four procedures per picture against the fair baseline (milestone 2d).
+"""Bytes of one procedure and of four procedures per picture against the fair baseline (stage m2d).
 
 m2d_table.py S EVIDENCE_2C_TABLE > table.md
 The bytes of a script are counted as p2p's Graph.bytes counts them (werkkzeug3's storage: one class byte and four bytes
 per word of every operator, a Text's strings as a length word and the bytes to whole words). The picture's JPEG and its
-lower-resolution copies are milestone 2c's columns (the same pictures, chain_sizes.py of skill stereo-two-cameras)."""
+lower-resolution copies are stage m2c's columns (the same pictures, chain_sizes.py of skill stereo-two-cameras)."""
 import os, re, sys
 
 S, t2c = sys.argv[1], sys.argv[2]

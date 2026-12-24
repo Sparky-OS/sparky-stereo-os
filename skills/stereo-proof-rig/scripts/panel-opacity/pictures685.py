@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-# pictures685.py OUT CASE... : the pictures of queue row 685 for a person to compare with his own screen: from each 3D
+# pictures685.py OUT CASE... : the panel's pictures for a person to compare with his own screen: from each 3D
 # row's pic-*.png (both eyes side by side, left eye first, 1920 wide each) the taskbar's band (the bottom 240 rows) and,
 # where the look has a top bar, its band (the top 120 rows), as a marked pair NAME.pns and the left eye's plain NAME.png.
 # The mark is PNG's sTER chunk, mode 1 (divergent-fused, left eye first; PNG Extensions 1.4.0 section 3.6, which asks a

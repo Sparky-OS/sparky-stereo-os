@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Row 682, continuation 11: one line per Kamoso run of the rig's kamosorepeat row, from a boot's run folder.
+"""One line per Kamoso run of the rig's kamosorepeat row, from a boot's run folder.
 
 usage: kamoso-count.py RUN [RUN...]
 For each run: the boot, its place in the boot, the camera state, how often Kamoso toggled its recording action and whether its

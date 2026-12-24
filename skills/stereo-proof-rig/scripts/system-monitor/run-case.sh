@@ -1,5 +1,5 @@
 #!/bin/bash
-# run-case.sh NAME [ENV=VALUE ...]: one fresh rig container for one case of row 182; results in $OUT/NAME.
+# run-case.sh NAME [ENV=VALUE ...]: one fresh rig container for one case; results in $OUT/NAME.
 # KWin draws on the RTX 3060 through CDI (never the station's AMD render node); System Monitor uses Mesa's software
 # renderer. A core limit of exactly 1 suppresses the piped core helper; a zero limit does not.
 set -euo pipefail

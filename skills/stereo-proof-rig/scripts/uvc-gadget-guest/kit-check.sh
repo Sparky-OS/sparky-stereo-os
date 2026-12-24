@@ -1,8 +1,8 @@
 #!/bin/bash
-# The real-driver camera rig (row 682): the guest reads the whole stereo-proof-rig/scripts folder as /kit (its setup and rows
+# The real-driver camera rig: the guest reads the whole stereo-proof-rig/scripts folder as /kit (its setup and rows
 # from uvc-gadget-guest/, the Qt probes the probes row builds from virtual-camera/controls/probes/). Check it before a boot:
-# a kit taken as uvc-gadget-guest alone boots, and every row that needs a probe only says GAP (the main session's review of
-# continuation 8). Exits 2 with a sentence naming what is missing.
+# a kit taken as uvc-gadget-guest alone boots, and every row that needs a probe only says
+# GAP. Exits 2 with a sentence naming what is missing.
 # usage: kit-check.sh [ROW...]   (each ROW also needs rows/ROW.sh)
 here=$(cd "$(dirname "$0")" && pwd)
 kit=$(cd "$here/.." && pwd)

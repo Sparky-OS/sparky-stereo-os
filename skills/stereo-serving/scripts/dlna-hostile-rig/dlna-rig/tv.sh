@@ -1,5 +1,5 @@
 #!/bin/bash
-# Row 888, continuation 2: the television's side, in a network namespace of its own (the container PREFIX-NAME-tv,
+# The television's side, in a network namespace of its own (the container PREFIX-NAME-tv,
 # --network none, started first with --init so its PID namespace can be joined). The session's container joins that PID
 # namespace and moves one end of its veth pair here (ip link ... netns 1: PID 1 is this container's init); this script
 # then gives the end the set's addresses and starts the sets:
@@ -56,7 +56,7 @@ while [ ! -e "$OUT/ctl/done" ]; do
         case $(basename "$f") in
         tv-stop-gone*) kill -STOP $GONE && echo "stopped the gone set (SIGSTOP $GONE) $(date -u +%Y-%m-%dT%H:%M:%S.%NZ)" >> "$OUT/tv/times.txt" ;;
         tv-cont-gone*) kill -CONT $GONE && echo "continued the gone set $(date -u --iso-8601=seconds)" >> "$OUT/tv/times.txt" ;;
-        # continuation 3, row B3: gmediarender stopped, so a goodbye from its address is a true one
+        # Row B3: gmediarender stopped, so a goodbye from its address is a true one
         tv-stop-gmr*) kill -STOP $GMR && echo "stopped gmediarender (SIGSTOP $GMR) $(date -u +%Y-%m-%dT%H:%M:%S.%NZ)" >> "$OUT/tv/times.txt" ;;
         tv-cont-gmr*) kill -CONT $GMR && echo "continued gmediarender $(date -u --iso-8601=seconds)" >> "$OUT/tv/times.txt" ;;
         esac

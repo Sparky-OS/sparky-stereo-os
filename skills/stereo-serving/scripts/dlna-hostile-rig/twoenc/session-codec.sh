@@ -1,5 +1,5 @@
 #!/bin/bash
-# Row 888, continuation 10: a refusal is the codec's. In the rig's session (session.sh, ROWSET=codec, the NVIDIA card) one process
+# A refusal is the codec's. In the rig's session (session.sh, ROWSET=codec, the NVIDIA card) one process
 # makes two streams, the second 5 s after the first, with KPipeWire's own order of encoders. The small NVENC session KPipeWire
 # opens before a codec's first stream is made to fail for one codec alone (fail-open.c, FAIL_OPEN_CODEC).
 #   hevcfails  HEVC first, hevc_nvenc's small session refused: the H.264 stream is made by h264_nvenc

@@ -1,11 +1,11 @@
 #!/bin/bash
 # A core limit of exactly 1 suppresses the piped core helper; a zero limit does not.
-# mkrig.sh TAG REPO_DIR APT_CONF_DIR [EXTRA_DEB_DIR]: the rig image for System Monitor's Overview presets (queue row 182).
+# mkrig.sh TAG REPO_DIR APT_CONF_DIR [EXTRA_DEB_DIR]: the rig image for System Monitor's Overview presets.
 # Adapted from skills/stereo-proof-rig/scripts/welcome-login/mkrig.sh: Debian testing pinned by digest, the edition's
 # signed tree mounted at /repo, deb-multimedia, the edition's pins from the published sparky-stereo-apt.
 # APT_CONF_DIR: sparky-stereo, sparky-stereo-only-ours, sparky-stereo-deb-multimedia.sources.
 # The ten languages' locales and Noto Sans CJK are in the image: the sidebar's titles are measured on screen in each.
-# Environment: DOCKER_HOST, BASE_IMAGE (by digest or a lane tag of one), HTTPS_ONLY_APT, LOGS, CONTAINER_IDS.
+# Environment: DOCKER_HOST, BASE_IMAGE (by digest or a local tag of one), HTTPS_ONLY_APT, LOGS, CONTAINER_IDS.
 set -euo pipefail
 TAG=${1:?tag}; REPO=$(cd "${2:?repo tree}" && pwd); CONF=$(cd "${3:?apt configuration}" && pwd); EXTRA=${4:-}
 : "${BASE_IMAGE:?base image}" "${HTTPS_ONLY_APT:?https-only-apt.sh}" "${CONTAINER_IDS:?.container-ids file}"

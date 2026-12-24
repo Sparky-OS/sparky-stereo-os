@@ -1,10 +1,11 @@
 #!/bin/bash
 # A core limit of exactly 1 suppresses the piped core helper; a zero limit does not.
-# run-case.sh NAME [VAR=VALUE ...]: one case of the rig in a throwaway container (queue row 602). The case's variables are
+# run-case.sh NAME [VAR=VALUE ...]: one case of the rig in a throwaway container. The case's variables are
 # case.sh's (STEPS, LOGIN_LANG, OPENRGB, LIGHTS, SESSION_SCRIPT, LACT); results go to $OUT/NAME.
 # Env: DOCKER_HOST, IMAGE (the rig image), OUT (results), LIGHTS_DIR (a DESTDIR install of the Lights entry), FIXTURE (OpenRGB.json
 #      and profiles/), SDK_DIR (the folder of openrgb-sdk.py), LACT_SNAPSHOT (upstream's recorded card folder), SESSION_SCRIPT_DIR,
-#      CONTAINER_IDS (the lane's .container-ids), GPU (cdi: the NVIDIA card through CDI, the default; none: no GPU, llvmpipe).
+#      CONTAINER_IDS (a file the container's ID is added to), GPU (cdi: the NVIDIA card through CDI, the default; none: no GPU,
+#      llvmpipe).
 #      KWin's ScreenShot2 needs a GPU it can draw with, so captures come from GPU=cdi; the station's AMD iGPU (renderD128,
 #      card0) drives the person's screens and is never given to a case. No other device, no added capability, the network off.
 set -euo pipefail

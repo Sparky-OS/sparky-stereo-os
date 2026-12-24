@@ -1,5 +1,5 @@
 #!/bin/bash
-# Diagnosis (row 682, continuation 8): the camera node's properties that decide what PipeWire does when it goes idle
+# Diagnosis: the camera node's properties that decide what PipeWire does when it goes idle
 # (node.pause-on-idle, node.suspend-on-idle, session.suspend-timeout-seconds), its factory and its converter.
 . /kit/uvc-gadget-guest/rows/common.sh
 state never >/dev/null

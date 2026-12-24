@@ -1,6 +1,6 @@
 #!/bin/bash
 # SPDX-License-Identifier: MIT
-# The lane's DESKTOP_PROBE: runs inside the person's real Plasma session (login-splash/login.sh) once the desktop is up.
+# The DESKTOP_PROBE: runs inside the person's real Plasma session (login-splash/login.sh) once the desktop is up.
 # STEP=place: a Weather Report widget added to the desktop and to the panel as a person adds one, with no place chosen.
 # STEP=chosen: the same, with a place chosen by hand written as the settings page writes it (SEED names the place).
 # STEP=seed: the account's own widgets as they are (an earlier login's home, CONFIG_SEED), nothing added.

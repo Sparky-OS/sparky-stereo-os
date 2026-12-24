@@ -1,5 +1,5 @@
 #!/bin/bash
-# mkwsdev.sh TAG REPO ARCHIVE: the lane's image for compiling and testing plasma-workspace's shell (continuation 3): Debian
+# mkwsdev.sh TAG REPO ARCHIVE: the image for compiling and testing plasma-workspace's shell: Debian
 # testing pinned by digest (BASE_IMAGE), over HTTPS only (HTTPS_ONLY_APT), with the published edition tree REPO pinned
 # first as the recipe's build job pins it (build-job-anticheat-restart.sh) and deb-multimedia (its keyring from ARCHIVE),
 # then the build dependencies of the published plasma-workspace 4:6.7.4-2+stereo3d14+lc1 source and ninja. Container

@@ -2,7 +2,7 @@
 # A core limit of exactly 1 suppresses the piped core helper; a zero limit does not, as the [crash trap](../../../stereo-proof-rig/SKILL.md#traps-that-fooled-us) explains.
 # rig-run.sh NAME IMAGE COMMAND... : one rig container per case, removed when it ends. As root it prepares the run folders and a
 # systemctl that restarts the private session the way systemd would, then runs COMMAND as the user "rig" inside the session.
-# Needs DOCKER_HOST (the lane's socket), SP_OUT (a world-writable scratch folder, /ev inside) and optional SP_MOUNTS (more -v).
+# Needs DOCKER_HOST (the container socket), SP_OUT (a world-writable scratch folder, /ev inside) and optional SP_MOUNTS (more -v).
 set -u
 NAME=$1 IMAGE=$2; shift 2
 HERE=$(cd "$(dirname "$0")" && pwd)

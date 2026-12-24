@@ -1,5 +1,5 @@
 #!/bin/bash
-# Diagnosis for the converter route (row 682): the person's PipeWire restarted with the adapter's, the converter's, the V4L2
+# Diagnosis for the converter route: the person's PipeWire restarted with the adapter's, the converter's, the V4L2
 # source's and the link's debug log, the camera plugged in again, one client of KIND (raw: video/x-raw, no size or rate; none:
 # no caps) in the camera state never; the daemon's log of that client kept as /results/adapterlog-KIND.txt.
 . /kit/uvc-gadget-guest/rows/common.sh

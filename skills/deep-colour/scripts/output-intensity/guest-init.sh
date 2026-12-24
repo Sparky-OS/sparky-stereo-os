@@ -1,5 +1,5 @@
 #!/bin/busybox sh
-# The guest init of rows 688 and 687: the published kernel's modules, one VKMS device made through configfs with a connector per EDID
+# The guest init: the published kernel's modules, one VKMS device made through configfs with a connector per EDID
 # named on the kernel line (edids=a,b,...), the KWin root over 9p (read only) and the row script in a chroot.
 /bin/busybox mkdir -p /proc /sys /dev /run /tmp /sbin /usr/bin /usr/sbin
 /bin/busybox --install -s /bin

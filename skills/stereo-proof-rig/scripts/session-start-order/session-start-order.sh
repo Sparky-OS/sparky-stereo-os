@@ -25,7 +25,7 @@ cp "${KWINBIN:-/usr/bin/kwin_wayland}" "$XDG_RUNTIME_DIR/kwin_wayland"
 KC=$XDG_RUNTIME_DIR/kwin-config
 printf '[Daemon]\nAutolock=false\nLockOnResume=false\nTimeout=0\n' > "$KC/kscreenlockerrc"
 cp -r "$HERE/startlog" "$XDG_RUNTIME_DIR/kwin-data/kwin/scripts/startlog"
-# the person's focus settings (memory defaults-out-of-the-box, window focus; SeparateScreenFocus from the station's kwinrc)
+# the person's focus settings (window focus; SeparateScreenFocus from the station's kwinrc)
 cat > "$KC/kwinrc" <<RC
 [Windows]
 FocusPolicy=FocusFollowsMouse

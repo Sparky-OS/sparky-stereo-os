@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# winrec (row 1309 rig): built against a KPipeWire source tree (KPW_SRC) and its build tree (KPW_BUILD)
+# winrec: built against a KPipeWire source tree (KPW_SRC) and its build tree (KPW_BUILD)
 cmake_minimum_required(VERSION 3.16)
 project(winrec C CXX)
 find_package(ECM REQUIRED NO_MODULE)

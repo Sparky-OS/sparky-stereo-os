@@ -1,5 +1,5 @@
 #!/bin/bash
-# Row 682, continuation 8: the copy of a compressed frame gets buffers that hold the camera's largest frame. In the never
+# The copy of a compressed frame gets buffers that hold the camera's largest frame. In the never
 # state (the camera at MJPG 2592x1944 at 15, its own bound for a frame dwMaxVideoFrameBufferSize, which uvcvideo gives the
 # V4L2 source's buffers), a client that takes the camera's own format (image/jpeg) is linked through the converter's copy;
 # the converter's debug log gives the size of the buffers on each of its ports (impl_node_port_use_buffers). PASS when the

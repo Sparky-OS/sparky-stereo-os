@@ -1,6 +1,6 @@
 #!/bin/bash
 # SPDX-License-Identifier: MIT
-# row-inside.sh: one row of row 819 inside its container, as uid 1000, in a fresh HOME and runtime folder.
+# row-inside.sh: one row of the matrix inside its container, as uid 1000, in a fresh HOME and runtime folder.
 # Environment: OUT (row folder, writable), CARD (amd | nvidia-zink | nvidia-own), ROUTE (wayland | x11),
 # OUTPUT (3d | 2d), PROG (the Bino to run), ARGS (its extra arguments), FILM, WAIT (seconds before the first capture),
 # HW (the unpacked sparky-stereo-hardware, for nvidia-zink), RIG (this folder), SKILLS (stereo-proof-rig/scripts).

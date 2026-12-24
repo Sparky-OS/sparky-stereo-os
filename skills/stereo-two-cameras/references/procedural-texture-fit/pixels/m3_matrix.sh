@@ -1,5 +1,5 @@
 #!/bin/sh
-# The milestone 3 proofs (ORDER 508): the scene tester at 14.4 and 56 kbit/s, DSL 8 Mbit/s and fibre 300 Mbit/s, with
+# The stage m3 proofs: the scene tester at 14.4 and 56 kbit/s, DSL 8 Mbit/s and fibre 300 Mbit/s, with
 # 1, 2 and 6 connections, on the RTX 3060 (WebGPU), the AMD iGPU (WebGPU) and with the WebAssembly player.
 # m3_matrix.sh OUTBASE A|B|C   (A: the dial-up runs side by side, started 90 s apart; B: the fast runs one by one;
 # C: the extra runs: the negative control, a browser without WebGPU, a broken scene, the blend strips, the player

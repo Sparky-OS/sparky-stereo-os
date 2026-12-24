@@ -1,5 +1,5 @@
 #!/bin/bash
-# rows.sh OUT ROOT_IMG AIR_DIR [CRASH_IMAGE]: every row of queue row 990 on one build, one case after the other, each in
+# rows.sh OUT ROOT_IMG AIR_DIR [CRASH_IMAGE]: every row of the two-computers bench on one build, one case after the other, each in
 # its own folder under OUT, then summary.py OUT > OUT/summary.txt. Run it once with the published build's disk and once
 # with the candidate's; the air (start-air.sh AIR_DIR, relay sockets a b c) is started before and stays up.
 # Rows: idle (ten minutes, nobody acts, then B's switch), person (A's person pairs, ping, sound to B, end, new login),

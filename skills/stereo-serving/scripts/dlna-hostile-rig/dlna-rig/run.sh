@@ -1,5 +1,5 @@
 #!/bin/bash
-# Row 888: one run of the DLNA proof. Continuation 2: two containers, two network namespaces.
+# One run of the DLNA proof. two containers, two network namespaces.
 #   PREFIX-NAME-tv  the television's side (tv.sh): --network none, NET_ADMIN, --init; gmediarender and fixture.py there
 #   PREFIX-NAME     the computer's side (setup.sh, session.sh, scenario.py): --network none, NET_ADMIN, NET_RAW,
 #                  SYS_NICE (kwin_wayland's file capability), the NVIDIA card through CDI (KWin's virtual backend draws

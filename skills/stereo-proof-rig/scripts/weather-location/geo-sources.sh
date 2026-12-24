@@ -10,7 +10,7 @@
 #     ip             GeoClue's IP source, method ichnaea at its default URL (api.beacondb.net), answered by the stand-in
 #     nmea-kdeconnect  the network NMEA source with avahi-daemon in the container and no feeder: KDE Connect's geolocation
 #                    plugin serves TCP 10110 and publishes _nmea-0183._tcp itself, fed by a stand-in phone
-#                    (kdeconnect-phone.py; row 797)
+#                    (kdeconnect-phone.py)
 #     none           every source off
 #   The agent whitelist stays as installed: GeoClue 2.8.2 holds every CreateClient until an agent of the client's user
 #     has registered (gclue-service-manager.c, on_client_info_new_ready), even with an empty whitelist.

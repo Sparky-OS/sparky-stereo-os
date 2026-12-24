@@ -1,9 +1,9 @@
 #!/bin/bash
 # A core limit of exactly 1 suppresses the piped core helper; a zero limit does not, as the [crash trap](../../../stereo-proof-rig/SKILL.md#traps-that-fooled-us) explains.
-# The proof scenarios (ORDER 631), run in containers of one rig image: scenarios.sh IMAGE TAG EVIDENCE_DIR [SCENARIO...]
+# The proof scenarios, run in containers of one rig image: scenarios.sh IMAGE TAG EVIDENCE_DIR [SCENARIO...]
 # IMAGE is sa631-rig:red (the published set: Debian's PipeWire and WirePlumber, the edition's repository) or
 # sa631-rig:green (the same with the staged package installed by apt). Each scenario writes EVIDENCE_DIR/TAG-NAME.jsonl.
-# Needs DOCKER_HOST (the lane's socket). Each container is named sa631-NAME and removed when it ends.
+# Needs DOCKER_HOST (the container socket). Each container is named sa631-NAME and removed when it ends.
 set -uo pipefail
 IMG=$1 TAG=$2 EV=$3; shift 3
 HERE=$(cd "$(dirname "$0")" && pwd)

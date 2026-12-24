@@ -1,6 +1,6 @@
 #!/bin/bash
 # A core limit of exactly 1 suppresses the piped core helper; a zero limit does not.
-# mkrig.sh TAG REPO_DIR APT_CONF_DIR: the rig image for Stereo Variety's defaults (queue rows 677, 676, 980).
+# mkrig.sh TAG REPO_DIR APT_CONF_DIR: the rig image for Stereo Variety's defaults.
 # Adapted from stereo-proof-rig/scripts/welcome-login/mkrig.sh: Debian testing pinned by digest, the edition's signed tree
 # mounted at /repo, deb-multimedia and SparkyLinux's own repository (sparky-artwork), the edition's pins from the
 # published sparky-stereo-apt; a Plasma session, the published Stereo Variety with its tray library, and every package

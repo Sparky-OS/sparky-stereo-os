@@ -1,5 +1,5 @@
 #!/bin/bash
-# mklookbuilder.sh TAG REPO: the lane's build image for sparky-stereo-look's build.sh (its SPARKY_BUILD_IMAGE): Debian
+# mklookbuilder.sh TAG REPO: the build image for sparky-stereo-look's build.sh (its SPARKY_BUILD_IMAGE): Debian
 # testing pinned by digest (BASE_IMAGE) with what that recipe's container steps run (the Lean Code standalone and its
 # gates: dpkg-dev, gcc, nodejs, node-acorn, perl, python3, python3-yaml; git for the source date) and
 # sparky-stereo-problems from the published tree REPO (its catalog verb makes the journal catalogues), over HTTPS only.

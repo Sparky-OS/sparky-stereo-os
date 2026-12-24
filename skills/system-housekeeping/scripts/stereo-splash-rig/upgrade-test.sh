@@ -1,11 +1,12 @@
 #!/bin/bash
 # A core limit of exactly 1 suppresses the piped core helper; a zero limit does not, as the [crash trap](../../../stereo-proof-rig/SKILL.md#traps-that-fooled-us) explains.
-# upgrade-test.sh NEWDIR PLYDIR [PERSON]: apt installs sparkyos-plymouth over the published one in a container of its own
-# (ORDER 715). The published tree (REPO_PUB, read only) is one apt source, a flat folder holding the successor and the
+# upgrade-test.sh NEWDIR PLYDIR [PERSON]: apt installs sparkyos-plymouth over the published one in a container of its
+# own. The published tree (REPO_PUB, read only) is one apt source, a flat folder holding the successor and the
 # Plymouth +stereo3d4 .debs (NEWDIR, PLYDIR) the other, both file: sources. The published set is installed first
 # (the first install makes sparkyos-stereo the default, as on a machine that took the image); PERSON names the theme the
-# person chose before the upgrade (the package state file is removed and the theme set by hand, as a person who chose it leaves the
-# system; default: none, the automatic default stays, which sparky-stereo-plymouth moves to its own on a trigger, ORDER 639).
+# person chose before the upgrade (the package state file is removed and the theme set by hand, as a person who chose it leaves the system; default: none, the automatic default
+# stays, which sparky-stereo-plymouth moves to its own on a
+# trigger).
 # CONTROL=1 reinstalls the published package instead of upgrading, to show what that rule does without the successor. Debian testing (https) supplies fonts-cantarell,
 # which plymouth-themes needs and the edition's tree does not carry. The proof is apt's own: the Inst lines, the
 # Remv count, the configured theme before and after, the maintainer scripts' state file.

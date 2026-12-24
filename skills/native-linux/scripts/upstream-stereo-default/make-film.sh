@@ -1,6 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: MIT
-# make-film.sh OUT_DIR: the marked 3D test film of row 819, made with the rig image's FFmpeg.
+# make-film.sh OUT_DIR: the marked 3D test film, made with the rig image's FFmpeg.
 # Two 960x540 eyes side by side, left first: left red with a white square at x 470..569, right blue with the square at
 # x 350..449 (both y 220..319), 40 s at 24 frames a second, a 440 Hz tone, H.264 with the frame packing SEI
 # (side by side, x264 frame-packing=3) in Matroska with StereoMode 1 (side by side, left eye first).

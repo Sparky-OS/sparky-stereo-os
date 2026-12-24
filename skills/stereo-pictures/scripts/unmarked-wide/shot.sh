@@ -1,6 +1,6 @@
 #!/bin/sh
 # Inside the rig, under dbus-run-session (shots.sh starts it): shot.sh OUT KIND W H [OUTPUTS [EDITOR_FILE]]: one screenshot of a plain 2D Stereo KWin session
-# for the flat set of row 1311. KIND is desktop (plasmashell with its wallpaper and panel), editor (Kate with EDITOR_FILE from /src, default picture.cpp),
+# for the flat set. KIND is desktop (plasmashell with its wallpaper and panel), editor (Kate with EDITOR_FILE from /src, default picture.cpp),
 # files (Dolphin's icons over /usr/share/doc, a thousand folders), details (the same folder in Dolphin's details view),
 # apps (Dolphin's icons over the applications' menu entries, each its own icon), pictures (Dolphin with previews over a
 # folder of pictures, the flat set mounted at /sets), terminal (Konsole, its default dark colours, a long listing) or twodesk (two

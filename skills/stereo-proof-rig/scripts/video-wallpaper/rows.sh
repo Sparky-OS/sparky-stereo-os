@@ -1,6 +1,6 @@
 #!/bin/bash
 # SPDX-License-Identifier: MIT
-# rows.sh OUTDIR (row 635, the first video wallpapers): every session row, one fresh login each, KWin on the NVIDIA card through CDI and the session's
+# rows.sh OUTDIR (the first video wallpapers): every session row, one fresh login each, KWin on the NVIDIA card through CDI and the session's
 # programs on llvmpipe (login-splash/run-case.sh CARD=nvidia), a virtual 1920x1080 output. Env: DOCKER_HOST, RENDER_GROUP,
 # BASE_IMAGE (the published set, made by login-splash/mkrig.sh), GREEN_IMAGE (the same with the package installed by apt),
 # GREEN_PW_IMAGE (GREEN_IMAGE plus pipewire, pipewire-bin and wireplumber, for the 2D output's own frame; flat-output-frame

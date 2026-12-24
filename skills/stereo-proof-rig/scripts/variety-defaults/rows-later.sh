@@ -1,9 +1,9 @@
 #!/bin/bash
-# rows-later.sh OUT IMAGE...: continuation 3, step 1, desktops Plasma creates after the first login (later.sh). For each
+# rows-later.sh OUT IMAGE...: desktops Plasma creates after the first login (later.sh). For each
 # image: (a) and (b) a new account logged in on one output, a second output added while the session runs, then a new
 # activity made and switched to; (c) an account set on Plasma's Image with a picture of its own (moved to Stereo Image at
 # its login where the look moves it), then a second output; (d) an account whose desktop the person set to Slideshow,
-# then a second output. The accounts of (c) and (d) are the homes continuation 2 set up on the published image as a
+# then a second output. The accounts of (c) and (d) are the homes rows-step4.sh set up on the published image as a
 # person sets them (PREP: evidence/step4/rows, prep-image-own and prep-slideshow). Both outputs in their 3D twin, so
 # each capture has both eyes. Stereo Variety is quiet (no change at start or by time), so what shows is Plasma's.
 # One fresh container per row, on the AMD card's render node, bounded at 60 s; OUT/rows.tsv: exit code, UTC start, end.

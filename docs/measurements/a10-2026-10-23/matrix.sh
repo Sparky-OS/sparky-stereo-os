@@ -1,5 +1,5 @@
 #!/bin/bash
-# Daniel's full matrix (2026-10-23): every display setup x {idle desktop, 2D film, 3D film}; plus DPMS-off idle floors.
+# The full matrix: every display setup x {idle desktop, 2D film, 3D film}; plus DPMS-off idle floors.
 # KWin logs every frame of every output (drop-in); a 1 Hz sysfs logger runs throughout; marks give each window.
 set -u
 B=~/kwin-measure-2026-10-23; R=$B/matrix2; mkdir -p $R; cd $R
@@ -69,7 +69,7 @@ kd output.HDMI-A-1.mode.$T3D; work F-tv-alone-3d HDMI-A-1
 # A, B: idle floor, both screens on in 2D then 3D, DPMS off
 kd output.eDP-1.enable; kd output.eDP-1.mode.$E2D output.HDMI-A-1.mode.$T2D; sleep 20; kscreen-doctor --dpms off >> doctor.log 2>&1; sleep 30; mark "A-dpms-off-2d/idle"; sleep 180; mark "A-dpms-off-2d/idle-end"; kscreen-doctor --dpms on >> doctor.log 2>&1; sleep 15
 kd output.eDP-1.mode.$E3D output.HDMI-A-1.mode.$T3D; sleep 20; kscreen-doctor --dpms off >> doctor.log 2>&1; sleep 30; mark "B-dpms-off-3d/idle"; sleep 180; mark "B-dpms-off-3d/idle-end"; kscreen-doctor --dpms on >> doctor.log 2>&1; sleep 15
-# back to Daniel's setup of this morning: TV 1080p30 frame packing, notebook 1366x768 2D, extended
+# back to the setup the run started from: TV 1080p30 frame packing, notebook 1366x768 2D, extended
 kd output.HDMI-A-1.mode.$T3D output.eDP-1.mode.$E2D
 kscreen-doctor -o 2>&1 | sed 's/\x1b\[[0-9;]*m//g' > outputs-final.txt
 say "Measurement matrix done" "Screens back to the morning setup"; kill $L; echo done > matrix.done

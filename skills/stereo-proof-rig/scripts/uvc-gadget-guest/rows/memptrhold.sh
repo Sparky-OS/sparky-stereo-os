@@ -1,5 +1,5 @@
 #!/bin/bash
-# Row 682, continuation 12: the cause of the crash at Kamoso's effect step, without Kamoso and without luck. A GStreamer
+# The cause of the crash at Kamoso's effect step, without Kamoso and without luck. A GStreamer
 # program as the person (pipewiresrc as a camera program names it, raw video, videoflip, fakesink) holds its first frame in
 # the streaming thread (a probe on videoflip's sink pad), sets the pipeline to PAUSED meanwhile (pipewiresrc deactivates its
 # stream; a camera node with no other client goes idle), waits HOLD seconds (default 2), then reads the held frame whole

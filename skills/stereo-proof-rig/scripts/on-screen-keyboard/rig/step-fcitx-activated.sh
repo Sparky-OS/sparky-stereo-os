@@ -1,8 +1,9 @@
 #!/bin/bash
 # step-fcitx-activated.sh: inside a rig session whose input method is KWin's own (a Latin language, Plasma Keyboard as
 # KWin's input method): Fcitx 5 is started behind KWin's back by D-Bus activation (a program asking it something, as an
-# input method configuration tool does), then Kate is touched and typed into as in every typing case (row 71, the filter
-# of input-method protocols, KWin merge request 9601). Writes activation.txt (Fcitx 5's processes after the activation)
+# input method configuration tool does), then Kate is touched and typed into as in every typing case (the filter of
+# input-method protocols, KWin merge request
+# 9601). Writes activation.txt (Fcitx 5's processes after the activation)
 # and panel-owner.txt (the program of the keyboard window KWin shows). Env: CASE, LANE, RIG, FAKEINPUT, SESSION_LOG.
 set -u
 python3 - > "$CASE/activation.txt" 2>&1 <<'PY'

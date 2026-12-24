@@ -1,6 +1,6 @@
 #!/bin/bash
 # SPDX-License-Identifier: MIT
-# The X11 twin of seq-session.sh (ORDER 623): on X11 through Xwayland,
+# The X11 twin of seq-session.sh: on X11 through Xwayland,
 # NOGLAMOR=1 for Xwayland without glamor (no DRI3); each step's X11 declaration and window size are kept too.
 # Several programs one after the other in one fresh Stereo KWin session (output in its side-by-side 3D
 # mode), the person's kept problems listed after each. usage: seq-x11.sh OUTDIR

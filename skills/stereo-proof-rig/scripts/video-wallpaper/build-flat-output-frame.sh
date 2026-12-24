@@ -1,6 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: MIT
-# build-flat-output-frame.sh OUTDIR (row 635, the first video wallpapers): builds flat-output-frame from flat-output-frame.c
+# build-flat-output-frame.sh OUTDIR (the first video wallpapers): builds flat-output-frame from flat-output-frame.c
 # beside this script, inside a throwaway Debian container that has the packages below (apt-get install -y
 # --no-install-recommends gcc libc6-dev pkgconf libwayland-dev libwayland-bin libpipewire-0.3-dev plasma-wayland-protocols).
 # Build it on the same Debian as the rig image, so the libraries it links are the rig's.

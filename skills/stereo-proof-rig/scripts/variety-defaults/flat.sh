@@ -1,4 +1,4 @@
-# flat.sh (SCENARIO): continuation 5, a flat picture inside the shape band (3440x1440, 2.39:1, no mark) and an unmarked
+# flat.sh (SCENARIO): a flat picture inside the shape band (3440x1440, 2.39:1, no mark) and an unmarked
 # pair (3840x1080) on the desktop. PIC names a file of /pics (copied to ~/Pictures). MODE:
 #   prep-image  (on the published image) the desktop set to Plasma's Image with PIC as a person sets it (default fill),
 #               then plasmashell asked to quit so it writes its file; the home kept in /case/seed for (a);

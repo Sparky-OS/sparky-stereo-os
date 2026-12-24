@@ -1,5 +1,5 @@
 #!/bin/sh
-# The sheets of milestone 2d (four procedures per picture, and Daniel's verdicts on 2c's sheets), from the renders in
+# The sheets of stage m2d (four procedures per picture, and the faults seen on 2c's sheets), from the renders in
 # SCRATCH/m2d: m2d_sheets.sh SCRATCH EVIDENCE   (each sheet looked at before a word is written about it)
 set -eu
 S=$1; E=$2
@@ -48,7 +48,7 @@ python3 "$L" "$E/four-procedures-the-cross.jpg" "where the four quarters meet, 5
 python3 "$L" "$E/four-procedures-own-seeds.jpg" "four quarters with one seed (a 2 by 2 repetition at a glance) | each quarter with its own seeds" 380 0 \
   plaster-shared=m2d/qr/plaster_grey_04-simple-whole-smooth-0.03.ppm plaster-own=m2d/rF/plaster_grey_04-simple.ppm \
   rust-shared=m2d/qr/rust_coarse_01-simple-whole-smooth-0.03.ppm rust-own=m2d/rF/rust_coarse_01-simple.ppm
-# 6. Daniel's verdicts, one sheet each
+# 6. The faults seen on 2c's sheets, one sheet each
 python3 "$L" "$E/floor-tiles-joints.jpg" "floor tiles: \"the tile joints are gigantic, on the original they are very thin lines\" - at 1:1, and 192 pixels around a crossing enlarged" 380 0 \
   picture=m2b/full/floor_tiles_06.ppm@$X 2c=m2c/renderF/floor_tiles_06.ppm@$X 2d=m2d/rF/floor_tiles_06-one.ppm@$X NEXT \
   picture=m2b/full/floor_tiles_06.ppm@930,930,192 2c=m2c/renderF/floor_tiles_06.ppm@930,930,192 2d=m2d/rF/floor_tiles_06-one.ppm@930,930,192

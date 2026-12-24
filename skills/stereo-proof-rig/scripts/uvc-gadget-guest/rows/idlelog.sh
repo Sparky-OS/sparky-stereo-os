@@ -1,5 +1,5 @@
 #!/bin/bash
-# Row 682, continuation 9 (measurement): the person's PipeWire restarted with its node log at info level (pw.node:3, each
+# For measurement: the person's PipeWire restarted with its node log at info level (pw.node:3, each
 # node's state change "(NAME-ID) running -> idle" with the journal's time), for the rows after it in the same boot; the camera
 # plugged in again. rows/idlegaps.sh reads the camera node's idle times afterwards and takes the setting away.
 . /kit/uvc-gadget-guest/rows/common.sh

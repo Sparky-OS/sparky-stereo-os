@@ -1,7 +1,7 @@
 #!/bin/bash
 # A core limit of exactly 1 suppresses the piped core helper; a zero limit does not.
 # install-proof.sh REPO_DIR DEB...: the entries installed by apt in the published set, and the hardware layer upgraded, each step a
-# rig image the logins then run from with the network off (queue row 602). REPO_DIR receives a flat apt repository of the given
+# rig image the logins then run from with the network off. REPO_DIR receives a flat apt repository of the given
 # .deb files (dpkg-scanpackages, every version kept) with a Release whose Origin is the edition's ("Sparky Stereo OS"): the rig's
 # pin puts that origin at 1001, so a repository of another origin would lose to the published tree, whatever its versions.
 # Steps (each logged in $LOGS):

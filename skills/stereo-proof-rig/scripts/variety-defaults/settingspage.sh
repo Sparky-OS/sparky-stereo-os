@@ -1,4 +1,4 @@
-# settingspage.sh (SCENARIO): continuation 5, the stereo layer's options in Stereo Image's settings page. A new account
+# settingspage.sh (SCENARIO): the stereo layer's options in Stereo Image's settings page. A new account
 # picks the flat 3440x1440 picture (PIC, from /pics) in Stereo Image; then the wallpaper's settings open as a person opens
 # them outside the desktop (kcmshell6 kcm_wallpaper, the page System Settings shows); the page's tree is read through
 # AT-SPI (the layer's "Enable 3D" check box and the "3D Input Format" button). STEP=enable3d: "Enable 3D" unticked and
@@ -73,7 +73,7 @@ esac
 sleep 4
 if [ -n "${THEN_PAIR:-}" ]; then
 	# the person closes the settings window, as before the slideshow changes the picture (an open page writes its own
-	# picture back: seen in a row of continuation 6)
+	# picture back: seen in a row)
 	kill $(pgrep -u "$(id -u)" -x kcmshell6) 2> /dev/null
 	wait_for '[ -z "$(pgrep -u "$(id -u)" -x kcmshell6)" ]' 10 && mark "settings window closed" || mark "settings window still open"
 	pair=$HOME/Pictures/$(basename "$THEN_PAIR")

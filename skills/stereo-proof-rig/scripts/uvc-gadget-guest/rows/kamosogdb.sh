@@ -1,5 +1,5 @@
 #!/bin/bash
-# Row 682, continuation 7: Kamoso under gdb in the state never (the camera at MJPG 2592x1944 at 15, decoded and turned to RGBA
+# Kamoso under gdb in the state never (the camera at MJPG 2592x1944 at 15, decoded and turned to RGBA
 # for it by PipeWire's converter), up to three starts of 45 s, for the backtrace of a crash seen there; Kamoso's own debug
 # symbols are installed from the set's folders when they are there.
 . /kit/uvc-gadget-guest/rows/common.sh

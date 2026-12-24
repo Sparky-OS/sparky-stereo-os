@@ -1,7 +1,7 @@
 #!/bin/bash
 # A core limit of exactly 1 suppresses the piped core helper; a zero limit does not, as the [crash trap](../../../stereo-proof-rig/SKILL.md#traps-that-fooled-us) explains.
 # Updates the rig images with the current rig files (asound.conf, the stand-in ALSA monitor script) and the tools the rows
-# need: update-rig.sh IMAGE... ; needs DOCKER_HOST (the lane's socket).
+# need: update-rig.sh IMAGE... ; needs DOCKER_HOST (the container socket).
 set -euo pipefail
 # APT_MOUNTS: docker -v options that give the container its apt setup (a CA bundle, a proxy file); APT_PREP: the command that
 # applies it (empty if none); REPO_MOUNT: a -v option for a local copy of the edition's repository, if the image uses one.

@@ -1,5 +1,5 @@
 #!/bin/bash
-# The camera of the real-driver rig (row 682), in the guest as root: the kernel's UVC gadget on dummy_hcd (the rig's build with
+# The camera of the real-driver rig, in the guest as root: the kernel's UVC gadget on dummy_hcd (the rig's build with
 # isochronous transfers, loaded at SuperSpeed), so the guest's own uvcvideo binds a USB camera, and uvc-feeder behind it.
 #   gadget.sh start [N]    frames, modules, the gadget in configfs, bound to the controller; not plugged in yet
 #   gadget.sh plug | unplug [N]    the feeder started (unit rig-feeder) or stopped: the UVC function connects the device only

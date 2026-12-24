@@ -75,6 +75,10 @@ Written on 2026-12-24 from one correction of about 3,000 files in fifteen reposi
   **Cause:** the pass took every ISO date for the date of a decision.
   **Fix:** the date of a measurement tells the reader which version and which machine state the figure is about; it stays with the figure. Only the date of a decision goes.
   **How found:** every removed date with "measured", "counted", "run" or a figure within the same sentence.
+- **Symptom:** only half of a Python help text is cut by its program, and the other half still holds a record.
+  **Cause:** `description=__doc__.split('\n')[0]` prints one line; the rest of the docstring is a comment.
+  **Fix:** work out the text the program takes of `__doc__` and compare that part with the published one; correct the rest.
+  **How found:** a list with the printing line beside each record left, in which 20 docstring lines had none.
 - **Symptom:** a page no longer says what a file is for, though every sentence left in it is true.
   **Cause:** the sentences that explained the thing stood in the same paragraph as the record and left with it; a search for losses that skips every sentence with a record word cannot see them.
   **Fix:** compare the technical words (paths, options, numbers with units, names of programs) of all that was removed, records included, with the new text; put back, in words of the code, what no longer stands anywhere.
@@ -86,7 +90,8 @@ Written on 2026-12-24 from one correction of about 3,000 files in fifteen reposi
 - **Symptom:** a correct comment is hard to read: lines of one or two words in the middle of a paragraph.
   **Cause:** a replacement inside one line leaves the old line breaks where they were.
   **Fix:** fill the paragraph again to the width it had, from the short line to the paragraph's end, words and order unchanged. Stop at a list item, a table, a heading and a sentence that starts its own line; inside a patch keep the number of lines, so the hunk's counts hold.
-  **How found:** every added line shorter than 62 % of its neighbours that the next word would have fitted.
+  **How found:** every added line shorter than 62 % of its neighbours that the next word would have fitted. A file header's list of paths needs a second look: an entry's hanging lines must keep their column, and the paragraph after the list must not be joined to the last entry.
+  That was found by the indent alone: an added line set further left than the line before it.
 - **Symptom:** the proof says "equal without comments" for a file in which a tool's own line changed.
   **Cause:** some comments are instructions: `#DEBHELPER#`, the `### BEGIN INIT INFO` block, `# CONFIG_X is not set`, sudo's `#includedir`, `# nosec`, `# mypy:`, an editor's modeline.
   **Fix:** the stripper keeps these lines, so a change in one is a change of code; what the proof does not read (a binary file, a file over its size limit) is named, never passed over.

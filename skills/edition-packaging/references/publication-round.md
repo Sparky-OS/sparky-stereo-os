@@ -2029,3 +2029,37 @@ The round's reason: accepted fixes had gone to two machines as hand-installed fi
 - **Fix:** run it through a wrapper that lengthens the time limits (the lane's `check-installable-patient.py`), and after the first quarter of the run look for a refusal you expect. The profile without NVIDIA's archive, asked of every package, decides who is refused; the second profile is then needed only for the names the first refused.
 - **How it was found:** the run had passed `marble-maps` in the alphabet and recorded nothing for it, while the same question asked by hand in its container was refused.
 - **Related:** a shell script edited in place while bash is still running it continues at the wrong byte: two rig chains lost their last line that way. Write the new version beside it and rename it over.
+
+## Lessons from the preparation after r1223a (queue row 1395, 24 December 2026)
+
+The round's reason: Debian testing had rebuilt fourteen of our sources at the same upstream version, and accepted fixes were waiting in their stages.
+How the sources were carried is in [rebasing a staged recipe](rebasing-a-staged-recipe.md#many-sources-following-debians-new-revisions-in-one-round); this section is about the round around them.
+
+### A package that leaves the repository: nothing in the round takes it out by itself
+- **Symptom:** Debian's own package now carries the fix ours was built for. The round leaves ours out of its cohort, and ours is still published after it.
+- **Cause:** the new tree starts as a copy of the published one, and `publish-tree.sh` keeps the newest build of every name it finds there. A source nobody rebuilds stays for ever, and the pin of 1001 keeps every machine on it.
+- **Fix, three places together:**
+  1. the files leave the round's sources and the new tree before `publish-tree.sh` runs: `retire-from-base.txt`, one path below `pool/` per line, read by the first official part, which refuses a line that is not a file of the base;
+  2. the candidate tree the pins are generated from is made without them, so Debian's build of that name is no longer blocked at −1;
+  3. the second official part stops on any package name that leaves, so its `ALLOWED_GONE` carries exactly those names.
+- **Measure what a machine does:** the pin that put ours in place falls away with the name, and Debian's version is higher, so an ordinary full upgrade moves it. The HR companion of the retired package depends on it at the exact version and has nothing to move to: a machine that installed the companion loses it. Rehearse with the package and its companion installed.
+- **In a rehearsal the candidate tree replaces the published one as the edition's source.** With both in apt's sources, the published tree still offers the retired package at 1001, and the plan shows no move at all.
+- **How it was found:** the script that builds the tree was read for the place where an unselected old binary leaves; there is one for superseded kernels, by name, and none for anything else.
+
+### The survey shows retirements nobody ordered
+- **Symptom:** the survey lists a source as one Debian revision behind, like the thirteen others.
+- **Cause:** the package was ours only until Debian finished a library transition, and its recipe says when it goes: when Debian's own build accepts the library we ship. That had happened.
+- **Fix:** before rebuilding a row of the survey, read its recipe for the reason it exists ([a fork Debian overtook](a-fork-debian-overtook.md)). Where the condition is met, compare Debian's `Depends` with what we ship and retire it.
+- **How it was found:** its recipe carries no patch of ours and names the library it was rebuilt for; Debian's new `Depends` asked for that version. Its two sister sources, rebuilt for the same reason, stay: Debian's builds of those still ask for the old one.
+
+### A stage's fixes on a Debian revision the round leaves behind
+- **Symptom:** an accepted stage is a whole source closure, and its package cannot be taken: Debian moved the same source, and our successor starts from the older published generation.
+- **Fix:** the stage's own source, not the published one, is what is carried onto Debian's new revision, so its patches come along; the stage goes into the table as carried, with the new version beside it. For a source two lanes changed, list the generations of every stage first: here the newest accepted one was two above the one the order named, built on it.
+- **How it was found:** the inventory lists every staged generation of a source beside the published one.
+
+### The official part's first script is not in the lane's reach
+A change to it goes into the round's folder as a patch, with a check in the round's own start script that refuses to begin while the patch is missing.
+The lane runs the changed lines alone, taken out of the patched file by `sed`, on the published tree with links only: green with the list, red with a line that names no file.
+
+### Read the note the last round left
+`round-next/ROUND/AFTER-THE-ROUND.md` is written after the round, so no prepared README can know it: here it raised the room for the gate's scratch from 60 to 70 GB.

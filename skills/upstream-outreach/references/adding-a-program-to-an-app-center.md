@@ -631,3 +631,269 @@ A tax authority's program is the maker's own file that changes every year (a new
 
 ### What this does not prove
 The real March rollover (a new year appearing on the Receita's page) has only been simulated by the program's table and the new-year test, not observed. The Receita's installer has no checksum to compare, so its authenticity rests on the TLS connection, the announced size and the signature of the launcher archive. Receitanet (a `.deb`), the capital-gain, rural-land and rural-asset programs (each a Java program of its own) and the web-only Carnê-Leão were studied but are not entries.
+
+## The maker publishes an apt repository for another distribution (row 1324, Ladybird)
+
+Written on 2026-12-22: Ladybird (by the Ladybird Browser Initiative, BSD 2-Clause) as an entry in SparkyLinux's APTus AppCenter.
+Its makers publish an apt repository for Ubuntu only, with a key, a source file per Ubuntu release and amd64 and arm64 packages.
+This is the best route when it fits: the package is the makers' own and unchanged, apt checks and updates it, and the scripts name no version.
+
+### Recipe
+
+1. **Measure before any script.** In a plain container of each version of the distribution, place the maker's key and source file by hand, run `apt-get update` and read `apt-get -s install NAME`: every `Inst` and `Remv` line, the summary line, and `apt-get -s dist-upgrade` with the source in place.
+   Try the maker's other suites as controls. On 2026-12-22 `resolute` (Ubuntu 26.04) fitted Sparky 9, `noble` (Ubuntu 24.04) fitted Sparky 8, and `resolute` on Sparky 8 was refused for libc6.
+   For another architecture, an empty dpkg status file lets apt resolve it without a machine: `apt-get -s -o APT::Architecture=arm64 -o APT::Architectures=arm64 -o Dir::State::status=EMPTY install NAME`.
+   When nothing fits, stop there: a second route is a decision, not a fallback.
+2. **The key's fingerprint is the one constant.** Read it on the maker's own page, compare it with the key the maker serves, write it in the script and refuse any other key with its own sentence: not the key this version of the entry knows, with both fingerprints, the maker's page and what to do when the maker has changed it.
+   Read the primary keys of the file with `gpg --show-keys --with-colons` and count `pub` and `sec` lines both; refuse the file when it holds any key besides that one.
+   Then import it into an empty keyring, export the one fingerprint (`gpg --armor --export FINGERPRINT`), and use and place that export, never the file as it came.
+   When the maker changes the key and the script has the new fingerprint, the key file the entry itself placed is replaced, checked as at a first install, and that is said; a key file the person placed or changed is left, and that is said.
+   A key file already on the system is used only when it holds that one key, checked in one place that every path to the install passes: a first install, a reinstall, the entry's own source still there, the person's own source.
+   A fingerprint in `Signed-By` beside the file is not the answer: apt 3.3.9 (Debian testing, 2026-12-22) obeys it and warns "Deprecated Signed-By fingerprint", apt 3.0.4 (Debian 13) obeys it without a word.
+   Check the fetched source file as well, line by line: only the fields you expect, the maker's address, the suite, the `Signed-By` path.
+3. **Show the version and sizes before the button, without touching the system and without root.** Opening a page is not consent to let root parse what a server sends.
+   Run the fetches, the key check, a private `apt-get update` and `apt show NAME` as apt's own account: `setpriv --reuid=_apt --regid=nogroup --clear-groups --no-new-privs --inh-caps=-all`, from util-linux, so no new dependency, all under `timeout 20`.
+   Give that apt its own configuration in `APT_CONFIG`: `Dir::Etc::Main` and `Dir::Etc::Parts` on `/dev/null`, `Dir::Etc::SourceList` on a copy of the maker's source, `Dir::Etc::SourceParts`, `Preferences` and `PreferencesParts` on `/dev/null`, `Dir::State::Lists`, `Dir::State::Status` and `Dir::Cache` in a work folder, `APT::Update::Error-Mode "any"`, and of the system's settings only the `Acquire::` lines of `apt-config dump`, read as root because a proxy file can be closed to others.
+   So no hook of the system runs, no pin or default release hides the package, and the proxy and certificates stay. Give curl the same proxy and `CaInfo`; `apt-helper auto-detect-proxy URL` prints the one apt's detection program names.
+   Every way this can fail has a sentence on the card, "read, but the package is not in it" and "the read did not end within 20 seconds" included.
+   **The separation has two directions: what the unprivileged account can write, root does not read as settings, run with, or hand over by name.**
+   Root makes one empty folder and gives it away in the same call (`install -d -m 0700 -o _apt FOLDER`), passes the few settings through standard input, and touches nothing in that folder afterwards except to delete it.
+   The account writes its own configuration there. In the install the same configuration is written by root, for root, in another folder, mode 600: apt's methods and its verifier get their settings from apt and need no access to that file (apt 3.0.4 and 3.3.9).
+   What the account prints is text for a page: escape `&`, `<` and `>` before a window that root owns draws it.
+4. **Install in this order:** the entry's own lock (`flock -n`), room in the work folder, apt's lock (`apt-get check`), a repository the person already has, the key and the source checked in a work folder, placed, `apt-get update`, the simulation, `--download-only` (apt asks here, with the whole size), then the install.
+   Stop when the simulation shows `Remv` or a downgrade, and pass `--no-remove`.
+   Any failure before dpkg starts takes back what this run placed.
+5. **Keep a record of what the entry placed** (path and SHA-256) and delete only those files, only while they are unchanged. Keep the key while any source still names it and say which, advise deleting only the file the entry placed itself, keep the record of a file that could not be deleted, and never end with "was removed" then.
+   When the distribution moves to its next version, a source of the entry's own that names the old suite is replaced, and that is said. A repository the person set up is used as it is and left at removal, and that is said.
+6. **Say in the pull request** which distributions the maker names, and what you measured on yours.
+   Prove the update with an older release from the same index installed by hand, then `apt-get upgrade`.
+   For a later release whose dependency the distribution has under another name, add a name that does not exist to that release's `Depends` in the downloaded index: apt keeps the installed one and lists it as kept back.
+
+### Traps
+
+- **Symptom** A repository the person had just added is not seen, the entry adds a second one, and apt stops with "Conflicting values set for option Signed-By".
+  **Cause** `apt-get indextargets` lists only indexes that were already downloaded, so a source written without an `apt update` is missing.
+  **Fix** `apt-get update --print-uris` reads the sources themselves, with no network and while the lists lock is held; look for `HOST/dists/SUITE/InRelease`. A source with `Enabled: no` is not listed.
+  **How found** The row with the person's own `.list` file. The first probe had run after an update and looked right.
+- **Symptom** `apt-get update` ends with 0 although the maker's index could not be fetched.
+  **Cause** apt's default treats it as a passing fault and keeps the old lists.
+  **Fix** `APT::Update::Error-Mode=any` for the private read of one repository. For the update of the whole system read the lines `Err:`, `E:` and `W:` that name the maker's host, so another repository's fault does not stop the entry.
+  **How found** The rows whose stand-in host answers 503 and serves an index signed by another key.
+- **Symptom** An index the host answered with 503 is told as "not signed with the maker's key".
+  **Cause** apt prints both "Failed to fetch ... 503" and "The repository ... is not signed" for it, and the script looked for the signature words first.
+  **Fix** Look first for a `Failed to fetch` line without signature words, then for the signature.
+  **How found** The capture of the 503 row, once the rig's certificate (next trap) was right.
+- **Symptom** The rows "index not served" and "index signed by another key" pass, but both show a certificate error.
+  **Cause** The rig. The stand-in's certificate was added to the system's bundle, which curl reads, while apt in the container read another bundle (`Acquire::https::CaInfo`).
+  **Fix** Point apt at the same bundle in those rows, and read the sentence in each capture; "nothing was installed" alone does not show which fault was tested.
+  **How found** Reading the captures side by side.
+- **Symptom** The rig answers apt's question too early, and the install waits for ever.
+  **Cause** The rig took any `apt-get` without a child process for the question; `apt-get check` looks the same while it computes.
+  **Fix** Look for the call that asks (`--download-only`, `purge`) in its command line, and for its sleeping state.
+  **How found** An empty terminal in the capture named "question".
+- **Symptom** The entry conflicts with four other open pull requests, although it changes other programs.
+  **Cause** Every entry inserts its block at the same line, right after `PACKAGE="$1"` or before `CHECKPACKAGE0`.
+  **Fix** `git merge-tree --write-tree BRANCH OTHER` against each open pull request before the proof, and place each block a few lines away from theirs.
+  **How found** That command: 2, 2, 8 and 6 conflicts before the move, none after.
+
+- **Symptom** The fingerprint check passes, and apt then trusts a package signed by somebody else.
+  **Cause** The key file held the maker's public key and a second key as a secret-key block. `gpg --show-keys --with-colons` lists that one as `sec`, the check read only `pub` lines, and apt's verifier (sqv) takes every key in the file.
+  **Fix** Recipe step 2: count both kinds, refuse, and place only the exported key.
+  **How found** A second reader ran `sqv --keyring` with such a file. Then a row whose stand-in host served it with an index and a package of the other key: the entry's window installed that package on both versions.
+- **Symptom** After Remove, every `apt-get update` prints `Err:` and `W:` lines for the maker's host and still ends with 0.
+  **Cause** The person had edited the source file, so it was left, while the unchanged key it names was deleted.
+  **Fix** Look for the key's path in all sources before deleting the key; name the key that stays and the source that needs it.
+  **How found** Reading Remove for each file changed alone, then a row that edits the source and runs `apt-get update` after Remove. A verdict on the exit status alone would have passed the fault; it reads the lines.
+- **Symptom** A second Remove says "Unable to locate package" and leaves the key.
+  **Cause** The source was already gone, so apt no longer knew the name, and the clean-up came after `apt-get purge`.
+  **Fix** Call `apt-get purge` only when dpkg has the package, and clean up what was placed either way.
+  **How found** The same row, with the person's source deleted and Remove run once more.
+- **Symptom** Opening the entry's page runs the system's update hooks, or the card is empty on some systems.
+  **Cause** A private `apt-get update` with `-o` options still reads `/etc/apt/apt.conf.d`: its `APT::Update::Post-Invoke` programs run, and an `APT::Default-Release` the private lists do not know makes `apt show` fail. Neither `-o NAME::=` nor `-o NAME=` stops the hooks; `#clear NAME;` in a file given with `-c` does (apt 3.0.4 and 3.3.9).
+  **Fix** A configuration of its own, recipe step 3.
+  **How found** Rows with a hook that writes a marker file, and with a default release set.
+- **Symptom** A page that only shows a version runs curl, gpg and apt on downloaded bytes as root, and stays away for longer than 25 seconds when the host accepts the connection and stays silent.
+  **Cause** The app center runs as root and the page called the same function as the install.
+  **Fix** Recipe step 3: another account and one time limit over the whole read.
+  **How found** Sampling `ps -eo uid,pid,ppid,args` during a visit, and a stand-in that accepts and never answers. Sampling misses short programs (gpg ran as root and was never listed), so the proof is now `strace -ff --seccomp-bpf -e trace=execve,clone,clone3,fork,vfork,setuid,setreuid,setresuid`, read back as a tree in which each program start has its account.
+  A method process of apt shows as uid 0 under `apt-get update --print-uris`: it lists addresses and transfers nothing.
+- **Symptom** The page works everywhere except behind a proxy that is set in apt's configuration.
+  **Cause** curl does not read apt's settings.
+  **Fix** Hand curl apt's proxy and certificate file, in apt's order: `https::Proxy::HOST`, `http::Proxy::HOST`, `https::Proxy`, `http::Proxy`.
+  **How found** A row where only a small CONNECT proxy knows the host's address.
+- **Symptom** The proof for a second user is the first user's picture.
+  **Cause** The rig took the last window with the program's class; the title it logged was empty and both captures had one md5.
+  **Fix** Take the window whose process belongs to the user (`xdotool getwindowpid`, then `ps -o user=`), open another page for each user, and compare the two captures.
+  **How found** `md5sum` over the captures at review.
+- **Symptom** Nothing a person sees: in an install root starts apt with a settings file that apt's own account owns and may write.
+  **Cause** One function wrote the private configuration for the page and for the install, and ended with `chown _apt`. apt runs the programs a settings file names (`APT::Update::Pre-Invoke`), so whatever runs as that account would get root at the next install.
+  The page's folder was also given away before its entries, and `chown` follows links: a link planted in between gives that account the file it names.
+  **Fix** Recipe step 3, the second direction.
+  **How found** A second reader asked of each file root opens who can write it. The rows: stand-ins in front of `apt-get`, `apt-helper`, `curl` and `gpg` that note owner and mode of every file they are given; and one that plants links, as the account, the moment the folder is its own.
+- **Symptom** Reinstall trusts a key file with a second key in it, without a word.
+  **Cause** The check stood in the function that places files, and that function is skipped when the entry's own source is there and a key file exists.
+  **Fix** One check before the paths divide. "Used only when" needs a row per path, not a row.
+  **How found** Walking each branch with a key file that was replaced after the install.
+- **Symptom** A person behind a filtering network or a login page is told that the host's certificate is not trusted.
+  **Cause** All of curl's TLS statuses had one sentence. Status 35 is any failure of the handshake: a reset connection and a server that answers without TLS both give it.
+  **Fix** Read `man curl`, EXIT CODES, for the versions you ship: 60 (with 83 and 91, which come only when asked for) is about the host's certificate, 77 about this computer's own certificate file, 35 and the rest say only that the secure connection could not be set up, with curl's number. 51 is in neither manual any more (curl 8.14.1 and 8.24.0).
+  The same rule for apt's words: `certificate is revoked`, `Expired on` and `Failed to parse keyring` stand in front of the same final line, "The repository ... is not signed".
+  **How found** Two stand-ins for the host, one that resets and one that answers in plain HTTP; then a test key that is revoked and one that has expired.
+- **Symptom** "The index is not signed with the makers' key", although it is.
+  **Cause** The work folder was where root's `TMPDIR` pointed, a folder only root can enter, so apt's account could not read the key. A `umask` of 077 does the same. SparkyLinux's `remsu` is `pkexec`. Read in their sources, not run: `pkexec` drops the caller's `TMPDIR` but takes over what the login modules of PAM set, and `libpam-tmpdir` sets a private one.
+  **Fix** `mktemp -d /tmp/NAME.XXXXXXXXXX`, `umask 022` at the top, and a sentence of its own for a key that cannot be read.
+  **How found** The script run with `TMPDIR` on a 0700 folder, and with `umask 077`.
+- **Symptom** An index signed by another key passes, on a system that allows unsigned repositories.
+  **Cause** With `Acquire::AllowInsecureRepositories "true"` apt ends with 0 and only warns: `W: Signature verification failed: ...` (3.3.9), `W: OpenPGP signature verification failed: ...` (3.0.4), `W: The repository ... is not signed.`
+  **Fix** Look for those lines too. `apt-get indextargets --format '$(TRUSTED)'` says `no` for such an index.
+  **How found** That setting in a row whose stand-in host serves another key's index.
+- **Symptom** The terminal is closed during the download, apt goes on to the end, and the next try meets "another program is installing".
+  **Cause** Closing the terminal signals the script, and bash runs a trap only after the program in the foreground has ended.
+  **Fix** Start the download with `"$@" <&0 &` and `wait`: the trap runs at once, ends apt and takes back what was placed. `<&0` keeps apt's question on the terminal. Start the step in which dpkg unpacks in the foreground, so it is left to finish.
+  **How found** A row that closes the terminal while the partial file grows, lists the first run's processes, and presses Install again.
+- **Symptom** Ctrl+C while dpkg unpacks: the terminal is gone without a word, and packages can be left unpacked and not set up.
+  **Cause** The two signals differ. A closed terminal does not stop apt during dpkg's work. Ctrl+C does reach apt: it lets the running dpkg end, starts no further one and says "Operation was interrupted before it could finish", even when everything was done. The script's own trap then left before its last sentence.
+  **Fix** While dpkg works the trap for Ctrl+C only notes the interrupt and returns. After apt has ended, ask `dpkg-query` for the package's state and `dpkg --audit` for what is unfinished, and say one of: installed, the interrupt came too late; packages unpacked and not set up, press Install again; half installed, press Reinstall or Remove. Name the button the page offers in that state.
+  Finish a half set up package with a plain `apt-get install NAME`: `apt-get --reinstall install` ends with "Internal Error, No file name for NAME" (3.0.4 and 3.3.9).
+  **How found** A second reader's stand-in: a harmless package of the same name with a `Pre-Depends`, whose maintainer scripts sleep, so that apt needs several runs of dpkg. The row that then pressed Reinstall found the internal error.
+- **Symptom** Ctrl+C is pressed twice, or held down, during the download: the terminal is gone without a word, the program is not installed, and the repository, the key or the record stays on the system.
+  **Cause** The function that takes the files back first marked the work as done, and the traps stayed live while it worked. The second signal ran `exit` inside it, and the clean-up at the exit found the mark and did nothing.
+  **Fix** `trap '' HUP INT QUIT TERM` before anything is taken back, in every way that leads there: the trap for the interrupt, the clean-up at the exit, and the function that says the last sentence. Commands started meanwhile inherit it. Keep Ctrl+C ignored while the last sentence waits for Enter, or a held key closes the terminal before it is read.
+  A sentence said from a trap goes to the terminal's own descriptor (`exec 4>&1` at the start, `exec >&4 2>&4` in the trap): the interrupted command can have had its output in a file or in a `tee` that the same key has ended.
+  **How found** A second reader's program on a pseudo-terminal: two keys 5 to 200 ms apart, and 60 keys 7 ms apart, on a busy machine. One key alone had always passed. The rows run each ten times, once more at the moment a failing install takes its files back.
+- **Symptom** With a held Ctrl+C, three runs in a hundred still showed no last sentence, while the script waited for Enter.
+  **Cause** At Ctrl+C a terminal discards the output it has not shown yet, whether the program ignores the signal or not (termios, `NOFLSH`). The sentence was written and wiped out by the next key.
+  **Fix** `stty noflsh` before the first step that can be interrupted, only in the acts that run in a terminal: from a page's helper in the background `stty` would be stopped. The setting brings two duties, the next two traps.
+  **How found** The full set, one row of 156: two of ten held keys without a sentence. Then 80 runs on that build (1 without) and 120 with the setting (none).
+- **Symptom** Since `stty noflsh`, a person who pressed Enter once too often and then Ctrl+C sees the terminal close at once, before the last sentence can be read.
+  **Cause** `NOFLSH` keeps typed input as well. The last `read` takes the old Enter.
+  **Fix** Just before the last `read`, with a terminal as standard input, throw away the lines that wait: `read -r -t 0` tells whether there is one, `read -r -t 1` takes it, a bounded number of times.
+  **How found** A second reader typed Enter, then Ctrl+C, and nothing more. The row waits 12 seconds and then presses Enter.
+- **Symptom** After some endings the terminal keeps the changed setting; one that had `noflsh` before loses it.
+  **Cause** `stty -noflsh` stood after the last `read` only, and it is a value of the script's own, not the one that was there.
+  **Fix** `stty -g` once, after the action word is checked, and give that back in the `EXIT` trap, which HUP and TERM reach through `exit`. `kill -9` cannot be caught: the setting stays then, and `stty sane` or a new terminal ends it.
+  **How found** `stty -a` read through the same pseudo-terminal before, while and after each ending.
+- **Symptom** On Debian 13 a single Ctrl+C now and then does nothing (5 of 120 pressed right after a sentence): the install goes on. The terminal shows "trap: line 2: unexpected EOF while looking for matching `)'".
+  **Cause** bash 5.2 reads each `$( )`, `<( )` and `>( )` again when it runs it. A trap that comes due during that reading is run with the reader's state, bash refuses the trap's command, and the signal is spent. No other spelling of the trap's command helps. bash 5.3 did not do it.
+  **Fix** Backquotes in every script whose trap must not be missed, and a named pipe in place of `>(tee FILE)`. In 1434 signals none was lost.
+  **How found** Two rows that press once failed on Sparky 8 only. Single presses right after a sentence, 120 and more in a row, then a script of 3000 lines `x=$(:)` under a stream of signals, form by form.
+- **Symptom** On Debian testing (bash 5.3) one Ctrl+C in 60 right after the repository was added leaves a terminal that shows `^C` and nothing more.
+  **Cause** Not measured to its end. The script waits, and the `tee` of its `exec 3> >(tee FILE)` still reads the pipe. bash printed no error, so it is not the lost trap above.
+  **Fix** The same named pipe: `mkfifo`, `exec 3<> PIPE`, `tee FILE < PIPE 3>&- &`, and the trap closes 3 before it says anything. 0 of 520 single presses were lost afterwards.
+  **How found** The row of 120 single presses, run on the old script too: 2 were lost, with another picture than on Debian 13.
+- **Symptom** On Debian 13 a held Ctrl+C now and then leaves the terminal at a row of `^C`, with no last sentence, and bash takes most of a processor.
+  **Cause** Seen only with bash 5.2: 2 of 640 runs of the old script (1 of 240 in one count, 1 of 400 in another), and 0 of 700 with bash 5.3, which at that rate can also be chance. Why is not proven. The samples of a hung run show bash turning in its wait for a program, although `trap ''` was set.
+  **Fix** The key must not become a signal any more. In one function, called wherever `trap ''` stood: `trap '' HUP INT QUIT TERM TTOU`, then `set -m`, then `stty -isig -echo`. `TTOU` is needed since each program is a job of its own then, and one that changes the terminal can be stopped. `stty -g`'s value gives all of it back. `-echo` keeps the held keys from standing in front of the last sentence. With all of it none hung. The runs, by the commit of the entry they were counted on (this function is the same in all four), on Debian 13 and on testing: 4ed8c9df 0 of 1200 and 0 of 460, 45f65db4 0 of 600 each, cedb3fa2 0 of 900 each, 97113135 0 of 480 each. At a rate of 1 in 800 the sum on Debian 13, 3180, would still come by chance about 1 time in 53: "none seen", not "cured".
+  The smaller cures were counted, so do not try them again: without `set -m` and `TTOU` it still hung, 1 of 800; with `set -m` alone 1 of 1200, and 38 more lost their sentence; polling with `kill -0` before `wait`, and traps that only note the signal, hang as before.
+  **How found** One BAD in a row of 40 runs, taken as a finding and not as load. Then the same case 300 times in four containers, each hang sampled by `ptrace` from its parent, and every cure counted beside the uncured script.
+- **Symptom** With a full `/tmp` the entry says that apt reports a problem with the packages, that the maker's key cannot be read, or that curl could not fetch it. The packages, the key and the host are in order.
+  **Cause** apt's words, curl's settings, the keyring and apt's cache are all written into the work folder there. Each step that could not write failed in its own way, and the script told that step's usual cause.
+  **Fix** Before the first step, write as much as the run needs into the work folder and delete it again; when that fails, name the folder, say that it is full or cannot be written and that nothing was changed. Measure the need: a private read of one small index took 3.5 MB, nearly all of it apt's two cache files, not the few hundred KB that were guessed. Ask less of Remove (64 KB here), or a full disk keeps a person from removing something. Random bytes, not zeros: with compression on, ZFS stores a block of zeros as a hole (zfsprops(7), `compression`).
+  That proof does not cover apt's own need. After `apt-get clean`, `apt-get check` itself wants room in `/tmp`, about the size of the largest `InRelease` file (150 KB for Debian testing here), and room in `/var/cache/apt` for its caches. With less, the person still read that the packages need a repair. apt ends with 100 for every error (apt-get(8), DIAGNOSTICS), so its words are the only sign: under `LC_ALL=C`, which keeps them the same, look for "No space left on device", say that a disk apt writes to is full, and name the places to look. Name one folder as the full one only when a write of your own into it failed.
+  **How found** A second reader filled `/tmp` and left 0, 8, 40 and 200 KB: four sentences, and none names the disk. The row tries Install at 0, 8, 40, 200, 1000, 3000, 4800 and 9000 KB, Remove at 0, 8, 40 and 200, and the page's read at 0, 8, 40, 200, 1000, 3000 and 9000.
+  It could not show apt's own need, since it takes the system's sources away to stay offline. A second reader left them on: Remove after `apt-get clean` with 64 to 128 KB left. The rows for it leave 64, 96 and 128 KB in `/tmp`, or nothing in `/var/cache/apt`, with the system's sources on. Many container images switch apt's cache files off in `/etc/apt/apt.conf.d` (`Dir::Cache::pkgcache ""`): take that line away, or the row measures another system.
+- **Symptom** Two installs started in the same moments both fail. One says that the record is there when it is not, the key stays with no record of who placed it, and Remove says that nothing is installed.
+  **Cause** apt has a lock, the entry had none. Each run took back files of the other.
+  **Fix** One lock for an entry that places files, for Install, Reinstall and Remove alike: `exec 9>> /run/NAME.lock && flock -n -E 75 9`, before anything is changed and until the window closes. `-E` keeps "somebody else has it" (75) apart from a lock that could not be made. `/run` belongs to root and is empty after a start, so no folder is left.
+  An empty lock file that stays is still something the entry left: the row that searches the system after Remove finds it. To delete it, only the run that holds the lock does so, at its end, and every run asks after `flock` whether the file it opened is still the one at the path (`[ LOCK -ef /dev/fd/9 ]`); a file that another run deleted meanwhile is no lock. apt closes the descriptor for what it starts (3.0.4 and 3.3.9): programs that its hook and a package's script left running did not hold the lock.
+  **How found** A second reader made the step between key and source 2 seconds longer and started a second run in it.
+- **Symptom** The entry's page, opened while the first Install waits at apt's question, says that files of an earlier installation are still on the system, and offers Remove.
+  **Cause** The page knows only the record and dpkg's answer: a record without the package looked like a leftover.
+  **Fix** The page asks whether the lock is held, and says that a run is going on. It makes no file and keeps no lock: only when the lock file exists, open it for reading (`exec 9< LOCK`) and `flock -s -n -E 75 9`; 75 means that a run holds it. Shared, so that two pages opened together do not take each other for a run. A run that starts in the same millisecond can still be told that another one is running.
+  **How found** A second reader opened the page at that question. The row's stand-in package needs a second package, since apt does not ask for one package alone.
+- **Symptom** Remove leaves both files, since the person changed them, and says that the record could not be brought up to date and also names what is gone. Nothing is gone. After an interrupted first install, the undo speaks of files that came back, and none did.
+  **Cause** The record was written again although no line of it changed, and one sentence stood for two states.
+  **Fix** Compare the new lines with the old ones and write only a difference. Choose the sentence by what happened to the files, not by the write that failed.
+  **How found** A second reader, with the record's disk full, and with stand-ins for `rm` and `mv` that refuse as on a file system that turned read-only.
+- **Symptom** After a restore in which one file came back and another did not, Reinstall says of the key that the entry did not place it, and Remove leaves it.
+  **Cause** The record was kept as the failed run had written it, with the new key's checksum beside the old key.
+  **Fix** Build the record line by line: the earlier line for a file that came back, this run's line for one that did not. Write it under a temporary name and `mv` it, and read the status there and in Remove: a record that could not be written is said, with what it means for the next Install.
+  **How found** A second reader deleted the guard in front of "are back" and every row stayed green: no row had a half restore. The row then ran `sha256sum -c` on the record, and Reinstall and Remove from that state.
+- **Symptom** Ctrl+\ ends in "This system cannot meet what the package needs".
+  **Cause** It sends QUIT, which was not trapped: it killed the simulation, and the script read that as apt's answer.
+  **Fix** QUIT beside INT in every trap.
+  **How found** A second reader pressed it during `apt-get -s`.
+- **Symptom** A run that fails after it replaced only the key leaves the person's own source file with other rights, owner and date, and a link to it becomes a file. The checksums are the same.
+  **Cause** All files were copied aside and all were written back, with `install -m 0644`.
+  **Fix** Note each file when the run replaces it and take back those alone. Keep the old one with `cp -a`, put it back under a temporary name and `mv` it into place, so a full disk leaves one whole file.
+  **How found** A second reader compared `stat` (type, owner, group, mode, date) before and after. The row had compared only checksums.
+- **Symptom** "The files that APTus had placed before are back." while the key is gone.
+  **Cause** The status of the restoring step was not read.
+  **Fix** Say it only when every file is back; else name the file and what is there instead. The row makes the restoring step fail and compares the sentence with the folder.
+  **How found** A stand-in in front of `install` that fails as on a full disk.
+- **Symptom** A link that the person made at the entry's path is replaced without a word, or deleted by Remove.
+  **Cause** `-e` and `-f` follow a link: one that leads nowhere counts as absent, one to the same content as the entry's own file.
+  **Fix** Ask for the path itself (`-L` beside `-e`). A script that never places links owns none: stop, say that it is a link and where it leads, and leave it at Remove.
+  **How found** Links to the same content, to other content and to nothing, at each path.
+- **Symptom** After a Remove that left a changed file, Install says that there is no record of placing it.
+  **Cause** The record was rewritten with only the files that nobody had changed.
+  **Fix** The record keeps every placed file that is still there. Its checksum tells that it was changed.
+  **How found** Switched off, Remove, Install: the sentence had lost one of its two ways on.
+- **Symptom** A row that holds a key down is green at a load of 38 and red at 13, on the same build.
+  **Cause** Its delays are times. On the quieter machine the later keys met dpkg at work, where the script has other true endings.
+  **Fix** Judge each run by what dpkg says after it: the sentence for that state, and the files that belong to it.
+  **How found** The log of each run names its ending beside the files that are left.
+- **Symptom** Ctrl+C at Remove's question, or while dpkg removes, ends the terminal without a sentence; in the second case the program is gone and its repository stays.
+  **Cause** Only the install noted the interrupt and went on.
+  **Fix** The same around `apt-get purge`: compare dpkg's state before and after, and say "nothing was removed", or take the rest away and say that.
+  **How found** The second reader for the question; a stand-in `prerm` that sleeps for the removal.
+- **Symptom** A person switches the entry's own source off (`Enabled: no`), and Install says "the entry did not place it".
+  **Cause** One test, "the file is not as this entry placed it", was told as one of its two causes.
+  **Fix** The record decides: it names the path, so the entry placed the file and it was changed since; it does not, so there is no record of placing it. Say what apt does with the file (it does not read the maker's host from it) and the way on. "Remove, then Install" was not a way on: Remove leaves the changed file, and Install meets it again. "Switch it on, or delete it" is.
+  **How found** A second reader's row; the way on by doing it and trying again.
+- **Symptom** "Another repository of this system could not be read", on a system with no other repository.
+  **Cause** Every `E:` line was read as a repository's. A failing `APT::Update::Post-Invoke-Success` hook gives `E: Problem executing scripts`.
+  **Fix** `Err:`, `E: Failed to fetch` and `E: The repository` are about a source. For any other `E:` line say that apt reported an error, and that it does not name the maker's host.
+  **How found** That hook, in a system with the maker's repository alone.
+- **Symptom** The maker changes the key, the entry is updated with the new fingerprint, and everybody who already has the program still gets "not signed with the key that is expected"; their updates stay refused.
+  **Cause** A key file that was "the entry's own, unchanged" passed without a look at its fingerprint, and the step that places files was skipped because they were there.
+  **Fix** Recipe step 2: compare the entry's own key too, and replace it. Put the old one back when the run fails afterwards. Tell the person at the refusal that an update of the app center brings the key and that Reinstall places it.
+  **How found** A second reader changed the test key after the install. The row runs `apt-get update` by itself afterwards: the entry's own last sentence does not show that updates work.
+- **Symptom** Reinstall says that apt does not take the package from the maker's repository, while it is installed from there.
+  **Cause** dpkg's state was `triggers-awaited`: installed, and waiting for another package's trigger. The script took everything but `installed` for half installed and ran a plain install, for which apt had nothing to do.
+  **Fix** `triggers-awaited` and `triggers-pending` are installed: `apt-get --reinstall install NAME` works there and runs the trigger (3.0.4 and 3.3.9).
+  **How found** A forged dpkg status, then each apt command on it.
+- **Symptom** Remove ends with "`/etc/apt/sources.list` needs the key. If you do not need that file any more, delete it".
+  **Cause** The advice was written for the entry's own edited source, and the name in it came from a search over every source of the system.
+  **Fix** A sentence that advises an act names only what the entry placed. For any other file say what is true of it: the lines in it that still use the key, and that the key goes when those lines are gone and Remove is pressed again.
+  **How found** A second reader put a line of the person's own in `/etc/apt/sources.list` before Remove. Rows: that file, two files at once, and the entry's edited source together with another file.
+- **Symptom** On the day the maker changes the key, everybody would read that the maker's real key "is not the key the maker publishes".
+  **Cause** The check compares with the fingerprint written in the script, and the sentence spoke of the maker.
+  **Fix** Say what the check knows: not the key that this version knows. The same for a key file on the system and for an index signed by another key ("not signed with the key that is expected for it").
+  **How found** A second reader served a new key, and the old and the new one together.
+- **Symptom** The same slow stand-in host gets two sentences, by the load of the machine: "did not end within 20 seconds", or a vague "apt could not use the package index".
+  **Cause** The stand-in did finish: its slow files took 19.5 seconds, and then it answered 404 for the index, which had no sentence of its own.
+  **Fix** A stand-in that is to be slow never ends its answer. Keep apt's own words in the row (a stand-in in front of `apt-get` that writes them to a file). Give each end its sentence: `does not have a Release file` is an index that is not there; `Connection timed out`, `Error reading from server` and `unexpected eof while reading` are a host that did not finish answering (the second one read in apt's program, the other two seen). Read only the lines that name the maker's host.
+  **How found** Adding up the stand-in's own pauses, then ten rows with apt's words kept.
+- **Symptom** The proof is green and proves nothing: the rows of a known fault end with 0 as well.
+  **Cause** Each row script ended in `echo`, and half the rows only showed state for a reader to judge.
+  **Fix** A verdict function that counts, a last line that exits by the count and fails a row without a verdict, and an all-rows script that ends non-zero when any row did. Break one row on purpose once and read the exit.
+  Let `script -qefc COMMAND LOG` stand between the terminal and the program, so a verdict reads the sentence that was on the screen; leave it out of the rows that close the terminal.
+  **How found** A second reader compared the exits of the red and the green runs.
+- **Symptom** A verdict says BAD although the sentence it looks for is in the log, and a negated one could say good although it is there.
+  **Cause** `set -o pipefail` with `sed ... LOG | grep -q WORDS`: `grep -q` ends at its first match, `sed` dies of the closed pipe, and the pipeline fails. It shows only when the log is long.
+  **Fix** No `pipefail` in the file the rows share, or `grep WORDS > /dev/null`.
+  **How found** One bad verdict beside a capture and a log that showed the sentence.
+- **Symptom** A verdict is BAD on the tree without the fix and on the tree with it.
+  **Cause** Its pattern was built from a variable part that came out empty: `grep -E "need /|"` matches every line. The red looked right and proved nothing.
+  **Fix** Build each case's pattern whole, never with a part that can be empty, and run a new row on both trees before the full set.
+  **How found** The full set on the finished commit, with a capture that showed the right sentence.
+- **Symptom** A row that presses Ctrl+C while a script of a package runs passes for its author and fails at a review.
+  **Cause** It waited for the script's marker for 120 seconds and then pressed the key all the same. On a slower machine that was during the download.
+  **Fix** Wait for the state without a limit of its own, press only when it is there, and let the stand-in's script wait until the key went through. `script -I FILE` records what the terminal passes on; its screen does not show `^C` there, because apt switches the echo off while dpkg works. When the program ends first, say that the state was not reached.
+  **How found** The old row with a hook that makes each `apt-get update` 130 seconds slower: the review's six bad verdicts. The new row passes there.
+- **Symptom** Rows pass on a quiet machine and find no button on a busy one.
+  **Cause** Fixed sleeps before a capture.
+  **Fix** Wait until two pictures a second apart are the same and have more than a few colours.
+  **How found** Captures of a blank window at a load of 50 on 12 processors.
+
+### Verdicts of these rows that are known to be weak
+
+- `red`, case `arch`: "no Install on the screen" passes when no page was written.
+- `new`, cases `tmpdir` and `umask`: the last verdict passes when apt prints nothing.
+- `count`: "no request to api.github.com" passes on an empty list of names.
+- `lint`: the second verdict passes when shellcheck is missing.
+
+### What this does not prove
+
+Nothing ran on an arm64 machine, on a graphics card or on an installed Sparky; the maker's next package may need something the distribution does not have yet, and then the entry stops with apt's reason.

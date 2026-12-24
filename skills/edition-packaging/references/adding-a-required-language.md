@@ -3,6 +3,8 @@
 **For** anyone who has to add one language to every string the edition ships (German in ORDER 290, Spanish in ORDER 507): what to scan, where the language lists hide, and the traps that stopped a generator or a test.
 When the language is in the tree and the packages still lack it, read [a language added after the fact](a-language-added-after-the-fact.md).
 
+For one batch of a program's new sentences (the list, the translators' page, the form check, drafts, readers, entry and proof), read [translating a batch of program sentences](translating-a-batch-of-program-sentences.md).
+
 ## Recipe
 
 1. **Audit first, change nothing.** Run a read-only script over the clone: `git ls-files`, and for each text file that names `zh_TW` (the longest-named member of the set, so every list contains it) check for the new code. Classify by kind: `lang/` folders (en is the key list), `po/LANG` sets, `.po.patch` files (look for `+++ b/po/es/`), `.desktop` / `.actions` / `.notifyrc` / `.policy` / KDE `.json` (`[es]`, `xml:lang="es"`, `"es":`), JSON string tables and slides, Qt `.ts` files, recipe patches that add strings, and every test, generator and check script with a hard-coded list. A second pass finds lists spelled another way (`pt_BR` and `ko` and `ja` without `zh_TW`: kubabbar-glass's checks had never listed `de`). Keep the table as a TSV beside the report; its "already has" column has false positives (a regex for ` es ` matches locale names such as `es_AR` in locale lists, and the English word "es" in prose), so read every OK row once.

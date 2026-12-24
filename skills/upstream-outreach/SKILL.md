@@ -208,7 +208,13 @@ Record any promised next action and wait for a response; do not schedule reminde
 
 When a workshop's call asks for a statement of one to two pages, build it from the call's own kinds, a threads map, a claims table and a one-page cut: [A position statement for a standards workshop](references/position-statement-for-a-standards-workshop.md).
 
+## A proposal made stronger against its precedents
+
+When a proposal combines established techniques, and before any text about it goes out, take it part by part: [A proposal made stronger against its precedents](references/checking-a-proposal-against-its-precedents.md) has the recipe (each part compared with the clause that already does its job, what that gives and lacks, the failure cases, the smallest experiment described before it is built, a status never better than the evidence), a script that looks up every quotation in the saved sources, and eleven traps.
+
 ## Lessons from the lanes, October to November 2026
+
+[Discussion topics for a standards workshop](references/discussion-topics-for-a-standards-workshop.md): the recipe for saying what a workshop should discuss, each step with the public page that asks for it (the organiser's form kept, every document of the person's own listed as read or not before anything is written, a topic per need of a person, an outcome a chair can minute, what the room itself gives, follow-on by venue with its AI rule, the explainer beside it, a quotation check with its two reds), with ten traps, among them the check that passes whatever it is given (row 1380).
 
 [A meeting abstract for a standards group](references/meeting-abstract-for-a-standards-group.md): the recipe for the short text a chair shares on the group's list before a review (read the list first, credit its open proposals by name, check each relation against the clause, commit only to what was promised), with four traps.
 

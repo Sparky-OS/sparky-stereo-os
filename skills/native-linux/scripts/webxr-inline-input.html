@@ -1,0 +1,97 @@
+<!doctype html><html><head><meta charset="utf-8"><title>inline input</title>
+<!-- An inline-stereo session with local (viewer with ?viewer=1) started by the Start button, drawing the
+     tilted ramp's scene (a red square 1.5 m away, a green one 150 m away, a grey ramp between them, the background cleared). Switches:
+     ?prevent=1 the page prevents the default of mousedown, mousemove, wheel and keydown (its own listeners, before the browser's);
+     ?scroll=1 the page is taller than the window and the canvas does not fill it; ?text=1 a text field; ?gamepads=1 the page
+     reads gamepads itself (navigator.getGamepads() every frame).
+     ?mid=1 the canvas stands between two blocks of 1500 px and the page starts scrolled to it, so it can scroll
+     both ways; ?optional=1 local is asked as an optional feature (the space is local when granted, viewer otherwise);
+     ?fov=DEGREES the page's inlineVerticalFieldOfView.
+     The spacers of ?mid=1 are #before and #after; ?busy=MS the page keeps its main thread busy MS ms in each
+     frame; ?frame=1 a frame of the same origin (webxr-other-window.html) stands under the bar, and window.__rigMoveCanvas() moves the
+     canvas into the frame's document; ?floor=1 the page asks for local-floor where it asked for local. -->
+<style>html,body{margin:0;background:#f4f1ea;font:16px sans-serif;color:#222}
+canvas{display:block;width:100vw;height:70vh;margin:0}
+html.scroll body{height:3000px}
+.spacer{height:1500px;background:repeating-linear-gradient(#f4f1ea 0 40px,#e6e0d2 40px 80px)}
+#bar{padding:6px 10px}</style></head>
+<body><canvas id="c"></canvas>
+<p id="bar"><button id="start">Start</button> <input id="field" type="text" value="" hidden> <span id="status">ready</span></p>
+<script type="module">
+const q = new URLSearchParams(location.search);
+const d = document.documentElement.dataset;
+if (q.get("scroll")) document.documentElement.classList.add("scroll");
+if (q.get("text")) document.getElementById("field").hidden = false;
+const c = document.getElementById("c");
+if (q.get("mid")) {
+  const before = document.createElement("div"), after = document.createElement("div");
+  before.className = after.className = "spacer";
+  before.id = "before"; after.id = "after";
+  c.before(before); document.getElementById("bar").after(after);
+  scrollTo(0, before.offsetHeight - 40);
+  d.startScrollY = String(Math.round(scrollY));
+}
+c.width = Math.round(c.clientWidth * devicePixelRatio); c.height = Math.round(c.clientHeight * devicePixelRatio);
+const gl = c.getContext("webgl2", { antialias: false, xrCompatible: true });
+if (q.get("frame")) {
+  const f = document.createElement("iframe");
+  f.id = "frame"; f.src = "webxr-other-window.html"; f.style.cssText = "display:block;width:100vw;height:70vh;border:0";
+  document.getElementById("bar").after(f);
+  // The canvas moved into another document of the same page.
+  window.__rigMoveCanvas = () => { f.contentDocument.body.append(c); return c.ownerDocument === f.contentDocument; };
+}
+const BUSY = Number(q.get("busy") || 0);
+const SPACE = q.get("floor") ? "local-floor" : "local";
+// ?preventwin=1 (a control): the page's own non-passive wheel listener on the window prevents the default.
+if (q.get("preventwin")) window.addEventListener("wheel", (e) => e.preventDefault(), { passive: false });
+// ?preventwinlate=1: the same listener added only when Start is clicked, after the page has painted, as the session's own is.
+if (q.get("preventwinlate")) document.getElementById("start").addEventListener("click", () => window.addEventListener("wheel", (e) => e.preventDefault(), { passive: false }), { once: true });
+if (q.get("prevent")) {
+  for (const t of ["mousedown", "mousemove", "wheel"]) c.addEventListener(t, (e) => e.preventDefault(), { passive: false });
+  window.addEventListener("keydown", (e) => e.preventDefault());
+}
+const VS = `#version 300 es
+in vec3 pos; uniform mat4 pv; void main(){ gl_Position = pv * vec4(pos, 1.0); }`;
+const FS = `#version 300 es
+precision highp float; uniform vec3 col; out vec4 o; void main(){ o = vec4(col, 1.0); }`;
+const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); return x; };
+const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(p);
+const loc = { pos: gl.getAttribLocation(p, "pos"), pv: gl.getUniformLocation(p, "pv"), col: gl.getUniformLocation(p, "col") };
+const NEAR = 1.5, FAR = 150;
+function sq(z, x, rgb) { const h = 0.03 * z; return { rgb, v: [x - h, -h, -z, x + h, -h, -z, x + h, h, -z, x - h, -h, -z, x + h, h, -z, x - h, h, -z] }; }
+const rx0 = -0.05 * NEAR, rx1 = 0.05 * FAR, hw = 0.012;
+const objs = [{ rgb: [0.55, 0.55, 0.55], v: [rx0, -hw * NEAR, -NEAR, rx1, -hw * FAR, -FAR, rx1, hw * FAR, -FAR, rx0, -hw * NEAR, -NEAR, rx1, hw * FAR, -FAR, rx0, hw * NEAR, -NEAR] },
+              sq(NEAR, rx0, [1, 0, 0]), sq(FAR, rx1, [0, 1, 0])];
+for (const o of objs) { o.b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, o.b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(o.v), gl.STATIC_DRAW); }
+function draw(pv) { gl.useProgram(p); gl.enable(gl.DEPTH_TEST); gl.uniformMatrix4fv(loc.pv, false, pv);
+  for (const o of objs) { gl.bindBuffer(gl.ARRAY_BUFFER, o.b); gl.enableVertexAttribArray(loc.pos); gl.vertexAttribPointer(loc.pos, 3, gl.FLOAT, false, 0, 0); gl.uniform3fv(loc.col, o.rgb); gl.drawArrays(gl.TRIANGLES, 0, 6); } }
+function mul(a, b) { const o = new Float32Array(16); for (let cc = 0; cc < 4; cc++) for (let r = 0; r < 4; r++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + r] * b[cc * 4 + k]; o[cc * 4 + r] = s; } return o; }
+d.centres = JSON.stringify({ red: [rx0, 0, -NEAR], green: [rx1, 0, -FAR] });
+const st = document.getElementById("status");
+document.getElementById("start").addEventListener("click", async () => {
+  const features = q.get("viewer") || q.get("optional") ? ["inline-stereo"] : ["inline-stereo", SPACE];
+  const init = { requiredFeatures: features };
+  if (q.get("optional")) init.optionalFeatures = [SPACE];
+  let s;
+  try { s = await navigator.xr.requestSession("inline", init); }
+  catch (e) { st.textContent = "refused: " + e.name + ": " + e.message; d.refused = e.name + ": " + e.message; return; }
+  const layer = new XRWebGLLayer(s, gl, { antialias: false });
+  const state = { baseLayer: layer, depthNear: 0.1, depthFar: 300 };
+  if (q.get("fov")) state.inlineVerticalFieldOfView = Number(q.get("fov")) * Math.PI / 180;
+  s.updateRenderState(state);
+  const enabled = s.enabledFeatures ? Array.from(s.enabledFeatures) : null;
+  const useLocal = !q.get("viewer") && (!q.get("optional") || (enabled && enabled.includes(SPACE)));
+  const space = await s.requestReferenceSpace(useLocal ? SPACE : "viewer");
+  st.textContent = "session: " + (enabled ? enabled.join(", ") : "enabledFeatures unavailable");
+  d.features = JSON.stringify(enabled);
+  d.session = "1";
+  s.requestAnimationFrame(function onFrame(t, f) {
+    s.requestAnimationFrame(onFrame);
+    if (BUSY) { const t0 = performance.now(); while (performance.now() - t0 < BUSY) {} }
+    if (q.get("gamepads")) { const pads = navigator.getGamepads().filter(Boolean); d.padAxes = JSON.stringify(pads.map((g) => Array.from(g.axes))); }
+    const pose = f.getViewerPose(space); if (!pose) return;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, layer.framebuffer); gl.clearColor(0.2, 0.2, 0.25, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    for (const v of pose.views) { const vp = layer.getViewport(v); gl.viewport(vp.x, vp.y, vp.width, vp.height); draw(mul(v.projectionMatrix, v.transform.inverse.matrix)); }
+  });
+});
+</script></body></html>

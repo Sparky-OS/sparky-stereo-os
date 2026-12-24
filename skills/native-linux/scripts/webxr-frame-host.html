@@ -1,0 +1,17 @@
+<!doctype html><html><head><meta charset="utf-8"><title>frame host</title>
+<!-- WebXR, Permissions Policy, xr-spatial-tracking: two frames of another origin (127.0.0.1:8821,
+     a second server of this folder) holding webxr-inline-input.html, the first asking local as a required feature, the
+     second as an optional one; with ?allow=1 both frames carry allow="xr-spatial-tracking"; with ?floor=1 both ask for
+     local-floor instead of local. -->
+<style>html,body{margin:0;background:#f4f1ea;font:16px sans-serif}iframe{width:940px;height:700px;border:0;margin:6px}</style>
+</head><body><iframe id="f1"></iframe><iframe id="f2"></iframe>
+<script>
+const allow = new URLSearchParams(location.search).get("allow");
+const floor = new URLSearchParams(location.search).get("floor");
+for (const [id, query] of [["f1", floor ? "?floor=1" : ""], ["f2", floor ? "?optional=1&floor=1" : "?optional=1"]]) {
+  const f = document.getElementById(id);
+  if (allow) f.setAttribute("allow", "xr-spatial-tracking");
+  f.src = "http://127.0.0.1:8821/webxr-inline-input.html" + query;
+}
+document.documentElement.dataset.allow = allow ? "xr-spatial-tracking" : "none";
+</script></body></html>

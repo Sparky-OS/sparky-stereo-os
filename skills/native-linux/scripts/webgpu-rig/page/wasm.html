@@ -2,7 +2,7 @@
 <style>html,body{margin:0;background:#202020;color:#eee;font:20px sans-serif}#s{margin:100px;white-space:pre}</style></head>
 <body><div id="s">starting</div>
 <script>
-// Row 820's WebAssembly checks: a module, a SIMD module, and a module compiled while it streams in (application/wasm).
+// The WebAssembly checks: a module, a SIMD module, and a module compiled while it streams in (application/wasm).
 const s = document.getElementById("s");
 const post = (k, v) => fetch("/result", { method: "POST", body: JSON.stringify({ k, v, t: Math.round(performance.now()) }) });
 async function main() {

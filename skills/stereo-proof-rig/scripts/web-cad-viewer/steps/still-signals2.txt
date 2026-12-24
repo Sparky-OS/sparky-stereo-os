@@ -1,4 +1,4 @@
-# continuation 3: whether Onshape draws a new picture for a resize event at rest (its own drawing over long before), each
+# Whether Onshape draws a new picture for a resize event at rest (its own drawing over long before), each
 # candidate in a window of 6 s whose presents are counted from the log; the events from the page's own world (not
 # trusted), the real resize through KWin
 browser https://cad.onshape.com/publications/3d0f5263887b4d49719e5fcb/w/aa62b29dad20a1492c76f0bf/e/0b078535265c17a83ccf54db

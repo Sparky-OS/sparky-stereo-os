@@ -1,4 +1,4 @@
-# continuation 2's pages: the drawn background with the overlay, then the page that draws only on a change and jumps
+# The pages: the drawn background with the overlay, then the page that draws only on a change and jumps
 browser file:///demo/pages/three-bg.html
 wait 3
 maximize sparky

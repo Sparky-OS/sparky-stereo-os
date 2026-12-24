@@ -2,7 +2,7 @@
 // flat-headset-panel NAME WIDTH HEIGHT MM_W MM_H: asks KWin for a phone headset's virtual screen exactly as KRdp does for the
 // Flat Headset (zkde_screencast_unstable_v1.stream_virtual_output_with_properties, version 7: panel pixels, 60 Hz,
 // scale 1, the millimetres the phone sends or 0, headset 1, pointer embedded) and keeps it until SIGTERM. Prints
-// "PANEL|created|NODE", "PANEL|failed|TEXT" or "PANEL|closed". Row 759, continuation 1 (skill 3d-to-vr, flat-headset-depth.md).
+// "PANEL|created|NODE", "PANEL|failed|TEXT" or "PANEL|closed". See skill 3d-to-vr, flat-headset-depth.md.
 #include "zkde-screencast-unstable-v1-client-protocol.h"
 #include <signal.h>
 #include <stdio.h>

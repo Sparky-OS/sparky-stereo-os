@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
-/* empty-buffers (row 888, continuation 10): a compositor's stream whose buffers carry no memory, made on purpose. Preloaded into
+/* empty-buffers: a compositor's stream whose buffers carry no memory, made on purpose. Preloaded into
  * the program that takes the stream: while the file named by EMPTY_BUFFERS_MARKER exists, every buffer pw_stream_dequeue_buffer()
  * gives has its data type set to SPA_ID_INVALID, and its own type back when it is queued again.
  * Build: gcc -shared -fPIC -O2 -o empty-buffers.so empty-buffers.c -ldl $(pkg-config --cflags libpipewire-0.3) */

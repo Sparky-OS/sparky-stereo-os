@@ -1,4 +1,4 @@
-// anaglyph-probe.cpp FILE... (row 1314): the measures of Stereo::Picture::detectAnaglyph() (stereo-layer
+// anaglyph-probe.cpp FILE...: the measures of Stereo::Picture::detectAnaglyph() (stereo-layer
 // src/picture/anaglyph.cpp, 1.25.0, copied here with the figures printed) for each file and colour pair: the two colour
 // sides (the share of the 128-pixel sample where the pair's first channel leads both others by 8 levels, and where it
 // trails both), the correlation of the first channel's horizontal edges with the other two channels' at offset 0, the best

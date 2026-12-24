@@ -1,15 +1,15 @@
-//! The modern fit (milestone 2b): from a picture's pixels, a procedure of the modern operators (ops/*.zig), the whole
+//! The modern fit (stage m2b): from a picture's pixels, a procedure of the modern operators (ops/*.zig), the whole
 //! picture first, then a tile's own correction only where the picture differs from the whole's drawing.
 //!
 //! Every operator enters through its own reading of the pixels (readings.zig) and is printed with it:
-//!   Noise    the octaves and their fall (milestone 1's reading), then its kind (fbm, ridged, billowed, and which way
+//!   Noise    the octaves and their fall (the first reading), then its kind (fbm, ridged, billowed, and which way
 //!            round), its stretch and its warp chosen so the drawing's reading equals the picture's: the skew of the
 //!            detail (thin dark or light lines), the change across against down (grain), the bending of the lines;
-//!   Tiles    the repeat (milestone 1's reading), then the layout, the pieces per cell, the place of the joints, their
+//!   Tiles    the repeat (the first reading), then the layout, the pieces per cell, the place of the joints, their
 //!            width and bevel chosen by laying the drawing's mean cell over the picture's (the shift that fits best);
 //!            the faces' texture by the share of the faces' variation that lies between pieces;
 //!   Ramp     the colours at the same ranks as the drawn field's (a histogram match), the joints' own colour apart;
-//!   Layer    a second material where milestone 1's reading finds colours off the main axis, its patches by their
+//!   Layer    a second material where the first reading finds colours off the main axis, its patches by their
 //!            size, raggedness and coverage; cracks by long thin dark pieces; Scatter by compact pits, specks and
 //!            stones; Wear's drips where the second material runs down; Shade where the relief's sides are lit
 //!            one way (structure) or the blobs' sides are (pits, stones);
@@ -43,14 +43,14 @@ pub fn note(comptime fmt: []const u8, args: anytype) void {
     logbuf.appendSlice(alloc, s) catch {};
 }
 
-/// milestone 2d: every seed word the fit writes is moved by this much (mfit seed=N), so the four quarters of a picture
+/// stage m2d: every seed word the fit writes is moved by this much (mfit seed=N), so the four quarters of a picture
 /// fitted apart draw four different instances of their noises, not one instance four times
 pub var seed_base: i32 = 0;
-/// milestone 2e: the noise's frequency read on every band (bands=7: the seven finest, as milestones 2b to 2d)
+/// stage m2e: the noise's frequency read on every band (bands=7: the seven finest, as stages m2b to m2d)
 pub var bands_all: bool = true;
-/// milestone 2e: a thin joint's warp no wider than a quarter of it (jointwarp=keep: as before)
+/// stage m2e: a thin joint's warp no wider than a quarter of it (jointwarp=keep: as before)
 pub var joint_wobble: bool = true;
-/// milestone 2e (on=darkjoint): a joint's colour is its darkest line
+/// stage m2e (on=darkjoint): a joint's colour is its darkest line
 pub var joint_dark: bool = false;
 
 pub fn mk(k: usize, v: []const f64, ins: []const usize) P.Node {
@@ -386,11 +386,11 @@ fn readNoiseCand(g: *P.Graph, pic: *const Pic, kind: u32, rev: bool, fx: i32, fy
 
 pub const Struct = struct { tiles: usize = 0, layout: u32 = 0, nx: i32 = 1, ny: i32 = 1, floor: f32 = 0.3, ok: bool = false, jc: ?[3]f32 = null, full: bool = false, hollow_ly: ?f32 = null };
 
-/// the words version 3 of Tiles adds (milestone 2d): the joint's hollow, the second seed's offset, the framed tiles'
+/// the words version 3 of Tiles adds (stage m2d): the joint's hollow, the second seed's offset, the framed tiles'
 /// central square
 pub const V3 = struct { hollow: f32 = 0, sox: f32 = 0.5, soy: f32 = 0.5, inner: f32 = 0.33 };
 
-/// Tiles as milestone 2b wrote it (version 1), or version 3 where a layout or a word of version 3 is needed
+/// Tiles as stage m2b wrote it (version 1), or version 3 where a layout or a word of version 3 is needed
 pub fn tilesNodeV(layout: u32, nx: i32, ny: i32, bond: f32, joint: f32, bevel: f32, round: f32, vary: f32, size: f32, phx: f32, phy: f32, x: V3) P.Node {
     if (layout <= 8 and x.hollow == 0) return tilesNode(layout, nx, ny, bond, joint, bevel, round, vary, size, phx, phy);
     return mk(K_TILES, &.{ 3, @floatFromInt(layout), @floatFromInt(nx), @floatFromInt(ny), bond, joint, bevel, round, 0.02, vary, 7, 0.0015, 32, 0.3, size, phx, phy, 0, 64, 0, 256, 3, 0, 16, x.hollow, x.sox, x.soy, x.inner }, &.{});
@@ -488,8 +488,8 @@ fn readStructure(g: *P.Graph, pic: *const Pic, rd: *const P.Reading, opt: MOpt) 
         note("structure: refused, no layout's cell agrees with the picture's by 0.25 or more (best {d:.3})\n", .{best_key});
         return out;
     }
-    // milestone 2d: framed tiles (Daniel on the terracotta: "one tiny centralized square with surrounding trapezoids,
-    // larger side to the outside border, smaller one are the square facate - that are overlaped by the black square"),
+    // stage m2d: framed
+    // tiles,
     // tried where the inserts layout won, both laid as a map of their parts (inserts dark, joints darker than faces)
     var x3 = V3{};
     var layout_v: u32 = best.layout;
@@ -517,8 +517,8 @@ fn readStructure(g: *P.Graph, pic: *const Pic, rd: *const P.Reading, opt: MOpt) 
             } else note("framed tiles: not chosen (none agrees 0.01 better than the inserts layout)\n", .{});
         }
     }
-    // milestone 2d: the lozenges' two seeds apart (Daniel on the metal plate: "we need a way to shift the two seeds in
-    // space, they are forming a line"): two lozenges a cell, the second moved by an offset read from the picture; laid
+    // stage m2d: the lozenges' two seeds apart (a green rusted metal plate is green and brownish to bronze):
+    // two lozenges a cell, the second moved by an offset read from the picture; laid
     // over the picture's cell of one pair (each row of the repeat holding one of the two)
     var pairs_ny: i32 = 0;
     if (best.layout == 4 and lozenges_ok) {
@@ -707,26 +707,26 @@ pub const Rung = struct { root: usize, label: []const u8 };
 pub const MOpt = struct {
     full: ?[*:0]const u8 = null, // the picture at full size: tiles of 512 corrected where they differ
     tile: usize = 512,
-    seeds: ?[*:0]const u8 = null, // milestone 2's seed, as the eye chose it (a .chosen file): a glyph scattered at the repeat
+    seeds: ?[*:0]const u8 = null, // stage m2's seed, as the eye chose it (a .chosen file): a glyph scattered at the repeat
     light: bool = true, // light=0: the eye left the light off (its sheet shows the procedure with and without it)
-    close: bool = true, // close=0: milestone 2b's procedure, without the close-up layers of milestone 2c
+    close: bool = true, // close=0: stage m2b's procedure, without the close-up layers of stage m2c
     grain_in_field: bool = false, // grainat=field: the close-up grain laid into the field before the Ramp
     off: []const u8 = "", // off=NAME,...: close-up layers the eye refused (grain, chips, mortar, patches, spots, furrows, knots, stones, pits)
-    seed: i32 = 0, // seed=N: every seed word moved by N (a quarter of a picture fitted apart, milestone 2d)
-    joints_full: bool = true, // joints=scan: the joints' width and bevel as the scan at 512 read them (milestone 2b); else read again at 1:1
-    pairs: bool = true, // pairs=0: the lozenges' two seeds are not tried apart (milestone 2c's checker only)
-    framed: bool = true, // framed=0: framed tiles are not tried (milestone 2c's inserts only)
+    seed: i32 = 0, // seed=N: every seed word moved by N (a quarter of a picture fitted apart, stage m2d)
+    joints_full: bool = true, // joints=scan: the joints' width and bevel as the scan at 512 read them (stage m2b); else read again at 1:1
+    pairs: bool = true, // pairs=0: the lozenges' two seeds are not tried apart (stage m2c's checker only)
+    framed: bool = true, // framed=0: framed tiles are not tried (stage m2c's inserts only)
     on: []const u8 = "", // on=NAME,...: close-up layers the eye asked for below their readings' thresholds (spots); their values still read
-    marks_soft: bool = true, // marks=fixed: the second material's and the spots' edges as milestone 2c drew them; else their softness read
-    grain_cap: bool = true, // grainfit=closest: a piece's grain chosen closest to the picture's bands (milestone 2c); else the closest that exceeds none of them
-    bands_all: bool = true, // bands=7: the noise's frequency read on the seven finest bands (milestones 2b to 2d); else every band down to two by two
-    struct_from: ?[*:0]const u8 = null, // struct=WHOLE.script: a tile's structure is the whole picture's (milestone 2e, the floor's four internal tiles)
+    marks_soft: bool = true, // marks=fixed: the second material's and the spots' edges as stage m2c drew them; else their softness read
+    grain_cap: bool = true, // grainfit=closest: a piece's grain chosen closest to the picture's bands (stage m2c); else the closest that exceeds none of them
+    bands_all: bool = true, // bands=7: the noise's frequency read on the seven finest bands (stages m2b to m2d); else every band down to two by two
+    struct_from: ?[*:0]const u8 = null, // struct=WHOLE.script: a tile's structure is the whole picture's (stage m2e, the floor's four internal tiles)
     struct_cols: usize = 2,
     struct_rows: usize = 2,
     struct_col: usize = 0,
     struct_row: usize = 0,
     struct_none: bool = false, // struct=none: no structure read (a tile of a picture whose whole has none: a tile laid beside its mirror image would read the mirror as a repeat)
-    joint_wobble: bool = true, // jointwarp=keep: the joints' warp and the pieces' jitter as milestone 2d wrote them; else no wider than a quarter of a thin joint read at 1:1
+    joint_wobble: bool = true, // jointwarp=keep: the joints' warp and the pieces' jitter as stage m2d wrote them; else no wider than a quarter of a thin joint read at 1:1
 };
 
 pub fn run(path: [*:0]const u8, prefix: []const u8, opt: MOpt) void {
@@ -752,7 +752,7 @@ pub fn run(path: [*:0]const u8, prefix: []const u8, opt: MOpt) void {
     // 1. the surface's noise
     const nb = readNoise(&g, &pic, &rd);
 
-    // 2. a motif on a ground (milestone 2's seed, as the eye chose it), or the structure with the noise in its faces
+    // 2. a motif on a ground (stage m2's seed, as the eye chose it), or the structure with the noise in its faces
     var motif = false;
     if (opt.seeds) |sp| {
         P.loadSeed(sp);
@@ -874,7 +874,7 @@ pub fn run(path: [*:0]const u8, prefix: []const u8, opt: MOpt) void {
         rungs.append(alloc, .{ .root = colour, .label = "Noise, Ramp" }) catch unreachable;
     }
 
-    // 3. a second material (milestone 1's reading: colours off the main axis, as one cluster)
+    // 3. a second material (the first reading: colours off the main axis, as one cluster)
     var second_mask: ?usize = null;
     var second_layer: usize = 0;
     var second_col = [3]f32{ 0, 0, 0 };
@@ -971,8 +971,8 @@ pub fn run(path: [*:0]const u8, prefix: []const u8, opt: MOpt) void {
         } else note("drips: none (the patches run {d:.0} pixels down, {d:.0} across)\n", .{ ld, cl });
     } else note("second material: none (milestone 1's reading: {d:.3} of the pixels off the axis, alike {d:.2})\n", .{ rd.off, rd.off_coh });
 
-    // 3b. milestone 2e (Daniel on the metal plate: "since this is a green rusted "paint", it's green an brownish to
-    // bronze right?"): colours apart by their hue, where the eye asks for them (on=hue)
+    // 3b. stage m2e (a green rusted metal plate is green and brownish to bronze):
+    // colours apart by their hue, where the eye asks for them (on=hue)
     if (CL.refused(opt.on, "hue")) colour = hueGroups(&g, &pic, nb, colour, &rungs);
 
     // 4. cracks: long thin dark pieces (not on a figure on a ground: the motif's own edges would count)
@@ -1041,7 +1041,7 @@ pub fn run(path: [*:0]const u8, prefix: []const u8, opt: MOpt) void {
         rungs.append(alloc, .{ .root = colour, .label = "+ specks (Scatter)" }) catch unreachable;
     } else note("specks: {d} light blobs of about {d:.1} pixels (8 or more of 2.5 pixels or more are specks)\n", .{ specks.count, specks.radius });
 
-    // 6a. milestone 2e: the bevel and its light (on=bevel, on=shadow) are laid after the close-up layers (a wider
+    // 6a. stage m2e: the bevel and its light (on=bevel, on=shadow) are laid after the close-up layers (a wider
     // bevel leaves too few faces for their readings), with the light read on the widened bevel there
     const want_bevel = st.ok and (CL.refused(opt.on, "bevel") or CL.refused(opt.on, "shadow"));
     if (want_bevel) note("bevel: asked for by eye; laid after the close-up layers, with its light\n", .{});
@@ -1099,7 +1099,7 @@ pub fn run(path: [*:0]const u8, prefix: []const u8, opt: MOpt) void {
         } else note("light: none read (the sides differ by {d:.3})\n", .{len});
     } else note("light: none read\n", .{});
 
-    // 7. close up (milestone 2c): what the eye misses at 1:1, each layer by its own reading of the full-size picture
+    // 7. close up (stage m2c): what the eye misses at 1:1, each layer by its own reading of the full-size picture
     if (opt.close and opt.full != null) {
         const fimg0 = P.readPpm(opt.full.?);
         var cx = CL.Ctx{ .g = &g, .rd = &rd, .st = st, .nb = nb, .root = colour, .main_ramp = main_ramp, .face_layer = face_layer, .second = second_mask != null, .second_layer = second_layer, .motif = opt.seeds != null, .rungs = &rungs, .off = opt.off, .on = opt.on, .joints_full = st.full, .marks_soft = opt.marks_soft, .grain_cap = opt.grain_cap, .full = fimg0.rgb, .N = fimg0.w, .grain_in_field = opt.grain_in_field };
@@ -1203,8 +1203,8 @@ pub fn run(path: [*:0]const u8, prefix: []const u8, opt: MOpt) void {
     P.writeFile(std.fmt.bufPrint(&name, "{s}.log", .{prefix}) catch unreachable, logbuf.items);
 }
 
-/// How soft the dark marks' edges are and how far they stand out (milestone 2d; Daniel on the rusted metal: "more
-/// blur and blend on the more disperse darker areas"): the darkest fifth's border pixels' mean slope over the
+/// How soft the dark marks' edges are and how far they stand out (stage
+/// m2d): the darkest fifth's border pixels' mean slope over the
 /// darkest fifth's difference from the rest (a sharp edge is steep for its contrast, a blurred one gentle), and that
 /// difference over the rest's spread.
 pub fn markEdge(t: []const f32, n: usize) [2]f32 {
@@ -1245,7 +1245,7 @@ pub fn markEdge(t: []const f32, n: usize) [2]f32 {
 }
 
 /// a structure drawn at full size as a map of its parts (inserts 0, joints 0.3, faces 0.7), correlated with the
-/// picture's grey, no shift (milestone 2d: framed tiles at 1:1)
+/// picture's grey, no shift (stage m2d: framed tiles at 1:1)
 fn partsFull(g: *P.Graph, nd: P.Node, N: usize, t: []const f32, jv: f64) f32 {
     const keep = g.n;
     const ix = add(g, nd);
@@ -1274,7 +1274,7 @@ fn partsFull(g: *P.Graph, nd: P.Node, N: usize, t: []const f32, jv: f64) f32 {
 }
 
 /// a structure laid as a map of its parts (inserts 0, joints 0.3, faces 0.7) over the picture's mean cell, signed:
-/// how the inserts layout and the framed tiles are compared (milestone 2d)
+/// how the inserts layout and the framed tiles are compared (stage m2d)
 fn partsAgree(g: *P.Graph, pic: *const Pic, rd: *const P.Reading, pc: []const f32, cw: usize, ch: usize, nd: P.Node) R.Align {
     const n = pic.n;
     const keep = g.n;
@@ -1312,7 +1312,7 @@ fn lozAgree(g: *P.Graph, n: usize, pc: []const f32, nx: usize, ny: usize, cw: us
 
 const PD = 48; // the profile's reach each way from a joint's centre line, in pixels at full size
 
-/// The picture across its joints at full size (milestone 2d): every pixel's distance to the nearest joint line of the
+/// The picture across its joints at full size (stage m2d): every pixel's distance to the nearest joint line of the
 /// structure as its words place it (signed: below a horizontal line or right of an upright one is positive), the
 /// grey and the colour summed per pixel of distance, horizontal and upright joints apart; pixels near a crossing (a
 /// quarter of a piece) are left out. The bond's rows move as Tiles moves them.
@@ -1452,9 +1452,8 @@ fn readJoint(p: *const Prof, horiz: bool, reach: i32) JRead {
     return o;
 }
 
-/// The joints read again at 1:1 (milestone 2d; Daniel on the floor tiles: "the tile joints are gigantic, on the
-/// original they are very thin lines"; on the bricks: "too much mortar ... mortar usually has a "u" shape to it in
-/// a depression"). The scan at 512 cannot see a joint of two pixels at 2048; here the picture's grey across its
+/// The joints read again at 1:1 (stage m2d; on the bricks: "too much mortar ... mortar usually has a "u" shape to it in a
+/// depression"). The scan at 512 cannot see a joint of two pixels at 2048; here the picture's grey across its
 /// joints at full size gives the joints' place (the phase corrected by the profile's centre), their width at half
 /// depth, the bevel (from half depth to a tenth), the joints' own colour, and the joint's profile inside: where the
 /// joint's sides are darker than its middle on the side under a piece, a hollow lit from above, chosen among
@@ -1504,7 +1503,7 @@ fn jointsAtFull(g: *P.Graph, st: *Struct, path: [*:0]const u8, try_framed: bool,
     var jc = [4]f64{ 0, 0, 0, 0 };
     profileOf(t, img.rgb, N, gm, &pr2, .{ 0, 0 }, @max(0.5, 0.25 * w50), &jc, .{ hj.ok, vj.ok });
     if (joint_dark) {
-        // milestone 2e (on=darkjoint): the joint's colour is its darkest line, not the mean of its core: a thin joint's
+        // stage m2e (on=darkjoint): the joint's colour is its darkest line, not the mean of its core: a thin joint's
         // core holds the faces' light beside it. The profile's darkest pixel each side, its colour read there
         var dk = [4]f64{ 0, 0, 0, 0 };
         var best: [2]i32 = .{ 0, 0 };
@@ -1657,7 +1656,7 @@ fn jointsAtFull(g: *P.Graph, st: *Struct, path: [*:0]const u8, try_framed: bool,
     const round = @min(tw(g, ti, 7), 2 * joint);
     if (round < tw(g, ti, 7)) note("joints at 1:1: the corners rounded {d:.4} of a piece (no more than twice the joint)\n", .{round});
     g.nodes[ti] = tilesNodeV(layout, @intFromFloat(gm.nx), @intFromFloat(gm.ny), gm.bond, joint, bevel, round, tw(g, ti, 9), size, gm.phx, gm.phy, x);
-    // milestone 2e (the floor's one-pixel joint "stair-stepped and of uneven width", Daniel: "with a tin adjustment"):
+    // stage m2e (the floor's one-pixel joint "stair-stepped and of uneven width"):
     // the layout's warp moved the joint by up to 3 pixels at 2048, more than the joint is wide; no wider than a
     // quarter of the joint now (jointwarp=keep: as before), and the edges filtered over their pixel (Tiles version 4)
     if (joint_wobble and w50 < 3.0) {
@@ -1681,7 +1680,7 @@ fn jointsAtFull(g: *P.Graph, st: *Struct, path: [*:0]const u8, try_framed: bool,
     }
 }
 
-/// milestone 2e (on=hue; Daniel on the metal plate: "it's green an brownish to bronze right?"): the picture's
+/// stage m2e (on=hue): the picture's
 /// coloured pixels told apart by their hue (HSV's, on the colours blurred over three pixels), the main hue their
 /// mean; those more than 15 degrees warmer or cooler than it, each where it covers half a percent of the picture or more (spots count), laid as patches of their own colours (Noise mask at the patches' size and edge,
 /// a Ramp at the field's ranks from those pixels' colours), the warmer first. Every number said.
@@ -1788,8 +1787,8 @@ fn hueGroups(g: *P.Graph, pic: *const Pic, nb: Built, colour_in: usize, rungs: *
     return colour;
 }
 
-/// milestone 2e (on=bevel, on=shadow; Daniel on the metal plate: "we also need some sort of bezel arround the shapes to
-/// simulate the depth (or a depth map and shadow - the one that is procedural and yeald better results)"): the pieces'
+/// stage m2e (on=bevel,
+/// on=shadow): the pieces'
 /// bevel widened to the width whose slopes the picture's light agrees with best, the light read on it (laid even under
 /// the reading's threshold, said, since the eye asked), then Shade (bevel) or Shade with its cast shadow (shadow)
 fn bevelAndLight(g: *P.Graph, pic: *const Pic, st: *Struct, colour_in: usize, shadow: bool, rungs: *std.ArrayList(Rung)) usize {
@@ -1859,7 +1858,7 @@ fn bevelAndLight(g: *P.Graph, pic: *const Pic, st: *Struct, colour_in: usize, sh
     return c;
 }
 
-/// milestone 2e (on=shadow; Daniel: "a depth map and shadow - the one that is procedural"): the light laid with its
+/// stage m2e (on=shadow): the light laid with its
 /// cast shadow (Shade version 2), the shadow's length and strength those whose drawing agrees best with the
 /// picture's own detail (the grey less its blur over eight pixels, at 512)
 fn castShadow(g: *P.Graph, pic: *const Pic, colour: usize, relief: usize, lx: f32, ly: f32, depth: f32) usize {
@@ -1899,7 +1898,7 @@ fn castShadow(g: *P.Graph, pic: *const Pic, colour: usize, relief: usize, lx: f3
     return add(g, mk(K_SHADE, &.{ 2, lx, ly, 0.8, depth, 0.8, best_k, best_l, 16 }, &.{ colour, relief }));
 }
 
-/// a Tiles node at version 4 (milestone 2e: edges filtered over their pixel), its words filled to version 3's
+/// a Tiles node at version 4 (stage m2e: edges filtered over their pixel), its words filled to version 3's
 pub fn toV4(g: *P.Graph, ti: usize) void {
     var nd = &g.nodes[ti];
     const ver = nd.w[0];
@@ -1918,7 +1917,7 @@ pub fn toV4(g: *P.Graph, ti: usize) void {
     nd.nw = 28;
 }
 
-/// milestone 2e: the whole picture's structure for a tile's fit (struct=WHOLE.script): its first Tiles, with the
+/// stage m2e: the whole picture's structure for a tile's fit (struct=WHOLE.script): its first Tiles, with the
 /// tile's share of the pieces and its phase moved by the tiles before it, so the tile drawn at its place in a Quad or
 /// a Grid lays its pieces where the whole lays them (the pieces across must divide by the scale the tile is drawn at)
 fn structFrom(g: *P.Graph, path: [*:0]const u8, opt: MOpt) Struct {
@@ -1991,7 +1990,7 @@ pub fn betweenShare(v: []const f32, ids: []const f32, face: []const bool, n: usi
 }
 
 /// the off-axis mask: how far each pixel's colour lies from the line between the picture's two colours, toward the
-/// second material's colour; sel marks the pixels milestone 1's reading counts (further than 0.10)
+/// second material's colour; sel marks the pixels the first reading counts (further than 0.10)
 pub fn offMask(pic: *const Pic, rd: *const P.Reading, mask: []f32, sel: []bool) void {
     const c0 = rgbOfWord(rd.c0);
     const c1 = rgbOfWord(rd.c1);

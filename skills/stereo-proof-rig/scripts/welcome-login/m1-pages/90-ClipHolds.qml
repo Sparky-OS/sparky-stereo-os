@@ -1,4 +1,4 @@
-// ORDER 63 M1 rig page: a StereoPicture inside a Welcome page, which clips, in Kirigami's ColumnView, which clips; both
+// Rig page: a StereoPicture inside a Welcome page, which clips, in Kirigami's ColumnView, which clips; both
 // clips hold the whole picture. stereo-layer 1.23.3 shows one view here; 1.23.4 shows the pair.
 import QtQuick
 import org.kde.plasma.welcome as Welcome

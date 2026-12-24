@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-only OR LGPL-3.0-only OR LicenseRef-KDE-Accepted-LGPL
-// winrec (row 1309 rig, never shipped): an ordinary recording client of a window, after KPipeWire's own
+// winrec (never shipped): an ordinary recording client of a window, after KPipeWire's own
 // kpipewireheadlesstest. It asks KWin for the window's stream through zkde_screencast (the tests' Screencasting helper,
 // which binds version 3 and so never asks for one eye), takes the frames through KPipeWire's PipeWireSourceStream in
 // CPU memory, as a recorder that encodes in software does, and prints for each of the first N frames the stream's size,

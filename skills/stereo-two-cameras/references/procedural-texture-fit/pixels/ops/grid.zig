@@ -1,6 +1,6 @@
-//! Grid (version 1, milestone 2e): more procedures per picture than four. Daniel, 11 November 2026, on the pictures
-//! four procedures did not help: "I double the bet - make it doulbe 4 tiles - 8 tiles on the failed ones - if it
-//! happens to work well, we can work backwards to see where it breaks, if not, we increase once more".
+//! Grid (version 1, stage m2e): more procedures per picture than four, for the pictures four procedures do not bring close:
+//! eight tiles first, then more or fewer to find where it
+//! breaks.
 //! Quad's rule for cols by rows tiles: its inputs are cols * rows whole procedures, row by row from the top left,
 //! each fitted to one tile of the picture as a picture of its own. A tile of a picture cut cols by rows is a
 //! rectangle when cols and rows differ (eight tiles on a square picture: four across and two down, or two across and

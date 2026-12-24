@@ -7,7 +7,7 @@
 //! finds the nearest point exactly while the jitter stays inside a cell, and the second nearest in all but rare
 //! places (Worley's own note on the neighbourhood).
 //! Output: a grey field (0 to 1) in red, green and blue, and the same value as the height in alpha.
-//! Version 2 (milestone 2c, close up): a crack's or a gap's width wanders along it by a coarse noise (width
+//! Version 2 (stage m2c, close up): a crack's or a gap's width wanders along it by a coarse noise (width
 //! variation, width cells), so furrows in bark and cracks in rock are wide in places and thin in others; version 1
 //! graphs draw byte for byte as before.
 const c = @import("common.zig");

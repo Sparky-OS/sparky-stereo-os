@@ -1,4 +1,4 @@
-//! The readings of milestone 2b: what the pixels say, measured, never searched, each one the way an operator enters
+//! The readings of stage m2b: what the pixels say, measured, never searched, each one the way an operator enters
 //! the fit. A parameter that a reading cannot give directly is chosen so the drawing's reading equals the
 //! picture's (the drawing is read by the same function): the operator is never chosen by the inner measure.
 //! Every function takes a grey picture (n by n values, 0 to 1) and gives numbers; nothing here draws.
@@ -452,7 +452,7 @@ pub fn coherence(t: []const f32, n: usize, r: usize) f32 {
 
 pub const NBAND = 7;
 /// The detail's strength per octave: the picture halved again and again (means of 2 by 2), and in each octave the
-/// spread of what the halving lost (the Laplacian pyramid of Burt and Adelson 1983); the log of each. Milestone 1's
+/// spread of what the halving lost (the Laplacian pyramid of Burt and Adelson 1983); the log of each. The first
 /// noise reading measured the same per octave; here the whole row of octaves is what a noise must give back.
 pub fn octaves(t: []const f32, n: usize) [NBAND]f32 {
     var out = [_]f32{0} ** NBAND;
@@ -482,8 +482,8 @@ pub fn octaves(t: []const f32, n: usize) [NBAND]f32 {
     return out;
 }
 
-/// milestone 2e: every band down to the picture's two by two means (a quarter's fit had read only the seven finest,
-/// 1 to 64 pixels at 512, and drew no patches larger than an eighth of its own canvas: Fable's review of 2d, measured
+/// stage m2e: every band down to the picture's two by two means (a quarter's fit had read only the seven finest,
+/// 1 to 64 pixels at 512, and drew no patches larger than an eighth of its own canvas, measured
 /// with m2e_bands.py); the bands a picture is too small for stay 0 in both
 pub const NBAND_ALL = 10;
 pub fn octavesAll(t: []const f32, n: usize) [NBAND_ALL]f32 {

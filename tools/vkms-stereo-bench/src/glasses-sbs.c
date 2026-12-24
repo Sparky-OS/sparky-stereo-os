@@ -7,7 +7,7 @@
  * Each eye is drawn at the size the compositor gives the window (one eye), never resized.
  * NO_STEREO=1 declares nothing and draws the left eye alone in a buffer of the window's size: the 2D control.
  * HOLD_SECONDS (default 30) is how long it stays. Prints "configured WxH" and "committed BWxBH declared D".
- * Written for queue row 132 after lane 233's glasses-sbs.c (removed with its scratch), on the bench's fullscreen-2d.c.
+ * Written on the bench's fullscreen-2d.c.
  */
 #define _GNU_SOURCE
 #include <stdint.h>

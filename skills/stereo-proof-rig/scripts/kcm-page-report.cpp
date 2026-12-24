@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-// Test-only reporter for a System Settings page run in a rig (row 1034, continuation 10). Preloaded into kcmshell6 with
+// Test-only reporter for a System Settings page run in a rig. Preloaded into kcmshell6 with
 // KCM_PAGE_REPORT=FILE, it writes the page's state every 300 ms, read only: every visible Qt Quick item that shows a text
 // (its text, its rectangle in the top-level window's pixels, cut by every clipping ancestor), every combo box with its
 // entries, current index and whether its list is open, every slider and spin box with its value and range, every item
 // that holds a tooltip text (Kirigami's ContextualHelpButton: the tooltip as the page holds it in the session's
-// language, row 687), and every push button of the dialog with its role. It changes
+// language), and every push button of the dialog with its role. It changes
 // nothing: the rig clicks and types through KWin's fake input, as a person does, at the places this file gives.
 #include <QAbstractButton>
 #include <QApplication>

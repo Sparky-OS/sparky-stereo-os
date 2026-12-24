@@ -2,7 +2,7 @@
 // is desktop OpenGL and which shares another context (QF583_FAIL_SHARED_GL=N), and says so on standard error. In a Qt
 // Quick program on desktop OpenGL inside Qt's own frame, N=2 refuses the frame's ordinary decorations context ("Decorations
 // will not be drawn") and N=3 the one made for a window with two views ("Failed to create the decorations EGLContext
-// of a window with two views"), the path where that frame cannot be drawn into both views (measured, ORDER 583).
+// of a window with two views"), the path where that frame cannot be drawn into both views (measured).
 #define _GNU_SOURCE
 #include <dlfcn.h>
 #include <stdio.h>

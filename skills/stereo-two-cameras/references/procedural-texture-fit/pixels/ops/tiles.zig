@@ -9,20 +9,20 @@
 //! Sources: Inigo Quilez, "2D distance functions" (iquilezles.org): the rounded box and the rhombus, written from
 //! the formulas; the hexagons are the cells of a lattice, their edge where the nearest centre and the second
 //! nearest are equally far (Worley 1996's F2 - F1 on a regular lattice). No code copied.
-//! Version 2 (milestone 2c, close up): edges chipped by a noise that eats into the pieces (chip, chip cells), and
+//! Version 2 (stage m2c, close up): edges chipped by a noise that eats into the pieces (chip, chip cells), and
 //! each piece's face its own fine grain and its own coarse stain (grain, grain cells, grain octaves, stain, stain
 //! cells): the noise is read at the piece's own place in the noise (an offset drawn from the piece), so neighbouring
 //! bricks or slabs never share a pattern across a joint, as cut stone and fired brick never do. The grain also
 //! roughens the face's height a little. Version 1 graphs draw byte for byte as before.
-//! Version 3 (milestone 2d, Daniel's verdicts on the sheets of 2c): the joint as a hollow (hollow: the height inside
+//! Version 3 (stage m2d): the joint as a hollow (hollow: the height inside
 //! the joint rises as the square of the distance from its centre line, a "u" in a depression, so a light drawn on it
 //! shades the side under the upper piece, as mortar sits in a hollow between bricks; the colour stays the joint's),
 //! two more layouts: pairs (two lozenges in every cell, the second turned the other way and moved by its own offset
 //! across and down, so the two seeds of a tread plate stand apart instead of in a line) and framed tiles (each square
 //! tile of a small central square and four trapezoids around it, the long side at the tile's border, the short side
 //! at the square; square inserts over the corners where four tiles meet, as the inserts layout draws them).
-//! Version 4 (milestone 2e, Daniel on the floor tiles: "2d looker better, with a tin adjustment"; the second judge saw
-//! the one-pixel joint "stair-stepped and of uneven width"): the edge between a joint and a piece filtered over the
+//! Version 4 (stage m2e, for the floor tiles, whose one-pixel joint was stair-stepped and of uneven
+//! width): the edge between a joint and a piece filtered over the
 //! pixel it falls in (the rise starts half a pixel outside the piece and takes at least one pixel), so a joint of one
 //! or two pixels is drawn as an even line at any angle; the words are version 3's.
 //! Output: red, green and blue: 0 in the joints, the piece's shade (between the floor value and 0.85) inside, rising

@@ -1,4 +1,4 @@
-// probe-cost.cpp FILE [BOUND] (row 1311, addition 1 to continuation 3, point 3): one thumbnail, as a file manager's worker
+// probe-cost.cpp FILE [BOUND] : one thumbnail, as a file manager's worker
 // makes it, in a fresh process: Picture::loadPair(FILE, BOUNDxBOUND) once (BOUND 256 by default), with the verdict, its source
 // number, the wall time of the call in milliseconds and the process's peak resident memory (getrusage ru_maxrss, in KiB)
 // before and after the call. The peak after the call is the most the call needed on top of what Qt held before it. The

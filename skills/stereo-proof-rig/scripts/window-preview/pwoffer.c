@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MIT */
-/* pwoffer.c (row 1309, continuation 4): preloaded into a program that takes streams through KPipeWire, prints on stderr the
+/* pwoffer.c: preloaded into a program that takes streams through KPipeWire, prints on stderr the
  * video formats each stream offers, in their order (pw_stream_connect's parameters): "pwoffer: NAME: BGRA+mod BGRA ..." */
 #define _GNU_SOURCE
 #include <dlfcn.h>

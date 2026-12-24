@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
-/* wpclient: the three windows of the row 1309 rig (window previews), after the proof rig's subdecl.c.
+/* wpclient: the three windows of the rig (window previews), after the proof rig's subdecl.c.
  *   --flat   a 2D program: one surface, a textured picture, nothing declared
  *   --area   a window with a declared 3D area: a grey 2D window with a transparent hole, and under it a subsurface
  *            holding both eyes side by side (each at its own resolution), declared full side by side once

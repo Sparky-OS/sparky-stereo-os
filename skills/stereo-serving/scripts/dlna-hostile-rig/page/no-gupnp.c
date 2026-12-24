@@ -1,4 +1,4 @@
-/* no-gupnp (row 888, continuation 4, the page's row Q13): preloaded into the daemon, GUPnP's context manager cannot be made,
+/* no-gupnp (the page's row Q13): preloaded into the daemon, GUPnP's context manager cannot be made,
  * so the daemon cannot search for televisions and says so; the page must show that line. Nothing else changes.
  * Build: cc -shared -fPIC -O2 -o no-gupnp.so no-gupnp.c */
 #include <stddef.h>

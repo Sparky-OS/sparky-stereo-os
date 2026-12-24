@@ -1,4 +1,4 @@
--- The speaker rig's stand-in for WirePlumber's ALSA monitor (ORDER 23): no sound card in a container, so the ALSA
+-- The speaker rig's stand-in for WirePlumber's ALSA monitor: no sound card in a container, so the ALSA
 -- sink nodes of pcm_sa631.c are made the way monitors/alsa.lua does (createNode): the properties go through the
 -- configured monitor.alsa.rules, then Node("adapter", props). A 5.1 card, a 7.1 card and a stereo card, each with the
 -- channel map of its current profile in audio.position.

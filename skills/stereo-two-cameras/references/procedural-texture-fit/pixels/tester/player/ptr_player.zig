@@ -1,8 +1,8 @@
-//! The WebAssembly procedure player of Procedural Texture Rendering (ORDER 537): the modern operators only.
+//! The WebAssembly procedure player of Procedural Texture Rendering: the modern operators only.
 //!
 //! It draws a procedure written in the p2p script (one operator per line: `ID OPERATOR INPUTS WORDS...`, an `out ID`
 //! line) at a size, through a window of the picture, as `p2p render SCRIPT OUT.ppm EXPONENT window=X,Y,SIDE` does
-//! (ORDER 508's fitter, p2p.zig: drawCanvas, drawQuad, drawGrid, drawStack, cropRgba), with the operators' own files
+//! (the fitter, p2p.zig: drawCanvas, drawQuad, drawGrid, drawStack, cropRgba), with the operators' own files
 //! (ops/*.zig, unchanged) and nothing else: no werkkzeug3 bridge, no fonts, no fitter. A procedure that names another
 //! operator is refused with a sentence. Our code, BSD 2-clause.
 //!
@@ -25,7 +25,7 @@ const quad = @import("ops/quad.zig");
 const grid = @import("ops/grid.zig");
 const stack = @import("ops/stack.zig");
 
-// the order of ORDER 508's modern.zig: Scatter is 6 (its second input is a seed of its own size), Quad 9, Grid 10, Stack 11
+// the order of the modern.zig: Scatter is 6 (its second input is a seed of its own size), Quad 9, Grid 10, Stack 11
 const list = .{ noise, cells, tiles, ramp, layer, shade, scatter, wear, tint, quad, grid, stack };
 const K_SCATTER = 6;
 const K_QUAD = 9;
@@ -196,7 +196,7 @@ fn parseScript(text: []const u8, g: *Graph) Fail!void {
     if (!have_out) return fail("no out line", .{});
 }
 
-/// Draw modern operator k on the canvas c.cv (ORDER 508's modern.apply, on our own pictures)
+/// Draw modern operator k on the canvas c.cv (the modern.apply, on our own pictures)
 fn apply(k: usize, w: []const u32, inp: []const Bm) Fail!Bm {
     var pins: [MAXIN]c.Pix = undefined;
     for (inp, 0..) |p, i| {

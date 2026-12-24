@@ -102,7 +102,7 @@ int main(int argc, char **argv)
             extra.removeAll(n);
         }
         // named types the MIME database does not list: the scheme handlers (x-scheme-handler/https, the call KIO makes for a
-        // clicked link; x-scheme-handler/magnet), which KService keeps as types of their own (rows 679 and 680)
+        // clicked link; x-scheme-handler/magnet), which KService keeps as types of their own
         for (const QString &n : std::as_const(extra))
             print(n);
         return 0;

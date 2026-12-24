@@ -1,5 +1,5 @@
-//! The modern operators of milestone 2b, as one family beside werkkzeug3's: each in its own file under ops/ with its
-//! parameter table (the shape of Stereo Werkkzeug's table, so lane 514 can take them), each with a version word
+//! The modern operators of stage m2b, as one family beside werkkzeug3's: each in its own file under ops/ with its
+//! parameter table (the shape of Stereo Werkkzeug's table, so that program can take them), each with a version word
 //! first. This file lists them, gives the fitter their tables, and draws one of them on werkkzeug's bitmaps.
 const std = @import("std");
 pub const c = @import("ops/common.zig");
@@ -20,9 +20,9 @@ pub const stack = @import("ops/stack.zig");
 pub const list = .{ noise, cells, tiles, ramp, layer, shade, scatter, wear, tint, quad, grid, stack };
 /// Quad's place in the list: a procedure whose last operator is a Quad draws its four inputs each on its own canvas
 pub const K_QUAD = 9;
-/// Grid (milestone 2e): cols by rows procedures per picture, each on its own canvas, the procedure's last operator
+/// Grid (stage m2e): cols by rows procedures per picture, each on its own canvas, the procedure's last operator
 pub const K_GRID = 10;
-/// Stack (milestone 2e): whole procedures laid over each other, the procedure's last operator
+/// Stack (stage m2e): whole procedures laid over each other, the procedure's last operator
 pub const K_STACK = 11;
 pub const count = list.len;
 
@@ -48,7 +48,7 @@ pub fn paramsOf(k: usize) []const c.Param {
 }
 
 /// the words operator k stores at a version: its own wordCount where a later version added words (Tiles, Scatter,
-/// Cells, milestone 2c), else its whole table
+/// Cells, stage m2c), else its whole table
 pub fn wordsFor(k: usize, ver: u32) usize {
     inline for (list, 0..) |m, i| {
         if (i == k) {

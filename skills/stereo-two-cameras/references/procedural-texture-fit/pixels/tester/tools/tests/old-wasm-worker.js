@@ -1,4 +1,4 @@
-// The present WebAssembly player (ORDER 508's p2p.wasm, the whole fitter built for wasm32-wasi, 22.4 MB) as the
+// The present WebAssembly player (the p2p.wasm, the whole fitter built for wasm32-wasi, 22.4 MB) as the
 // eleventh round's page ran it, kept only for the same-bytes proof of the slim player. The module and the WASI shim
 // are named by the test page.
 let module = null, Wasi = null;

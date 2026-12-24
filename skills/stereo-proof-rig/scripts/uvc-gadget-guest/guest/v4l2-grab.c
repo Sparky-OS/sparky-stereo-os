@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*
- * v4l2-grab: a plain V4L2 capture program for the camera rig (row 682). It keeps the mode the camera holds (VIDIOC_G_FMT,
+ * v4l2-grab: a plain V4L2 capture program for the camera rig. It keeps the mode the camera holds (VIDIOC_G_FMT,
  * VIDIOC_G_PARM) unless a mode is named, streams N frames with MMAP buffers, writes each frame as the driver delivered it
  * (bytesused) to OUTDIR/frame-K.raw, and prints the mode, the frames, the sequence gaps and the measured rate.
  * usage: v4l2-grab DEVICE N OUTDIR [FOURCC WIDTH HEIGHT [FPS]]

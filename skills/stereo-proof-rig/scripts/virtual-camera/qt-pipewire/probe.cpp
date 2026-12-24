@@ -1,4 +1,4 @@
-// What a Qt program gets as "the default camera" on the PipeWire camera backend (ORDER 625),
+// What a Qt program gets as "the default camera" on the PipeWire camera backend,
 // and whether a camera the program holds stays the same through hotplugs and list refreshes.
 // Usage: probe625 [--own ID] [--start] [--watch SECONDS]
 //   LIST     the listed camera ids, * marks isDefault

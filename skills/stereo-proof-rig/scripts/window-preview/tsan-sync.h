@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// tsan-sync.h (row 1309, continuation 4): the layers' locks as the standard library's, which the thread sanitizer follows
+// tsan-sync.h: the layers' locks as the standard library's, which the thread sanitizer follows
 #pragma once
 #include <condition_variable>
 #include <mutex>

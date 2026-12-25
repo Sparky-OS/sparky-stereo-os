@@ -157,6 +157,11 @@ A source that moves to a new **upstream** version is not this case: read [studyi
   - Cause: the archive list given to the gate named Debian, deb-multimedia, SparkyLinux and NVIDIA, and not the published edition. Sources whose packages need nothing of ours had passed with the same list.
   - Fix: the list's last entry is the published tree, `file:/repo`, suite `mashtabba`, with the edition's key. Build a small source of ours that depends on another package of ours first; it finds this in minutes.
   - How it was found: the solver's last lines name the package with no choices.
+- **The gate has two sides, and each needs its own siblings.** Three stops, each after a whole compile, each with the solver's "none of the choices are installable":
+  - `PACKAGE_OLDVERSION: previous edition dependency qualification failed`, where the old version is a stage's: the series was carried from an accepted stage, and the gate was given that stage as the previous build. The previous build is always the published one.
+  - The new package depends on something of ours that pins a rebuilt library exactly (PowerDevil needs the Graphics page's package, which pins Qt's base): rebuild that package first and give it among the siblings, though the new package names no version of it.
+  - The same message on the published side: its `sparky-stereo-graphics` pins our published Qt, and the archive now prefers Debian's newer revision, so apt takes that and stops. Give the gate the published builds of every rebuilt source as previous siblings, `SPARKY_LC_PREVIOUS_SIBLINGS_DIR` of `build-from-lc-dsc.sh`.
+  - How they were found: the last lines name the pin with no choices; the version in the first line says which side it is.
 - **Packaging a finished compile again, without the compile.**
   - Run `dpkg-buildpackage -b -nc` in a new container on the kept tree. `dh_prep` empties `debian/PACKAGE`, and leaves `debian/.debhelper/*/dbgsym-root` and `debian/files`; remove both, or the Lean Code step stops with "already marked; use a fresh staging tree".
   - Everything after the compile runs whole, so the packages are those of an ordinary build of that tree.
@@ -181,6 +186,11 @@ A test that needs a display, a compositor or a GPU does not run in the package b
 - **A test that links a plugin's static part** (`Qt::FFmpegMediaPluginImplPrivate`) cannot be built alone: configure the whole source with `-DQT_BUILD_TESTS=ON -DQT_BUILD_TESTS_BY_DEFAULT=OFF` and build that test's target.
 - **Read the skipped rows before the green counts.** Our Qt Quick test passed with two rows run and six skipped. Its rows ask for three settings: the software renderer, and two views (`QTEST_STEREO_TWO_VIEWS=1`) on Stereo KWin with either render loop. In a container, copy `kwin_wayland` out of `/usr/bin` first, since the installed file's capability stops it, and start it with `KWIN_VIRTUAL_STEREO_MODES=1 --virtual`.
 - **A red row is run on the published packages before it is anyone's fault,** with the same container and the same settings. Where the two builds fail different rows, repeat the test five times on each: Qt's repaint manager test fails one to three of the same three rows in every run on a virtual compositor, on both builds.
+- **KWin's tests want what KWin's own test script gives them.**
+  - The mock DRM programs need a render node; without one they fail or crash (three of nine with a segmentation fault). Give the container one GPU, and start the program with `setpriv --groups=44,125` (video and render): `runuser` drops the groups `docker run --group-add` gave.
+  - `testXdgShellWindow` looks for a `kill` program and `kwin_killer_helper` beside itself, so build those two targets too, and needs `breeze-icon-theme` with Qt's SVG icon plugin for its icon row.
+  - Keep the build tree until the last row is read: the first build takes an hour and a half on one processor, the next run minutes.
+- **Plasma's `shelltest`** has ten rows that wait for a panel to be ready, which needs KWin's D-Bus service and installed applets; on Xvfb they fail on `uiReadySpy.wait()`, while the rows for a new desktop's wallpaper run and pass.
 - **A test Debian brought in with a security patch** may use helpers of a newer Qt and not compile. It is Debian's, not ours; say so and leave it.
 
 ## A rebuilt package moved to a new upstream release

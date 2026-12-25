@@ -2030,7 +2030,7 @@ The round's reason: accepted fixes had gone to two machines as hand-installed fi
 - **How it was found:** the run had passed `marble-maps` in the alphabet and recorded nothing for it, while the same question asked by hand in its container was refused.
 - **Related:** a shell script edited in place while bash is still running it continues at the wrong byte: two rig chains lost their last line that way. Write the new version beside it and rename it over.
 
-## Lessons from the preparation after r1223a (queue row 1395, 24 December 2026)
+## Lessons from the preparation after r1223a (24 December 2026)
 
 The round's reason: Debian testing had rebuilt fourteen of our sources at the same upstream version, and accepted fixes were waiting in their stages.
 How the sources were carried is in [rebasing a staged recipe](rebasing-a-staged-recipe.md#many-sources-following-debians-new-revisions-in-one-round); this section is about the round around them.
@@ -2060,6 +2060,17 @@ How the sources were carried is in [rebasing a staged recipe](rebasing-a-staged-
 ### The official part's first script is not in the lane's reach
 A change to it goes into the round's folder as a patch, with a check in the round's own start script that refuses to begin while the patch is missing.
 The lane runs the changed lines alone, taken out of the patched file by `sed`, on the published tree with links only: green with the list, red with a line that names no file.
+
+### A published program stops installing between two reads of testing's index
+- **Symptom:** the morning's report on the published tree names no fault of ours; the afternoon's index checks name one more package nothing can meet (KiCad, `Depends: libnng1 (>= 1.12.4)`).
+- **Cause:** a library transition reached testing in between: `nng` 1.12.4 left with `libnng1`, and 2.1.0 brought `libnng2`. Machines that have the program keep the old library; a new installation cannot have it.
+- **Fix:** the program needs a rebuild against the new library, in this round or first in the next one. Ask the solver for that one name on the new lists and hand its lines over. A task that only recommends the program still installs, without it, and says nothing.
+- **How it was found:** the long installability report reads one index for its whole run of many hours. The three index checks (`gone-names`, `versioned-unmet`, `debian-users-unmet`) take a minute, so they are repeated on the published tree and on the candidate at every new index.
+
+### The sentence check on rebuilt Debian sources
+- **Symptom:** the check for sentences left in English is red with thousands of rows as soon as dpkg or Qt is in the cohort.
+- **Cause:** it reads a source with no Debian series of its own as ours, so every upstream sentence without all nine languages counts.
+- **Fix:** run it on the published versions of the same sources too, and compare the rows: what matters is a row only the rebuild has. All 51 such rows were dpkg 1.23.12's own new sentences.
 
 ### Read the note the last round left
 `round-next/ROUND/AFTER-THE-ROUND.md` is written after the round, so no prepared README can know it: here it raised the room for the gate's scratch from 60 to 70 GB.

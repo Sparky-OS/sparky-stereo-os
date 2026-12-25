@@ -1,4 +1,4 @@
-# Row 888, step 5: the two-encodes harness, built against the image's KPipeWire +stereo3d20 headers; run on +20 and +21.
+# The two-encodes harness, built against the image's KPipeWire +stereo3d20 headers; run on +20 and +21.
 cmake_minimum_required(VERSION 3.20)
 project(twoenc C CXX)
 find_package(ECM REQUIRED NO_MODULE)

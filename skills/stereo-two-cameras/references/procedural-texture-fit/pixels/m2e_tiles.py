@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cut a square picture into cols by rows tiles for the fitter (milestone 2e: eight tiles, 4 by 2 and 2 by 4, and
+"""Cut a square picture into cols by rows tiles for the fitter (stage m2e: eight tiles, 4 by 2 and 2 by 4, and
 sixteen): m2e_tiles.py FULL.ppm OUTDIR COLS ROWS [FIT=512]
 A tile of a square picture is a rectangle when cols and rows differ; the fitter reads square pictures, so the tile is
 laid with its own mirror image beside it (a tall tile) or below it (a wide one) into a square of its longer side: the

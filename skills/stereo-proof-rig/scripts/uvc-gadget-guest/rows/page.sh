@@ -1,5 +1,5 @@
 #!/bin/bash
-# Row 682 on the real driver: the Camera page's line while a program holds the camera (the page's engine, kcm-probe, as System
+# On the real driver: the Camera page's line while a program holds the camera (the page's engine, kcm-probe, as System
 # Settings loads it): which program, at which mode, and why that is not the camera's mode. Needs rows/probes.sh first.
 . /kit/uvc-gadget-guest/rows/common.sh
 echo "== set: $(tr '\n' ' ' </results/installed.txt)"
@@ -20,7 +20,7 @@ one() { # one LABEL STATE WANT KIND: the page's line while a program of that kin
 	esac
 	pid=$!
 	# the page is read once the program streams (the camera's STREAMON after the mark), not after a fixed time: on a loaded
-	# station the Qt probe had opened the camera but not yet set its own mode 4 s after its start (continuation 8's rerun)
+	# station the Qt probe had opened the camera but not yet set its own mode 4 s after its start
 	sleep 2
 	waitfor 20 sh -c "sed -n '/^FEEDER MARK page-$label\$/,\$p' $FEEDLOG | grep -q STREAMON" || echo "  page-$label: no STREAMON within 22 s"
 	sleep 1
@@ -34,7 +34,7 @@ one() { # one LABEL STATE WANT KIND: the page's line while a program of that kin
 }
 one none never "at Motion-JPEG 2592×1944 at 15 frames a second." pw-none
 one own yuyv720 "the program asked for a mode of its own." pw-own
-# a raw-only program: with PipeWire's converter (a camera node made through the adapter, continuation 7) it gets the session's
+# a raw-only program: with PipeWire's converter (a camera node made through the adapter) it gets the session's
 # Motion-JPEG decoded and the page says so; without it, it takes a raw mode of the camera's and the page says why
 if [ -n "$(pwjson | grep -F '"video.adapt.converter"')" ]; then
 	one raw never "decoded for it into uncompressed video." pw-raw

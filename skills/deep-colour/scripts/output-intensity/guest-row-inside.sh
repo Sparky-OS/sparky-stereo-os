@@ -1,15 +1,15 @@
 #!/bin/sh
-# One row in the row 687 guest's chroot (adapted from row 688's; installed as /rows/row.sh by make-initramfs.sh): Stereo KWin on the VKMS device, the colour chart client
+# One row in the guest's chroot (adapted; installed as /rows/row.sh by make-initramfs.sh): Stereo KWin on the VKMS device, the colour chart client
 # fullscreen, the scanout grabbed in 16 bits per channel for each colour intensity, and KWin's processor time.
 #   kernel line: row=NAME [edids=valid] [step=chart|load] [mode=2d|fp|sbs|anaglyph|rows] [src=srgb|edid|icc]
 #   [tradeoff=accuracy|efficiency] [values=1,0.5,1.5] (chart: one KWin start per value, a fresh session each)
-#   [value=1.5] (load) [table=N] (milestone 2's measurement build: the step looked up in an N^3 table)
+#   [value=1.5] (load) [table=N] (a measurement build: the step looked up in an N^3 table)
 #   mode=ld|ldg: picture and depth (needs edids=depth); mode=ized3d: two outputs paired as iZ3D back and front
 #   (edids=zeros,zeros); mode=list: the setup's mode list only
 row=$1
 cmdline=$2
 get() { for w in $cmdline; do case $w in "$1"=*) echo "${w#*=}" ;; esac; done; }
-# Display Settings rows (row 687 milestone 2) have a script of their own
+# Display Settings rows have a script of their own
 [ "$(get step)" = page ] && exec sh /tmp/rig/page.sh "$row" "$cmdline"
 export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin LANG=C.UTF-8 LC_ALL=C.UTF-8
 export HOME=/tmp/out/home/$row XDG_RUNTIME_DIR=/run/user/0 KWIN_DRM_DEVICES=/dev/dri/card0

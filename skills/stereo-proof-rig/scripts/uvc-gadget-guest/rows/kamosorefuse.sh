@@ -1,5 +1,5 @@
 #!/bin/bash
-# Row 682, continuation 11: a recording start that Kamoso refuses, on purpose and every time, so the action's answer to a
+# A recording start that Kamoso refuses, on purpose and every time, so the action's answer to a
 # refusal is measured without waiting for the camera to be late. The camera's packing is set to side by side on the Camera
 # page (Kamoso then records the pair itself) and Kamoso's stereo encoder to VA-API H.264, which Kamoso refuses before it
 # starts ("vah264enc cannot yet write the stereo recording mark. Choose x264."); a person reaches the same by choosing that

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The bytes of milestone 2 against the fair baseline, one row per texture, from m2compose.py's records.
+"""The bytes of stage m2 against the fair baseline, one row per texture, from m2compose.py's records.
 
 m2table.py EVDIR NAME... > table.md"""
 import json, os, sys

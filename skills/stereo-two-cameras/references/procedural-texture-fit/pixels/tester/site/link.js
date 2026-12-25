@@ -1,4 +1,4 @@
-// The link simulated in the page (ORDER 537): the same rule as the local server's Link (tools/serve.py), run in the
+// The link simulated in the page: the same rule as the local server's Link (tools/serve.py), run in the
 // browser, so the tester needs no server of its own.
 //
 // What is real and what is simulated: every file is downloaded by the browser at the visitor's own speed; its bytes

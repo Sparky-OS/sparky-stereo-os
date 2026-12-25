@@ -5,7 +5,7 @@
 //! werkkzeug graphs (Mask), with the height carried along so the relief stays one with the colour.
 //! The detail mode adds the top's departure from mid grey (signed) to the base: a texture laid into the faces of a
 //! structure before one Ramp colours both (so a brick's own shade and its grain follow the same colours).
-//! Version 2 (milestone 2c): with lo above hi the mask falls (1 below hi, 0 above lo), so a layer can take the
+//! Version 2 (stage m2c): with lo above hi the mask falls (1 below hi, 0 above lo), so a layer can take the
 //! joints of a structure (its darkest values) as its mask without a turned-over copy; version 1 is drawn as before.
 const c = @import("common.zig");
 

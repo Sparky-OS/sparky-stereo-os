@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-"""Measure the shapes in one eye of the ORDER 577 fixtures.
+"""Measure the shapes in one eye of the fixtures.
 
 An eye holds a white circle (left part) and a white square (right part) on a red (left eye) or blue (right eye)
 background. shapes(eye, sx) returns the circle's and the square's width over height, with the eye's columns counted

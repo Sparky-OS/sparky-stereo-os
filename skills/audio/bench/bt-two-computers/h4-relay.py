@@ -5,7 +5,7 @@
 # keeps a partial header by adding to pkt_offset while the bytes stay at the read position, so a read that ends inside the
 # next packet's header makes it parse old bytes from the start of its buffer: an emulated UART, which delivers a few bytes at
 # a time, loses ACL packets and controller commands that way. Toward the guest the bytes pass as they come (the kernel's
-# H:4 receiver reassembles). Stops on SIGTERM. Written for the row 990 rig (skill audio, bench/bt-two-computers).
+# H:4 receiver reassembles). Stops on SIGTERM. Written for the rig (skill audio, bench/bt-two-computers).
 import os
 import socket
 import struct

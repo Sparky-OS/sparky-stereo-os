@@ -1,6 +1,6 @@
 #!/bin/bash
 # SPDX-License-Identifier: MIT
-# run.sh IMAGE NAME OUTDIR [ENV=VALUE ...] [-- extra docker args] (row 1309): one rig session (session.sh) in IMAGE, as
+# run.sh IMAGE NAME OUTDIR [ENV=VALUE ...] [-- extra docker args]: one rig session (session.sh) in IMAGE, as
 # uid 1000, no network, the NVIDIA card through CDI unless GPU=mesa (RENDER_NODE alone) or GPU=none (Mesa's llvmpipe; KWin then cancels every capture,
 # see login-splash.md), with `timeout` around it, the UTC start and end and the row's verdict line (verdict.sh) in OUTDIR/run.log.
 # RIG is the folder mounted at /rig: session.sh, scenarios.sh, entries.py, portal-ask.py and preview-window.qml from here,

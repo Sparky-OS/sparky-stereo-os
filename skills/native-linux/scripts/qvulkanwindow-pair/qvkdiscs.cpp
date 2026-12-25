@@ -4,7 +4,7 @@
 // qvkdiscs: a QVulkanWindow program that asks for two views (QSurfaceFormat::StereoBuffers) and draws six coloured
 // squares on neutral grey, each eye shifted by half the square's parallax (device pixels, positive when nearer: the
 // left eye's square to the right of the right eye's), with vkCmdClearAttachments, so no shader is involved and the
-// disparity a capture should measure is exactly the parallax asked (ORDER 573).
+// disparity a capture should measure is exactly the parallax asked.
 //   QVKDISCS_PARALLAX="2,-2,6,-6,4,10"   even numbers, so each eye moves by whole pixels
 //   QVKDISCS_MONO=1                       the window does not ask for two views (the 2D control)
 //   QVKDISCS_STILL=1                      one frame drawn, then nothing more (a still program)

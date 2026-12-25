@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""A small glyph index of the characters the eye picked from the search's sheet (milestone 2d), so the seed reading
+"""A small glyph index of the characters the eye picked from the search's sheet (stage m2d), so the seed reading
 (p2p seed) lays them over the motif and writes their drawing's words: m2d_miniindex.py INDEXDIR OUTDIR "KEY|U+XXXX" ...
 Writes OUTDIR/glyphs.bin (the picked entries, their font renumbered) and OUTDIR/candidates.tsv (the header and their
 fonts' rows, in the same order). Every key must be in the index: a key or a character not found stops with a sentence."""

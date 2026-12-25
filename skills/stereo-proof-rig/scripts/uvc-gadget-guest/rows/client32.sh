@@ -1,5 +1,5 @@
 #!/bin/bash
-# Row 682, continuation 8: a 32-bit program takes the camera through PipeWire's 32-bit library. The guest is an amd64 system;
+# A 32-bit program takes the camera through PipeWire's 32-bit library. The guest is an amd64 system;
 # the 32-bit client (client32/pw-raw-client.c, built for i386) runs with the set's i386 PipeWire twins and their i386 runtime
 # unpacked under /opt/x32 (never installed: the amd64 system is left as it is) and its own loader, in the never state (the
 # camera at MJPG 2592x1944 at 15). It takes only uncompressed video, so it must be given the session's size and rate,

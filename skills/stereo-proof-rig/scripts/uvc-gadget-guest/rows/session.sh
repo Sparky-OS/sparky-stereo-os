@@ -1,5 +1,5 @@
 #!/bin/bash
-# The real-driver camera rig (row 682): what the person's session sees of the camera (WirePlumber's V4L2 monitor, the nodes,
+# The real-driver camera rig: what the person's session sees of the camera (WirePlumber's V4L2 monitor, the nodes,
 # the device's permissions, the units' logs). A diagnosis row, run when a row finds no camera node.
 . /kit/uvc-gadget-guest/guest/lib.sh
 H=$(hostnode)

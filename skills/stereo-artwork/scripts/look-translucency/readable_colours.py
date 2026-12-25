@@ -4,7 +4,7 @@
 # style's Window, View, Button, Header and Tooltip groups to 4.5:1 or more (WCAG 2.2, target 4.55 for 8-bit rounding)
 # on every translucent surface it can sit on, as seen over the look's own wallpaper (the 1st percentile of the pixels
 # behind the surface). A failing colour moves in CIE L* only, a* and b* kept as far as sRGB allows, by the smallest step
-# that reaches the target (Daniel, 2026-11-25: "yes, fix them. bring them to a readable level"; hues kept).
+# that reaches the target (hues kept).
 # Reports each change and the CIEDE2000 distance of the meaningful pairs (normal vision) before and after.
 import configparser
 import json

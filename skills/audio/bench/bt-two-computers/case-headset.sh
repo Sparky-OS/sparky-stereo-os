@@ -6,7 +6,7 @@
 # pairing (org.bluez.Error.AuthenticationFailed), so the stand-in confirms the PIN as a headset's button would.
 # A's person pairs, trusts and connects it as the Bluetooth page does (collected: headset-connected), the link drops, and
 # the headset comes back by itself (an L2CAP ping from C, the way a headset reconnects; collected: headset-back).
-# Expected in both builds (row 990 changes nothing for headsets): the headset becomes A's default output each time, and
+# Expected in both builds (headsets behave as before): the headset becomes A's default output each time, and
 # BlueZ's fallback connects its sound when it comes back.
 set -uo pipefail
 R=${1:?run folder}; IMG=$(readlink -f "${2:?root image}"); AIR=$(cd "${3:?air folder}" && pwd); HERE=$(cd "$(dirname "$0")" && pwd)

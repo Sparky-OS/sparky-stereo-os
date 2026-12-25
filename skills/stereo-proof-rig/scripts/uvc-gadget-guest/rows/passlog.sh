@@ -1,5 +1,5 @@
 #!/bin/bash
-# The converter route's passthrough on the real driver (row 682): PipeWire's debug log of the adapter, the converter, the
+# The converter route's passthrough on the real driver: PipeWire's debug log of the adapter, the converter, the
 # V4L2 source and the links, while one client that takes the held format (no caps, then image/jpeg) asks a freshly plugged
 # camera in the state never. Each client's own output and the daemon's log of it are kept in /results.
 . /kit/uvc-gadget-guest/rows/common.sh

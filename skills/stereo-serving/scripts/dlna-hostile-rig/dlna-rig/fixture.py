@@ -1,5 +1,5 @@
 #!/usr/bin/python3 -I
-"""Row 888, continuation 2: the television side's fake and hostile media renderers, in the renderer's own network
+"""The television side's fake and hostile media renderers, in the renderer's own network
 namespace (tv.sh). Every device here is announced by SSDP from the set's address 10.88.0.2 and answers its description
 and its SOAP calls as its key says; what each one received and sent is written to OUT/fixture/, so a row judges the
 daemon by what reached the set, never by the daemon's word.
@@ -32,7 +32,6 @@ daemon by what reached the set, never by the daemon's word.
   closes          plays, then says STOPPED after 8 s of playing (the set closed the Throw by itself)
   gone            (its own process, --only gone) fetches the stream; tv.sh stops the process during a Throw
 
-  continuation 4:
   slow-reads      fetches, then twice takes nothing for 6 s (saying TRANSITIONING meanwhile) and reads again: a slow but
                   honest set
   many-conns      opens six connections that send nothing, then eight GETs of the stream one after another and reads none;
@@ -80,7 +79,7 @@ DEVICES = {
     'trickle-soap': {'sink': [AVC_EU]},
     'big-desc': {'sink': [AVC_EU]},
     'big-soap': {'sink': [AVC_EU]},
-    # continuation 3: no cap on formats; the wanted entry last of 1000 makes a working Throw
+    # No cap on formats; the wanted entry last of 1000 makes a working Throw
     'many-sink': {'sink': [f'http-get:*:audio/x-fixture-{i:04d}:*' for i in range(999)] + [AVC_EU], 'fetch': True, 'first_stop': 701},
     'sink-none': {'sink': ['http-get:*:video/mp4:DLNA.ORG_PN=AVC_MP4_MP_HD_AAC', 'http-get:*:audio/mpeg:DLNA.ORG_PN=MP3']},
     'sink-wildcard': {'sink': ['http-get:*:*:*']},
@@ -108,7 +107,7 @@ DEVICES = {
     'never-fetches': {'sink': ['http-get:*:video/mpeg:DLNA.ORG_PN=AVC_TS_NA_ISO'], 'state': ('TRANSITIONING', 'OK')},
     'closes': {'sink': [AVC_EU], 'fetch': True, 'closes_after': 8},
     'gone': {'sink': ['http-get:*:video/mpeg:DLNA.ORG_PN=AVC_TS_HD_60_AAC_MULT5_ISO'], 'fetch': True, 'first_stop': 701},
-    # continuation 3
+    # compressed answers, a slow reader, two profiles, a Cast model's name, DTCP only, nested entities
     'gzip-soap': {'sink': [AVC_EU]},  # GetProtocolInfo answered compressed: about 20 KiB on the wire, 20 MiB decoded
     'gzip-desc': {'sink': [AVC_EU]},  # the description compressed: small on the wire, 1 MiB decoded
     'pausing': {'sink': [AVC_EU], 'fetch': True, 'first_stop': 701, 'pausable': True},
@@ -119,7 +118,7 @@ DEVICES = {
     'sink-dtcp': {'sink': ['http-get:*:video/mpeg:DLNA.ORG_PN=DTCP_AVC_TS_HD_NA_ISO', 'http-get:*:video/vnd.dlna.mpeg-tts:DLNA.ORG_PN=DTCP_AVC_TS_HD_NA_T']},
     'entities-desc': {'sink': [AVC_EU]},  # nested internal entities in the description's friendlyName
     'entities-soap': {'sink': [AVC_EU]},  # nested internal entities in GetProtocolInfo's Sink
-    # continuation 4
+    # many readers at once, early and flooding goodbyes, a set whose entries split the choice
     'slow-reads': {'sink': [AVC_EU], 'fetch': True, 'first_stop': 701, 'slow_reads': True},
     'many-conns': {'sink': [AVC_EU], 'fetch': True, 'first_stop': 701, 'many_conns': True},
     'pausing-tts': {'sink': ['http-get:*:video/vnd.dlna.mpeg-tts:DLNA.ORG_PN=AVC_TS_HD_60_AAC_T'], 'fetch': True, 'first_stop': 701, 'pausable': True},
@@ -127,7 +126,7 @@ DEVICES = {
     'bye-flood': {'sink': [AVC_EU], 'fetch': True, 'first_stop': 701},
     'split-chosen': {'sink': ['http-get:*:video/mpeg:DLNA.ORG_PN=AVC_TS_HD_50_AC3_ISO',
                               'http-get:*:video/vnd.dlna.mpeg-tts:DLNA.ORG_PN=AVC_TS_HD_60_AAC_T']},
-    # continuation 9, ROWSET words: a set whose owner typed %1 and %2 into its name; it never answers SetAVTransportURI.
+    # ROWSET words: a set whose owner typed %1 and %2 into its name; it never answers SetAVTransportURI.
     # Served only when FIXTURE_KEYS names it, so the other row sets keep their list
     'named': {'sink': [AVC_EU], 'silent': 'SetAVTransportURI'},
     'wildcard-sd': {'sink': ['http-get:*:video/mpeg:*', 'http-get:*:video/mpeg:DLNA.ORG_PN=AVC_TS_SD_50_AAC_ISO']},
@@ -142,7 +141,7 @@ if ONLY:
 else:
     DEVICES.pop('gone', None)
     if os.environ.get('FIXTURE_KEYS'):
-        # the page's rows (continuation 4): a few sets only, so the page's list shows each of them on one screen
+        # the page's rows: a few sets only, so the page's list shows each of them on one screen
         DEVICES = {k: DEVICES[k] for k in os.environ['FIXTURE_KEYS'].split(',') if k in DEVICES}
     else:
         DEVICES.pop('named', None)
@@ -513,7 +512,7 @@ class Handler(BaseHTTPRequestHandler):
             elif key == 'trickle-soap':
                 self.trickle(soap_answer(action, {'Source': '', 'Sink': ','.join(dev['sink'])}, 'ConnectionManager'), 'trickle-soap')
             elif key == 'big-soap':
-                # continuation 3: over the 256 KiB cap (8000 entries of 38 bytes, about 300 KiB)
+                # Over the 256 KiB cap (8000 entries of 38 bytes, about 300 KiB)
                 sink = ','.join(dev['sink'] + [f'http-get:*:audio/x-fixture-{i:05d}:*' for i in range(8000)])
                 self.send(200, soap_answer(action, {'Source': '', 'Sink': sink}, 'ConnectionManager'))
             elif key == 'gzip-soap':

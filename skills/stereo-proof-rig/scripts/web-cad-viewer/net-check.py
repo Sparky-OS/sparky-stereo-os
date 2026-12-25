@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# net-check.py: from a container on the lane's internal network, show that only the proxy's allowed hosts are reachable.
+# net-check.py: from a container on the internal network, show that only the proxy's allowed hosts are reachable.
 import json, socket, ssl, urllib.request
 out = {}
 def tunnel(host):

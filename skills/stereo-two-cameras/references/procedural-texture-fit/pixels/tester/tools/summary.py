@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The tables of the comparison matrix (ORDER 537): every run in one table, and each cell's two runs side by side, the
+"""The tables of the comparison matrix: every run in one table, and each cell's two runs side by side, the
 link simulated in the page against the local server's: the first frame, each picture's time, the order of arrival,
 the rate's error (the link's own record and the page's reading), the worst one-second window, and the work after a
 texture stopped. summary.py OUTBASE [--write]   (OUTBASE/TAG/TAG-result.json, and TAG-linklog.json for the server's)

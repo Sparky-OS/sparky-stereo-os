@@ -4,7 +4,7 @@
 The capture is both eyes side by side, left eye first (KWin's ScreenShot2 for a split-eye screen). In each eye an element
 is the pixels within 40 of its colour in every channel; its place is the middle of the columns where at least 8 of its
 pixels stand. The separation is the left eye's place minus the right eye's, in the eye's own pixels: positive is in
-front of the screen (popped), negative behind it (sunk). Prints JSON. Row 759, continuation 1."""
+front of the screen (popped), negative behind it (sunk). Prints JSON."""
 import json
 import sys
 

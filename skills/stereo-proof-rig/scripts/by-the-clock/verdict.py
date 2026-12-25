@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-"""verdict.py CASES: one line per expectation of the by-the-clock cases (queue row 602), PASS or FAIL, and the exit status 1 when
+"""verdict.py CASES: one line per expectation of the by-the-clock cases, PASS or FAIL, and the exit status 1 when
 any fails or any case is missing. What only a picture can show (the pop-ups' look) is listed as LOOK with the picture to open."""
 import json
 import os

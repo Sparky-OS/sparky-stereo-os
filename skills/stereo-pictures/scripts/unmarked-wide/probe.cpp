@@ -1,4 +1,4 @@
-// probe.cpp: what the installed stereo layer decides for each file (row 1311), by the two routes a person meets:
+// probe.cpp: what the installed stereo layer decides for each file, by the two routes a person meets:
 // Picture::load() (a viewer opens the file) and Picture::loadPair() with a 256x256 bound (a file manager's thumbnail).
 // One tab-separated line per file: the name, the size, each route's verdict (pair or flat) with the layout and source
 // numbers, and the per-file choice the store holds (none in this run). The layer's own log lines (logShape) go to stderr

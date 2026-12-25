@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-2.0-or-later
-"""zm_levels.py CASE_DIR: the separation between the eyes of each element in every capture of one row 824 rig case, as JSON.
+"""zm_levels.py CASE_DIR: the separation between the eyes of each element in every capture of one case of the zoom rig, as JSON.
 
 A capture is ScreenShot2's picture of an output, both eyes side by side (left eye first) on a 3D output, in device pixels. The
 separation of an element is its place in the left eye minus its place in the right eye: positive in front of the screen.

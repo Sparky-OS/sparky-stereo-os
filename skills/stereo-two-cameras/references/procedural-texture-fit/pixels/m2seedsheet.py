@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The seed reading's candidates beside the motif they were laid over (milestone 2).
+"""The seed reading's candidates beside the motif they were laid over.
 
 m2seedsheet.py prep SEEDDIR NAME...   writes SEEDDIR/cands/NAME-k.txt (typed graphs: a glyph drawn by werkkzeug's Text,
                                       version 2, stretched to the motif's box) and SEEDDIR/cands/render.sh

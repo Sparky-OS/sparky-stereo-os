@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""A look sheet for the lane's eye (milestone 2d): rows of named pictures, whole (reduced) and 1:1 crops.
+"""A look sheet for the eye (stage m2d): rows of named pictures, whole (reduced) and 1:1 crops.
 m2d_look.py OUT.jpg TITLE SIDE CROP "label=path[@x,y]" ...   (CROP 0: whole reduced to SIDE; else a CROP-pixel crop at
 x,y, default the centre, shown at SIDE; path@x,y,size crops that item alone). A row break is the word NEXT."""
 import sys

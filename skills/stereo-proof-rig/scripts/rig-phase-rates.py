@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """rig-phase-rates.py ROW: pictures the receiver took a second before, during and after the mode change (at.log's to-plain and
 back-to-split uptimes), from receiver-frames.log (taken L R ns-since-boot), with distinct left numbers and pictures whose two
-eyes read one number. Row 1034, continuation 8."""
+eyes read one number."""
 import json, pathlib, sys
 row = pathlib.Path(sys.argv[1])
 steps = {}

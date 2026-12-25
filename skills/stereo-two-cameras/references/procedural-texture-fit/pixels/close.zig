@@ -1,5 +1,5 @@
-//! The close-up layers (milestone 2c): what the eye misses at 1:1 becomes layers, each entering only through its own
-//! reading of the pixels at full size, each a rung of the ladder that starts from milestone 2b's whole-picture
+//! The close-up layers (stage m2c): what the eye misses at 1:1 becomes layers, each entering only through its own
+//! reading of the pixels at full size, each a rung of the ladder that starts from stage m2b's whole-picture
 //! procedure, each said in the log with its numbers and refused with its reason.
 //!
 //! Two views of the full-size picture are read: C, its central half at 1:1 (the marks a person sees close up: grain,
@@ -21,7 +21,7 @@
 //!   knots    few large dark compact pieces in the whole: Scatter version 2 of rough dark ellipses;
 //!   stones   light compact pieces in the whole: Scatter version 2 of rough raised discs, lit where their sides are;
 //!   pits     dark compact pieces at 1:1: Scatter version 2 of rough sunk discs, lit where their sides are;
-//!   patches  a second colour off the main axis lying in large patches that milestone 2b's threshold missed (moss),
+//!   patches  a second colour off the main axis lying in large patches that stage m2b's threshold missed (moss),
 //!            or dark smooth patches (wet): a Layer through a ragged noise.
 //! Our code, BSD 2-clause like Farbrausch's tree.
 const std = @import("std");
@@ -58,7 +58,7 @@ pub fn makeView(full: []const f32, N: usize, x0: usize, side: usize, step: usize
             inline for (0..3) |q| rgb[3 * (y * n + x) + q] = s[q] / k;
         }
     }
-    // the main colour axis (the same power iteration as milestone 1's reading)
+    // the main colour axis (the same power iteration as the first reading)
     var mean = [3]f64{ 0, 0, 0 };
     for (0..n * n) |i| {
         inline for (0..3) |q| mean[q] += rgb[3 * i + q];
@@ -154,7 +154,7 @@ fn bandSd(t: []const f32, n: usize, r: usize, mask: ?[]const bool) f32 {
 }
 
 /// the spread of the values over a mask
-/// a spread that the few lightest or darkest marks do not lead (milestone 2d: the mortar's lime specks are drawn by
+/// a spread that the few lightest or darkest marks do not lead (stage m2d: the mortar's lime specks are drawn by
 /// their own layer, so its colours are matched on the middle half): the interquartile range over 1.349
 fn robustSd(t: []const f32, sel: []const bool) f32 {
     var v: std.ArrayList(f32) = .empty;
@@ -305,7 +305,7 @@ fn meanDown(cs: []const Comp) f32 {
 
 /// Compact pieces of the detail (the values less their blur of r) darker (dark) or lighter than k spreads, between
 /// min_area and max_area pixels, filling 0.35 of their box and at most 3 times as long as wide; the pixels outside
-/// `only` (when given) do not count. Unlike milestone 2b's reading, pieces under min_area are not counted at all, so
+/// `only` (when given) do not count. Unlike stage m2b's reading, pieces under min_area are not counted at all, so
 /// the mean size is the size of the marks, not of the grain between them.
 const Marks = struct { count: usize = 0, radius: f32 = 0, down: f32 = 1, left_light: f32 = 0, up_light: f32 = 0 };
 fn marks(t: []const f32, n: usize, r: usize, k: f32, dark: bool, min_area: usize, max_area: usize, only: ?[]const bool) Marks {
@@ -388,23 +388,23 @@ pub const Ctx = struct {
     rd: *const P.Reading,
     st: F.Struct,
     nb: F.Built,
-    root: usize, // the colour so far (milestone 2b's whole-picture procedure)
+    root: usize, // the colour so far (stage m2b's whole-picture procedure)
     main_ramp: usize, // the Ramp that colours the surface's field (or a structure's faces)
     face_layer: usize, // a structure's noise laid into its faces (0: none)
-    second: bool, // milestone 2b laid a second material
+    second: bool, // stage m2b laid a second material
     second_layer: usize, // its Layer (0: none)
     patches: bool = false, // the close-up phase laid a second colour in patches
     grain_in_field: bool = false, // grainat=field: the grain laid into the field before the Ramp
-    tiles0: usize = 0, // the structure as milestone 2b drew it
+    tiles0: usize = 0, // the structure as stage m2b drew it
     spots: bool = false, // the close-up phase laid spots
     motif: bool, // a figure on a ground: the marks would be the motif's own edges
     field: usize = 0, // the surface's field as the Ramps read it (the grain layer once it is laid)
     rungs: *std.ArrayList(F.Rung),
     off: []const u8,
-    on: []const u8 = "", // milestone 2d: layers the eye asked for below their readings' thresholds (on=spots)
-    marks_soft: bool = true, // milestone 2d: the spots' softness and blend read (marks=fixed: milestone 2c's)
-    joints_full: bool = false, // milestone 2d: the structure's joints were read again at 1:1
-    grain_cap: bool = true, // milestone 2d: a piece's grain may not exceed the picture's faces in any band
+    on: []const u8 = "", // stage m2d: layers the eye asked for below their readings' thresholds (on=spots)
+    marks_soft: bool = true, // stage m2d: the spots' softness and blend read (marks=fixed: stage m2c's)
+    joints_full: bool = false, // stage m2d: the structure's joints were read again at 1:1
+    grain_cap: bool = true, // stage m2d: a piece's grain may not exceed the picture's faces in any band
     full: []const f32,
     N: usize,
 };
@@ -613,7 +613,7 @@ fn structLayers(cx: *Ctx, C: *const View, H: *const View) void {
     const n = C.pic.n;
     const tn = g.nodes[t_old];
     // version 2 of the same Tiles: its 17 words, then chip, chip cells, grain, grain cells, octaves, stain, stain cells;
-    // a version 3 node (milestone 2d: a hollow joint, pairs, framed tiles) keeps its version and its four last words
+    // a version 3 node (stage m2d: a hollow joint, pairs, framed tiles) keeps its version and its four last words
     var wfull = [_]f64{0} ** 28;
     const kinds = P.ops[P.OP_MODERN + F.K_TILES].kinds;
     const v3 = tn.w[0] >= 3;
@@ -662,7 +662,7 @@ fn structLayers(cx: *Ctx, C: *const View, H: *const View) void {
     if (refused(cx.off, "chips")) note("chips: left off by eye (off=chips)\n", .{}) else {
         var best_d: f32 = 1e9;
         var e0: f32 = 0;
-        // milestone 2d: finer chip cells too (with the joints read at 1:1 the bevel no longer hides a coarse bite)
+        // stage m2d: finer chip cells too (with the joints read at 1:1 the bevel no longer hides a coarse bite)
         const c0 = w[18];
         var bcc = c0;
         const ccs = if (cx.grain_cap) [_]f64{ c0, 2 * c0, 4 * c0 } else [_]f64{ c0, c0, c0 };
@@ -711,10 +711,9 @@ fn structLayers(cx: *Ctx, C: *const View, H: *const View) void {
         var first = true;
         var d1_0: f32 = 0;
         var b0 = [3]f32{ 0, 0, 0 };
-        // milestone 2d: finer grain cells too (Daniel on the bricks: "too much granulated"; a grain of 256 cells
-        // across adds its detail at 8 to 12 pixels, where the picture's faces are already matched)
-        // milestone 2e (Daniel on the terracotta: "just need more very fine granularity"): on=finegrain tries only
-        // the finest grains, of 1024 and 2048 cells across the picture (one or two pixels at 2048)
+        // stage m2d: finer grain cells too (a grain of 256 cells across adds its detail at 8 to 12 pixels, where the
+        // picture's faces are already matched) stage m2e: on=finegrain tries only the finest grains, of 1024 and
+        // 2048 cells across the picture (one or two pixels at 2048)
         const fine = refused(cx.on, "finegrain");
         if (fine) note("grain: the finest grains only, asked for by eye (on=finegrain): 1024 and 2048 cells\n", .{});
         const gcs = if (fine) [_]f64{ 1024, 2048, 2048 } else if (cx.grain_cap) [_]f64{ 256, 512, 1024 } else [_]f64{ 256, 256, 256 };
@@ -742,8 +741,8 @@ fn structLayers(cx: *Ctx, C: *const View, H: *const View) void {
                     first = false;
                 }
                 const dist = @log((d1 + 1e-4) / (p1 + 1e-4)) * @log((d1 + 1e-4) / (p1 + 1e-4)) + @log((d3 + 1e-4) / (p3 + 1e-4)) * @log((d3 + 1e-4) / (p3 + 1e-4)) + @log((d12 + 1e-4) / (p12 + 1e-4)) * @log((d12 + 1e-4) / (p12 + 1e-4));
-                // milestone 2d (Daniel on the bricks: "too much granulated"): the grain may not raise a band of the
-                // drawn faces above the picture's (or above the faces without grain, where they are above it already)
+                // stage m2d: the grain may not raise a band of the drawn faces above the picture's (or above the
+                // faces without grain, where they are above it already)
                 const over = cx.grain_cap and (d1 > @max(p1, 1.02 * b0[0]) or d3 > @max(p3, 1.02 * b0[1]) or d12 > @max(p12, 1.02 * b0[2]));
                 note("  grain {d:.2} of {d} cells, stain {d:.2}: the faces' detail {d:.4} {d:.4} {d:.4} (the picture's {d:.4} {d:.4} {d:.4}){s}\n", .{ gr, @as(i32, @intFromFloat(gc)), sn, d1, d3, d12, p1, p3, p12, if (over) ": raises a band above the picture's, not taken" else "" });
                 if (!over and dist < best_d) {
@@ -767,7 +766,7 @@ fn structLayers(cx: *Ctx, C: *const View, H: *const View) void {
     push(cx, "+ chipped edges, each piece's grain and stain (Tiles version 2, Ramp read again)");
 }
 
-/// the structure drawn by Tiles version 2 with words w, the faces' Ramp read again on H as milestone 2b read it, the
+/// the structure drawn by Tiles version 2 with words w, the faces' Ramp read again on H as stage m2b read it, the
 /// rest rewired; the new root (map: each old node's copy)
 fn structBuild(cx: *Ctx, H: *const View, w: []const f64, map: []usize) usize {
     const g = cx.g;
@@ -807,7 +806,7 @@ fn structBuild(cx: *Ctx, H: *const View, w: []const f64, map: []usize) usize {
 fn mortarLayers(cx: *Ctx, C: *const View) void {
     const g = cx.g;
     const n = C.pic.n;
-    // the joints as milestone 2b drew them: chipped edges would count the pieces' bitten corners as mortar
+    // the joints as stage m2b drew them: chipped edges would count the pieces' bitten corners as mortar
     var dt = drawIn(g, cx.tiles0, C);
     defer dt.free();
     const jm = alloc.alloc(bool, n * n) catch unreachable;
@@ -835,7 +834,7 @@ fn mortarLayers(cx: *Ctx, C: *const View) void {
     const kd = keyOf(C, dc.rgb, n);
     dc.free();
     defer alloc.free(kd);
-    // milestone 2d: the joints' spread read on their core (two pixels in from their edges at 1:1), where the
+    // stage m2d: the joints' spread read on their core (two pixels in from their edges at 1:1), where the
     // mortar's own colours are; the edges hold the pieces' shadows and chips, and a joint read at 1:1 is wide
     const jf = alloc.alloc(f32, n * n) catch unreachable;
     defer alloc.free(jf);
@@ -854,7 +853,7 @@ fn mortarLayers(cx: *Ctx, C: *const View) void {
     const dj = maskedSd(kd, jmm);
     note("mortar: the joints' colours spread {d:.4} in the picture, {d:.4} drawn (noise in the mortar from twice the drawn and 0.01 more)\n", .{ pj, dj });
     if (pj > 2 * dj + 0.01 and cx.grain_cap) {
-        // milestone 2d (Daniel on the metal plate: "colors still off"): the mortar's own colours, not only its
+        // stage m2d (a green rusted metal plate is green and brownish to bronze): the mortar's own colours, not only its
         // shade: the joints' own main colour axis (the plate's green against its rust, the mortar's greys), the
         // noise coloured by a Ramp at the same ranks of that axis among the joints' pixels, mixed into the joints by
         // an amount chosen so their spread along that axis agrees with the picture's
@@ -975,7 +974,7 @@ fn patchesLayer(cx: *Ctx, H: *const View) void {
         note("patches: left off by eye (off=patches)\n", .{});
         return;
     }
-    // colours off the main axis by 0.05 or more (milestone 2b read 0.10), grouped by the way they lean (three groups
+    // colours off the main axis by 0.05 or more (stage m2b read 0.10), grouped by the way they lean (three groups
     // of directions, by cosine; fixed starting directions, so the same picture gives the same groups)
     const c0 = F.rgbOfWord(cx.rd.c0);
     const c1 = F.rgbOfWord(cx.rd.c1);
@@ -1239,7 +1238,7 @@ fn spotsLayer(cx: *Ctx, C: *const View, H: *const View) void {
     }
     const region = am.region;
     var map: [P.MAXN]usize = undefined;
-    // milestone 2b's second material goes: the spots carry it now
+    // stage m2b's second material goes: the spots carry it now
     if (cx.second_layer != 0) {
         cx.root = rewire(g, cx.root, cx.second_layer, g.nodes[cx.second_layer].in[0], &map);
         cx.main_ramp = map[cx.main_ramp];
@@ -1328,8 +1327,8 @@ fn spotsLayer(cx: *Ctx, C: *const View, H: *const View) void {
         colour = F.add(g, F.mk(F.K_WEAR, &.{ 1, 2, 0.01, len, 0.2, 0.7, 0.5, F.colourWord(halo_c), @as(f64, @floatFromInt(cells)) * 4, 0.6, 35, 1.0 }, &.{ colour, sm }));
         note("drips: Wear drips {d:.3} of the picture long from the spots\n", .{len});
     }
-    // the spots themselves: the same instances as the mask, the spot's colour, darker granules at the core; milestone
-    // 2d: their softness and how much they are laid (blend) read from the darkest fifth's edges and contrast
+    // the spots themselves: the same instances as the mask, the spot's colour, darker granules at the core; stage
+    // m2d: their softness and how much they are laid (blend) read from the darkest fifth's edges and contrast
     var soft: f32 = 0.5;
     var opac: f32 = 1;
     if (cx.marks_soft) {
@@ -1596,7 +1595,7 @@ fn pitsLayer(cx: *Ctx, C: *const View) void {
     cx.root = F.add(g, scatter2(cx.root, cells, 0.5, size, 0.5, col, 0.2, 53, -0.5, 0.35, asp, 8, 0, 0.35, 3, -0.3));
     note("pits: Scatter version 2, {d} cells across, rough sunk discs\n", .{cells});
     if (cx.st.ok and cx.joints_full) {
-        // milestone 2d: with the joints read at 1:1 the pieces' edges are narrow, and the light read on the pits
+        // stage m2d: with the joints read at 1:1 the pieces' edges are narrow, and the light read on the pits
         // darkens them into black outlines (by eye); on such a structure the pits stay colour only
         note("  light on them: not laid on a structure whose joints were read at 1:1 (the pieces' narrow edges went black)\n", .{});
         push(cx, "+ pits (Scatter)");

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Row 682 on the real driver: the camera unplugged while a raw-only program streams from it (through the converter when the
+# On the real driver: the camera unplugged while a raw-only program streams from it (through the converter when the
 # camera node is made through PipeWire's adapter). The program ends (no hang), PipeWire and WirePlumber stay up with the same
 # processes, the kernel and the session log no crash, and after a plug-in the camera is back and streams to a new program.
 . /kit/uvc-gadget-guest/rows/common.sh

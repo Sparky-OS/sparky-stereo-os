@@ -1,5 +1,5 @@
 #!/bin/bash
-# case.sh: inside the rig container, as root, one case of "a program by the clock" (queue row 602): put the piece under test in
+# case.sh: inside the rig container, as root, one case of "a program by the clock": put the piece under test in
 # place, then one fresh Plasma login as the person (session.sh) that runs the case's STEPS.
 # Env: CASE (results folder), RIG (this folder), LOGIN_LANG (en_US.UTF-8, pt_BR.UTF-8), STEPS (see session.sh),
 #      LIGHTS_ROOT (a DESTDIR install of the Lights entry, copied over / when set), OPENRGB (session: the hardware layer's mark is

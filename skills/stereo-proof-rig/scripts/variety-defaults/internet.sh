@@ -1,4 +1,4 @@
-# internet.sh (SCENARIO): rows 677 and 679 in one login: a new account's defaults of lane 679 (the look's
+# internet.sh (SCENARIO): the wallpaper and browser defaults in one login: a new account's defaults (the look's
 # tests/internet-defaults/check.py, mounted at /look, with KDE's own answer from media-probe --defaults, mounted at /probe)
 # beside this row's: every desktop's type and Folder View arrangement. Run as the person in the session's environment
 # (session_run, plasmashell's). Made to finish inside the row's 60 s.

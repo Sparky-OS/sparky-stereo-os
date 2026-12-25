@@ -1,5 +1,5 @@
 #!/bin/bash
-# case-decline-connect.sh RUNDIR ROOT_IMG AIR_DIR: two things a person does with a pairing between two computers (row 990).
+# case-decline-connect.sh RUNDIR ROOT_IMG AIR_DIR: two things a person does with a pairing between two computers.
 # 1. Declined: A's person pairs with B in KDE Connect and B's person presses "Do Not Pair". A is told; nothing comes again
 #    by itself on either side in the next WAIT_DECLINED seconds (default 180). Collected: declined.
 # 2. Bluetooth's own Connect: A's person pairs again and B's person accepts (Pair, then KDE Connect's Accept, sound

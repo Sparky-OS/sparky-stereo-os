@@ -1,5 +1,5 @@
 #!/bin/bash
-# rows-flat.sh OUT IMAGE...: continuation 5's rows (flat.sh): a flat 3440x1440 picture without a mark (a) an account's own
+# rows-flat.sh OUT IMAGE...: the rows of flat.sh: a flat 3440x1440 picture without a mark (a) an account's own
 # on Plasma's Image, moved at its login, (b) picked in Stereo Image's settings, (c) handed by Variety from a flat
 # source (the Bing source's own save, a local stand-in); the unmarked 3840x1080 pair picked in (b) as the control; each
 # on a 3D output (both eyes in the capture) and a 2D one. The home of (a) is made once on the published image (PREP_IMAGE,

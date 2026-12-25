@@ -1,7 +1,6 @@
-//! Stack (version 1, milestone 2e): results laid over each other. Daniel, 11 November 2026, on the bricks: "2d-r02,
-//! but put 2d-r01 underneath it, so the black brick contour that's straight, is underneath the cracked parts - in the
-//! 3D map, obay this layering as well, with the line underneath"; on the rusted metal: "should be mixed on top of
-//! 2-four-5 (same idea as bricks) and if mixed, 2c-7 as well just slightly "alpha" on it".
+//! Stack (version 1, stage m2e): results laid over each other: bricks whose straight joint line lies under the cracked
+//! parts, in the height as well as in the colour; a rusted metal of two procedures mixed, the upper one slightly
+//! transparent.
 //! Its inputs are two to four whole procedures (each may be a Quad or a Grid), the bottom one first; each is drawn on
 //! its own canvas over the same window (p2p.zig's drawStack and the page's drawStackGpu do that). Every layer above
 //! the bottom is laid over what lies below it with its own amount and mask: alpha (the amount everywhere), height

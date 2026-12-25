@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare the final program's redraws with the earlier milestones' own (milestone 2e): m2e_regcmp.py NEWDIR OLDDIR
+"""Compare the final program's redraws with the earlier milestones' own (stage m2e): m2e_regcmp.py NEWDIR OLDDIR
 Every .ppm and .pgm of NEWDIR against the file of the same name in OLDDIR, byte for byte; prints same, different and
 missing counts and the names that differ."""
 import filecmp, os, sys

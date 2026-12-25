@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-# measure.py CLIP CACHE_DIR SHOT.png EYES REGION [OUT.json]  (row 635, the first video wallpapers)
+# measure.py CLIP CACHE_DIR SHOT.png EYES REGION [OUT.json]  (the first video wallpapers)
 # For each eye of a capture (EYES=2: both eyes side by side, left first; EYES=1: a 2D output), find the clip's frame and
 # the horizontal offset that match the captured picture inside REGION (y0,y1,x0,x1 in one eye's pixels), by normalised
 # cross-correlation on grey levels (so Qt's and FFmpeg's colour conversions do not matter): every frame at half size

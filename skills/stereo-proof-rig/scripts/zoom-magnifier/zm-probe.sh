@@ -1,6 +1,6 @@
 #!/bin/bash
 # SPDX-License-Identifier: GPL-2.0-or-later
-# A DESKTOP_PROBE for ../login-splash/login.sh (row 824): once the Plasma desktop is up, Zoom or the Magnifier (enabled before the login by
+# A DESKTOP_PROBE for ../login-splash/login.sh: once the Plasma desktop is up, Zoom or the Magnifier (enabled before the login by
 # zm-setup.sh) is driven through its own global shortcuts and the pointer through KWin's fake input, and every output is captured
 # at each step. captures.jsonl lists each capture with its zoom, the pointer and the output; zm_levels.py measures them.
 # Env (from run-row.sh through ../login-splash/run-case.sh, which mounts the scripts folder at /rig-scripts): CASE, PROBE, W, H,

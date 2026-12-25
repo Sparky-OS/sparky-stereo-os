@@ -1,5 +1,5 @@
 #!/bin/bash
-# cases-lights-states.sh: the Lights entry in each state a person can meet, one fresh login each (queue row 602). Green: the entry
+# cases-lights-states.sh: the Lights entry in each state a person can meet, one fresh login each. Green: the entry
 # installed (LIGHTS=1) and OpenRGB started by the edition's autostart with its SDK server (SESSION_SCRIPT=openrgb-session-server).
 # The entry is at x 1740 in English and 1714 in Portuguese on the 1920x1080 output (the tray orders entries by translated name).
 set -u

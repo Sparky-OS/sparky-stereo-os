@@ -1,5 +1,5 @@
 #!/bin/bash
-# case-person.sh RUNDIR ROOT_IMG AIR_DIR: the person's way (row 990).
+# case-person.sh RUNDIR ROOT_IMG AIR_DIR: the person's way.
 # 1. A's person pairs with B in KDE Connect (kdeconnect-cli --pair-bluetooth, what the app's Pair button calls). The
 #    stand-ins answer as the two people would: both confirm the Bluetooth PIN ("Pair"), B's person accepts KDE Connect's
 #    pairing request ("Accept"). Collected: requested (each side's requests, their words and buttons).

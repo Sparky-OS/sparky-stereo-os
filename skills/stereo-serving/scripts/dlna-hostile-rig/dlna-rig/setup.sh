@@ -1,8 +1,8 @@
 #!/bin/bash
-# Row 888: the root side of the DLNA proof, in the computer's container (--network none, NET_ADMIN and NET_RAW: nothing
+# The root side of the DLNA proof, in the computer's container (--network none, NET_ADMIN and NET_RAW: nothing
 # routes out of the container's own network namespace; no Docker network, house rule for discovery tests). Then the
 # person's session as uid 1000 (session.sh), which runs the rows (scenario.py).
-# Continuation 2: the television is no longer in this namespace. This container joins the PID namespace of the
+# the television is no longer in this namespace. This container joins the PID namespace of the
 # television's container (run.sh starts it first, tv.sh) and makes a veth pair whose other end goes into that container's
 # network namespace (netns 1, its init): pc0 10.88.0.1 here, tv0 10.88.0.2, .3 and .4 there (tv.sh). So the set's
 # SSDP, its HTTP and the stream cross a real link between two namespaces, and a foreign address is a different one.
@@ -64,7 +64,7 @@ fi
 sed -i -e 's/^#\?allow-interfaces=.*/allow-interfaces=dummy0/' -e 's/^#\?use-ipv6=.*/use-ipv6=no/' \
     -e 's/^#\?publish-workstation=.*/publish-workstation=no/' /etc/avahi/avahi-daemon.conf
 grep -q '^allow-interfaces=dummy0' /etc/avahi/avahi-daemon.conf || sed -i '/^\[server\]/a allow-interfaces=dummy0' /etc/avahi/avahi-daemon.conf
-# continuation 3, row C1 (ROWSET cast): one fake Cast device of the package's own loopback rig (tests/fake-cast-device.py),
+# Row C1 (ROWSET cast): one fake Cast device of the package's own loopback rig (tests/fake-cast-device.py),
 # announced by Avahi from a static service file read at its start (the image has no avahi-publish), under this host's own
 # name, whose address on Avahi's interface is 10.81.0.1, where the device listens (a static hosts-file name resolved to no
 # address in the first try)

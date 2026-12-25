@@ -1,5 +1,5 @@
 #!/bin/bash
-# Row 682, continuation 9 (diagnosis 2): the steps of `state yuyv720` one by one, right after a program ended with the
+# For diagnosis: the steps of `state yuyv720` one by one, right after a program ended with the
 # camera node suspended at once: the page's mode command's answer, the store before and after, the mode the device holds.
 . /kit/uvc-gadget-guest/rows/common.sh
 echo "== set: $(tr '\n' ' ' </results/installed.txt)"

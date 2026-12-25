@@ -1,6 +1,6 @@
 #!/bin/bash
 # Runs as root inside the throwaway container: installs the Qt Multimedia under test, makes the device nodes the
-# virtual cameras stand for, and hands over to scenario.sh as the lane's user. Usage: in-container.sh NAME DEB_DIR
+# virtual cameras stand for, and hands over to scenario.sh as the calling user. Usage: in-container.sh NAME DEB_DIR
 set -euo pipefail
 NAME=$1 DEBS=$2
 RIG=${RIG:?the scripts/virtual-camera folder}

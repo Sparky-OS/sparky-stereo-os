@@ -1,4 +1,4 @@
-/* ORDER 471: does the dmabuf nvidia-vaapi-driver exports read back right in an EGL importer?
+/* Does the dmabuf nvidia-vaapi-driver exports read back right in an EGL importer?
  *
  * Decodes frame N of an H.264/HEVC/VP9 file with ffmpeg through VA-API on one render node, exports the surface the way a browser
  * does (vaExportSurfaceHandle, DRM_PRIME_2, separate layers), imports each layer into EGL on the same node

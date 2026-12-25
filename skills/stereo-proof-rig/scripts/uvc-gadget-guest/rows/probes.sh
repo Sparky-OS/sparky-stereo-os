@@ -1,5 +1,5 @@
 #!/bin/bash
-# The real-driver camera rig (row 682): build the user-space rig's Qt probes in the guest, against the installed Qt and KDE
+# The real-driver camera rig: build the user-space rig's Qt probes in the guest, against the installed Qt and KDE
 # Frameworks (qt-probe: a Qt Multimedia program asking for no mode or its own; kcm-probe: the Camera page's engine).
 set -e
 B=/var/lib/rig/probes

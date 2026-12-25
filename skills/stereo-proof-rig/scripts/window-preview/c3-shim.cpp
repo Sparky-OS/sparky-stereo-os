@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: MIT
-// c3-shim.cpp (row 1309, continuation 3): stand-ins, preloaded into plasmashell, that act only on libKPipeWire's own calls:
+// c3-shim.cpp: stand-ins, preloaded into plasmashell, that act only on libKPipeWire's own calls:
 //   C3_NO_INTERFACE=1   Qt gives no QWaylandWindow interface (QWindow::nativeInterface answers nullptr)
 //   C3_NO_SIGNALS=1     Qt's window lacks its surface signals (QObject::connect by name fails)
 //   C3_DEAD_FILE=PATH   while PATH exists, wl_display_read_events on the layers' thread fails with EPIPE
 //   C3_HOLD_FILE=PATH   while PATH exists, a layer's buffers are never given back (wl_buffer.release is not delivered), as
-//                       when the compositor holds every one (continuation 4)
+//                       when the compositor holds every one
 #include <QObject>
 #include <cerrno>
 #include <cstdio>

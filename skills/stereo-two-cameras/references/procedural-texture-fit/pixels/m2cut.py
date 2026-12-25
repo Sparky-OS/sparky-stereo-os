@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cut a picture into the tiles of the three levels the procedures are fitted to (milestone 2).
+"""Cut a picture into the tiles of the three levels the procedures are fitted to.
 
 m2cut.py PICTURE.png OUTDIR [TILE]
 Level 0 is the whole picture, level 1 its 2 by 2 quarters, level 2 its tiles of TILE pixels at full size (512 by default);

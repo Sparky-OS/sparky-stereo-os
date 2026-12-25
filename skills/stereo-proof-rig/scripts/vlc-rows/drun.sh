@@ -2,7 +2,7 @@
 # A core limit of exactly 1 suppresses the piped core helper; a zero limit does not, as the [crash trap](../../SKILL.md#traps-that-fooled-us) explains.
 # SPDX-License-Identifier: MIT
 # drun.sh IMAGE NAME [VAR=value ...]: one fresh container (PREFIX-NAME) for one row of a VLC proof; the row's files end in $WORK/rows/NAME.
-# Environment: DOCKER_HOST (the lane's own daemon socket), WORK (scratch folder with fix/ = the films and bin/ = the fake input client),
+# Environment: DOCKER_HOST (the daemon socket), WORK (scratch folder with fix/ = the films and bin/ = the fake input client),
 # RENDER_GID (the group of the render node, default 125), PREFIX (container name prefix, default rig). The VAR=value words go to session.sh.
 set -eu
 image=$1 name=$2; shift 2

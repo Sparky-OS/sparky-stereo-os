@@ -1,14 +1,14 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
-/* eyes-client (row 888, continuation 2, row S3): two eyes of flat colours, left red and right blue, declared full side by
+/* eyes-client (row S3): two eyes of flat colours, left red and right blue, declared full side by
  * side through libstereo-declare, fullscreen on the output named on the command line (a Throw's network screen,
  * "Virtual-<identity>"), so a decoded frame of the stream tells which eye's picture KWin put in frame 0.
  * Grown from the proof-rig skill's subdecl.c (skills/stereo-proof-rig/scripts/subdecl.c): the same buffers, declaration
  * and frame loop; the window is the 3D area whole, without its grey frame or the moving bar, and it goes fullscreen on
  * one named output (wl_output version 4's name event).
  * Usage: eyes-client --output NAME [--pid FILE] [--noise]
- * --noise (continuation 3, rows P1 and P2): the middle third of each eye is new random pixels at every frame, so the
+ * --noise (rows P1 and P2): the middle third of each eye is new random pixels at every frame, so the
  * stream has a bitrate a reader that stops reading fills up in seconds; the eyes keep their colours above and below it.
- * --counter (continuation 4, row P1): every drawn frame carries its number, 16 bits as white and black blocks across the top
+ * --counter (row P1): every drawn frame carries its number, 16 bits as white and black blocks across the top
  * of the left eye (most significant first), and "counter N at T" is printed every 30 frames (T: the wall clock, seconds), so
  * a decoded picture says when it was drawn.
  * Prints "declared on NAME WxH" when the declaration is made, then "presented" at the area's first frame callback. */

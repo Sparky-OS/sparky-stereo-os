@@ -1,5 +1,5 @@
 #!/bin/bash
-# cases-m2.sh GROUP...: the proofs of queue row 602's milestone 2 in Plasma logins of the rig (IMAGE tray602-rig:m2: the published
+# cases-m2.sh GROUP...: the proofs of the stage m2 in Plasma logins of the rig (IMAGE tray602-rig:m2: the published
 # set, strace and the ten languages' locales). Groups: langs (the Lights entry ready and not running, pop-up and tooltip, and the
 # Graphics card entry, in each of the ten languages), nolights (pt_BR: the entry under the arrow with no lights), switch (OpenRGB's SDK
 # server switched off in the entry's settings, kept across logins, switched on again from the entry), login (lights at login: on
@@ -18,11 +18,11 @@
 # in the Graphics card pop-up with one card, LACT's second profile at 1481,821 and Open LACT at 1890,637. Entries move with the language and with the
 # entries around them, so they are found (locate:ICON) before each click. Menus are driven by keys (Up from the bottom: the
 # entry's own "Configure ..." is the last item; Down from the top), which do not depend on the language.
-# preset (continuation 3, the review's method "a person's setting made before the entry arrived"): an account whose OpenRGB
+# preset (the review's method "a person's setting made before the entry arrived"): an account whose OpenRGB
 # already had "Load Profile on Open" on (FIXTURE_PRESET_BLUE: Blue; FIXTURE_PRESET_DARK: Dark, every light 000000) meets the
 # entry: two logins untouched, a colour set by hand, a profile loaded in OpenRGB (its window's profile choice and the SDK's
 # load both call ProfileManager::LoadProfile: OpenRGBDialog.cpp 1929, NetworkServer.cpp 2385), a profile chosen in the entry's
-# menu, and the settings page; nopreset-page is an account without it (FIXTURE, the default of continuation 2);
+# menu, and the settings page; nopreset-page is an account without it (FIXTURE, the default);
 # preset-after-020: the same OpenRGB setting in an account 0.2.0 already ran (its LastState key): not a first run, nothing read;
 # preset-noread: the same account, with a stand-in on OpenRGB's usual port that passes everything on to OpenRGB (its server on
 # 6744) except settings requests, which it never answers (effect-device.py --forward): the first run's read gets no answer,
@@ -33,7 +33,7 @@
 # account read, unread, at the second login, because its own RestoredFor of the first login looked like 0.2.0's).
 # preset-off-profile: the last act turned the lights off, and OpenRGB's own setting loads Blue at its start (the person set it
 # so in OpenRGB's window since): OpenRGB's profile stays, the entry turns nothing off and writes nothing.
-# effect (continuation 3, the review's method "a real saved profile read beside the rig's fixtures"): lights that run an effect,
+# effect (the review's method "a real saved profile read beside the rig's fixtures"): lights that run an effect,
 # as the station's saved profile holds them (a device in Direct reading black, devices in Rainbow, colour mode 0, every per-LED
 # colour black): OpenRGB's debug motherboard and effect-device.py's strip and fan (EFFECT, FIXTURE_EFFECT with the profiles
 # OpenRGB itself saved: Rainbow and Blue). The entry's switch while they are lit; Rainbow chosen in the entry's menu, then the
@@ -46,7 +46,7 @@
 # (another client, as its window does): "turned on" without a profile, so the next login leaves them as they are.
 # TAG (optional) is added to every case name of these two groups (-red, -green).
 # Env as run-case.sh, plus ONLY (case names to run, the rest skipped), GREEN_DIR (the entries under test: a DESTDIR install, or the staged packages unpacked), GREEN_SESSION_SCRIPT
-# (the hardware layer's openrgb-session under test, in SESSION_SCRIPT_DIR), RED_DIR (milestone 1's entry), FIXTURE_NOPROFILES
+# (the hardware layer's openrgb-session under test, in SESSION_SCRIPT_DIR), RED_DIR (the entry before the change), FIXTURE_NOPROFILES
 # (OpenRGB.json with no profiles/), FIXTURE_AUTOSTART (OpenRGB.json with OpenRGB's own Start at Login on).
 set -u
 RC=$(dirname "$0")/run-case.sh
@@ -101,8 +101,8 @@ offagain)
 	# entry can act (it waits 3 s after reading them), and records every notice: the entry turning the lights off shows as
 	# notices. offagain-read-*: lights whose colours OpenRGB does read, stood in for by a colour set through the SDK at that
 	# same moment (EARLY2 set:): green ends black.
-	# Green: this build; red: m1's entry, which keeps nothing; OFFAGAIN_BEFORE_DIR: an earlier 0.2.0 build (4930c77fca in row
-	# 602), which acted only on colours OpenRGB showed lit and kept an unread black as "off".
+	# Green: this build; red: m1's entry, which keeps nothing; OFFAGAIN_BEFORE_DIR: an earlier 0.2.0 build
+	# (4930c77fca), which acted only on colours OpenRGB showed lit and kept an unread black as "off".
 	L1="STEPS=wait:4 $D until-sdk:30 wait:6 locate:lights at-rclick:lights wait:2 key:$DOWN wait:1 key:$DOWN wait:1 key:$ENTER wait:6 at-rclick:lights wait:2 key:$DOWN wait:1 key:$ENTER wait:6 sdk:sdk1 cfg:c1 settings:s1"
 	for which in green red before; do
 		case $which in

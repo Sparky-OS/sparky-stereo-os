@@ -1,4 +1,4 @@
-// ORDER 63 M1 rig page: a StereoPicture in an item that clips it, 106 pixels taken from each side. Both 1.23.3 and
+// Rig page: a StereoPicture in an item that clips it, 106 pixels taken from each side. Both 1.23.3 and
 // 1.23.4 draw it flat (the left view, clipped); 1.23.4 says why once in the log.
 import QtQuick
 import org.kde.plasma.welcome as Welcome

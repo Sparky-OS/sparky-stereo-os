@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""The eye's choice among the seed candidates (milestone 2): the program offers the glyphs that lie closest over the
+"""The eye's choice among the seed candidates: the program offers the glyphs that lie closest over the
 motif; the person or the model looking at the candidates sheet (m2seedsheet.py) chooses one, as the visual check of
-milestone 1c chooses a structure.
+stage m1c chooses a structure.
 
 m2seedpick.py NAME.seed K OUT.seed "why"
 K is the candidate's place on the sheet (0 is the first glyph after the motif). OUT.seed is NAME.seed with the chosen

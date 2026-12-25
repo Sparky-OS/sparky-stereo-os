@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write the shell script that draws one texture's final procedure in one place (run inside the lane's container):
+"""Write the shell script that draws one texture's final procedure in one place (run inside the test container):
 the whole at 2048 (and its height as 16 bits), the 16 tiles of 512 each through its window, every rung at 512.
 
 m2b_renderset.py FITDIR NAME OUTDIR native|wasm BINARY > SCRIPT

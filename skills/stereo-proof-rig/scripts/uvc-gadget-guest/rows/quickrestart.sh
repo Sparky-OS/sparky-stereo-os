@@ -1,5 +1,5 @@
 #!/bin/bash
-# Row 682, continuation 9: a program that starts within the five seconds after another ended (WirePlumber suspends an idle
+# A program that starts within the five seconds after another ended (WirePlumber suspends an idle
 # node after five seconds; this one starts one second after the first program's end). The first program streams 30
 # buffers and ends: one that asks for no mode, or one that names its own (YUY2 640x480 at 30). One second later a second
 # program with no caps streams 30 buffers. PASS when the second program's camera streamed the session's mode (the feeder's

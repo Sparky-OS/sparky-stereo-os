@@ -1,4 +1,4 @@
-// probe-scaled.cpp (row 1316, continuation 4, point 2, measured only, nothing switched): what the halves' question would say if
+// probe-scaled.cpp (measured only, nothing switched): what the halves' question would say if
 // its sample were always taken from a decode scaled by the format's own handler, where the handler offers one
 // (QImageIOHandler::ScaledSize), instead of from the whole decode, as stereo-layer 1.26.1 takes it.
 //   probe-scaled FILE...           one row per file: the stored size, whether it is in the band (2:1 to 3.6:1), whether its

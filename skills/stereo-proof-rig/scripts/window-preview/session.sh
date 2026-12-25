@@ -1,6 +1,6 @@
 #!/bin/bash
 # SPDX-License-Identifier: MIT
-# session.sh: one rig session of row 1309 inside the rig image, as uid 1000, under dbus-run-session.
+# session.sh: one rig session of the window previews inside the rig image, as uid 1000, under dbus-run-session.
 # KWin on two virtual outputs (Virtual-0 in its side-by-side 3D twin when MODE3D=1, Virtual-1 2D), the container's own
 # PipeWire and WirePlumber, kactivitymanagerd, plasmashell with a panel of the task manager on each output, the three
 # windows of wpclient (flat, area, whole) on Virtual-0, then the pointer rests on each task entry through KWin's fake
@@ -9,15 +9,15 @@
 #      KPW_LIB (a folder whose libraries go first in LD_LIBRARY_PATH for plasmashell only, for a built KPipeWire), EXTRA_ENV,
 #      WINREC=1 (a recording client on each window), SWITCHER=1 (KWin's switcher and overview captured),
 #      OUTFRAME=1 (while a preview shows on the second output, one frame of that output's own picture).
-# Continuation 2: SCALE (Virtual-0's scale, default 1), WALLPAPER=R,G,B (a plain colour wallpaper on every desktop),
+# SCALE (Virtual-0's scale, default 1), WALLPAPER=R,G,B (a plain colour wallpaper on every desktop),
 #      TOPROW=1 puts every client in one row at the top (x 40 + n*360, y 40): only the wallpaper under the tooltip
 #      CLIENTS (space-separated "MODE,NAME,WxH,EXE,FLAGS": wpclient copied to EXE, so windows of different EXE are
 #      separate task entries; default the three windows), WPBIN (the folder of that wpclient), KWIN2_ENV (environment
 #      of the session's KWin only, for the counter wlcount.so), HOVER=0 (no hover round), SCENARIOS (functions of
 #      scenarios.sh run after the hover round, in order).
-# Continuation 3: APPS (space-separated programs of the image started after CLIENTS, each a window with KWin's own
+# APPS (space-separated programs of the image started after CLIENTS, each a window with KWin's own
 #      decoration, placed at 40,40), PLACES (more places, "NAME": [X, Y], separated by commas).
-# Continuation 4: WINREC_ENV (the environment of winrec only).
+# WINREC_ENV (the environment of winrec only).
 set -uo pipefail
 OUT=${OUT:?}; BIN=${BIN:?}; TOOLS=${TOOLS:?}
 W=${W:-1920}; H=${H:-1080}; MODE3D=${MODE3D:-1}; HOVER_WAIT=${HOVER_WAIT:-3}

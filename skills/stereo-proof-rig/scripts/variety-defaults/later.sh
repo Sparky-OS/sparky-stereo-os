@@ -1,4 +1,4 @@
-# later.sh (SCENARIO): continuation 3, step 1: desktops Plasma creates after the first login. Run with OUTPUTS=2 (the
+# later.sh (SCENARIO): desktops Plasma creates after the first login. Run with OUTPUTS=2 (the
 # second output saved disabled before the login, outputs-setup.sh). At the login: every desktop Plasma has (activity,
 # screen, type, the type's settings, Folder View's arrangement). Then the second output is enabled while the session
 # runs (kscreen-doctor, as Display Settings does), which plasmashell takes as a screen connected (ShellCorona::addOutput):

@@ -1,6 +1,6 @@
 #!/bin/bash
 # A core limit of exactly 1 suppresses the piped core helper; a zero limit does not.
-# mkrig.sh TAG REPO_DIR APT_CONF_DIR [EXTRA_DEB_DIR]: the rig image for the first-login proof of ORDER 63/720.
+# mkrig.sh TAG REPO_DIR APT_CONF_DIR [EXTRA_DEB_DIR]: the rig image for the first-login proof.
 # Adapted from skills/stereo-proof-rig/scripts/login-splash/mkrig.sh: Debian testing pinned by digest, the edition's signed
 # tree mounted at /repo, deb-multimedia and SparkyLinux's own repository (core, tiamat: sparky-welcome and the tools it
 # needs), the edition's pins from the published sparky-stereo-apt. The .deb files of EXTRA_DEB_DIR are installed over the

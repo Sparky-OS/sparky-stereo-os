@@ -1,7 +1,7 @@
 #!/bin/bash
 # SPDX-License-Identifier: MIT
 # Inside a rig container, as root: the system bus, GeoClue with a stand-in place, the BBC stand-in, then one real
-# startplasma-wayland login as the person (the skill's login-splash/login.sh) with this lane's probe.
+# startplasma-wayland login as the person (the skill's login-splash/login.sh) with this folder's probe.
 # Env: GEO=static|nosource|absent|refused|noagent|late|stall (GeoClue answers London / runs with no source / is not
 #      installed / disallows Plasma by configuration / holds every client because no agent may register / starts when the
 #      probe asks / stops itself right after giving the probe's widget a client, for STALL seconds), BBC=ok|empty|fail|locatorfail|real|none (the stand-in's mode; real = the
@@ -18,7 +18,7 @@ mkdir -p /run/wx769 && chmod 1777 /run/wx769
 # NO_QT_GEOCLUE2=1: a system without Qt Positioning's GeoClue 2 plugin (only its nmea and positionpoll plugins left)
 if [ "${NO_QT_GEOCLUE2:-0}" = 1 ]; then rm -f /usr/lib/x86_64-linux-gnu/qt6/plugins/position/libqtposition_geoclue2.so; fi
 if [ -n "${GEO_SOURCES:-}" ]; then
-	# row 796: GeoClue with a known source of position (the static file at a chosen place, NMEA through its socket or
+	# GeoClue with a known source of position (the static file at a chosen place, NMEA through its socket or
 	# through Avahi, its IP source answered by a stand-in), and the location services' stand-ins (geo-sources.sh)
 	export OUT GEO="$GEO_SOURCES"
 	. /rig/geo-sources.sh

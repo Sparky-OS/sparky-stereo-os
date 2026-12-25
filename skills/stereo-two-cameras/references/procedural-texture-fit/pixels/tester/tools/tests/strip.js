@@ -1,4 +1,4 @@
-// The blend strip (ORDER 508, milestone 3; ORDER 537: this tree's paths, results read by the driver): one texture of the scene drawn by its procedure at full size, its picture
+// The blend strip (this tree's paths, results read by the driver): one texture of the scene drawn by its procedure at full size, its picture
 // loaded, then the scene tester's own material shader drawn at blend times 0, 0.1 ... 1 for the cross-fade and for
 // coarse first then detail, at 1:1 (the centre, 512 pixels) and whole (the texture at 512); every frame read back and
 // posted to the server as a PNG. strip.html?tex=INDEX&tag=NAME. Our code, BSD 2-clause.

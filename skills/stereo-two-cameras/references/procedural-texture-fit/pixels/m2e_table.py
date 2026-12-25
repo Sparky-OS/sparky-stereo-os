@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The bytes of milestone 2e's procedures against the fair baseline (2d's table: the picture as JPEG q90 and its
+"""The bytes of stage m2e's procedures against the fair baseline (2d's table: the picture as JPEG q90 and its
 lower-resolution copies): m2e_table.py SCRATCH OUT.md. Bytes are read from each procedure's render log (p2p's count)."""
 import os, re, sys
 S, out = sys.argv[1], sys.argv[2]

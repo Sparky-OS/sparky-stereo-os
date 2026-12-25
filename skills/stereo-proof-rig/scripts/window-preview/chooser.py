@@ -1,4 +1,4 @@
-"""chooser.py ROWDIR (row 1309, continuation 2, step 7): judge the sharing dialog's window chooser on a 3D output
+"""chooser.py ROWDIR: judge the sharing dialog's window chooser on a 3D output
 (xdg-desktop-portal-kde's PipeWireDelegate.qml, which takes each preview through a ShaderEffectSource with hideSource
 and draws it with rounded corners over Kirigami.Theme.textColor). A preview whose layer cannot be seen shows that
 colour, (35, 38, 41) in Breeze, where the window's picture should be.

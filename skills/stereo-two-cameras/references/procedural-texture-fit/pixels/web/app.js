@@ -1,4 +1,4 @@
-// The thirteen procedures drawn in the browser (ORDER 508, milestone 2c): on WebGPU, every modern operator by its
+// The thirteen procedures drawn in the browser (stage m2c): on WebGPU, every modern operator by its
 // WGSL twin (ops/NAME.wgsl after ops/common.wgsl), the whole at full size and as sixteen tiles each through its own
 // window; and beside it the WebAssembly build of the same program (p2p.wasm) drawing the same procedure on the
 // processor. A werkkzeug3 operator (a seed's Flat and Text) is drawn by the WebAssembly module and handed to the GPU as
@@ -241,7 +241,7 @@ function quadPart(g, r) {
   return { nodes, root: map.get(r) };
 }
 
-// Four procedures per picture (milestone 2d; p2p.zig's drawQuad): input q drawn on its own canvas, at the place
+// Four procedures per picture (stage m2d; p2p.zig's drawQuad): input q drawn on its own canvas, at the place
 // 2x - column, 2y - row, every canvas of one side and margin; then the Quad pass lays them together with its seam.
 async function drawQuadGpu(g, side, win) {
   const rt = g.nodes[g.root];
@@ -278,7 +278,7 @@ async function drawQuadGpu(g, side, win) {
   return { buf: out, cv, ms };
 }
 
-// More procedures per picture (milestone 2e; p2p.zig's drawGrid): tile q (row q / cols, column q % cols) drawn on its
+// More procedures per picture (stage m2e; p2p.zig's drawGrid): tile q (row q / cols, column q % cols) drawn on its
 // own canvas at the places s (x - col / cols), s (y - row / rows), s the smaller of cols and rows; then one Grid pass
 // per tile adds its share into 32-bit sums and a last pass quantises (grid.wgsl: eight storage buffers per stage).
 async function drawGridGpu(g, side, win) {
@@ -329,7 +329,7 @@ async function drawGridGpu(g, side, win) {
   return { buf: out, cv, ms };
 }
 
-// Results laid over each other (milestone 2e; p2p.zig's drawStack): each procedure drawn over the same window, its
+// Results laid over each other (stage m2e; p2p.zig's drawStack): each procedure drawn over the same window, its
 // inner pixels copied to a picture without a margin; one Stack pass per layer over 32-bit values, then a last pass
 // quantises.
 async function drawStackGpu(g, side, win) {

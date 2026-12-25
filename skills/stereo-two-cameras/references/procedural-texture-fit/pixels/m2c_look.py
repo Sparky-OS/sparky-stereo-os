@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""A quick sheet to look at (milestone 2c, while tuning): per texture, the picture, milestone 2b and the new fit, each
+"""A quick sheet to look at (stage m2c, while tuning): per texture, the picture, stage m2b and the new fit, each
 whole (reduced) and at 1:1 around the corner of four tiles. Writes the render jobs, runs them, composes.
 
 m2c_look.py FITDIR OUT.jpg [NAME ...]"""

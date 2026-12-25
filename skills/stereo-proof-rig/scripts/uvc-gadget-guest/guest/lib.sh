@@ -1,4 +1,4 @@
-# The real-driver camera rig (row 682): sourced by the rows in the guest (as root).
+# The real-driver camera rig: sourced by the rows in the guest (as root).
 # P runs a command as the person in their session (their user manager's bus and runtime folder).
 P() { runuser -u person -- env XDG_RUNTIME_DIR=/run/user/1000 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus \
 	HOME=/home/person LANG=C.UTF-8 "$@"; }

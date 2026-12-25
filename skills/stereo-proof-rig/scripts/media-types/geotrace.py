@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
 """geotrace.py: load a KWin script that stays loaded and prints every frame geometry of every window as it changes
-("GEOTRACE <ms> <class> x,y,wxh", into KWin's log), from the rig's D-Bus session (row 642, continuation 10)."""
+("GEOTRACE <ms> <class> x,y,wxh", into KWin's log), from the rig's D-Bus session."""
 import os
 import time
 

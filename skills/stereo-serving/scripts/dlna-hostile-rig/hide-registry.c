@@ -1,4 +1,4 @@
-/* hide-registry (row 888, continuation 2, row U1): preloaded into the daemon only, it hides one Wayland global,
+/* hide-registry: preloaded into the daemon only, it hides one Wayland global,
  * kde_output_device_registry_v2, from every wl_registry the process makes, so the daemon meets a compositor that does
  * not offer the output devices' 3D formats (as a KWin before +stereo3d66 offered no network screen format, or one that
  * refuses the interface). Every other global passes unchanged. Rig only; never shipped.

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Row 682, continuation 7: Kamoso through the camera node PipeWire's adapter makes, in each camera state: the mode the camera
+# Kamoso through the camera node PipeWire's adapter makes, in each camera state: the mode the camera
 # streamed for it (the feeder's COMMIT), a frame of its window beside the camera's own picture (kamoso-STATE.png and
 # camera-STATE.png in /results), a photo (Return, Kamoso's photo mode), a short video (its video mode, about 4 s) and one
 # effect (the effects drawer, its handle at the header's left end, then "Grayscale", then a photo), each file's size read
@@ -30,7 +30,7 @@ for s in $states; do
 	mark "kcap-$s"
 	P sh -c 'Xvfb :77 -screen 0 1280x800x24 >/tmp/xvfb.log 2>&1 & echo $! >/tmp/xvfb.pid'
 	sleep 1
-	# Kamoso's resident memory every second while the state runs (the guest has 6 GiB and no swap; in continuation 8's rerun
+	# Kamoso's resident memory every second while the state runs (the guest has 6 GiB and no swap; in one rerun
 	# the kernel killed Kamoso for memory at the effect step of the largest mode)
 	# each growth of 256 MiB is also printed into the row's output as it happens: a guest out of memory stops writing to the
 	# shared folder, so a summary at the end may never arrive
@@ -40,7 +40,7 @@ for s in $states; do
 		sleep 1; done) &
 	rsspid=$!
 	start_kamoso() {
-		# every line Qt prints carries its UTC time (continuation 11: Kamoso's lines against PipeWire's journal and the
+		# every line Qt prints carries its UTC time (Kamoso's lines against PipeWire's journal and the
 		# feeder); KAMOSO_GST_DEBUG (a GST_DEBUG value) keeps GStreamer's log of each start in a file of its own, joined at the end
 		echo "== kamoso start $(date -u +%T.%3N)" >>/tmp/kamoso-$s.txt
 		P env -u QT_QUICK_BACKEND DISPLAY=:77 QT_QPA_PLATFORM=xcb LIBGL_ALWAYS_SOFTWARE=1 \
@@ -55,7 +55,7 @@ for s in $states; do
 		for i in 1 2 3; do
 			win=$(timeout 60 env DISPLAY=:77 runuser -u person -- xdotool search --sync --onlyvisible --name Kamoso 2>/dev/null | tail -n1)
 			if [ -z "$win" ]; then
-				# no window after 60 s: the threads of the Kamoso that shows none, once (continuation 11)
+				# no window after 60 s: the threads of the Kamoso that shows none, once
 				local kp; kp=$(pgrep -u person -x kamoso | head -n1)
 				if [ -n "$kp" ] && [ ! -e "/results/kamoso-$s-nowindow-bt.txt" ]; then
 					timeout 60 gdb -p "$kp" -batch -ex 'thread apply all bt 25' >"/results/kamoso-$s-nowindow-bt.txt" 2>&1

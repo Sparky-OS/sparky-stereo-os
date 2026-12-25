@@ -1,6 +1,6 @@
 #!/bin/bash
 # SPDX-License-Identifier: MIT
-# test-fakeinput.sh OUT: inside the rig. fakeinput must refuse a malformed step (the comma-joined line that ORDER 265's rig sent) and run
+# test-fakeinput.sh OUT: inside the rig. fakeinput must refuse a malformed step (the comma-joined line that the rig sent) and run
 # a well-formed one; red on the old tool (it answered ok and ran only the first step), green on the strict one.
 set -u
 out=$1; rm -rf "$out"; mkdir -p "$out/rt"; chmod 700 "$out/rt"

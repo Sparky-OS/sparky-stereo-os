@@ -1,6 +1,6 @@
 #!/usr/bin/python3
 """welcome-page.py RECIPE: the Welcome's wallpaper page (extra-pages/03-ChangingWallpaper.qml) says what Stereo Variety
-0.9.2-1+stereo3d3 does (rows 677, 676, 980): three minutes, online sources on, no question at first start, a metered
+0.9.2-1+stereo3d3 does: three minutes, online sources on, no question at first start, a metered
 connection holds downloads. The page's English text and its nine translations (po/*.po, the .pot) are replaced; each
 translation quotes Variety's own labels as Variety's catalogues have them (pt_BR's new "a cada", zh_TW's new label)."""
 import os

@@ -1,4 +1,4 @@
-# continuation 3: Onshape's default view zoomed far out (the wheel), at rest, then Zoom to fit by its key F, captures
+# Onshape's default view zoomed far out (the wheel), at rest, then Zoom to fit by its key F, captures
 # 0.2, 0.5, 1 and 3 s after the key, nothing touched in between
 browser https://cad.onshape.com/publications/3d0f5263887b4d49719e5fcb/w/aa62b29dad20a1492c76f0bf/e/0b078535265c17a83ccf54db
 wait 3

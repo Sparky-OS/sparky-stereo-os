@@ -4,7 +4,7 @@
 <body><canvas id="c" width="800" height="450"></canvas>
 <p style="margin:10px 40px"><button id="immersive" hidden>Enter 3D</button> <span id="status">checking</span></p>
 <script type="module">
-// Row 760's headset control: Gecko's own puppet device (dom.vr.puppet.enabled; VRServiceTest.webidl, VRMockDisplay::Create
+// The headset control: Gecko's own puppet device (dom.vr.puppet.enabled; VRServiceTest.webidl, VRMockDisplay::Create
 // names it "Puppet HMD") stands in for a real headset. Its eyes are set here (an asymmetric field of view and a 64 mm eye
 // distance), the page enters an immersive-vr session and records the views the browser gives, with the same scene as xrwall.
 const c = document.getElementById("c"), gl = c.getContext("webgl2", { antialias: false, depth: true, xrCompatible: true });

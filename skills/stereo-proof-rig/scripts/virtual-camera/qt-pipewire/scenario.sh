@@ -1,5 +1,5 @@
 #!/bin/bash
-# ORDER 625's cases on Qt's PipeWire camera backend, in a private PipeWire and WirePlumber session inside a throwaway
+# The cases on Qt's PipeWire camera backend, in a private PipeWire and WirePlumber session inside a throwaway
 # container (never the desktop's), as an ordinary user. Usage: scenario.sh NAME BUILD
 # NAME labels the log (dev or branch); BUILD is the qtmultimedia build tree whose library and plugin are tested.
 set -uo pipefail

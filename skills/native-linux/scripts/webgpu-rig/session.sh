@@ -1,5 +1,5 @@
 #!/bin/bash
-# The WebGPU rig (row 820): one fresh session in a fresh container (as uid 1000): Stereo KWin on a 1920x1080 virtual output (in its side by
+# The WebGPU rig: one fresh session in a fresh container (as uid 1000): Stereo KWin on a 1920x1080 virtual output (in its side by
 # side 3D twin when STEREO=1, the way skill stereo-proof-rig's scripts/variety-defaults/stereo-output.sh saves it), the
 # page server on 127.0.0.1:8820, the browser in --kiosk under Marionette, rig/drive.py, then everything stopped.
 # Env: ROW, PAGE, PREFS (user_pref lines for the test profile), STEREO, GLENV (zink: the session environment of an

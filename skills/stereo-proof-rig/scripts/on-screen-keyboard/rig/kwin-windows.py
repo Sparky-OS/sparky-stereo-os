@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 """kwin-windows.py KWINLOG: KWin's own list of windows as one JSON line, with the on-screen keyboard's flags.
 
-From skills/stereo-proof-rig/scripts/kwin_windows.py (ORDER 249), with what row 71 reads: KWin's inputMethod flag (an
+From skills/stereo-proof-rig/scripts/kwin_windows.py, with what this rig reads: KWin's inputMethod flag (an
 input panel of KWin's input method), the window type, its pid and its output. Run inside the rig's D-Bus session.
 """
 import json, os, sys, time

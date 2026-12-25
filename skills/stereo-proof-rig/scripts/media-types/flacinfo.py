@@ -5,7 +5,7 @@
 # one frame a packet after the header packets, RFC 9639 10.1), the sum of the frames' block sizes, and the last frame's
 # block size with how it is coded: "standard" (a block size code 1 to 5 or 8 to 15) or "explicit" (code 6 or 7, the
 # size in the header's uncommon block size bytes). "short_standard" is the case VLC 3.0.24's FLAC_ParseSyncInfo refuses:
-# a standard code below STREAMINFO's minimum. One JSON line per file. Row 642, continuation 17.
+# a standard code below STREAMINFO's minimum. One JSON line per file.
 import json
 import struct
 import sys

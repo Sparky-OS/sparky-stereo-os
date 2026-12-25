@@ -1,4 +1,4 @@
-# typeproblem.sh (SCENARIO): continuation 4, step 1: the wallpaper type the global theme names is not installed (the
+# typeproblem.sh (SCENARIO): the wallpaper type the global theme names is not installed (the
 # row's image has the plugin's package removed). At the login: every desktop's type, the shell's log line, and what the
 # problems engine keeps for the person (sparky-stereo-problems list, in the session's language) and the notifier's
 # notification. Then, with NEW_OUTPUT=1, a second output enabled as later.sh does, and the same again. Made to finish

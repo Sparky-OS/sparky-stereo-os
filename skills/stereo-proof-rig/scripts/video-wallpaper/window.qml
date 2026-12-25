@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// A plain window in front of the wallpaper (row 635): a magenta field with a fixed grid of grey squares, so each eye's
+// A plain window in front of the wallpaper: a magenta field with a fixed grid of grey squares, so each eye's
 // copy of the window is found by its colour and its disparity read from the field's edges.
 import QtQuick
 import QtQuick.Window

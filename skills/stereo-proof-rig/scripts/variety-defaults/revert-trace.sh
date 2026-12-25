@@ -1,12 +1,12 @@
-# revert-trace.sh (SCENARIO): continuation 7, the picture that goes back after the wallpaper's settings window.
+# revert-trace.sh (SCENARIO): the picture that goes back after the wallpaper's settings window.
 # A new account's desktop is set to TYPE (org.sparky.stereoimage or org.kde.image) with the flat 3440x1440 picture; the
 # traces start: dbus-monitor (every call to plasmashell and its signals), watch-config.py (every write of the desktop
 # file with its wallpaper keys), plasmashell's own setWallpaper lines (QT_LOGGING_RULES from the row). Then the
 # wallpaper's settings window (kcmshell6 kcm_wallpaper) opens, CHANGE is made (untick: "Enable 3D" unticked; fillmode:
 # the positioning box one step down by the keyboard, through FAKEINPUT), Apply is pressed, and the window is closed by
-# CLOSE (ok: its own OK button, as a person does; signal: ended by a signal, as continuation 6's rows did; none: left
+# CLOSE (ok: its own OK button, as a person does; signal: ended by a signal, as the rows of rows-c6.sh do; none: left
 # open), then WAIT seconds; then Variety sets the marked pair and the desktop's picture is read every second (WATCH, 16).
-# CAPTURES=1: two screen captures (ScreenShot2) before Variety's change, as continuation 6's rows took. CHANGE=none:
+# CAPTURES=1: two screen captures (ScreenShot2) before Variety's change, as rows-c6.sh takes. CHANGE=none:
 # no settings window. SYNC=1: the pair is sent the moment Variety's service answers after its start, then DELAY s;
 # SYNC=process: DELAY s after Variety's process appears, while it starts. START=hand: Variety started by the row.
 # NEXT=1: after the watch, Variety sets another picture (the unmarked pair) and the row watches 8 s more.
@@ -23,7 +23,7 @@ python3 /lane/watch-config.py "$HOME/.config/plasma-org.kde.plasma.desktop-apple
 WC=$!
 sleep 1
 mark "traces on; picture $(image_now)"
-# CAPTURES=1: the screen captured before the window opens and while it is open, as continuation 6's rows did
+# CAPTURES=1: the screen captured before the window opens and while it is open, as the rows of rows-c6.sh do
 [ "${CAPTURES:-0}" = 1 ] && { python3 /lane/capture.py "$CASE/capture-before.png" > "$CASE/capture-before.json" 2>&1; mark "captured before"; }
 if [ "${CHANGE:-untick}" != none ]; then
 session_run setsid kcmshell6 kcm_wallpaper > "$CASE/kcm.log" 2>&1 &

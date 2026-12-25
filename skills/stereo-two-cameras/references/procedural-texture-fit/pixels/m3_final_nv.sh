@@ -1,5 +1,5 @@
 #!/bin/sh
-# Milestone 3, phase E: the RTX's dial-up runs again with the final page (in phase A, on the old page, jobs still in
+# Stage m3: the RTX's dial-up runs again with the final page (in phase A, on the old page, jobs still in
 # flight when a picture came kept submitting after their texture stopped: the starved browser drew its tiles for
 # minutes). m3_final_nv.sh OUTBASE
 set -eu

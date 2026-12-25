@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# ORDER 174. Adds a prefix SEI NAL unit array to the hvcC box of an MP4 file written by
+# Adds a prefix SEI NAL unit array to the hvcC box of an MP4 file written by
 # `ffmpeg -c copy` from a raw HEVC stream (mdat before moov, so no chunk offset moves): the box
 # grows, and so do the boxes that contain it. The SEI NAL unit is the first prefix SEI NAL unit
 # (nal_unit_type 39) of the stream the file was made from.

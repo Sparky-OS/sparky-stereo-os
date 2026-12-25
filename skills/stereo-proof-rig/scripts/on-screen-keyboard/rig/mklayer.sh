@@ -1,6 +1,6 @@
 #!/bin/bash
 # A core limit of exactly 1 suppresses the piped core helper; a zero limit does not.
-# mklayer.sh BASE_TAG TAG LOGS [PACKAGE ...] (from skills/stereo-proof-rig/scripts/welcome-login/mklayer.sh, ORDER 63/720): one layer on a rig image, installed by apt with the edition's signed tree
+# mklayer.sh BASE_TAG TAG LOGS [PACKAGE ...] (from skills/stereo-proof-rig/scripts/welcome-login/mklayer.sh): one layer on a rig image, installed by apt with the edition's signed tree
 # at /repo and the image's own sources (Debian, deb-multimedia, SparkyLinux), so a dependency that is not on the base
 # comes from where the image would get it. PACKAGE is a package name or /extra/NAME.deb (the .deb files of EXTRA_DIR,
 # mounted at /extra). apt's plan (Inst, Remv, Conf lines) is kept in LOGS/plan.txt before it runs; the result in

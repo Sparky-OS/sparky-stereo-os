@@ -1,7 +1,7 @@
 #!/bin/bash
 # case-idle.sh RUNDIR ROOT_IMG AIR_DIR [MINUTES]: two computers near each other, both visible, nobody acting for MINUTES
 # (default 10): every notification each one shows is collected (ten-minutes), with KDE Connect's log, the pairing state and
-# the HCI trace. Expected after row 990: no pairing request on either; KDE Connect lists the other in its Bluetooth list.
+# the HCI trace. Expected after no pairing request on either; KDE Connect lists the other in its Bluetooth list.
 set -uo pipefail
 R=${1:?run folder}; IMG=${2:?root image}; AIR=${3:?air folder}; MIN=${4:-10}; HERE=$(cd "$(dirname "$0")" && pwd)
 "$HERE/start-pair.sh" "$R" "$IMG" "$AIR" || exit 1

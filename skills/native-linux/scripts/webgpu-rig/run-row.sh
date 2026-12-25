@@ -1,5 +1,5 @@
 #!/bin/bash
-# The WebGPU rig (row 820): one row in one fresh container. Usage: run-row.sh ROW CARD IMAGE [KEY=VALUE ...]
+# The WebGPU rig: one row in one fresh container. Usage: run-row.sh ROW CARD IMAGE [KEY=VALUE ...]
 #   CARD: amd (the render node RENDER, default /dev/dri/renderD128), nvidia (the first NVIDIA card through CDI),
 #   none (no device). ICDS=none puts an empty folder over /usr/share/vulkan/icd.d (no Vulkan driver at all).
 #   CANDIDATE=/abs/file.js mounts that file read only over the installed defaults/pref/package-prefs.js (a test of a

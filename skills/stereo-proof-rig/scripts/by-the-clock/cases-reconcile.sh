@@ -1,6 +1,6 @@
 #!/bin/bash
-# cases-reconcile.sh: what a person has by the clock today, on the published set (queue row 602). One fresh login per case.
-# Env as run-case.sh (env.sh of the lane). OpenRGB's I2C warning (the container has no I2C bus nodes) is dismissed first, as a
+# cases-reconcile.sh: what a person has by the clock today, on the published set. One fresh login per case.
+# Env as run-case.sh (env.sh). OpenRGB's I2C warning (the container has no I2C bus nodes) is dismissed first, as a
 # person would: the pointer on the dialog, Enter.
 set -u
 RC=$(dirname "$0")/run-case.sh

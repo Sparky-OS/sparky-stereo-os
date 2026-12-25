@@ -1,6 +1,6 @@
 #!/bin/bash
-# Row 682 on the real driver: camera nodes made through PipeWire's video adapter with its FFmpeg converter (the held builds:
-# PipeWire +stereo3d5, sparky-stereo-camera 0.1.5's WirePlumber script; continuation 6's probe B rebuilds the converter
+# On the real driver: camera nodes made through PipeWire's video adapter with its FFmpeg converter (the held builds:
+# PipeWire +stereo3d5, sparky-stereo-camera 0.1.5's WirePlumber script; probe B rebuilds the converter
 # plugin over them). In each camera state:
 #   - a client that takes the held format (no caps; image/jpeg on a compressed mode): what the camera streamed, what the client
 #     received, and whether the frames are the camera's own bytes (untouched: no decoder ran);

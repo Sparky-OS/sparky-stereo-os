@@ -1,6 +1,6 @@
 #!/bin/bash
 # SPDX-License-Identifier: GPL-2.0-or-later
-# A DESKTOP_PROBE for login-splash/login.sh (row 822): once the Plasma desktop is up, open one case's elements, place them with a KWin
+# A DESKTOP_PROBE for login-splash/login.sh: once the Plasma desktop is up, open one case's elements, place them with a KWin
 # script, list KWin's windows and capture both eyes twice, a second apart.
 # Env (through login-splash/run-case.sh): CASE, PROBE (the case), W, H, SCALE; /rig-bin holds caption-client and fakeinput
 # (build them with wayland-scanner from wlr-layer-shell-unstable-v1.xml beside this file and ../build-fakeinput.sh).

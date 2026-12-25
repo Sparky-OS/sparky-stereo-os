@@ -1,7 +1,7 @@
 // recorder.js: put into the page's own world by a <script> element (the page's CSP allows inline scripts), it counts the
 // 4x4 matrices the page hands WebGL (uniformMatrix4fv) and the uniform-buffer uploads that hold one, by kind: a
 // perspective projection (last row 0,0,+-1,0), an affine matrix (last row 0,0,0,1), other. Results in
-// document.documentElement.dataset.rec (the DOM is shared by the page's world and the test's). Row 1207.
+// document.documentElement.dataset.rec (the DOM is shared by the page's world and the test's).
 (function () {
   const P = WebGL2RenderingContext.prototype;
   const names = new WeakMap();

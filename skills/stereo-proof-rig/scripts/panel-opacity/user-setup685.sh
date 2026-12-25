@@ -1,6 +1,6 @@
 #!/bin/bash
 # SPDX-License-Identifier: MIT
-# USER_SETUP of queue row 685 for login-splash/login.sh, after HOME is made (and a CONFIG_SEED copied into it):
+# USER_SETUP for login-splash/login.sh, after HOME is made (and a CONFIG_SEED copied into it):
 #   LOOK=ID          the account's look, applied as the ISO applies it (the skill's translucency-probe/user-setup.sh:
 #                    plasma-apply-lookandfeel -a, which writes kdeglobals and the look's defaults; Plasma lays the
 #                    desktop out from that look at the first start of plasmashell)

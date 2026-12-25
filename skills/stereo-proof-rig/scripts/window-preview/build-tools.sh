@@ -1,6 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: MIT
-# build-tools.sh OUT (row 1309): inside an image of the rig's Debian with gcc, pkgconf, libwayland-dev, wayland-protocols,
+# build-tools.sh OUT: inside an image of the rig's Debian with gcc, pkgconf, libwayland-dev, wayland-protocols,
 # libstereo-declare-dev, libpipewire-0.3-dev and plasma-wayland-protocols, build the rig's programs into OUT: fakeinput
 # (../fakeinput.c), wpclient (with --name and --animate), output-frame (one frame, or a burst with FRAMES and BURST_MS),
 # hide-stereo.so and refuse-shim.so (preloaded into plasmashell), wlcount.so (preloaded into kwin_wayland: the objects of

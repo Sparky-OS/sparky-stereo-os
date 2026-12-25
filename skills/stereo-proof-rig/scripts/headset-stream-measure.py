@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """headset-stream-measure.py ROW CONTENT.png PAN [--skip N] [--eye-width W]
 
-The artifact measure Daniel accepted (2026-12-04), on the pictures a rig row's receiver really decoded: each picture is cut
+The artifact measure, on the pictures a rig row's receiver really decoded: each picture is cut
 into blocks of 16x16 pixels; a block counts when some pixel's brightness (BT.709 luma of the 8-bit picture) is off from the
 source by more than 10 steps of 255; the figure is the share of such blocks.
 

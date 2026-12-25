@@ -1,6 +1,6 @@
 #!/bin/bash
 # SPDX-License-Identifier: MIT
-# timer-under-systemd.sh IMAGE OUT: sparky-stereo-spaceweather's timer under a real user manager (queue row 857), in a
+# timer-under-systemd.sh IMAGE OUT: sparky-stereo-spaceweather's timer under a real user manager, in a
 # throwaway container of IMAGE (one with the package installed) with systemd as PID 1, the welcome rig's way
 # (welcome-login/unit-case.sh: a private cgroup namespace, writable cgroups, never privileged); dbus-user-session, which a
 # rig image may lack, is installed from Debian first. NOAA's host names point at the container's own loopback, so a

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Cut each picture at full size into its four quarters (milestone 2d): OUT/NAME/qR-C.full.ppm at full size (1024 of a
-2048 picture), beside milestone 2's box-averaged quarter at 512 (m2/tiles/NAME/L1-R-C.ppm), which the fitter reads as
+"""Cut each picture at full size into its four quarters (stage m2d): OUT/NAME/qR-C.full.ppm at full size (1024 of a
+2048 picture), beside stage m2's box-averaged quarter at 512 (m2/tiles/NAME/L1-R-C.ppm), which the fitter reads as
 the quarter's whole picture. m2d_quarters.py FULLDIR OUT NAME..."""
 import os, sys
 from PIL import Image

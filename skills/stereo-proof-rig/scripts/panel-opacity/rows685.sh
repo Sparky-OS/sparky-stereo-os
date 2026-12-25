@@ -1,8 +1,8 @@
 #!/bin/bash
 # SPDX-License-Identifier: MIT
-# rows685.sh SET OUT: queue row 685's rows, one fresh login each (run685.sh), in order; SET is red (pt685-rig:red: the
+# rows685.sh SET OUT: the rows, one fresh login each (run685.sh), in order; SET is red (pt685-rig:red: the
 # published round with the accepted base stage, sparky-stereo-look 20261210.679.6), green (pt685-rig:green: the same
-# with the first hand-back's three packages, 20261210.685.1) or final (pt685-rig:final: continuation 1's set,
+# with the first three fixed packages, 20261210.685.1) or final (pt685-rig:final: the final set,
 # plasma-workspace 4:6.7.4-2+stereo3d17 and every look at 20261210.685.2). The upgrade rows take their accounts from the
 # red rows' homes (OUT/red-*/home), so red runs first. Prints one line per row (name, exit, UTC start and end). Env: as run685.sh, and PICS_DIR (the
 # folder of the flat wide picture), EMPTY_JS (an empty file that masks the update script in the control row).

@@ -1,5 +1,5 @@
 #!/bin/bash
-# The real-driver camera rig (row 682): the folder rows/client32.sh reads in the guest (shared as /sets/x32, never installed):
+# The real-driver camera rig: the folder rows/client32.sh reads in the guest (shared as /sets/x32, never installed):
 # pw-raw-client built for i386 against the set's i386 PipeWire, and the i386 packages its runtime needs that the set does
 # not carry (libc6:i386 with its loader, and every library PipeWire's three i386 packages depend on, recursively).
 # usage: x32-prepare.sh SET OUT
@@ -7,7 +7,7 @@
 #        and libspa-0.2-modules (a stage, or build-i386.sh's output)
 #   OUT  an empty folder
 # Environment: DOCKER_HOST, IMAGE (an i386 Debian image with a compiler and apt sources, for example the i386 builder of
-# PipeWire's twins), NAME (the container's name, a lane's prefix), IDS (file for the container's full id), and the apt
+# PipeWire's twins), NAME (the container's name, a caller's prefix), IDS (file for the container's full id), and the apt
 # helpers the edition's builds mount (HTTPS_ONLY: https-only-apt.sh; the host's CA bundle).
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)

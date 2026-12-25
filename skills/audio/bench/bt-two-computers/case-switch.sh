@@ -1,5 +1,5 @@
 #!/bin/bash
-# case-switch.sh RUNDIR ROOT_IMG AIR_DIR: KDE Connect's Bluetooth switch on B, in a rig computer with bluetoothd (row 990).
+# case-switch.sh RUNDIR ROOT_IMG AIR_DIR: KDE Connect's Bluetooth switch on B, in a rig computer with bluetoothd.
 # Three calls of org.kde.kdeconnect.daemon.setLinkProviderState, the D-Bus call the app's switch makes: the internal name
 # off ("AsyncLinkProvider" false), the same on again, then the display name off ("Bluetooth" false, what the published
 # session sent). After each: the call's reply and exit, linkProviders, whether B's adapter still advertises KDE Connect's

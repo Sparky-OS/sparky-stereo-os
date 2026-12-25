@@ -1,5 +1,5 @@
 #!/bin/busybox sh
-# The boot-splash rig's PID 1 (ORDER 639): a laptop panel (eDP-1, 1366x768) and a 3D television (HDMI-A-1, the
+# The boot-splash rig's PID 1: a laptop panel (eDP-1, 1366x768) and a 3D television (HDMI-A-1, the
 # Sony KDL-46HX855's EDID) on one VKMS device, Plymouth started as initramfs-tools starts it (plymouthd, then
 # plymouth --show-splash), the frame of every lit screen saved to the host's share, then power off.
 # Kernel line, besides Plymouth's own (plymouth.stereo=, plymouth.debug=):

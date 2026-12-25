@@ -1,4 +1,4 @@
-"""Row 687 milestone 2: the table against the shader, from testOutputIntensity's lines (tables2/*.log)."""
+"""The table against the shader, from testOutputIntensity's lines (tables2/*.log)."""
 import re, sys, glob, os
 rows = {}
 for path in sorted(glob.glob(os.path.join(sys.argv[1], "table-*.log"))):

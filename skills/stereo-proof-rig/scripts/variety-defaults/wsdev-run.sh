@@ -1,5 +1,5 @@
 #!/bin/bash
-# wsdev-run.sh SRC BUILD SCRIPT [ARGS...]: run SCRIPT (a file of rig/, mounted at /lane) in the lane's plasma-workspace
+# wsdev-run.sh SRC BUILD SCRIPT [ARGS...]: run SCRIPT (a file of rig/, mounted at /lane) in the plasma-workspace
 # dev image (WSDEV_IMAGE, default vr677-wsdev:1) as uid 1000, the source tree SRC read-only at /src and the build folder
 # BUILD at /build, no network, at most 4 processors, bounded by LIMIT seconds (default 3600). The container is named
 # PREFIX-wsdev-PID, its full ID appended to CONTAINER_IDS, and removed at the end also when a step fails.

@@ -1,6 +1,6 @@
 #!/bin/bash
 # case-connect-roles.sh RUNDIR ROOT_IMG AIR_DIR: what each computer gets when one computer's person presses Connect for the
-# other in Bluetooth settings (row 990, continuation 2). Both computers have an output and an input of their own that nobody
+# other in Bluetooth settings. Both computers have an output and an input of their own that nobody
 # chose (speakers.sh own: "Speakers" 1009 and "Microphone" 2009, as a fresh machine's analog card).
 #   WHO=a (default) or b: whose person presses Connect (Device1.Connect, what bluedevil's Connect calls).
 #   HEADSET_ON_B=1: a headset stand-in (class 0x240404, guest C on relay socket c) is paired and connected to B first, as B's

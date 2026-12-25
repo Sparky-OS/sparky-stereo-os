@@ -1,5 +1,5 @@
 #!/bin/bash
-# ORDER 625, Daniel's (b) for a program that is streaming: cam-b chosen and streaming, cam-b unplugged, plugged in again.
+# A program that is streaming: cam-b chosen and streaming, cam-b unplugged, plugged in again.
 # Usage: replug.sh NAME BUILD (same environment as scenario.sh: RIG, WORK, QT_PREFIX, PROBE, EVIDENCE)
 set -uo pipefail
 NAME=$1 BUILD=$2

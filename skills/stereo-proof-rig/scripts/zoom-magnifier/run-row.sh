@@ -1,6 +1,6 @@
 #!/bin/bash
 # SPDX-License-Identifier: GPL-2.0-or-later
-# run-row.sh IMAGE CARD CASE SCALE VARIANT OUTDIR: one row of Zoom and Magnifier proof (row 824), a fresh login in a container of
+# run-row.sh IMAGE CARD CASE SCALE VARIANT OUTDIR: one row of Zoom and Magnifier proof, a fresh login in a container of
 # its own (../login-splash/run-case.sh), then the measurement (zm_levels.py) into OUTDIR/levels.json (and, for beside-zoom,
 # zm_beside.py into OUTDIR/beside.json).
 #   IMAGE a login rig image with the KWin to test (../login-splash/mkrig.sh); CARD amd or nvidia; CASE a case of zm-probe.sh

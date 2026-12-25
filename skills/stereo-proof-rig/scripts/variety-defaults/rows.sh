@@ -1,5 +1,5 @@
 #!/bin/bash
-# rows.sh OUT: the lane's session rows, one after another (never two at once): red on the published set
+# rows.sh OUT: the session rows, one after another (never two at once): red on the published set
 # (vr677-rig:published2), green on the same set with Variety 0.9.2-1+stereo3d3 (vr677-rig:newv2). Each row's exit code,
 # start and end (UTC) and the station's load go to OUT/rows.tsv. Environment as run-case.sh.
 set -uo pipefail

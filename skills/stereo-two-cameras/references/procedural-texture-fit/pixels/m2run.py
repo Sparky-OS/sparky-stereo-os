@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # A core limit of exactly 1 suppresses the piped core helper; a zero limit does not, as the [crash trap](../../../../stereo-proof-rig/SKILL.md#traps-that-fooled-us) explains.
-"""Run fitter jobs, each in its own container, PAR at a time, and wait for all of them (milestone 2).
+"""Run fitter jobs, each in its own container, PAR at a time, and wait for all of them.
 
 m2run.py BINARY JOBFILE [PAR]
 JOBFILE: one job per line, "OUTPREFIX TILE.ppm [name=value ...]"; a job whose OUTPREFIX.script exists is skipped.

@@ -1,7 +1,7 @@
 #!/bin/bash
 # A core limit of exactly 1 suppresses the piped core helper; a zero limit does not, as the [crash trap](../../../stereo-proof-rig/SKILL.md#traps-that-fooled-us) explains.
 # Builds the speaker rig image from a base that has pipewire, wireplumber, pipewire-pulse, libasound2-dev, gcc, python3-numpy:
-# build-rig.sh BASE_IMAGE NEW_IMAGE ; needs DOCKER_HOST (the lane's socket). The fake ALSA device is ../rig/pcm_sa631.c, built into /opt/sa631.
+# build-rig.sh BASE_IMAGE NEW_IMAGE; needs DOCKER_HOST (the container socket). The fake ALSA device is ../rig/pcm_sa631.c, built into /opt/sa631.
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 NAME=${NAME:-sp23-rigbuild}

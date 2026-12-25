@@ -1,4 +1,4 @@
-# continuation 3: what each engine page does with a resize event at its window, its size unchanged (the signal), sent from
+# What each engine page does with a resize event at its window, its size unchanged (the signal), sent from
 # the page's own world as a stand-in (the browser sends none to a page that draws by itself): the canvas's size and the
 # frames drawn (frames.js) before and after, and a capture
 browser file:///demo/pages/three.html

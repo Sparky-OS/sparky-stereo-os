@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Two paths for the tiles of a photograph, side by side (milestone 2): a procedure found on each tile on its own, and
+"""Two paths for the tiles of a photograph, side by side: a procedure found on each tile on its own, and
 the whole picture's procedure retuned on each tile's pixels. The first row of tiles of every picture, with hard
 borders, so the change from tile to tile is not hidden by the seam band.
 

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// kwin-sendtrace.so (skill stereo-proof-rig; row 1034, continuation 11): a diagnostic preload for the rig's KWin. It prints a backtrace to KWin's log at
+// kwin-sendtrace.so (skill stereo-proof-rig): a diagnostic preload for the rig's KWin. It prints a backtrace to KWin's log at
 // every KWin::Window::sendToOutput and KWin::Window::maximize, then calls KWin's own function. Diagnosis only, never shipped.
 #include <dlfcn.h>
 #include <execinfo.h>

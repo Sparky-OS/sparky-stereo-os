@@ -1,5 +1,5 @@
 #!/bin/bash
-# batch-theme-fb.sh OUTDIR SET THEME... : the frame-buffer renderer cases of ORDER 715 on the image run-SET.img, with a laptop's
+# batch-theme-fb.sh OUTDIR SET THEME... : the frame-buffer renderer cases of the themes on the image run-SET.img, with a laptop's
 # limits (popped 3.25, sunk 8.13), the panel main and both screens connected:
 #   fbdev       the guest's own fbdev, kept 10 s past Plymouth's 8 s device timeout (VKMS's /dev/fb0, the size of the smaller screen)
 #   fbkept1920  the firmware's 1920x1080 framebuffer (efifb under OVMF) kept beside the GPU's screens: larger than the eye

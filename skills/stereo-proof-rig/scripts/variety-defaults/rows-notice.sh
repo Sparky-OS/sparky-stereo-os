@@ -1,5 +1,5 @@
 #!/bin/bash
-# rows-notice.sh OUT RED_IMAGE GREEN_IMAGE: continuation 3, step 3, Stereo Variety's notice on a desktop of another
+# rows-notice.sh OUT RED_IMAGE GREEN_IMAGE: Stereo Variety's notice on a desktop of another
 # wallpaper type names every type it can change. A new account's desktop set to Slideshow, Stereo Variety started at the
 # login (slideshow.sh, no button pressed; the notice comes with Variety's change at its start), in English and Brazilian Portuguese, on each image; the notice's
 # text is read from the session's notifications (notifications.txt). One fresh container per row on the AMD card's

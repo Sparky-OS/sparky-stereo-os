@@ -1,11 +1,11 @@
 #!/bin/bash
-# mkrig.sh TAG: the Plasma rig image for row 299 (DriveSync in KDE), adapted from the proof rig's
+# mkrig.sh TAG: the Plasma rig image (DriveSync in KDE), adapted from the proof rig's
 # welcome-login/mkrig.sh: Debian testing by image digest, the published round as a file: source with the edition's pins
 # (from the published sparky-stereo-apt), deb-multimedia, a Plasma session, both Secret Service owners the image can
 # have (GNOME Keyring as published, KDE Wallet with pam_kwallet), the portals, Dolphin, KAccounts and KIO GDrive.
 # The edition's local host names are mapped to nothing: no packet leaves for the local network.
 # Env: DOCKER_HOST, BASE_IMAGE (an image ID or digest), REPO (published tree), CONF (pin files), HTTPS_ONLY_APT,
-#      LOGS (folder), CONTAINER_IDS (the lane's .container-ids).
+#      LOGS (folder), CONTAINER_IDS (a file the container's ID is added to).
 set -euo pipefail
 TAG=${1:?tag}
 : "${BASE_IMAGE:?}" "${REPO:?}" "${CONF:?}" "${HTTPS_ONLY_APT:?}" "${LOGS:?}" "${CONTAINER_IDS:?}"

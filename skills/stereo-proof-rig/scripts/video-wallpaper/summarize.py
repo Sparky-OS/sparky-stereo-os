@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-# summarize.py ROWS_DIR CACHE_DIR (row 635, the first video wallpapers): measures every capture of rows.sh's rows inside the rig image and writes
+# summarize.py ROWS_DIR CACHE_DIR (the first video wallpapers): measures every capture of rows.sh's rows inside the rig image and writes
 # ROWS_DIR/summary.json: per capture the clip's frame and offset in each eye (measure.py), the disparity, the window's
 # disparity (window_depth.py), and for the 2D control the pixels that differ between the two default desktops.
 import json, os, subprocess, sys

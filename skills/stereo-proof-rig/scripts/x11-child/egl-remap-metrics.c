@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MIT */
-/* The raw unmap/remap reproducer of the open-sims lane (glx-remap-metrics.c) for an EGL two-view window surface on X11:
+/* The raw unmap/remap reproducer (glx-remap-metrics.c) for an EGL two-view window surface on X11:
  * one 640x480 top-level window, drawn, unmapped and mapped again once. Prints the surface's width and the X window's width. */
 #include <X11/Xlib.h>
 #include <X11/Xutil.h>

@@ -2,8 +2,8 @@
 # A core limit of exactly 1 suppresses the piped core helper; a zero limit does not.
 # run-case.sh IMAGE OUTDIR [VAR=VALUE ...]: one fresh container, one new account's login (kb-login.sh); results in OUTDIR.
 # KWin runs on the NVIDIA card through CDI (never on the AMD card); the session's programs draw with Mesa's software renderer.
-# From skills/stereo-proof-rig/scripts/welcome-login/run-case.sh (ORDER 63/720).
-# Environment: DOCKER_HOST (the lane's socket), RENDER_GROUP (the render node's group inside the container), CONTAINER_IDS,
+# From skills/stereo-proof-rig/scripts/welcome-login/run-case.sh.
+# Environment: DOCKER_HOST (the container socket), RENDER_GROUP (the render node's group inside the container), CONTAINER_IDS,
 # FAKEINPUT_DIR (the built fake input client), RIG_SCRIPTS (the skill's stereo-proof-rig/scripts), RUN_MOUNTS ("SRC:DST[:ro] ...").
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)

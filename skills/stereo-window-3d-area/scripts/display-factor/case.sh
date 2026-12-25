@@ -1,6 +1,6 @@
 #!/bin/sh
 # Inside the rig, under dbus-run-session: case.sh OUT NAME
-# One fresh Stereo KWin per case (virtual output W x H, the 3D twin modes listed), extended from lane 750a's case.sh.
+# One fresh Stereo KWin per case (virtual output W x H, the 3D twin modes listed), extended from an earlier case.sh.
 # Environment: EDID (path of the output's EDID, empty for none), MODE (the mode's name to switch to, as kscreen-doctor
 # lists it, empty to stay in 2D), KWINRC (a kwinrc to start with, empty for none), UNION (1: start the probe),
 # PLACE (x,y of the probe window's frame), WAIT (seconds after the probe starts).

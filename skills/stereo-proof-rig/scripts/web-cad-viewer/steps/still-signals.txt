@@ -1,4 +1,4 @@
-# continuation 3: which signal makes Onshape draw a new picture, least intrusive first. Onshape's default view at rest,
+# Which signal makes Onshape draw a new picture, least intrusive first. Onshape's default view at rest,
 # Perspective view on (its frame drawn with the views together), then one candidate every 3 s; the presents in each
 # window are counted from the log. The events are sent from the page's own world (not trusted: the browser's own would
 # be), except the real pointer move and the real resize, which go through KWin.

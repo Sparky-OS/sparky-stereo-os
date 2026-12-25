@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Row 820: one line per row from ROWDIR/results.jsonl and ROWDIR/support.json, and the console lines about WebGPU in
+"""One line per row from ROWDIR/results.jsonl and ROWDIR/support.json, and the console lines about WebGPU in
 browser.log. Usage: summary.py ROWDIR..."""
 import json
 import sys

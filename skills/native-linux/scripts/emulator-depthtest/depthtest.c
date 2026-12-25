@@ -3,7 +3,7 @@
 // each plane 80 % of one third of the picture, so a stereo view of it shows three known horizontal disparities.
 // The stripes and the gaps between them have irregular widths (a fixed pseudo-random sequence per plane), so the
 // shift of a plane has one match only, however large it is (no aliasing of a periodic pattern).
-// Written for ORDER 39 of Sparky Stereo OS; built on the libogc GX API (zlib licence), same set-up as devkitPro's
+// Written for Sparky Stereo OS; built on the libogc GX API (zlib licence), same set-up as devkitPro's
 // triangle example.
 #include <stdlib.h>
 #include <string.h>

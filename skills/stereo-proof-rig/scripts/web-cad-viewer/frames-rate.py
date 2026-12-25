@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # frames-rate.py ROWDIR...: from a held-turn row (frames.js), the frames the page drew per second while the right button
-# was held (from its press to its release), for each turn, and the longest gap between two drawn frames in it. Row 1207.
+# was held (from its press to its release), for each turn, and the longest gap between two drawn frames in it.
 import json, os, sys
 for d in sys.argv[1:]:
     out = {"row": os.path.basename(d.rstrip("/")), "turns": []}

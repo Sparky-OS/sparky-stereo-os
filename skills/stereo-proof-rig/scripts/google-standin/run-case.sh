@@ -1,6 +1,6 @@
 #!/bin/bash
 # A core limit of exactly 1 suppresses the piped core helper; a zero limit does not.
-# run-case.sh IMAGE OUTDIR [VAR=VALUE ...]: one fresh container and one fresh login (session.sh) for row 299; results in
+# run-case.sh IMAGE OUTDIR [VAR=VALUE ...]: one fresh container and one fresh login (session.sh); results in
 # OUTDIR. No network: Google's four host names resolve to the container's loopback, where the stand-in listens.
 # KWin runs on the NVIDIA card through CDI (never the AMD card); programs draw with Mesa's software renderer.
 # Env: DOCKER_HOST, CONTAINER_IDS, SKILL_SCRIPTS (stereo-proof-rig/scripts), RED_DIR (folder with the upstream binary,

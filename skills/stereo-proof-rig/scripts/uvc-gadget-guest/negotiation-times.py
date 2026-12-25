@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-# Row 682, continuation 10: for every link from a camera node ("v4l2_input...") in a boot's journal (PipeWire's pw.link at
+# For every link from a camera node ("v4l2_input...") in a boot's journal (PipeWire's pw.link at
 # info level), how long it stayed "negotiating": from "init -> negotiating" to its first transition out of negotiating
 # ("negotiating -> allocating", or "negotiating -> init" when the format changed under it), or to its destroy.
 # usage: negotiation-times.py JOURNAL

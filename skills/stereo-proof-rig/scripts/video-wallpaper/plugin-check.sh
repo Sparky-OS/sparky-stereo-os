@@ -1,6 +1,6 @@
 #!/bin/bash
 # SPDX-License-Identifier: MIT
-# plugin-check.sh SRC (row 635, the first video wallpapers): the plugin's own ci/check.sh steps with Debian's Qt paths, on a copy of SRC.
+# plugin-check.sh SRC (the first video wallpapers): the plugin's own ci/check.sh steps with Debian's Qt paths, on a copy of SRC.
 # TESTS_FROM=DIR runs DIR's tests (and fixtures) against SRC's contents/ui: the red run of a new test on the old code.
 set -uo pipefail
 work=$(mktemp -d)

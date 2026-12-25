@@ -1,4 +1,4 @@
-# The real-driver camera rig (row 682): sourced by the row scripts in the guest (as root).
+# The real-driver camera rig: sourced by the row scripts in the guest (as root).
 # Each row prints PASS, FAIL or GAP with what it read; the camera's side of every row is the feeder's log (what uvcvideo asked
 # the device for: PROBE SET_CUR, COMMIT, STREAMON), read between marks.
 . /kit/uvc-gadget-guest/guest/lib.sh
@@ -53,7 +53,7 @@ state() { # state NAME: the store set (or emptied), the camera unplugged and plu
 	esac
 	[ "$rc" = 0 ] || echo "state $1: the page's mode command failed ($rc): $(head -c 300 /tmp/state-mode.txt)"
 	# the Camera page 0.1.7 and earlier answered 0 when its store could not be written (a ~/.config made by root): the store
-	# is read, so a state without its saved mode is said (continuation 9)
+	# is read, so a state without its saved mode is said
 	case $1 in yuyv720 | mjpg720) grep -q '^format=' /home/person/.config/sparky-stereo-camera/cameras.ini 2>/dev/null ||
 		echo "state $1: the page's store holds no mode after its mode command ($(stat -c '%U %a' /home/person/.config 2>&1))" ;; esac
 	bash "$K/guest/gadget.sh" unplug >/dev/null

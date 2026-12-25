@@ -1,8 +1,8 @@
 #!/usr/bin/python3 -I
-# make-redcyan.py SETS [RED_CYAN_COPIES] (row 1311, part of row 1314): the red-cyan pictures the colour test must keep
+# make-redcyan.py SETS [RED_CYAN_COPIES] (part): the red-cyan pictures the colour test must keep
 # finding, in SETS/redcyan: the red-cyan copies of a folder of real pairs as they are (RED_CYAN_COPIES, read only: every file
-# with "red-cyan" in its name, named 473y-NAME as lane 473y's were), and pictures made here from real
-# pairs of row 1311's sets at the sizes people keep, wide ones (inside the shape band of a pair, 2:1 to 3.6:1) included:
+# with "red-cyan" in its name, named 473y-NAME), and pictures made here from real
+# pairs of the sets at the sizes people keep, wide ones (inside the shape band of a pair, 2:1 to 3.6:1) included:
 # colour (red from the left eye, green and blue from the right), half colour (the left eye's brightness in red), grey
 # (both eyes' brightness) and Eric Dubois' least-squares matrices for red-cyan glasses. Unmarked PNGs and JPEGs.
 import os

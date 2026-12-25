@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""What a blend from the procedure into its picture would have to cross (milestone 2c, "against the final form"):
+"""What a blend from the procedure into its picture would have to cross (stage m2c, "against the final form"):
 per texture, the difference between the procedure's drawing and the picture at full size, as a person would see it
 change if the picture replaced the drawing at once: the mean difference of the colours averaged over blocks of 256,
 64 and 16 pixels (the coarse look) and per pixel (the detail), in levels of 255; and the share of 64-pixel blocks whose

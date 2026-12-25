@@ -1,7 +1,7 @@
 #!/bin/bash
 # A core limit of exactly 1 suppresses the piped core helper; a zero limit does not.
 # SPDX-License-Identifier: MIT
-# mkrig.sh TAG REPO_DIR APT_CONF_DIR [EXTRA_DEB_DIR]: the login rig image of queue row 685, adapted from the skill's
+# mkrig.sh TAG REPO_DIR APT_CONF_DIR [EXTRA_DEB_DIR]: the login rig image, adapted from the skill's
 # stereo-proof-rig/scripts/login-splash/mkrig.sh: Debian testing pinned by digest (BASE_IMAGE), the edition's signed tree
 # mounted at /repo as the only edition source, the published sparky-stereo-apt pins and deb-multimedia source, the
 # session's packages, the looks under test, PyQt6 with QtSvg (the probe's windows, svg_render.py), and the .deb files of

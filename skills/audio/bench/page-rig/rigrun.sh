@@ -1,7 +1,7 @@
 #!/bin/bash
 # A core limit of exactly 1 suppresses the piped core helper; a zero limit does not, as the [crash trap](../../../stereo-proof-rig/SKILL.md#traps-that-fooled-us) explains.
 # rigrun.sh NAME [--proto] [--no-engine] COMMAND... : one rig container per case, removed when it ends.
-# Needs DOCKER_HOST (the lane's socket) and RIG_DIR (this folder), OUT_DIR (a world-writable scratch folder) and, with --proto,
+# Needs DOCKER_HOST (the container socket) and RIG_DIR (this folder), OUT_DIR (a world-writable scratch folder) and, with --proto,
 # BUILD_DIR (a cmake build of plasma-pa with `make install DESTDIR=$BUILD_DIR/dest`). PG_IMAGE is the rig image (Debian testing with
 # plasma-pa, systemsettings, pipewire, wireplumber, pipewire-pulse, pulseaudio-utils, xvfb, xdotool, python3-pyatspi,
 # at-spi2-core, qml-qt6, polkitd, libglib2.0-bin and the fake ALSA device of ../rig built into /opt/sa631).

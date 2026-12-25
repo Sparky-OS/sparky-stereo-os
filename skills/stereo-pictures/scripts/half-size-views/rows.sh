@@ -1,5 +1,5 @@
 #!/bin/sh
-# rows.sh TAG [ROW...]: the rows of row 747 (half or full size views of an unmarked picture given its packing) on one rig
+# rows.sh TAG [ROW...]: the rows (half or full size views of an unmarked picture given its packing) on one rig
 # image, through ../correction-save/run.sh (one fresh container, D-Bus session and Stereo KWin per row). Environment: IMAGE
 # (the rig image of the generation TAG names: "base" for the generation before the change, any other name for the one under
 # test), FIXTURES (the folder mkfix.py wrote, with the two pictures to show besides), RIGBIN (wlrec.so and refuse-shim.so built

@@ -1,6 +1,6 @@
 #!/bin/bash
 # SPDX-License-Identifier: MIT
-# rows-backdrop.sh OUT BACKDROP_DIR: queue row 685 continuation 1, step 2: what KWin 6.7.4 does to the backdrop behind a
+# rows-backdrop.sh OUT BACKDROP_DIR: what KWin 6.7.4 does to the backdrop behind a
 # translucent panel when the Plasma style asks for blur and contrast ([BlurBehindEffect], [ContrastEffect] in its
 # plasmarc, mounted over the installed one) and KWin's blur effect is on (the account's kwinrc [Plugins]
 # blurEnabled=true), against the same look without, on a 2D and a 3D output, with the look's own wallpaper and a flat wide

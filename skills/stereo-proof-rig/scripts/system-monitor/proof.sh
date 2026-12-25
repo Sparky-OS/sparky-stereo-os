@@ -1,5 +1,5 @@
 #!/bin/bash
-# proof.sh: the rig rows of row 182, each in a fresh container. red: the published state (no package, KDE's Overview);
+# proof.sh: the rig rows, each in a fresh container. red: the published state (no package, KDE's Overview);
 # old: the reviewed 0.1.0 build (image sm182-rig:v010); green: the staged package (image sm182-rig:green), its hook the
 # autostart entry's command. Machines: a recorded one-GPU machine (the station's Cezanne alone), the A10's two AMD cards
 # (recorded), the station's AMD+NVIDIA (its own sysfs read-only, the RTX through CDI), and the station with a cpuinfo

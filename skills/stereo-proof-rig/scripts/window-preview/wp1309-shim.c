@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MIT */
-/* wp1309-shim.c: preloaded into plasmashell for row 1309's fault rows; nothing changes unless a switch is set.
+/* wp1309-shim.c: preloaded into plasmashell for the fault rows; nothing changes unless a switch is set.
  *   WP_MEMFD_FAIL=1 or WP_MEMFD_FAIL_FILE=PATH (while PATH exists): memfd_create("kpipewire-stereo-layer") fails with
  *                     ENOMEM, as when no memory is left for the layer's frames
  *   WP_NO_DMABUF=1    epoxy_has_egl_extension(..., "EGL_EXT_image_dma_buf_import") answers false, so KPipeWire's stream

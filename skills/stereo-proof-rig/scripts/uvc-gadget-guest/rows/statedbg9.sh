@@ -1,5 +1,5 @@
 #!/bin/bash
-# Row 682, continuation 9 (diagnosis): a camera state set right after a program ended, with the camera node suspended at
+# For diagnosis: a camera state set right after a program ended, with the camera node suspended at
 # once (node.suspend-on-idle): the state's line, the mode the camera holds before and after a program with no caps, what the
 # program streamed, and the page unit's journal lines and the node's state over that time.
 . /kit/uvc-gadget-guest/rows/common.sh

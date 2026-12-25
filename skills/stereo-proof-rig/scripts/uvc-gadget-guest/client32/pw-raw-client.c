@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright 2026 Daniel Campos Ramos
-// The real-driver camera rig (row 682): a small client of libpipewire that takes only uncompressed video, as a 32-bit
+// The real-driver camera rig: a small client of libpipewire that takes only uncompressed video, as a 32-bit
 // program does through PipeWire's 32-bit library. It connects a capture stream to TARGET (a camera node's name) with one
 // EnumFormat: raw video, any of the usual formats, any size and rate (so the camera's node chooses), prints the format it
 // was given ("format YUY2 1280x720 10/1" or "format I420 2592x1944 15/1"), counts COUNT buffers with data, and exits 0;

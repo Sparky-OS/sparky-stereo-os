@@ -1,7 +1,7 @@
 #!/bin/bash
 # image-probe.sh BUILD OUT: what the published image installs, by the build tree's own resolver-only model of rootfs.sh
 # (iso-build/size-probe.sh: apt-setup.sh with the published repository online, simulate-image.py), in a container of the
-# Debian testing image the lane's other images come from, with python3-apt; OUT gets the probe's files and dpkg-l.txt
+# Debian testing image the other images come from, with python3-apt; OUT gets the probe's files and dpkg-l.txt
 # (its status as `ii NAME VERSION` lines, the form check-programs-placed.py --image reads). The container is named
 # PREFIX-probe-PID, its ID appended to CONTAINER_IDS, then removed. Environment: DOCKER_HOST, CONTAINER_IDS, PREFIX,
 # HTTPS_ONLY_APT, BASE_IMAGE; LISTS: another lists folder (default BUILD/sparky-os/lists). The edition's apt pins and

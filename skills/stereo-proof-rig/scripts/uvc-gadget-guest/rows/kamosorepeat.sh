@@ -1,12 +1,12 @@
 #!/bin/bash
-# Row 682, continuations 10 and 11 (measurement): Kamoso's rows (kamosocap) once for each camera state named in the run
+# For measurement: Kamoso's rows (kamosocap) once for each camera state named in the run
 # folder's kamoso-order (one line of states, for example "never yuyv720 mjpg720 never"; without it KAMOSO_STATES, default
 # never, KAMOSO_RUNS times, default 3), one after another in one boot. Each run keeps a log of its own
 # (kamoso-STATE-log-N.txt, N the run's place in the boot) and says how often Kamoso toggled its recording action in it: a run
 # whose Kamoso toggles it tens of thousands of times until its QML overflows takes no photo and no video, and the count tells
 # that run apart from a fault of the camera's route. The run folder's kamoso-gst-debug (a GST_DEBUG value) keeps GStreamer's
 # log of each run as kamoso-STATE-gst-N.log.gz.
-# Continuation 11: each run's log is its own (before, kamosocap appended every run of a state to one file, so the counts of
+# Each run's log is its own (before, kamosocap appended every run of a state to one file, so the counts of
 # the later runs held the earlier runs' toggles: 2, 4, 6), and each run says where its Kamoso stood in the boot.
 . /kit/uvc-gadget-guest/rows/common.sh
 order=${KAMOSO_ORDER:-$(cat /results/kamoso-order 2>/dev/null)}

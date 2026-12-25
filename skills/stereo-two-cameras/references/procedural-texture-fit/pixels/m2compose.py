@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Put a texture's tiled procedures together and make its sheets (milestone 2).
+"""Put a texture's tiled procedures together and make its sheets.
 
 m2compose.py SCRATCH NAME CHOICE CAPTIONFONT OUTDIR [BAND]
 SCRATCH/m2/tex/NAME.png is the picture; SCRATCH/m2/fits/NAME/VARIANT/ the fits; SCRATCH/m2/renders/NAME/VARIANT/ their

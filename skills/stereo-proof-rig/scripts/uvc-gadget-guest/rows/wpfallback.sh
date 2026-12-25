@@ -1,5 +1,5 @@
 #!/bin/bash
-# Row 682, continuation 7: the Camera page's WirePlumber hook cannot take a camera away. (1) The hook's script is missing (as
+# The Camera page's WirePlumber hook cannot take a camera away. (1) The hook's script is missing (as
 # a damaged install would leave it): WirePlumber starts its V4L2 monitor anyway and makes the camera as it does without the
 # package (no converter), and a program streams from it. (2) The converter is missing: the video plugin is replaced by one
 # built without FFmpeg (the row's stage's PipeWire +stereo3d4, as Debian's), so the adapter is there and video.convert.ffmpeg

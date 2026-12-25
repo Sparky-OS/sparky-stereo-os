@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-# window_depth.py SHOT.png [OUT.json]  (row 635, the first video wallpapers): the test window's place in each eye of a side-by-side capture, found by
+# window_depth.py SHOT.png [OUT.json]  (the first video wallpapers): the test window's place in each eye of a side-by-side capture, found by
 # its magenta field (window.qml), and the window's disparity (right eye's left edge - left eye's; positive: behind).
 import json, sys
 import numpy as np

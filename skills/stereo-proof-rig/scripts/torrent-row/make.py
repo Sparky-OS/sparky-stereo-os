@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Rows 679 and 680: fixtures of our own. row-679.bin (1 MiB from a fixed seed), its single-file row-679.torrent announcing
+# fixtures of our own. row-679.bin (1 MiB from a fixed seed), its single-file row-679.torrent announcing
 # only to a tracker on the container's loopback (http://127.0.0.1:6969/announce), the info hash in row-679.btih, and a small
 # row-679.html. Usage: make.py OUTDIR
 import hashlib, random, sys

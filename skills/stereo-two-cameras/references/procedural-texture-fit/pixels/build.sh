@@ -16,7 +16,7 @@ HB=$(one "$L/harfbuzz-*"); SB=$(one "$L/sheenbidi-*"); PVG=$(one "$L/*plutovg-*"
 PNG=$(one "$L/libpng-*"); ZL=$(one "$L/zlib-*"); BR=$(one "$L/*brotli-*")
 [ -f "$L/Blocks.txt" ] || { echo "no Blocks.txt in $L" >&2; exit 1; }
 ZIG=${ZIG:-$HOME/.local/bin/zig}
-# the lane's tree keeps Farbrausch's stand-ins in farbrausch/; the skill's copy keeps shim/ beside this file and
+# The tree keeps Farbrausch's stand-ins in farbrausch/; the skill's copy keeps shim/ beside this file and
 # patch_wz3.py in ../werkkzeug/
 if [ -d "$HERE/farbrausch" ]; then FB=$HERE/farbrausch; PATCH=$FB/patch_wz3.py; PATCHOPT=""; else FB=$HERE; PATCH=$HERE/../werkkzeug/patch_wz3.py; PATCHOPT=--keep-text; fi
 GEN=$OUT/gen
@@ -68,7 +68,7 @@ with open(sys.argv[1], 'w') as f:
     for a, b in special:
         f.write('  { 0x%X, 0x%X },\n' % (a, b))
     # characters that are drawings rather than letters (general categories So and Sm, and private use, where icon
-    # fonts put their pictures): the seeds of milestone 2 prefer them
+    # fonts put their pictures): the seeds of stage m2 prefer them
     draw = []
     start = None
     for c in range(0x110000):
@@ -130,10 +130,10 @@ PNGSRC=$(for f in png pngerror pngget pngmem pngpread pngread pngrio pngrtran pn
 BRSRC=$(ls "$BR"/c/common/*.c "$BR"/c/dec/*.c | tr '\n' ' ')
 PVGSRC=$(ls "$PVG"/source/*.c | tr '\n' ' ')
 # shellcheck disable=SC2086
-# P2P_TARGET=wasm32-wasi builds the same program for WebAssembly (OUT/p2p.wasm): the SSE2 stand-in of lane 514
+# P2P_TARGET=wasm32-wasi builds the same program for WebAssembly (OUT/p2p.wasm): the SSE2 stand-in
 # (shim/portable/emmintrin.h) instead of the processor's SSE2, and the first WebAssembly processor with SIMD but
 # without the saturating float-to-integer conversions, which draw another picture where the operator code converts
-# a number too large for an integer (Cell's power; lane 514). Everything else is the same source.
+# a number too large for an integer (Cell's power). Everything else is the same source.
 TARGET=${P2P_TARGET:-x86_64-linux-musl}
 case "$TARGET" in
   wasm32-*) CPUF="-I $FB/shim/portable"; TOPT="-mcpu=mvp+simd128 --stack 16777216 -lwasi-emulated-mman -lwasi-emulated-process-clocks -lwasi-emulated-signal"; BIN="$OUT/p2p.wasm"; ROOT=p2p_wasm.zig ;;

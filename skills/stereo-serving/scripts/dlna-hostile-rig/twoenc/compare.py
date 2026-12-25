@@ -1,5 +1,5 @@
 #!/usr/bin/python3 -I
-"""Row 888, step 5: compare what two runs of the two-encodes harness wrote (KPipeWire +stereo3d20 against +stereo3d21,
+"""Compare what two runs of the two-encodes harness wrote (KPipeWire +stereo3d20 against +stereo3d21,
 and +20 against +20 for the noise between two runs), for a consumer that never names a frame packing.
 
 For each file (encoded-main.h264, encoded-baseline.h264: one packet per access unit, split by the harness's .jsonl of

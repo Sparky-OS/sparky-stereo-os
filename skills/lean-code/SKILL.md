@@ -17,6 +17,7 @@ description: >-
 
 **Main principle: [prepare ahead of consumption](../../docs/lean-code-packages.md#main-principle-prepare-ahead-of-consumption).** Like pre-processing, pre-staging and pre-rendering, prepare the verified machine form upstream while preserving the complete source for people. Prioritize what the compiler or runtime actually reads, scans and parses; storage totals alone do not answer that question.
 
+The authored file's comments are its documentation, so they explain the code and never record who decided it: [what a comment says](../ai-partners/SKILL.md#what-a-comment-a-commit-message-and-a-changelog-entry-say).
 For source comments, generators and translation extraction, apply [the KDE development guidance](../native-linux/references/kde-development-practices.md#keep-the-reason-in-authored-source-and-history).
 The resolver requires matching authored source and projection evidence; it does not reconstruct discarded intent from arbitrary binaries.
 

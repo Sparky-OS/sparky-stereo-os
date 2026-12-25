@@ -1,5 +1,5 @@
 #!/bin/bash
-# Row 682, continuation 10 (diagnosis): PipeWire's link, node, video adapter and V4L2 logs at debug level over another row
+# For diagnosis: PipeWire's link, node, video adapter and V4L2 logs at debug level over another row
 # (STALL_ROW, default kamosocap: Kamoso in one camera state, KAMOSO_STATES, default never), written to files: journald limits
 # a service's rate and drops most of a debug log, and the stall's lines are the ones it would drop. Each start of PipeWire
 # logs to its own file (a start after a crash would empty the file otherwise); all of them, in order, are kept as

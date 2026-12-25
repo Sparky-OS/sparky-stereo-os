@@ -1,4 +1,4 @@
-# continuation 3: the page that draws only on a change, with the handler such pages have for a change of their window
+# The page that draws only on a change, with the handler such pages have for a change of their window
 # (three-jump-resize): captures 0.2, 1 and 3 s after a jump in and a jump back out; the signal counted in the page
 # (resizes) and in the log; then the 3D Canvas menu
 browser file:///demo/pages/three-jump-resize.html

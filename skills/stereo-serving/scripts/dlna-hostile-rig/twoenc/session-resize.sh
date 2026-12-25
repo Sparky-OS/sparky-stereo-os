@@ -1,5 +1,5 @@
 #!/bin/bash
-# Row 888, continuation 3, finding 6: a resize of the source inside a live NVENC stream. KPipeWire's reconfigureStream()
+# Finding 6: a resize of the source inside a live NVENC stream. KPipeWire's reconfigureStream()
 # (upstream b33eaf22, Nick Haghiri) makes the new encoder before the old one is freed, the order r888-0002 changed in
 # remakeEncoder(). The virtual output offers one mode only (round three's first try, kept as outputs.json), so the size
 # is asked of the compositor as KRdp asks it when its client's window is resized: the harness calls setRequestedSize()

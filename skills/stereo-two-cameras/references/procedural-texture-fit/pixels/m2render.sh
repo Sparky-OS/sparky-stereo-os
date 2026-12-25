@@ -1,5 +1,5 @@
 #!/bin/sh
-# Draw every found procedure of a fit folder and every rung of its tiles (run inside the lane's container):
+# Draw every found procedure of a fit folder and every rung of its tiles (run inside the test container):
 # m2render.sh BINARY FITDIR OUTDIR
 # A tile of level 0 is drawn at 2048 pixels, of level 1 at 1024, of level 2 at 512: each at its window's own size.
 set -eu

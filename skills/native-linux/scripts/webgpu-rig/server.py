@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Row 820's local page server: serves PAGEDIR on 127.0.0.1:PORT (application/wasm for .wasm) and appends every
+"""The local page server: serves PAGEDIR on 127.0.0.1:PORT (application/wasm for .wasm) and appends every
 POST /result body to OUTDIR/results.jsonl as one line. Usage: server.py PAGEDIR OUTDIR PORT"""
 import http.server
 import json

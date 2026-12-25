@@ -1,5 +1,5 @@
 #!/bin/bash
-# USER_SETUP for the upstream smoke (row 71, Daniel's lead of 2026-11-25): the person chose Plasma Keyboard as the virtual
+# USER_SETUP for the upstream smoke test: the person chose Plasma Keyboard as the virtual
 # keyboard (System Settings' Virtual Keyboard page writes kwinrc [Wayland] InputMethod) and, with UPSTREAM_LOCALE, enabled
 # their language on Plasma Keyboard's page (plasmakeyboardrc [General] enabledLocales)
 set -eu

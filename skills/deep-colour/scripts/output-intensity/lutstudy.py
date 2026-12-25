@@ -1,4 +1,4 @@
-"""Row 687 milestone 2: can a 3D table stand in for the shader's step? Vectorised model of applyOutputIntensity()
+"""Can a 3D table stand in for the shader's step? Vectorised model of applyOutputIntensity()
 (colourmodel.apply_kwin, double) against a table of it sampled at N^3 points of the gamma 2.2 encoded blending space,
 looked up trilinearly (what GL_LINEAR on a 3D texture does) or tetrahedrally (what KMS 3D LUT colorops do), with the
 table's entries kept in double, float32 or float16 (KWin's GlLookUpTable3D uses GL_RGBA16F).

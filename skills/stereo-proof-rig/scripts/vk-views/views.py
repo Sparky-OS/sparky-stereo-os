@@ -1,6 +1,6 @@
 #!/usr/bin/python3
 # SPDX-License-Identifier: MIT
-"""ORDER 573: read vk-views captures. Each capture holds both eyes side by side. In each eye the pixels of the four
+"""Read vk-views captures. Each capture holds both eyes side by side. In each eye the pixels of the four
 pure colours are counted, and the halves of their bounding box say which colour leads. The verdict per capture:
 PAIR (left eye red, right eye blue), FLAT (each eye: left half green, right half yellow; the one picture whole),
 HALVES (left eye green only, right eye yellow only: one picture shown as a pair), OTHER.

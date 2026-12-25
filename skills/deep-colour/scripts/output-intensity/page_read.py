@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""Read the page's own report (kcm-page-report.so) in the guest (row 687 milestone 2).
+"""Read the page's own report (kcm-page-report.so) in the guest.
   page_read.py wait REPORT TEXT SECONDS   exit 0 once a visible item shows TEXT (prefix match), 1 at the time limit
   page_read.py row REPORT LABEL           the row whose form label starts with LABEL: the label, its slider, spin box
                                           and help button (tooltip), as one JSON line

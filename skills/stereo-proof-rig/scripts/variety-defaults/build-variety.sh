@@ -2,8 +2,8 @@
 # build-variety.sh WORK [STEREO3D]: variety 0.9.2-1+stereo3d${STEREO3D:-5}+lc1 by catalogue-rebuilds/build.sh from the published +stereo3d2+lc1
 # source: the code half patches/variety-order677.patch (the fork's order677 over 824ec51, po excluded, tests included),
 # the catalogues variety-order677-catalogues.patch, and the new account's autostart entry placed by the packaging.
-# Environment: DOCKER_HOST, CONTAINER_IDS, PREFIX; BUILD_TREE (a clone of the build repository, default the lane's
-# src/build), SCRATCH (the lane's scratch, which holds archive/ and gets prev-variety/), PUBLISHED (the published tree),
+# Environment: DOCKER_HOST, CONTAINER_IDS, PREFIX; BUILD_TREE (a clone of the build repository, default the
+# src/build), SCRATCH (the scratch, which holds archive/ and gets prev-variety/), PUBLISHED (the published tree),
 # BUILD_IMAGE (the builder image).
 set -euo pipefail
 L=$(cd "$(dirname "$0")/.." && pwd)

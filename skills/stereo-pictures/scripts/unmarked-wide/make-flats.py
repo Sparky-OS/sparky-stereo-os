@@ -1,5 +1,5 @@
 #!/usr/bin/python3 -I
-# make-flats.py FLATDIR MIDDLEDIR: the flat pictures inside the band that must become flat, and the hard middle (row 1311).
+# make-flats.py FLATDIR MIDDLEDIR: the flat pictures inside the band that must become flat, and the hard middle.
 # Drawn with Pillow (fonts: DejaVu), photographs from the installed KDE and Debian wallpapers, each named with its author
 # and licence as the wallpaper's own metadata.json gives them. Every picture is unmarked, PNG, inside 2:1 to 3.6:1.
 import os

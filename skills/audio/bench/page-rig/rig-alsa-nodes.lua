@@ -1,4 +1,4 @@
--- The rig's stand-in for WirePlumber's ALSA monitor (ORDER 631): there is no sound card in a container, so this
+-- The rig's stand-in for WirePlumber's ALSA monitor: there is no sound card in a container, so this
 -- creates the ALSA sink nodes of pcm_sa631.c the way monitors/alsa.lua does (createNode): the node's properties go
 -- through the configured monitor.alsa.rules with JsonUtils.match_rules_update_properties, then Node("adapter", props).
 -- Whatever a package puts in monitor.alsa.rules therefore reaches these nodes by the same code as a real card's.

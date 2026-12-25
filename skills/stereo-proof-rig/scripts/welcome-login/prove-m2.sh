@@ -1,5 +1,5 @@
 #!/bin/bash
-# prove-m2.sh OUT [STEP ...]: ORDER 63/720 milestone 2, every case in a fresh container, one row per claim in OUT/rows.tsv
+# prove-m2.sh OUT [STEP ...]: the Welcome pages' cases, every case in a fresh container, one row per claim in OUT/rows.tsv
 # (step, row, claim, expected, measured, PASS or FAIL, evidence), the load at start and end in OUT/load.txt; exits 1 when
 # a row is not as expected. STEP: m1 m2 m3 m4 m5 m6 m7 m8 m9 (all when none is named). Cases run one after another.
 # Images: kw63-rig:published (the published set by apt), kw63-rig:published-iso (the ISO's state), kw63-rig:published-apps
@@ -85,7 +85,7 @@ if [[ " $STEPS " == *" m2 "* ]]; then
 	# Upgrade last: the rig stops its password window, the helper then fails, and the page says so above the buttons
 	clicks="$clicks $SP:upgrade:465,342"
 	clicks="$clicks $HP:report:317,364 $HP:copy:327,330 $TP:general:112,229 $TP:keyboard:296,229"
-	# a session where the hardware layer says a touch screen is there, so the touch page shows (Daniel, 2026-11-25)
+	# a session where the hardware layer says a touch screen is there, so the touch page shows
 	run m2-clicks kw63-rig:candidate QUIET_FIRST_RUN=1 LOGINS=1 WAIT=10 AFTER=4 STANDIN_PKEXEC=1 USER_SETUP=/lane/m2-setup.sh APP_WAIT=230 SPARKY_STEREO_HAS_TABLET_MODE=/bin/true \
 		"PAGES=$SP,$HP,$TP" "CLICKS=$clicks" "APP_CMD=bash /lane/page-clicks.sh"
 	R=$OUT/m2-clicks/clicks/results.tsv
@@ -145,8 +145,8 @@ print('menu' if new or any(w['active'] and w['cls'] in ('plasmashell', 'org.kde.
 		row m3 task-click-$click "task bar, a mouse click on an inactive window's button: the active window ($click)" "org.kde.dolphin" "$(active $T/tm-click.json)" "$T/tm-click.png"
 		note m3 task-hold-$click "task bar, a long touch on an inactive window's button ($click)" "$(menu $T/tm-click.json $T/tm-hold.json)" "$T/tm-hold.png"
 	done
-	# the touch page as shipped (Daniel, 2026-11-25: "Only with a touch screen"): shown where the hardware layer says a touch
-	# screen of the computer's own is there, not where it says none, and not on the rig's own machine (no touch screen)
+	# the touch page as shipped: shown where the hardware layer says a touch screen of the computer's own is there, not where
+	# it says none, and not on the rig's own machine (no touch screen)
 	for found in true false shipped; do
 		if [ $found = shipped ]; then ov=; else ov=SPARKY_STEREO_HAS_TABLET_MODE=/bin/$found; fi
 		run m3-cond-$found kw63-rig:candidate QUIET_FIRST_RUN=1 LOGINS=1 WAIT=10 AFTER=4 $ov APP_WAIT=14 \
@@ -239,10 +239,9 @@ if [[ " $STEPS " == *" m8 "* ]]; then
 fi
 
 if [[ " $STEPS " == *" m9 "* ]]; then
-	# M9: the three pages of 2026-11-25 (Daniel: "pick the ones you think are valuable enought to be there"): a real click on
-	# each button, Variety's on a new account (its first start) and on one that started it before; the depth page's drawing
-	# at the rig's limits (KWin's 10 sunk, 4 popped), the keys page flat; the wallpaper page's condition; the pages in four
-	# languages
+	# M9: the three pages of 2026-11-25: a real click on each button, Variety's on a new account (its first start) and on one
+	# that started it before; the depth page's drawing at the rig's limits (KWin's 10 sunk, 4 popped), the keys page flat;
+	# the wallpaper page's condition; the pages in four languages
 	DP=02-Your3DDepth.qml; WP=03-ChangingWallpaper.qml; KP=04-WindowsKeysAndSessions.qml
 	for ran in 0 1; do
 		run m9-clicks-ran$ran kw63-rig:candidate QUIET_FIRST_RUN=1 LOGINS=1 WAIT=10 AFTER=4 USER_SETUP=/lane/m9-setup.sh VARIETY_RAN=$ran \

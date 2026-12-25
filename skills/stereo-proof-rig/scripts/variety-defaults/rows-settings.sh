@@ -1,5 +1,5 @@
 #!/bin/bash
-# rows-settings.sh OUT RED_IMAGE GREEN_IMAGE: continuation 5, Stereo Image's settings page (settingspage.sh): a new account
+# rows-settings.sh OUT RED_IMAGE GREEN_IMAGE: Stereo Image's settings page (settingspage.sh): a new account
 # picks the flat 3440x1440 picture, the page opens (kcmshell6 kcm_wallpaper) and is read through AT-SPI; on the green
 # image also "Enable 3D" unticked and applied, and the picture's "3D Input Format" set to "Not 3D" and applied. 3D output.
 # MENU=1 adds the menu's swap item (red and green); MAIN=0 runs only those.

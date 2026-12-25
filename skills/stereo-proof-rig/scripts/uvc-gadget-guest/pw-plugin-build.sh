@@ -1,5 +1,5 @@
 #!/bin/bash
-# The real-driver camera rig (row 682): build one SPA plugin library of a PipeWire tree (the probe of a change, never a package),
+# The real-driver camera rig: build one SPA plugin library of a PipeWire tree (the probe of a change, never a package),
 # with FFmpeg on (the edition's FFmpeg, as the held PipeWire +stereo3d5 builds it), for the guest's probe set.
 # usage: pw-plugin-build.sh SRC OUT EDITION_TREE DSC [TARGET]
 #   SRC    a PipeWire source tree (read only); OUT the folder that gets the library and a build record

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The blend strips (ORDER 508, milestone 3): read the frames strip.js posted (TAG-VIEW-MODE-KK.png, KK = blend time
+"""The blend strips: read the frames strip.js posted (TAG-VIEW-MODE-KK.png, KK = blend time
 in tenths), measure each frame and lay out the sheet.
 m3_strip.py DIR TAG LABEL OUT.jpg OUT.md
 Measures (luminance, 0 to 255): detail contrast = the standard deviation of the frame minus its 9 by 9 box mean (how

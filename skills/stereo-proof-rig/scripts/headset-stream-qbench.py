@@ -6,7 +6,7 @@ FreeRDP's receiver does (full-range BT.709, prim_internal.h's integers) and give
 BT.709 luma, a block counts above 10 steps of 255) per measured frame against the source; one JSON line with the Mbit/s.
 BENCH_PRE: arguments before the input (a VA-API device: -init_hw_device vaapi=va:/dev/dri/renderD128 -filter_hw_device va);
 BENCH_STEP: measure every Nth frame after the first second; BENCH_TMP: the scratch folder. A quantiser line is read with a low
-VBR target (1 Mbit/s) so -qmax binds every picture (row 1034, continuation 17)."""
+VBR target (1 Mbit/s) so -qmax binds every picture."""
 import json, os, subprocess, sys, tempfile, time
 import numpy as np
 from PIL import Image

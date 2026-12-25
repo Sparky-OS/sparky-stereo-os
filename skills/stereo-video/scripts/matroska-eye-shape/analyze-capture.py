@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-"""Read one rig capture of ORDER 577: Stereo KWin's ScreenShot2 picture, both eyes side by side when a stereo surface
+"""Read one rig capture: Stereo KWin's ScreenShot2 picture, both eyes side by side when a stereo surface
 is on screen (each eye the output's size), one picture otherwise.
 
 In each eye the video is found by its background colour (the left eye's view red, the right eye's blue, a 2D picture

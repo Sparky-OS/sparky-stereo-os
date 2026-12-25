@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
-"""Search the glyph index for a motif and for parts of it (milestone 2d, with milestone 2e's fonts=REGEX; Daniel on the poinsettias: "come on, there
-must be a font that has this type of drawing"; on the snowflakes: "the more operations are missing the final tip
-pattern, the inner losangles are nice, the lines crossing not nice").
+"""Search the glyph index for a motif and for parts of it (stage m2d, with stage m2e's fonts=REGEX), such as a poinsettia or the tip of a snowflake's
+arm.
 
 m2e_glyphsearch.py PICTURE.ppm INDEXDIR OUT.tsv [fonts=REGEX] [rotations=N] [part=whole|ring|centre] [inner=R] [top=K] [drawings=1] [tolerant=1] [names=REGEX] [crop=X,Y,W,H]
 
@@ -14,14 +13,13 @@ it (its middle). The score is the cells both hold over the cells either holds, a
 tenth of how far the widths over heights differ (in doublings); tolerant=1 counts as held a cell within one cell of
 held ink on the other side too (thin lines drawn a cell apart still meet), averaged with the strict score;
 drawings=1 keeps only characters that are drawings (Unicode's So and Sm, and private use, where icon fonts put their
-pictures: Daniel, "when fonts are pure drawing, it's even better"); names=REGEX keeps only characters whose Unicode
-name matches (the candidates are still ranked by the pixels alone); crop=X,Y,W,H takes the motif from that box
-(a part of a motif, such as one arm's tip); rotations=N also turns the motif N times around its
-centre (a flower's leaves stand at any angle) and keeps each glyph's best turn. Every glyph of the index is read
-(17,166,578 entries of 48 bytes: font, character, width over height, form, pieces, 32 bytes of cells).
-fonts=REGEX (milestone 2e; Daniel: "find christmass themed fonts"; the brief: the candidates may be narrowed by what a
-font is for, the ranking stays by the pixels) keeps only the glyphs of fonts whose family, key or file name matches,
-every character of them (a dingbat font draws its pictures on letters).
+pictures); names=REGEX keeps only characters whose Unicode name matches (the candidates are still ranked by the
+pixels alone); crop=X,Y,W,H takes the motif from that box (a part of a motif, such as one arm's tip); rotations=N
+also turns the motif N times around its centre (a flower's leaves stand at any angle) and keeps each glyph's best
+turn. Every glyph of the index is read (17,166,578 entries of 48 bytes: font, character, width over height, form,
+pieces, 32 bytes of cells). fonts=REGEX (stage m2e: the candidates may be narrowed by what a font is for, the
+ranking stays by the pixels) keeps only the glyphs of fonts whose family, key or file name matches, every character
+of them (a dingbat font draws its pictures on letters).
 The index is data: nothing in it is run."""
 import os, re, sys, unicodedata
 import numpy as np

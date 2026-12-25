@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# edgecheck.py ROWDIR CAPTURE SCALE: the device pixels a layer and its hole cover, per eye (settled 5).
+# edgecheck.py ROWDIR CAPTURE SCALE: the device pixels a layer and its hole cover, per eye.
 # The holes come from plasmashell's debug lines ("its hole at QRectF(x,y wxh) of the scene, scale S"): the item puts
 # its hole on whole device pixels (x*S, y*S, w*S and h*S are whole numbers), where KWin shows the layer
 # (round(p*S) and round(w*S) from its parent). The row runs with a magenta wallpaper under the tooltip: wherever the
@@ -84,7 +84,7 @@ for e, eye in enumerate(eyes):
     colours, counts = np.unique(tip.reshape(-1, 3), axis=0, return_counts=True)
     bg = colours[counts.argmax()]
     # the shadow darkens the background: a pixel that is the background times k (0.05 to 1) is not the picture; the
-    # drop shadow kept for a layer (settled 6) reaches k 0.2 in the row right under a picture at 125 %
+    # drop shadow kept for a layer reaches k 0.2 in the row right under a picture at 125 %
     k = (tip * bg).sum(axis=-1) / float((bg * bg).sum())
     # within 1 + 12 k levels: the shadow is the background scaled exactly (0 levels off), while a dark grey of a
     # window's own picture is a few levels off at a small k ((32,32,32) is 3 levels off at k 0.14)

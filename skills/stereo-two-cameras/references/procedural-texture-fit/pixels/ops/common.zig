@@ -1,4 +1,4 @@
-//! What every modern operator shares (ORDER 508, milestone 2b; our code, BSD 2-clause like Farbrausch's tree).
+//! What every modern operator shares (stage m2b; our code, BSD 2-clause like Farbrausch's tree).
 //!
 //! The operators are pure functions of the place they draw and of their parameter words: no state between
 //! pixels beyond what one more pass over a picture holds, every loop bounded by a parameter, no maths library
@@ -50,7 +50,7 @@ pub const Pix = struct {
 
 pub const Kind = enum { int, float, rgba, cycle };
 
-/// One parameter word, in the shape of Stereo Werkkzeug's operator table (lane 514's Param: kind, label, the
+/// One parameter word, in the shape of Stereo Werkkzeug's operator table (its Param: kind, label, the
 /// word it is stored in, its default, its range and step, the choices of a cycle), so that table can take it.
 pub const Param = struct {
     kind: Kind,
@@ -93,7 +93,7 @@ pub fn flt(comptime P: []const Param, w: []const u32, comptime k: usize) error{R
 pub fn version(comptime opname: []const u8, w: []const u32, comptime known: u32) error{Refused}!void {
     if (w[0] != known) return refuse("{s} version {d} is not known (this module draws version {d})", .{ opname, w[0], known });
 }
-/// versions 1 to newest: an operator whose later version adds words (milestone 2c) still draws its earlier ones
+/// versions 1 to newest: an operator whose later version adds words (stage m2c) still draws its earlier ones
 /// byte for byte; a version it does not know is refused with a sentence
 pub fn versionUpTo(comptime opname: []const u8, w: []const u32, comptime newest: u32) error{Refused}!u32 {
     if (w[0] < 1 or w[0] > newest) return refuse("{s} version {d} is not known (this module draws versions 1 to {d})", .{ opname, w[0], newest });
@@ -248,7 +248,7 @@ pub fn fbm(u: f32, v: f32, fx: i32, fy: i32, oct: u32, gain: f32, seed: u32, kin
     return sum / norm;
 }
 
-/// The same fractal sum with every octave drawn, whatever the canvas (milestone 2c): for what decides where things
+/// The same fractal sum with every octave drawn, whatever the canvas (stage m2c): for what decides where things
 /// are (where a scatter's instances cluster, how a crack's width or a seed's edge wanders), so the places are the same
 /// at every size and level of detail; only for coarse noises (a few octaves of a few cells), never for a surface.
 pub fn fbmAll(u: f32, v: f32, fx: i32, fy: i32, oct: u32, gain: f32, seed: u32) f32 {

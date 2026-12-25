@@ -8,7 +8,7 @@ the tooltips of both, in device pixels (SCALE). Per frame and per eye (a frame t
 3D output, left eye first):
   present   the tooltip is on screen: a band 6 to 12 px inside its frame is mostly not magenta
   magenta   pixels inside the frame (shrunk by 6 px, past its rounded corners) that are the wallpaper's magenta: the
-            desktop seen through the tooltip, which is the hole without its layer (the fault of settled 10)
+            desktop seen through the tooltip, which is the hole without its layer (the fault this row looks for)
   eyes      the mean absolute difference between the eyes inside the frame: 0 when the tooltip is wholly flat,
             above 0 when a preview shows a 3D window in depth
   fade      how far the tooltip's own band (the present band) is from its most opaque colour in the burst, mean

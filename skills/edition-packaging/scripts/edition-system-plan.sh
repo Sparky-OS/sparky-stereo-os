@@ -1,7 +1,7 @@
 #!/bin/bash
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2026 Daniel Campos Ramos
-# Make a throwaway container into an installed edition system for apt's upgrade plans, without installing it (row 682).
+# Make a throwaway container into an installed edition system for apt's upgrade plans, without installing it.
 # A rig image that has the edition's apt sources but not its metapackage does not show what an upgrade does to a person's
 # system: a package with an exact pin on the set under test (pipewire-bluez5-codec-aac on libspa-0.2-bluetooth) is not
 # there, so the plan cannot remove it. Installing sparky-stereo for real takes about 3,400 packages and 10 GB of downloads.

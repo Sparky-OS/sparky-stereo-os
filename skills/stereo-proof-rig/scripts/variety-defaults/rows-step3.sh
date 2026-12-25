@@ -1,5 +1,5 @@
 #!/bin/bash
-# rows-step3.sh OUT: continuation 2, step 3, Stereo Variety by wallpaper type. Red: vr677-rig:published2 (Variety
+# rows-step3.sh OUT: Stereo Variety by wallpaper type. Red: vr677-rig:published2 (Variety
 # +stereo3d2, Stereo Image 0.1.1-2) and vr677-rig:v3 (Variety +stereo3d3, the staged generation that was never
 # published); green: vr677-rig:final (Variety +stereo3d4, Stereo Image 0.1.1-3, sparky-stereo-look 20261210.677). Per
 # desktop type (Stereo Image, Plasma's Image) and output (3D: the screen in its side by side twin; 2D), Variety sets

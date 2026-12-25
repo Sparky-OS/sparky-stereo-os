@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Rows 679 and 680: a BitTorrent HTTP tracker (BEP 3 announce with BEP 23 compact peers) on 127.0.0.1:6969, inside the
+# a BitTorrent HTTP tracker (BEP 3 announce with BEP 23 compact peers) on 127.0.0.1:6969, inside the
 # row's own container (no network), for the row's own torrent; every announce is logged as a line of JSON.
 # Usage: tracker.py LOG
 import json, socket, struct, sys, time

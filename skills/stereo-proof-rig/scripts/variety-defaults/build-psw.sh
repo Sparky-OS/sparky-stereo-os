@@ -3,7 +3,7 @@
 # 0.1.1-2+lc1 source (whose series already ends in the translations, order46b), with the code half after them
 # (patches/plasma-stereo-wallpaper-order677.patch), the build dependencies of its C++ part and the binary made
 # architecture dependent; the link gate resolves against the public archives plus the published edition tree (file:/repo
-# in the archive folder's sources.json). Environment: DOCKER_HOST, CONTAINER_IDS, PREFIX; SCRATCH (the lane's scratch,
+# in the archive folder's sources.json). Environment: DOCKER_HOST, CONTAINER_IDS, PREFIX; SCRATCH (the scratch,
 # with archive/ and prev-psw/, the published 0.1.1-2 packages), PUBLISHED (the published tree), BUILD_IMAGE, BUILD_TREE.
 set -euo pipefail
 L=$(cd "$(dirname "$0")/.." && pwd)

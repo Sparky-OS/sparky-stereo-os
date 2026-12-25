@@ -1,6 +1,6 @@
 #!/bin/bash
 # SPDX-License-Identifier: MIT
-# USER_SETUP for login-splash/login.sh (row 635, the first video wallpapers): the person's account before its first login.
+# USER_SETUP for login-splash/login.sh (the first video wallpapers): the person's account before its first login.
 # Env: LOCKCLIP (a file URL: the lock screen's wallpaper is the video wallpaper with that clip; unset = the
 # lock screen's own default). The show of screensavers is off so a manual lock shows the lock screen at once.
 # PW=1: a PipeWire and a WirePlumber of the container's own start before KWin, for KWin's screencast (an image that

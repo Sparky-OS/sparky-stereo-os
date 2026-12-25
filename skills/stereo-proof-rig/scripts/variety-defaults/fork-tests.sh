@@ -1,7 +1,7 @@
 #!/bin/bash
 # fork-tests.sh IMAGE SRC OUT [MODULES...]: the fork's tests (python3 -m unittest) in a container of IMAGE with no network:
 # SRC is the fork's tree (copied in, used first on the path) or "installed" for the package the image has; OUT gets
-# unittest.txt and exit.txt. FORK_TESTS: the fork's tests/ folder (default: a lane folder's src/variety/tests). The container is named PREFIX-tests-PID, its ID appended to CONTAINER_IDS, then removed.
+# unittest.txt and exit.txt. FORK_TESTS: the fork's tests/ folder (default: src/variety/tests beside the outputs). The container is named PREFIX-tests-PID, its ID appended to CONTAINER_IDS, then removed.
 set -uo pipefail
 IMAGE=$1 SRC=$2 OUT=$3; shift 3
 : "${CONTAINER_IDS:?}" "${PREFIX:?}"

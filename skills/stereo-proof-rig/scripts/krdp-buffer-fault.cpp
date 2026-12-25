@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// krdp-buffer-fault.cpp (row 1034, continuation 12; built as krdp-fault.so): a test preload for the rig's krdpserver. It makes the consumer's view of trap
+// krdp-buffer-fault.cpp (built as krdp-fault.so): a test preload for the rig's krdpserver. It makes the consumer's view of trap
 // 35 on demand: from a chosen Format negotiation of a stream on, every buffer the stream dequeues carries data type
 // SPA_ID_INVALID, as when the producer's buffers reached the consumer unfilled. C12_FAULT_FROM_FORMAT=N (the Nth Format of
 // the first stream), C12_FAULT_MODE=once (only the first stream) or again (every later stream too, from its first Format).

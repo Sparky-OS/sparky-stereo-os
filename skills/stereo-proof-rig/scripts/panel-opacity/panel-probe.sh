@@ -1,6 +1,6 @@
 #!/bin/bash
 # SPDX-License-Identifier: MIT
-# DESKTOP_PROBE of queue row 685 for login-splash/login.sh: inside the person's session, once the desktop is up,
+# DESKTOP_PROBE for login-splash/login.sh: inside the person's session, once the desktop is up,
 # Plasma's own state of every panel (state-start.json), the panel over a black and a white wallpaper with no window
 # (free-*.png), then the same with a plain opaque window maximized (max-*.png), then the pictures named in PICS over
 # Stereo Image with the window still maximized (pic-NAME.png). KWin's frames go beside each step (win-*.json).

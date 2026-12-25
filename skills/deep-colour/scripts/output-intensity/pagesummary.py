@@ -1,4 +1,4 @@
-"""Row 687 milestone 2: what the Display Settings page showed in each language (its own reports), against the strings
+"""What the Display Settings page showed in each language (its own reports), against the strings
 the recipe's catalogue patch gives each language (and the source strings for en)."""
 import json, re, sys, pathlib
 row = pathlib.Path(sys.argv[1])

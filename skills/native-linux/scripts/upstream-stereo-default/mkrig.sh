@@ -1,7 +1,7 @@
 #!/bin/bash
 # A core limit of exactly 1 suppresses the piped core helper; a zero limit does not.
 # SPDX-License-Identifier: MIT
-# mkrig.sh KIND TAG LOGS: the rig image (row 819), adapted from stereo-proof-rig/scripts/panel-opacity/mkrig.sh.
+# mkrig.sh KIND TAG LOGS: the rig image, adapted from stereo-proof-rig/scripts/panel-opacity/mkrig.sh.
 # KIND edition: Debian testing (BASE_IMAGE, by digest) with the edition's published tree at /repo (file: source, the
 #   published pins of sparky-stereo-apt and its deb-multimedia source from APTCONF), the session's packages, the build
 #   dependencies of upstream Bino, and the edition's own bino (the control).

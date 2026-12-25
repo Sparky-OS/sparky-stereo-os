@@ -1,5 +1,5 @@
 #!/bin/bash
-# Queue row 1155 on the rig: Qt Multimedia's PipeWire audio backend reads the session's "default" metadata. A program that
+# On the rig: Qt Multimedia's PipeWire audio backend reads the session's "default" metadata. A program that
 # lists audio devices parses default.audio.sink; Qt 6.11.2 skipped a member in front of "name" with
 # spa_json_next(&it, nullptr), which writes through its second argument (QTBUG-152298, fixed upstream by 5d5bb219c3).
 # Red: the program dies with SIGSEGV on qt6-multimedia +stereo3d21; green: it lists the devices on +stereo3d22.

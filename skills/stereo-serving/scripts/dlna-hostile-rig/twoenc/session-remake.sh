@@ -1,5 +1,5 @@
 #!/bin/bash
-# Row 888, continuation 2: the NVENC remake inside a live stream, alone. In the rig's session (session.sh,
+# The NVENC remake inside a live stream, alone. In the rig's session (session.sh,
 # ROWSET=remake), the harness's encoded stream (KRdp's consumer) is run six times, one process each: the first for
 # 40 s on an empty compile cache, as the daemon's first Throw meets it (the card's conversion is ready 10 to 25 s after
 # the first open), the next five for 14 s each with the cache filled (ready within the first second). Each process

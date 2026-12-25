@@ -1,5 +1,5 @@
 #!/bin/bash
-# cases-idle.sh WHICH [SECONDS]: what plasmashell does with the pop-up closed and nobody touching it (queue row 602, finding 1a),
+# cases-idle.sh WHICH [SECONDS]: what plasmashell does with the pop-up closed and nobody touching it (finding 1a),
 # under strace (IMAGE must carry strace: tray602-rig:m2). WHICH: base (no entry), red (LIGHTS_DIR of the m1 build), green (the m2
 # build); four states each: ready (OpenRGB with its server and two lights), notrunning (no OpenRGB), noserver (OpenRGB started by
 # the published start script, without its server), nolights (OpenRGB with its server, no lights found); "animate" adds ready with an

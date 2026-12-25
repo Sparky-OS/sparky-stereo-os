@@ -1,5 +1,5 @@
-// Procedural Texture Rendering, the scene tester (ORDER 508 milestone 3, made a static page by ORDER 537): a glTF
-// scene whose textures each name a procedure beside their picture, loaded in the order Daniel set (every procedure
+// Procedural Texture Rendering, the scene tester (a static page): a glTF
+// scene whose textures each name a procedure beside their picture, loaded in a fixed order (every procedure
 // first; drawing starts at once from them; the pictures download beside it over several connections; each procedure
 // blends into its picture as it arrives; then it is no longer computed), through a link simulated in the page and
 // set in one panel after Macromedia's Simulate Download (Flash) and download-time estimate (Dreamweaver).

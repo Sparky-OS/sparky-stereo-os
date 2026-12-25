@@ -1,7 +1,7 @@
 #!/bin/bash
-# kb-login.sh: inside the rig image, as the person: one login of a new account on a computer with a touch screen of its own
-# (row 71), the session's language, tablet mode as the case sets it, then the typing driver (type-case.py) or another step.
-# Adapted from skills/stereo-proof-rig/scripts/welcome-login/welcome-login.sh (ORDER 63/720).
+# kb-login.sh: inside the rig image, as the person: one login of a new account on a computer with a touch screen of its
+# own, the session's language, tablet mode as the case sets it, then the typing driver (type-case.py) or another step.
+# Adapted from skills/stereo-proof-rig/scripts/welcome-login/welcome-login.sh.
 # Env: CASE (results), RIG (the skill's stereo-proof-rig/scripts), LANE (this folder), LOGIN_LANG (xx_YY.UTF-8), LANG_CASE,
 #      MODE (2d or 3d: the output's plain mode or its side by side 3D twin), TOUCH_SCREEN (1: the computer has a touch screen
 #      and a built-in panel, read by the hardware layer from a sysfs fixture; 0: a desktop without one), TABLET (on or auto:

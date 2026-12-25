@@ -1,5 +1,5 @@
 #!/bin/bash
-# mkbuilder.sh TAG: the lane's build image for catalogue-rebuilds/build.sh: Debian testing pinned by digest
+# mkbuilder.sh TAG: the build image for catalogue-rebuilds/build.sh: Debian testing pinned by digest
 # (BASE_IMAGE) with build-essential, devscripts and python3, over HTTPS only (HTTPS_ONLY_APT: the build tree's
 # tools/https-only-apt.sh). Its container is named PREFIX-mkbuilder-PID, its ID appended to CONTAINER_IDS, and removed
 # also when a step fails. Environment: DOCKER_HOST, BASE_IMAGE, HTTPS_ONLY_APT, CONTAINER_IDS, PREFIX, LOGS.

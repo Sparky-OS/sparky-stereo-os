@@ -5,7 +5,7 @@ below: a blue window (app id depthlevelsbelow, kept below by a window rule: leve
 menu: a green active window (level 0) that opens a red menu (level 1, the popped limit) in its middle at the first press
 (Qt's Wayland platform makes a grabbing popup only after the window had input).
 tooltip: the same green window that shows a yellow tooltip (level 1) in its middle after 2 s.
-Every element is one flat colour, so each eye's copy is found by colour. Row 759, continuation 1."""
+Every element is one flat colour, so each eye's copy is found by colour."""
 import sys
 from PyQt6.QtCore import QPoint, QTimer
 from PyQt6.QtGui import QGuiApplication

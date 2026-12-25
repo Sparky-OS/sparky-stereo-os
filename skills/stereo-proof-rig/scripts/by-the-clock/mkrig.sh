@@ -1,6 +1,6 @@
 #!/bin/bash
 # A core limit of exactly 1 suppresses the piped core helper; a zero limit does not.
-# mkrig.sh TAG REPO_DIR APT_CONF_DIR [EXTRA_DEB_DIR]: the rig image for "a program by the clock" (queue row 602).
+# mkrig.sh TAG REPO_DIR APT_CONF_DIR [EXTRA_DEB_DIR]: the rig image for "a program by the clock".
 # Adapted from welcome-login/mkrig.sh: Debian testing pinned by digest, the edition's signed tree mounted at /repo (a file:
 # source, never the local network's repository), SparkyLinux's core and tiamat (sparky-stereo-hardware needs sparky-remsu and
 # sparky-xterm), deb-multimedia, the edition's pins from the published sparky-stereo-apt. The image carries a real Plasma

@@ -1,4 +1,4 @@
-// The scene tester's renderer (ORDER 508, milestone 3): WebGL 2, the glTF 2.0 the courtyard uses (nodes with
+// The scene tester's renderer: WebGL 2, the glTF 2.0 the courtyard uses (nodes with
 // translation, rotation, scale or matrix; one primitive per mesh with POSITION, NORMAL, TEXCOORD_0 and indices; a
 // baseColorTexture per material; a perspective camera; one directional light of KHR_lights_punctual). Each texture
 // holds the procedure's drawing and, once it has arrived, the picture; the material blends the one into the other and

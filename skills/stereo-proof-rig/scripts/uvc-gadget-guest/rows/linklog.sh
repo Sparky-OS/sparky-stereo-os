@@ -1,5 +1,5 @@
 #!/bin/bash
-# The converter route on the real driver (row 682, continuation 7): PipeWire's debug log of the adapter, the converter, the
+# The converter route on the real driver: PipeWire's debug log of the adapter, the converter, the
 # V4L2 source and the links, with each client's own log, for the cases the engine probe left open: a camera holding a raw
 # mode (YUYV 1280x720 at 10) asked by a client with no caps and by a raw-only client, and Kamoso (camerabin on pipewiresrc,
 # with GStreamer's caps and camera bin categories) on a camera holding Motion-JPEG and one holding YUYV. Logs in /results.

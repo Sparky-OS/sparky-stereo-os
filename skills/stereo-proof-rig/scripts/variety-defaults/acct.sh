@@ -1,4 +1,4 @@
-# acct.sh (SCENARIO): continuation 2, step 4, the accounts. ACCT_PHASE=prep (on the published image: the account's
+# acct.sh (SCENARIO): the accounts. ACCT_PHASE=prep (on the published image: the account's
 # desktop set as a person sets it, then plasmashell quits so it writes its file, and the home is kept in /case/seed) or
 # login (on the image under test, the home given by SEED_HOME, or a new account without it: what the desktop's type and
 # settings are after the login, the move's state, the problems kept, and the screen measured against the picture).

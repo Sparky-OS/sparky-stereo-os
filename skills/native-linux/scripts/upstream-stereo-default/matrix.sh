@@ -1,6 +1,6 @@
 #!/bin/bash
 # SPDX-License-Identifier: MIT
-# matrix.sh PASS: every row (row 819), one fresh container each, grouped by card. Writes ROWS=WORK/rows-PASS; images PREFIX-rig:edition-1 and PREFIX-rig:debian-1.
+# matrix.sh PASS: every row, one fresh container each, grouped by card. Writes ROWS=WORK/rows-PASS; images PREFIX-rig:edition-1 and PREFIX-rig:debian-1.
 # Variants: b7 (b7fb3e2, its default), head (bc866bd, its default), head-stereo (bc866bd with --stereo),
 # ours (the edition's published bino, the control). Edition image on a 3D output for the cards and routes;
 # a 2D output for his three variants on AMD; plain Debian testing (no 3D twin exists there) for his three variants.

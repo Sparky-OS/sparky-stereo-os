@@ -4,7 +4,7 @@
 # second, and the share of that second's energy within 50 Hz of 1 kHz (1.0 = a clean 1 kHz tone, near 0 = noise or
 # another sound), and "sounding": the seconds from the first to the last 10 ms window whose peak in any channel is
 # above -60 dBFS (a recording of a 3 s file played whole sounds 3 s). Reads 16, 24 and 32 bit integer PCM and 32 bit float WAV (format 3 or extensible float). One JSON line
-# per file. Row 642, continuation 15: the sound findings (Speex noise, mono TTA, Ogg FLAC level).
+# per file. The sound findings (Speex noise, mono TTA, Ogg FLAC level).
 import json
 import struct
 import sys

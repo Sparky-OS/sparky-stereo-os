@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """fixture-list.py SETS [MOUNT]: the input of stereo-layer's twopicturessample (KIND:FILE, one a line) for every file of
-row 1311's sets under SETS, each with its kind (stereo-layer autotests/twopictures/README.md):
+the sets under SETS, each with its kind (stereo-layer autotests/twopictures/README.md):
 
-  pair             pairs/, pov/, var/ (real pairs: lane 473y's, marks stripped, two-camera renders, variations)
-  pair-by-colours  lane 473y's two wood panels, whose halves have too little to compare at the sample and which the
-                   colour test takes for red-cyan pictures, as before row 1314
+  pair             pairs/, pov/, var/ (real pairs: photographs with their marks stripped, two-camera renders, variations)
+  pair-by-colours  two wood panels, whose halves have too little to compare at the sample and which the
+                   colour test takes for red-cyan pictures, as in earlier versions
   flat             flat/, shots/ (drawings, banners, strips, chart, timeline, panoramas, screenshots)
   known-pair       the file manager's icon grids and the wide list with a blank right half (doubts, kept pairs)
   middle           middle/, and the cost pictures of independent noise

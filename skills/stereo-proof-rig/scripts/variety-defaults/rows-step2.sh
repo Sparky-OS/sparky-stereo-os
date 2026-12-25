@@ -1,5 +1,5 @@
 #!/bin/bash
-# rows-step2.sh OUT: continuation 2, step 2, the Stereo Image plugin red (vr677-rig:published2, 0.1.1-2+lc1) and green
+# rows-step2.sh OUT: the Stereo Image plugin red (vr677-rig:published2, 0.1.1-2+lc1) and green
 # (vr677-rig:psw1, 0.1.1-3+lc1), with the published Stereo Variety setting each file as it is (`variety --set`): per
 # output (3D: the screen in its side by side twin; 2D), group A (a package's 1920x1080 flat picture, the Commons
 # cross-eye and parallel pairs, whose layout is only in Variety's sidecar since the published Variety cannot write into

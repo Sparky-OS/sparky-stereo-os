@@ -1,5 +1,5 @@
 """The packing of every operator the fitter writes (i whole number, f decimal, c colour): werkkzeug3's from p2p.zig's
-table, the modern family (milestone 2b) from each ops/*.zig file's parameter table. Ramp's table is made by a loop
+table, the modern family (stage m2b) from each ops/*.zig file's parameter table. Ramp's table is made by a loop
 over its eight stops, so it is spelled out here; `p2p kinds` prints the same table from inside the program, and
 test_opkinds compares the two."""
 import glob, os, re

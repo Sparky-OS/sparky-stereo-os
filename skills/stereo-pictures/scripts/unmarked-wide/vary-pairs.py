@@ -1,6 +1,6 @@
 #!/usr/bin/python3 -I
-# vary-pairs.py SETS_DIR: more real pairs for row 1311's first set, made from pairs already rendered by two cameras
-# (render-pairs.py) and from a real photograph of lane 473y, by changing one eye the way real rigs and hand-held pairs
+# vary-pairs.py SETS_DIR: more real pairs for the first set, made from pairs already rendered by two cameras
+# (render-pairs.py) and from a real photograph, by changing one eye the way real rigs and hand-held pairs
 # differ: one eye turned by 1.5 and 3 degrees, one eye zoomed 2 %, a colour cast on one eye (white balance), the eyes in
 # the other order (cross-eyed), heavy noise of its own in each eye, a strong JPEG. Writes SETS_DIR/var/ and prints one
 # line per file. Every output keeps the 2:1 to 3.6:1 shape and carries no mark.

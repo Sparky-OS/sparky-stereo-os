@@ -1,6 +1,6 @@
 #!/bin/bash
 # A core limit of exactly 1 suppresses the piped core helper; a zero limit does not.
-# mkbuilder.sh TAG REPO_DIR [APT_CONF_DIR [SOURCE_DIR...]]: the lane's package builder (the shared sparky-lc-migration:20261020 is
+# mkbuilder.sh TAG REPO_DIR [APT_CONF_DIR [SOURCE_DIR...]]: the package builder (the shared sparky-lc-migration:20261020 is
 # not on this daemon): Debian testing pinned by digest, the tools the Lean Code toolkit and a Debian rebuild need, and the edition's
 # sparky-stereo-problems (the catalog step of lean.standalone), installed from the edition's signed tree at /repo.
 # With APT_CONF_DIR (sparky-stereo, sparky-stereo-only-ours, sparky-stereo-deb-multimedia.sources) the edition's tree,

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Row 682, continuation 12: Kamoso's effect step, repeated. Kamoso's camera thread crashed when an effect was chosen (1 of 30
+# Kamoso's effect step, repeated. Kamoso's camera thread crashed when an effect was chosen (1 of 30
 # kamosocap runs at four processors on stage-c10 with stage-c11, 2 of 3 at one processor). Each effect choice sets Kamoso's
 # whole camera pipeline to NULL and back to PLAYING (WebcamControl::updateSourceFilter), so one Kamoso start can be given
 # many choices: the effects drawer is opened once and two effects are chosen in turn (Grayscale and Hue -0.5, both
@@ -51,7 +51,7 @@ handle SIGINT nostop noprint pass
 handle SIGUSR1 nostop noprint pass
 handle SIGUSR2 nostop noprint pass
 # Each breakpoint is a gdb.Breakpoint whose stop() prints its line (and a short stack) and returns False: the program never
-# stops there, so `run` returns only at a fatal signal and the lines after it describe that signal. (Continuation 12's first
+# stops there, so `run` returns only at a fatal signal and the lines after it describe that signal. (The first
 # catches used `commands ... continue` blocks: an error inside one ended gdb's batch script and Kamoso with it, since
 # pw_memmap_free(NULL) is a valid call, and the script's own lines after `run` ran at a breakpoint's stop as well.)
 python

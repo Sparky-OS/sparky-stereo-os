@@ -1,5 +1,5 @@
 #!/bin/sh
-# Starts a private session bus, PipeWire and WirePlumber inside the lane's rig container (never the desktop's).
+# Starts a private session bus, PipeWire and WirePlumber inside the rig container (never the desktop's).
 # Usage inside the container: sh session-start.sh ; then: . $XDG_RUNTIME_DIR/env.sh
 set -eu
 : "${XDG_RUNTIME_DIR:?}" "${HOME:?}"

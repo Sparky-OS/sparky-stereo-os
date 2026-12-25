@@ -4,7 +4,7 @@
 // version of werkkzeug3's texture generator, with the small changes of patch_wz3.py (functions that need
 // image files or the vector operator are left out). Text draws through wzfont.c, a font renderer on
 // FreeType that reads the font's own outlines; which font file stands for a name comes from the font map. The calls below follow werkkzeug3's Bitmap_*
-// functions parameter for parameter; they are lane 473x's wzrender.cpp, turned into a function that takes
+// functions parameter for parameter; they are wzrender.cpp's, turned into a function that takes
 // one operator at a time and says what it refuses.
 //
 // Everything is extern "C": Zig calls it, and the same file builds natively next to the Zig CLI.
@@ -29,8 +29,8 @@ extern "C" void wzb_fail(const char *what, int line)
 #if !defined(__wasm__)
   if (g_jb_on) longjmp(g_jb, 1);   // the fitter tries values no artist typed: a failed check refuses the candidate
 #else
-  // WebAssembly without the exception extension has no longjmp: the drawing path says the check and stops (lane
-  // 514's finding); the fitter, which needs the refusal, runs natively
+  // WebAssembly without the exception extension has no longjmp: the drawing path says the check and stops (found
+  // while building Stereo Werkkzeug); the fitter, which needs the refusal, runs natively
   fprintf(stderr, "%s\n", g_fail);
 #endif
   __builtin_trap();
@@ -226,7 +226,7 @@ extern "C" void wzb_free(void *p)
   delete b;
 }
 
-// Milestone 2b: an empty bitmap for a modern operator (ops/*.zig draws into it), and its pixels (blue, green, red,
+// Stage m2b: an empty bitmap for a modern operator (ops/*.zig draws into it), and its pixels (blue, green, red,
 // alpha; 15 bits each), so the modern operators and werkkzeug's own take each other's pictures.
 extern "C" void *wzb_new(int xs, int ys)
 {

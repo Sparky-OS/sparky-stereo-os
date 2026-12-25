@@ -1,6 +1,6 @@
 """meta.py OUT: Variety's Util.write_metadata and Util.set_rating on a JPEG and a PNG made here, inside the rig image;
 OUT/result.json says per format what write_metadata returned, whether a .metadata.json sidecar appeared and what
-exiftool reads in the file (the GExiv2 0.16 row of rows 677)."""
+exiftool reads in the file (the GExiv2 0.16 row)."""
 import json, os, subprocess, sys, logging
 logging.basicConfig(level=logging.ERROR, format="%(levelname)s %(message)s")
 from variety.Util import Util

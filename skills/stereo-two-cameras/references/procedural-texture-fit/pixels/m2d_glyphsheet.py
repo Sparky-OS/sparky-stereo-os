@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The glyph search's nearest candidates beside the motif, drawn by the engine (milestone 2d).
+"""The glyph search's nearest candidates beside the motif, drawn by the engine (stage m2d).
 
 m2d_glyphsheet.py prep RESULT.tsv OUTDIR N JOBS.txt BINARY   typed graphs (Flat and Text version 2: the candidate's
                                                     character of its font, large on a 512 canvas), made into scripts

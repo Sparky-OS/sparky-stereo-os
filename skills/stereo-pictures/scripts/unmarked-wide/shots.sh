@@ -1,9 +1,9 @@
 #!/bin/sh
-# shots.sh RIG_IMAGE SETS EDITOR_FILE (host side): the screenshots of the flat set (row 1311), one fresh container of
+# shots.sh RIG_IMAGE SETS EDITOR_FILE (host side): the screenshots of the flat set, one fresh container of
 # RIG_IMAGE per shot, as the user, no network, --ulimit core=1, the render node for Stereo KWin, each bounded by timeout,
 # with the UTC start and end of each row in SETS/../shots-logs/rows-utc.txt. RIG_IMAGE has Stereo KWin, plasma-desktop,
 # plasma-integration, breeze-icon-theme, Dolphin, Kate, Konsole and the proof rig's scripts' Python modules (skill
-# stereo-proof-rig: its lessons for row 1311 say why each is needed). shot.sh, beside this script, takes each shot;
+# stereo-proof-rig: its lessons say why each is needed). shot.sh, beside this script, takes each shot;
 # EDITOR_FILE is the file Kate shows; SETS/flat is the folder Dolphin's "pictures" view shows (make it first). The pictures
 # land in SETS/shots as shot-KIND-WxH.png, unmarked. Look at every one before it enters the set: a black desktop or a
 # window without icons is a broken rig, not a case.

@@ -4,7 +4,7 @@
 #s{position:fixed;left:400px;top:100px;white-space:pre}</style></head>
 <body><canvas id="c" width="256" height="256"></canvas><div id="s">starting</div>
 <script>
-// Row 820's stand-in for a WebGPU page: every result is posted to the local server (127.0.0.1), one line each, and the
+// The stand-in for a WebGPU page: every result is posted to the local server (127.0.0.1), one line each, and the
 // page says what it found. A red triangle on a blue background is drawn to the canvas and read back; a compute pass
 // writes out[i] = i*i + 7 for 65536 values and adds every i into one atomic, whose sum is 2147450880.
 const s = document.getElementById("s");

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Row 682, continuation 7: what `state yuyv720` meets right after a program streamed (the page row's order): the camera node's
+# What `state yuyv720` meets right after a program streamed (the page row's order): the camera node's
 # state each half second after the program ends, the page's mode command and its answer, and the mode the camera holds.
 . /kit/uvc-gadget-guest/rows/common.sh
 echo "== set: $(tr '\n' ' ' </results/installed.txt)"

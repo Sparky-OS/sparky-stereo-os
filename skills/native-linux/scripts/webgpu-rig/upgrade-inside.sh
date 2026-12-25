@@ -1,5 +1,5 @@
 #!/bin/bash
-# The WebGPU rig (row 820): the upgrade proof, inside a throwaway container of the published-set image (as root, no network): four profiles made
+# The WebGPU rig: the upgrade proof, inside a throwaway container of the published-set image (as root, no network): four profiles made
 # on the published browser (the person set dom.webgpu.enabled true, or false, in about:config; false in user.js; nothing), the upgrade by apt from the published
 # tree to the stage (a local index of the staged packages, the same origin and pin as the edition's), then the profiles
 # read again on the new browser. /repo: the published tree; /stagerepo: the staged packages and their index; /out: results.

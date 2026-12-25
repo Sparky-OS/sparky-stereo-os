@@ -1,4 +1,4 @@
-# continuation 3: the same page with its resize handler removed (three-jump, continuation 2's page): captures 0.2, 1
+# The same page with its resize handler removed (three-jump): captures 0.2, 1
 # and 3 s after the jump (flat expected), the 3D Canvas menu's line while it is flat, then the page's own redraw
 browser file:///demo/pages/three-jump.html intl.locale.requested='"pt-BR"'
 wait 3

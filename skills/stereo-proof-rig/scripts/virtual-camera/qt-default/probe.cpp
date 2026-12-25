@@ -1,4 +1,4 @@
-// What a Qt program gets as "the default camera", by the three routes of ORDER 582:
+// What a Qt program gets as "the default camera", by the three routes:
 //   C++      QMediaDevices::defaultVideoInput()
 //   QCamera  a QCamera made without a device
 //   QML      MediaDevices.defaultVideoInput and a Camera without a cameraDevice

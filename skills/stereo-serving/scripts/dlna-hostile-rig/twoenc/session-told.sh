@@ -1,5 +1,5 @@
 #!/bin/bash
-# Row 888, continuation 9: a stream that ends on its own tells its program why. In the rig's session (session.sh, ROWSET=told)
+# A stream that ends on its own tells its program why. In the rig's session (session.sh, ROWSET=told)
 # the harness's encoded stream runs once per case, each with one fault made on purpose (fail-open.c), and what the program was
 # told is read from its own lines ("told: errorFound ..."). Cases:
 #   restart   libx264, another target bitrate set at 8 s, the encoder opened for it refused (restartEncoder)

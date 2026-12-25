@@ -3,7 +3,7 @@
 # Needs Zig 0.16 in ZIG (default: zig on the PATH). OPS: the folder of the operators' own files (NAME.zig and
 # common.zig; default: ops/ beside this script, or ../../ops where this script lies in the skill's tree).
 # OPTMODE: ReleaseSmall (default, about 85 KB) or ReleaseFast (about 217 KB, about a quarter faster; the same bytes
-# drawn). The same processor as ORDER 508's player (the first WebAssembly processor with SIMD, without the
+# drawn). The same processor as the player (the first WebAssembly processor with SIMD, without the
 # saturating float-to-integer conversions), so the operators draw the same bytes. A reactor (no entry, no imports):
 # the C library is linked only for its allocator.
 set -eu

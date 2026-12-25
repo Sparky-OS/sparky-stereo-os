@@ -1,5 +1,5 @@
 #!/bin/bash
-# Row 682, continuation 7: what the Camera page reads of a camera's users (its links in pw-dump) while a program streams, on a
+# What the Camera page reads of a camera's users (its links in pw-dump) while a program streams, on a
 # camera node made through PipeWire's adapter: the camera node's id, every link's output and input node, and the page's line.
 . /kit/uvc-gadget-guest/rows/common.sh
 echo "== set: $(tr '\n' ' ' </results/installed.txt)"

@@ -1,7 +1,7 @@
 #!/bin/bash
-# verdict-theme-2d.sh PUBRUNS FIXRUNS: the 2D look (ORDER 715). (1) sparkyos, the 2D theme, on the published set against the successor's, on every
+# verdict-theme-2d.sh PUBRUNS FIXRUNS: the 2D look. (1) sparkyos, the 2D theme, on the published set against the successor's, on every
 # capture of the batch (2D boots and every stereo layout: a theme that does not declare Stereo= gets its one picture on both
-# eyes): the electrons move between runs, so at most 2 % of the pixels may differ by more than 48, as in ORDER 639.
+# eyes): the electrons move between runs, so at most 2 % of the pixels may differ by more than 48.
 # (2) sparkyos-stereo of the successor on a 2D boot against sparkyos of the same set: the same picture. (3) the published
 # sparkyos-stereo on a 2D boot against sparkyos: the squeezed pair (red).
 set -uo pipefail

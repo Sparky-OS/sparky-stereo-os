@@ -81,7 +81,7 @@ struct dev {
     __u32 curfmt, curw, curh;
     int fps;
     unsigned reads;
-    // streaming (row 682): MMAP buffers, a timer at the frame interval for the poll, frames from the rig's pictures
+    // streaming: MMAP buffers, a timer at the frame interval for the poll, frames from the rig's pictures
     int timer; // a timerfd: stands for the device in epoll, readable once a frame is due
     int nbufs;
     void *mem[8];

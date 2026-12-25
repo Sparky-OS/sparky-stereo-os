@@ -1,4 +1,4 @@
-/* Row 862, fault B: an X11 window presented with explicit sync (DRI3 1.4 PresentPixmapSynced, timeline syncobjs),
+/* Fault B: an X11 window presented with explicit sync (DRI3 1.4 PresentPixmapSynced, timeline syncobjs),
  * then touched by another path, to find which commit of Xwayland carries a buffer with no acquire point.
  * Usage: x11-synced-present WIDTH HEIGHT FRAMES AFTER [stereo|child]
  *   stereo: the window is declared full side-by-side stereo, KDE declaration version 4 (one eye wide, pixmaps of both

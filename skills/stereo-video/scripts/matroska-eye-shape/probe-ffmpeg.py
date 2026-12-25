@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-"""FFmpeg's own reading of the ORDER 577 fixtures.
+"""FFmpeg's own reading of the fixtures.
 
 For each fixture: ffprobe's stream sample and display aspect ratios; the first frame decoded at its coded size, each
 eye cut out by the fixture's packing and its circle measured with the sample aspect ratio applied (what any program

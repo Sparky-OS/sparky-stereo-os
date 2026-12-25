@@ -1,5 +1,5 @@
 #!/bin/bash
-# Row 888: the person's session as uid 1000, grown from the Cast lane's tests/loopback/session.sh (row 81): a session bus,
+# The person's session as uid 1000, grown from the Cast proof's tests/loopback/session.sh: a session bus,
 # PipeWire and WirePlumber, a headless Stereo KWin with one screen, the Throw daemon, then the rows (scenario.py).
 # The daemon runs at /usr with KWin's own permission checks on, as an installed daemon has them (the page's rows turn the
 # protocol checks off for KWin's fake input, and say so). Every line the
@@ -10,7 +10,7 @@
 set -u
 OUT=${1:?out dir}
 export XDG_RUNTIME_DIR=$OUT/run HOME=$OUT/home LANG=C.UTF-8
-# ROWSET german (continuation 12): the person's language is German; KI18n reads LANGUAGE only beside a real UTF-8 locale
+# ROWSET german: the person's language is German; KI18n reads LANGUAGE only beside a real UTF-8 locale
 [ "${ROWSET:-all}" = german ] && export LANG=de_DE.UTF-8 LANGUAGE=de
 mkdir -p "$XDG_RUNTIME_DIR" "$HOME/.config"
 printf '[Daemon]\nAutolock=false\nLockOnResume=false\n' > "$HOME/.config/kscreenlockerrc"
@@ -19,8 +19,8 @@ if [ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ]; then
     exec dbus-run-session -- bash "$0" "$@"
 fi
 read -r MODE_ID CODEC_ID SPLIT_ID <<< "$(python3 -I /scripts/dlna-rig/fixture.py --uuid chosen-mode chosen-codec split-chosen)"
-# continuation 3: the codec chosen is written as the program names it (hevc), so the sentence names the codec;
-# continuation 4: a mode and a sound the set lists in two different entries (split-chosen)
+# The codec chosen is written as the program names it (hevc), so the sentence names the
+# codec: a mode and a sound the set lists in two different entries (split-chosen)
 printf '[Device][%s]\nMode=3840x2160@30\n\n[Device][%s]\nCodec=hevc\n\n[Device][%s]\nMode=1920x1080@30\nSound=ac3-5.1\n' \
     "$MODE_ID" "$CODEC_ID" "$SPLIT_ID" > "$HOME/.config/sparky-stereo-throwrc"
 export QT_MESSAGE_PATTERN='%{time yyyy-MM-ddThh:mm:ss.zzz}Z %{if-category}%{category}: %{endif}%{message}'
@@ -60,7 +60,7 @@ CHECKS=
 } > "$OUT/rig.txt"
 echo "${RIG_COMMIT:-}" > "$OUT/kwin.log"
 echo "${RIG_COMMIT:-}" > "$OUT/throwd.log"
-# continuation 4, the page (ROWSET page, nosearch): a larger screen for System Settings' page, KWin's screenshots without a
+# The page (ROWSET page, nosearch): a larger screen for System Settings' page, KWin's screenshots without a
 # prompt, its scripting log, and its fake input for the keyboard rows and the window's shortcut, which need KWin's protocol checks off: the
 # page's rows measure the page, the daemon's permissions are proved by the other row sets
 KWIN_SIZE=(--width 1280 --height 720)
@@ -89,18 +89,18 @@ if [ "${ROWSET:-all}" = overlap ]; then
 else
     GDBRUN_TRACE=()
 fi
-# row U1 (ROWSET unreadable): the daemon alone gets scripts/hide-registry.c, which hides KWin's output device registry from it
+# case U1 (ROWSET unreadable): the daemon alone gets scripts/hide-registry.c, which hides KWin's output device registry from it
 PRELOAD=
 if [ "$ROWSET" = recovery ]; then
     gcc -O2 -Wall -Werror -shared -fPIC /scripts/dlna-rig/dispatch-error.c -o "$OUT/dispatch-error.so" -ldl || exit 42
     PRELOAD=$OUT/dispatch-error.so
 fi
 [ "${ROWSET:-all}" = unreadable ] && PRELOAD=/build2/hide-registry.so
-# row F1 (ROWSET remakefail, continuation 3): one video encoder open fails while the marker exists (scripts/fail-open.c)
+# row F1 (ROWSET remakefail): one video encoder open fails while the marker exists (scripts/fail-open.c)
 [ "${ROWSET:-all}" = remakefail ] && PRELOAD=/build2/fail-open.so
-# row F6 (ROWSET rotatefail, continuation 8): the same, for the encoder rebuilt when the network screen turns
+# row F6 (ROWSET rotatefail): the same, for the encoder rebuilt when the network screen turns
 [ "${ROWSET:-all}" = rotatefail ] && PRELOAD=/build2/fail-open.so
-# rows E14 and E15 (ROWSET midencoder, continuation 10): the video filter of the running Throw fails once
+# rows E14 and E15 (ROWSET midencoder): the video filter of the running Throw fails once
 [ "${ROWSET:-all}" = midencoder ] && PRELOAD=/build2/fail-open.so
 # rows NL1 to NL3 (ROWSET newlogin): no H.264 encoder is found while the marker exists (scripts/fail-open.c); it is there before
 # the daemon starts, as on a computer without the encoder
@@ -111,7 +111,7 @@ if [ "${ROWSET:-all}" = newlogin ]; then
     touch "$HIDE_H264_MARKER"
 fi
 export FAIL_FILTER_MARKER="$OUT/ctl/fail-next-filter"
-# the page's row Q13 (ROWSET nosearch, continuation 4): GUPnP's context manager cannot be made (scripts/page/no-gupnp.c)
+# the page's row Q13 (ROWSET nosearch): GUPnP's context manager cannot be made (scripts/page/no-gupnp.c)
 [ "${ROWSET:-all}" = nosearch ] && PRELOAD=/build2/no-gupnp.so
 export FAIL_OPEN_MARKER="$OUT/ctl/fail-next-video-open"
 # GDB=1: the daemon under gdb, which prints every thread's stack if a signal stops it (the rig keeps --ulimit core=1, so
@@ -185,7 +185,7 @@ if [ -n "$RESTARTS" ] && [ -n "$OWNER" ]; then
     for i in $(seq 1 30); do kill -0 "$OWNER" 2>/dev/null || break; sleep .1; done
 elif [ -z "${GDB:-}" ] && kill -0 "$OWNER" 2> /dev/null; then
     # the daemon is stopped as its unit stops it, SIGTERM, and must end within 10 s: a process that holds an NVENC session
-    # at its exit had not ended after 20 s (NVIDIA's video library waits for it in its own exit handler; row 888, continuation 8)
+    # at its exit had not ended after 20 s (NVIDIA's video library waits for it in its own exit handler)
     # this shell's own child stays a zombie until it is waited for, so its state is read, not kill -0
     running() { [ -e "/proc/$OWNER" ] && [ "$(awk '{print $3}' "/proc/$OWNER/stat" 2> /dev/null)" != Z ]; }
     kill -TERM "$OWNER"

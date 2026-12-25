@@ -1,5 +1,5 @@
 #!/usr/bin/python3 -I
-# verdict-theme.py RUNS SET THEME [LIMITS...]: every check of ORDER 715 for one theme of one package set (the captures batch-theme.sh
+# verdict-theme.py RUNS SET THEME [LIMITS...]: every check for one theme of one package set (the captures batch-theme.sh
 # saved), each against a prediction written from the limits before the frames are read. Exit 0 only when every check passes.
 #   limits  D = popped 4, sunk 10 (the display's defaults)   L = 8, 20   Z = 0, 0 (flat)   R = 3.25, 8.13 (a laptop's line)
 #   levels  the swirl and its orbit lines stand at half the popped limit, the wordmark at the popped limit, the background at 0;

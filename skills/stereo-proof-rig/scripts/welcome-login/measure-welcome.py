@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # measure-welcome.py KIND CAPTURE WINDOWS.json [SOURCE.pns | PLAIN.png] > rows.json
-# Measures one capture of the Welcome window against the prediction written before the run (ORDER 63/720).
+# Measures one capture of the Welcome window against the prediction written before the run.
 # KIND page1: CAPTURE is a 3D output's capture (both eyes side by side, each 1920x1080); SOURCE is the first page's
 #   stereo picture. Prediction: inside the Welcome window the eyes differ only inside one box, the picture (the words
 #   and the button at the screen, 0 differing pixels outside it); in that box each eye is its own view of the source

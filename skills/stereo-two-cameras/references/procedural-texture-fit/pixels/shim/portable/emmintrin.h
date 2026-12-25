@@ -4,11 +4,10 @@
 // Built with -msimd128 Clang turns them into WebAssembly SIMD128 instructions; without it, into scalar code.
 // Both give the same integers, because every operation is integer arithmetic.
 //
-// First written for the edition's stereo texture module (ORDER 503; published in w3c-cg/pm-kr,
-// experiments/stereo-texture, by Daniel Campos Ramos with Claude Sonnet 5.5) and carried here unchanged below
-// this note, so that the editor's core and that module draw with the same stand-in. build.sh puts this folder
-// on the include path only where the processor has no SSE2 (WebAssembly); on x86 the compiler's own header
-// is used.
+// First written for the edition's stereo texture module (published in w3c-cg/pm-kr, experiments/stereo-texture, by
+// Daniel Campos Ramos with Claude Sonnet 5.5) and carried here unchanged below this note, so that the editor's
+// core and that module draw with the same stand-in. build.sh puts this folder on the include path only where the
+// processor has no SSE2 (WebAssembly); on x86 the compiler's own header is used.
 #ifndef STEREOTEX_EMMINTRIN_H
 #define STEREOTEX_EMMINTRIN_H
 #include <string.h>

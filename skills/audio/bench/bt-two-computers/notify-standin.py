@@ -5,7 +5,7 @@
 # POLICY is a JSON file read at every notification: {"answers": [{"match": "TEXT", "button": "LABEL", "after": SECONDS}]}.
 # The first answer whose TEXT is in the notification's title or body and whose button the notification has presses that
 # button, as a person's click does (ActionInvoked, then NotificationClosed); no such answer leaves the notification
-# unanswered, the way a request nobody looks at stays on the screen. Written for the row 990 rig (skill audio, bench/bt-two-computers).
+# unanswered, the way a request nobody looks at stays on the screen. Written for the rig (skill audio, bench/bt-two-computers).
 import json
 import sys
 import time

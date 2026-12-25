@@ -1,5 +1,5 @@
 #!/bin/bash
-# mkrig2.sh BASE TAG: the row 299 rig layer over BASE (mkrig.sh): AT-SPI for pressing DriveSync's buttons by name, a test
+# mkrig2.sh BASE TAG: the rig layer over BASE (mkrig.sh): AT-SPI for pressing DriveSync's buttons by name, a test
 # certificate authority trusted by the system store and the fake Google service's certificate for Google's four host
 # names, the stand-in browser as the default https handler, and the fake-input client.
 # Env: DOCKER_HOST, REPO (published tree), HTTPS_ONLY_APT, RIGDIR (this folder), FAKEINPUT_SRC (the proof rig's scripts folder), CONTAINER_IDS.

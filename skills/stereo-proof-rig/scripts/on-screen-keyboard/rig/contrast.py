@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-"""contrast.py PICTURE X,Y,W,H [--scale S] [--control]: the contrast of the sentence on the keyboard's bar (row 71, step 4).
+"""contrast.py PICTURE X,Y,W,H [--scale S] [--control]: the contrast of the sentence on the keyboard's bar.
 
 The bar is the keyboard's top strip (55 logical pixels from its top edge, from 68 px in, where the told sentence starts
 after the input method button). Its background is the strip's median colour; glyph pixels are those more than 40 apart
 from it in any channel, and the glyph colour is the median of the farthest seventh of them (the cores of the strokes, not
 their antialiased edges). The ratio is WCAG 2.x's: (L1 + 0.05) / (L2 + 0.05) with relative luminance from linearised sRGB.
---control: draws text in (190,3,3) on (38,36,35) (milestone 1's colours, 2.36:1 by the formula) and in white on the same,
-measures both and exits 1 when the measure is off by more than 0.15.
+--control: draws text in (190,3,3) on (38,36,35) (the keyboard's published colours, 2.36:1 by the formula) and in white on the
+same, measures both and exits 1 when the measure is off by more than 0.15.
 Prints JSON: background, glyph colour, glyph pixel count, ratio, and whether it reaches 4.5:1.
 """
 import json, sys

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# ORDER 174. Sets one bit of the RBSP of every VPS NAL unit of an Annex B HEVC stream (the bit counted
+# Sets one bit of the RBSP of every VPS NAL unit of an Annex B HEVC stream (the bit counted
 # from the first bit after the two byte NAL unit header, emulation prevention bytes removed) and writes
 # the stream again with the bytes escaped.
 #

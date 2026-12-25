@@ -2,7 +2,7 @@
 //! procedure. Its weight is a tent over the tile: 1 at the tile's centre, falling linearly to 0 at the centres of
 //! the tiles around it, so neighbouring tints add up to a smooth field and no border shows. It changes brightness
 //! and saturation only (every channel scaled alike; every channel moved toward or away from their mean), so the
-//! hue stays the whole picture's (milestone 2's purple and green tiles came from colours retuned channel by
+//! hue stays the whole picture's (stage m2's purple and green tiles came from colours retuned channel by
 //! channel). The values are measured on the tile, never searched. The picture repeats, so the tent does too.
 const c = @import("common.zig");
 

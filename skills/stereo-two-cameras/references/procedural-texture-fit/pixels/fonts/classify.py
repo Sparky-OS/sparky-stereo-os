@@ -4,8 +4,8 @@
 For every face of the index (p2p fontindex) the licence class is read from the font's own name table (licence
 description, name ID 13) and from its source's record (Google Fonts: the licence folder and the family's METADATA.pb;
 Debian: the package's machine-readable copyright, as fetch_debian.py recorded it). The machine's own fonts are
-candidates whatever their licence (Daniel, 2026-11-11: the person's installed fonts, the core fonts included, are read
-and credited, never copied). Of the collection only the classes on the brief's list are candidates. A family, style and version
+candidates whatever their licence (the person's installed fonts, the core fonts included, are read and credited, never
+copied). Of the collection only the classes on the accepted list are candidates. A family, style and version
 already given by an earlier source (machine, then Google Fonts, then Debian) is listed and left out of the candidates.
 
 Writes OUTDIR/index-classified.tsv (every face, with class, class_from, use, why), OUTDIR/candidates.tsv (the faces

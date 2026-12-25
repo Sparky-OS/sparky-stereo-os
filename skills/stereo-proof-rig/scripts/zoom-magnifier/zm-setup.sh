@@ -1,6 +1,6 @@
 #!/bin/bash
 # SPDX-License-Identifier: GPL-2.0-or-later
-# USER_SETUP for login.sh (row 824): the person's own settings for one effect, written before the first login, as the
+# USER_SETUP for login.sh: the person's own settings for one effect, written before the first login, as the
 # Accessibility page writes them. EFFECT zoom or magnifier is enabled; each zoom step doubles; MAG_DEPTH, when set, is the
 # Magnifier's [Effect-magnifier] Depth (percent of the popped limit).
 set -eu

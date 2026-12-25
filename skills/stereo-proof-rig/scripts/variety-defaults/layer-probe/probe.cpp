@@ -1,6 +1,6 @@
 // probe.cpp FILE...: what the stereo layer decides for each picture (Stereo::Picture::load, the call StereoPicture makes),
 // on a stereo output and on a flat one: pair or flat, the packing, the anaglyph colour pair, and what decided it
-// (Picture::Source: None, FileMark, User, Format, Detection, Shape). Rows 677/676, continuation 4, step 2.
+// (Picture::Source: None, FileMark, User, Format, Detection, Shape).
 #include <picture.h>
 
 #include <QCoreApplication>

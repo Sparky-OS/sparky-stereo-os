@@ -78,11 +78,11 @@ pub fn seconds() f64 {
 // ---------------------------------------------------------------- operators
 
 const NW = 28; // werkkzeug3 stores at most 14 words; the modern Ramp 18, Tiles version 2 24
-const MAXIN = 16; // a Grid of 4 by 4 procedures (milestone 2e); werkkzeug3 takes at most 8
+const MAXIN = 16; // a Grid of 4 by 4 procedures (stage m2e); werkkzeug3 takes at most 8
 pub const MAXN = 220;
 
 const OpInfo = struct { name: [:0]const u8, kinds: []const u8, nin: u8 };
-// i = whole number, f = decimal, c = colour: the packing of werkkzeug3's operator table (lane 473x's wzlang.py)
+// i = whole number, f = decimal, c = colour: the packing of werkkzeug3's operator table (wzlang.py)
 const werk_ops = [_]OpInfo{
     .{ .name = "Flat", .kinds = "iic", .nin = 0 },
     .{ .name = "Perlin", .kinds = "iiiififffcc", .nin = 0 },
@@ -116,7 +116,7 @@ const werk_ops = [_]OpInfo{
     // letters (whole pixels, then parts of the picture), line height; and two strings: the text and the font's name
     .{ .name = "Text", .kinds = "ffffciiff", .nin = 1 },
 };
-/// milestone 2b: the modern operators follow werkkzeug3's (ops/*.zig, each with its table; modern.zig lists them)
+/// stage m2b: the modern operators follow werkkzeug3's (ops/*.zig, each with its table; modern.zig lists them)
 pub const OP_MODERN = werk_ops.len;
 pub const ops = blk: {
     var a: [werk_ops.len + modern.count]OpInfo = undefined;
@@ -178,7 +178,7 @@ pub const Node = struct {
     is_base: bool = false, // the top of the surface layer, marked while the cleaning moves operators
     keep: bool = false, // built from a reading: the cleaning by the inner measure does not remove it
     grey: bool = false, // its colours are tuned as greys: a light or an added noise changes shade, not hue
-    hue: bool = false, // milestone 2b: its colours are retuned by brightness and saturation only, so a tile keeps the whole picture's hue
+    hue: bool = false, // stage m2b: its colours are retuned by brightness and saturation only, so a tile keeps the whole picture's hue
     s: [3]u16 = .{ 0, 0, 0 }, // Text: its text and its font's name, as places in the string pool (0 is the empty string); version 2 adds the axis values
 };
 
@@ -1117,7 +1117,7 @@ fn tune(g: *Graph, t: *Target, first: usize, last: usize, budget_in: i64, deep: 
                     'c' => {
                         const step: i32 = @intFromFloat(@max(2.0, 48.0 * scale));
                         if (g.nodes[i].hue) {
-                            // milestone 2b: brightness (every channel scaled alike) and saturation (every channel moved
+                            // stage m2b: brightness (every channel scaled alike) and saturation (every channel moved
                             // toward or away from their mean); the ratios between the channels' departures stay, so
                             // the hue stays the whole picture's and a grey stays grey
                             const fs = [_]f32{ 1, -1 };
@@ -1304,7 +1304,7 @@ fn randomMove(g: *Graph) Move {
 
 // ---------------------------------------------------------------- reading the picture before any search
 //
-// The reverse of the artist's order (lane 473x read the idioms from .kkrieger's graphs): the artist
+// The reverse of the artist's order (the idioms are read from .kkrieger's graphs): the artist
 // drew a noise, mapped it to two colours, drew one shape and repeated it, lit a relief. Backwards:
 // the two colours and the grey picture between them, the repeat and the one shape under it, the noise's
 // octaves from the strength of detail per scale. Hu, He, Deschaintre, Dorsey and Rushmeier (2022) take a
@@ -1355,7 +1355,7 @@ pub const Reading = struct {
     jmul: u32 = 0xff404040, // the joints' own colour over the shapes' own colour, measured in the joints
     jw: [2]f32 = .{ 0.02, 0.02 }, // the joints' width across and down, as shares of the cell
     fig: Figure = .{}, // a figure on a ground, and its pieces read as glyphs (the reading behind Text)
-    // milestone 2: the mean cell along the colour axis (its first pixel lies at the picture's first), and a tile's
+    // The mean cell along the colour axis (its first pixel lies at the picture's first), and a tile's
     // view of the whole picture's repeat
     cell: []f32 = &.{},
     cw: usize = 0,
@@ -2358,7 +2358,7 @@ const NFONT = 3;
 const font_names = [NFONT][:0]const u8{ "", "times new roman", "verdana" };
 const Templ = struct { font: u16, ch: u32, m: [GS * GS]bool, aspect: f32, inkh: f32, top: f32, adv: f32, lsb: f32, plain: bool, parts: u8, rich: bool };
 var templs: std.ArrayList(Templ) = .empty;
-/// The candidate fonts of the figure being read. Without a glyph index (milestone 1d's reading) they are the
+/// The candidate fonts of the figure being read. Without a glyph index (stage m1d's reading) they are the
 /// three names .kkrieger holds, drawn by werkkzeug3's own Text; with one (WZ_GLYPHINDEX), the fonts of the whole
 /// index whose glyphs lie closest over the figure's pieces, chosen per figure.
 const MAXCF = 40;
@@ -2569,7 +2569,7 @@ fn iou(a: *const [GS * GS]bool, b: *const [GS * GS]bool) f32 {
 // The glyph index (p2p glyphindex) holds, for every font of the font index and every character its cmap maps, the
 // glyph's ink stretched to its own box as 16 by 16 bits, and the ink's proportions. A piece of ink is laid over all
 // of them first at that coarse size (the bits that differ), the fonts whose glyphs lie closest over the figure's
-// pieces become its candidates, and each candidate is then read exactly as milestone 1d read its three fonts:
+// pieces become its candidates, and each candidate is then read exactly as stage m1d read its three fonts:
 // its glyphs drawn from the font at 24 by 24 and laid over the pieces, on lines, by the font's own advances.
 
 extern "c" fn getenv(name: [*:0]const u8) ?[*:0]const u8;
@@ -2594,7 +2594,7 @@ fn giLoad() bool {
     if (gi_tried) return gi.len > 0;
     gi_tried = true;
     const p = getenv("WZ_GLYPHINDEX") orelse return false;
-    if (p[0] == 0) return false; // set and empty: no glyph index, the reading of milestone 1d
+    if (p[0] == 0) return false; // set and empty: no glyph index, the reading of stage m1d
     const ip = getenv("WZ_FONTINDEX") orelse die("WZ_GLYPHINDEX is set and WZ_FONTINDEX is not: the glyph index's fonts are named by the font index", .{});
     const data = readFile(p);
     if (data.len % @sizeOf(GIEnt) != 0) die("the glyph index {s} is not a whole number of entries", .{std.mem.span(p)});
@@ -4537,7 +4537,7 @@ fn appendOutline(g: *Graph, r: *const Reading, colour: usize, opt: Options) Outl
     return .{ .first = first, .sub = subi, .hscb = hsi, .root = root };
 }
 
-// ---------------------------------------------------------------- milestone 2: tiles, and glyphs as seeds
+// ---------------------------------------------------------------- Tiles, and glyphs as seeds
 //
 // A tile is fitted from its own pixels. The whole picture's repeat (its cell, where the cell starts, its shapes, and a
 // seed: a glyph that lies over the cell's motif) is read once on the whole picture and drawn in every tile at its own
@@ -4758,7 +4758,7 @@ fn appendCellShapes(g: *Graph, ax_in: Axis, ay_in: Axis, items: []const CellItem
     return g.n - 1;
 }
 
-/// The repeated shape of a tile, its joints by the outline trick (milestone 1c), with the whole picture's repeat
+/// The repeated shape of a tile, its joints by the outline trick (stage m1c), with the whole picture's repeat
 /// drawn at the tile's place.
 fn appendOutlineWin(g: *Graph, r: *const Reading, colour: usize, opt: Options, side: f32) Outline {
     const first = g.n;
@@ -5593,7 +5593,7 @@ fn fit(target_path: [*:0]const u8, prior_path: [*:0]const u8, prefix: []const u8
             x.lock = x.op == OP_GLOWRECT or x.op == OP_TRANSFORM or x.op == OP_TRANSFORMMUL or x.op == OP_TEXT or x.op == OP_TWIRL;
             // the kind of surface stays the whole picture's: the whole-number values (a noise's frequency and octaves,
             // modes, passes) are kept, so neighbouring tiles do not turn into other surfaces; a noise's seed may change,
-            // or every tile would repeat the same field (Daniel's 473x note: "only seeds and a few values change")
+            // or every tile would repeat the same field (only seeds and a few values change)
             if (!opt.from_free) {
                 for (ops[x.op].kinds, 0..) |kd, wi| {
                     if (kd == 'i' and !(x.op == OP_PERLIN and wi == 5)) x.lockw |= @as(u32, 1) << @intCast(wi);
@@ -5971,15 +5971,15 @@ const Options = struct {
     blur: f32 = 0.002, // the Blur over patches (the operator's own radius value; 0.006 already smears a patch away)
     stretch: f32 = 0, // the grain's stretch (2, 4, 8 or 16); 0 lets the inner measure pick
     jointw: f32 = 1.0, // the joints' width against the width read from the picture
-    whole: ?[*:0]const u8 = null, // milestone 2: the whole picture (at the tile's size), whose repeat the tile draws
+    whole: ?[*:0]const u8 = null, // The whole picture (at the tile's size), whose repeat the tile draws
     win: Win = .{}, // where the tile lies in the whole picture
     seedfile: ?[*:0]const u8 = null, // the seed `p2p seed` found on the whole picture
     from: ?[*:0]const u8 = null, // a procedure found on the whole picture: the tile keeps its operators and retunes their values
     from_free: bool = false, // with from: the whole-number values are retuned too (the first try; the tiles drift apart)
-    fix: bool = true, // milestone 2b: with from and window, the three faults of milestone 2 fixed (fix=0 gives milestone 2's tiles)
+    fix: bool = true, // stage m2b: with from and window, the three faults of stage m2 fixed (fix=0 gives stage m2's tiles)
 };
 
-/// Milestone 2b, the three faults of milestone 2's tiles (the whole picture's procedure retuned on a tile):
+/// Stage m2b, the three faults of stage m2's tiles (the whole picture's procedure retuned on a tile):
 ///  1. a noise's frequency follows the window: werkkzeug's Perlin draws 2^freq cells across whatever it is drawn on,
 ///     so on a tile a quarter of the picture wide the same words draw the whole picture's octaves four times finer;
 ///     the tile takes freq + log2(side), and octaves coarser than one cell across the tile are dropped (said);
@@ -6087,7 +6087,7 @@ pub fn quadPart(g: *const Graph, q: usize) Graph {
     return sub;
 }
 
-/// Four procedures per picture (milestone 2d): the Quad's four inputs, each drawn on its own canvas (input q at the
+/// Four procedures per picture (stage m2d): the Quad's four inputs, each drawn on its own canvas (input q at the
 /// place 2x - column, 2y - row of the window's place x, y), every canvas of one side and margin so the Quad reads
 /// pixel k of each under its own pixel k; then the Quad lays them together with its seam.
 fn drawQuad(g: *const Graph, side: usize, win: Win, maxoct: u32) ?*anyopaque {
@@ -6174,7 +6174,7 @@ fn marginFor(sub: *const Graph, pxs: f32) usize {
     return if (any) @as(usize, @intFromFloat(@ceil(reach / pxs))) + 2 else 0;
 }
 
-/// More procedures per picture (milestone 2e): a Grid's cols * rows inputs, input q (row q / cols, column q % cols)
+/// More procedures per picture (stage m2e): a Grid's cols * rows inputs, input q (row q / cols, column q % cols)
 /// drawn on its own canvas at the places s (x - col / cols), s (y - row / rows), s the smaller of cols and rows, every
 /// canvas of one side and margin; then the Grid lays them together with its seam (Quad's rule for any count).
 fn drawGrid(g: *const Graph, side: usize, win: Win, maxoct: u32) ?*anyopaque {
@@ -6240,7 +6240,7 @@ fn drawGrid(g: *const Graph, side: usize, win: Win, maxoct: u32) ?*anyopaque {
     return out;
 }
 
-/// Results laid over each other (milestone 2e): a Stack's inputs, each a whole procedure (a Quad or a Grid among
+/// Results laid over each other (stage m2e): a Stack's inputs, each a whole procedure (a Quad or a Grid among
 /// them), drawn over the same window, their inner pixels copied to canvases without a margin; then the Stack lays
 /// them, the bottom one first. The Stack's own canvas has no margin.
 fn drawStack(g: *const Graph, side: usize, win: Win, maxoct: u32) ?*anyopaque {
@@ -6324,7 +6324,7 @@ fn sameNode(a: *const Node, b: *const Node) bool {
 }
 
 /// copy a procedure's nodes into g after its own; the root's new place. A node equal to one already in g (the same
-/// operator, words and inputs: two layers built on one structure share it) is stored once (milestone 2e).
+/// operator, words and inputs: two layers built on one structure share it) is stored once (stage m2e).
 fn appendGraph(g: *Graph, sub: *const Graph, what: []const u8) usize {
     var map: [MAXN]u8 = undefined;
     for (sub.nodes[0..sub.n], 0..) |nd0, i| {
@@ -6479,7 +6479,7 @@ pub fn cropRgba(bm: ?*anyopaque, rgba: []u8) void {
     }
 }
 
-/// the material's height (alpha), 16 bits per pixel as a PGM (the 15-bit value times two): the relief milestone 3's
+/// the material's height (alpha), 16 bits per pixel as a PGM (the 15-bit value times two): the relief stage m3's
 /// stereo reads, at the drawing's own size
 fn writeHeight(path: []const u8, bm: ?*anyopaque) void {
     const cv = modern.c.cv;
@@ -6508,7 +6508,8 @@ fn argStr(argv: [*]const [*:0]const u8, i: usize) []const u8 {
 }
 
 // The entry: the C library's start calls main natively; for WebAssembly, p2p_wasm.zig is the root and gives the same
-// function the name WASI's start (wasi-libc's crt1-command) calls, __main_argc_argv (lane 514's finding).
+// function the name WASI's start (wasi-libc's crt1-command) calls, __main_argc_argv (found while building Stereo
+// Werkkzeug).
 pub export fn main(argc: c_int, argv: [*]const [*:0]const u8) c_int {
     return mainC(argc, argv);
 }
@@ -6536,8 +6537,8 @@ pub fn mainC(argc: c_int, argv: [*]const [*:0]const u8) callconv(.c) c_int {
         return gi_build(argv[2], k, m);
     }
     if (n >= 4 and std.mem.eql(u8, argStr(argv, 1), "mfit")) {
-        // p2p mfit WHOLE.ppm OUT-PREFIX [full=FULL.ppm] [tile=512] [close=0] [off=grain,...]   (milestone 2b: the modern operators,
-        // the whole first; milestone 2c: the close-up layers, read on the full-size picture)
+        // p2p mfit WHOLE.ppm OUT-PREFIX [full=FULL.ppm] [tile=512] [close=0] [off=grain,...]   (stage m2b: the modern operators,
+        // the whole first; stage m2c: the close-up layers, read on the full-size picture)
         var mo = mfit.MOpt{};
         for (4..n) |i| {
             const a = argStr(argv, i);
@@ -6578,7 +6579,7 @@ pub fn mainC(argc: c_int, argv: [*]const [*:0]const u8) callconv(.c) c_int {
             } else if (std.mem.eql(u8, a, "struct=none")) {
                 mo.struct_none = true;
             } else if (std.mem.startsWith(u8, a, "struct=")) {
-                // struct=WHOLE.script,COLS,ROWS,COL,ROW: the tile's structure is the whole picture's (milestone 2e)
+                // struct=WHOLE.script,COLS,ROWS,COL,ROW: the tile's structure is the whole picture's (stage m2e)
                 var it = std.mem.tokenizeScalar(u8, a[7..], ',');
                 const path = it.next() orelse die("struct=WHOLE.script,COLS,ROWS,COL,ROW", .{});
                 mo.struct_cols = std.fmt.parseInt(usize, it.next() orelse die("struct=WHOLE.script,COLS,ROWS,COL,ROW", .{}), 10) catch die("bad {s}", .{a});
@@ -6604,7 +6605,7 @@ pub fn mainC(argc: c_int, argv: [*]const [*:0]const u8) callconv(.c) c_int {
         return 0;
     }
     if (n >= 7 and std.mem.eql(u8, argStr(argv, 1), "quad")) {
-        // p2p quad OUT.script TL.script TR.script BL.script BR.script [seam=cut|mix|keep] [band=B]   (milestone 2d: four
+        // p2p quad OUT.script TL.script TR.script BL.script BR.script [seam=cut|mix|keep] [band=B]   (stage m2d: four
         // procedures, each fitted to one quarter of the picture as a picture of its own, laid together by a Quad)
         var seam: u32 = 3;
         var band: f32 = 0.03;
@@ -6627,7 +6628,7 @@ pub fn mainC(argc: c_int, argv: [*]const [*:0]const u8) callconv(.c) c_int {
         return 0;
     }
     if (n >= 6 and std.mem.eql(u8, argStr(argv, 1), "grid")) {
-        // p2p grid OUT.script COLS ROWS TILE.script... [seam=cut|mix|keep|smooth] [band=B]   (milestone 2e: cols by rows
+        // p2p grid OUT.script COLS ROWS TILE.script... [seam=cut|mix|keep|smooth] [band=B]   (stage m2e: cols by rows
         // procedures, each fitted to one tile of the picture, row by row from the top left)
         const cols = std.fmt.parseInt(usize, argStr(argv, 3), 10) catch die("grid: COLS is a whole number", .{});
         const rows = std.fmt.parseInt(usize, argStr(argv, 4), 10) catch die("grid: ROWS is a whole number", .{});
@@ -6662,7 +6663,7 @@ pub fn mainC(argc: c_int, argv: [*]const [*:0]const u8) callconv(.c) c_int {
     }
     if (n >= 5 and std.mem.eql(u8, argStr(argv, 1), "stack")) {
         // p2p stack OUT.script BOTTOM.script [mask=alpha|height|dark|light amount=A lo=L hi=H] LAYER.script ...
-        // (milestone 2e: whole procedures laid over each other; the options before a layer's script are that layer's)
+        // (stage m2e: whole procedures laid over each other; the options before a layer's script are that layer's)
         var paths: [4][*:0]const u8 = undefined;
         var lay: [4]StackLayer = [_]StackLayer{.{}} ** 4;
         var cur = StackLayer{};

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Diagnosis for the stream-off row (row 682, continuation 8): the person's PipeWire restarted with the node's, the adapter's,
+# Diagnosis for the stream-off row: the person's PipeWire restarted with the node's, the adapter's,
 # the converter's and the V4L2 source's debug log; one program with no caps streams 30 buffers in the camera state never and
 # ends; the daemon's log from its start to 8 s after its end is kept as /results/streamofflog.txt, with the feeder's lines.
 . /kit/uvc-gadget-guest/rows/common.sh

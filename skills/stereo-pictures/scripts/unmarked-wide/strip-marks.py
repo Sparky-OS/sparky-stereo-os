@@ -1,6 +1,6 @@
 #!/usr/bin/python3 -I
 # strip-marks.py OUTDIR FILE...: copies of marked stereo pictures with their marks taken out, for the set of real pairs that
-# must stay pairs (row 1311). A PNG loses its sTER chunk (PNG Extensions 1.4.0, section 3.6) and is named .png; a JPEG loses
+# must stay pairs. A PNG loses its sTER chunk (PNG Extensions 1.4.0, section 3.6) and is named .png; a JPEG loses
 # its _JPSJPS_ APP3 block and is named .jpg, because the .pns and .jps names are marks too (shared-mime-info's globs).
 # Every other byte is kept. Each copy is checked afterwards: no sTER, no _JPSJPS_, and the same pixels as the source
 # (Pillow decodes both). Prints one line per file and a last line with the count.

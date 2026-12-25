@@ -1,7 +1,7 @@
 #!/bin/sh
 # Inside the rig, under dbus-run-session: case.sh OUT NAME STEPFILE FIXTURE PROGRAM...
 # One fresh Stereo KWin (virtual output, its 3D twin modes listed: TD=1, the default) per case; the fixture is copied
-# from /fx into /work and the program opens it there. Environment (row 747; nothing of it set, a case runs as before):
+# from /fx into /work and the program opens it there. Environment (nothing of it set, a case runs as before):
 #   SEED="LAYOUT ORDER [VIEWS]"  a person's choice kept for the fixture before the program starts (/halfsize/seed.py)
 #   WLREC=1                      the program runs with the proof rig's wlrec.so (/rigbin): every buffer it commits on a
 #                                surface declared full side by side, with its viewport destination (OUT/NAME.wlrec)
@@ -18,7 +18,7 @@
 #   (at the end) the program's exit status is printed and decides the case with the steps: 0 or 143, anything else is rc 6
 #   restart       the program ended and started again on the current file (a new process, the same home)
 #   rename NAME   the next restart, state and the end take NAME (the program's own steps renamed the fixture before)
-# First written for the guides of ORDER 38, extended for ORDER 746 (the file state and the fixture copy) and row 747 (the
+# First written for the guides, extended (the file state and the fixture copy) and later (the
 # choice kept before the start, the buffers handed over, a refused declaration, the shape, restarts and renames).
 set -u
 out=$1; name=$2; steps=$3; fixture=$4; shift 4
@@ -31,7 +31,7 @@ cp "/fx/$fixture" "$work/$fixture"
 file=$work/$fixture
 [ -z "${SEED:-}" ] || python3 /halfsize/seed.py "$file" $SEED > "$out/$name.seed.txt" 2>&1
 # The services the bus starts by itself (kded6, kactivitymanagerd, ksecretd, the portal, a file manager asked over D-Bus)
-# get the bus's environment, not this script's: without the session's display every one of them aborts (row 1316).
+# get the bus's environment, not this script's: without the session's display every one of them aborts.
 dbus-update-activation-environment WAYLAND_DISPLAY=sub QT_QPA_PLATFORM=wayland "XDG_RUNTIME_DIR=$XDG_RUNTIME_DIR" "XDG_STATE_HOME=$XDG_STATE_HOME" "XDG_CACHE_HOME=$XDG_CACHE_HOME"
 kwin_wayland --virtual --socket=sub --width ${W:-1280} --height ${H:-800} >"$out/$name.kwin.log" 2>&1 &
 kp=$!

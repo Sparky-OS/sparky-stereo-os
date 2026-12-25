@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""analyse-flat.py ROWS PICS: continuation 5's rows (rows-flat.sh) read again on the host. For each row: the desktop's
+"""analyse-flat.py ROWS PICS: the rows of rows-flat.sh read again on the host. For each row: the desktop's
 type and settings (settings*.txt), Variety's word where it applies (flat-save.txt), and each capture measured per eye
 against what it could show of the row's picture: "whole" (the picture as one), "left half" and "right half" (its halves,
 the views if it were a side-by-side pair), each filled to the eye as Plasma fills a wallpaper by default (scaled to

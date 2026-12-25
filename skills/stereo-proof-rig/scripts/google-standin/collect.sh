@@ -1,5 +1,5 @@
 #!/bin/bash
-# collect.sh CASE_DIR EVIDENCE_DIR [SHOT...]: a case's small evidence into the lane folder.
+# collect.sh CASE_DIR EVIDENCE_DIR [SHOT...]: a case's small evidence into the evidence folder.
 set -u
 C=$1; E=$2; shift 2; mkdir -p "$E"
 for f in marks.txt secrets-after-signin.txt secrets-after-refresh.txt issued-after-signin.json issued-after-refresh.json tray-after-sync.txt tray-conflict.txt tray-quota.txt tray-metered.txt tray-menu.txt tray-red.txt user-places.xbel browser.log; do

@@ -1,5 +1,5 @@
 #!/usr/bin/python3 -I
-"""Row 888, continuation 2: which eye's picture a stream's frame 0 holds. The rig's client (eyes-client) paints the left
+"""Which eye's picture a stream's frame 0 holds. The rig's client (eyes-client) paints the left
 eye flat red and the right eye flat blue; FFmpeg decodes the stream's last picture, scaled down to 64x36, and this reads
 the mean colour of each half: left and right for side by side, top and bottom for top and bottom, the whole picture for 2D.
 FFmpeg only decodes here; the mark is read by readback.py's own parser.

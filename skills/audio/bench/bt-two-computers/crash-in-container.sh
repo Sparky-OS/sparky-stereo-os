@@ -1,8 +1,8 @@
 #!/bin/bash
 # crash-in-container.sh: runs inside the crash rig container as uid 1000 (crash.sh starts it). kdeconnectd on a private
 # session bus, under gdb: gdb stops it at a signal, prints the backtrace of every thread and writes the core to /work,
-# then ends it, so the kernel never dumps a core (nothing reaches the host's crash handler). The calls are the ones the
-# main session made on the real machine: linkProviders, then setLinkProviderState NAME false, then linkProviders again.
+# then ends it, so the kernel never dumps a core (nothing reaches the host's crash handler). The calls are the ones that
+# crashed it on a real machine: linkProviders, then setLinkProviderState NAME false, then linkProviders again.
 # NAME comes from CALL_NAME (default Bluetooth, the display name); /work receives gdb.txt, calls.txt and the core.
 set -uo pipefail
 export HOME=/work/home QT_QPA_PLATFORM=offscreen XDG_RUNTIME_DIR=/work/run LANG=C.UTF-8

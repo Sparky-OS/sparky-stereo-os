@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
-// output-frame OUT.ppm [SKIP] (row 1309, from row 635's flat-output-frame.c): one frame of KWin's own screencast of the
+// output-frame OUT.ppm [SKIP] (from flat-output-frame.c): one frame of KWin's own screencast of the
 // output named by OUTPUT_NAME (default: the first output), the picture the
 // output composes (a 2D output: one view), read through PipeWire into memory buffers and written as a binary PPM.
 // Prints one JSON line: the stream's node, the negotiated format and size, the frames seen.
-// Burst mode (row 1309, continuation 2): FRAMES=N writes N consecutive frames as OUT-000.ppm ... (OUT without .ppm),
+// Burst mode: FRAMES=N writes N consecutive frames as OUT-000.ppm ... (OUT without .ppm),
 // each cropped to CROP=x,y,w,h of the stream's picture (default: whole), kept in memory until the last one so no frame
 // is lost to file writing; START_FILE=F waits for F to exist before keeping frames (the action's moment), and each
 // frame's arrival time in microseconds of CLOCK_MONOTONIC goes into the JSON line. BURST_MS (default 6000): the burst ends

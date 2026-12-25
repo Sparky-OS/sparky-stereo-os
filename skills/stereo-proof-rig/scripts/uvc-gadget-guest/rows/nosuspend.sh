@@ -1,9 +1,9 @@
 #!/bin/bash
-# Probe (row 682, continuation 12): the control of the effect step's crash. The Camera page 0.1.8's hook makes a camera through
+# Probe: the control of the effect step's crash. The Camera page 0.1.8's hook makes a camera through
 # the video adapter with node.suspend-on-idle = true unless a rule says otherwise ("A rule's own value is kept"); this rule
 # says false, for the rows after it in the same boot, so the camera node is not suspended when its last client pauses, and
 # a frame held downstream at that moment keeps its buffer (rows/memptrhold.sh). A measurement, never a setting the edition
-# ships: the camera's stop with its last program is that suspend (continuation 10).
+# ships: the camera's stop with its last program is that suspend.
 . /kit/uvc-gadget-guest/rows/common.sh
 C=/home/person/.config/wireplumber/wireplumber.conf.d
 P mkdir -p $C

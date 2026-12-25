@@ -1,5 +1,5 @@
 #!/bin/bash
-# Row 682, continuation 7: WirePlumber's component loader traced (WIREPLUMBER_DEBUG wp-internal-comp-loader at trace level):
+# WirePlumber's component loader traced (WIREPLUMBER_DEBUG wp-internal-comp-loader at trace level):
 # how it orders the components, with the Camera page's fragment installed, for a "circular before/after dependencies" stop.
 . /kit/uvc-gadget-guest/rows/common.sh
 echo "== set: $(tr '\n' ' ' </results/installed.txt)"

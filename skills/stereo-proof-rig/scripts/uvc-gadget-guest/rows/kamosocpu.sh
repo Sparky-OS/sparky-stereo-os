@@ -1,5 +1,5 @@
 #!/bin/bash
-# Row 682, continuation 11: where the processor goes while Kamoso runs its rows (kamosocap) in one camera state
+# Where the processor goes while Kamoso runs its rows (kamosocap) in one camera state
 # (KAMOSO_STATES, default never: MJPG 2592x1944 at 15): every second, each thread of Kamoso and of the PipeWire daemon with
 # the processor time it used in that second (utime and stime from /proc/PID/task/TID/stat), into kamosocpu-STATE.tsv; at the
 # end the threads that used the most, per phase of the row (from Kamoso's own log lines). For a guest of one processor

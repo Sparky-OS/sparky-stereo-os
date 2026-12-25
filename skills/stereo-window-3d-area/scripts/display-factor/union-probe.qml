@@ -1,4 +1,4 @@
-// Row 753 probe: a window in the Union style with a menu and a tooltip drawn inside it (Union places them, the
+// Probe: a window in the Union style with a menu and a tooltip drawn inside it (Union places them, the
 // desktop range: Breeze's depth.css says "menu, popup, tooltip, dialog { depth: popped; }") and a tooltip that is a
 // surface of its own (Stereo KWin places it at the popped limit of the screen). Prints the rectangles of each, in the
 // window's coordinates, as one JSON line on standard output once they are shown.

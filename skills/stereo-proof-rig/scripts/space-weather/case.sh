@@ -1,6 +1,6 @@
 #!/bin/bash
 # SPDX-License-Identifier: MIT
-# case.sh IMAGE OUTDIR [VAR=VALUE ...]: one fresh Plasma login for the space weather rows (queue row 857), in a container of
+# case.sh IMAGE OUTDIR [VAR=VALUE ...]: one fresh Plasma login for the space weather rows, in a container of
 # its own with no network: root.sh as root (a system bus with a stand-in NetworkManager, NOAA's two addresses answered from
 # the study's samples, the BBC's weather broker answered for a public place), then the person's startplasma-wayland login
 # with probe.sh. A core limit of exactly 1 suppresses the piped core helper (stereo-proof-rig, the crash trap).

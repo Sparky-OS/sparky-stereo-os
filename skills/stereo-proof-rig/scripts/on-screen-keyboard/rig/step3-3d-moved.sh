@@ -1,7 +1,7 @@
 #!/bin/bash
 # step3-3d-moved.sh: inside a rig session on a 3D output (kb-login.sh STEP=step3-3d-moved.sh MODE=3d): a declared stereo
 # window that holds a text field stands in the lower half of the screen, so the on-screen keyboard covers its field and
-# KWin has to move it to keep the field in view (row 71, step 3). The window is a Qt Quick window run by Qt's qml tool:
+# KWin has to move it to keep the field in view. The window is a Qt Quick window run by Qt's qml tool:
 # the stereo layer's StereoPicture (a declared 3D area) showing a marked picture (PNS: left view red, right view blue,
 # white stripes 12 px apart between the eyes), a text field under it. The desktop takes a first touch, then the field;
 # both eyes are captured before and after (the window at 460,480 1000x520, its field at y 926 to 986). Measured by

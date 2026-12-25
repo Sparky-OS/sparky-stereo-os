@@ -1,5 +1,5 @@
 #!/bin/bash
-# Row 888, continuation 10: every end of a stream is told once, and only an end is told as one. In the rig's session
+# Every end of a stream is told once, and only an end is told as one. In the rig's session
 # (session.sh, ROWSET=gone) the harness's stream runs once per case, each with one fault made on purpose (fail-open.c,
 # empty-buffers.c, or the compositor's stream ended), and what the program was told is read from its own lines
 # ("told: errorFound ..."). Cases:

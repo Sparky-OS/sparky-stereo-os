@@ -1,6 +1,6 @@
 #!/bin/bash
 # SPDX-License-Identifier: MIT
-# DESKTOP_PROBE for login-splash/login.sh (row 635, the first video wallpapers), run inside the session after the desktop is up.
+# DESKTOP_PROBE for login-splash/login.sh (the first video wallpapers), run inside the session after the desktop is up.
 # Env: CASE, N (outputs), CLIP (a file URL: the desktop's wallpaper becomes the video wallpaper with it; unset = the
 # desktop keeps its default), SHOTS_AT ("4 17": seconds after the wallpaper is set to capture the desktop),
 # WINDOW=1 (a plain window in front, captured), LOCK=1 (lock, then capture the lock screen at LOCK_SHOTS seconds).

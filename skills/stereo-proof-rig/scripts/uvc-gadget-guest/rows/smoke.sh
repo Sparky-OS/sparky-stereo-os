@@ -1,5 +1,5 @@
 #!/bin/bash
-# The real-driver camera rig (row 682), in the guest as root: is the camera a real uvcvideo camera, and does it stream each
+# The real-driver camera rig, in the guest as root: is the camera a real uvcvideo camera, and does it stream each
 # kind of mode intact? Prints the kernel's lines, the device, the formats uvcvideo lists, and for three modes a plain V4L2
 # capture: the mode, the rate, and each frame compared byte for byte with the pictures the feeder sends.
 . /kit/uvc-gadget-guest/guest/lib.sh

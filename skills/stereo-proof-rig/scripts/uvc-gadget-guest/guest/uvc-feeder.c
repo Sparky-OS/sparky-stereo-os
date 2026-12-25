@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*
- * uvc-feeder: the program behind the kernel's UVC gadget in the camera rig (row 682).
+ * uvc-feeder: the program behind the kernel's UVC gadget in the camera rig.
  *
  * It answers the host's probe and commit requests from the gadget's own format table, streams the committed
  * mode from prepared frames at the committed rate, and logs every request and every stream on standard output:

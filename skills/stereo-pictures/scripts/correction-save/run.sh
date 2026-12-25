@@ -6,7 +6,7 @@
 #            python3-gi, fake input built into /opt/rig/bin by ../../../stereo-proof-rig/scripts/build-fakeinput.sh)
 #   FIXTURES the folder mkfix.py wrote;  OUT a folder for captures and states;  HOMES a folder for each case's home
 #   PROGRAM_DIR (optional) a build folder mounted at /gw, for a program run from its build (env LD_LIBRARY_PATH=/gw/bin /gw/bin/gwenview)
-#   STEPS_DIR (optional) the folder of STEPFILE, ./steps by default (../half-size-views/steps for row 747's rows)
+#   STEPS_DIR (optional) the folder of STEPFILE, ./steps by default (../half-size-views/steps for the rows)
 #   RIGBIN (optional) a folder with the proof rig's wlrec.so and refuse-shim.so built in the rig image, for WLREC=1 and REFUSE=1
 #   SEED, WLREC, REFUSE, TD, WAIT, W, H, SW are handed to case.sh; each case starts from an empty home
 #   CONTAINER_PREFIX (optional) the start of the container names, correction-save by default

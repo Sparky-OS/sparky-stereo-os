@@ -1,5 +1,5 @@
 #!/bin/bash
-# rows-typeproblem.sh OUT RED_IMAGE GREEN_IMAGE: continuation 4, step 1: the global theme names a wallpaper type that
+# rows-typeproblem.sh OUT RED_IMAGE GREEN_IMAGE: the global theme names a wallpaper type that
 # is not installed (each image has plasma-wallpaper-stereo-image removed). A new account logs in (English, then
 # Brazilian Portuguese on the green image), with the second output added later in the English rows. One fresh
 # container per row on the AMD card's render node, bounded at 60 s; OUT/rows.tsv: exit code, UTC start and end.

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// kwin-screencast-trace.cpp (row 1034, continuation 12; built as sctrace.so): a diagnostic preload for the rig's KWin. It logs what KWin's screencast stream is
+// kwin-screencast-trace.cpp (built as sctrace.so): a diagnostic preload for the rig's KWin. It logs what KWin's screencast stream is
 // given and answers at each step of a PipeWire (re)negotiation: the Format params it receives, the params it sets, every
 // buffer PipeWire asks it to fill (n_datas, the data type bitmask, the metas) and what KWin made of it, and every GBM
 // allocation with its result. Diagnosis only, never shipped.

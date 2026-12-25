@@ -1,5 +1,5 @@
 #!/bin/bash
-# probe.sh: the login rig's DESKTOP_PROBE for a web viewer row (first written for row 1207). Takes plasmashell's environment (as every program a person
+# probe.sh: the login rig's DESKTOP_PROBE for a web viewer row (first written). Takes plasmashell's environment (as every program a person
 # starts from the panel has it), builds the fake input client, starts a PipeWire of the container's own with a null
 # sink when SOUND=1 (the volume applet then has a device), the system monitor's ksystemstats when WIDGETS=1, and runs drive.py with the row's STEPS file.
 set -u

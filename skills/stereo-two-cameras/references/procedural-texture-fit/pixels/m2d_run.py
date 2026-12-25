@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # A core limit of exactly 1 suppresses the piped core helper; a zero limit does not, as the [crash trap](../../../../stereo-proof-rig/SKILL.md#traps-that-fooled-us) explains.
-"""Run p2p commands, each in its own container, PAR at a time, and wait for all (milestone 2d).
+"""Run p2p commands, each in its own container, PAR at a time, and wait for all (stage m2d).
 
 m2b_run.py BINARY JOBFILE [PAR]
 JOBFILE: one job per line, "OUTFILE ARG..." (the arguments after the binary); a job whose OUTFILE exists is skipped;

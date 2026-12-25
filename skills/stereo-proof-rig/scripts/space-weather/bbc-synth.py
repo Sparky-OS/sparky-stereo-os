@@ -5,7 +5,7 @@ the Weather Report's BBC source reads (ion_bbcukmet.cpp readObservationData, rea
 The place's published coordinates go in the answer's station, as the BBC's do, so the widget's own night rule
 (Ion::isNightTime, KHolidays sun events) and the space weather lookup both see that place. Every request is logged.
 Usage: bbc-synth.py CERT KEY LOG READY PLACE CONDITION WHEN
-  PLACE: tromso, reykjavik, brasilia, ushuaia (published coordinates, as row 857's study used them)
+  PLACE: tromso, reykjavik, brasilia, ushuaia (published coordinates, as the study used them)
   CONDITION: the BBC's words, for example "Clear Sky", "Light Cloud", "Thick Cloud", "Sunny"
   WHEN: night or day: the observation's time today (UTC) at which the place's sun is down or up
 """

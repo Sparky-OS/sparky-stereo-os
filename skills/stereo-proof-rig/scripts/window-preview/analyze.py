@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-"""analyze.py ROWDIR [W]: judge every window preview captured in a row 1309 rig session.
+"""analyze.py ROWDIR [W]: judge every window preview captured in a rig session.
 
 For each hover capture (hover-sS-eE.png with its KWin window list), the tooltip's frame comes from KWin; inside it, the
 previews are the textured boxes (the test windows are 8x8-block textures; the tooltip's own background is smooth). Each
@@ -14,7 +14,7 @@ Per preview, between the eyes: the box's place (the tooltip's own depth), then t
 that makes the right eye's best match of the left eye's (block matching on the same rows, 0.25 px steps), with the
 residual error; the 2D window's eyes must be alike (shift 0), a 3D window's must differ by its disparity scaled to the box.
 The verdict per preview: "pair" (the squeezed pair, the fault), "one-eye" (one whole window), or "unclear".
-Continuation 2: CAPTURES (environment, a glob in ROWDIR; default hover-s*-e*.png) picks other captures, each with its
+CAPTURES (environment, a glob in ROWDIR; default hover-s*-e*.png) picks other captures, each with its
 NAME-windows.json (scenarios.sh's cap); the screen is the hover-sS number, else 0. SCALE is Virtual-0's scale: KWin
 gives the tooltip's frame in logical pixels, the capture is in device pixels.
 """

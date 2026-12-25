@@ -112,6 +112,89 @@ The fork follows Debian testing's version: Debian's packaging kept, the small se
   **Cause:** a `>=` on our version is also met by any later Debian version; only the edition's pin (`o=Sparky Stereo OS` at 1001) or make-only-ours keeps Debian's out.
   **Fix:** read the plan's `Inst` line for the package and its version, never the Depends alone.
 
+## Many sources following Debian's new revisions in one round
+
+Debian rebuilt thirteen of the edition's sources at the same upstream version within one week of December 2026 (Qt, KWin, Plasma, Plymouth); dpkg moved to a new upstream version in the same week and was carried with them.
+Each needs the same small work, so one tool does it and a manifest per source says only what is particular: `sparky-os/release/follow-debian-revision.py` and `sparky-os/release/debian-revisions/SOURCE/successor.json` in the build repository.
+A source that moves to a new **upstream** version is not this case: read [studying a new upstream series](studying-a-new-upstream-series.md) first.
+
+1. **The survey is the first input.** Compare every source of the published tree with Debian's signed `Sources` by version alone, note the index's minute, and run it again at the end. Read each row before believing it: the same upstream version with a higher Debian revision is this section; a new upstream version is a row of its own; a source kept only until Debian's transition ends has a retirement condition in its recipe, and the survey is where that condition shows as met.
+2. **Three trees per source:** Debian's revision ours was made from, Debian's new one, and our published source. The tool merges `debian/` file by file on the first as base, puts our series after Debian's new one, and restarts the edition's revision at `+stereo3d1`.
+3. **One fate per patch,** in a table the tool writes: unchanged, moved by some lines, rebased, shortened, dropped with the commit that makes it redundant. Nothing leaves by itself: a patch that no longer applies stops the run.
+4. **Read the hunks Debian's new patches also touch.** The table's last column names them. A patch of ours that still applies can mean something else beside Debian's change.
+5. **Order:** Qt's base, then its modules, then KWin, then the Plasma sources that build against KWin or KPipeWire, then the packages that pin an exact version (the Graphics page pins Qt's base). What nothing builds on (Plymouth, dpkg, KFileMetaData) fills the gaps.
+6. **Still green** is said per source by four things together: the series with no fuzz, the build with its own test step, the tests our patches add run against the packages that ship, and the list of files compared with the published build.
+
+### Traps of following a Debian revision
+
+- **`patch --batch` takes Debian's own change out.**
+  - Symptom: every patch reports success, and a fix Debian had just added is missing from the built package.
+  - Cause: our series still held the same change. `patch -t` without `-N` finds it already there, assumes a reversed patch, takes it out and exits 0.
+  - Fix: `patch -p1 -F0 -t -N`, the options `dpkg-source` uses; the patch then fails and gets its fate ("Debian's now", with the commit). The tool's tests hold a row for it, red on the tool without `-N`.
+  - How it was found: the table of fates said "applies" for patches whose change was there to read in Debian's new ones (Plasma's missing `Qt::Qml` links).
+- **A patch of Debian's had been missing from our series for months.**
+  - Symptom: none. Our KWin was built without a fix Debian ships (`upstream_2d0613ac`).
+  - Cause: an earlier generation's source left it out; no commit says why, so it was taken for a loss.
+  - Fix: every patch of Debian's old series that is not in ours byte for byte stops the run until the manifest says what becomes of it.
+  - How it was found: the tool compares the old Debian series with ours before it looks at the new one.
+- **Debian's `Breaks` on a `+b1` version is about how a package was compiled.**
+  - Symptom: Qt 6.11.2-10 `Breaks: libmpvqt3 (<< 1.2.0-3+b1)`; our builds of such libraries sort above the bound, so apt is content.
+  - Cause: the bound marks the rebuild after a change of `QWaylandApplication`'s native interface (revision 1 to 2). A package of ours sorts above it without having been rebuilt, and would crash at start.
+  - Fix: read the revision out of the binaries. In `objdump -d -C`, the call to `QGuiApplication::resolveInterface(char const*, int)` that passes the text `QWaylandApplication` has the revision in `%edx`; other small numbers nearby belong to other calls (Krita's `1` was an argument of `mmap`). Every user of ours was compiled for revision 2, so nothing was rebuilt for it.
+  - How it was found: the new `Breaks` lines were in the diff of Debian's two `debian/control` files, and the changelog gave the reason.
+- **A "small step" of a protocol package is not small.**
+  - Symptom: `plasma-wayland-protocols` 1.21 to 1.23 merges with one conflict, and looks like the easiest source of the list.
+  - Cause: upstream's two releases took the capability bit and the event number our own additions already use on the wire.
+  - Fix: the rule in [studying a new upstream series](studying-a-new-upstream-series.md): ours go after upstream's highest, and every package that speaks the file moves in the same round. When the round does not carry them all, the protocol package stays, provided every build dependency is met by the version we have. Look at `Build-Depends` before moving a build-only package at all.
+  - How it was found: the merge conflict was in an enum; the reference index then gave the recorded rule.
+- **The builder refuses the edition's own dpkg.**
+  - Symptom: `E: Packages were downgraded and -y was used without --allow-downgrades` at the first step of every build.
+  - Cause: an image made after Debian moved dpkg holds a newer one than the edition's, which the pin of 1001 puts back.
+  - Fix: `APT::Get::allow-downgrades` for that step in `build-from-lc-dsc.sh`; the build then runs with what a person's machine has.
+  - How it was found: the first build stopped after three minutes, before any compiler ran.
+- **The gate stops a finished build: `Depends: sparky-stereo-problems ... but none of the choices are installable`.**
+  - Symptom: two hours of compiling Qt end at `override_dh_builddeb`, on a package of ours that is not Debian's.
+  - Cause: the archive list given to the gate named Debian, deb-multimedia, SparkyLinux and NVIDIA, and not the published edition. Sources whose packages need nothing of ours had passed with the same list.
+  - Fix: the list's last entry is the published tree, `file:/repo`, suite `mashtabba`, with the edition's key. Build a small source of ours that depends on another package of ours first; it finds this in minutes.
+  - How it was found: the solver's last lines name the package with no choices.
+- **The gate has two sides, and each needs its own siblings.** Three stops, each after a whole compile, each with the solver's "none of the choices are installable":
+  - `PACKAGE_OLDVERSION: previous edition dependency qualification failed`, where the old version is a stage's: the series was carried from an accepted stage, and the gate was given that stage as the previous build. The previous build is always the published one.
+  - The new package depends on something of ours that pins a rebuilt library exactly (PowerDevil needs the Graphics page's package, which pins Qt's base): rebuild that package first and give it among the siblings, though the new package names no version of it.
+  - The same message on the published side: its `sparky-stereo-graphics` pins our published Qt, and the archive now prefers Debian's newer revision, so apt takes that and stops. Give the gate the published builds of every rebuilt source as previous siblings, `SPARKY_LC_PREVIOUS_SIBLINGS_DIR` of `build-from-lc-dsc.sh`.
+  - How they were found: the last lines name the pin with no choices; the version in the first line says which side it is.
+- **Packaging a finished compile again, without the compile.**
+  - Run `dpkg-buildpackage -b -nc` in a new container on the kept tree. `dh_prep` empties `debian/PACKAGE`, and leaves `debian/.debhelper/*/dbgsym-root` and `debian/files`; remove both, or the Lean Code step stops with "already marked; use a fresh staging tree".
+  - Everything after the compile runs whole, so the packages are those of an ordinary build of that tree.
+- **A source that reads its version from its folder's name.**
+  - Symptom: Plymouth stops at "Source doesn't appear to come from an plymouth git clone or tarball. Version unknown."
+  - Cause: `scripts/generate-version.sh` reads `plymouth-VERSION` from the folder, and the builder unpacks into `tree`.
+  - Fix: `REAL_DIR=plymouth-26.134.222`, which `build-from-lc-dsc.sh` takes as `build-dh-lean.sh` does.
+  - How it was found: the message is the script's own; its few lines say where the version comes from.
+- **Maintainer scripts that leave with a Debian revision.**
+  - Symptom: the comparison says `postinst` and `postrm` left `plymouth-themes` and `plymouth-x11`.
+  - Cause: Debian replaced three `update-initramfs -u -k all` calls with the `update-initramfs` trigger, which runs once at the end.
+  - Check: the trigger makes the images `update_initramfs` in `/etc/initramfs-tools/update-initramfs.conf` asks for; the edition's file says `all`, so every kernel's image is still made.
+  - `plymouth-x11` has no trigger of its own and needs none: its one file is the X11 renderer, and the boot image's hook copies only the `frame-buffer` and `drm` renderers.
+  - How it was found: the control archives of the new and the published packages were listed side by side (`dpkg-deb --ctrl-tarfile`), then the hook was read for the files it copies.
+
+### Running the tests our patches add, against the packages that ship
+
+A test that needs a display, a compositor or a GPU does not run in the package build, so it runs afterwards in a container that installs the new packages and builds only the test.
+
+- **A Qt test alone:** unpack the patched source, and configure one folder of `tests/auto` as a project of its own (`find_package(Qt6 COMPONENTS BuildInternals ...)`); its `CMakeLists.txt` has the branch for that.
+- **"The imported target ... references the file ... but this file does not exist"** (`QmlTypeRegistrarPrivate_resources_1`, `QmlLSPrivate`):
+  - Cause: Debian lists some object files and static libraries under `debian/not-installed`, while Qt's exported targets still name them.
+  - Fix: an empty object or archive at each missing path of `/usr/lib/*/cmake`. No test links them, and CMake only asks that they exist.
+- **A test that links a plugin's static part** (`Qt::FFmpegMediaPluginImplPrivate`) cannot be built alone: configure the whole source with `-DQT_BUILD_TESTS=ON -DQT_BUILD_TESTS_BY_DEFAULT=OFF` and build that test's target.
+- **Read the skipped rows before the green counts.** Our Qt Quick test passed with two rows run and six skipped. Its rows ask for three settings: the software renderer, and two views (`QTEST_STEREO_TWO_VIEWS=1`) on Stereo KWin with either render loop. In a container, copy `kwin_wayland` out of `/usr/bin` first, since the installed file's capability stops it, and start it with `KWIN_VIRTUAL_STEREO_MODES=1 --virtual`.
+- **A red row is run on the published packages before it is anyone's fault,** with the same container and the same settings. Where the two builds fail different rows, repeat the test five times on each: Qt's repaint manager test fails one to three of the same three rows in every run on a virtual compositor, on both builds.
+- **KWin's tests want what KWin's own test script gives them.**
+  - The mock DRM programs need a render node; without one they fail or crash (three of nine with a segmentation fault). Give the container one GPU, and start the program with `setpriv --groups=44,125` (video and render): `runuser` drops the groups `docker run --group-add` gave.
+  - `testXdgShellWindow` looks for a `kill` program and `kwin_killer_helper` beside itself, so build those two targets too, and needs `breeze-icon-theme` with Qt's SVG icon plugin for its icon row.
+  - Keep the build tree until the last row is read: the first build takes an hour and a half on one processor, the next run minutes.
+- **Plasma's `shelltest`** has ten rows that wait for a panel to be ready, which needs KWin's D-Bus service and installed applets; on Xvfb they fail on `uiReadySpy.wait()`, while the rows for a new desktop's wallpaper run and pass.
+- **A test Debian brought in with a security patch** may use helpers of a newer Qt and not compile. It is Debian's, not ours; say so and leave it.
+
 ## A rebuilt package moved to a new upstream release
 
 Learned on Xwayland 24.1.13 to 24.1.15 (ORDER 562, November 2026).

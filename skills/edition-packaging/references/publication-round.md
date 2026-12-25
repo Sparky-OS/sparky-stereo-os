@@ -2032,7 +2032,7 @@ The round's reason: accepted fixes had gone to two machines as hand-installed fi
 
 ## Lessons from the preparation after r1223a (24 December 2026)
 
-The round's reason: Debian testing had rebuilt fourteen of our sources at the same upstream version, and accepted fixes were waiting in their stages.
+The round's reason: Debian testing had rebuilt thirteen of our sources at the same upstream version and moved dpkg to a new one, and accepted fixes were waiting in their stages.
 How the sources were carried is in [rebasing a staged recipe](rebasing-a-staged-recipe.md#many-sources-following-debians-new-revisions-in-one-round); this section is about the round around them.
 
 ### A package that leaves the repository: nothing in the round takes it out by itself
@@ -2054,7 +2054,7 @@ How the sources were carried is in [rebasing a staged recipe](rebasing-a-staged-
 
 ### A stage's fixes on a Debian revision the round leaves behind
 - **Symptom:** an accepted stage is a whole source closure, and its package cannot be taken: Debian moved the same source, and our successor starts from the older published generation.
-- **Fix:** the stage's own source, not the published one, is what is carried onto Debian's new revision, so its patches come along; the stage goes into the table as carried, with the new version beside it. For a source two pieces of work changed, list the generations of every stage first: here the newest accepted one was two above the one the order named, built on it.
+- **Fix:** the stage's own source, not the published one, is what is carried onto Debian's new revision, so its patches come along; the stage goes into the table as carried, with the new version beside it. For a source two pieces of work changed, list the generations of every stage first: here the newest accepted one was two above the one first named for the round, built on it.
 - **How it was found:** the inventory lists every staged generation of a source beside the published one.
 
 ### The official part's first script belongs to whoever publishes
@@ -2071,6 +2071,7 @@ The preparer runs the changed lines alone, taken out of the patched file by `sed
 - **Symptom:** the check for sentences left in English is red with thousands of rows as soon as dpkg or Qt is in the cohort.
 - **Cause:** it reads a source with no Debian series of its own as ours, so every upstream sentence without all nine languages counts.
 - **Fix:** run it on the published versions of the same sources too, and compare the rows: what matters is a row only the rebuild has. All 51 such rows were dpkg 1.23.12's own new sentences.
+- **How it was found:** the same check on the published versions gave 4871 rows where the rebuild gave 4910, so the thousands were not the rebuild's.
 
 ### Read the note the last round left
 `round-next/ROUND/AFTER-THE-ROUND.md` is written after the round, so no prepared README can know it: here it raised the room for the gate's scratch from 60 to 70 GB.

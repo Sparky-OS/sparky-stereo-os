@@ -114,7 +114,7 @@ The fork follows Debian testing's version: Debian's packaging kept, the small se
 
 ## Many sources following Debian's new revisions in one round
 
-Debian rebuilt fourteen of the edition's sources at the same upstream version within one week of December 2026 (Qt, KWin, Plasma, Plymouth).
+Debian rebuilt thirteen of the edition's sources at the same upstream version within one week of December 2026 (Qt, KWin, Plasma, Plymouth); dpkg moved to a new upstream version in the same week and was carried with them.
 Each needs the same small work, so one tool does it and a manifest per source says only what is particular: `sparky-os/release/follow-debian-revision.py` and `sparky-os/release/debian-revisions/SOURCE/successor.json` in the build repository.
 A source that moves to a new **upstream** version is not this case: read [studying a new upstream series](studying-a-new-upstream-series.md) first.
 
@@ -171,9 +171,11 @@ A source that moves to a new **upstream** version is not this case: read [studyi
   - Fix: `REAL_DIR=plymouth-26.134.222`, which `build-from-lc-dsc.sh` takes as `build-dh-lean.sh` does.
   - How it was found: the message is the script's own; its few lines say where the version comes from.
 - **Maintainer scripts that leave with a Debian revision.**
-  - Symptom: the comparison says `postinst` and `postrm` left `plymouth-themes`.
+  - Symptom: the comparison says `postinst` and `postrm` left `plymouth-themes` and `plymouth-x11`.
   - Cause: Debian replaced three `update-initramfs -u -k all` calls with the `update-initramfs` trigger, which runs once at the end.
   - Check: the trigger makes the images `update_initramfs` in `/etc/initramfs-tools/update-initramfs.conf` asks for; the edition's file says `all`, so every kernel's image is still made.
+  - `plymouth-x11` has no trigger of its own and needs none: its one file is the X11 renderer, and the boot image's hook copies only the `frame-buffer` and `drm` renderers.
+  - How it was found: the control archives of the new and the published packages were listed side by side (`dpkg-deb --ctrl-tarfile`), then the hook was read for the files it copies.
 
 ### Running the tests our patches add, against the packages that ship
 

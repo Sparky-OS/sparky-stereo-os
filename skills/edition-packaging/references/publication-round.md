@@ -2054,12 +2054,12 @@ How the sources were carried is in [rebasing a staged recipe](rebasing-a-staged-
 
 ### A stage's fixes on a Debian revision the round leaves behind
 - **Symptom:** an accepted stage is a whole source closure, and its package cannot be taken: Debian moved the same source, and our successor starts from the older published generation.
-- **Fix:** the stage's own source, not the published one, is what is carried onto Debian's new revision, so its patches come along; the stage goes into the table as carried, with the new version beside it. For a source two lanes changed, list the generations of every stage first: here the newest accepted one was two above the one the order named, built on it.
+- **Fix:** the stage's own source, not the published one, is what is carried onto Debian's new revision, so its patches come along; the stage goes into the table as carried, with the new version beside it. For a source two pieces of work changed, list the generations of every stage first: here the newest accepted one was two above the one the order named, built on it.
 - **How it was found:** the inventory lists every staged generation of a source beside the published one.
 
-### The official part's first script is not in the lane's reach
+### The official part's first script belongs to whoever publishes
 A change to it goes into the round's folder as a patch, with a check in the round's own start script that refuses to begin while the patch is missing.
-The lane runs the changed lines alone, taken out of the patched file by `sed`, on the published tree with links only: green with the list, red with a line that names no file.
+The preparer runs the changed lines alone, taken out of the patched file by `sed`, on the published tree with links only: green with the list, red with a line that names no file.
 
 ### A published program stops installing between two reads of testing's index
 - **Symptom:** the morning's report on the published tree names no fault of ours; the afternoon's index checks name one more package nothing can meet (KiCad, `Depends: libnng1 (>= 1.12.4)`).

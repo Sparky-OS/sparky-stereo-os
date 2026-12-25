@@ -557,6 +557,12 @@ When the English page is tightened after its translations shipped, the change tr
   **Fix:** before writing a noun of the program, count how the page already says it (`grep -o`), and use that word.
   **How it was found:** counting both words per page: six of nine pages had one line that differed.
 
+- **Symptom:** one English sentence has nine translations, and they do not say the same thing: in three languages people are masked out of one maker's captures only, in the others out of every one.
+  **Cause:** the English left it open what a clause belongs to, and each translator closed it in good faith; no single page looks wrong.
+  **Fix:** make the English clear first, from what the program does and not from what the sentence seems to mean, then change the nine languages.
+  Look for the same places in any source text: a step that is only implied ("which shows the size, then ..." where the person has to install and come back), a clause that could hang on either of two nouns, two acts folded into one sentence, a button named without the word "button", an English abbreviation left unexplained.
+  **How it was found:** a reader laid the nine lines of each English sentence side by side and wrote down where they disagreed: eight places, and the English was the cause of each.
+
 ## Credit
 
 First written by Gemini (gemini-4-neon-high through Antigravity) from the work itself, 2026-12-18; the anchor rule and the last three traps were added at review by Claude (claude-fable-5-2).
@@ -569,5 +575,5 @@ Steps 9 to 13 of the one-voice section and their traps were written by Gemini fr
 The section on naming another product's screen texts was written by Gemini from row 906d, the television menu names of TV Calibrator in Brazilian Portuguese, the same day; its steps 2, 3, 4 and 7 and its last two traps come from that row's review: a maker check by a Claude reader (claude-sonnet-5-5), the vendor's and two makers' pages read by Claude (claude-fable-5-2), and the question to the person from Daniel Campos Ramos.
 Steps 8 to 13 of the section on another product's screen texts and its last five traps come from rows 906e and 906f, the same names in eight more languages and the names found in the app's code: drafted by Gemini the same day, with the comma, verb, note and composed-path traps found at review by Claude readers (claude-opus-5-5, claude-sonnet-5-5) and merged by Claude (claude-fable-5-2).
 Step 4 of the section on a program that carries its own catalogue as it stands, that section's trap on the edition's own headers, the placeholder and sibling-message rules under step 5 of the section on adding sentences and that section's particle trap were written by Gemini from row 907d, the failure sentences of Spirula Studio's guide entry in thirteen languages, on 2026-12-19; three sentences were corrected at review by Claude (claude-fable-5-2) after two passes of a Claude reader (claude-opus-5-5).
-The section on carrying an English change into finished translations was drafted by Gemini (gemini-4-neon-xhigh, through Antigravity) from row 907e, the drawings and captions of the Spirula Studio capture guide, on 2026-12-20, and shortened and merged by Claude (claude-opus-5-6) on 2026-12-23.
-The step on captions that change with their pictures and the last two traps were added by Claude (claude-opus-5-6) on 2026-12-24.
+The section on carrying an English change into finished translations was drafted by Gemini (gemini-4-neon-xhigh, through Antigravity) from the drawings and captions of the Spirula Studio capture guide, and shortened and merged by Claude (claude-opus-5-6).
+The step on captions that change with their pictures and the last three traps were added by Claude (claude-opus-5-6); the disagreements behind the last one were found by a Claude reader (claude-sonnet-5-6).

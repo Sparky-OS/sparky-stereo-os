@@ -166,6 +166,50 @@ Check frontend startup before apt, fail visibly if it disappears, and keep refus
   **Fix:** a test-only registration job supplies those values for an already copied disposable target; use the installed font shellprocess config byte for byte, start at the exec phase, and assert that the following marker job runs. Never supply an EULA answer. The isolated -c application directory also needs the installed qml and branding directories.
   **Found by:** the real Calamares log, upstream CommandList.cpp / locale/Global.cpp, and a successful actual font-job run ending with target Arial and completion: succeeded.
 
+## A consent that outlives the update
+
+A licence accepted once is not asked again while it is the same licence for the same files.
+Debian Policy 4.7.4.1, section 3.9.1, reads: "they should ensure that the user will only ever be asked each question once", and "an upgrade should not ask the same questions again, unless the user has used `dpkg --purge` to remove the package's configuration."
+The shared engine of `sparky-stereo-apt` (`install-downloads/models/`) does it for every model profile from 20261224.1408.1 on:
+
+1. **Record what was consented to, not that a version was.**
+   A SHA-256 over the licence bodies' own sums and, per file, its name, address, bytes and SHA-256; no package version, no title, no note of ours.
+   It is written when the person says yes, before the first byte is fetched, so an interrupted download does not ask again.
+2. **Ask only when something differs.**
+
+   | At configure | Asked |
+   | --- | --- |
+   | the recorded digest is the profile's | no |
+   | the licence text or a file changed | yes |
+   | no record, and debconf holds a yes nobody recorded (a preseed) | no, the answer is honoured |
+   | no yes at all | yes |
+   | a receipt of an earlier version, no record: it matches the profile it was installed from, and its files are there and right | no; the record is written now |
+   | `dpkg-reconfigure` | yes, always |
+
+3. **A no at an update leaves the earlier model.**
+   When the earlier files are there and right, the package ends configured, and the person reads in the front end they came from that the new terms were not accepted, that the model stays as it is and how to be asked again (`dpkg-reconfigure PACKAGE`).
+   The refusal is recorded too, so the next update asks instead of taking the old yes for the new terms.
+   A first install that is declined still ends with an error, because there is nothing to keep.
+4. **Announce what is missing, not what the profile holds.**
+   Nothing to fetch is said as such, and no metered warning stands over a transfer that will not happen.
+5. **Prove it without a licence.**
+   The accept branch runs in unit tests with a stand-in for the helper.
+   The update itself runs in a container without a network that already holds the files, once with nobody to answer, once at a terminal and once through the app center's installer, with `dpkg -l`, the files' sums and apt's exit status before and after; a profile with one line of its licence changed is the row that must ask.
+
+- **Symptom:** an unattended update leaves every model package half configured (`iF` in `dpkg -l`), apt ends with 100, and the models are on the disk, whole.
+  **Cause:** the maintainer script reset the answer and debconf's `seen` flag at every configure; with nobody to answer, the default No came back, and a No ended the script with an error.
+  **Fix:** the record and the table above; `db_fset ... seen false` only where the table says "asked".
+  **How found:** the packages of one version updated to the next in a container that held the models, with `DEBIAN_FRONTEND=noninteractive`; every earlier row had installed them once, from nothing.
+- **Symptom:** the maintainer script is corrected, and the person who updates one model in the app center is still asked.
+  **Cause:** the rule lives in the shared package, and the model package asks only for an old version of it (`Depends: sparky-stereo-apt (>= ...)`), so apt upgrades the model and leaves the old script in place.
+  A whole-system update brings both and hides this.
+  **Fix:** the profile packages ask for the version of the shared package that carries the rule, in the round that publishes both; name the version that is published, not the one of a proof build.
+  **How found:** the same update through the app center's installer, once with the new shared package already there (no window) and once without (the licence window stood until the row closed it).
+- **Symptom:** a container kept because it holds the downloaded files is a wrong place to start the update from.
+  **Cause:** its packages are the ones the failed update left half configured, with debconf's answers reset, so a row would start from the fault it is meant to show.
+  **Fix:** read `dpkg -l` and `debconf-show PACKAGE` first, give back what the first, accepted installation had left (state `installed`, the answer yes and seen) and say so beside the row; the files are not touched.
+  **How found:** `dpkg -l` before the first row.
+
 ## Scene data and processing profiles
 
 - **Symptom.** Searching for `spirula` returns dozens of packages named `spirula-studio-model-*`.

@@ -70,6 +70,11 @@ The guide's text is somebody else's finished work; this page is about carrying i
    - A sentence names a cause only where a status or an error proves that cause; where the page is good and the viewer failed, the path goes to the clipboard, as the program already does for a link it cannot open (`link_no_browser`).
    - A sentence that says "copied to the clipboard" is shown when that is true: on Wayland the failure waits until the program's own window has the keyboard focus, is copied then and told then (trap below).
      A failure of the page itself copies nothing and is told at once.
+   - The log gets its line when the failure is known, not when the window tells it.
+     That line has words of its own: it names the page and the status, and says that the path **will be** copied when the window is next in front.
+     A person who closes the program before that finds the reason in the log.
+   - Each failure keeps its own page and status, and waits until the window of the one before it is closed.
+   - A status the program could not read (another part of it reaped the child) is written to the log as "result unknown"; the opener counts as started, and no window says a failure nobody proved.
    - The sentences are written once, reviewed, and put into the catalogue as they stand; a fault found in one goes into the report.
 9. **A watched opener, with a bound.**
    - The program's generic `open_url` detaches its opener by a double fork, so the status of the program that shows the page is lost by design.
@@ -250,9 +255,9 @@ The guide's text is somebody else's finished work; this page is about carrying i
   Fix: write the list from the tree at the start of each build, and stop before the compile unless exactly one readable package answers each name (`dpkg-deb -f` on it).
   How found: the last lines of the build log, then `ls` of the tree beside the list.
 - **A container that removed itself cannot be shown or cleaned by name.**
-  Symptom: the list of what a lane started has a gap, and an image it made stays with nobody's name on it.
+  Symptom: the list of what a piece of work started has a gap, and an image it made stays with nobody's name on it.
   Cause: `docker run --rm` leaves no id behind.
-  Fix: `--name` with the lane's prefix on every run and the full id written down when it starts (`--cidfile`); images and folders go on the same list.
+  Fix: `--name` with a prefix of its own on every run and the full id written down when it starts (`--cidfile`); images and folders go on the same list.
   How found: the check before the hand-back.
 - **A build floor of your own is not the tools' floor.**
   Symptom: a build stops at a free-space number the recipe never asks for.
@@ -263,9 +268,42 @@ The guide's text is somebody else's finished work; this page is about carrying i
 - **"Copied to the clipboard" while the clipboard holds something else.**
   Symptom: a person copies a word in another window while the desktop's "Choose Application" is open, cancels it, reads "copied to the clipboard" and pastes the word.
   Cause: the program asked for the selection with the serial of its last input, the click that started the opener; KWin refuses a selection whose serial is older than the one it holds.
-  Fix: keep the failure until the program's window has the keyboard focus, copy then, and show the sentence then; entering the window gives the newest serial.
+  Fix: keep the failure until the program's window has the keyboard focus, copy then, and show the sentence then.
+  That covers a window that gets the focus through a click or a key of its own; the next trap says where it is not enough.
   How found: the plain row (cancel, then paste) passed on the old build too, so it proved nothing; the row that copies a word in between was red on the old build and green on the new one.
   The price is said in the design: the path then replaces the word the person copied meanwhile.
+- **The copy made with the focus is refused all the same.**
+  Symptom: another program copied a word with the mouse alone, the person clicks our title bar, the window says "copied to the clipboard", and a paste gives the word.
+  Cause: the click on the title bar is the compositor's and gives the program no button event; `wl_keyboard.enter` comes with a fresh serial, and the `modifiers` event right after it repeats the serial of the last change of a modifier key, which is older than the other program's copy.
+  GLFW 3.4 keeps the serial of every event as its newest, the one of `modifiers` included (`keyboardHandleModifiers` in `wl_window.c`), asks for the selection with it, and KWin cancels the new source.
+  Pressing Shift once in our window after the other copy gives a newer serial and the same row passes, so a rig that types before it clicks never meets the fault.
+  Fix: none in this program yet; it belongs to the toolkit, which should keep the newer of two serials.
+  Until then a row for the copy exists in both forms, with and without a modifier key since the other copy, and the hand-back names the form that fails.
+  How found: a row that passed by hand and failed in the script; `WAYLAND_DEBUG=1` on the program showed `enter(20)`, `modifiers(3)`, `set_selection(source, 3)` and `cancelled` in that order.
+- **A new default never reaches the people who already use the program.**
+  Symptom: "on by default" is right for a new account and stays off for everybody who had the program before.
+  Cause: the program writes every key of its settings at exit, the untouched ones too, so one start and one close of the older version left the old default in the file, where it reads like a choice.
+  Fix: from this version on, the settings file carries a mark beside the value, written at every save; a stored value of the old default without the mark is replaced once, and with the mark it is the person's.
+  Either line may come first in the file, so the value is worked out again after each of the two.
+  How found: a row that starts from an account made by the **published** package: opened, closed normally, updated, opened, closed, opened, then the box unticked and ticked with a close and an open after each.
+  A row that only starts the new version in an empty home can never show it.
+- **A failure that waits for the focus leaves no trace.**
+  Symptom: the opener failed, the person never came back to the window, and neither the screen nor the log says anything.
+  Cause: the log line was written by the function that shows the window.
+  Fix: log when the result is known; the window and the copy keep their own moment.
+  How found: reading which line runs when, then a row that keeps another window in front, reads the log there, and closes the case only afterwards.
+- **One of two failures is told with the other's page.**
+  Symptom: the guide is asked for twice in two languages, both openers fail while another window is in front, and only one window comes, or both name the same page.
+  Cause: page, status and sentence were single values of the program, and the second failure wrote over the first.
+  Fix: a queue of records, and the next one is given only after the window of the last is closed.
+  How found: a row with two failures; every row before it had one.
+- **A window row that reads no words outside English.**
+  Symptom: 42 rows of a failure window in three languages are green, and a wrong sentence in Japanese or Polish passes them all.
+  Cause: the words were read only when the language was English; the other rows judged the window's place and size.
+  Fix: read each capture with the recogniser's data for that language (`tesseract-ocr-jpn`, `-kor`, `-chi-sim`, `-chi-tra`, `-pol` of Debian), and compare it with **every** sentence that window can hold in that language: the right one must be at least .97 alike and lead the next by .02.
+  Compare letters only, without spaces, and give Korean its own data alone: together with the English data it reads Hangul as Latin letters.
+  Keep one planted wrong sentence per script (Latin, Japanese, Korean, Simplified and Traditional Chinese) that turns the row red.
+  How found: a second reader looked for the line that reads the words and found `if lang == 'en'` in front of it.
 - **A row that cannot fail.**
   Symptom: a row is green on every build, the faulty one included.
   Causes met in one guide, each with what showed it:
@@ -296,7 +334,8 @@ The guide's text is somebody else's finished work; this page is about carrying i
 
 ## Credit
 
-The recipe and its first traps were written by Claude (claude-sonnet-5-5) from row 907c.
-The section on drawings and pictures is drawn from the draft Gemini (gemini-4-neon-xhigh, through Antigravity) wrote in row 907e with the ten drawings themselves; its rules on carrying an English change into finished translations are in [bringing a translated page back in step](../../writing-front-pages/references/bringing-a-translated-page-back-in-step.md).
-The rows in a Plasma guest, the clipboard with real input, the check of every bold name and the traps that go with them were added by Claude (claude-opus-5-6) from the same row's fifth continuation.
-The statuses and their sentences, the copy made with the focus, the clean view cut from a stereo pair, the pictures taken after the page's own steps and the traps on rows that cannot fail were added by Claude (claude-opus-5-6) from the round after it.
+The recipe and its first traps were written by Claude (claude-sonnet-5-5).
+The section on drawings and pictures is drawn from the draft Gemini (gemini-4-neon-xhigh, through Antigravity) wrote with the ten drawings themselves; its rules on carrying an English change into finished translations are in [bringing a translated page back in step](../../writing-front-pages/references/bringing-a-translated-page-back-in-step.md).
+The rows in a Plasma guest, the clipboard with real input, the check of every bold name and the traps that go with them were added by Claude (claude-opus-5-6).
+The statuses and their sentences, the copy made with the focus, the clean view cut from a stereo pair, the pictures taken after the page's own steps and the traps on rows that cannot fail were added by Claude (claude-opus-5-6) after that.
+The default that reaches existing accounts, the log line at once, the two failures, the words read in every script and the refused copy were added by Claude (claude-opus-5-6); the gaps behind the first four were found by a second reader (claude-opus-5-6).

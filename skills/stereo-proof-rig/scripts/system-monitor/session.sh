@@ -2,7 +2,7 @@
 # session.sh: inside the rig image, as the person: a virtual Stereo KWin, the session's ksystemstats (on the station's
 # own sysfs, or on a recorded machine through umockdev), the login hook of sparky-stereo-systemmonitor, then System
 # Monitor; captures the screen, reads every label through AT-SPI, lists ksystemstats' sensors and keeps the pages and
-# the person's systemmonitorrc. Queue row 182.
+# the person's systemmonitorrc.
 # Env: CASE (results folder), MACHINE (live, or a umockdev-record file), LOGIN_LANG (en_US.UTF-8, pt_BR.UTF-8 ...),
 #      HOOK (1: run the login hook before System Monitor; 0: published state, no hook), STARTS (System Monitor starts,
 #      1 or 2), BETWEEN (a script run as the person between two starts), SEED (a script run before the hook), WAIT.

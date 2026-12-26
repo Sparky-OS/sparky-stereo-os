@@ -1,6 +1,6 @@
 #!/bin/bash
 # cases-lights-act.sh: the Lights entry driven as a person drives it, the lights read back after every act by an independent SDK
-# client (openrgb-sdk.py state) (queue row 602). Places on the 1920x1080 output, read from the calibration captures: the entry at
+# client (openrgb-sdk.py state). Places on the 1920x1080 output, read from the calibration captures: the entry at
 # x 1740 (English) or 1714 (Portuguese: the tray orders entries by their translated names), in the pop-up the switch at 1488,663,
 # the profiles Blue at 1483,746 and Red at 1483,772 while the hint "Choose a profile..." shows, Blue at 1483,720 and Red at 1483,746
 # once a profile is remembered (the hint is gone and the list moves up), Open OpenRGB at 1891,631, Start OpenRGB (not running) at 1690,923.

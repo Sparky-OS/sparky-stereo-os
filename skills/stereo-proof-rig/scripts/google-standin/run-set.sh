@@ -1,5 +1,5 @@
 #!/bin/bash
-# run-set.sh SET OUTROOT: the row 299 continuation's cases, one fresh container and login each.
+# run-set.sh SET OUTROOT: the cases, one fresh container and login each.
 #   red    the build without the Online Accounts patch (PREFIX-rig:red): one sign-in then DriveSync and KIO GDrive; two accounts; no account
 #   green  the build with it and the provider successor (PREFIX-rig:green): the same, plus refresh, a refused grant, removal
 set -u

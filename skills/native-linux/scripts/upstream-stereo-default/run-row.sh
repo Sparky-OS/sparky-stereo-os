@@ -1,7 +1,7 @@
 #!/bin/bash
 # A core limit of exactly 1 suppresses the piped core helper; a zero limit does not.
 # SPDX-License-Identifier: MIT
-# run-row.sh NAME IMAGE CARD ROUTE OUTPUT PROG [ARGS]: one row in one fresh container (row 819).
+# run-row.sh NAME IMAGE CARD ROUTE OUTPUT PROG [ARGS]: one row in one fresh container.
 # CARD amd | nvidia-zink | nvidia-own; ROUTE wayland | x11; OUTPUT 3d | 2d; PROG the Bino inside the container
 # (/opt/bino-b7fb3e2/bin/bino, /opt/bino-head/bin/bino or /usr/bin/bino). Writes ROWS/NAME and one line to ROWS/windows.tsv.
 set -euo pipefail

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Row 682 on the real driver: in each camera state (never set, YUYV 1280x720 at 10, MJPG 1280x720 at 30), as the unit leaves it
+# On the real driver: in each camera state (never set, YUYV 1280x720 at 10, MJPG 1280x720 at 30), as the unit leaves it
 # at plug-in: does the device keep the mode across opens, what does PipeWire's node offer first, and what does each kind of
 # program that asks for no mode stream? The streamed mode is the feeder's COMMIT (what uvcvideo committed with the device).
 . /kit/uvc-gadget-guest/rows/common.sh

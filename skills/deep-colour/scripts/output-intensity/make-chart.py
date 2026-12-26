@@ -1,4 +1,4 @@
-"""Make the row 687 chart: a 16-bit XBGR16161616 picture (wl_shm 'XB48') for the colour-chart client, and its map.
+"""Make the chart: a 16-bit XBGR16161616 picture (wl_shm 'XB48') for the colour-chart client, and its map.
 
     python3 -I make-chart.py OUTDIR [WIDTH HEIGHT]
 

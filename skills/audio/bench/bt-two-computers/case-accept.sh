@@ -1,6 +1,6 @@
 #!/bin/bash
 # case-accept.sh RUNDIR ROOT_IMG AIR_DIR: the request that appears on its own, accepted as a person who takes it for a test
-# would (row 990): on B (station) the stand-in presses "PIN correct" and, for an access request, "Trust and Authorize";
+# would: on B (station) the stand-in presses "PIN correct" and, for an access request, "Trust and Authorize";
 # on A (sparkybook) it presses "PIN correct". Then: what is connected and made default once the two are paired
 # (collected as after-accept, 90 s after the pairing), the pairing removed on both sides with nobody answering any more,
 # and whether a request comes again in the next WAIT_AFTER_REMOVAL seconds (collected as after-removal).

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 # marionette.py: a minimal client of Gecko's Marionette protocol (TCP, "LENGTH:JSON" frames, commands as
 # [0, id, "Name", params], answers as [1, id, error, result]), enough for a rig to read a page and the browser's
-# chrome without a WebDriver binary. Row 1207.
+# chrome without a WebDriver binary.
 import json, socket, time
 
 class Marionette:

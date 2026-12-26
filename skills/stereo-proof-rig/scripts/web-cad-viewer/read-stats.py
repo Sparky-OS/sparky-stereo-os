@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# read-stats.py ROWDIR...: the read of row 1207's decision 1 from a row's log (browser-webglstereo.txt, MOZ_LOG
+# read-stats.py ROWDIR...: the cost of the read from a row's log (browser-webglstereo.txt, MOZ_LOG
 # WebGLStereo:5): the thread's time to issue each read and to take each answer (count, mean, most), how many frames later
 # each answer was taken and where (a frame's first draw or a present), and the reads taken per route. One JSON line per row.
 import json, re, sys

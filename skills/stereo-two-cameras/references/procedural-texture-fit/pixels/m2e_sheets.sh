@@ -1,5 +1,5 @@
 #!/bin/sh
-# The sheets of milestone 2e (Daniel's verdicts on 2d's sheets), from the renders in SCRATCH/m2e:
+# The sheets of stage m2e (the faults seen on 2d's sheets), from the renders in SCRATCH/m2e:
 # m2e_sheets.sh SCRATCH EVIDENCE   (each sheet looked at before a word is written about it)
 set -eu
 S=$1; E=$2
@@ -8,7 +8,7 @@ R=$(cd "$(dirname "$0")" && pwd)/m2e_relief.py
 mkdir -p "$E/sheets"
 cd "$S"
 X=768,768,512
-# 1. bricks: the three versions Daniel named, and the relief in the same order
+# 1. bricks: the three versions compared, and the relief in the same order
 for f in r01 r02 bricks-h bricks-a50 bricks-a75; do python3 "$R" m2e/st/$f-h.pgm m2e/st/$f-rl.ppm lit; done
 python3 "$L" "$E/bricks-three-versions.jpg" "bricks at 1:1: picture | 2d-r01 as is | 2d-r02 as is | r02 over r01 (r02's faces over, r01's straight line in its chips and joints: the default) | r02 over r01 at alpha 0.5 | at 0.75 - then each one's relief, lit" 300 0 \
   picture=m2b/full/red_brick_03.ppm@$X 2d-r01=m2e/st/r01.ppm@$X 2d-r02=m2e/st/r02.ppm@$X r02-over-r01=m2e/st/bricks-h.ppm@$X alpha-0.5=m2e/st/bricks-a50.ppm@$X alpha-0.75=m2e/st/bricks-a75.ppm@$X NEXT \

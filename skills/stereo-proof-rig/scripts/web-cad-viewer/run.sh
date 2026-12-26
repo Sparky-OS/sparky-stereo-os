@@ -5,7 +5,7 @@
 # (CASE_TIMEOUT, at most 290 s); its full ID goes to LANE/.container-ids before it is removed, and the row's UTC start and
 # end to LANE/evidence/rows-utc.txt with the host's load average at both (the kernel log is read by someone else
 # over those windows).
-# Environment: DOCKER_HOST, LANE (the lane folder), IMAGE (the rig image), NET (the internal network), PREFIX (names),
+# Environment: DOCKER_HOST, LANE (the folder of the run), IMAGE (the rig image), NET (the internal network), PREFIX (names),
 # DEMO_DIR (a folder of local pages, mounted at /demo), EXTRA_MOUNTS ("SRC:DST ..." read only: a development build of the
 # browser, run with BROWSER=DST/its-binary), RENDER_GROUP.
 set -euo pipefail

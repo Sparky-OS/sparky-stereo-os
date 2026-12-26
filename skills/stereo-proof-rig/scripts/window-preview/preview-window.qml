@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// preview-window.qml (row 1309, continuation 2, rig only): a window that previews another window through KPipeWire's
+// preview-window.qml (rig only): a window that previews another window through KPipeWire's
 // PipeWireSourceItem, as the task manager's tooltip does, to bring out each reason the item shows a pair flat.
 // qml6 preview-window.qml -- MODE UUID; MODE: ok (a window with an alpha channel), noalpha (an opaque window),
 // translucent (the item at opacity 0.5), rotated (the item turned 90 degrees). Prints "wp1309-qml MODE active=...

@@ -7,7 +7,7 @@
  *
  * It runs against GTK builds with and without the stereo GtkGLArea API: the properties, the eye getter and the colour
  * states are looked up at run time, so one binary is the control on Debian's gtk+3.0 and the test on ours.
- * The GTK 4 program of milestone 1 is its model; the options are the same, with --headerbar added.
+ * The GTK 4 test program is its model; the options are the same, with --headerbar added.
  *
  *   glarea-stereo-test3 [--stereo] [--swap] [--opacity X] [--frame N] [--size WxH] [--report FILE] [--quit-after SECS]
  *

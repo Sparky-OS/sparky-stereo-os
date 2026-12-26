@@ -1,5 +1,5 @@
-// The same-bytes proof (ORDER 537): every procedure of the scene drawn whole at 256 pixels and in sixteen 512 pixel
-// tiles (what the page draws) by the slim player (site/player/ptr-player.wasm) and by the present one (ORDER 508's
+// The same-bytes proof: every procedure of the scene drawn whole at 256 pixels and in sixteen 512 pixel
+// tiles (what the page draws) by the slim player (site/player/ptr-player.wasm) and by the present one (the
 // p2p.wasm); the two results of every piece are compared byte for byte. A negative control draws one piece through
 // another window and must differ. The driver reads window.testerResult.
 const Q = new URLSearchParams(location.search);
@@ -40,7 +40,7 @@ async function main() {
   const gltf = await (await fetch(new URL('scene/scene.gltf', site))).json();
   const procs = gltf.extensions.KHR_texture_procedural_rendering.procedures;
   const slim = player(new URL('wasm-worker.js', site), new URL('player/ptr-player.wasm', site).href);
-  // the other player: the present one (ORDER 508's), or with other=URL another build of the slim one (for timing)
+  // the other player: the present one, or with other=URL another build of the slim one (for timing)
   // present=URL and wasi=URL name the fitter's own WebAssembly build and its WASI shim (the defaults are where this
   // work keeps its copy of the eleventh round's; in the skill's tree: the module built by pixels/build.sh with
   // P2P_TARGET=wasm32-wasi, and wasi=../../../web/wasi.js)

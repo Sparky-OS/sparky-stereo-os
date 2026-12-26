@@ -1,6 +1,6 @@
 #!/bin/sh
-# The comparison matrix (ORDER 537): the link simulated in the page against the local server's, in the cells of
-# milestone 3's table: 14.4 and 56 kbit/s and DSL 8 Mbit/s; 1, 2 and 6 connections with the limit on the pictures,
+# The comparison matrix: the link simulated in the page against the local server's, in the cells of
+# stage m3's table: 14.4 and 56 kbit/s and DSL 8 Mbit/s; 1, 2 and 6 connections with the limit on the pictures,
 # and 6 connections with the limit on everything; the WebGPU player on the AMD iGPU and the WebAssembly player in a
 # browser without WebGPU (no GPU device: Mesa's lavapipe draws the scene). Every cell runs twice: link=page and
 # link=server, side by side at dial-up, one after the other at DSL.

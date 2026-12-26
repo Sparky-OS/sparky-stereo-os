@@ -1,9 +1,9 @@
-// The WGSL twin of common.zig (ORDER 508, milestone 2c; our code, BSD 2-clause like Farbrausch's tree).
+// The WGSL twin of common.zig (stage m2c; our code, BSD 2-clause like Farbrausch's tree).
 // Every operator's shader is this file followed by its own (noise.wgsl, cells.wgsl, ...). A picture is werkkzeug's:
 // per pixel four 15-bit channels in two words, (blue | green << 16, red | alpha << 16), as the native bitmap holds them,
 // so every operator quantises its output to 15 bits exactly where the native one does. Places, hashes, noises and the
 // polynomial sine are the same arithmetic; a GPU may fuse a multiply and an add or round a division differently, so
-// the drawings are judged by eye against the native ones (Daniel: "this is not a dataset, but a graphics thing").
+// the drawings are judged by eye against the native ones.
 
 struct U {
     w: u32, h: u32, m: u32, maxoct: u32,      // the canvas: its side with the margin, the margin, the level of detail

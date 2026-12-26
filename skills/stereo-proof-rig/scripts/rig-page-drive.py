@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
 """rig-page-drive.py OUT LANG CASE: run Display Settings' page (kcmshell6 kcm_kscreen) inside a rig row's session and set it
-as a person does (row 1034, continuation 10; continuation 11 adds the cases own and sent, the event monitor and the logs).
+as a person does (also the cases own and sent, the event monitor and the logs).
 
 Every click and key goes through KWin's fake input (one fakeinput client for the whole case); every place clicked comes
 from the page's own report (kcm-page-report.so preloaded, KCM_PAGE_REPORT) plus KWin's client geometry of the window;

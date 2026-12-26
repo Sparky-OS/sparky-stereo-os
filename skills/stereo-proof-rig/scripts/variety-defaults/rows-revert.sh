@@ -1,5 +1,5 @@
 #!/bin/bash
-# rows-revert.sh OUT NAME IMAGE [VAR=VALUE...]: one row of revert-trace.sh (continuation 7) in a fresh container on the
+# rows-revert.sh OUT NAME IMAGE [VAR=VALUE...]: one row of revert-trace.sh in a fresh container on the
 # AMD card's render node, bounded at LIMIT seconds (default 100: the scenario's waits add up past 60); plasmashell's
 # setWallpaper lines are on (kde.plasmashell debug) with a time on every Qt message. OUT/rows.tsv: exit code, UTC start
 # and end. STEREO_OUTPUT=1 among the variables for a 3D output.

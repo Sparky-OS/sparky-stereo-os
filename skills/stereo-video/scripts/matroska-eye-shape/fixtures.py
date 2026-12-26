@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-"""Fixtures for ORDER 577: Matroska stereo tracks whose eyes hold a circle and a square.
+"""Fixtures: Matroska stereo tracks whose eyes hold a circle and a square.
 
 Each eye is drawn at the shape it is meant to be shown at (the circle round, the square square), then resized to the
 eye's coded size, packed side by side or top and bottom (either eye first), encoded losslessly (FFV1) by FFmpeg and

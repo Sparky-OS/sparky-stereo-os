@@ -1,5 +1,5 @@
 #!/bin/bash
-# The WebGPU rig (row 820): a built browser package on top of the published-set image, installed by apt from the folder
+# The WebGPU rig: a built browser package on top of the published-set image, installed by apt from the folder
 # that holds it (read only), with no network; apt's plan and log are kept. Usage: make-package-layer.sh
 # Env: DOCKER_HOST, DEBS_DIR (the folder with sparky-stereo-browser_*_amd64.deb, e.g. a stage), LOG_DIR (apt's plan and
 # log; container-ids), BASE_IMAGE (default webgpu-rig:pub), IMAGE (default webgpu-rig:new), PREFIX (default webgpu-).

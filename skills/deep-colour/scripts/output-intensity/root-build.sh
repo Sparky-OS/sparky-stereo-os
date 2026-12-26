@@ -1,5 +1,5 @@
 #!/bin/bash
-# Row 687 milestone 2: the guest roots, inside a ci687 container (root). Stage "pub": Debian testing with the published
+# The guest roots, inside a ci687 container (root). Stage "pub": Debian testing with the published
 # round r1208a pinned first, Stereo KWin, kscreen-doctor, the Display Settings page (kcmshell6 kcm_kscreen) and what it
 # needs to open, Mesa, D-Bus, locales for the ten languages and fonts for ja, ko and zh. Stage "new": the same, then
 # the row's staged packages for every package the root already has (apt's plan kept with its Inst and Remv lines).

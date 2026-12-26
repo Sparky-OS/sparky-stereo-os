@@ -1,10 +1,10 @@
 #!/bin/bash
-# Probe (row 682, continuation 8): the camera node made with node.pause-on-idle = true by a WirePlumber rule in the person's
+# Probe: the camera node made with node.pause-on-idle = true by a WirePlumber rule in the person's
 # configuration (WirePlumber's name-node.lua makes V4L2 nodes with false), for the rows after it in the same boot: with it,
 # PipeWire sends Pause to the node when its last program goes, and the adapter passes Pause to its follower (stream off).
 . /kit/uvc-gadget-guest/rows/common.sh
 # the person's folders are made as the person: a ~/.config made by root (mkdir -p as root, then a chown of the wireplumber
-# folder only) left the Camera page's store unwritable, and every state that saves a mode lost it (continuation 9)
+# folder only) left the Camera page's store unwritable, and every state that saves a mode lost it
 C=/home/person/.config/wireplumber/wireplumber.conf.d
 P mkdir -p $C
 P tee $C/90-rig-pause-on-idle.conf >/dev/null <<'CONF'

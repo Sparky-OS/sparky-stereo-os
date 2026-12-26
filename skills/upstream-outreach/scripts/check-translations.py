@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """check-translations.py [--root DIR] [--keep FILE] LANG [LANG...]
-Reads DIR/out/LANG/part-NN.json and DIR/out/LANG/plurals.json against DIR/input/parts (DIR is the translation lane's folder; default the
+Reads DIR/out/LANG/part-NN.json and DIR/out/LANG/plurals.json against DIR/input/parts (DIR is the translation's folder; default the
 folder above this script). One part file maps an id to a text; input/parts/part-NN.json holds rows {"id", "en", "pt_BR"} (pt_BR: the
 reviewed language the others follow) and input/parts/plurals.json rows {"id", "en": {"text", "forms"}}.
 --keep FILE: one term per line, the terms every language keeps as the maker wrote them (makers' menu names, formats). A term of

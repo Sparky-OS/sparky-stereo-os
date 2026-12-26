@@ -1,5 +1,5 @@
 #!/usr/bin/python3 -I
-"""Measuring helpers of the speaker rig (ORDER 23): make a multichannel test file, play it to a node, read what a fake device received.
+"""Measuring helpers of the speaker rig: make a multichannel test file, play it to a node, read what a fake device received.
 
   sp.py mk OUT.f32 CHANNELS RATE SPEC     SPEC: "ch:kind:args;..." kinds: impulse(N) tone(HZ,AMP) noise(AMP,SEED) silence
   sp.py rd DEVICE_RAW            JSON: channels, rate, format, frames, per-channel rms dBFS and first non-zero frame

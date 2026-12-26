@@ -1,5 +1,5 @@
 #!/bin/bash
-# The WebGPU rig's image (row 820), the part that runs inside the throwaway container (as root, apt only).
+# The WebGPU rig's image, the part that runs inside the throwaway container (as root, apt only).
 # Debian testing over HTTPS (the helper ran first), deb-multimedia for the same suite, and the published round's tree
 # mounted read only at /repo with its own key and the two pin files the published sparky-stereo-apt ships.
 # Installs the published browser, Stereo KWin and Mesa's Vulkan drivers (radv and lavapipe) and the capture tools.

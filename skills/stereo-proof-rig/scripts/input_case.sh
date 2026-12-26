@@ -1,6 +1,6 @@
 #!/bin/bash
 # SPDX-License-Identifier: MIT
-# input_case.sh OUT PLAYER PLATFORM CASE: one input case, inside the rig container (ORDER 441). Environment: TOOLS = this folder, BIN = the folder with fakeinput, CLIP = a video that plays for a while.
+# input_case.sh OUT PLAYER PLATFORM CASE: one input case, inside the rig container. Environment: TOOLS = this folder, BIN = the folder with fakeinput, CLIP = a video that plays for a while.
 # A fresh headless Stereo KWin (virtual 1920x1080, Xwayland) in a D-Bus session of its own, a fresh HOME, the player
 # (PLAYER: stock = deb-multimedia's vlc, stereo = vlc-stereo) on PLATFORM (xcb or wayland), then CASE:
 #   dbl    double click on the video: full screen false -> true

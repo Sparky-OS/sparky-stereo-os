@@ -1,6 +1,6 @@
 #!/bin/bash
 # SPDX-License-Identifier: GPL-3.0-or-later
-# headset-size-gap-bench.sh CARD PART CONTENT (row 1034, continuation 19): inside a container with the card (amd: VA-API on renderD128; nvidia: NVENC). Off the rig, the bits the line costs:
+# headset-size-gap-bench.sh CARD PART CONTENT: inside a container with the card (amd: VA-API on renderD128; nvidia: NVENC). Off the rig, the bits the line costs:
 #  part "size": the content panning P pixels a frame (P = 1, 3, 4: whole desktop pixels, as a desktop moves) at 1920x1080,
 #   shrunk with area integration (swscale's area, as KWin shrinks) to each size, encoded at 60 a second under a low VBR
 #   target with the line as qmax (HEVC 23), so the line binds every picture: KB a picture at each size and pan.

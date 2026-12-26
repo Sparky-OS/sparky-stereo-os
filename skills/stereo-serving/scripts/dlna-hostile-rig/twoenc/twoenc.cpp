@@ -1,5 +1,5 @@
 /*
-    Row 888, step 5: what a consumer that never names a frame packing gets from KPipeWire, written to a file, so two
+    What a consumer that never names a frame packing gets from KPipeWire, written to a file, so two
     encodes (KPipeWire +stereo3d20 and +stereo3d21, the same binary) can be compared byte for byte.
     Grown from KPipeWire's own tests/HeadlessTest.cpp (Aleix Pol Gonzalez, 2022), which only prints packet sizes.
 
@@ -69,9 +69,9 @@ int main(int argc, char **argv)
     });
     QObject::connect(stream, &ScreencastingStream::created, &app, [&](quint32 nodeId) {
         fprintf(stderr, "node %u\n", nodeId);
-        // TWOENC_NODE=N (continuation 10): another node than the compositor's, for a stream whose source is not there
+        // TWOENC_NODE=N: another node than the compositor's, for a stream whose source is not there
         nodeId = qEnvironmentVariableIsSet("TWOENC_NODE") ? qEnvironmentVariable("TWOENC_NODE").toUInt() : nodeId;
-        // TWOENC_GONE_AT=S (continuation 10): S seconds in, the compositor ends its stream (a screen that is taken away)
+        // TWOENC_GONE_AT=S: S seconds in, the compositor ends its stream (a screen that is taken away)
         if (qEnvironmentVariableIsSet("TWOENC_GONE_AT")) {
             QTimer::singleShot(qEnvironmentVariableIntValue("TWOENC_GONE_AT") * 1000, &app, [stream] {
                 fprintf(stderr, "ending the compositor's stream\n");
@@ -93,7 +93,7 @@ int main(int argc, char **argv)
                     QCoreApplication::exit(0);
                 }
             });
-            // TWOENC_STOP_WHEN_TOLD (continuation 10): the program answers the end it is told of with a stop of its own
+            // TWOENC_STOP_WHEN_TOLD: the program answers the end it is told of with a stop of its own
             if (qEnvironmentVariableIsSet("TWOENC_STOP_WHEN_TOLD")) {
                 QObject::connect(record, &PipeWireBaseEncodedStream::errorFound, record, [record] {
                     fprintf(stderr, "stopping when told\n");
@@ -111,13 +111,13 @@ int main(int argc, char **argv)
         made = encoded;
         encoded->setNodeId(nodeId);
         encoded->setMaxFramerate(30, 1);
-        // TWOENC_CONSTANT=0 (continuation 3): no constant rate, as KRdp and Spectacle encode (neither calls it); the default,
+        // TWOENC_CONSTANT=0: no constant rate, as KRdp and Spectacle encode (neither calls it); the default,
         // 1, is round two's harness, which asked for one as the Throw does
         encoded->setConstantFramerate(qEnvironmentVariable("TWOENC_CONSTANT", QStringLiteral("1")) != QLatin1String("0"));
         const bool hevc = args.size() > 4 && args.at(4) == QLatin1String("HEVCMain");
         encoded->setEncoder(baseline ? PipeWireBaseEncodedStream::H264Baseline : hevc ? PipeWireBaseEncodedStream::HEVCMain : PipeWireBaseEncodedStream::H264Main);
         tell(encoded, "");
-        // TWOENC_SECOND=HEVCMain|H264Main (continuation 10): 5 s in, a second stream of the same screen in this process, in that
+        // TWOENC_SECOND=HEVCMain|H264Main: 5 s in, a second stream of the same screen in this process, in that
         // codec, for 5 s
         if (qEnvironmentVariableIsSet("TWOENC_SECOND")) {
             QTimer::singleShot(5000, &app, [&second, &tell, nodeId] {
@@ -134,7 +134,7 @@ int main(int argc, char **argv)
                 });
             });
         }
-        // TWOENC_DELETE_AT=S (continuation 10): S seconds in, the stream is destroyed as its program would, without a stop
+        // TWOENC_DELETE_AT=S: S seconds in, the stream is destroyed as its program would, without a stop
         if (qEnvironmentVariableIsSet("TWOENC_DELETE_AT")) {
             QTimer::singleShot(qEnvironmentVariableIntValue("TWOENC_DELETE_AT") * 1000, &app, [&made] {
                 fprintf(stderr, "destroying the stream\n");
@@ -167,7 +167,7 @@ int main(int argc, char **argv)
             }
         });
         encoded->start();
-        // TWOENC_RESIZE_AT=S and TWOENC_RESIZE_TO=WxH (continuation 3, finding 6): S seconds in, another size is asked of the
+        // TWOENC_RESIZE_AT=S and TWOENC_RESIZE_TO=WxH: S seconds in, another size is asked of the
         // compositor, as KRdp asks when its client's window is resized (setRequestedSize, upstream 2706ba68)
         if (qEnvironmentVariableIsSet("TWOENC_RESIZE_AT")) {
             const int at = qEnvironmentVariableIntValue("TWOENC_RESIZE_AT");
@@ -178,7 +178,7 @@ int main(int argc, char **argv)
                 encoded->setRequestedSize(to);
             });
         }
-        // TWOENC_BITRATE_AT=S and TWOENC_PACKING_AT=S (continuation 9): S seconds in, another target bitrate, or side by side
+        // TWOENC_BITRATE_AT=S and TWOENC_PACKING_AT=S: S seconds in, another target bitrate, or side by side
         // frame packing, set on the running stream: the first opens every encoder again, the second hevc_vaapi alone
         if (qEnvironmentVariableIsSet("TWOENC_BITRATE_AT")) {
             QTimer::singleShot(qEnvironmentVariableIntValue("TWOENC_BITRATE_AT") * 1000, encoded, [encoded] {
@@ -202,7 +202,7 @@ int main(int argc, char **argv)
         }
         QTimer::singleShot(seconds * 1000, encoded, [encoded] {
             fprintf(stderr, "stopping as asked\n");
-            // TWOENC_TOUCH_AT_STOP=FILE (continuation 10): the file made at the very stop, a fault that comes with it
+            // TWOENC_TOUCH_AT_STOP=FILE: the file made at the very stop, a fault that comes with it
             if (qEnvironmentVariableIsSet("TWOENC_TOUCH_AT_STOP")) {
                 QFile file(qEnvironmentVariable("TWOENC_TOUCH_AT_STOP"));
                 (void)file.open(QIODevice::WriteOnly);
@@ -214,7 +214,7 @@ int main(int argc, char **argv)
         fprintf(stderr, "no end within the time given\n");
         QCoreApplication::exit(6);
     });
-    // TWOENC_APP_GONE_AT=S (continuation 10): S seconds in, the application ends with its stream running, and the stream is
+    // TWOENC_APP_GONE_AT=S: S seconds in, the application ends with its stream running, and the stream is
     // destroyed after it, as a child of the application is (Spectacle's recorder)
     if (qEnvironmentVariableIsSet("TWOENC_APP_GONE_AT")) {
         QTimer::singleShot(qEnvironmentVariableIntValue("TWOENC_APP_GONE_AT") * 1000, &app, [] {

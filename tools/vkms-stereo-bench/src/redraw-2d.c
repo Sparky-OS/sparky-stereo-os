@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*
- * redraw-2d (row 688, continuation 1, step 3): a fullscreen wl_shm client that changes its whole picture at every
+ * redraw-2d: a fullscreen wl_shm client that changes its whole picture at every
  * frame the compositor gives it, so the compositor redraws the whole output each frame: three prerendered buffers
  * (two gradients and their inverse), the next free one attached with full damage in every wl_surface.frame callback.
  * The client draws nothing per frame. After WARMUP_SECONDS (default 3) it reads the compositor's processor time from

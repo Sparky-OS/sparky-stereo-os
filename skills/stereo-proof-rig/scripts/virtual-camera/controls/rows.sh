@@ -1,5 +1,5 @@
 #!/bin/bash
-# The rows of rows 678 and 682, as uid 1000 inside the proof container (inner.sh): a private session bus, PipeWire (its own V4L2
+# The rows, as uid 1000 inside the proof container (inner.sh): a private session bus, PipeWire (its own V4L2
 # source opening the rig's user-space cameras through vcam-shim.so) and WirePlumber, the installed sparky-stereo-camera, its command
 # and its page's engine (kcm-probe), the problems engine. Each row prints PASS or FAIL with the value it read; GAP is a measurement
 # of a program this package does not change (Qt Multimedia, PipeWire). Expectations are those of 0.1.3: on 0.1.2 a FAIL is the red.
@@ -40,7 +40,7 @@ EOF
 	# no monitor of WirePlumber's looks for devices: the only cameras are the rig's nodes (nothing of the host is opened)
 	printf 'wireplumber.profiles = {\n  main = {\n    monitor.alsa = disabled\n    monitor.alsa-midi = disabled\n    monitor.bluez = disabled\n    monitor.v4l2 = disabled\n    monitor.libcamera = disabled\n  }\n}\n' >"$XDG_CONFIG_HOME/wireplumber/wireplumber.conf.d/90-rig.conf"
 	cp /rig/machines/sparky-stereo-known-machines "$RUN/bin/"
-	# the pictures the shim streams for MJPG modes (row 682): one JPEG per size of video33's MJPG list, FFmpeg's testsrc2
+	# the pictures the shim streams for MJPG modes: one JPEG per size of video33's MJPG list, FFmpeg's testsrc2
 	for sz in 640x480 1280x720 1920x1080 2592x1944; do
 		[ -f "$VCAM_ROOT/frame-$sz.jpg" ] || ffmpeg -loglevel error -f lavfi -i "testsrc2=size=$sz" -frames:v 1 "$VCAM_ROOT/frame-$sz.jpg" 2>>"$RUN/frames.log" || true
 	done
@@ -82,7 +82,7 @@ for line in sys.stdin:
     if m: cur=m.group(1)
     if 'node.name = \"$1\"' in line: print(cur)"; }
 plug() { # plug N NAME DESCRIPTION: the camera appears as PipeWire's own V4L2 source node, at its defaults
-	# VCAM_ADAPTER=1: the node is made as the Camera page's WirePlumber script makes it (row 682): PipeWire's video adapter with
+	# VCAM_ADAPTER=1: the node is made as the Camera page's WirePlumber script makes it: PipeWire's video adapter with
 	# the converter VCAM_CONVERTER (default video.convert.ffmpeg) around the V4L2 source; when that node cannot be made, the
 	# camera is made as before with the reason in sparky.camera.converter.error, as the script does
 	local common="factory.name=api.v4l2.source node.name=$2 node.description=\"$3\" api.v4l2.path=\"/dev/video$1\" object.path=\"v4l2:/dev/video$1\" media.class=\"Video/Source\" media.role=Camera object.linger=true"
@@ -155,7 +155,7 @@ row_imac() {
 }
 
 row_before_upgrade() {
-	# 0.1.2 installed: the iMac's state as row 678 found it
+	# 0.1.2 installed: the state found on an iMac14,1
 	clear_all
 	replug 30 cam-imac "FaceTime HD Camera"
 	local idT idI s out p
@@ -173,7 +173,7 @@ row_before_upgrade() {
 	row red-reproduced-0.1.2-two-problems $? "apply: $(echo "$out" | tr '\n' '|'); problems: [$p]"
 	sparky-stereo-problems list | head -8 >"$RUN/problems-0.1.2.txt"
 	echo "$idT $idI" >"$RUN/imac-ids"
-	# the A10 as the main session ran it (2026-11-26): automatic white balance off, the temperature 3000, automatic on again; then a
+	# as run on the A10 laptop on 2026-11-26: automatic white balance off, the temperature 3000, automatic on again; then a
 	# reset (sharpness to the clamped default 100). The store holds the person's 3000, and the next plug-in refuses it with a problem.
 	replug 31 cam-a10 "EasyCamera"
 	CLI control cam-a10 white_balance_automatic 0
@@ -583,7 +583,7 @@ row_retry() {
 	row retry-unit-applies-once-the-device-answers $? "mode $m; $(grep cam-modes "$RUN/retry-watch.log" | tr '\n' '|' | head -c 300)"
 }
 
-# Row 682: the mode each kind of program gets from a camera whose mode the session set, against what the program asked.
+# The mode each kind of program gets from a camera whose mode the session set, against what the program asked.
 # One fresh state per program (the unit's apply after a plug-in), then the program, then the mode the camera holds.
 # QT_PRELOAD (a library preloaded into the Qt programs) and PROBE_SPA_DIR (PipeWire's plugin folder) try a route.
 session_state() { # session_state never|yuyv720|mjpg720: what the unit leaves on video33 at plug-in
@@ -693,7 +693,7 @@ row_left() { # what one program's own mode leaves for the next program that asks
 	m4=$(modeof cam-modes)
 	echo "LEFT session [MJPG 2592 1944 15]; after a program's own YUYV 640x480: [$m1]; then Qt asking none: [$m2]; then PipeWire asking none: [$m3]; own again, the unit's apply, then Qt asking none: [$m4]" | tee -a "$ROWS"
 }
-row_released() { # 0.1.4 (row 682): the unit puts the session's mode back once the last program let go of the camera
+row_released() { # 0.1.4: the unit puts the session's mode back once the last program let go of the camera
 	session_state never
 	LD_PRELOAD=$SHIM sparky-stereo-camera watch >"$RUN/released-watch.log" 2>&1 &
 	local pid=$! m1 m2 awake=0 t0 t1
@@ -740,7 +740,7 @@ inuse_one() { # inuse_one LABEL WANT KIND: the page's line while a program of th
 	echo "$out" | grep '^inuse' | grep -qF -- "$want"
 	row "inuse-$label" $? "$(echo "$out" | grep '^inuse' | cut -c1-400)"
 }
-row_inuse() { # 0.1.4 (row 682): the page's line for a camera in use, its mode, and why it is not the camera's mode
+row_inuse() { # 0.1.4: the page's line for a camera in use, its mode, and why it is not the camera's mode
 	session_state never
 	inuse_one none "is in use by gst-launch-1.0 at Motion-JPEG 2592×1944 at 15 frames a second." pw-none
 	session_state yuyv720
@@ -764,7 +764,7 @@ row_inuse() { # 0.1.4 (row 682): the page's line for a camera in use, its mode, 
 	echo "$out" | grep -q "selbst geöffnet"
 	row inuse-in-german $? "$(echo "$out" | grep '^inuse' | cut -c1-300)"
 }
-row_kamoso_picture() { # 0.1.4 era (row 682): Kamoso, never set, gets the session's compressed mode and shows its picture
+row_kamoso_picture() { # 0.1.4 era: Kamoso, never set, gets the session's compressed mode and shows its picture
 	session_state never
 	local session got streamed distinct pid
 	session=$(modeof cam-modes)
@@ -825,7 +825,7 @@ row_browser() {
 	plug 30 cam-imac "FaceTime HD Camera"; plug 31 cam-a10 "EasyCamera"; plug 32 cam-flags "Virtual camera flags"
 	plug 34 cam-vaio "Integrated Camera"; plug 35 cam-held "Virtual camera held"
 }
-row_qt_unlisted() { # Qt +stereo3d21 (row 682): a held mode in a format Qt does not take keeps Qt's own choice, and the page says so
+row_qt_unlisted() { # Qt +stereo3d21: a held mode in a format Qt does not take keeps Qt's own choice, and the page says so
 	clear_all
 	CLI default cam-h264 >/dev/null 2>&1
 	replug 36 cam-h264 "Virtual camera H264"
@@ -857,7 +857,7 @@ obs_one() { # obs_one STATE: OBS Studio's PipeWire camera source on cam-modes, n
  "sources": [{"id": "scene", "versioned_id": "scene", "name": "Scene", "settings": {"id_counter": 1, "items": [{"name": "cam", "id": 1, "visible": true}]}},
              {"id": "pipewire-camera-source", "versioned_id": "pipewire-camera-source", "name": "cam", "settings": {"device_id": "cam-modes"OBS_EXTRA}}]}
 JSON
-	# OBS_FORMAT (WxH): OBS's camera source with an uncompressed format chosen in its properties, YUY2 at that size (row 682 c3)
+	# OBS_FORMAT (WxH): OBS's camera source with an uncompressed format chosen in its properties, YUY2 at that size
 	sed -i "s|OBS_EXTRA||" "$cfg/obs-studio/basic/scenes/Untitled.json"
 	[ -z "${OBS_FORMAT:-}" ] || python3 -I -c '
 import json, sys
@@ -890,7 +890,7 @@ json.dump(d, open(p, "w"))' "$cfg/obs-studio/basic/scenes/Untitled.json" "${OBS_
 	if [ "$got" = "$session" ] && [ -n "$set" ]; then s=PASS; else s=GAP; fi
 	echo "$s ask-obs-$st: session [$session] got [$got]; set: ${set:-nothing}; obs: $(grep -i 'camera-portal\|pipewire' "$RUN/obs-$st.txt" | tail -3 | tr '\n' '|' | cut -c1-300)" | tee -a "$ROWS"
 }
-row_obs_raw() { # continuation 3: OBS with YUY2 at the session's size chosen (a program that takes only uncompressed video)
+row_obs_raw() { # OBS with YUY2 at the session's size chosen (a program that takes only uncompressed video)
 	start_portal
 	[ -f "$RUN/asked.tsv" ] || printf 'kind\tstate\tsession mode\tasked\tgot\texit\tset on the camera, by process\n' >"$RUN/asked.tsv"
 	OBS_FORMAT=2592x1944 obs_one never
@@ -915,7 +915,7 @@ for o in json.load(sys.stdin):
 		echo "DECODEBIN serial $serial [$chain]: exit $?; $(after_mark "decodebin-$chain" 33 | grep -E 'S_FMT|STREAMON' | cut -d' ' -f3- | tr '\n' ';'); $(tail -1 "$RUN/decodebin.txt" | cut -c1-120)" | tee -a "$ROWS"
 	done
 }
-row_direct_release() { # 0.1.4 (row 682 c2): a program that opened the device itself ends; the unit puts the mode back (VCAM_LINK_TARGET=fifo)
+row_direct_release() { # 0.1.4: a program that opened the device itself ends; the unit puts the mode back (VCAM_LINK_TARGET=fifo)
 	session_state never
 	LD_PRELOAD=$SHIM sparky-stereo-camera watch >"$RUN/direct-watch.log" 2>&1 &
 	local wpid=$! m1 m2 m3 m4 hold
@@ -944,7 +944,7 @@ row_direct_release() { # 0.1.4 (row 682 c2): a program that opened the device it
 	[ "$m3" = "MJPG 2592 1944 15" ] && [ "$m4" = "MJPG 2592x1944" ]
 	row direct-release-next-program-gets-the-session-mode $? "after the program's close: [$m3]; the next Qt program set [$m4]; watch: $(grep released "$RUN/direct-watch.log" | tr '\n' '|' | cut -c1-240)"
 }
-row_inuse_browser() { # the Camera page's line while the Stereo Browser has the camera (row 682 c2)
+row_inuse_browser() { # the Camera page's line while the Stereo Browser has the camera
 	unplug 30 cam-imac; unplug 31 cam-a10; unplug 32 cam-flags; unplug 34 cam-vaio; unplug 35 cam-held
 	local st out pid prof
 	for st in never yuyv720; do
@@ -985,7 +985,7 @@ conv_client() { # conv_client LABEL CAPS SECONDS: a pipewiresrc client with thos
 	wait "$pid" 2>/dev/null
 	grep -o 'GstFakeSink:fakesink0.GstPad:sink: caps = [^;]*' "$RUN/conv-$label.txt" | head -1 | sed 's/.*caps = //' | cut -c1-160
 }
-row_converter() { # continuation 3 (VCAM_ADAPTER=1): PipeWire's FFmpeg converter on the camera node, three states
+row_converter() { # VCAM_ADAPTER=1: PipeWire's FFmpeg converter on the camera node, three states
 	local st session got caps set idle
 	for st in never mjpg720 yuyv720; do
 		session_state "$st"
@@ -1062,7 +1062,7 @@ row_converter_line() { # the page's line for a program served through the conver
 	echo "$out" | grep -q "dekodiert"
 	row converter-line-in-german $? "$out"
 }
-row_wrapper_chain() { # continuation 4: the chain camerabin's wrappercamerabinsrc builds after the source (src-videoconvert, then the filter)
+row_wrapper_chain() { # The chain camerabin's wrappercamerabinsrc builds after the source (src-videoconvert, then the filter)
 	local st caps1 caps2
 	for st in never mjpg720; do
 		session_state "$st"

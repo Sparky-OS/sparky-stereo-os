@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-# Row 682, continuation 10: read PipeWire's debug log of rows/stalllog.sh (pw.link, pw.node, spa.videoadapter and spa.v4l2
+# Read PipeWire's debug log of rows/stalllog.sh (pw.link, pw.node, spa.videoadapter and spa.v4l2
 # at debug level, local time = UTC in the guest; rows/stalllog.sh, rows/qrlog.sh) and, for every negotiation of a link from the camera's node: how long it
 # stayed negotiating, how many of the peer's formats the link tried ("do enum input N"), how many times the adapter read the
 # follower's whole format list again ("updating peer formats"), how many enumerations of the follower began ("current

@@ -1,7 +1,7 @@
 #!/bin/bash
 # A core limit of exactly 1 suppresses the piped core helper; a zero limit does not.
-# prove.sh OUT: ORDER 63/720 milestone 1, step 4, every row from fresh logins, one container per case, one case at a time.
-# Needs the lane's images (kw63-rig:published from mkrig.sh, kw63-rig:published-iso: the same with the ISO's last step,
+# prove.sh OUT: every row from fresh logins, one container per case, one case at a time.
+# Needs the images (kw63-rig:published from mkrig.sh, kw63-rig:published-iso: the same with the ISO's last step,
 # sparky-stereo-info's postinst run again; kw63-rig:candidate from mkcandidate.sh), the fake input client (FAKEINPUT_DIR),
 # the first page's stereo picture (SOURCE), the three packages (DEBS) and the mockup pages (MOCKS).
 # Environment: DOCKER_HOST, RENDER_GROUP, CONTAINER_IDS, FAKEINPUT_DIR, RIG_SCRIPTS, SOURCE, DEBS, MOCKS.

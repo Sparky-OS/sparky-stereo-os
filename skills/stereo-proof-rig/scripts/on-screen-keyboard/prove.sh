@@ -1,15 +1,15 @@
 #!/bin/bash
 # A core limit of exactly 1 suppresses the piped core helper; a zero limit does not.
-# prove.sh OUT: row 71's proof, one rerun (milestone 1's rows and the second round's). Every case is one fresh container
+# prove.sh OUT: the proof, one rerun (both sets of rows). Every case is one fresh container
 # and one new account's login on a 1920x1080 virtual output of Stereo KWin (on the NVIDIA card), on a computer with a
 # touch screen of its own (the hardware layer reads a sysfs fixture) in tablet mode unless the case says otherwise.
 # RED is the published set (r1123a) with Gwenview and the programs the rows type into (Konsole, zenity, the Stereo
 # Browser, Qt's qml tool); STAGED that with the staged set this round starts from (Plasma Keyboard 6.7.4-2+stereo3d1,
-# sparky-stereo-hardware 0.1.42 and KWin 6.7.4-2+stereo3d66 of row 81's stage); GREEN the red image with this round's
+# sparky-stereo-hardware 0.1.42 and KWin 6.7.4-2+stereo3d66 of the stage); GREEN the red image with this round's
 # packages (KWin +stereo3d67, Plasma Keyboard +stereo3d2, sparky-stereo-hardware 0.1.42), all installed by apt. One row
 # per claim in OUT/rows.tsv and OUT/rows.jsonl; the exit status is 1 when a row is not as expected. The load average is
 # written at the start and the end.
-# Environment: DOCKER_HOST (the lane's socket), RENDER_GROUP, CONTAINER_IDS, FAKEINPUT_DIR (the built fake input client),
+# Environment: DOCKER_HOST (the container socket), RENDER_GROUP, CONTAINER_IDS, FAKEINPUT_DIR (the built fake input client),
 # RIG_SCRIPTS (the skills' stereo-proof-rig/scripts), RED_IMAGE, STAGED_IMAGE, GREEN_IMAGE; PARTS (optional: a
 # space-separated subset of typing refuse absent hardware defaults retouch settings 3d filter inview 3dmoved readable
 # hardware2 pages programs scales twoscreens polish).
@@ -133,7 +133,7 @@ if want defaults; then
 fi
 
 if want retouch; then
-	# milestone 1's gap (its row "4 (gap)"), closed in KWin +stereo3d67: red is the staged set it was found on
+	# the gap of row "4 (gap)", closed in KWin +stereo3d67: red is the staged set it was found on
 	for d in staged green; do
 		img=$STAGED_IMAGE; [ $d = green ] && img=$GREEN_IMAGE
 		case_ "$img" $d/retouch-en LOGIN_LANG=en_US.UTF-8 LANG_CASE=en STEP=retouch.sh
@@ -173,7 +173,7 @@ print(k.get("disparity_px"), k.get("differing_at_disparity"), (b.get("left") or 
 		"en: $rbl / $rbr px, pair $rp" "ja: $gbl / $gbr px, pair $gp" "$ok" "green/3d-ja/measure.json, red/3d-en/measure.json"
 fi
 
-# ---- the second round (CONTINUATION-2): red is the staged set where a row is about KWin +stereo3d67 or Plasma Keyboard
+# ---- the second set of rows: red is the staged set where a row is about KWin +stereo3d67 or Plasma Keyboard
 # +stereo3d2, the published set where it is about the published keyboard; the Latin session is the control throughout
 jv() { python3 -c 'import json,sys
 try: d = json.load(open(sys.argv[1]))

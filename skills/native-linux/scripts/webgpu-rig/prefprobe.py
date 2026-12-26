@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The WebGPU rig (row 820): start nothing; talk to a running browser's Marionette, optionally set dom.webgpu.enabled as
+"""The WebGPU rig: start nothing; talk to a running browser's Marionette, optionally set dom.webgpu.enabled as
 a person does in about:config (Services.prefs.setBoolPref on the user branch), print the preference's state as JSON
 (value, whether it is the person's, the default branch's value, the package version), then quit the browser cleanly so
 the profile's prefs.js is written. Usage: prefprobe.py read|set-true|set-false"""

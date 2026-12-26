@@ -1,5 +1,5 @@
 #!/bin/bash
-# The WebGPU rig's image (row 820): Debian testing by digest, a published edition tree read only, deb-multimedia, the
+# The WebGPU rig's image: Debian testing by digest, a published edition tree read only, deb-multimedia, the
 # pin files of the published sparky-stereo-apt; the browser, Stereo KWin, Mesa's Vulkan drivers and the capture tools.
 # Kept with docker commit, never built from a context. Usage: make-image.sh
 # Env: DOCKER_HOST (your socket), REPO (the published tree: its real path, not a symlink), APTX (the published

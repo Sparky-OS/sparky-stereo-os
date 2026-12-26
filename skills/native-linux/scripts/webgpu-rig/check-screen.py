@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Row 820: the WebGPU triangle as the compositor shows it. From ROWDIR/screen.png and the page's own screen position
+"""The WebGPU triangle as the compositor shows it. From ROWDIR/screen.png and the page's own screen position
 (results.jsonl, env: mozInnerScreenX/Y), counts the red and blue pixels inside the canvas's 256x256 place on the screen
 and reads its centre and a corner. Usage: check-screen.py ROWDIR..."""
 import json

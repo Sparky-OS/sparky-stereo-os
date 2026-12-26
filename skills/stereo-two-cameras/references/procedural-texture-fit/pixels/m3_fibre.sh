@@ -1,5 +1,5 @@
 #!/bin/sh
-# Milestone 3, phase F: the fibre runs again after the link's bucket was bounded to five chunks' time above
+# Stage m3: the fibre runs again after the link's bucket was bounded to five chunks' time above
 # 25.6 Mbit/s (0.1 s had been more than half of the 0.17 s a 300 Mbit/s transfer of the pictures lasts).
 # m3_fibre.sh OUTBASE
 set -eu

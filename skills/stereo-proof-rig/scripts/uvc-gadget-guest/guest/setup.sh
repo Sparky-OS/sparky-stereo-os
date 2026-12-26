@@ -1,5 +1,5 @@
 #!/bin/bash
-# The real-driver camera rig (row 682), in the guest at each boot, as root:
+# The real-driver camera rig, in the guest at each boot, as root:
 # 1. the run's shared folders over 9p: kit (this rig's scripts folder), results (read-write), and read only each package set
 #    the host shares (stage, held, kamoso61, probe, next, c7, c8, c9, c12, x32, dbg; whichever are there; x32 and dbg are read
 #    by a row, never installed by the setup: dbg holds debug-symbol packages a row installs when it runs a program under gdb);

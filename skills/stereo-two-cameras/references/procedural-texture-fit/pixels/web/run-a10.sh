@@ -1,6 +1,6 @@
 #!/bin/sh
-# The A10 kit (ORDER 508, milestone 2c): draws the thirteen procedures in Chromium on WebGPU, on each GPU in turn, and
-# keeps the drawings and the timings in OUTDIR. Run by a person or the main session on the A10, from this folder:
+# The A10 kit (stage m2c): draws the thirteen procedures in Chromium on WebGPU, on each GPU in turn, and
+# keeps the drawings and the timings in OUTDIR. Run on the machine to be measured, from this folder:
 #   sh run-a10.sh [OUTDIR]
 # Needs python3 and Debian's chromium (156 was used on the station), and Mesa's Vulkan driver (radv) for each GPU.
 # The GPU is chosen with DRI_PRIME (0: the GPU that drives the screen, Carrizo; 1: the other one, Hainan); the page

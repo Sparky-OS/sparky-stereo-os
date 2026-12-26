@@ -4,7 +4,7 @@
 A variant's line at a limit is the highest measured ceiling q such that q and every lower measured ceiling hold the limit
 on the worst tenth (p90) of the accepted measure; '>=' when no measured ceiling above it fails (the true line may be
 higher). The line of an encoder at a size is the lowest over its variants (every motion measured must hold); the line of a
-codec is the lowest over its two encoders (KPipeWire does not say which it opened). Row 1034, continuation 22."""
+codec is the lowest over its two encoders (KPipeWire does not say which it opened)."""
 import json, sys, collections
 rows = [json.loads(l) for f in sys.argv[1:] for l in open(f) if l.strip().startswith('{')]
 by = collections.defaultdict(dict)

@@ -1,5 +1,5 @@
 #!/bin/bash
-# The real-driver camera rig (row 682): the image's entry at boot. The kit is mounted first, then the kit's setup.sh runs (so
+# The real-driver camera rig: the image's entry at boot. The kit is mounted first, then the kit's setup.sh runs (so
 # a fix there needs no new image); the image's own copy runs only when no kit is shared.
 modprobe 9pnet_virtio
 modprobe 9p

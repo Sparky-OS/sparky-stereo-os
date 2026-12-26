@@ -1,5 +1,5 @@
 #!/bin/sh
-# mkinit.sh OUT: the guest initramfs of this bench: the kscreen-line bench's BusyBox base with this lane's phase and steps.
+# mkinit.sh OUT: the guest initramfs of this bench: the kscreen-line bench's BusyBox base with this bench's phase and steps.
 set -eu
 B=$(cd "$(dirname "$0")" && pwd)
 T=$(mktemp -d "$B/tmp.XXXXXX")

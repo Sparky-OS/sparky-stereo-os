@@ -1,4 +1,4 @@
-// The tester's per-view drawing without a headset (ORDER 508, milestone 3; ORDER 537: this tree's paths, results read by the driver): GlScene.frameXr given a stand-in for a
+// The tester's per-view drawing without a headset (this tree's paths, results read by the driver): GlScene.frameXr given a stand-in for a
 // WebXR frame with two views as a flat display gives them (parallel axes 64 mm apart, each frustum shifted so both
 // meet at the plane 3 m away: no turn), into the two halves of one canvas, the left view on the left. The scene is
 // the one served (with a per-eye texture where its file has one); the pictures only (each texture's picture as it

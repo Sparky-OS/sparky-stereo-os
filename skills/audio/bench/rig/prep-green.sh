@@ -1,7 +1,7 @@
 #!/bin/bash
 # A core limit of exactly 1 suppresses the piped core helper; a zero limit does not, as the [crash trap](../../../stereo-proof-rig/SKILL.md#traps-that-fooled-us) explains.
 # Builds the green image: the rig's image with the staged package installed by apt (the published edition's repository
-# beside Debian's, the stage as a flat repository). prep-green.sh STAGE EVIDENCE_DIR; needs DOCKER_HOST (the lane's socket).
+# beside Debian's, the stage as a flat repository). prep-green.sh STAGE EVIDENCE_DIR; needs DOCKER_HOST (the container socket).
 set -euo pipefail
 APT_MOUNTS=${APT_MOUNTS:-}
 APT_PREP=${APT_PREP:-:}

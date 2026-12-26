@@ -32,7 +32,7 @@ for n in 30 31 32 33 34 35 36; do
 	# fifo: a FIFO the shim opens for real beside its own descriptor, so inotify sees programs open and close it
 	elif [ "${VCAM_LINK_TARGET:-}" = fifo ]; then mkfifo -m 0666 "/dev/video$n"; else ln -sf "${VCAM_LINK_TARGET:-/nonexistent-camera-$n}" "/dev/video$n"; fi
 done
-# row 682's routes: PROBE_SPA_LIB is a libspa-v4l2.so under test, put in a plugin folder beside the installed plugins
+# The routes: PROBE_SPA_LIB is a libspa-v4l2.so under test, put in a plugin folder beside the installed plugins
 if [ -n "${PROBE_SPA_LIB:-}" ]; then
 	mkdir -p "$RUN/spa-0.2/v4l2"
 	for d in /usr/lib/x86_64-linux-gnu/spa-0.2/*; do [ "$(basename "$d")" = v4l2 ] || ln -s "$d" "$RUN/spa-0.2/"; done

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-# simulate685.py CASE COLORS OUT: SIMULATED pictures of the choices that remain for a panel's text over any wallpaper
-# (queue row 685, continuation 1), made from one 2D login's real captures with a window maximized: max-black.png and
+# simulate685.py CASE COLORS OUT: SIMULATED pictures of the choices that remain for a panel's text over any
+# wallpaper, made from one 2D login's real captures with a window maximized: max-black.png and
 # max-white.png give each pixel of each panel its alpha and its glass (alpha * glass = the capture over black), and each
 # pic-NAME.png then gives the picture behind the panel, W = (capture - capture over black) / (1 - alpha). Each choice
 # judges the style's [Colors:Window] ForegroundNormal, the panel's texts, and redraws the panel's glass pixels (text and icons, alpha 0.9 or more, are kept as captured):

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Row 682 on the real driver: (1) what uvcvideo does to the rate when a program sets a format and no rate; (2) the Camera page's
+# On the real driver: (1) what uvcvideo does to the rate when a program sets a format and no rate; (2) the Camera page's
 # release rule (a program's own mode through PipeWire is replaced by the session's once the node is suspended again) and its
 # control (no program, nothing set); (3) the close watch on a real character device (a program that opened the camera itself
 # leaves its mode; the unit puts the session's back once nobody holds the device, never while someone does).
@@ -48,7 +48,7 @@ got=$(held)
 [ "$got" = "MJPG 2592x1944 15" ]; row close-watch $? "a program opened the camera itself and set [$(committed cw)]; 3 s after it closed the device holds [$got]"
 state never
 # the holder runs as the person, as a program of the desktop does: the unit (the person's) reads /proc/PID/fd only of the
-# person's own processes, so a holder of another account (root here, until continuation 6) is invisible to it
+# person's own processes, so a holder of another account (root here, in the older rows) is invisible to it
 P sleep 15 <"$H" &
 holder=$!
 sleep 0.5

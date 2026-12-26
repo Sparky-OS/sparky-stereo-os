@@ -1,4 +1,4 @@
-// probe2.cpp (row 1311, continuation 2): probe.cpp extended. What the installed stereo layer decides for each file by the
+// probe2.cpp: probe.cpp extended. What the installed stereo layer decides for each file by the
 // routes a person meets, Picture::load() (a viewer) and Picture::loadPair() at the bounds 128, 256, 512 and 1024 (a file
 // manager's thumbnails, small to large), with the layout, source and colour pair numbers of each, and the time of load()
 // and of loadPair() at 256, each the median of RUNS runs (default 3) in milliseconds. One tab-separated line per file; the

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Row 682, continuation 7: a camera node made by WirePlumber's own hook (the package's hook script moved away) on this set's
+# A camera node made by WirePlumber's own hook (the package's hook script moved away) on this set's
 # PipeWire: what a raw-only program and a program with no caps negotiate, with GStreamer's caps and PipeWire's link log.
 . /kit/uvc-gadget-guest/rows/common.sh
 echo "== set: $(tr '\n' ' ' </results/installed.txt)"

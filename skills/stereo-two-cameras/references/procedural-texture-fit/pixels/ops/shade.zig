@@ -1,10 +1,10 @@
 //! Shade (version 1): a material lit by a light from a direction, by its own height. The slope is measured in parts
 //! of the picture (the height difference over the place difference, the height's depth given as a part of the
 //! picture's width), so a tile is lit as the whole picture is at the same place: werkkzeug's Bump lights from a
-//! lamp at a place in the picture it is drawn on, which lit every tile as a cushion of its own (milestone 2's
+//! lamp at a place in the picture it is drawn on, which lit every tile as a cushion of its own (stage m2's
 //! quilted rust). Lambert's cosine law with an ambient share; a flat face keeps its colour.
 //! Reads one pixel each way: its margin is one pixel.
-//! Version 2 (milestone 2e, Daniel on the metal plate: "a depth map and shadow - the one that is procedural"): a cast
+//! Version 2 (stage m2e): a cast
 //! shadow too. From each place, steps toward the light along the relief (steps, up to the shadow's length, in parts
 //! of the picture): the ray rises from the place by the relief's whole height over the shadow's length (a piece of
 //! full height casts a shadow that long), and where the relief stands above the ray the place lies in the shadow, by

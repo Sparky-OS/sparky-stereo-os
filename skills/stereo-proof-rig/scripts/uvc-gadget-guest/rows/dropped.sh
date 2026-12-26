@@ -1,5 +1,5 @@
 #!/bin/bash
-# Row 682, continuation 9: a frame PipeWire's converter left out (sparky.video.frame-dropped on the camera's node, PipeWire
+# A frame PipeWire's converter left out (sparky.video.frame-dropped on the camera's node, PipeWire
 # +stereo3d10) is said on the Camera page and kept by the problems engine, in the person's language; the camera applied
 # again (plugged in again, its node new) clears it. A WirePlumber rule puts the property on the node here: the rig's camera
 # never sends a frame larger than the converter's buffer (that buffer holds the camera's own largest frame since

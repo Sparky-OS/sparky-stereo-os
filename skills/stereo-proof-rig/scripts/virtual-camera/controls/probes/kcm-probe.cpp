@@ -119,7 +119,7 @@ int main(int argc, char **argv)
             QQuickItem *label = w ? findNamed(w->contentItem(), QStringLiteral("followers")) : nullptr;
             std::printf("followers %s\n", label ? qPrintable(label->property("text").toString()) : "(no item named followers)");
         } else if (step == QLatin1String("uses")) {
-            // the page's model: each camera's in-use line (row 682)
+            // the page's model: each camera's in-use line
             QJsonObject uses;
             for (const QVariant &c : kcm->property("cameras").toList()) {
                 uses.insert(c.toMap().value(QStringLiteral("name")).toString(), c.toMap().value(QStringLiteral("use")).toString());

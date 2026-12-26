@@ -1,4 +1,4 @@
-/* The font index and the glyph-shape index (ORDER 508, milestone 1e).
+/* The font index and the glyph-shape index (stage m1e).
  *
  * fi_index: every font file under the folders given, every face of a collection, one line each: what the
  * font says of itself in its own tables (OpenType 1.9.1 "name": family 16/1, subfamily 17/2, version 5,
@@ -202,7 +202,7 @@ static int g_npaths, g_cappaths;
 static int collect(const char *p, const struct stat *st, int type, struct FTW *ftw)
 {
   (void) st; (void) ftw;
-  /* milestone 2e: a link was skipped without a word (nftw with FTW_PHYS reports it as FTW_SL): 67 of the 3,256
+  /* stage m2e: a link was skipped without a word (nftw with FTW_PHYS reports it as FTW_SL): 67 of the 3,256
      files fc-list names are links, and 44 of the files behind them lay outside the indexed folders. A link to a
      readable font file is indexed by the link's name; a link whose target cannot be read is said. */
   if (type == FTW_SL && is_font(p)) {

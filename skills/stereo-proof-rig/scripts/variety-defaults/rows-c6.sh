@@ -1,5 +1,5 @@
 #!/bin/bash
-# rows-c6.sh OUT RED_IMAGE GREEN_IMAGE: continuation 6's rows, each on a 3D output (both eyes) and a 2D one:
+# rows-c6.sh OUT RED_IMAGE GREEN_IMAGE: the rows of a moved desktop, each on a 3D output (both eyes) and a 2D one:
 #   moved-pair   an account moved from Plasma's Image with its flat 3440x1440 picture (prep-image), then Variety sets a
 #                marked pair on that desktop (flat.sh MODE=moved-pair): the pair is a pair;
 #   earlier      an account with an earlier download of Variety's Bing source made by the published Variety (prep-variety,

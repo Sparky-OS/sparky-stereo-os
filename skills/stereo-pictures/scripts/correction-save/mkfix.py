@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""mkfix.py OUTDIR: row 746's fixtures. Each eye is labelled: the left eye red (200,30,30) with "LEFT", the right eye
-blue (30,30,200) with "RIGHT", a white ring shifted +8 px in the left eye and -8 px in the right (lane 38's labels).
+"""mkfix.py OUTDIR: the fixtures. Each eye is labelled: the left eye red (200,30,30) with "LEFT", the right eye
+blue (30,30,200) with "RIGHT", a white ring shifted +8 px in the left eye and -8 px in the right (the same labels as the
+viewers' fixtures).
 PNG marks are written by this script alone: one sTER chunk right after IHDR, its CRC by zlib (PNG Extensions 1.4.0,
 3.6; PNG 3rd edition 5.3, 5.5); no Qt and no stereo layer write any fixture."""
 import io, os, struct, sys, zlib
@@ -47,7 +48,7 @@ def png_bytes(im, ster=None):
 L, R = eye((200, 30, 30), 'LEFT', 8), eye((30, 30, 200), 'RIGHT', -8)
 Ls, Rs = eye((200, 30, 30), 'LEFT', 8, (500, 400)), eye((30, 30, 200), 'RIGHT', -8, (500, 400))
 files = {
-    # W1: unmarked JPEG, top and bottom, left eye on top (lane 38's case): no shape rule, flat until a packing is chosen
+    # W1: unmarked JPEG, top and bottom, left eye on top (a common case): no shape rule, flat until a packing is chosen
     'w1-tb.jpg': ('jpeg', stacked(L, R), None),
     # W1: unmarked JPEG, side by side with the right eye first: a pair by its shape, the eyes the wrong way round
     'w1-sbs-rl.jpg': ('jpeg', side(R, L), None),

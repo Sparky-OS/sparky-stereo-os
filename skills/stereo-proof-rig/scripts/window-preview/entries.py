@@ -25,8 +25,8 @@ for scr in ("0", "1"):
     ph = round(PANEL_H * scale)
     strip = a[h - ph + 6:h - 6, :eye_w]
     bg = np.median(strip.reshape(-1, 3), axis=0)
-    # the icons differ strongly from the panel; the active entry's highlight (row 1309, continuation 2: it joined two
-    # neighbouring icons into one run) differs by less than 60
+    # the icons differ strongly from the panel; the active entry's highlight (it joined two neighbouring icons into one
+    # run) differs by less than 60
     diff = (np.abs(strip - bg).max(axis=2) > (60 if os.environ.get("ENTRIES_STRICT", "1") == "1" else 24)).sum(axis=0)
     cols = np.where(diff > 3)[0]
     runs = []

@@ -1,7 +1,7 @@
 // order.js: put into the page's own world by a <script> element, it records the order of one frame's WebGL work after
 // window.__orderArm is set: framebuffer bindings, clears (with their mask), depth test and depth mask changes, the
 // 4x4 projection-like matrices (name and m0, m10, m14) and runs of draws, until the next animation frame. The result is
-// in document.documentElement.dataset.order (the DOM is shared by the page's world and the test's). Row 1207.
+// in document.documentElement.dataset.order (the DOM is shared by the page's world and the test's).
 (function () {
   const P = WebGL2RenderingContext.prototype;
   const names = new WeakMap(); const fbIds = new WeakMap(); let nextFb = 1;

@@ -4,8 +4,8 @@
 # (welcome-login.sh); the results in OUTDIR. KWin runs on the NVIDIA card through CDI (never on the AMD card); the
 # session's programs draw with Mesa's software renderer (llvmpipe): welcome-login.sh's kwin_wayland shim takes the
 # software settings out of KWin's own environment.
-# Environment: DOCKER_HOST (the lane's socket), RENDER_GROUP (the group of the card's render node inside the container),
-# CONTAINER_IDS (the lane's .container-ids), FAKEINPUT_DIR (folder with the built fake input client), RIG_SCRIPTS
+# Environment: DOCKER_HOST (the container socket), RENDER_GROUP (the group of the card's render node inside the container),
+# CONTAINER_IDS (a file the container's ID is added to), FAKEINPUT_DIR (folder with the built fake input client), RIG_SCRIPTS
 # (the skill's stereo-proof-rig/scripts folder), RUN_MOUNTS ("SRC:DST[:ro] ...", more bind mounts).
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)

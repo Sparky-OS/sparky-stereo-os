@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""The milestone 3 runs in one table (ORDER 508): m3_summary.py OUTBASE [OUT.md]
-For each run folder OUTBASE/TAG with TAG-result.json and TAG-linklog.json: the player, the set rate, the number of
-connections, the time to the first frame drawn from the procedures, when every picture was in, the rate the page
-measured over the whole transfer and the rate the server's own record gives (first chunk to last), each against the
-set rate, the worst one-second window of the server's record against the set rate (whole seconds inside the
-transfer), the longest GPU submission (or processor piece), and the work done for a texture after it stopped."""
+"""The stage m3 runs in one table: m3_summary.py OUTBASE [OUT.md] For each run folder OUTBASE/TAG with
+TAG-result.json and TAG-linklog.json: the player, the set rate, the number of connections, the time to the first
+frame drawn from the procedures, when every picture was in, the rate the page measured over the whole transfer and
+the rate the server's own record gives (first chunk to last), each against the set rate, the worst one-second
+window of the server's record against the set rate (whole seconds inside the transfer), the longest GPU submission
+(or processor piece), and the work done for a texture after it stopped."""
 import glob, json, os, sys
 
 base = sys.argv[1]

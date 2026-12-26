@@ -15,6 +15,32 @@ Each step below was run for `+stereo3d12` (FFmpeg pull requests 25409 and 25377 
 8. **Checks:** the new FATE entries inside the package build tree of each architecture; the link and start gate on the archives (`lean.release check-link`); exported symbols of the seven libraries equal to the previous version's (`nm -D --defined-only | sort | sha256sum`); the upgrade proof from the published version and from the previous staged one (apt's `Inst`/`Remv` lines, `dpkg --audit`, `dpkg -V`).
 9. **Stage** `amd64/`, `i386/`, `source/`, `SHA256SUMS`; publishing is a separate step.
 
+## Fraunhofer's AAC encoders in the normal build
+
+Since `10:9.1-dmo1+stereo3d19+lc1` the edition's FFmpeg is built with `libfdk-aac` (AAC-LC, HE-AAC) and `libfdk-xhe-aac` for everyone, as deb-multimedia builds its own, on amd64 and i386.
+No FFmpeg is compiled on a person's machine any more.
+
+1. **The base is the published source, not a plain tree, when no patch changes.** `packages/ffmpeg-dmo/make-source-stereo3d19.py PUBLISHED18_DSC DMO5_DSC OUT` hands `repo/lc-successor.py --in-place --overlay` three files (`debian/control`, `debian/rules`, `debian/copyright`) and one changelog entry; the tool stops on any other difference, so the patch series, the side-data numbers and the exports cannot move by accident. Make it twice under umask 022 and 077: equal sums.
+2. **Unconditional, in deb-multimedia's own words.** The two build dependencies lose their `<pkg.ffmpeg-dmo.fdk>` marker; the configure lines are `--enable-libfdk-aac`, `--enable-libfdk-xhe-aac` and `--enable-nonfree`. The script reads deb-multimedia's `debian/rules` and `debian/control` and stops when they name the libraries differently.
+3. **The licence text, whole.** The two libraries have two different licences: `NOTICE` and `xhe-aac/NOTICE` of the source `fdk-aac-dmo`. deb-multimedia's FFmpeg copyright file names neither and its library package carries only the first, so the text comes from the source. It stands in FFmpeg's `debian/copyright` (`media/ffmpeg/stereo3d19/fraunhofer-licences.copyright`).
+4. **Compare with the published build** package by package: `Depends`, NEEDED, `dpkg-deb -c`, exports, and the side-data numbers a compiler reads from the installed headers. Expected: the two libraries, the MP3 library's new name, version bounds that follow the pool of the day, copyright, changelog, build record. Anything else is a stop.
+
+### The retired helper, and how a machine with a local build moves over
+
+`sparky-stereo-ffmpeg-fdk` compiled FFmpeg on the person's machine from October to December 2026 and pinned the result (`+fdkN`) at 1002.
+Its last version is an empty package of the same name that takes away what the helper placed and starts no build (`packages/sparky-stereo-ffmpeg-fdk`, `tests/retire.sh`).
+
+- The upgrade takes **two** full upgrades on such a machine: apt reads the pins when it plans, so the first brings the helper's successor, which removes the pin, and the second moves FFmpeg from `+fdkN` to the repository's build. Nothing is held in between.
+- What the successor removes is recognised, not assumed: the pin, and a temporary pin, only with the text the helper wrote; state files by their names; a build folder only when it holds the folders the helper makes, and at its top level only the names a build of `ffmpeg-dmo` gives its results. Everything else is the person's: left, and named by its path. The recipe for such a package and its traps: [taking away what a retired program placed](taking-away-what-a-retired-program-placed.md).
+- A build that is running holds the helper's lock: the upgrade waits a minute, then stops with the reason and changes nothing; the check stands before `rm_conffile`, or a stopped upgrade would already have moved the hook aside.
+- Afterwards `apt-get -s autoremove` names the old MP3 library and, where nothing else needs it, `powermgmt-base`, which only the old helper asked for.
+- A maintainer script names what it could not remove and exits 1; `dpkg --configure` after the cause is gone finishes it.
+
+| Symptom | Cause | Fix, and how it was found |
+|---|---|---|
+| The first `apt-get update` after the round starts the old helper once more on a machine with a local build | the hook of the installed helper sees a newer source and starts its rebuild before anything is upgraded | nothing to do: the new source no longer has the profile, the old helper checks for it before it compiles and stops, and the successor clears the problem it kept. Found by reading the helper's own check and by the run in the rig |
+| A proof container cannot make the helper's local build: `bwrap: No permissions to create a new namespace` | its link check runs programs in bubblewrap | build the `+fdk1` packages by the recipe's gate route, then run the helper itself with a stand-in for `dpkg-buildpackage` first in its `PATH` that hands these packages over: fetch, relabel, install, state, pin and clean-up are then the helper's own code |
+
 ## Traps
 
 | Symptom | Cause | Fix, and how it was found |

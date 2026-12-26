@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-"""summarize.py ROWS_DIR OUT_PREFIX: one line per row of row 819 (TSV and JSON lines) from the row's own files.
+"""summarize.py ROWS_DIR OUT_PREFIX: one line per row (TSV and JSON lines) from the row's own files.
 
 Per row: UTC start and end; Bino's own log lines (OpenGL Variant, Version, Renderer, Stereo, Bits, and every warning or
 fatal line about stereo); its exit status when it ended by itself; the declarations (Wayland set_content requests, X11

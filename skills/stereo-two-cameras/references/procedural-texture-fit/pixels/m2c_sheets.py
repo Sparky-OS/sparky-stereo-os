@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""The sheets of milestone 2c for Daniel: overviews of the photographs and of the motifs (the picture, milestone 2b,
-milestone 2c), a sheet per texture (whole, then 1:1 around the corner of four tiles), "what each added layer bought"
+"""The sheets of stage m2c: overviews of the photographs and of the motifs (the picture, stage m2b,
+stage m2c), a sheet per texture (whole, then 1:1 around the corner of four tiles), "what each added layer bought"
 (every rung at 1:1 beside the picture, with its bytes), and the table of bytes against the fair baseline.
 
 m2c_sheets.py FITDIR RENDERDIR LOOK2B EVIDENCE
-FITDIR holds the fits (NAME.log with its rungs), RENDERDIR the native drawings of m2c_renderset.py, LOOK2B milestone
-2b's drawings at 512 (NAME-2b-w.ppm whole, NAME-2b-c.ppm 1:1) made by m2c_look.py, EVIDENCE the folder written."""
+FITDIR holds the fits (NAME.log with its rungs), RENDERDIR the native drawings of m2c_renderset.py, LOOK2B stage m2b's
+drawings at 512 (NAME-2b-w.ppm whole, NAME-2b-c.ppm 1:1) made by m2c_look.py, EVIDENCE the folder written."""
 import os, re, sys
 from PIL import Image, ImageDraw, ImageFont
 
@@ -39,7 +39,7 @@ def done(name):
     raise SystemExit('no done line for ' + name)
 
 
-# milestone 2b's table: the picture's bytes, its copies, 2b's whole and with Tints
+# stage m2b's table: the picture's bytes, its copies, 2b's whole and with Tints
 base = {}
 for l in open(W + '/evidence/m2b/table.md'):
     c = [x.strip() for x in l.split('|')]

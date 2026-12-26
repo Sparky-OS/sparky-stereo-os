@@ -2029,3 +2029,49 @@ The round's reason: accepted fixes had gone to two machines as hand-installed fi
 - **Fix:** run it through a wrapper that lengthens the time limits (the lane's `check-installable-patient.py`), and after the first quarter of the run look for a refusal you expect. The profile without NVIDIA's archive, asked of every package, decides who is refused; the second profile is then needed only for the names the first refused.
 - **How it was found:** the run had passed `marble-maps` in the alphabet and recorded nothing for it, while the same question asked by hand in its container was refused.
 - **Related:** a shell script edited in place while bash is still running it continues at the wrong byte: two rig chains lost their last line that way. Write the new version beside it and rename it over.
+
+## Lessons from the preparation after r1223a (24 December 2026)
+
+The round's reason: Debian testing had rebuilt thirteen of our sources at the same upstream version and moved dpkg to a new one, and accepted fixes were waiting in their stages.
+How the sources were carried is in [rebasing a staged recipe](rebasing-a-staged-recipe.md#many-sources-following-debians-new-revisions-in-one-round); this section is about the round around them.
+
+### A package that leaves the repository: nothing in the round takes it out by itself
+- **Symptom:** Debian's own package now carries the fix ours was built for. The round leaves ours out of its cohort, and ours is still published after it.
+- **Cause:** the new tree starts as a copy of the published one, and `publish-tree.sh` keeps the newest build of every name it finds there. A source nobody rebuilds stays for ever, and the pin of 1001 keeps every machine on it.
+- **Fix, three places together:**
+  1. the files leave the round's sources and the new tree before `publish-tree.sh` runs: `retire-from-base.txt`, one path below `pool/` per line, read by the first official part, which refuses a line that is not a file of the base;
+  2. the candidate tree the pins are generated from is made without them, so Debian's build of that name is no longer blocked at −1;
+  3. the second official part stops on any package name that leaves, so its `ALLOWED_GONE` carries exactly those names.
+- **Measure what a machine does:** it takes two upgrades. The machine still has the published pins while it makes the first one, so its plan says nothing about the retired name; that upgrade installs the new pins, and the next one moves the package to Debian's build. A rehearsal that stops at the first upgrade proves nothing about the retirement: run the second for real too, and read a third plan as empty. Rehearse once with the retired package's HR companion installed: it names no version of its package, so it stays as text without a source, and nothing is removed.
+- **In a rehearsal the candidate tree replaces the published one as the edition's source.** With both in apt's sources, the published tree still offers the retired package at 1001, and the plan shows no move at all.
+- **How it was found:** the script that builds the tree was read for the place where an unselected old binary leaves; there is one for superseded kernels, by name, and none for anything else.
+
+### The survey shows retirements nobody ordered
+- **Symptom:** the survey lists a source as one Debian revision behind, like the thirteen others.
+- **Cause:** the package was ours only until Debian finished a library transition, and its recipe says when it goes: when Debian's own build accepts the library we ship. That had happened.
+- **Fix:** before rebuilding a row of the survey, read its recipe for the reason it exists ([a fork Debian overtook](a-fork-debian-overtook.md)). Where the condition is met, compare Debian's `Depends` with what we ship and retire it.
+- **How it was found:** its recipe carries no patch of ours and names the library it was rebuilt for; Debian's new `Depends` asked for that version. Its two sister sources, rebuilt for the same reason, stay: Debian's builds of those still ask for the old one.
+
+### A stage's fixes on a Debian revision the round leaves behind
+- **Symptom:** an accepted stage is a whole source closure, and its package cannot be taken: Debian moved the same source, and our successor starts from the older published generation.
+- **Fix:** the stage's own source, not the published one, is what is carried onto Debian's new revision, so its patches come along; the stage goes into the table as carried, with the new version beside it. For a source two pieces of work changed, list the generations of every stage first: here the newest accepted one was two above the one first named for the round, built on it.
+- **How it was found:** the inventory lists every staged generation of a source beside the published one.
+
+### The official part's first script belongs to whoever publishes
+A change to it goes into the round's folder as a patch, with a check in the round's own start script that refuses to begin while the patch is missing.
+The preparer runs the changed lines alone, taken out of the patched file by `sed`, on the published tree with links only: green with the list, red with a line that names no file.
+
+### A published program stops installing between two reads of testing's index
+- **Symptom:** the morning's report on the published tree names no fault of ours; the afternoon's index checks name one more package nothing can meet (KiCad, `Depends: libnng1 (>= 1.12.4)`).
+- **Cause:** a library transition reached testing in between: `nng` 1.12.4 left with `libnng1`, and 2.1.0 brought `libnng2`. Machines that have the program keep the old library; a new installation cannot have it.
+- **Fix:** the program needs a rebuild against the new library, in this round or first in the next one. Ask the solver for that one name on the new lists and hand its lines over. A task that only recommends the program still installs, without it, and says nothing.
+- **How it was found:** the long installability report reads one index for its whole run of many hours. The three index checks (`gone-names`, `versioned-unmet`, `debian-users-unmet`) take a minute, so they are repeated on the published tree and on the candidate at every new index.
+
+### The sentence check on rebuilt Debian sources
+- **Symptom:** the check for sentences left in English is red with thousands of rows as soon as dpkg or Qt is in the cohort.
+- **Cause:** it reads a source with no Debian series of its own as ours, so every upstream sentence without all nine languages counts.
+- **Fix:** run it on the published versions of the same sources too, and compare the rows: what matters is a row only the rebuild has. All 51 such rows were dpkg 1.23.12's own new sentences.
+- **How it was found:** the same check on the published versions gave 4871 rows where the rebuild gave 4910, so the thousands were not the rebuild's.
+
+### Read the note the last round left
+`round-next/ROUND/AFTER-THE-ROUND.md` is written after the round, so no prepared README can know it: here it raised the room for the gate's scratch from 60 to 70 GB.

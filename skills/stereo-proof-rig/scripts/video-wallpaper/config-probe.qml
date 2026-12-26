@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Row 635: the branch's settings page (/plugin/contents/ui/config.qml) loaded as Plasma loads it, with Plasma's i18nd and
+// the branch's settings page (/plugin/contents/ui/config.qml) loaded as Plasma loads it, with Plasma's i18nd and
 // parentLayout stood in; prints what "Videos on this computer" lists, then chooses its first entry the way a click does
 // (the ComboBox's activated signal) and prints the Video setting the page now holds.
 // Run: QT_QPA_PLATFORM=offscreen qml6 config-probe.qml

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
-# ORDER 116: Stereo KWin on one VKMS HDMI-A connector that reads an EDID (stereo.edid=NAME), the eye-tagged client
+# Stereo KWin on one VKMS HDMI-A connector that reads an EDID (stereo.edid=NAME), the eye-tagged client
 # on it, and steps.sh (guest/eyeorder) setting every 3D mode with the output's eye swap off and on.
 edid=stereo-full-120
 scenario=list

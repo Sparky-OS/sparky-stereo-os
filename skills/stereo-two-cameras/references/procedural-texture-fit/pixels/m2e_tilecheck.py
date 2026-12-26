@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Each procedure's 16 tiles of 512, drawn through their windows, put together against its whole at 2048
-(milestone 2e): m2e_tilecheck.py NATIVEDIR NAME...   (NAME.ppm and NAME-t-R-C.ppm)"""
+(stage m2e): m2e_tilecheck.py NATIVEDIR NAME...   (NAME.ppm and NAME-t-R-C.ppm)"""
 import sys
 import numpy as np
 from PIL import Image

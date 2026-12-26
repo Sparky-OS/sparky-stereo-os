@@ -1,5 +1,5 @@
 #!/bin/bash
-# session.sh: inside the row 299 rig image, as the person: one fresh Plasma login (startplasma-wayland on a virtual
+# session.sh: inside the rig image, as the person: one fresh Plasma login (startplasma-wayland on a virtual
 # output, KWin on the card the container was given), the stand-in Google service, the stand-in NetworkManager on a
 # private system bus, the Secret Service owner the case asks for, a notification monitor, DriveSync, then SCENARIO.
 # Env: CASE (results), LANE (this folder, mounted), SKILL (the proof rig's scripts folder), BIN (the DriveSync to run),

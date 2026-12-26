@@ -104,7 +104,7 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 status = self.answer(503, {"success": False, "message": "stand-in: service unavailable"})
         elif host == "nominatim.openstreetmap.org" and url.path == "/reverse" and CONFIG.get("nominatim_refuses"):
-            # the answer Nominatim gave a widget's request in row 796's live row
+            # the answer Nominatim gave a widget's request in the live row
             body = b"Access denied. See https://operations.osmfoundation.org/policies/nominatim/"
             self.send_response(403)
             self.send_header("Content-Type", "text/plain")

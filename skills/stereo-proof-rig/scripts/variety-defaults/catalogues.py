@@ -1,11 +1,11 @@
 #!/usr/bin/python3
-"""catalogues.py PO_DIR: rows 677, 676, 980 in Stereo Variety's own catalogues (po/*.po and po/variety.pot).
+"""catalogues.py PO_DIR: the new sentences in Stereo Variety's own catalogues (po/*.po and po/variety.pot).
 
-Adds the new strings (the metered hold, the wallpaper type notice naming every type Variety can set, continuation 3)
+Adds the new strings (the metered hold, the wallpaper type notice naming every type Variety can set)
 in the nine translated languages, fixes pt_BR's
 "Change wallpaper every " (it read "todo dia", every day, before a number and a unit), and gives zh_TW the interval
 label and the "Filtering too strict?" notice it lacked. An entry already there is left alone; a fix replaces only the
-msgstr it names. Translations are the lane's drafts (folder names on disk stay as they are: Downloaded, Fetched,
+msgstr it names. Translations are the drafts (folder names on disk stay as they are: Downloaded, Fetched,
 Favorites). Run twice, it changes nothing the second time.
 """
 import os
@@ -27,7 +27,7 @@ STRICT_TITLE = "Filtering too strict?"
 STRICT_BODY = ('Variety is finding too few images that match your image filtering criteria. Please check if the settings '
 	'in "Filtering" are correct.')
 
-# continuation 3: the notice names every type Variety can set, joined as alternatives in the person's language
+# The notice names every type Variety can set, joined as alternatives in the person's language
 TYPE_OR = "%(first)s or %(second)s"
 TYPE_LIST = "%(first)s, %(rest)s"
 NEW = [METERED_TITLE, METERED_BODY, TYPE_TITLE, TYPE_BODY, TYPE_USE, TYPE_KEEP, TYPE_FAILED, TYPE_OR, TYPE_LIST]

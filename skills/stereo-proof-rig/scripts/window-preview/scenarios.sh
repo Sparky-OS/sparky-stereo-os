@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# scenarios.sh (row 1309, continuation 2): the rows of steps 2 to 6, sourced by session.sh after its hover round; each
+# scenarios.sh: the rows of steps 2 to 6, sourced by session.sh after its hover round; each
 # sc_NAME is one scenario, run in the order of SCENARIOS. They use session.sh's step, log, OUT, TOOLS, BIN, ps_pid and
 # the entries in $XDG_RUNTIME_DIR/hover.txt ("SCREEN INDEX X Y", logical pixels).
 # Env: WLC (the counter's folder, as KWIN2_ENV gave WLCOUNT_DIR), COUNT_N, COUNT_AT, COUNT_ENTRY, TEARDOWN_N, B2 (the
@@ -62,7 +62,7 @@ sc_probe() {
 }
 alive() { kill -0 "$ps_pid" 2> /dev/null && echo running || echo GONE; }
 
-# Settled 2: the objects plasmashell holds on the compositor after 1, 20 and 200 previews shown and closed
+# the objects plasmashell holds on the compositor after 1, 20 and 200 previews shown and closed
 sc_count() {
 	local n=${COUNT_N:-200} i
 	away; sleep 1; wlc c0000; smaps c0000
@@ -100,7 +100,7 @@ sc_freeze() {
 	wlc "c$(printf %04d "$n")"; log "plasmashell $(alive) after $n"
 }
 
-# Settled 3: a refusal lasts as long as its reason (the refusal shim refuses while /tmp/wp1309-refuse exists)
+# a refusal lasts as long as its reason (the refusal shim refuses while /tmp/wp1309-refuse exists)
 sc_refuse() {
 	touch /tmp/wp1309-refuse; log "refusal on"
 	hover 0 0; sleep 3; cap refuse-a-refused 0
@@ -111,7 +111,7 @@ sc_refuse() {
 	away; sleep 1
 }
 
-# Settled 4: a buffer that cannot be made (memfd_create fails while /tmp/wp1309-memfd exists), then again without
+# a buffer that cannot be made (memfd_create fails while /tmp/wp1309-memfd exists), then again without
 sc_memfd() {
 	touch /tmp/wp1309-memfd; log "memfd failure on"
 	hover 0 0; sleep 3; cap memfd-failing 0
@@ -120,7 +120,7 @@ sc_memfd() {
 	away; sleep 1
 }
 
-# Settled 4 and step 6: one hover while the read-back fails (WP_READBACK_FAIL) or with no DMA-BUF (WP_NO_DMABUF)
+# One hover while the read-back fails (WP_READBACK_FAIL) or with no DMA-BUF (WP_NO_DMABUF)
 sc_once() {
 	hover 0 0; sleep 3; cap once 0; wlc once-shown
 	away; sleep 1.5; wlc once-closed
@@ -157,7 +157,7 @@ sc_teardown() {
 	sleep 1; wlc teardown-after; log "plasmashell $(alive) after $i teardowns"
 }
 
-# Settled 10: the frames around a layer that goes while the tooltip stays (entry 0 to entry 1), and around its close
+# the frames around a layer that goes while the tooltip stays (entry 0 to entry 1), and around its close
 sc_switch() {
 	hover 0 0; sleep 3; cap switch-a 0
 	burst switch-frames 90 "${BURST_CROP:-0,700,3840,332}"
@@ -169,7 +169,7 @@ sc_switch() {
 	burst_wait close-frames
 }
 
-# Settled 10: the frames around a resize of the previewed window (wp1309-res: 640x400 to 800x400 and back)
+# the frames around a resize of the previewed window (wp1309-res: 640x400 to 800x400 and back)
 sc_resize() {
 	hover 0 "${RESIZE_ENTRY:-0}"; sleep 3; cap resize-before 0
 	burst resize-frames 90 "${BURST_CROP:-0,700,3840,332}"
@@ -192,7 +192,7 @@ sc_twice() {
 	away; sleep 1
 }
 
-# Settled 9: a group of more windows than the tooltip is wide, shown, then the vertical wheel turned over it, which does
+# a group of more windows than the tooltip is wide, shown, then the vertical wheel turned over it, which does
 # not move its list (every capture shows the same windows); groupscroll moves it
 sc_groupwheel() {
 	hover 0 0; sleep 3.5; cap groupwheel-shown 0; wlc groupwheel-shown
@@ -206,7 +206,7 @@ sc_groupwheel() {
 	away; sleep 1.5; wlc groupwheel-closed
 }
 
-# Settled 11: the bytes held for one preview of a 1920x1080 window, while shown and after it closed
+# the bytes held for one preview of a 1920x1080 window, while shown and after it closed
 sc_big() {
 	away; sleep 1; smaps big-before
 	hover 0 "${BIG_ENTRY:-0}"; sleep 3.5; cap big-shown 0; smaps big-shown; wlc big-shown
@@ -323,7 +323,7 @@ sc_krdp() {
 	done
 }
 
-# Settled 9, the list turned: the group's tooltip shown, then its list moved by each input a person has (a tilted wheel
+# The list turned: the group's tooltip shown, then its list moved by each input a person has (a tilted wheel
 # or a touchpad, a mouse drag, a touch swipe), each followed by a capture and the layers' places from the log
 layers_now() { grep -o 'the layer at QRect([^)]*)' "$OUT/plasmashell.log" | tail -${1:-8} | sed 's/the layer at //' | tr '\n' ' '; }
 sc_groupscroll() {
@@ -340,11 +340,11 @@ sc_groupscroll() {
 	away; sleep 1.5; wlc groupscroll-closed
 }
 
-# ---- continuation 3 ----
+# ---- failures, turned lists and moved windows ----
 
 flatlog() { log "$1: $(grep -h "shows its pair\|shown as its left view\|connection failed\|connection is made" "$OUT/plasmashell.log" | tail -n "${2:-1}" | sed 's/^kpipewire_logging: PipeWireSourceItem: //; s/PipeWireThumbnail_QMLTYPE_[0-9]*([^)]*)//' | cut -c1-260 | tr '\n' '|')"; }
 
-# Settled 5: the layers' connection fails while a preview shows (c3-shim.so, C3_DEAD_FILE=/tmp/wp1309-dead), the entry
+# the layers' connection fails while a preview shows (c3-shim.so, C3_DEAD_FILE=/tmp/wp1309-dead), the entry
 # hovered again while it keeps failing, then again once the reads work
 sc_dead() {
 	hover 0 0; sleep 3; cap dead-a-before 0; flatlog "dead: before"
@@ -366,7 +366,7 @@ print(c[0]["id"] if c else "")' "$1" "$W")
 	kscreen-doctor "output.Virtual-0.mode.$id" >> "$OUT/kscreen-doctor.log" 2>&1; log "Virtual-0 mode $id (3D $1) rc=$?"
 }
 
-# Settled 7: 3D switched off on the output while a preview shows, and on again
+# 3D switched off on the output while a preview shows, and on again
 sc_off3d() {
 	hover 0 "${ENTRY:-0}"; sleep 3; cap off3d-a-on 0; flatlog "off3d: on"
 	mode3d 0; sleep 3; cap off3d-b-off 0; flatlog "off3d: off, the preview as it was"
@@ -380,7 +380,7 @@ sc_off3d() {
 
 wscript() { python3 -I "$TOOLS/kwin_script.py" "$OUT/kwin.log" "workspace.windowList().forEach(function (w) { if (String(w.resourceClass) == '$1') { $2 } });" > /dev/null 2>&1; }
 
-# Settled 7: the previewed window (wp1309-whole) minimized while its preview shows, hovered again, and brought back
+# the previewed window (wp1309-whole) minimized while its preview shows, hovered again, and brought back
 sc_minimize() {
 	local e=${ENTRY:-0}
 	hover 0 "$e"; sleep 3; cap minimize-a-before 0; flatlog "minimize: before"
@@ -391,7 +391,7 @@ sc_minimize() {
 	log "plasmashell $(alive)"; away; sleep 1
 }
 
-# Settled 7: wp1309-whole on the 2D output, then across both outputs (its middle on the 3D one, then on the 2D one),
+# wp1309-whole on the 2D output, then across both outputs (its middle on the 3D one, then on the 2D one),
 # previewed from the panel of the 3D output and from that of the 2D one
 sc_across() {
 	local e=${ENTRY:-0} p x
@@ -406,7 +406,7 @@ sc_across() {
 	log "plasmashell $(alive)"
 }
 
-# Settled 7: the 3D output removed while a preview shows on it, and given back
+# the 3D output removed while a preview shows on it, and given back
 sc_removed() {
 	hover 0 "${ENTRY:-0}"; sleep 3; cap removed-a-before 0; flatlog "removed: before"
 	kscreen-doctor output.Virtual-0.disable >> "$OUT/kscreen-doctor.log" 2>&1; log "Virtual-0 disabled rc=$?"; sleep 4
@@ -418,7 +418,7 @@ sc_removed() {
 	log "plasmashell $(alive)"; away; sleep 1
 }
 
-# Settled 6: the processor time of plasmashell and of the compositor, the buffers each of their surfaces was given
+# the processor time of plasmashell and of the compositor, the buffers each of their surfaces was given
 # (wlcount.so, WLCOUNT_ATTACH=1) and the bytes held, over COST_S seconds without and with the preview of entry 0, whose
 # window changes 60 times a second
 ticks() { awk '{ sub(/^.*\) /, ""); print $12 + $13 }' "/proc/$1/stat"; }
@@ -438,8 +438,7 @@ sc_cost() {
 	log "cost: $(tr '\n' '|' < "$OUT/cost.txt")"; log "plasmashell $(alive)"; away; sleep 1
 }
 
-# ---- continuation 4 ----
-# Point 2: the compositor holds every buffer of a see-through pair's layer (c3-shim.so, C3_HOLD_FILE=/tmp/wp1309-hold) while
+# the compositor holds every buffer of a see-through pair's layer (c3-shim.so, C3_HOLD_FILE=/tmp/wp1309-hold) while
 # the window goes on changing: three captures of both eyes during it
 sc_hold() {
 	hover 0 0; sleep 3; cap hold-a-before 0; flatlog "hold: before"

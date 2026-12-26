@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-"""kwin-windows.py KWINLOG: print KWin's own view of its windows as one JSON line (ORDER 249 rig; role flags added for row 822).
+"""kwin-windows.py KWINLOG: print KWin's own view of its windows as one JSON line (role flags added).
 
 Loads a small KWin script through org.kde.kwin.Scripting that prints every window of workspace.stackingOrder
 (caption, class, frame and client geometry, full screen, popup, transient, active, opacity), reads its line back

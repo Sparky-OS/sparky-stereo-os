@@ -1,4 +1,4 @@
-"""ppm2png.py IN.ppm OUT.png [x y w h]: a 16-bit grab as an 8-bit PNG for reading (row 687 milestone 2)."""
+"""ppm2png.py IN.ppm OUT.png [x y w h]: a 16-bit grab as an 8-bit PNG for reading."""
 import os, sys
 import numpy as np
 from PIL import Image

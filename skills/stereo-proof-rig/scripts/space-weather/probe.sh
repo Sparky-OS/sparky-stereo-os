@@ -1,6 +1,6 @@
 #!/bin/bash
 # SPDX-License-Identifier: MIT
-# The space weather rows' DESKTOP_PROBE (queue row 857), inside the person's real Plasma session once the desktop is up:
+# The space weather rows' DESKTOP_PROBE, inside the person's real Plasma session once the desktop is up:
 # 1. the person's sparky-stereo-weatherrc (LOOK, PANEL_ICON, SHADE, SW_ENABLED, SW_SUN, SW_LEVEL, SW_METERED, SW_REFRESH), as the
 #    Weather Icons page writes it;
 # 2. the service run as its timer or "Update now" runs it (the rig has no systemd user instance), when FETCH=1 and the

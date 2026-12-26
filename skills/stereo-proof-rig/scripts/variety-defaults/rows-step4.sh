@@ -1,5 +1,5 @@
 #!/bin/bash
-# rows-step4.sh OUT: continuation 2, step 4, the accounts (acct.sh). An account's desktop is first set on the published
+# rows-step4.sh OUT: the accounts (acct.sh). An account's desktop is first set on the published
 # image as a person sets it (prep: Plasma's Image with a picture of its own, "Scaled, keep proportions" (FillMode 1, Image.PreserveAspectFit) and a red background
 # colour; Slideshow on a folder of its own; Stereo Image with the same picture and settings), then logged in on the
 # image under test with that home: vr677-rig:final (sparky-stereo-look 20261210.677) green, vr677-rig:published2 red. A

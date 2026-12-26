@@ -1,4 +1,4 @@
-"""Row 687 milestone 2: picture and depth, and the iZ3D pair, at two intensities (grabs of one row)."""
+"""Picture and depth, and the iZ3D pair, at two intensities (grabs of one row)."""
 import os, sys, numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from measure import read_ppm

@@ -1,5 +1,5 @@
 #!/bin/bash
-# batch-theme.sh OUTDIR SET THEME... : for each theme of the image run-SET.img, the cases of ORDER 715 at the three limits:
+# batch-theme.sh OUTDIR SET THEME... : for each theme of the image run-SET.img, the theme cases at the three limits:
 #   the panel alone (eDP-1, 1366x768) as the left eye, the right eye and anaglyph-modern; the television alone
 #   (HDMI-A-1, the HX855's EDID) in frame packing; both screens (panel main, television not named: one eye; television main, panel
 #   not named); the 2D boot (no plymouth.stereo=). Limits: D (4 and 10, the display's defaults), L (8 and 20), Z (0 and 0), and

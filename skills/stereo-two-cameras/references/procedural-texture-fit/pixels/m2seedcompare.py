@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""What seeds made possible: the same tile with and without them (milestone 2).
+"""What seeds made possible: the same tile with and without them.
 
 m2seedcompare.py SCRATCH OUT.jpg CAPTIONFONT NAME:WITHOUT:WITH:TILE[:NOTE] ...
 For every texture: the picture's tile, the tile's procedure without a seed (WITHOUT: the variant the fitter builds

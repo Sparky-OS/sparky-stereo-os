@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Every procedure of the scene against its picture (ORDER 508, milestone 3): m3_sizes.py SCENE-DIR [OUT.md]
+"""Every procedure of the scene against its picture: m3_sizes.py SCENE-DIR [OUT.md]
 For each mixed texture: the procedure's file as the scene carries it (its text) and gzip-compressed (what an HTTP
-server could send), its p2p byte count from milestone 2e's table, the picture as the scene carries it (JPEG quality
-85), the picture with its lower-resolution copies to 1 pixel (the fair baseline of milestone 2: what a traditional
+server could send), its p2p byte count from stage m2e's table, the picture as the scene carries it (JPEG quality
+85), the picture with its lower-resolution copies to 1 pixel (the fair baseline: what a traditional
 asset ships), and the time each takes at 14.4 and 56 kbit/s."""
 import gzip, io, json, os, sys
 from PIL import Image

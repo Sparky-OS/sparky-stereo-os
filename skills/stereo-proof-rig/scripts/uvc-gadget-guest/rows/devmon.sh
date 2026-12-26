@@ -1,5 +1,5 @@
 #!/bin/bash
-# What GStreamer's device monitor sees of the camera, as Kamoso asks it (row 682, continuation 7): Kamoso lists devices of
+# What GStreamer's device monitor sees of the camera, as Kamoso asks it: Kamoso lists devices of
 # class Video/Source whose caps meet video/x-raw (src/devicemanager.cpp); the camera node's properties and ports, then the
 # monitor's devices with their caps, with that filter and without it, and the PipeWire device provider's debug log.
 . /kit/uvc-gadget-guest/rows/common.sh

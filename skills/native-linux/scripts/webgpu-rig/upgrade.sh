@@ -1,5 +1,5 @@
 #!/bin/bash
-# The WebGPU rig (row 820): the upgrade proof. A local index of the built packages (copies, never links; Origin
+# The WebGPU rig: the upgrade proof. A local index of the built packages (copies, never links; Origin
 # "Sparky Stereo OS", so the edition's pin ranks it as the edition's own), then upgrade-inside.sh in a throwaway container
 # with no network: profiles made on the published browser, apt from the published tree to the built packages (its plan,
 # Inst and Remv lines kept), the profiles read again. Usage: upgrade.sh OUTDIR

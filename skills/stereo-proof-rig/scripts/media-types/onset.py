@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 # onset.py WAV...: for each recording, the second the sound starts and ends (the first and last 10 ms window whose peak in
 # any channel is above -60 dBFS), the length of the recording, and every silence of 50 ms or more between start and end.
-# Uses chan.py's reader (beside this file or in /samples/tools). Row 642, continuation 17.
+# Uses chan.py's reader (beside this file or in /samples/tools).
 import json
 import os
 import sys

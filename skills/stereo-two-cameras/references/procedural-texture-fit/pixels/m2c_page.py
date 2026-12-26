@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Put the WebGPU page together (milestone 2c): the page, its scripts, the WGSL twins, the final procedures, the
+"""Put the WebGPU page together (stage m2c): the page, its scripts, the WGSL twins, the final procedures, the
 WebAssembly module and the one font a seed needs, cut to its glyph.
 
 m2c_page.py FITDIR WASM OUTDIR

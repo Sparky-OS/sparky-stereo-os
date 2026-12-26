@@ -1,7 +1,7 @@
 #!/bin/bash
 # A core limit of exactly 1 suppresses the piped core helper; a zero limit does not.
-# mkrig.sh TAG REPO_DIR APT_CONF_DIR [EXTRA_DEB_DIR]: the image both guests of the two-computer Bluetooth rig are made from
-# (queue row 990): Debian testing pinned by digest, the edition's signed tree mounted at /repo as a file: source,
+# mkrig.sh TAG REPO_DIR APT_CONF_DIR [EXTRA_DEB_DIR]: the image both guests of the two-computer Bluetooth rig are made
+# from: Debian testing pinned by digest, the edition's signed tree mounted at /repo as a file: source,
 # deb-multimedia, the edition's pins from the published sparky-stereo-apt, and what a Plasma computer runs for Bluetooth:
 # bluetoothd, KDE Connect, bluedevil's agent (kded6), PipeWire and WirePlumber with the Bluetooth plug-ins, the edition's
 # sound defaults and hardware layer. APT_CONF_DIR holds sparky-stereo, sparky-stereo-only-ours and

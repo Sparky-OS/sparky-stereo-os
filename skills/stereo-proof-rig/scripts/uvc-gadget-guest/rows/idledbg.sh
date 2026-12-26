@@ -1,5 +1,5 @@
 #!/bin/bash
-# Row 682, continuation 7: does a camera node rest after its last program? For each kind of program (no caps, raw-only) and
+# Does a camera node rest after its last program? For each kind of program (no caps, raw-only) and
 # for the node made through the adapter and the one WirePlumber makes itself: the node's state, its links, and who has the
 # device open, every 2 s for 40 s after the program ended.
 . /kit/uvc-gadget-guest/rows/common.sh

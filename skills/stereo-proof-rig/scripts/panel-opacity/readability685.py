@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
 # readability685.py CASE COLORS WALLPAPERS_DIR [EXTRA_PICTURE ...]: every panel text colour of a look over every
-# wallpaper, from one login's measured blend (queue row 685).
+# wallpaper, from one login's measured blend.
 # A panel drawn over a wallpaper W gives, per pixel of its body, B = B_black + (1 - alpha) * W, where B_black is the
 # capture over a black wallpaper and alpha = 1 - (white - black)/255 (both from CASE/free-black.png and free-white.png,
 # the panel's place from CASE/win-start.json). Each wallpaper is drawn as Plasma's Image and Stereo Image draw it on a

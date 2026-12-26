@@ -1,7 +1,7 @@
 #!/bin/bash
 # SPDX-License-Identifier: MIT
 # winrow.sh OUT STEP...: one KDE session in the rig (the person, Stereo KWin --virtual 1920x1080, as session.sh starts it)
-# that runs its steps in order, for rows about where KWin puts a window (row 642, continuation 10). Steps:
+# that runs its steps in order, for rows about where KWin puts a window. Steps:
 #   open:FILE        a double click on FILE (kioclient exec, KIO's OpenUrlJob)
 #   run:COMMAND      a program started from the shell (bash -c COMMAND)
 #   wait:SECONDS

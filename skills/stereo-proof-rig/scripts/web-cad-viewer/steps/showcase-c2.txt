@@ -1,4 +1,4 @@
-# showcase of continuation 2: the edition's desktop as a person keeps it (stereo wallpaper; clock, notes, calculator and
+# showcase: the edition's desktop as a person keeps it (stereo wallpaper; clock, notes, calculator and
 # calendar: widgets that draw in the rig), Onshape's viewer in a large window that leaves the widgets in view, the model
 # fitted to the 3D view (Onshape's key F) in the default orthographic view; the 3D Canvas menu; the viewer close, in the
 # orthographic view and in Perspective view

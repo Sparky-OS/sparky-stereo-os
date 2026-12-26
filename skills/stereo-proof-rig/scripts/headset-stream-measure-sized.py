@@ -7,8 +7,8 @@ headset-stream-measure.py redraws it) shrunk to the sent eye as KWin shrinks it 
 --single-sample for KWin +stereo3d73 and +stereo3d74, which took one bilinear sample per pixel), then enlarged bilinearly to the
 panel's eye as the receiver fits it (HevcDecoder: one sws_scale pass per eye, SWS_BILINEAR). The sent size of each kept
 picture is the encoder's last rebuild before it was taken (server.log and receiver-frames.log share the boot clock); takes
-within a second after a rebuild are left out. Row 1034, continuation 20; --start WxH names the first size (the panel's picture).
---calibration-line (continuation 22): leave out the block rows under KRdp's "Calibrating auto resolution" line, which stands
+within a second after a rebuild are left out. --start WxH names the first size (the panel's picture).
+--calibration-line: leave out the block rows under KRdp's "Calibrating auto resolution" line, which stands
 in the stream while a calibration measures (krdp_headset_osd: anchored to the bottom an eighth of the screen's height above
 the edge, two lines of a twenty-fourth of its height and half a line of padding above and below; one block of margin each
 side): without it every picture taken during the windows counts the line's own text as off (12 % of a 1080-line eye)."""
@@ -67,13 +67,13 @@ def area(n_out, n_in):
             i += 1
     return m
 def shrink(src, sw, sh):
-    # KWin's shrink into the stream's canvas: area integration since KWin +stereo3d75 (Daniel, 2026-10-22, "agreed"; row
-    # 1034, continuation 21: a still photograph at 640x360 counts 0 % against this reference on +75)
+    # KWin's shrink into the stream's canvas: area integration since KWin +stereo3d75 (a still photograph at 640x360 counts
+    # 0 % against this reference on +75)
     if not a.single_sample:
         return (area(sh, src.shape[0]) @ src @ area(sw, src.shape[1]).T).astype(np.float32)
     # +73 and +74: one bilinear sample at each output pixel's centre (GL_LINEAR): at a half the 2x2 mean, at a third the
-    # middle pixel of each 3x3 (an area mean there counted 62.7 % of a still photograph's blocks, this sample 0 %; row 1034,
-    # continuation 20, row c20-m-nv-hevc-still640)
+    # middle pixel of each 3x3 (an area mean there counted 62.7 % of a still photograph's blocks, this sample
+    # 0 %)
     h, w = src.shape
     def taps(n_out, n_in):
         x = (np.arange(n_out) + 0.5) * n_in / n_out - 0.5

@@ -4,11 +4,11 @@
 <body><canvas id="c" width="800" height="450"></canvas>
 <p style="margin:10px 40px"><button id="immersive" hidden>Enter 3D</button> <span id="status">checking</span></p>
 <script type="module">
-// Row 760's no-depth page: the second scene drawn with no depth buffer at all (the canvas and the session's layer ask for none),
+// The no-depth page: the second scene drawn with no depth buffer at all (the canvas and the session's layer ask for none),
 // in back-to-front order. The browser cannot fit its views; it must show them flat and say so.
-// Row 760's second scene: a far background and a near object. A grey wall at WALL metres fills the whole view (no pixel is left
+// The second scene: a far background and a near object. A grey wall at WALL metres fills the whole view (no pixel is left
 // at the far plane), a pure green square on the wall, and a pure red square NEAR metres away; each square is 0.06 of its
-// distance wide, so both cover the same angle. Same recording as lane 750d's xrtilt.html (views, centres, framebuffer).
+// distance wide, so both cover the same angle. Records the views (views, centres, framebuffer).
 const c = document.getElementById("c"), gl = c.getContext("webgl2", { antialias: false, depth: false, xrCompatible: true });
 const d = document.documentElement.dataset;
 const VS = `#version 300 es

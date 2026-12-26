@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The render jobs of milestone 2c for one or more textures (for m2c_run.py): the final procedure whole at 2048 with
+"""The render jobs of stage m2c for one or more textures (for m2c_run.py): the final procedure whole at 2048 with
 its 16-bit relief, its 16 tiles of 512 each through its own window, and every rung whole at 512 and at 1:1 around the
 corner of four tiles (512 pixels, the window 0.375, 0.375, 0.25).
 

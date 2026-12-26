@@ -2,9 +2,10 @@
 # A core limit of exactly 1 suppresses the piped core helper; a zero limit does not.
 # run-case.sh IMAGE OUTDIR SCENARIO [VAR=VALUE ...]: one fresh container (no network, no graphics card), one login of
 # session.sh; the results in OUTDIR. The container is removed also when a step fails.
-# Environment: DOCKER_HOST (the lane's socket), CONTAINER_IDS (the lane's .container-ids), PREFIX (the lane's prefix),
-# RUN_MOUNTS ("SRC:DST[:ro] ...", more bind mounts), CPUS (default 4), LIMIT (seconds, default 420), RENDER_NODE (a
-# /dev/dri/renderD* node for KWin alone, which ScreenShot2 needs; the session's programs keep the software renderer).
+# Environment: DOCKER_HOST (the container socket), CONTAINER_IDS (a file the container's ID is added to), PREFIX (the
+# prefix), RUN_MOUNTS ("SRC:DST[:ro] ...", more bind mounts), CPUS (default 4), LIMIT (seconds, default 420),
+# RENDER_NODE (a /dev/dri/renderD* node for KWin alone, which ScreenShot2 needs; the session's programs keep the
+# software renderer).
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 IMG=$1; OUT=$(mkdir -p "$2" && cd "$2" && pwd); SCEN=$3; shift 3

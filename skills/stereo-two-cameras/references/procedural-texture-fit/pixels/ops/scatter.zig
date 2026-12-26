@@ -6,7 +6,7 @@
 //! sinks the height by its own amount.
 //! Bounded: a place looks at the cells within reach of the largest instance (at most 7 by 7 cells; a size above
 //! one and a half cells is refused). The turn is a polynomial sine and cosine (no maths library).
-//! Version 2 (milestone 2c, close up): instances gather in clusters (cluster cells, cluster: the density follows a
+//! Version 2 (stage m2c, close up): instances gather in clusters (cluster cells, cluster: the density follows a
 //! coarse noise read at the instance's own cell, every octave drawn, so the same instances stand at every size), a
 //! disc's edge breaks up (rough, rough cells: its radius wanders by a noise in the instance's own coordinates, for rust
 //! spots, stones and pits that are not round), and its centre is darker or lighter than its rim (core). Version 1

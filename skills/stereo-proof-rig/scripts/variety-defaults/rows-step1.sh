@@ -1,5 +1,5 @@
 #!/bin/bash
-# rows-step1.sh IMAGE OUT: continuation 1, step 1, on the published set: per wallpaper type (the new account's own, and
+# rows-step1.sh IMAGE OUT: on the published set: per wallpaper type (the new account's own, and
 # the edition's Stereo Image), per output (3D: the screen in its side by side twin; 2D) and per group of files, one
 # fresh login (types.sh). Every row composites on the AMD card's render node and is bounded at 60 s by `timeout` (the
 # container's command); its UTC start and end go to OUT/rows.tsv with its exit code. One row at a time.

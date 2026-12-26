@@ -1,5 +1,5 @@
 #!/bin/bash
-# prove-lights.sh: the whole proof of the Lights entry in one command (queue row 602): build the entry in the rig image, run the
+# prove-lights.sh: the whole proof of the Lights entry in one command: build the entry in the rig image, run the
 # reconcile (red), the states and the acts (green), then the verdict. Env as run-case.sh, plus LIGHTS_SRC (the package folder
 # sparky-os/packages/sparky-stereo-lights of the build tree) and WORK (where the build and its DESTDIR go; LIGHTS_DIR is WORK/install).
 set -u

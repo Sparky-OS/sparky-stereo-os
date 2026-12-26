@@ -1,6 +1,6 @@
 #!/bin/bash
 # session.sh: as the person, one fresh Plasma login (startplasma-wayland on a virtual 1920x1080 output, so the session's own
-# autostart entries run, OpenRGB's among them), then the case's STEPS, one word each, in order (queue row 602):
+# autostart entries run, OpenRGB's among them), then the case's STEPS, one word each, in order:
 #   wait:S  shot:NAME  sni:NAME  windows:NAME  sdk:NAME  proc:NAME  click:X,Y  rclick:X,Y  mclick:X,Y  move:X,Y  key:CODES
 #   kill:openrgb  run:openrgb-server|openrgb-plain|lact-gui|coolercontrol|corectrl  until-sdk:S  until-gone:S
 #   reap:S (in the background for S seconds: every openrgb of the person is killed with SIGKILL as soon as it appears, each kill

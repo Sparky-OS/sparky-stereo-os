@@ -1,10 +1,10 @@
 #!/usr/bin/python3 -I
-# Row 888: read back what a renderer received. From a tcpdump capture (Ethernet link type, as `tcpdump -i lo` writes):
+# read back what a renderer received. From a tcpdump capture (Ethernet link type, as `tcpdump -i lo` writes):
 # every TCP connection to the stream port, the request each one carried (method, path, DLNA headers, Range), the
 # answer's headers, and the body of the longest answer written to a file. Then that body as MPEG-TS, parsed here
 # (not by FFmpeg): PAT, PMT and stream types, the video's PES times (frame rate held), IDR pictures, and every H.264
 # frame packing arrangement SEI (payload type 45, H.264 V16 D.1.26 syntax, D.2.26 semantics) with its fields.
-# Continuation 2: each picture's arrival time is read from the capture (the time of the TCP segment that carried its first
+# each picture's arrival time is read from the capture (the time of the TCP segment that carried its first
 # byte), so a switch's time can be put against the next key frame and its SEI (--switch-at T:to3d or T:to2d, T in Unix
 # seconds); the frame steps are reported as measured (mean, shortest, longest), from the PTS and from the arrival times;
 # the first sequence parameter set gives the raster (H.264 7.3.2.1.1, our own reader), and the first audio PES the
@@ -983,10 +983,10 @@ def main():
         if fps is not None:
             for result in pace(units, log, first, encoder, r['earlier_pictures'], expect):
                 check(*result)
-            # reported as measured (continuation 2, step 7)
+            # reported as measured
             got = r.get('frames_per_second')
             print(f"frame rate asked: {fps:g} a second; the whole stream's measured mean {got} a second over {r.get('pts_span_seconds')} s")
-            # continuation 3, settled 8: the stream runs at the rate it declares, within 5 % at both ends (35 to 41 for 30 is a fault)
+            # The stream runs at the rate it declares, within 5 % at both ends (35 to 41 for 30 is a fault)
             check(f'the rate asked, within 5 % at both ends: the mean (PTS) is from {0.95 * fps:g} to {1.05 * fps:g} a second',
                   got is not None and 0.95 * fps <= got <= 1.05 * fps, f"{got} a second; steps {json.dumps(r.get('pts_step_ms'))} ms")
         if want_size:

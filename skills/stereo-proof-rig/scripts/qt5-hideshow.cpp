@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// qt5-hideshow.cpp, the proof rig (ORDER 578): build in the rig image with qtbase5-dev and g++,
+// qt5-hideshow.cpp, the proof rig: build in the rig image with qtbase5-dev and g++,
 //   g++ -O2 -fPIC -shared -o hideshow.so qt5-hideshow.cpp $(pkg-config --cflags --libs Qt5Gui Qt5Core)
 // and preload it into a Qt 5 program (LD_PRELOAD=hideshow.so). See native-linux/references/wayland-protocol-errors.md.
 // HIDESHOW_AFTER milliseconds after Qt starts, and then every HIDESHOW_EVERY milliseconds (0: once), it hides the

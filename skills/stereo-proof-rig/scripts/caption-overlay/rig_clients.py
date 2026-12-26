@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-2.0-or-later
-"""rig_clients.py MODE TITLE R G B W H: one flat-colour element of the depth rows, found in each eye by its colour (row 822).
+"""rig_clients.py MODE TITLE R G B W H: one flat-colour element of the depth rows, found in each eye by its colour.
 window: a window of that colour, titled TITLE (the probe places it with a KWin script).
 menu: the window opens a red menu in its middle at its first click, and the menu's cyan sub-menu 1 s later.
 tooltip: the window shows a yellow tooltip in its middle after 2 s.
-After skills/stereo-proof-rig/scripts/depth-levels.py (row 759, continuation 1)."""
+After skills/stereo-proof-rig/scripts/depth-levels.py."""
 import sys
 from PyQt6.QtCore import QPoint, QTimer
 from PyQt6.QtGui import QGuiApplication

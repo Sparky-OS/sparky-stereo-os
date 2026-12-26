@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-"""type-case.py: inside a rig session (row 71), touch Kate's text and type the language's sentence on the on-screen keyboard.
+"""type-case.py: inside a rig session, touch Kate's text and type the language's sentence on the on-screen keyboard.
 
 Env: CASE (results), LANE (this folder), RIG (the skill's stereo-proof-rig/scripts), FAKEINPUT, LANG_CASE (en, pt_BR, es, fr,
 de, pl, ja, ko, zh_CN, zh_TW), SESSION_LOG (startplasma's log, where KWin's script output lands), TOUCH_KATE (0: click
@@ -53,7 +53,7 @@ PLANS = {
     # a Japanese session whose Fcitx 5 does not answer (its keyboard addon off, or the program gone): the keyboard says so
     # and its keys type plain text through KWin's fake input
     "ja-plain": {"layout": FCX + "/fallback/main.qml", "keys": "abc", "expect": "abc"},
-    # upstream's reworked keyboard as KWin's input method, converting by itself (the smoke for Daniel's lead of 2026-11-25);
+    # upstream's reworked keyboard as KWin's input method, converting by itself (the upstream smoke test);
     # the key finder reads key positions from a 6.7 layout of the same rows (mounted at /hint)
     "ja-upstream": {"layout": "/hint/fallback.qml", "keys": "nihongo  ", "finish": ["candidate", "enter"], "expect": "日本語"},
     "zh_CN-upstream": {"layout": "/hint/fallback.qml", "keys": "zhongwen", "finish": ["candidate"], "expect": "中文"},

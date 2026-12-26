@@ -1,4 +1,4 @@
-# types.sh (SCENARIO): continuation 1, step 1. The new account's wallpaper type, read from Plasma (desktops()) and from
+# types.sh (SCENARIO): The new account's wallpaper type, read from Plasma (desktops()) and from
 # its saved settings; then, on WALLTYPE (empty: the account's own type), what the screen shows when Stereo Variety sets
 # each file of FILES (paths in the container, separated by spaces) by `variety --set`, as a person's own choice: the
 # wallpaper Plasma holds, Stereo KWin's capture of the screen and eye-compare.py against the file. The Commons pairs are

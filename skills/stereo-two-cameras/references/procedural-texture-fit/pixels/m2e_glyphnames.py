@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Narrow a glyph search's results by the glyph's own name in its font (milestone 2e): icon and dingbat fonts name
+"""Narrow a glyph search's results by the glyph's own name in its font (stage m2e): icon and dingbat fonts name
 their pictures (snowflake, flower, holly) where Unicode gives a private-use character no name. The ranking stays the
 pixels': the rows keep the search's order and scores. m2e_glyphnames.py RESULT.tsv REGEX OUT.tsv [TOP]
 The fonts are data, read with fontTools (WOFF2 through brotli); nothing in them is run."""

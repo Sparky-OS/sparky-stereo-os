@@ -7,7 +7,7 @@ declared subsurface. L is that frame, R the same frame with the subsurface's pix
 For every 3D mode, with the output's swap off and on, the scanned-out frame is compared with the packing's model
 built from (L, R) or, with the swap on, from (R, L); the other swap's model is the negative control and must fail
 on every pixel where the eyes differ. Right-first twins must equal the left-first twin with the swap flipped.
-Models (the mesa-stereo lane's, vkms-bench/scripts/analyze-kscreen.py): anaglyph = encode(Ml*decode(L)+Mr*decode(R)) with
+Models (as in vkms-bench/scripts/analyze-kscreen.py): anaglyph = encode(Ml*decode(L)+Mr*decode(R)) with
 KWin's Dubois sets and gamma 2.2; rows, columns, checkerboard by the parity of the scanout line, column or both,
 left eye on the even ones for left first; side by side half and top and bottom: each eye halved, left or top first;
 side by side full and frame sequential: left eye in the left half of the packed frame (right eye first starts on the right half instead, so its packed frame is the same); frame packing: eyes at lines 0 and 1125 of 2205."""

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""What a seed's font weighs if it had to travel with the procedure (milestone 2).
+"""What a seed's font weighs if it had to travel with the procedure.
 
 m2fontweight.py CANDIDATES.tsv KEY CODEPOINT-HEX
 Prints the font file's size, and the size of the font cut down to the one glyph the seed calls (fontTools' subsetter:

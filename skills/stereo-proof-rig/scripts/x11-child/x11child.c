@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MIT */
-/* x11child: a 2D X11 window with a stereo GLX child, for the clipping rows of ORDER 160.
+/* x11child: a 2D X11 window with a stereo GLX child, for the clipping rows.
  * usage: x11child MODE   (plain | overflow | sibling | mono-sibling | twosib | late-sibling | shaped-sibling | raised)
  * late-sibling: the sibling appears 2 s after the child is declared. shaped-sibling: the sibling is a frame, a hole of HOLE (relative to it) shows the child.
  * raised: the sibling is created first and the child raised above it, so nothing covers the child.

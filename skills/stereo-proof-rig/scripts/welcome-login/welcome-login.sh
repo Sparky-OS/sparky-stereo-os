@@ -1,7 +1,7 @@
 #!/bin/bash
 # welcome-login.sh: inside the rig image, as the person, a new account's first login and second login in one home,
 # with what opens by itself, captures of each output (both eyes on a 3D output), and the Welcome's pages driven by
-# fake input. Adapted from skills/stereo-proof-rig/scripts/login-splash/login.sh (ORDER 571).
+# fake input. Adapted from skills/stereo-proof-rig/scripts/login-splash/login.sh.
 # Env: CASE (results folder), MODE (3d or 2d: the output's side by side 3D twin or its plain mode), POPPED, SUNK (the
 #      person's kwinrc [StereoDepth] limits, unset = not saved), WAIT (seconds to wait for a first-run window, 45),
 #      DRIVE (1: go to the second page, capture it, click its button), BUTTON_AT (x,y of the second page's button,
@@ -178,7 +178,7 @@ fi
 for p in $(pgrep -x plasma-welcome); do grep -o '/usr/share/locale/[^ ]*\.mo' /proc/$p/maps; done 2>/dev/null | sort -u > "$L/catalogue.txt"
 cp "$HOME/.config/plasma-welcomerc" "$L/plasma-welcomerc.after" 2>/dev/null || echo "none" > "$L/plasma-welcomerc.after"
 ps -eo pid,comm,args > "$L/processes.txt"
-# the programs first, then the session: an X11 program left to die with Xwayland would crash (ORDER 39)
+# the programs first, then the session: an X11 program left to die with Xwayland would crash
 for p in $(pgrep -x plasma-welcome) $(pgrep -x yad) $(pgrep -x systemsettings) $(pgrep -x kcmshell6); do kill -KILL "$p" 2>/dev/null; done
 kill -TERM $sp; sleep 3
 IN

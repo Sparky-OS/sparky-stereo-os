@@ -1,5 +1,5 @@
 #!/bin/bash
-# The real-driver camera rig (row 682), after row 681's: run a script (standard input) in the guest as root through the
+# The real-driver camera rig: run a script (standard input) in the guest as root through the
 # command channel; wait up to SECONDS (default 60) for it to end, then print its output and its exit status. The guest
 # kills a row still running at SECONDS (exit 124, its process group ended), so one row that hangs does not keep the rows
 # after it from running; the host waits 20 s more for that.

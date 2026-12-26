@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# ORDER 174. Adds a prefix SEI NAL unit with a three-dimensional reference displays information
+# Adds a prefix SEI NAL unit with a three-dimensional reference displays information
 # message (payloadType 176, H.265 G.14.2.3 syntax, G.14.3.3 semantics) before the first coded slice
 # of a single-layer HEVC stream. The mantissas are longer than 8 bits and, for the second display,
 # longer than 32 bits (their length is Max(0, exponent + prec - 31) bits, up to 62).

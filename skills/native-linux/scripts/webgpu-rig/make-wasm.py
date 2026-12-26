@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write the two WebAssembly modules of row 820's WebAssembly page, assembled by hand (no toolchain).
+"""Write the two WebAssembly modules of the WebAssembly page, assembled by hand (no toolchain).
 
 add.wasm:  (func (export "add") (param i32 i32) (result i32) local.get 0 local.get 1 i32.add)  -> add(2, 40) = 42
 simd.wasm: (func (export "simd") (result i32)

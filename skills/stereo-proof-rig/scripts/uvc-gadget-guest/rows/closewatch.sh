@@ -1,5 +1,5 @@
 #!/bin/bash
-# Row 682 on the real driver: the Camera page's close watch. A program opens the camera itself, sets YUYV 640x480 at 30 and
+# On the real driver: the Camera page's close watch. A program opens the camera itself, sets YUYV 640x480 at 30 and
 # closes; 3 s later the device should hold the session's mode again (here the best mode, MJPG 2592x1944 at 15: nothing was
 # set on the page), never while another program still holds the device. Run on the camera as plugged in at the session's
 # start, after a replug and after a second replug (each replug makes a new device node), with another program holding the

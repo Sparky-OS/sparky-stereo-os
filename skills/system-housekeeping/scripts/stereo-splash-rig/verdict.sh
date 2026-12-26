@@ -1,5 +1,5 @@
 #!/bin/bash
-# verdict.sh RUNS SET [REF]: every frame check of ORDER 639 for one package set's runs (batch.sh and batch-late.sh
+# verdict.sh RUNS SET [REF]: every frame check for one package set's runs (batch.sh and batch-late.sh
 # with SET), against the single-screen frames of REF (the published set, "pub", by default) and the main screen's
 # left eye (SET-panel-leftline when it exists, else REF's): each main screen shows what it shows alone, each screen that
 # is not converted shows the main screen's left eye. Exit 0 only when every check passes.

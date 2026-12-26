@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-"""sni.py: what each program has put by the clock as a StatusNotifierItem, read from the session bus (queue row 602).
+"""sni.py: what each program has put by the clock as a StatusNotifierItem, read from the session bus.
 
 sni.py list            one JSON line: every item the StatusNotifierWatcher registered, with its Id, Title, Category, Status,
                        IconName, ToolTip title and the labels of its menu (com.canonical.dbusmenu GetLayout), in order

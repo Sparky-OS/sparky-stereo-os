@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Inside a Debian forky container with network (apt checks every package against the signed index):
-fetch Debian's font packages one at a time, keep their font files whose licence is on the brief's list and that the
+fetch Debian's font packages one at a time, keep their font files whose licence is on the accepted list and that the
 collection does not already hold (same SHA-256), and the package's copyright file; record every file either way.
 
 fetch_debian.py PACKAGES.txt SEEN.sha256 OUTDIR TMPDIR

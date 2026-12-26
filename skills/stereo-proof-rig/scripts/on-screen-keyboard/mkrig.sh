@@ -1,7 +1,7 @@
 #!/bin/bash
 # A core limit of exactly 1 suppresses the piped core helper; a zero limit does not.
-# mkrig.sh TAG REPO_DIR APT_CONF_DIR [EXTRA_DEB_DIR]: the rig image for the on-screen keyboard proof of row 71.
-# Adapted from skills/stereo-proof-rig/scripts/welcome-login/mkrig.sh (ORDER 63/720): Debian testing pinned by digest, the
+# mkrig.sh TAG REPO_DIR APT_CONF_DIR [EXTRA_DEB_DIR]: the rig image for the on-screen keyboard proof.
+# Adapted from skills/stereo-proof-rig/scripts/welcome-login/mkrig.sh: Debian testing pinned by digest, the
 # edition's signed tree mounted at /repo, deb-multimedia and SparkyLinux's own repository (core, tiamat: the tools the
 # hardware layer depends on), the edition's pins from the published sparky-stereo-apt. On top of a Plasma session: Kate,
 # Plasma Keyboard (the image's), and the input-method part of the language tasks (Fcitx 5, its Qt and GTK frontends and the

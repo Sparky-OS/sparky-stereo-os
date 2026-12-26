@@ -1,5 +1,5 @@
 #!/bin/bash
-# Row 682 on the real driver: Kamoso (GStreamer's camerabin on pipewiresrc) in each camera state, on Xvfb with Mesa's software
+# On the real driver: Kamoso (GStreamer's camerabin on pipewiresrc) in each camera state, on Xvfb with Mesa's software
 # renderer: the mode the camera streamed for it (the feeder's COMMIT), and a frame of its window (kamoso-STATE.png in /results)
 # with the number of grey levels in it (a picture, not an empty viewfinder).
 . /kit/uvc-gadget-guest/rows/common.sh

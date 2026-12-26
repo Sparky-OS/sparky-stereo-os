@@ -1,7 +1,7 @@
 #!/bin/bash
 # SPDX-License-Identifier: MIT
 # more-sound-samples.sh OUT: the sound kinds make-samples.sh does not write, for measuring which program plays each sound
-# type of the MIME database (row 642, continuation 9): every one is a 1 kHz tone at -6 dBFS for 3 s written by FFmpeg on
+# type of the MIME database: every one is a 1 kHz tone at -6 dBFS for 3 s written by FFmpeg on
 # the image, named by the glob that gives it its type. OUT/sound/ holds the files; OUT/made.tsv says which command wrote
 # each one, or "no writer" when FFmpeg on the image has no encoder or muxer for it (the file is then not kept).
 set -u
@@ -41,7 +41,7 @@ rec sound/tta-stereo.tta "ffmpeg -filter_complex join=inputs=2:channel_layout=st
 [ -s sound/tta-stereo.tta.err ] || rm -f sound/tta-stereo.tta.err
 # a DFF whose header FFmpeg refuses (ABSS in 6 bytes): no demuxer reads it, so a player must say it cannot play it
 python3 -I "$(dirname "$0")/patterns.py" dff-refused sound/refused.dff; rec sound/refused.dff "patterns.py dff-refused (audio/x-dff)"
-# the Ogg demuxer's controls (continuation 16): an Ogg film, Theora and Vorbis, 20 s; a chained Ogg Vorbis file, two
+# the Ogg demuxer's controls: an Ogg film, Theora and Vorbis, 20 s; a chained Ogg Vorbis file, two
 # 3 s streams joined, the second with its own serial numbers (FFmpeg's -serial_offset), as a radio recording has them
 $FF -f lavfi -i testsrc2=size=640x360:rate=25 -f lavfi -i sine=frequency=1000:sample_rate=48000 -af volume=-6dB -ac 2 -t 20 \
 	-c:v libtheora -q:v 6 -c:a libvorbis sound/theora-vorbis.ogv 2> sound/theora-vorbis.ogv.err
@@ -57,8 +57,9 @@ gst-launch-1.0 -q audiotestsrc wave=sine freq=1000 volume=0.5 samplesperbuffer=4
 	! audio/x-raw,rate=48000,channels=1 ! flacenc ! oggmux ! filesink location=sound/flac-ogg-gst.oga > sound/flac-ogg-gst.oga.err 2>&1
 rec sound/flac-ogg-gst.oga "gst-launch-1.0 audiotestsrc ! flacenc ! oggmux (audio/x-flac+ogg, libFLAC and GStreamer's muxer)"
 [ -s sound/flac-ogg-gst.oga.err ] || rm -f sound/flac-ogg-gst.oga.err
-# FLAC whose last block is a common size below the STREAMINFO's minimum (continuation 17: VLC 3.0's packetizer lost the
-# last two frames until VLC Stereo +stereo3d32): GStreamer's plain FLAC and its Matroska (144,000 samples = 31 x 4608 +
+# FLAC whose last block is a common size below the STREAMINFO's minimum (VLC 3.0's packetizer lost the last two frames until
+# VLC Stereo
+# +stereo3d32): GStreamer's plain FLAC and its Matroska (144,000 samples = 31 x 4608 +
 # 1152), FFmpeg at -frame_size 4608 and at 96 kHz (its last block 256), and a control coded with an explicit last block
 # (flacenc blocksize=4096: 640 left). flacinfo.py says, per file, how its last block is coded.
 g() { # g FILE RATE CHANNELS SPB BUFFERS BLOCKSIZE MUX
@@ -73,7 +74,7 @@ g flac-gst-long.flac 48000 1 576 834 4608 identity      # 10 s, for a seek near 
 a flac-fs4608.flac 48000 -c:a flac -frame_size 4608
 a flac-96k-24bit.flac 96000 -ac 2 -c:a flac -sample_fmt s32
 # a chained Ogg Vorbis file whose every second has its own tone (link 1: 500, 1000, 1500 Hz; link 2: 2000, 2500,
-# 3000 Hz), so tones.py says which second a recording lost (continuation 17: VLC 3.0 loses link 2's first page)
+# 3000 Hz), so tones.py says which second a recording lost (VLC 3.0 loses link 2's first page)
 steps() { printf '%s' "aevalsrc=exprs=0.5*sin(2*PI*t*if(lt(t\,1)\,$1\,if(lt(t\,2)\,$2\,$3))):s=48000:d=3"; }
 $FF -f lavfi -i "$(steps 500 1000 1500)" -c:a libvorbis sound/chain-1.ogg 2> sound/chained-marked.ogg.err \
 	&& $FF -f lavfi -i "$(steps 2000 2500 3000)" -c:a libvorbis -serial_offset 7777 sound/chain-2.ogg 2>> sound/chained-marked.ogg.err \

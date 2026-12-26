@@ -1,5 +1,5 @@
 #!/bin/bash
-# Row 682, continuation 8: how long the camera keeps streaming after the last program ends. A program streams 30 buffers
+# How long the camera keeps streaming after the last program ends. A program streams 30 buffers
 # and ends; the time from its end to the gadget's stream-off (the feeder's "STREAMOFF (host)", which the host's uvcvideo
 # causes by setting the streaming interface back to its zero-bandwidth alternate setting) is read on the same clock
 # (CLOCK_MONOTONIC), for a program with no caps and a raw-only one, in the camera states never (MJPG 2592x1944 at 15) and

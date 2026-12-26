@@ -1,5 +1,5 @@
 #!/bin/bash
-# Daniel's full matrix (2026-10-23): every display setup x {idle desktop, 2D film, 3D film}; plus DPMS-off idle floors.
+# The full matrix: every display setup x {idle desktop, 2D film, 3D film}; plus DPMS-off idle floors.
 # KWin logs every frame of every output (drop-in); a 1 Hz sysfs logger runs throughout; marks give each window.
 set -u
 B=~/kwin-measure-2026-10-23; R=$B/matrix-inverse; mkdir -p $R; cd $R

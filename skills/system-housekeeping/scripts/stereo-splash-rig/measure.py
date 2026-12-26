@@ -1,5 +1,5 @@
 #!/usr/bin/python3 -I
-# measure.py: the checks of ORDER 715 on the frames the rig saves (RGB arrays, never RGBA bounding boxes; every shift in pixels).
+# measure.py: the theme checks on the frames the rig saves (RGB arrays, never RGBA bounding boxes; every shift in pixels).
 #   measure.py eyes LEFT.ppm RIGHT.ppm LABEL        two eyes as two full pictures (the "left" and "right" outputs, or the
 #                                                   two halves of a frame-packing frame cut by `cut-fp`): the shift of the
 #                                                   wordmark and of the swirl (right minus left, in pixels, crossed < 0),

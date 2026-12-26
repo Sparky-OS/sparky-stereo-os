@@ -1,7 +1,7 @@
 // frames.js: put into the page's own world by a <script> element, it counts the animation frames in which the page drew
 // with WebGL 1 or 2 (any draw call since the frame before) and the times of the pointer's presses and releases, so the frames a
 // page draws per second during a held turn can be read for any browser build. Results in
-// document.documentElement.dataset.frames (the DOM is shared by the page's world and the test's). Row 1207.
+// document.documentElement.dataset.frames (the DOM is shared by the page's world and the test's).
 (function () {
   let drew = false;
   for (const P of [WebGL2RenderingContext.prototype, WebGLRenderingContext.prototype]) {

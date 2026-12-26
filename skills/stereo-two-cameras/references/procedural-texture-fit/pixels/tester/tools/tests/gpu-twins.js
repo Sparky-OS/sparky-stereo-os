@@ -1,4 +1,4 @@
-// The page's two players against each other (ORDER 537): every procedure of the scene drawn whole at 256 pixels and
+// The page's two players against each other: every procedure of the scene drawn whole at 256 pixels and
 // in sixteen 512 pixel tiles (what the page draws) by the WebGPU player (site/gpu-player.js) and by the WebAssembly
 // player (site/player/ptr-player.wasm, which draws the fitter's own bytes); for every piece the largest difference
 // of any channel in levels of 255 and the share of pixels that differ. A GPU rounds differently from a processor,

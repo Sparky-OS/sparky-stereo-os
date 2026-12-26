@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-# analyze685.py CASE [COLORS]: queue row 685's measures of one login (rig/panel-probe.sh), as JSON on stdout.
+# analyze685.py CASE [COLORS]: the measures of one login (rig/panel-probe.sh), as JSON on stdout.
 # - each panel's alpha, 1 - (white - black)/255 per pixel (the skill's stereo-artwork look-translucency analyze.py), as the
 #   median of its drawn background (pixels between 0.03 and 0.97: text and icons are opaque, a floating gap is empty),
 #   with no window (free-*) and with a window maximized (max-*); KWin's dock frames give the panel's place;

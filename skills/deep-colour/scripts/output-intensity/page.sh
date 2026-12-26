@@ -1,5 +1,5 @@
 #!/bin/sh
-# Display Settings in the ci687 guest (row 687 milestone 2), on the installed packages of the root: Stereo KWin on the VKMS
+# Display Settings in the ci687 guest, on the installed packages of the root: Stereo KWin on the VKMS
 # device, kcmshell6 kcm_kscreen with the page's own reporter preloaded (kcm-page-report.so), driven through KWin's fake
 # input as a person does.
 #   kernel line: row=NAME step=page edids=zeros|valid [src=edid] [langs=en,pl,...] [set=150] [pre=PERCENT]

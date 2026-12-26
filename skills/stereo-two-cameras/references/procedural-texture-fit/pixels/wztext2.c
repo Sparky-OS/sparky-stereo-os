@@ -1,4 +1,4 @@
-/* werkkzeug's Text, version 2: any font file, any character. Our extension of the operator (ORDER 508, milestone 1e).
+/* werkkzeug's Text, version 2: any font file, any character. Our extension of the operator (stage m1e).
  *
  * Version 1 is werkkzeug3's own Text (wzfont.c, 8-bit strings, Windows names, drawn exactly as werkkzeug3 drew
  * them). Version 2 keeps its geometry (the em square's height, the line's top at the font's Windows ascent, the
@@ -909,7 +909,7 @@ int uc_class(unsigned cp)
 }
 
 /* 1: a character that is a drawing rather than a letter (Unicode general category So or Sm, or private use, where
- * icon fonts put their pictures); the seeds of milestone 2 prefer them */
+ * icon fonts put their pictures); the seeds of stage m2 prefer them */
 int uc_drawing(unsigned cp)
 {
   return in_ranges(udrawing_ranges, sizeof udrawing_ranges / sizeof udrawing_ranges[0], cp);

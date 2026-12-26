@@ -1,6 +1,4 @@
-//! Quad (version 1, milestone 2d): four procedures per picture. Daniel, 11 November 2026: "the current procedure
-//! canvas become one quarter of the final image, not more operations on top, but four different operations per
-//! quadrant, meaning, 4 simple procedures maped to one hi res image".
+//! Quad (version 1, stage m2d): four procedures per picture.
 //! Its four inputs are four whole procedures, each fitted to one quarter of the picture as if that quarter were a
 //! picture of its own: input 1 the top left quarter, 2 the top right, 3 the bottom left, 4 the bottom right. Each
 //! input is drawn on its own canvas: where this operator shows the place x, y of the whole picture, input q is drawn

@@ -1,5 +1,5 @@
 #!/usr/bin/python3 -I
-"""proof.py: the audio-defaults rows (ORDER 631), run inside a rig session (session.sh) as the user "rig".
+"""proof.py: the audio-defaults rows, run inside a rig session (session.sh) as the user "rig".
 
 For each source rate and each fake device it plays a deterministic 24-bit test file with pw-cat and reads, from
 PipeWire itself (pw-dump) and from the fake device's own record (OUT.params, what the "hardware" was opened with):

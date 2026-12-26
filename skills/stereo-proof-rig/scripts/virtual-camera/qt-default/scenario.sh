@@ -1,5 +1,5 @@
 #!/bin/bash
-# The cases of ORDER 582, as the lane's user in the container. Every line of the log is a fact the report quotes.
+# The cases, as the calling user in the container. Every line of the log is a fact the report quotes.
 set -uo pipefail
 RIG=${RIG:?the scripts/virtual-camera folder}
 W=${WORK:?a scratch folder}

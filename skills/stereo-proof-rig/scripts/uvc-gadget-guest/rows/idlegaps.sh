@@ -1,5 +1,5 @@
 #!/bin/bash
-# Row 682, continuation 9 (measurement): every time the camera's node went idle since rows/idlelog.sh, from PipeWire's own
+# For measurement: every time the camera's node went idle since rows/idlelog.sh, from PipeWire's own
 # log (pw.node at info level: "(NAME-ID) running -> idle"), with how long it stayed idle and what came next: running again
 # (a program relinked or changed mode: the gap a suspend timeout must outlast) or suspended (WirePlumber's suspend after
 # its five seconds: a program's end). Prints each gap and the longest idle time that ended in running.

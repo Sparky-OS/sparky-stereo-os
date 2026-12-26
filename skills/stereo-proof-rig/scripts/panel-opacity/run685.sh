@@ -1,7 +1,7 @@
 #!/bin/bash
 # A core limit of exactly 1 suppresses the piped core helper; a zero limit does not.
 # SPDX-License-Identifier: MIT
-# run685.sh IMAGE OUTDIR [VAR=VALUE ...]: one fresh login of queue row 685 (the skill's login-splash/login.sh with
+# run685.sh IMAGE OUTDIR [VAR=VALUE ...]: one fresh login (the skill's login-splash/login.sh with
 # DESKTOP_PROBE=/rig685/panel-probe.sh) in a container of its own, KWin on the NVIDIA card through CDI and the session's
 # programs on Mesa's software renderer (the AMD card drives the person's screens and is left alone), bounded by timeout.
 # Adapted from stereo-proof-rig/scripts/login-splash/run-case.sh; it removes nothing: OUTDIR must be new, and the

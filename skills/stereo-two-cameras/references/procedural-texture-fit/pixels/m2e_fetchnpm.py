@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Fetch icon and symbol fonts published on the npm registry (milestone 2e: Daniel, "find christmass themed fonts and
-download them if needed - same for the snowflake"), over HTTPS, each package into its own new folder:
+"""Fetch icon and symbol fonts published on the npm registry (stage m2e: fonts with Christmas and snowflake
+drawings), over HTTPS, each package into its own new folder:
 m2e_fetchnpm.py OUTDIR NAME...
 For each package: the registry's latest record, the tarball, its sha512 checked against the record's integrity, the
 SHA-256 written down; from the tarball only the font files (ttf, otf, woff, woff2) and the licence and readme files are

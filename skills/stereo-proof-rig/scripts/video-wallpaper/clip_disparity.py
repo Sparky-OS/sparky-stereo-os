@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-# clip_disparity.py CLIP OUT.json [STEP] [BLOCK] (row 635, the first video wallpapers): the clip's own depth, read from its
+# clip_disparity.py CLIP OUT.json [STEP] [BLOCK] (the first video wallpapers): the clip's own depth, read from its
 # decoded frames: every STEP-th frame (default 30) of a full side-by-side clip, left eye first, is cut into BLOCK-square
 # blocks (default 32) of the left eye; each block with texture (grey-level standard deviation of at least 4) is searched along the same rows
 # of the right eye from -80 to +80 px by normalised cross-correlation; a block counts when its best match is at least

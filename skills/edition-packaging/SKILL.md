@@ -209,7 +209,7 @@ A changed receiver (KRDC Catch, KRdp; checked 2026-10-16) is proved after a full
 Players and tools from deb-multimedia (VLC, mpv, OBS, HandBrake) link against its FFmpeg, which has a higher epoch than Debian's.
 So our stereo patches for FFmpeg and mpv go on deb-multimedia's source packages (`10:…-dmoN+stereo3dM`), with identical sonames, not on Debian's.
 Offer them to deb-multimedia in the agreed order, and upstream as before.
-The recipe for adding a fix to that FFmpeg, with the traps met: [rebuilding deb-multimedia's FFmpeg as ours](references/rebuilt-ffmpeg.md).
+The recipe for adding a fix to that FFmpeg, with the traps met: [rebuilding deb-multimedia's FFmpeg as ours](references/rebuilt-ffmpeg.md). It also says how Fraunhofer's AAC encoders are part of the normal build, and how a machine with the retired helper's local build moves over.
 When deb-multimedia's build moves past ours, a clean link gate takes its libraries over ours; the rebase and its traps: [rebasing onto a new deb-multimedia build](references/rebasing-ffmpeg-onto-a-new-deb-multimedia-build.md).
 A test image that installs from our repository needs deb-multimedia's source and our pin, as [the repository](references/repository.md#the-repository-sits-on-deb-multimedia) says.
 
@@ -313,7 +313,7 @@ HDMI®, HDMI® High-Definition Multimedia Interface and the HDMI® Logo are trad
 
 [The build launcher and the host](references/the-build-launcher-and-the-host.md): how a recipe's root installs packages in Docker and the gate still runs, with nobody able to write the build machine's kernel settings; the check that keeps it, how to read a container's rights, four traps.
 
-A package of ours that apt cannot newly install because Debian testing replaced the library generation it names, the source unchanged: [a rebuild for a Debian library transition](references/a-rebuild-for-a-debian-library-transition.md) (version number, gate predecessor and index, proof of the red).
+A package of ours that apt cannot newly install because Debian testing replaced the library generation it names, the source unchanged (one source, or several with i386 twins): [a rebuild for a Debian library transition](references/a-rebuild-for-a-debian-library-transition.md) (version number, gate predecessor and index, proof of the red).
 
 [Debian Frameworks transitions](references/frameworks-transition.md) gives the whole-set measurement and successor recipe, with five source-preparation traps.
 

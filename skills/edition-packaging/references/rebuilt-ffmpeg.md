@@ -33,6 +33,7 @@ Its last version is an empty package of the same name that takes away what the h
 - The upgrade takes **two** full upgrades on such a machine: apt reads the pins when it plans, so the first brings the helper's successor, which removes the pin, and the second moves FFmpeg from `+fdkN` to the repository's build. Nothing is held in between.
 - What the successor removes is recognised, not assumed: the pin file only in the exact form the helper wrote, state files by their names, a build folder only when it holds the folders the helper makes. Everything else is the person's: left, and named in the output.
 - A build that is running holds the helper's lock: the upgrade waits a minute, then stops with the reason and changes nothing; the check stands before `rm_conffile`, or a stopped upgrade would already have moved the hook aside.
+- Afterwards `apt-get -s autoremove` names the old MP3 library and, where nothing else needs it, `powermgmt-base`, which only the old helper asked for.
 - A maintainer script names what it could not remove and exits 1; `dpkg --configure` after the cause is gone finishes it.
 
 | Symptom | Cause | Fix, and how it was found |

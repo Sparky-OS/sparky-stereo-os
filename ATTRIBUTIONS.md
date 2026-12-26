@@ -2010,7 +2010,7 @@ HandBrake's AUTHORS.markdown names Eric Petit, Laurent Aimar, Van Jacobson, John
 Damiano Galassi wrote the stereo metadata preservation commit; Daniel Ramos wrote the HandBrake x264 frame-packing commit, and Daniel Campos Ramos wrote the x265 frame-packing commit, as those commits record their authors.
 Christian Marillat maintains the deb-multimedia HandBrake packaging examined for this reconciliation.
 
-- **fdk-aac** (Fraunhofer FDK AAC Codec Library for Android, Copyright Fraunhofer-Gesellschaft zur Förderung der angewandten Forschung e.V., as its NOTICE says): the AAC-LC and HE-AAC encoder that deb-multimedia's HandBrake and the edition's FFmpeg built with the `pkg.ffmpeg-dmo.fdk` profile both load; packaged for deb-multimedia as fdk-aac-dmo by Christian Marillat (ORDER 742).
+- **fdk-aac** (Fraunhofer FDK AAC Codec Library for Android, Copyright Fraunhofer-Gesellschaft zur Förderung der angewandten Forschung e.V., as its NOTICE says): the AAC-LC and HE-AAC encoder that deb-multimedia's HandBrake and the edition's FFmpeg both load; packaged for deb-multimedia as fdk-aac-dmo by Christian Marillat.
 - **Dragon Player's edition strings**: the "Display Settings…" wording of the stereo layer's GTK menu is the edition's Dragon translation, in nine languages (ORDER 742).
 
 ## ORDER 742: shared HandBrake media libraries
@@ -2487,3 +2487,11 @@ Names come from each project's own records (source headers, copyright files and 
 - **Two NVENC streams in one process** (KPipeWire's r888-0007, one small session opened first and kept): the workaround is **khizbulin**'s on NVIDIA's developer forum (topic 269974, where NVIDIA bug 6610402 is reported), confirmed there by **war4peace**, **bot.nuunuu** and **jawilso3**; **termland**'s issue 54 (**jboero**) recorded the fault's patterns and the hang at exit; atexit(3) of the Linux man-pages project (**Michael Kerrisk**, maintainer) gives the order of exit handlers the session's closer relies on.
 - **Commits of KPipeWire's master carried in +stereo3d27** with their authors: **George G**'s 0241fb3b ("Fix NULL pointer dereference with SPA_DATA_MemPtr buffers"); **Harald Sitter**'s ed321774 ("pwhelpers: do not miscalculate the buffer size"), 4a5f0fb9 ("encoder: make sure to never leak frames") and 45d7f2f9 ("stop leaking dictionaries"); **Andy Weber**'s f95f7c04 ("Don't use dma-buf with software renderers").
 - It extends the Cast work of row 81 ([throw-to-a-cast-device.md](skills/stereo-serving/references/throw-to-a-cast-device.md)) and the controller of kcm-ums.
+
+## FFmpeg and VLC Stereo on shine 4, with Fraunhofer's AAC encoders (2026-12-26)
+
+- **deb-multimedia's FFmpeg packaging** (`ffmpeg-dmo`) by **Christian Marillat**: the base of the edition's FFmpeg, and the model for the two Fraunhofer libraries in the normal build; he also packages both as `fdk-aac-dmo`.
+- **Fraunhofer FDK AAC Codec Library for Android** and its xHE-AAC encoder library (© Fraunhofer-Gesellschaft zur Förderung der angewandten Forschung e.V., as their NOTICE files say; Fraunhofer IIS): their complete licence texts stand in the copyright file of every FFmpeg package.
+- **shine**, the fixed-point MP3 encoder: Gabriel Bouvigne, Pete Everett, Patrick Roberts, Zeng Zhaoxiu, **Romain Beauxis** and Jean-Georges Fritsch (C-Cube Microsystems), as its copyright file names them; packaged in Debian by Romain Beauxis and **Sebastian Ramacher** (Debian Multimedia Maintainers), whose 4.0.1-1 the two programs are rebuilt on. Romain Beauxis's commits to FFmpeg's master for shine's encoder delay and its 4.0 names were read; FFmpeg 9.1 needs neither to build and encode.
+- **VLC's shine encoder module** in the 3.0 branch, last changed by **François Cartegnie**, builds on shine 4 as it is.
+- The retired helper `sparky-stereo-ffmpeg-fdk` names **Paweł "pavroo" Pijanowski** (SparkyLinux) with Daniel Ramos in its script's header and its copyright; both stand in the successor's.

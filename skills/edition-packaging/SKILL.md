@@ -210,6 +210,7 @@ Players and tools from deb-multimedia (VLC, mpv, OBS, HandBrake) link against it
 So our stereo patches for FFmpeg and mpv go on deb-multimedia's source packages (`10:…-dmoN+stereo3dM`), with identical sonames, not on Debian's.
 Offer them to deb-multimedia in the agreed order, and upstream as before.
 The recipe for adding a fix to that FFmpeg, with the traps met: [rebuilding deb-multimedia's FFmpeg as ours](references/rebuilt-ffmpeg.md). It also says how Fraunhofer's AAC encoders are part of the normal build, and how a machine with the retired helper's local build moves over.
+A package whose upgrade removes files its retired program wrote (state, a pin, logs, build folders) recognises each by name and content together, and is proved with planted files of a person: [taking away what a retired program placed](references/taking-away-what-a-retired-program-placed.md).
 When deb-multimedia's build moves past ours, a clean link gate takes its libraries over ours; the rebase and its traps: [rebasing onto a new deb-multimedia build](references/rebasing-ffmpeg-onto-a-new-deb-multimedia-build.md).
 A test image that installs from our repository needs deb-multimedia's source and our pin, as [the repository](references/repository.md#the-repository-sits-on-deb-multimedia) says.
 

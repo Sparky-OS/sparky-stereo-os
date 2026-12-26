@@ -73,6 +73,35 @@ Check standard APIs before adding an event. Wayland main's `wl_surface.enter` re
 
 All three shipped XML copies must agree. Append the new since=6 event after older requests in the XML so the scanner's monotonic-since check passes; event and request opcodes are separate, so moving the since=5 event after requests preserves its event opcode 1 and gives output_width opcode 2. The protocols package's own contract test must check version 6 rather than freezing the former version 3.
 
+### Version 9: the group names its output
+
+A client that also needs a fact the group does not carry (the screen's millimetres, its scale, its name) has to know which output the group is about, and before version 9 nothing says it: `wl_surface.enter` names every output the window touches, and the group follows the output KWin selected.
+No rule on the client's side is right: "the output entered last" fails while a window lies across two, "the output not told about yet" fails when the limits of one output change meanwhile or with three screens, "the output of that width" fails with two screens of one width.
+So Stereo KWin says it: `selected_output(object wl_output)`, `since="9"`, first in every group.
+
+The recipe for one event in a new version, and the old wire unchanged:
+
+1. Add the event after the last request and event of the interface in the XML with its `since`, and raise the version of the manager's interface and the object's together: an object made by a manager's request takes the manager's bound version, so a client chooses by the version it binds the manager at.
+2. Guard the send by the version of the receiving resource, never by the compositor's own (`resource->version() >= KDE_STEREO_DEPTH_V1_SELECTED_OUTPUT_SINCE_VERSION`).
+3. An event that names a `wl_output` is sent once for each `wl_output` object the client has bound for that output, as `wl_surface.enter` is: a program can hold several (the toolkit's, its own), and it can only match its own object. With none bound yet nothing is sent, and the group is sent again when the client binds that output later (`OutputInterface::bound`).
+4. Say the group again when the selected output changes, also when every number in it is equal.
+5. Client side: bind `min(version offered, 9)`, keep the older way for a compositor that offers less, and treat a group with an unknown output as "not told", not as the last one.
+6. Prove the old wire: run one client that binds each old version (`min` lowered by an argument) through every act (limits, mode, laid across, moved, three outputs, two outputs of one width) on the compositor before and after the change, write every depth event with its raw bytes, and compare the files; then the published program under `WAYLAND_DEBUG=client` on both. Object ids are made equal first (`wl_output#N` numbers differ between runs), nothing else.
+
+Traps:
+
+- A test that asks for "the last event" passes when the group is sent twice, so count the groups; and an autotest for the event is run red on a sender that names nothing.
+- **The group sent again for an output bound late does not name the object just bound.**
+  Symptom: a client binds a second `wl_output` for the same output; the group comes again and names the first object only, and a client whose only object was bound late is never told.
+  Cause: the signal comes from inside the bind, before the wrapper adds the new resource to the list `OutputInterface::clientResources()` reads.
+  Fix: take the resource from the signal's own argument (`bound(client, resource)`) and send the event for it too when the list does not hold it.
+  How it was found: the autotest binds a second object and compares the order of the events, "ookewl" expected and "okewl" received.
+- **The package builds, and its new autotest does not even compile.**
+  Symptom: a green package build; `invalid application of 'sizeof' to incomplete type 'KWayland::Client::Output'` when the test target is built days later (a missing `#include <KWayland/Client/output.h>`).
+  Cause: Debian's build of KWin compiles no autotests, so nothing reads that code.
+  Fix: before the package is staged, configure a copy of its built source with `-DBUILD_TESTING=ON`, build the one test target, run it, and run it again on a sender without the change.
+  The same run is the check of a patch carried to a new version of KWin: a hunk lost in the autotests changes no package either, and only the failing rows show it.
+
 ### Two-output wire rig
 
 Run only in a disposable container with its own session bus and runtime directory:

@@ -193,6 +193,29 @@ Where the host app's own screens and the sibling app's glossary name a thing dif
   **Fix:** check standalone desktop menu labels against the host desktop's own catalogues and neighbouring menu items before unifying a verb with a sibling app, and record intentional divergences in the doubts file instead of creating a menu clash.
   **How found:** checking German `w16` and `w17` against the phone app's `stop` keys and KDE's installed `kdeconnect-indicator` catalogue.
 
+### A term pass over one app while its sibling on the other phone already ships
+
+- Texts earlier readers settled are held out by key: they never enter the change file.
+- The sibling app is a tie-breaker and a map, never a source to copy over the app's own settled words: after every decision the pass writes, per language, a table of the things the two apps still name differently, with one key from each and whether the difference is the platform's own name (the system's Settings) or drift.
+- The inputs are cut from the reviewed trees by a script kept beside them, which writes each text as a person reads it and compares the result with the built app's own resources.
+
+- **Symptom:** a pass makes every "link" one word, and readers of the language reject most of it: the new word reads as a web link where the network is meant, and tells nothing where a label prints a picture format.
+  **Cause:** the English source uses one word for two things (the network between the two devices, and the picture format a label prints), and a rule of the order ("a settled text's word decides") spread a word chosen once, to avoid a repetition inside one line, over both.
+  **Fix:** before a split of an overloaded English word is decided, read in the program's source what each text shows (which value fills the placeholder, which heading stands over the choice) and sort the keys by thing, not by English word; a settled text's word is followed only inside its own thing. Where the English itself names one thing two ways (a heading and a label), the English is corrected first and the languages follow together.
+  **How found:** two readers apart returned the same verdicts on six lines; the code line that fills the label showed the format's name.
+- **Symptom:** in some languages a label and the heading of another choice on the same page carry the same word, though the English has two.
+  **Cause:** the two English words have one natural translation there, and each text was translated alone.
+  **Fix:** list, per language, every pair of English terms that share a translation and look at each pair on its page; the pass that counts splits of one English word does not see this.
+  **How found:** a table of one heading and one label across nine languages: five shared a word, four kept two.
+- **Symptom:** a one-key outlier in Traditional Chinese passes every script check (`不可用` where the rest of the app says `無法使用`), and the majority's word is still wrong in that sentence.
+  **Cause:** every character is valid in both scripts, so only a scan for regional collocations finds it; and "unavailable" of a function is not "unavailable" of information.
+  **Fix:** scan predicates and collocations as well as nouns; give the outlier to the readers with its neighbours, and take the construction both propose (`無法取得` for details that cannot be had).
+  **How found:** the lane's collocation scan; both readers' correction.
+- **Symptom:** a short radio label and the instruction that names the system's own setting use different lengths of one name.
+  **Cause:** the system's full setting name does not fit the label, and shortening the instruction hides the name the person must find.
+  **Fix:** leave both and record it; a doubts entry is the right outcome.
+  **How found:** counting every key of the tethering setting in two languages.
+
 ## A catalogue one language never had
 
 An older translation serves for structure and idiom only: every settled term, every agreement and every sentence added since is checked against the English of today and the companion catalogues before a line is kept.

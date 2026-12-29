@@ -216,6 +216,46 @@ Where the host app's own screens and the sibling app's glossary name a thing dif
   **Fix:** leave both and record it; a doubts entry is the right outcome.
   **How found:** counting every key of the tethering setting in two languages.
 
+### Both sibling apps brought to one word
+
+When the two apps are read together, so that a person meets the same names on either phone:
+
+- Every candidate starts from the source lines that show the text: what fills each placeholder, which heading or screen owns the control, and whether the two keys name the same thing. Two keys that share an English word and name different things close as two things, with no change.
+- Where the two apps' English differs for one thing (`volume keys` and `volume buttons`), the translations are left alone and the pair goes into a list of English proposals. The English is settled first, and one short piece then follows it in every language.
+- One order decides a split:
+  1. the platform's own word for the thing, on that platform;
+  2. a fixed project word, or a text that readers already settled, for the same thing (never one for another thing);
+  3. a word on a control (heading, button, switch, list entry) over a word in running text;
+  4. the word the companion window on the computer uses;
+  5. the word more keys use, counted over both apps, with every hit printed.
+  At a tie, or where the winning word would change a settled text, nothing changes for that thing and the row is a doubt.
+- All texts of the losing word change together, and each changed text is then read alone beside its English.
+
+- **Symptom:** a pass renames "app" in one phone's texts to the word the other phone's texts use, and the review takes every one of those changes back.
+  **Cause:** a count over both apps outvoted the platform. Apple's own iPhone guide says "app" in Spanish and French and "App" in Taiwan's Chinese, and never the longer word; the Android texts had followed Android. Each app had been right for its phone.
+  **Fix:** the platform's word is the first rule of the order, before any count. It is read on the maker's own page in that language before the pass starts (a guide page that names a built-in program is enough: count both words on it), and a language whose page could not be read is listed as not checked. A program of the system keeps the system's name for it; our own app is "this app" in the platform's word.
+  **How found:** one reader asked for it in one language; the guide page for the Files app was then counted in three.
+- **Symptom:** the form check warns about quotation marks on a correct French text (`Taille d’image`).
+  **Cause:** the check counted the typographic apostrophe (U+2019) as a quotation mark; French writes its elisions with it.
+  **Fix:** the check does not count U+2019 between two letters; the partner reports a checker fault instead of bending the text to it.
+  **How found:** the warning appeared on two French texts only; the check was then run on three planted texts with none, four and two real marks.
+- **Symptom:** one sentence holds the word for the connection twice after the pass ("accepted the connection but did not complete the connection").
+  **Cause:** in several languages one word covers the English "connection" and "link", and the two stand in one clause.
+  **Fix:** a pronoun or a demonstrative for the second one, agreeing with the noun, and a doubts entry so readers see the clause.
+  **How found:** reading each changed text alone.
+- **Symptom:** after one noun replaces another in Korean, particles no longer fit (`휴대폰가`).
+  **Cause:** the subject, object and joining particles follow the noun's last sound, and the old noun ended in a vowel where the new one ends in a consonant.
+  **Fix:** replace every form that carries a particle before the bare noun (`휴대전화가` to `휴대폰이`, `휴대전화를` to `휴대폰을`, `휴대전화와` to `휴대폰과`), then search for the vowel forms after the new noun and expect none.
+  **How found:** listing every key that held the old noun before the change file was written.
+- **Symptom:** stray spaces inside Chinese text after a Latin word was replaced by characters.
+  **Cause:** Chinese typography sets a space on each side of a Latin word; the spaces stay when the word goes.
+  **Fix:** remove the padding with the word, and read each edited text.
+  **How found:** reading the edited texts alone before the form check.
+- **Symptom:** a count that settles a split is wrong by a few keys.
+  **Cause:** a quick pattern over an inflected language misses a form or catches another word of the same root (a verbal noun, "Connecting…").
+  **Fix:** print every matched key with its text and its English, and count what was read; never settle a split by a bare number.
+  **How found:** the printed lists for two languages each held hits that named something else.
+
 ## A catalogue one language never had
 
 An older translation serves for structure and idiom only: every settled term, every agreement and every sentence added since is checked against the English of today and the companion catalogues before a line is kept.

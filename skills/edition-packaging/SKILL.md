@@ -3,14 +3,14 @@ name: edition-packaging
 description: >-
   Build, sign and ship edition packages: vendor-signed app center downloads (minisign), provenance,
   stereo rebuilds and i386 twins, dependencies, apt pins (:any, Signed-By), conffiles, signed repository,
-  publication rounds, DEP-11, ISO, reproducible sources (SOURCE_DATE_EPOCH),
-  installed proof, languages. Load it when a package fails to install (Breaks, Multi-Arch:
+  publication rounds, DEP-11, Contents, ISO, reproducible sources (SOURCE_DATE_EPOCH), build records,
+  Lean Code, installed proof and languages. Load it when a package fails to install (Breaks, Multi-Arch:
   same), apt picks Debian's build or a dummy at dist-upgrade, source rebuilds differ, apt-get update exits 0
   on a failed fetch, lc1 reports an incomplete build record, a Qt header disappears after qt6-base updates,
   pins make bindings/development packages uninstallable, a systemd proof has no journal lines, preinst prompts
   block installation, a language probe shows English, CMake misses an imported library, Rust tests share dylib crates,
-  amd64v3 indexes leave apt on baseline, older CPUs report Illegal instruction, apt says sources can be
-  modernized, or a program's guide page is missing or fails to open, with the opener's exit lost.
+  amd64v3 indexes leave apt on baseline, older CPUs report Illegal instruction, or apt says sources can be
+  modernized.
 ---
 
 # Packaging the edition

@@ -170,7 +170,7 @@ Check frontend startup before apt, fail visibly if it disappears, and keep refus
 
 A licence accepted once is not asked again while it is the same licence for the same files.
 Debian Policy 4.7.4.1, section 3.9.1, reads: "they should ensure that the user will only ever be asked each question once", and "an upgrade should not ask the same questions again, unless the user has used `dpkg --purge` to remove the package's configuration."
-The shared engine of `sparky-stereo-apt` (`install-downloads/models/`) does it for every model profile from 20261224.1408.1 on:
+The shared engine of `sparky-stereo-apt` (`install-downloads/models/`) does it for every model profile from 20261229.1 on:
 
 1. **Record what was consented to, not that a version was.**
    A SHA-256 over the licence bodies' own sums and, per file, its name, address, bytes and SHA-256; no package version, no title, no note of ours.
@@ -203,8 +203,18 @@ The shared engine of `sparky-stereo-apt` (`install-downloads/models/`) does it f
 - **Symptom:** the maintainer script is corrected, and the person who updates one model in the app center is still asked.
   **Cause:** the rule lives in the shared package, and the model package asks only for an old version of it (`Depends: sparky-stereo-apt (>= ...)`), so apt upgrades the model and leaves the old script in place.
   A whole-system update brings both and hides this.
-  **Fix:** the profile packages ask for the version of the shared package that carries the rule, in the round that publishes both; name the version that is published, not the one of a proof build.
+  **Fix:** a corrected helper reaches a person only when its users ask for that version. Every profile package of Spirula Studio from +stereo3d14 on depends on `sparky-stereo-apt (>= 20261229.1~sparky9~0)`, the first version with the rule, and both are published in one round; name the version that is published, not the one of a proof build.
   **How found:** the same update through the app center's installer, once with the new shared package already there (no window) and once without (the licence window stood until the row closed it).
+- **Symptom:** the KDE window asks "Do you accept?" above an empty box, or with a licence that stops in the middle of a line, and Accept can be pressed; now and then the window ends instead of opening. The same package shows the whole licence the next time.
+  **Cause:** the licence was longer than 8192 bytes. debconf sends a note's text to its KDE front end as one line, and Perl writes a line longer than its 8192-byte buffer in two or more pieces; the front end (`DebconfFrontend::process()` in libdebconf-kde) reads one line each time data arrives and takes a piece for a line. Which piece it meets is a race, so one good run proves nothing.
+  **Fix:** no note is longer than 7900 bytes. The licence is cut between lines into as many notes as it needs (`licence`, `licence-2`, ..., titled 1/2, 2/2), and all of them are asked with the question in one `db_go`; a build test joins the parts and compares every line, in every language, with the licence file.
+  With several notes the window scrolls, and the question can stand below the visible part while the buttons are always there: the licence's beginning is in front of the person, the question may need a scroll.
+  **How found:** a check that takes from the licence file words standing in no other text of the window, waits until the window is drawn and requires those words, and that also compares every licence line with what the front end was given. An older check looked for "accept" and the licence's short name, which stand in the question and the file's name, and passed over an empty box.
+  The cause was settled by notes of 100 to 33000 bytes shown six times each: all of them whole up to 8192 bytes, none dependable above it, and the terminal front ends whole at every length.
+- **Symptom:** after a refusal at a terminal the same sentence stands twice in apt's output.
+  **Cause:** the script showed it as a debconf note and printed it to standard error as well, for the case in which no note can be shown.
+  **Fix:** print it only when the note was not shown (`db_input` or `db_go` answers with an error, as with a noninteractive front end).
+  **How found:** the sentence counted in the terminal's log of a declined update.
 - **Symptom:** a container kept because it holds the downloaded files is a wrong place to start the update from.
   **Cause:** its packages are the ones the failed update left half configured, with debconf's answers reset, so a row would start from the fault it is meant to show.
   **Fix:** read `dpkg -l` and `debconf-show PACKAGE` first, give back what the first, accepted installation had left (state `installed`, the answer yes and seen) and say so beside the row; the files are not touched.

@@ -75,11 +75,12 @@ The guide's text is somebody else's finished work; this page is about carrying i
      A person who closes the program before that finds the reason in the log.
    - Each failure keeps its own page and status, and waits until the window of the one before it is closed.
    - A status the program could not read (another part of it reaped the child) is written to the log as "result unknown"; the opener counts as started, and no window says a failure nobody proved.
+   - An opener that ends with an error after the bound of step 9 gets a log line too, with its status and the page, and nothing else: no window, no copy, and so no word of a copy in the line.
    - The sentences are written once, reviewed, and put into the catalogue as they stand; a fault found in one goes into the report.
 9. **A watched opener, with a bound.**
    - The program's generic `open_url` detaches its opener by a double fork, so the status of the program that shows the page is lost by design.
    - The guide's entry starts the opener as a child the program reaps (`waitpid(WNOHANG)` once per frame, no thread, no blocked window), and leaves `open_url` for every other link as it was.
-   - A non-zero status that comes within the bound is told; a later one is not, and a zero status is not told.
+   - A non-zero status that comes within the bound is told on the screen; a later one is only written to the log (step 8), because the person has gone on to something else by then; a zero status leaves nothing in either.
    - Measure the bound with the real `xdg-open`, in a Plasma session that runs under a systemd user manager ([a Plasma session in a guest](../../stereo-proof-rig/references/plasma-session-in-a-guest.md)), and write the numbers beside it.
      A container with a bare `kwin_wayland` is not that session: `kde-open` and the portal behave differently there.
    - Measured there with xdg-utils 1.2.1 and Plasma 6.7.4: the page opens and `xdg-open` ends with 0 in 0.15 to 0.33 seconds, whether the browser was running or not; with no browser but a text editor installed, the editor shows the page's source, also with 0.
@@ -87,7 +88,7 @@ The guide's text is somebody else's finished work; this page is about carrying i
    - No program at all: KDE's "Choose Application" window; choosing one gives 0, and **cancelling it gives 4, the status of every other failure** (`kde-open` ends with 1 in both cases and `xdg-open` turns any status but 0 into 4).
      So a status cannot tell a person's own cancel from a failure; a design that must never report a cancel needs another signal than the status.
      Told with "no program to show it", the sentence is true for a cancel as well: nothing was chosen, nothing shows the page, and the path is at hand.
-     A chooser that stays open longer than the bound and is then cancelled is not told.
+     A chooser that stays open longer than the bound and is then cancelled leaves the log line and no window.
    - On a desktop `xdg-open` does not know, it runs the handler in the foreground and stays alive while a freshly started browser lives.
    - A zero status proves that the opener finished its job and handed the page over; it does not prove that a window opened.
 10. **A test that runs in the build** (`add_test`, and `ctest -R` from `override_dh_auto_test`): one row per failure and per route, the empty-`PATH` row through the real watcher, the opener-failed row with a stand-in script that exits 4, a signal, a zero status, a late exit, two clicks.
@@ -233,7 +234,7 @@ The guide's text is somebody else's finished work; this page is about carrying i
   Symptom: the file that starts the opener includes headers Windows has not, in a program its author ships for Windows.
   Cause: nobody compiled it there.
   Fix: compile the changed files with MinGW (`x86_64-w64-mingw32-g++-posix -c`, the Windows version macros set) on the base and on the change.
-  How found: a reader's question; the base of this work failed the same command.
+  How found: that command on the changed files stops at the first header Windows has not; it stops on the base too, so the unchanged tree is compiled first.
 - **A unit test nobody registered never runs in the package.**
   Symptom: a test written for the fork has no line in the build log.
   Cause: it was a target no one built and no `add_test` named.
@@ -273,16 +274,22 @@ The guide's text is somebody else's finished work; this page is about carrying i
   How found: the plain row (cancel, then paste) passed on the old build too, so it proved nothing; the row that copies a word in between was red on the old build and green on the new one.
   The price is said in the design: the path then replaces the word the person copied meanwhile.
 - **The copy made with the focus is refused all the same.**
-  Symptom: another program copied a word with the mouse alone, the person clicks our title bar, the window says "copied to the clipboard", and a paste gives the word.
-  Cause: the click on the title bar is the compositor's and gives the program no button event; `wl_keyboard.enter` comes with a fresh serial, and the `modifiers` event right after it repeats the serial of the last change of a modifier key, which is older than the other program's copy.
-  GLFW 3.4 keeps the serial of every event as its newest, the one of `modifiers` included (`keyboardHandleModifiers` in `wl_window.c`), asks for the selection with it, and KWin cancels the new source.
-  Pressing Shift once in our window after the other copy gives a newer serial and the same row passes, so a rig that types before it clicks never meets the fault.
-  Fix: none in this program yet; it belongs to the toolkit, which should keep the newer of two serials.
-  Until then a row for the copy exists in both forms, with and without a modifier key since the other copy, and the hand-back names the form that fails.
-  How found: a row that passed by hand and failed in the script; `WAYLAND_DEBUG=1` on the program showed `enter(20)`, `modifiers(3)`, `set_selection(source, 3)` and `cancelled` in that order.
+  Symptom: another program copied a word, the person clicks our title bar, the window says "copied to the clipboard", and a paste gives the word.
+  Cause: the click on the title bar is the compositor's and gives the program no button event; `wl_keyboard.enter` comes with a fresh serial, and the `modifiers` event right after it repeats the serial of the last change of a modifier, which is older than the other program's copy.
+  GLFW 3.4 kept the serial of every event as its newest, the one of `modifiers` included (`keyboardHandleModifiers` in `wl_window.c`), asked for the selection with it, and KWin cancelled the new source.
+  Fix: a patch of the toolkit's copy in the package, `glfw-keep-newest-serial.patch`: the serial of `modifiers` is kept only when it is newer, compared as a signed difference because serials wrap around.
+  GLFW's own default branch had no such change when it was read (2026-12-29).
+  How found: `WAYLAND_DEBUG=1` on the program showed `enter(20)`, `modifiers(3)`, `set_selection(source, 3)` and `cancelled` in that order; the rows read the clipboard from another program (`wl-paste`) while the window says "copied".
+  Which routes show it: KWin gives `modifiers` a fresh serial when a modifier key changes and when the pointer enters a surface that has not the keyboard focus.
+  So one press of Shift, or the way back over the panel's taskbar, hides the fault; a click on the title bar right after the other copy shows it every time.
+- **A copy refused while our window has the focus.**
+  Symptom: our window is in front, no key or button is used, a program without a window of its own copies something (`wl-copy`, a clipboard shared with a phone), the failure is told, and a paste gives the other program's text.
+  Cause: a data-control client's selection gets a serial made at that moment, newer than any event our window has had, and the compositor refuses the older one.
+  Fix: none here. The patch above cannot help, because no newer event exists; a key, a click or a new focus in our window gives one.
+  How found: the row above with the other copy made after our window got the focus; the same row with the copy made before the guide was asked for is green.
 - **A new default never reaches the people who already use the program.**
   Symptom: "on by default" is right for a new account and stays off for everybody who had the program before.
-  Cause: the program writes every key of its settings at exit, the untouched ones too, so one start and one close of the older version left the old default in the file, where it reads like a choice.
+  Cause: the program writes every key of its settings at every save, the one at exit included, and the untouched keys too, so one start and one close of the older version left the old default in the file, where it reads like a choice.
   Fix: from this version on, the settings file carries a mark beside the value, written at every save; a stored value of the old default without the mark is replaced once, and with the mark it is the person's.
   Either line may come first in the file, so the value is worked out again after each of the two.
   How found: a row that starts from an account made by the **published** package: opened, closed normally, updated, opened, closed, opened, then the box unticked and ticked with a close and an open after each.
@@ -303,7 +310,7 @@ The guide's text is somebody else's finished work; this page is about carrying i
   Fix: read each capture with the recogniser's data for that language (`tesseract-ocr-jpn`, `-kor`, `-chi-sim`, `-chi-tra`, `-pol` of Debian), and compare it with **every** sentence that window can hold in that language: the right one must be at least .97 alike and lead the next by .02.
   Compare letters only, without spaces, and give Korean its own data alone: together with the English data it reads Hangul as Latin letters.
   Keep one planted wrong sentence per script (Latin, Japanese, Korean, Simplified and Traditional Chinese) that turns the row red.
-  How found: a second reader looked for the line that reads the words and found `if lang == 'en'` in front of it.
+  How found: a wrong sentence planted in one language other than English leaves its row green; the line that reads the words stood behind `if lang == 'en'`.
 - **A row that cannot fail.**
   Symptom: a row is green on every build, the faulty one included.
   Causes met in one guide, each with what showed it:
@@ -339,3 +346,4 @@ The section on drawings and pictures is drawn from the draft Gemini (gemini-4-ne
 The rows in a Plasma guest, the clipboard with real input, the check of every bold name and the traps that go with them were added by Claude (claude-opus-5-6).
 The statuses and their sentences, the copy made with the focus, the clean view cut from a stereo pair, the pictures taken after the page's own steps and the traps on rows that cannot fail were added by Claude (claude-opus-5-6) after that.
 The default that reaches existing accounts, the log line at once, the two failures, the words read in every script and the refused copy were added by Claude (claude-opus-5-6); the gaps behind the first four were found by a second reader (claude-opus-5-6).
+The toolkit patch for the copy and the log line after the bound were added by Claude (claude-opus-5-6).

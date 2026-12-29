@@ -561,7 +561,63 @@ When the English page is tightened after its translations shipped, the change tr
   **Cause:** the English left it open what a clause belongs to, and each translator closed it in good faith; no single page looks wrong.
   **Fix:** make the English clear first, from what the program does and not from what the sentence seems to mean, then change the nine languages.
   Look for the same places in any source text: a step that is only implied ("which shows the size, then ..." where the person has to install and come back), a clause that could hang on either of two nouns, two acts folded into one sentence, a button named without the word "button", an English abbreviation left unexplained.
-  **How it was found:** a reader laid the nine lines of each English sentence side by side and wrote down where they disagreed: eight places, and the English was the cause of each.
+  **How it was found:** the nine translations of one English sentence laid side by side do not say the same thing; eight places did not, and the English was the cause of each.
+
+## After the readers: the corrections pass
+
+When one or two independent readers have reviewed a partner's changed lines across several languages, apply their findings as a bounded corrections pass rather than a fresh rewrite.
+Work through one language whole before starting the next, ordering languages with certain meaning or register faults first.
+
+### Recipe
+
+1. **Read the full page beside the sheet before touching a line.**
+   Open the language's whole translated page alongside its changed-lines sheet, its `nouns` referent notes and the earlier partner's list of uncertainties.
+   Verify any entry marked "not changed" directly on the page when the sheet omitted its text.
+2. **Write the decisions table first, one row per finding.**
+   List every finding from every reader (guide lines and companion installer or message sentences) with its entry, reader, short summary, weight (`certain`, `likely`, `preference`) and verdict: `taken`, `taken in another way` (stating the exact change) or `not taken` (citing the English source, the `nouns` table or exact line numbers of the full page).
+   Apply these rules consistently:
+   - Take every `certain` finding unless the English source itself contradicts the reader.
+   - Take a `likely` finding when it agrees with the English and the `nouns` table; if you do not take it, record the disagreement in `DOUBTS.md` as well.
+   - Take a `preference` only when it also aligns the line with the page's own usage elsewhere, or when two independent readers proposed the same fix apart.
+   - Where two readers disagree, decide by evidence (the English wording, the `nouns` referents, whether an antecedent noun exists in the preceding sentence, and the page's own usage) and name the deciding evidence.
+   - Where both readers flagged the same fault independently, take it.
+3. **Leave untouched lines word for word and keep bold control names exact.**
+   Copy every entry that no accepted finding touches byte for byte from the earlier draft.
+   Never alter bold program control names even when a reader remarks on them; record the reader's observation in `DOUBTS.md` instead.
+   When a reader flags an older term that also appears outside the sheet, leave it unchanged in the sheet pass and log the exact count and line numbers from the full page in `DOUBTS.md`.
+4. **Update companion sentences when the English source moved after the reading.**
+   Apply accepted reader findings first, then adapt only the clause whose English changed, preserving placeholders and keeping any trailing shell command exact with nothing after it.
+   When a new log sentence joins an existing catalogue, reuse the exact nouns, verbs, apostrophe style, particle-invariant placeholder frames and language variety (for example Brazilian against European Portuguese) already present in its sibling entries.
+5. **Run the form check after each language, inspect warnings and reread in the target language.**
+   Fix every `FAIL`, inspect every `WARN` against the English before changing anything, and check CommonMark bold closing and stray mid-sentence dashes across all outputs before moving to the next language.
+   Reread every corrected line in its own language as a person sitting with the program open to confirm nothing of the English was dropped and nothing extra was added.
+
+### Traps in the corrections pass
+
+- **Symptom:** A reader's preference sounds smoother in isolation, yet applying it breaks the consistency of the whole translated page.
+  **Cause:** Readers given only the changed-lines sheet cannot see how the rest of the page handles headings, prepositions or active subjects (for example Brazilian Portuguese using gerund headings across six sections, Chinese using `对于` / `對於` across six clauses, or German using a preset as an active grammatical subject earlier on the page).
+  **Fix:** Grep or read the full translated page for the construction before accepting any `preference` or rewriting a term; cite the exact line numbers in `DECISIONS.md`.
+  **How it was found:** Checking reader suggestions against the full pages for `pt-BR`, `de`, `zh-CN`, `zh-TW`, `ja`, `ko` and `pl`, which also revealed existing page terms (`抽帧率`, `추출 속도`, `の下に`, `입력`) that resolved `likely` findings more faithfully than inventing fresh wording.
+
+- **Symptom:** Fixing a reader's finding in one language reveals the exact same defect sitting outside the sheet in another language or in a neighbouring caption or alternative text.
+  **Cause:** Sheets only carry lines changed in the preceding round, so an unchanged sibling line (such as a Simplified Chinese picture alternative text carrying the same "trained after ticking" order that was in the Traditional Chinese sheet, or a Japanese alternative text still using a moving-picture noun for a still image) never entered the sheet.
+  **Fix:** Keep edits strictly inside the sheet entries so diffs stay scoped, and record every out-of-sheet match with its exact file and line number in `DOUBTS.md` for the coordinator.
+  **How it was found:** Reading the Simplified Chinese and the Japanese page beside the corrected caption entries during the page check.
+
+- **Symptom:** A Korean list mixes two politeness levels inside single entries (`하세요` and `합니다`), while the two readers disagree on whether to unify only the mixed entries or the whole list.
+  **Cause:** New sentences added in one round used polite imperatives (`클릭하세요`, `돌아오세요`) inside entries whose earlier sentences used declarative procedural endings (`합니다`).
+  **Fix:** Inspect the full page's procedural sections (`guide.ko.md` lines 74 to 83 use `합니다` throughout all ten steps) to pick one consistent level, record the page evidence in `DECISIONS.md`, and note any remaining out-of-sheet bullets in `DOUBTS.md`.
+  **How it was found:** Comparing the two readers' Korean reports against every step and bullet of `guide.ko.md`.
+
+- **Symptom:** Accepting a reader's cleaner Japanese phrasing triggers a form-checker `WARN` reporting that a digit (`2`) disappeared.
+  **Cause:** The earlier draft rendered English "the second entry" with a numeral (`2 つ目のページ`), and replacing it with a clearer verbal clause (`すると今度は…ページが開きます`) removed a digit that was never in the English source.
+  **Fix:** Verify every `WARN` against the English source; when the removed digit was only a localized ordinal rather than a source number, keep the improved translation and document the benign warning instead of re-inserting an awkward numeral.
+  **How it was found:** Running `tools/check.py ja` after applying the Japanese Masking correction.
+
+- **Symptom:** Two readers agree that a Chinese passive instruction ("To be asked again") reads backward, yet propose replacements with different nouns (`如需系统再次询问` against `如需重新显示此问题`).
+  **Cause:** One replacement introduces a demonstrative ("this question") that has no explicit antecedent noun in the preceding sentences of the notice.
+  **Fix:** Read the whole multi-sentence notice end to end before choosing between two valid reader proposals, and prefer the wording whose subject or referent requires no unstated antecedent.
+  **How it was found:** Comparing both readers' `zh_CN` and `zh_TW` licence corrections against the preceding sentences ("the new licence terms were not accepted. The model installed earlier stays as it is.").
 
 ## Credit
 

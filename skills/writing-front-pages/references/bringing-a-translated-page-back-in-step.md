@@ -601,7 +601,7 @@ Work through one language whole before starting the next, ordering languages wit
 
 - **Symptom:** Fixing a reader's finding in one language reveals the exact same defect sitting outside the sheet in another language or in a neighbouring caption or alternative text.
   **Cause:** Sheets only carry lines changed in the preceding round, so an unchanged sibling line (such as a Simplified Chinese picture alternative text carrying the same "trained after ticking" order that was in the Traditional Chinese sheet, or a Japanese alternative text still using a moving-picture noun for a still image) never entered the sheet.
-  **Fix:** Keep edits strictly inside the sheet entries so diffs stay scoped, and record every out-of-sheet match with its exact file and line number in `DOUBTS.md` for the coordinator.
+  **Fix:** Keep edits strictly inside the sheet entries so diffs stay scoped, and record every out-of-sheet match with its exact file and line number in the hand-back, for the person who reviews the round.
   **How it was found:** Reading the Simplified Chinese and the Japanese page beside the corrected caption entries during the page check.
 
 - **Symptom:** A Korean list mixes two politeness levels inside single entries (`하세요` and `합니다`), while the two readers disagree on whether to unify only the mixed entries or the whole list.

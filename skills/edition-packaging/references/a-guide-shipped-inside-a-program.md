@@ -285,7 +285,7 @@ The guide's text is somebody else's finished work; this page is about carrying i
 - **A copy refused while our window has the focus.**
   Symptom: our window is in front, no key or button is used, a program without a window of its own copies something (`wl-copy`, a clipboard shared with a phone), the failure is told, and a paste gives the other program's text.
   Cause: a data-control client's selection gets a serial made at that moment, newer than any event our window has had, and the compositor refuses the older one.
-  Fix: none here. The patch above cannot help, because no newer event exists; a key, a click or a new focus in our window gives one.
+  Fix: none here. The patch above cannot help, because no newer event exists; a key, a click, a new focus, or the pointer entering or leaving our window gives one. Until then the window says "copied" and the clipboard holds the other text: the sentence has to follow the result of the copy, which is not built yet.
   How found: the row above with the other copy made after our window got the focus; the same row with the copy made before the guide was asked for is green.
 - **A new default never reaches the people who already use the program.**
   Symptom: "on by default" is right for a new account and stays off for everybody who had the program before.

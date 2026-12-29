@@ -181,7 +181,7 @@ The shared engine of `sparky-stereo-apt` (`install-downloads/models/`) does it f
    | --- | --- |
    | the recorded digest is the profile's | no |
    | the licence text or a file changed | yes |
-   | no record, and debconf holds a yes nobody recorded (a preseed) | no, the answer is honoured |
+   | no record, and debconf holds a yes nobody recorded (written there by hand, or left by a helper older than the record) | yes, once |
    | no yes at all | yes |
    | a receipt of an earlier version, no record: it matches the profile it was installed from, and its files are there and right | no; the record is written now |
    | `dpkg-reconfigure` | yes, always |
@@ -193,7 +193,7 @@ The shared engine of `sparky-stereo-apt` (`install-downloads/models/`) does it f
 4. **Announce what is missing, not what the profile holds.**
    Nothing to fetch is said as such, and no metered warning stands over a transfer that will not happen.
 5. **Prove it without a licence.**
-   The accept branch runs in unit tests with a stand-in for the helper.
+   The accept branch runs in unit tests with a stand-in for the helper, and once on a real package without a network (below).
    The update itself runs in a container without a network that already holds the files, once with nobody to answer, once at a terminal and once through the app center's installer, with `dpkg -l`, the files' sums and apt's exit status before and after; a profile with one line of its licence changed is the row that must ask.
 
 - **Symptom:** an unattended update leaves every model package half configured (`iF` in `dpkg -l`), apt ends with 100, and the models are on the disk, whole.
@@ -203,7 +203,7 @@ The shared engine of `sparky-stereo-apt` (`install-downloads/models/`) does it f
 - **Symptom:** the maintainer script is corrected, and the person who updates one model in the app center is still asked.
   **Cause:** the rule lives in the shared package, and the model package asks only for an old version of it (`Depends: sparky-stereo-apt (>= ...)`), so apt upgrades the model and leaves the old script in place.
   A whole-system update brings both and hides this.
-  **Fix:** a corrected helper reaches a person only when its users ask for that version. Every profile package of Spirula Studio from +stereo3d14 on depends on `sparky-stereo-apt (>= 20261229.1~sparky9~0)`, the first version with the rule, and the two go into the same publication round; name the version that is published, not the one of a proof build.
+  **Fix:** a corrected helper reaches a person only when its users ask for that version. Every profile package of Spirula Studio from +stereo3d14 on, and the program itself from +stereo3d15 on, depends on the version of `sparky-stereo-apt` that has the rule as it is then, and the two go into the same publication round; name the version that is published, not the one of a proof build.
   **How found:** the same update through the app center's installer, once with the new shared package already there (no window) and once without (the licence window stood until the row closed it).
 - **Symptom:** the KDE window asks "Do you accept?" above an empty box, or with a licence that stops in the middle of a line, and Accept can be pressed; now and then the window ends instead of opening. The same package shows the whole licence the next time.
   **Cause:** the licence was longer than 8192 bytes. debconf sends a note's text to its KDE front end as one line, and Perl writes a line longer than its 8192-byte buffer in two or more pieces; the front end (`DebconfFrontend::process()` in libdebconf-kde) reads one line each time data arrives and takes a piece for a line. Which piece it meets is a race, so one good run proves nothing.
@@ -211,6 +211,26 @@ The shared engine of `sparky-stereo-apt` (`install-downloads/models/`) does it f
   With several notes the window scrolls, and the question can stand below the visible part while the buttons are always there: the licence's beginning is in front of the person, the question may need a scroll.
   **How found:** a check that takes from the licence file words standing in no other text of the window, waits until the window is drawn and requires those words, and that also compares every licence line with what the front end was given. An older check looked for "accept" and the licence's short name, which stand in the question and the file's name, and passed over an empty box.
   The cause was settled by notes of 200, 7000, 8900, 12800 and 33000 bytes shown six times each through debconf: whole six times at 200 and at 7000, three times at 8900, four at 12800, three at 33000. Sizes between 7000 and 8900 were not run. Handed to the front end in one write, every length was whole; the terminal front ends showed 200 and 12800 bytes whole every time.
+- **Symptom:** a model package whose first licence note is missing from its templates still asks "Do you accept?", with nothing to read above it.
+  **Cause:** the script asked notes in a loop that ended at the first one it did not find, and the question came after the loop whatever it had shown.
+  **Fix:** the first note's title ends in its count, "(1/3)"; every part is looked up by its own number before anything is asked, and a missing one ends the installation through the existing failure sentence, which names the part.
+  The count comes from the note and not from a new key of the profile: an earlier installation's receipt is compared with the whole profile, and nobody who accepted should be asked again because of a guard.
+  **How found:** the note taken out of a copy of a real package. The unit tests had only whole templates.
+- **Symptom:** a licence got shorter, and its window ends with the last pages of the older, longer text.
+  **Cause:** debconf keeps a package's old templates (`licence-3`) until a purge, and a loop "while the next part exists" finds them.
+  **Fix:** the same count: parts 1 to M are asked, nothing beyond.
+  **How found:** an older version with two more parts installed first and declined, then the real one, with the real debconf; a stand-in for debconf that forgets old templates never shows it.
+- **Symptom:** a yes is used with nothing on the machine that says what it was given to.
+  **Cause:** debconf's answer was taken as consent where our record was missing.
+  **Fix:** the licence is asked for once. A yes with its record is still not asked for again at an update, and purging only the program leaves both the yes and the record.
+  An unattended first installation that writes the yes into debconf beforehand is therefore not enough any more: the person is asked.
+  **How found:** a row with `debconf-set-selections` before the first installation.
+- **Accept, proved on a real package with nothing fetched.**
+  A container without a network; the app center's entry, Install, the licence window, Accept.
+  Wanted afterwards: debconf holds the yes, `/var/lib/sparky-install-models/consents/PACKAGE.json` exists, no receipt, no file under the model root, `dpkg-query` does not say `ii`, and the entry's page carries the installer's own sentence with the network's error.
+  Then the same entry again: the installer runs and ends without a window, because the yes is on record.
+  Only for a model whose licence the machine's owner has accepted; every other package is declined.
+  Two traps of the rig: the page shows Reinstall where Install stood, because the package is known to dpkg although it is not configured; and the installer ends its window with SIGTERM, so a wrapper that keeps the window's log has to pass the signal on and write the exit status afterwards, or the row waits for an end that is never written.
 - **Symptom:** after a refusal at a terminal the same sentence stands twice in apt's output.
   **Cause:** the script showed it as a debconf note and printed it to standard error as well, for the case in which no note can be shown.
   **Fix:** print it only when the note was not shown (`db_input` or `db_go` answers with an error, as with a noninteractive front end).

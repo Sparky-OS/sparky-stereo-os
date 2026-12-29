@@ -68,10 +68,10 @@ The guide's text is somebody else's finished work; this page is about carrying i
      All four get "no program to show it".
      Every other status that is not zero, and a signal, gets the sentence that carries the number.
    - A sentence names a cause only where a status or an error proves that cause; where the page is good and the viewer failed, the path goes to the clipboard, as the program already does for a link it cannot open (`link_no_browser`).
-   - A sentence that says "copied to the clipboard" is shown when that is true: on Wayland the failure waits until the program's own window has the keyboard focus, is copied then and told then (trap below).
+   - A sentence that says "copied to the clipboard" is shown when that is true: on Wayland the failure waits until the program's own window has the keyboard focus, is copied then, and is told when the clipboard was read back: with that remark if it holds the path, and without it if it does not (traps below).
      A failure of the page itself copies nothing and is told at once.
    - The log gets its line when the failure is known, not when the window tells it.
-     That line has words of its own: it names the page and the status, and says that the path **will be** copied when the window is next in front.
+     That line names the page and the status. Written while another window is in front, it says that the path **will be** copied when the window is next in front; written with the window in front, it says nothing about a copy.
      A person who closes the program before that finds the reason in the log.
    - Each failure keeps its own page and status, and waits until the window of the one before it is closed.
    - A status the program could not read (another part of it reaped the child) is written to the log as "result unknown"; the opener counts as started, and no window says a failure nobody proved.
@@ -285,8 +285,19 @@ The guide's text is somebody else's finished work; this page is about carrying i
 - **A copy refused while our window has the focus.**
   Symptom: our window is in front, no key or button is used, a program without a window of its own copies something (`wl-copy`, a clipboard shared with a phone), the failure is told, and a paste gives the other program's text.
   Cause: a data-control client's selection gets a serial made at that moment, newer than any event our window has had, and the compositor refuses the older one.
-  Fix: none here. The patch above cannot help, because no newer event exists; a key, a click, a new focus, or the pointer entering or leaving our window gives one. Until then the window says "copied" and the clipboard holds the other text: the sentence has to follow the result of the copy, which is not built yet.
-  How found: the row above with the other copy made after our window got the focus; the same row with the copy made before the guide was asked for is green.
+  The patch above cannot help, because no newer event exists; a key, a click, a new focus, or the pointer entering or leaving our window gives one.
+  Fix: the copy stays refused, and the sentence follows its result. The program copies once, asks the compositor for an answer (`wl_display_sync`) after the copy, reads the clipboard back when that answer is here, and only then shows its window, with "(copied to the clipboard)" when the clipboard holds the path and with the same sentence without that remark when it does not.
+  It never copies a second time, never writes the clipboard later, and never changes a window a person is reading.
+  Requests are handled in order, so the refusal arrives before the answer: 50 of 50 refusals were seen with it, in the next frame, about 70 ms after the copy on a rig that draws a frame that slowly. A number of milliseconds would have been a guess about the machine.
+  Read back in the frame of the copy, the toolkit still answers with the program's own text: 5 of 5 looked held, and all five were refused.
+  The log line is written when the failure is known, before any copy: in front it promises nothing, behind another window it says that the path is copied when the window is next in front.
+  How found: the row above with the other copy made after our window got the focus, judged by the words in the window, by the log and by `wl-paste`; a program that reads back at once is the red that shows the wait is needed.
+- **A sentence loses a remark in every language, and nobody has to translate.**
+  Symptom: a second form of a reviewed sentence is needed, without the remark in brackets, in fourteen languages.
+  Cause: the remark claims an act that can fail, and new wording would need a translator and a reader for each language.
+  Fix: a tool of the program's source (`tools/copied_plain.py`) takes the remark out of each reviewed sentence and writes a header of its own; the build runs it with `--check`, so a later change of a sentence without its second form stops the build.
+  It refuses a sentence that holds no remark, two of them, or one that is not right before the final full stop, and it changes nothing else. The full stop and the brackets have wide forms in Japanese and Chinese; a bracket that holds only a value, such as the error number in Korean, is no remark.
+  How found: the three refusals planted, one test each, and every generated sentence compared with its source.
 - **A new default never reaches the people who already use the program.**
   Symptom: "on by default" is right for a new account and stays off for everybody who had the program before.
   Cause: the program writes every key of its settings at every save, the one at exit included, and the untouched keys too, so one start and one close of the older version left the old default in the file, where it reads like a choice.

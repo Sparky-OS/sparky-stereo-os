@@ -2075,3 +2075,38 @@ The preparer runs the changed lines alone, taken out of the patched file by `sed
 
 ### Read the note the last round left
 `round-next/ROUND/AFTER-THE-ROUND.md` is written after the round, so no prepared README can know it: here it raised the room for the gate's scratch from 60 to 70 GB.
+
+## Lessons from the repair round of 29 December 2026
+
+The round's reason: an outside archive had dropped a library one of our published plugins names, so a new installation could no longer have that plugin or the about 300 packages that reach it; a second published package pinned a private interface of a library Debian had since moved.
+The round carried the rebuilds of both and one unrelated fix: 106 packages of three sources.
+
+### The gate stops a repair on the broken package it replaces
+- **Symptom:** an hour and twenty minutes into the first official part: `release blocked: 7 uncovered predecessor eligibility stops after 35 inputs`. Six inputs say `predecessor does not solve in the dated/mixed view`, one says `predecessor failure is not exclusively outside the candidate set`. Nothing was signed.
+- **Cause:** the check compares each new package with the published one it replaces, so it installs the published one first, in today's archives and in the archives of the day the previous round went out. A package that could be installed in neither has no baseline. The rule that recognises this case counted a library name as present whatever its version: Debian still offered the dropped library under the same name at a lower version, which does not meet `(>= 1:4.3)`, and the pinned interface was provided at another version (`Provides: NAME (= VERSION)`, Debian Policy 7.5).
+- **Fix:** in the toolkit, never in the round. The rule reads versions; the path from the asked package to the unmet relation may pass a package of an outside archive only where the solver has no choice about it (one provider, the same single version in both views); the unmet relation must belong to one of our published packages that has a successor in the round; and APT's own terminal must name that relation in both views. The limits are in the toolkit's `archive.md`, section "A published predecessor already uninstallable at publication".
+- **What the fix must not lose:** without a baseline the check still reads the published package's own files. A stereo call the rebuild lost is a finding, and a library or a dependency it no longer names is a note. The first form of the fix skipped that comparison; a second reader found it.
+- **How it was found:** each stop's record in `predecessor-stops.json` keeps every solver attempt; then every version of the two names, read from the signed `Packages` files of the last three rounds' views.
+
+### "At its publication" is the previous round's publication
+The summary line says `published predecessor not installable at its publication`.
+A build carried unchanged through three rounds was installable when it was first published; the archives changed under it later.
+Write "when the previous round was published" in a report, and never "it could never be installed".
+
+### Rehearse the predecessor check before the tree is built
+A round that repairs a published package nobody can install is exactly the round this check stops, and the stop comes after the tree, the source closure and hours of other inputs.
+- Run `publish-tree.sh`'s own first step alone to get `selection.tsv`, the newest version of each package, and take the siblings and the new packages from it.
+- **Symptom of the shortcut:** with every file of the source folder as siblings, the check ends in a minute with `conflicting supplied package: NAME; provide one authoritative edition snapshot`, which says nothing about the rule: the folder holds the old and the new version of each package.
+- Give it the round's own arguments, with only the archive evidence folder moved, and the published tree's index as the previous list.
+- Count the passes from each input's `predecessor view=` line and the last line `archive-qualified link check passed for N packages`; with `--collect-predecessor-stops` a stop is printed and the run goes on.
+- Seven inputs took eight minutes. The official part had taken an hour and twenty minutes to reach the same answer.
+
+### A second reader for a change to the gate
+The first form of the fix passed its own tests, the whole suite and six of the seven inputs.
+A reader who had not written it found that the seventh reaches the broken plugin through one of Debian's libraries, where the walk ended, and that the new branch skipped a comparison the old one made.
+Both were then shown by a test that fails on the first form.
+A change to a rule of the gate gets that reading before it merges, and the rehearsal on the round's inputs runs from the final commit.
+
+### The archive view is made again when the round starts again
+Debian testing published a new index while the first part ran.
+The second start uses a view at the newer snapshot, and the difference between the two indexes is read by name first: which sources moved, which names left, and whether any of them is one the edition publishes or one the cohort was rebuilt against.

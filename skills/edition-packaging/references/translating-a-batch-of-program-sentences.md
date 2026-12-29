@@ -306,3 +306,54 @@ A second pass over sentences another partner drafted keeps each one byte for byt
   **Cause:** a reader that may change nothing cannot write a file either.
   **Fix:** the order asks a read-only reader to print its report as its last message; the reviewer saves it beside the other readers' reports and says so in the review.
   **How found:** the third reader printed its verdicts and said why no file was written.
+
+### A wording pass over many packages at once
+
+One pass made each named thing carry one word across 41 sentence files of 39 packages in nine languages (697 lines changed; 692 stood after review). What it taught beyond the points above:
+
+- **Symptom:** unifying a button's name (`Repair`) would overwrite a running-text verb ("Repair that cause") or a colon label (`Repair: %1`) that the program's own catalogue writes as a noun.
+  **Cause:** one English word has three roles (the button's name, a label before a command, a verb in a sentence), and a language's catalogue can give the button an imperative and the label a noun (Polish `Napraw` and `Naprawa: %1`).
+  **Fix:** sort every hit of the English word into the three roles before changing anything; read both the button's `msgid` and the label's in the program's `.po` file; leave a running-text verb alone unless it names the button.
+  **How found:** comparing all 71 English lines with the window's catalogue in each language.
+- **Symptom:** "follow the program's own title" would turn dozens of translated sentences back into English.
+  **Cause:** the title key itself was left in English by an earlier translator while 38 of 64 sentences translate it.
+  **Fix:** inspect the title key before using it as the authority; when it is English, bring it into line with the translated majority and with the launcher's `Name[xx]`, and record the decision as a doubt for the reviewer.
+  **How found:** the Spanish title key against its own package's sentences and its `.desktop` file.
+- **Symptom:** a count of the form of address by pattern calls a formal catalogue informal.
+  **Cause:** in Spanish a third person about a program (`cambia`, `reinicia`, `usa`) is spelt like an informal imperative; in Korean the declaratives are uniform while the imperatives split between two polite forms.
+  **Fix:** count the form of address per package from real second-person imperatives and pronouns read in context; count declaratives and imperatives apart in Korean and Japanese. The reviewer then reads every such word in the lines as they would stand: 238 of them, all third person.
+  **How found:** per-package counts (25 formal, 5 informal, 5 mixed) and the reviewer's list.
+- **Symptom:** a swapped word leaves a broken article, pronoun or participle in the same sentence, or replaces a verb.
+  **Cause:** the new noun has another number or gender (French plural to singular, Polish masculine to feminine), and in Chinese one word is both the noun "driver" and the verb "drives".
+  **Fix:** read every changed sentence whole after the swap; before a Chinese replacement, tell the noun from the verb.
+  **How found:** the candidate edits in French, Polish and Simplified Chinese.
+- **Symptom:** a line tool misses terms inside a value that spans several lines.
+  **Cause:** some shell sentence files hold real line breaks inside one quoted value, and a parser of `KEY="..."` lines sees only the first.
+  **Fix:** search the raw files as well as the parsed keys; keep such values out of a one-line change file and list them, with file and key, for a pass of their own.
+  **How found:** the informal pronoun left in two Chinese files after the pass.
+- **Symptom:** the desktop's catalogue reverses a unanimous majority of our own files.
+  **Cause:** our sentences were written before anyone read the desktop's line ("metered", nine lines to none in two languages).
+  **Fix:** follow the order (the program's own label, the desktop's word, the majority), carry the reversal out and name it as a question; the reviewer decides by where the person meets the word (the network page's own label), and checks that the old word does not already name another state on the same desktop ("limited" connectivity).
+  **How found:** the pass flagged it; the review read the desktop's page.
+- **Symptom:** a changed line says something neither the English nor the old line says.
+  **Cause:** a clause moved in from a neighbouring entry while several similar lines were edited together.
+  **Fix:** after the form check passes, read each changed line alone beside its English; the form check cannot see this, and two readers given a sheet of English, old and new did.
+  **How found:** one Traditional Chinese line gained "its service is not enabled" from the two entries before it.
+- **Symptom:** the majority's word for "try again" replaces the word on the program's own Retry button, or contradicts "every few seconds".
+  **Cause:** the pass counted the phrase over all packages and not against the button shown beside the sentence.
+  **Fix:** a sentence that asks the person to press a button keeps that button's word; an attempt the program repeats by itself keeps the word for a repeated attempt; both are exceptions written into the term table, or the change comes back at the next pass.
+  **How found:** a reader opened the same package's button key.
+- **Symptom:** "restart it" keeps the old word after "restart the computer" changed everywhere.
+  **Cause:** the term list held the full phrase only.
+  **Fix:** when a term changes, search the pronoun sentences and short forms of the same act.
+  **How found:** a reader saw two words for the computer in one line.
+- **Symptom:** a System Monitor label is translated though the desktop's own page shows the English word there.
+  **Cause:** the majority of our lines was applied to a label that sits inside the desktop's program.
+  **Fix:** for a label shown inside a desktop program, read that program's own catalogue line and page title in the language before the majority.
+  **How found:** the installed sensor names and the page's own title.
+- **Symptom:** a guard that warns "less than half of the text is kept" fires on a Chinese line where two characters changed.
+  **Cause:** it splits on spaces, and such a line has two tokens.
+  **Fix:** read each warning against a character-level difference; never avoid a required change to quiet it.
+  **How found:** four warnings, each a short line.
+
+**Entering a reviewed set:** the reviewed lines are kept as key, the value in place and the new value; the entry script replaces a line whole only when the value in place equals the reviewed one, refuses the whole run otherwise, and is tried on a copy first (the files still parse, the number of differing lines equals the set, a second run refuses everything).

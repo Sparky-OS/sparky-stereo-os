@@ -418,5 +418,25 @@ One pass made each named thing carry one word across 41 sentence files of 39 pac
   **Cause:** it splits on spaces, and such a line has two tokens.
   **Fix:** read each warning against a character-level difference; never avoid a required change to quiet it.
   **How found:** four warnings, each a short line.
+- **Symptom:** a sentence reads naturally and passes every form check, and still lacks an object, a condition or a whole second sentence ("for a swap file", "before retrying", a program's title), or names an option value the English dropped.
+  **Cause:** an earlier draft shortened the sentence, or one family of languages was translated from an older English.
+  **Fix:** break the English into its parts (each value it lists, each noun phrase, each act, the number of sentences) and check every language against that list in one table; restore a missing part with the smallest change. The readers get those sentences in every language, the ones the pass called whole included.
+  **How found:** seven suspect sentences gave 28 corrections over nine languages; two the pass had called whole were then found wanting by both readers, who had been given the list of keys and not only the changed lines.
+- **Symptom:** a reader corrects four languages because an amount is given to the wrong thing ("a file of the size of memory and another 20 GiB"), and another reader keeps them.
+  **Cause:** the English itself can be read both ways, and each translation settled it one way.
+  **Fix:** read in the program what the sentence means (the line that compares the free room) before a correction is applied. Where every reading asks the same act of the person, the lines stay, and the English is made exact first, in a later piece.
+  **How found:** the program's comparison showed the file's size plus the reserve; the amount to free was told right in all nine.
+- **Symptom:** one line of a help text that runs over several lines turns a subcommand's name into prose ("the context command" as two translated words), and the check for lost technical names passes.
+  **Cause:** the same name stands literally on the next line of the same value, so a check over the whole value finds it.
+  **Fix:** read such a value line by line beside its English; a command word stays literal, and the words in capitals that stand for what the person types stay as the file has them.
+  **How found:** reading the four long values line by line in one language.
+- **Symptom:** after a noun was unified over every sentence whose English has the word, the retired word still stands in the same package.
+  **Cause:** an earlier translator used it for a near synonym of the English ("machine" for "computer"), and the pass filtered on the English word.
+  **Fix:** after the change, search the language's files for the retired word, set the fixed compounds aside (the word for a laptop), and bring the bare uses along.
+  **How found:** a search of one language's files after the change: three lines.
+- **Symptom:** the pass stops on a word because the desktop's catalogue has two (a native compound in nine lines, the loanword in one that names another system's own thing).
+  **Cause:** the order's stop clause was right to fire: neither rule decides alone.
+  **Fix:** the reviewer decides by the page where a person manages that thing, and reads the minority lines for what they name; the pass quotes every line and every count so the decision takes a minute.
+  **How found:** the software centre's lines for removing and adding a repository.
 
 **Entering a reviewed set:** the reviewed lines are kept as key, the value in place and the new value; the entry script replaces a line whole only when the value in place equals the reviewed one, refuses the whole run otherwise, and is tried on a copy first (the files still parse, the number of differing lines equals the set, a second run refuses everything).

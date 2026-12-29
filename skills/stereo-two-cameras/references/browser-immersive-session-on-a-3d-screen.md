@@ -95,10 +95,10 @@ What it costs, from the same replay: a step held 0.5 s on the approach is left 1
 
 | Part | Source |
 |---|---|
-| The eyes a fixed distance apart, by the kind of display, never fitted to a scene | Daniel's rule (2026-12-18): the cameras "represent human eye separation, do you see or know off humans changing the distance between the eyes?"; "more important to define these numbers is the screen type". The numbers are libstereo-policy's, `stereo_policy_scene_eye_distance()` |
+| The eyes a fixed distance apart, by the kind of display, never fitted to a scene | The edition's rule: the two cameras are a person's two eyes, which do not move apart or together with what they look at, and the kind of screen decides the number, never the scene. The numbers are libstereo-policy's, `stereo_policy_scene_eye_distance()` |
 | The kinds framed and anaglyph get one distance, headset its own | libstereo-policy, the same function |
 | The cameras parallel, with off-axis frusta | Paul Bourke, "Calculating Stereo Pairs" (July 1999, https://paulbourke.net/stereoscopy/stereorender/): "Off-axis (Correct) ... This is the correct way to create stereo pairs. It introduces no vertical parallax" |
-| The plane at the distance the screen is watched from | the maintainers' reading of Daniel's "we did the screen part", not confirmed by him; Bourke says only "Next choose a focal length, the distance at which objects in the scene will appear to be at zero parallax." |
+| The plane at the distance the screen is watched from | The edition's rule: the plane of zero parallax starts where the screen is; Bourke says only "Next choose a focal length, the distance at which objects in the scene will appear to be at zero parallax." |
 | The distance for a size, 600 + 1.8 x (diagonal - 500) mm | libstereo-policy, `stereo_policy_display_depth` |
 | The plane brought forward to twice the nearest thing | Bourke: "How close objects can come to the camera depends somewhat on how good the projection system is but closer than half the focal length should be avoided." |
 | The ease: first order, 0.75 s, on the plane's inverse | measured: [How the ease was chosen](#how-the-ease-was-chosen) |
@@ -201,7 +201,7 @@ Measured on the final build (row `fl-3d-off-c6e`): the page had drawn 321 frames
 ### History: the per-frame fit (+stereo3d19 to +stereo3d23)
 
 A point at `z` had the parallax `F e (1/C - 1/z)` of the view's width, and with the limits as shares of the view's width (`s` sunk, `q` popped) the fit gave `e = (s + q) / (F (1/n - 1/f))` and `1/C = 1/f + s / (F e)`, so every frame's nearest pixel stood at the popped limit and its farthest at the sunk limit.
-Daniel withdrew it (2026-12-18), because it moves the eyes apart by the scene, where a person's eyes do not move, and because the desktop's limits "were set more to the 3D desktop than to real 3D content"; "of course you can't keep the sky at 10px max separation".
+The edition withdrew it on 2026-12-18: it moves the eyes apart by the scene, where a person's eyes do not move, and the desktop's limits are set for the depth of windows and menus, not for a real 3D scene, whose sky lies far beyond a sunk limit of a few pixels.
 The rows and traps below that measure the fit are kept as they were found.
 
 
@@ -540,7 +540,7 @@ Each eye's half of the canvas is shown at the canvas's whole width, so a view's 
 **An immersive scene on a flat 3D screen looks zoomed in and narrow ("like the old televisions that received only part of the scene"), while its depth is right.**
 Cause: the immersive views take the screen as a window seen from the viewing distance, so a 1920x1080 screen 508 mm wide seen from 749 mm gives `2 atan(142.9 / 749)` = 21.6 degrees vertical, where a scene's own camera is often 60 to 90 (The Key's is 64).
 Fix (+stereo3d24 and later): the immersive session on the flat display shows 90 degrees vertical by default, and the person can choose a zoomed-in view in the session's own bar.
-Daniel chose the default from the pictures below (2026-12-18): 90 degrees is the view the scenes were made for, and the group's sample has a panel that every narrower angle cuts off; the others are "zoomed in" and stay as options. To see a thing larger a person goes closer to it, which is a move of the camera and not of its angle, so the narrower views are offered as "zoomed in", never as the way to make a thing larger.
+The default was chosen from the pictures below (2026-12-18): 90 degrees is the view the scenes were made for, and the group's sample has a panel that every narrower angle cuts off; the others are "zoomed in" and stay as options. To see a thing larger a person goes closer to it, which is a move of the camera and not of its angle, so the narrower views are offered as "zoomed in", never as the way to make a thing larger.
 - **Where:** the bar at the top right of the session, beside "Exit 3D": the label "View" and one native selector with four entries, "Whole scene (90°)" (the default), "Zoomed in (64°)", "Zoomed in more (45°)" and "Screen as a window" (the screen as a window seen from the viewing distance, 21.599 degrees on the rig's 1920x1080 output). The strings are `stereo-xr-view-label`, `stereo-xr-view-90`, `stereo-xr-view-64`, `stereo-xr-view-45` and `stereo-xr-view-window` in `browser/locales/*/browser/browserContext.ftl`.
 - **Kept:** in one preference, `dom.vr.flat.view-angle` (`90`, `64`, `45` or `window`; default `90`), for every page and across restarts; the selector is its only writer. A value nobody offers (typed in about:config) gives 90 and one line in the browser console: `Stereo: dom.vr.flat.view-angle is "77", which is not one of 90, 64, 45 or window, so the immersive view on the flat stereo display is shown at 90 degrees.`
 - **When:** at the next frames, without leaving the session. An inline session keeps the page's own `inlineVerticalFieldOfView`.

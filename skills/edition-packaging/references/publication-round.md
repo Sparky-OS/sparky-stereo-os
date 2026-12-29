@@ -1110,6 +1110,15 @@ Check the successor's source and development package as well as the new runtime 
 Rebuild the owning edition source with its existing patches and let the shlibs machinery emit the rebuilt binary's dependencies.
 Compare all output binaries with their predecessors, retain the whole source closure and Lean Code evidence, and repeat the exact install and live full upgrade before the round takes it.
 
+What the move of 28 December 2026 added (Debian testing replaced `libonnxruntime1.23` with `libonnxruntime1.32`; our PipeWire's `libspa-0.2-modules-extra` named the old one):
+
+- **One replaced library also holds back another archive's packages on installed machines.** deb-multimedia rebuilt `gstreamer1.0-plugins-bad` against the new library while ours still named the old one, and the two cannot both be satisfied. Read the upgrade with both solvers: the default one kept 7 packages back and removed nothing; `apt-get -s --solver internal dist-upgrade` removed `gstreamer1.0-plugins-bad`, `-apps`, `colmap`, `kdenlive`, `kamoso` and `vokoscreen-ng` instead. With the successor, both solvers upgraded all of them and removed only `libonnxruntime1.23`.
+- **Read each architecture's own relations.** The i386 `libspa-0.2-modules-extra` never depended on ONNX Runtime (`debian/control` has `libonnxruntime-dev [!i386 ...]`), so only the amd64 package changed.
+- **An installed machine from before the move, without a machine:** take Debian from `snapshot.debian.org` at a moment before the move, today's deb-multimedia with its new builds pinned away (`Pin-Priority: -1`), the older builds still in its pool as a flat repository, and the published tree; write the system into dpkg's status with `scripts/edition-system-plan.sh`, mark what was not asked for as automatically installed, then carry `status` and `extended_states` to a container with today's sources and simulate.
+- **A stage as a flat repository needs its own `Release` with its own `Origin` to be pinned alone.** `Pin: origin ""` matches every `file:` source, the published tree included.
+- **A debug package's folders are build-id prefixes.** Count its files, not its entries, when comparing two builds; counting folders showed differences that were not there.
+- **Loading the ONNX filter without downloading a model:** write a one-node model with `python3-onnx`, start `pipewire`, run `timeout 8 pipewire -c FILTER.conf`; green is exit 124 and `found 1 input and 1 output tensors` at `PIPEWIRE_DEBUG=3`. A model file that does not exist ends the client with a segmentation fault (exit 139) after the error line, the same on the published edition's build and on Debian's `1.6.12-1+b2`: not a fault of the rebuild.
+
 ### An architecture-independent data package overrides a native cohort
 
 - **Symptom.** Exact Debian Kirigami dependencies fail on arm64 after the edition adds `libkirigami-data`. KRDC fails with the same data mismatch.

@@ -439,4 +439,76 @@ One pass made each named thing carry one word across 41 sentence files of 39 pac
   **Fix:** the reviewer decides by the page where a person manages that thing, and reads the minority lines for what they name; the pass quotes every line and every count so the decision takes a minute.
   **How found:** the software centre's lines for removing and adding a repository.
 
+A later pass over single findings in four languages (the points one reader alone had raised) added these:
+
+- **Symptom:** a two-word split mixes a shell command with a fixed compound (Traditional Chinese `核心命令列` for "kernel command line"), a processor instruction (`非法指令` for "illegal instruction") and a hardware control signal (`待機或喚醒指令`), while a summary states that the desktop's catalogue favours one word although its lines split nearly evenly (20 to 18) and its terminal and command-runner components favour the other word (15 to 5).
+  **Cause:** raw substring counts merge fixed compounds and distinct technical senses into one bucket, and reading only the top of a multi-catalogue desktop extract hides a split across components.
+  **Fix:** classify every sentence by its English sense and compound structure before counting, and count the desktop's extracted lines per catalogue rather than as one impression.
+  Unify only sentences that name the same thing, and name every kept compound or distinct sense by key in the notes.
+  **How found:** classifying all 33 Traditional Chinese sentences of `命令` and `指令` beside their English and counting the extracted desktop catalogue lines per component (`kcm_powerdevilprofilesconfig` 9 to 0 and `kio6` 6 to 3 for `命令`, against `konsole` 13 to 5, `krunner` 1 to 0 and `plasma_runner_shell` 1 to 0 for `指令`).
+- **Symptom:** one key listed as carrying an outlier spelling (`ビデオメモリー`) already holds the majority spelling (`ビデオメモリ`), while the real remaining occurrence sits in an unlisted key, and quoting a window name in three listed Korean keys leaves an unlisted neighbour bare where the other languages quote it.
+  **Cause:** earlier edits can fix a listed key before a pass starts, and a reader's list records the keys noticed in review rather than every occurrence across all packages.
+  **Fix:** scan the whole language catalogue for each variant and fault pattern before editing.
+  Leave an already-correct listed key untouched with its reason in the notes, and record every out-of-scope occurrence in the doubts section without editing outside the pass's bounds.
+  **How found:** scanning all Japanese files for `メモリー` and all four languages for every mention of the Problems window and spaces before Korean particles.
+- **Symptom:** unifying a two-word pair (`本版本` and `本发行版` / `本發行版`) leaves a shortened third form (`本版`) and a modified form (`旧版本` / `舊版本`) in the same packages.
+  **Cause:** a pair search sees only its two strings and misses shorter or modified renderings of the same English noun.
+  **Fix:** filter on the English noun across the whole language catalogue alongside the two-word search so every third variant is found and recorded in the doubts section for a follow-up pass.
+  **How found:** listing every sentence whose English holds "edition" beside Simplified and Traditional Chinese after auditing the 29 paired sentences.
+- **Symptom:** a majority word ending in a state morpheme (`休止状態` in 17 Japanese sentences) clashes with action verbs (`休止状態を再試行`, retrying a state), forces extra transition phrases (`への移行`), and splits across four renderings (`休止状態`, `ハイバネーション`, `ハイバネート`, and clipped `休止`), while the desktop's own power menu and settings use one verbal noun (`ハイバネート`, nine of nine KDE lines, covering both `Hibernate` and `Switch to hibernation`).
+  **Cause:** earlier batches translated the English noun with a state compound or a second loanword without checking whether the desktop's menu word also serves as the noun in the desktop's settings (`ハイバネートに切り替え`).
+  **Fix:** read both verb and noun lines of the desktop's catalogue before splitting act and state into two words; when the desktop's word is a verbal noun that fits every slot, including fragments composed into a parent frame (`コンピューターは%sできませんでした`), unify all forms on it, drop the state-only transition wrappers (`への移行`, `にしてください` to `してください`), and record the majority reversal in the doubts list for native-speaker review.
+  **How found:** comparing all nine Japanese `powerdevil`, `kcm_powerdevilprofilesconfig`, and `lookandfeel` lines against all 27 edition hibernation sentences and checking fragment composition in `sparky-stereo-problems`.
+- **Symptom:** a Korean subject-particle split over a Latin acronym ends in an exact tie (`GRUB가` in four sentences against `GRUB이` in four), and the desktop's catalogue holds zero occurrences of the acronym.
+  **Cause:** different translators assigned different final sounds to the Latin acronym, and counting only the disputed subject particle hides how the rest of the catalogue treats the same name.
+  **Fix:** count every other consonant/vowel-sensitive particle attached to that acronym across all catalogues (`GRUB은` in two, `GRUB을` in one, zero `GRUB는` or `GRUB를`) to settle the coda consistently (`GRUB이`) before declaring an unresolvable tie.
+  **How found:** searching all `GRUB` occurrences across every Korean catalogue after `GRUB가` and `GRUB이` tied four to four.
+- **Symptom:** closing spaces between `%s` and Korean particles (`%s 은(는)` to `%s은(는)`) leaves a second spaced particle or copula in the same sentence (`%s 입니다`, `%s (으)로`), or risks gluing a particle onto a literal command or environment variable (`dpkg --audit 를`, `DISABLE_LAYER_MESA_STEREO 가`).
+  **Cause:** an audit list named only the four most frequent particles, while a single sentence can hold both runtime value placeholders and literal copy-pasteable commands or variable names where a space protects the token.
+  **Fix:** close the space on every particle and copula attached to a value placeholder `%s` (checking corpus-wide conventions for `%s입니다` and `%s(으)로`), keep the space after literal commands and environment variables, and search the whole catalogue for `%s` followed by a spaced suffix or particle so unlisted outliers (`%s 용`) are logged as doubts.
+  **How found:** grepping all Korean catalogues for `%s` followed by particles and `입니다`, which showed `dpkg-stereo/lang/LOCAL87` (`%s 입니다`) and `LOCAL92` (`%s (으)로`) as the sole outliers and surfaced `sparky-stereo-audio/lang/LOCAL14` (`%s 용`).
+- **Symptom:** a Chinese causal clause ending in `因…需要它而已被移除` (in both `zh_CN` and `zh_TW`) reads at first glance as `需要它而已` ("merely needed it") before the reader reaches `被移除`.
+  **Cause:** placing the conjunction `而` directly before `已被…` creates the high-frequency string `而已` ("only / that is all").
+  **Fix:** move the passive verb phrase ahead of the reason clause (`…已被移除，因为…` / `…已被移除，因為…`), and grep the whole catalogue for `而已被` to catch sibling sentences built from the same template and log unlisted ones in the doubts list.
+  **How found:** reading `sparky-stereo-kernel-settings/problems-lang/LOCAL25` in both Chinese scripts, then grepping `而已被` across all catalogues, which caught unlisted sibling `LOCAL7` in both scripts.
+- **Symptom:** after a state word was replaced by the desktop's act word, a possessive reads as "where the act is saved" (`ハイバネートの保存領域`) and an instrumental as "by doing the act" (`ハイバネートで … 有効にできませんでした`).
+  **Cause:** the particle fitted the state noun the sentence had before.
+  **Fix:** read every compound and particle of the replaced word, the sentences the pass called finished included; where the thing serves the act, use the purpose form the sibling sentences already have (`ハイバネート用の`).
+  **How found:** two readers apart, each finding one of the two; the English ("hibernation area", "its swap area") and two sibling sentences decided.
+
 **Entering a reviewed set:** the reviewed lines are kept as key, the value in place and the new value; the entry script replaces a line whole only when the value in place equals the reviewed one, refuses the whole run otherwise, and is tried on a copy first (the files still parse, the number of differing lines equals the set, a second run refuses everything).
+
+## New sentences beside texts in place
+
+When a small batch of new sentences joins a screen whose existing texts are already translated and reviewed across all nine languages, the goal is to blend into the texts in place without introducing a second word for anything already named.
+
+### Recipe
+
+1. **List the words in place for one language before drafting its first new sentence.**
+   Read the target app's own existing strings in full and record, with one source key each, the exact word already used for every recurring noun, key verb phrase, form of address, button mood, apostrophe style, and spacing around Latin technical names.
+   Where a concept is absent from the target app's texts (such as memory or decoding), check the sibling app next and record the chosen term and why.
+2. **Read each new key beside its screen place and referents.**
+   Before drafting a sentence, check both the sentence it follows on screen (for example a heading ending in a colon) and the neighbouring button it sits beside, together with what every noun and verb refers to.
+3. **Finish one language whole before opening the next.**
+   Write the language's notes, write its output file, run the form check, re-read every drafted sentence alone beside its English and its screen place, record every remaining doubt, and log the UTC timestamp and the check's last line before moving on.
+4. **Keep the right text when a form check disagrees.**
+   Fix every real form failure, inspect every warning, and report a faulty check with the reason in the notes rather than bending a sound translation to quiet it.
+
+### Traps
+
+- **Symptom:** a new Android sentence uses a word that differs from the surrounding Android screen (`telefone` beside `celular` in Brazilian Portuguese; `電話` beside `スマートフォン` in Japanese; `휴대전화` beside `휴대폰` in Korean; `计算机` beside `电脑` in Simplified Chinese; `影片` beside `視訊` in Traditional Chinese).
+  **Cause:** the sibling iPhone app carries its own reviewed wording for those concepts, and consulting the sibling before the target app's own texts brings the sibling's word onto the Android screen.
+  **Fix:** take every word that already appears in the target app from the target app's own file first, citing one source key per word, and use the sibling app only at a tie or for words the target app never names (such as `decoding`).
+  **How found:** comparing the Android app's own strings with the iPhone app's in all nine languages before drafting each language.
+- **Symptom:** an English video error using informal "read" ("received HEVC video it could not read") reads as a person reading text or as media playback (such as French `lire`).
+  **Cause:** English uses "read" for decoding arriving data, while many target languages reserve the literal verb for reading text or playing a file.
+  **Fix:** read the key's referent note before choosing the verb; when "read" means decode, use the decode verb attested in the app or its sibling (`decodificar`, `décoder`, `dekodieren`, `zdekodować`, `デコード`, `디코딩`, `解码`, `解碼`) and note the choice for reviewers.
+  **How found:** reading `headset_hevc_reason_data`'s referent note beside the decoding keys in the sibling app across all nine languages.
+- **Symptom:** a new button label (`Leave the headset`) either drifts away from an existing instruction for the same act (`headset_failure_back`) or uses the wrong grammatical mood beside neighbouring buttons.
+  **Cause:** drafting a button label from the English alone misses both how the existing instruction names leaving the headset view (every language renders it with a mode phrase, such as `sair do modo de visor` or `opuścić tryb gogli`) and the mood used by the button beside it (infinitive in `pt_BR`, `es`, `fr`, `de`; second-person singular imperative in `pl`; concise action phrase in `ja`, `ko`, `zh_CN`, `zh_TW`).
+  **Fix:** take the verb phrase from the existing instruction, put it into the exact mood of the neighbouring buttons (`headset_keep_h264`, `headset_use_h264`), verify its width against the neighbouring button, and note any shorter form as a doubt for review.
+  **How found:** comparing `headset_failure_back` and `headset_keep_h264` in every language before drafting `headset_leave`.
+- **Symptom:** a language's existing texts split one English noun across two senses on the same screen (in Japanese, `映像` for live H.264 playback in `headset_hevc_no_offer` against `画像` for picture format and picture size in `headset_panel_packing` and `headset_link_current`).
+  **Cause:** two distinct senses of English "picture" (moving stream versus pixel dimensions) naturally take different words in Japanese.
+  **Fix:** match the noun to the specific referent of the new key (`画像` for pixel size), and record the other in-file word in the notes so independent readers can verify the choice.
+  **How found:** checking every occurrence of "picture" in the app's Japanese strings while extracting the language's word list.

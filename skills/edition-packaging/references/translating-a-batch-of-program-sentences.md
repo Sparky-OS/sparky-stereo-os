@@ -168,6 +168,30 @@ Where the host app's own screens and the sibling app's glossary name a thing dif
 - **Symptom:** a sentence whose only change is the program's name fails the name check.
   **Cause:** the upstream catalogue left the name out, joined it (`KDEConnect`), hyphenated it, or holds an invisible zero-width space inside it.
   **Fix:** read the raw earlier text before editing; write the name exactly, adjust only the grammar around it, and list upstream's own faults in the doubts file instead of rewriting its sentences.
+- **Symptom:** an instruction in the companion window runs a sibling app's menu entry into plain prose, dropping its quotation marks and lowercasing its initial letter (`direktes WLAN zum Computer` against the phone's `Direktes WLAN zum Computer`; `bezpośrednie Wi-Fi do komputera` against `Bezpośrednie Wi-Fi do komputera`).
+  **Cause:** the sentence was drafted from English prose where the entry had no quotes, so the translator folded the label into sentence case instead of copying the phone's screen verbatim.
+  **Fix:** quote every sibling menu or button label verbatim inside the quotation marks the sibling app uses (`“...”` in Brazilian Portuguese, `«...»` in Spanish, `„...“` in German, `« ... »` with inner ASCII spaces in French, `„...”` with closing `U+201D` in Polish), and check the quoted string character for character against the sibling's catalogue.
+  **How found:** comparing the companion window's top instruction against the phone app's extracted menu entry across all five languages.
+- **Symptom:** after the sibling app settles a term split in a later pass, the companion window still uses the retired word everywhere (`telefone` in nine Brazilian Portuguese window texts after the phone app settled 33 occurrences on `celular`), or the window's button uses a near-synonym of the verb the sibling app's instruction names (`Szukaj` on the Polish Scan button against `wyszukaj` in the phone app's instruction and seven other window texts).
+  **Cause:** the companion window was translated before the sibling app's term pass finished, and a button label was drafted in isolation from the instruction that refers to it.
+  **Fix:** recount every shared noun and every action verb across the sibling app's reviewed catalogue after a term pass and align the companion window's texts and buttons to the settled words, leaving only distinct meanings apart (such as automatic background lookup against the user's Scan button).
+  **How found:** whole-word counting of the sibling app's reviewed texts against all 23 texts of the companion window.
+- **Symptom:** a companion window's instruction whose acts happen on two devices leaves the person unsure where the second step takes place ("Start on the phone and scan again", without "here").
+  **Cause:** the companion window assumes the reader knows the second verb applies to the window itself, while the reader is holding the other device.
+  **Fix:** name the place of every act explicitly in both English and every translation (`no celular ... aqui`, `en el teléfono ... aquí`, `auf dem Telefon ... hier`, `sur le téléphone ... ici`, `na telefonie ... tutaj`), and keep the object pronoun where the sentence refers back to the ended link.
+  **How found:** reviewing the reworded reconnection status line across all five languages.
+- **Symptom:** a third-person possessive ("its") in an error about a hardware adapter reads as "your" (`sua outra conexão direta` in Brazilian Portuguese with `você` address; `su otra conexión directa` in Spanish with `usted` address), making the message sound like any other direct connection the person has.
+  **Cause:** languages whose ordinary or formal second-person address shares the third-person possessive pronoun (`você`/`sua`, `usted`/`su`) collapse "its" into "your" when earlier sentences address the reader with the same possessive (`seu`/`su`).
+  **Fix:** replace the ambiguous possessive with an explicit noun phrase naming the adapter (`deste adaptador`, `de este adaptador`), while keeping languages whose third-person possessive is distinct from their address form unchanged (German `seine` against `Ihre`, French `son` against `votre`, Polish `jej` against `twoje`).
+  **How found:** reading the busy-adapter error beside the window's form of address in each language.
+- **Symptom:** a literal-substring form check for an untranslated standard name (`Wi-Fi Direct`, distinct from the feature name `Direct Wi-Fi`) cannot match valid German compounds (`Wi-Fi-Direct-Adapter`, `Wi-Fi-Direct-Einladung`, `Wi-Fi-Direct-Sitzung`).
+  **Cause:** German orthography joins a multi-word loan name to a following noun with hyphens (`Durchkopplung`), replacing the inner space with a hyphen.
+  **Fix:** accept hyphen-joined forms of multi-word Latin technical names in German compound checks instead of forcing ungrammatical spaced forms, and verify that the feature name (`Direktes WLAN`) and the standard name (`Wi-Fi Direct` / `Wi-Fi-Direct-`) stay on their separate key lists.
+  **How found:** inspecting German `w03`, `w04` and `w09` alongside the form checker's exact substring rule.
+- **Symptom:** copying the sibling app's verb for "Stop" onto a companion window's standalone button or tray menu entry would collide with "Quit" right beside it (German phone app `beenden` with an explicit object against the desktop tray menu's `Stoppen` above `Trennen und beenden`, where KDE's catalogue translates `Quit` as `Beenden`).
+  **Cause:** a verb that is unambiguous with an explicit object (`Throw beenden`) changes meaning when it stands alone on a desktop menu item beside "Quit".
+  **Fix:** check standalone desktop menu labels against the host desktop's own catalogues and neighbouring menu items before unifying a verb with a sibling app, and record intentional divergences in the doubts file instead of creating a menu clash.
+  **How found:** checking German `w16` and `w17` against the phone app's `stop` keys and KDE's installed `kdeconnect-indicator` catalogue.
 
 ## A catalogue one language never had
 
@@ -219,6 +243,47 @@ A program that keeps one file per language (here JSON, about 3,800 texts) gets a
   **How found:** the check on the corrected chunks.
 - **Not proven by any of this:** fonts for a script the program loads by language code (a new code may need the program's list extended), widths, and what a fragment joined by the program reads like (a "The dropped" + "directory" notice).
 
+## Completing another project's catalogue
+
+When a program ships with partial translations written by its own contributors over many years, the missing sentences are drafted to blend into that existing catalogue rather than replace it.
+Existing translations stay byte for byte; anything that looks wrong in them goes into the doubts file instead of being silently edited.
+
+1. **Extract a per-language glossary from the makers' own catalogue before drafting a single sentence.**
+   Count every recurring noun, verb, address form, punctuation spacing rule and quotation mark style by filtering on the English concept, and cite three translated entries as proof.
+   Where the makers split between two words, take the majority; where there is a tie or no entry, record the decision and its reason.
+2. **Read each sentence in the source file beside its neighbours and call sites.**
+   A shell or gettext catalogue often holds sentence fragments that continue onto the next line, pairs concatenated at runtime, or older web copy kept in the same translation file.
+3. **Verify every quoted UI label against the program's shipped catalogue and toolkit.**
+   Strip GTK/Qt mnemonic underscores and CJK accelerator suffixes (`(_A)`) from toolkit labels before quoting them in prose.
+   When a label is untranslated in that language, keep the English name and record the gap in the doubts file.
+4. **Run the form checker over the makers' own translations first.**
+   What it reports there shows which traps a catalogue of many hands already holds (a translated flag, a broken bracket, a non-NFC text, a dropped variable), so the new drafts do not imitate them.
+
+- **Symptom:** a new draft translates a literal flag the tool reads (`[hidden]`) or drops the square brackets of a name (`[dmraid]`).
+  **Cause:** a neighbouring string of the catalogue already had that form, and copying the neighbour carried it forward.
+  **Fix:** run the form check on the makers' catalogue first, list what it reports in the doubts file without editing it, and keep every literal bracketed token intact in the new drafts.
+  **How found:** the form check on four languages of the makers' catalogue, run before drafting began.
+- **Symptom:** a translated sentence breaks shell interpolation when the program runs `eval_gettext`.
+  **Cause:** the strings pass through a shell, so any stray `$`, backtick or backslash outside `${NAME}` is evaluated at runtime.
+  **Fix:** treat `${NAME}` as an immutable token and forbid every other `$`, backtick and backslash in both the draft and the checker; in Korean and in inflected languages, place a fixed noun after a variable slot (`${FILE1} 파일`, `${SYSTEM8} 항목`) so particles and declensions never depend on an unknown runtime value.
+  **How found:** reading the program's scripts beside a table of what fills each variable.
+- **Symptom:** a fragment ends with a full stop or drops its trailing comma, breaking the paragraph or list it introduces ("Whatever the systems installed on your disk,").
+  **Cause:** drafting from a flat key and value sheet hides how adjacent lines join in the source script.
+  **Fix:** open the source file around each key before drafting and match the trailing punctuation to the surrounding block; check whether a block is older web copy that must stay faithful as written.
+  **How found:** reading the translation scripts around the first sentences of the file.
+- **Symptom:** a draft quotes a translated program name that the program never shows, or quotes a GTK button with its mnemonic suffix (`应用(_A)`).
+  **Cause:** some program titles are untranslated in some languages, and GTK 3's stock button catalogues carry `_` mnemonics and `(_A)` access-key suffixes.
+  **Fix:** build a per-language table of the labels shown before drafting, strip the mnemonic markers to the visible text, keep an untranslated label in English, and list every such label in the doubts file.
+  **How found:** reading the table of shown labels across all nine languages before drafting.
+- **Symptom:** a language's catalogue has no quoted example at all, or carries a word that plainly means another thing.
+  **Cause:** a community catalogue built by many hands over a decade has uneven coverage.
+  **Fix:** follow the catalogue's sound majority terms, never copy a word that means another thing into a new string, fall back to the language's standard typographic quotes when the catalogue has no example, and write each such place into the doubts file.
+  **How found:** counting terms per English concept and reading every hit.
+- **Symptom:** a CJK ellipsis (`……`) sets off an end-punctuation warning against an English trailing `...`.
+  **Cause:** a form checker that tests the last character against `.?!:。？！：` takes ASCII `...` as ending in `.` and full-width `……` as not matching.
+  **Fix:** check the makers' own ellipsis style and align with it, or record the checker's disagreement in the doubts file rather than bend the prose.
+  **How found:** one sentence against the form check and the makers' file.
+
 ## Reading another partner's draft
 
 A second pass over sentences another partner drafted keeps each one byte for byte unless a fault can be named: of meaning, of grammar, of form, or a departure from the program's own file or the edition's fixed words. A close call is a doubt, never a rewrite for taste.
@@ -233,3 +298,11 @@ A second pass over sentences another partner drafted keeps each one byte for byt
   **Fix:** verify the declension and record the expected warning; never force an ungrammatical nominative to quiet a check.
 - **Symptom:** a "one wording" rule and a "while" sentence disagree about a verb's aspect.
   **Fix:** the rule says in advance whether aspect counts as wording; the readers are told.
+- **Symptom:** the two readers of a language come back with no proposal in common.
+  **Cause:** they read differently by design: the one who back-translates blind finds lost meaning, the one beside the English finds terms.
+  **Fix:** before the settling sheet is written, count each disputed word in the makers' own file and put the counts on the sheet; a word the file already uses for that thing stands, however common another word is elsewhere. The blind reader's back-translation is evidence too: where it lacks a clause the English has ("Are you sure"), the other reader's finding on that sentence is confirmed, whoever proposed the change.
+  **How found:** eight proposals in four languages, none shared; the counts settled six for the draft, and a back-translation without "really" settled one against it.
+- **Symptom:** a settling reader ends without the report file its order named.
+  **Cause:** a reader that may change nothing cannot write a file either.
+  **Fix:** the order asks a read-only reader to print its report as its last message; the reviewer saves it beside the other readers' reports and says so in the review.
+  **How found:** the third reader printed its verdicts and said why no file was written.

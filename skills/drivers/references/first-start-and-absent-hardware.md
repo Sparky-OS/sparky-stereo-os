@@ -136,6 +136,10 @@ Nothing in it was run on those machines: what only they can show is listed at th
 - **Symptom:** removing a driver lock brings the other branch's lock in.
   **Cause:** the repository package depends on `lock-a | lock-b`.
   **Fix:** the repository package leaves with the driver and comes back first with it, so nothing forces a lock on a machine without the card.
+- **Symptom:** apt says `E: Version '...' for 'nvidia-driver' was not found` (exit 100) for the programs of a carried driver, and the setup's plan fails before anything is installed.
+  **Cause:** the request took one source's revision for another source's package: the programs were asked at the kernel module's version, and after a rebuild of the programs alone the two revisions differ.
+  **Fix:** read the programs' version from the index, the newest `nvidia-driver` whose NVIDIA version is the module's, and say it when there is none. Before a tree is published, form each branch's request against it with the setup's own function and simulate it (in the hardware package, `tests/request-meets-the-repository.sh TREE`, in a throwaway Debian testing container). A test whose stand-in `apt-cache` answers one version for every package name cannot show this.
+  **Found by:** the request formed by hand against the published tree in a container, then the same request through the package's own function.
 - **Symptom:** in a proof container the step refuses: "apt cannot plan the removal".
   **Cause:** the new package was installed with `dpkg --force-depends` because one dependency is a staged package that is not published; apt then has a broken system.
   **Fix:** a stand-in package of that name and version for the unrelated dependency, said in the proof. The refusal itself is right and stays.

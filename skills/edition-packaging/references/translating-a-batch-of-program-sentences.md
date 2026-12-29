@@ -128,6 +128,27 @@ A term pass corrects only real splits and faults of meaning and leaves every sou
   **How found:** an audit of colons and quoted labels over one language's keys.
 - **Texts whose English is about to change are held:** out of the audit and out of the check, and named in the glossary so the next round applies the settled word.
 
+Inside a host app (our pages living in another program's Android app), the first step of the order is the host app's own word, counted by what its English says:
+
+- **Symptom:** the glossary reports the host app using a word it never uses (Korean `기기` "6 times", every one of them inside `숨기기`, "hide"; `電話` and `telefone` counted from "phone number" and "phone state").
+  **Cause:** a run of characters was counted, not the word; the root also lives inside other words and inside telephony phrases.
+  **Fix:** filter the host app's texts by the English concept and read every hit before a count decides a split; match the word with its particles, never any substring.
+  **How found:** the reader who recounted each claim beside the English.
+- **Symptom:** a split is corrected in one language and stands in the next ("video stream" unified in Japanese, two words in Korean; "detail", "default" never counted at all).
+  **Cause:** each language's glossary was built from that language's nouns.
+  **Fix:** every English term decided or checked in any language is run through all nine, the adjective-like ones too.
+  **How found:** two readers apart named the same Korean key.
+- **Symptom:** a raw count shows a split where there are two things (the physical viewer and the software view; "Direct Wi-Fi", our feature, and the Wi-Fi Direct standard; the radio link's status and the connection chosen for the stream).
+  **Fix:** name the thing each sentence means before choosing; one word per thing, a second word only for a second thing. Grouping a term's keys by resource file separates drift (an older file with an older word, a batch with an informal address) from a real distinction.
+- **Symptom:** nine languages disagree about one English word, each in its own way ("link" as network link, as web link, as "transmission format").
+  **Cause:** the English names one thing twice: the page says "picture size" and the overlay labels the same choice "Link:".
+  **Fix:** read the code that fills the label's field before deciding the split; report the English as the fault to its owner, and keep each language's hint on the word of the label the person sees.
+  **How found:** the settling reader could not tell what filled `%1$s`; the calling code did.
+- **Symptom:** a trade-off reads backwards (Korean "A 대신 B": "instead of reducing detail, it reduces the pixel count").
+  **Fix:** a sentence that gives something up names the price with a verb of cost; the back-translating reader is asked what is lost and what is gained.
+- **When the host app's word reverses a lopsided majority of our own texts** (one word in 27 texts, the host's in none of ours), the order is still followed, and the reversal goes to the readers as a named question. The sibling app on the other platform then differs: that is a follow-up piece for the sibling, written down the same day.
+- **A changed value keeps its file's form:** every `\'`, `\"`, written `\n`, `&amp;` and edge space as it stood, and the apostrophe and colon style of the sentence it sits in; a punctuation habit that follows the age of a file is recorded, not rewritten in a term pass.
+
 ## Reworded texts
 
 Start from the reviewed translation and change only what moved in the English, with the agreements around it (gender, articles, Korean particles after a name that now ends in another sound).
@@ -197,3 +218,18 @@ A program that keeps one file per language (here JSON, about 3,800 texts) gets a
   **Fix:** the applying script turns the written form back before it compares and writes; the check runs again after applying, never only before.
   **How found:** the check on the corrected chunks.
 - **Not proven by any of this:** fonts for a script the program loads by language code (a new code may need the program's list extended), widths, and what a fragment joined by the program reads like (a "The dropped" + "directory" notice).
+
+## Reading another partner's draft
+
+A second pass over sentences another partner drafted keeps each one byte for byte unless a fault can be named: of meaning, of grammar, of form, or a departure from the program's own file or the edition's fixed words. A close call is a doubt, never a rewrite for taste.
+
+1. **Count a key noun over the program's whole file,** by whole word and in context: a catalogue by many translators carries minority variants, and a substring hit can belong to another word.
+2. **Ask what the literal translation denotes.** A plain English noun can land on another thing ("picture" as a drawing; "desktop screen" as the desktop's wallpaper in Japanese, Korean and Chinese, where the hardware is a "monitor"). The program's file settles interface words; it cannot settle a term it never uses.
+3. **The program's own verb decides a register** ("is displayed" 14 times and never "is shown" in its German file): the drafted sentence follows it.
+4. **Two readers apart for a language nobody here reads,** one back-translating before seeing the English and one beside the English and the program's file; what both propose is applied; where they differ, a settling reader gets the texts and both positions without names, and what two of three hold is applied. Each applied text is checked by script to be a whole text a reader wrote.
+
+- **Symptom:** the fixed-word check warns that a menu name is missing from a sentence in an inflected language.
+  **Cause:** the grammar declines the name there (a genitive after a negation or a noun).
+  **Fix:** verify the declension and record the expected warning; never force an ungrammatical nominative to quiet a check.
+- **Symptom:** a "one wording" rule and a "while" sentence disagree about a verb's aspect.
+  **Fix:** the rule says in advance whether aspect counts as wording; the readers are told.

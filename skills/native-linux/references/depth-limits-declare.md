@@ -199,3 +199,10 @@ Library 1.12.0 aborted Dolphin at every start (ORDER 767); 1.12.1 carries the ou
 
 - **Symptom:** Lean Code refuses resumed output filenames as already existing. **Cause:** an earlier incomplete run left unpublished binary archives in its output directory. **Fix:** preserve those exact lane-owned files with a hash manifest in a separate scratch directory, then rerun packaging with the overwrite guard unchanged. **How found:** the resumed +60 build refused the 13 incomplete files; preserving them allowed all 13 packages to finish the archive gate and completed build record.
 - **Symptom:** a fixed-size scene remains at the old screen's separation after a move although the wire has the new width. **Cause:** the application treats equal raw limit numbers as an unchanged render state and discards its callback. **Correction:** track the existing limits notification generation, invalidate the rendered pair through its existing epoch and reread the library's conversion, including when raw values compare equal. **How found:** measured both-eye arrays with an unchanged 640×600 frame on each output; resizing had hidden the cache fault in earlier max/half rows.
+
+### What a program may say while it waits, by the version it bound
+
+"The desktop has not said it yet" is true only while an answer can still come.
+At version 9 the kind comes with the output's name, so a wait can end; at version 8 a group that fits two outputs never says which, and at 7 no kind is ever sent.
+Keep the bound version beside the state and choose the sentence from both: "not yet" for a version that sends the event, "does not say" for one that cannot.
+The rows that show it, and the trap as it was met, are in [the browser's immersive session](../../stereo-two-cameras/references/browser-immersive-session-on-a-3d-screen.md#traps-each-with-symptom-cause-fix-and-how-it-was-found).

@@ -168,6 +168,93 @@ Where the host app's own screens and the sibling app's glossary name a thing dif
 - **Symptom:** a sentence whose only change is the program's name fails the name check.
   **Cause:** the upstream catalogue left the name out, joined it (`KDEConnect`), hyphenated it, or holds an invisible zero-width space inside it.
   **Fix:** read the raw earlier text before editing; write the name exactly, adjust only the grammar around it, and list upstream's own faults in the doubts file instead of rewriting its sentences.
+- **Symptom:** an instruction in the companion window runs a sibling app's menu entry into plain prose, dropping its quotation marks and lowercasing its initial letter (`direktes WLAN zum Computer` against the phone's `Direktes WLAN zum Computer`; `bezpośrednie Wi-Fi do komputera` against `Bezpośrednie Wi-Fi do komputera`).
+  **Cause:** the sentence was drafted from English prose where the entry had no quotes, so the translator folded the label into sentence case instead of copying the phone's screen verbatim.
+  **Fix:** quote every sibling menu or button label verbatim inside the quotation marks the sibling app uses (`“...”` in Brazilian Portuguese, `«...»` in Spanish, `„...“` in German, `« ... »` with inner ASCII spaces in French, `„...”` with closing `U+201D` in Polish), and check the quoted string character for character against the sibling's catalogue.
+  **How found:** comparing the companion window's top instruction against the phone app's extracted menu entry across all five languages.
+- **Symptom:** after the sibling app settles a term split in a later pass, the companion window still uses the retired word everywhere (`telefone` in nine Brazilian Portuguese window texts after the phone app settled 33 occurrences on `celular`), or the window's button uses a near-synonym of the verb the sibling app's instruction names (`Szukaj` on the Polish Scan button against `wyszukaj` in the phone app's instruction and seven other window texts).
+  **Cause:** the companion window was translated before the sibling app's term pass finished, and a button label was drafted in isolation from the instruction that refers to it.
+  **Fix:** recount every shared noun and every action verb across the sibling app's reviewed catalogue after a term pass and align the companion window's texts and buttons to the settled words, leaving only distinct meanings apart (such as automatic background lookup against the user's Scan button).
+  **How found:** whole-word counting of the sibling app's reviewed texts against all 23 texts of the companion window.
+- **Symptom:** a companion window's instruction whose acts happen on two devices leaves the person unsure where the second step takes place ("Start on the phone and scan again", without "here").
+  **Cause:** the companion window assumes the reader knows the second verb applies to the window itself, while the reader is holding the other device.
+  **Fix:** name the place of every act explicitly in both English and every translation (`no celular ... aqui`, `en el teléfono ... aquí`, `auf dem Telefon ... hier`, `sur le téléphone ... ici`, `na telefonie ... tutaj`), and keep the object pronoun where the sentence refers back to the ended link.
+  **How found:** reviewing the reworded reconnection status line across all five languages.
+- **Symptom:** a third-person possessive ("its") in an error about a hardware adapter reads as "your" (`sua outra conexão direta` in Brazilian Portuguese with `você` address; `su otra conexión directa` in Spanish with `usted` address), making the message sound like any other direct connection the person has.
+  **Cause:** languages whose ordinary or formal second-person address shares the third-person possessive pronoun (`você`/`sua`, `usted`/`su`) collapse "its" into "your" when earlier sentences address the reader with the same possessive (`seu`/`su`).
+  **Fix:** replace the ambiguous possessive with an explicit noun phrase naming the adapter (`deste adaptador`, `de este adaptador`), while keeping languages whose third-person possessive is distinct from their address form unchanged (German `seine` against `Ihre`, French `son` against `votre`, Polish `jej` against `twoje`).
+  **How found:** reading the busy-adapter error beside the window's form of address in each language.
+- **Symptom:** a literal-substring form check for an untranslated standard name (`Wi-Fi Direct`, distinct from the feature name `Direct Wi-Fi`) cannot match valid German compounds (`Wi-Fi-Direct-Adapter`, `Wi-Fi-Direct-Einladung`, `Wi-Fi-Direct-Sitzung`).
+  **Cause:** German orthography joins a multi-word loan name to a following noun with hyphens (`Durchkopplung`), replacing the inner space with a hyphen.
+  **Fix:** accept hyphen-joined forms of multi-word Latin technical names in German compound checks instead of forcing ungrammatical spaced forms, and verify that the feature name (`Direktes WLAN`) and the standard name (`Wi-Fi Direct` / `Wi-Fi-Direct-`) stay on their separate key lists.
+  **How found:** inspecting German `w03`, `w04` and `w09` alongside the form checker's exact substring rule.
+- **Symptom:** copying the sibling app's verb for "Stop" onto a companion window's standalone button or tray menu entry would collide with "Quit" right beside it (German phone app `beenden` with an explicit object against the desktop tray menu's `Stoppen` above `Trennen und beenden`, where KDE's catalogue translates `Quit` as `Beenden`).
+  **Cause:** a verb that is unambiguous with an explicit object (`Throw beenden`) changes meaning when it stands alone on a desktop menu item beside "Quit".
+  **Fix:** check standalone desktop menu labels against the host desktop's own catalogues and neighbouring menu items before unifying a verb with a sibling app, and record intentional divergences in the doubts file instead of creating a menu clash.
+  **How found:** checking German `w16` and `w17` against the phone app's `stop` keys and KDE's installed `kdeconnect-indicator` catalogue.
+
+### A term pass over one app while its sibling on the other phone already ships
+
+- Texts earlier readers settled are held out by key: they never enter the change file.
+- The sibling app is a tie-breaker and a map, never a source to copy over the app's own settled words: after every decision the pass writes, per language, a table of the things the two apps still name differently, with one key from each and whether the difference is the platform's own name (the system's Settings) or drift.
+- The inputs are cut from the reviewed trees by a script kept beside them, which writes each text as a person reads it and compares the result with the built app's own resources.
+
+- **Symptom:** a pass makes every "link" one word, and readers of the language reject most of it: the new word reads as a web link where the network is meant, and tells nothing where a label prints a picture format.
+  **Cause:** the English source uses one word for two things (the network between the two devices, and the picture format a label prints), and a rule of the order ("a settled text's word decides") spread a word chosen once, to avoid a repetition inside one line, over both.
+  **Fix:** before a split of an overloaded English word is decided, read in the program's source what each text shows (which value fills the placeholder, which heading stands over the choice) and sort the keys by thing, not by English word; a settled text's word is followed only inside its own thing. Where the English itself names one thing two ways (a heading and a label), the English is corrected first and the languages follow together.
+  **How found:** two readers apart returned the same verdicts on six lines; the code line that fills the label showed the format's name.
+- **Symptom:** in some languages a label and the heading of another choice on the same page carry the same word, though the English has two.
+  **Cause:** the two English words have one natural translation there, and each text was translated alone.
+  **Fix:** list, per language, every pair of English terms that share a translation and look at each pair on its page; the pass that counts splits of one English word does not see this.
+  **How found:** a table of one heading and one label across nine languages: five shared a word, four kept two.
+- **Symptom:** a one-key outlier in Traditional Chinese passes every script check (`不可用` where the rest of the app says `無法使用`), and the majority's word is still wrong in that sentence.
+  **Cause:** every character is valid in both scripts, so only a scan for regional collocations finds it; and "unavailable" of a function is not "unavailable" of information.
+  **Fix:** scan predicates and collocations as well as nouns; give the outlier to the readers with its neighbours, and take the construction both propose (`無法取得` for details that cannot be had).
+  **How found:** the lane's collocation scan; both readers' correction.
+- **Symptom:** a short radio label and the instruction that names the system's own setting use different lengths of one name.
+  **Cause:** the system's full setting name does not fit the label, and shortening the instruction hides the name the person must find.
+  **Fix:** leave both and record it; a doubts entry is the right outcome.
+  **How found:** counting every key of the tethering setting in two languages.
+
+### Both sibling apps brought to one word
+
+When the two apps are read together, so that a person meets the same names on either phone:
+
+- Every candidate starts from the source lines that show the text: what fills each placeholder, which heading or screen owns the control, and whether the two keys name the same thing. Two keys that share an English word and name different things close as two things, with no change.
+- Where the two apps' English differs for one thing (`volume keys` and `volume buttons`), the translations are left alone and the pair goes into a list of English proposals. The English is settled first, and one short piece then follows it in every language.
+- One order decides a split:
+  1. the platform's own word for the thing, on that platform;
+  2. a fixed project word, or a text that readers already settled, for the same thing (never one for another thing);
+  3. a word on a control (heading, button, switch, list entry) over a word in running text;
+  4. the word the companion window on the computer uses;
+  5. the word more keys use, counted over both apps, with every hit printed.
+  At a tie, or where the winning word would change a settled text, nothing changes for that thing and the row is a doubt.
+- All texts of the losing word change together, and each changed text is then read alone beside its English.
+
+- **Symptom:** a pass renames "app" in one phone's texts to the word the other phone's texts use, and the review takes every one of those changes back.
+  **Cause:** a count over both apps outvoted the platform. Apple's own iPhone guide says "app" in Spanish and French and "App" in Taiwan's Chinese, and never the longer word; the Android texts had followed Android. Each app had been right for its phone.
+  **Fix:** the platform's word is the first rule of the order, before any count. It is read on the maker's own page in that language before the pass starts (a guide page that names a built-in program is enough: count both words on it), and a language whose page could not be read is listed as not checked. A program of the system keeps the system's name for it; our own app is "this app" in the platform's word.
+  **How found:** one reader asked for it in one language; the guide page for the Files app was then counted in three.
+- **Symptom:** the form check warns about quotation marks on a correct French text (`Taille d’image`).
+  **Cause:** the check counted the typographic apostrophe (U+2019) as a quotation mark; French writes its elisions with it.
+  **Fix:** the check does not count U+2019 between two letters; the partner reports a checker fault instead of bending the text to it.
+  **How found:** the warning appeared on two French texts only; the check was then run on three planted texts with none, four and two real marks.
+- **Symptom:** one sentence holds the word for the connection twice after the pass ("accepted the connection but did not complete the connection").
+  **Cause:** in several languages one word covers the English "connection" and "link", and the two stand in one clause.
+  **Fix:** a pronoun or a demonstrative for the second one, agreeing with the noun, and a doubts entry so readers see the clause.
+  **How found:** reading each changed text alone.
+- **Symptom:** after one noun replaces another in Korean, particles no longer fit (`휴대폰가`).
+  **Cause:** the subject, object and joining particles follow the noun's last sound, and the old noun ended in a vowel where the new one ends in a consonant.
+  **Fix:** replace every form that carries a particle before the bare noun (`휴대전화가` to `휴대폰이`, `휴대전화를` to `휴대폰을`, `휴대전화와` to `휴대폰과`), then search for the vowel forms after the new noun and expect none.
+  **How found:** listing every key that held the old noun before the change file was written.
+- **Symptom:** stray spaces inside Chinese text after a Latin word was replaced by characters.
+  **Cause:** Chinese typography sets a space on each side of a Latin word; the spaces stay when the word goes.
+  **Fix:** remove the padding with the word, and read each edited text.
+  **How found:** reading the edited texts alone before the form check.
+- **Symptom:** a count that settles a split is wrong by a few keys.
+  **Cause:** a quick pattern over an inflected language misses a form or catches another word of the same root (a verbal noun, "Connecting…").
+  **Fix:** print every matched key with its text and its English, and count what was read; never settle a split by a bare number.
+  **How found:** the printed lists for two languages each held hits that named something else.
 
 ## A catalogue one language never had
 
@@ -219,6 +306,47 @@ A program that keeps one file per language (here JSON, about 3,800 texts) gets a
   **How found:** the check on the corrected chunks.
 - **Not proven by any of this:** fonts for a script the program loads by language code (a new code may need the program's list extended), widths, and what a fragment joined by the program reads like (a "The dropped" + "directory" notice).
 
+## Completing another project's catalogue
+
+When a program ships with partial translations written by its own contributors over many years, the missing sentences are drafted to blend into that existing catalogue rather than replace it.
+Existing translations stay byte for byte; anything that looks wrong in them goes into the doubts file instead of being silently edited.
+
+1. **Extract a per-language glossary from the makers' own catalogue before drafting a single sentence.**
+   Count every recurring noun, verb, address form, punctuation spacing rule and quotation mark style by filtering on the English concept, and cite three translated entries as proof.
+   Where the makers split between two words, take the majority; where there is a tie or no entry, record the decision and its reason.
+2. **Read each sentence in the source file beside its neighbours and call sites.**
+   A shell or gettext catalogue often holds sentence fragments that continue onto the next line, pairs concatenated at runtime, or older web copy kept in the same translation file.
+3. **Verify every quoted UI label against the program's shipped catalogue and toolkit.**
+   Strip GTK/Qt mnemonic underscores and CJK accelerator suffixes (`(_A)`) from toolkit labels before quoting them in prose.
+   When a label is untranslated in that language, keep the English name and record the gap in the doubts file.
+4. **Run the form checker over the makers' own translations first.**
+   What it reports there shows which traps a catalogue of many hands already holds (a translated flag, a broken bracket, a non-NFC text, a dropped variable), so the new drafts do not imitate them.
+
+- **Symptom:** a new draft translates a literal flag the tool reads (`[hidden]`) or drops the square brackets of a name (`[dmraid]`).
+  **Cause:** a neighbouring string of the catalogue already had that form, and copying the neighbour carried it forward.
+  **Fix:** run the form check on the makers' catalogue first, list what it reports in the doubts file without editing it, and keep every literal bracketed token intact in the new drafts.
+  **How found:** the form check on four languages of the makers' catalogue, run before drafting began.
+- **Symptom:** a translated sentence breaks shell interpolation when the program runs `eval_gettext`.
+  **Cause:** the strings pass through a shell, so any stray `$`, backtick or backslash outside `${NAME}` is evaluated at runtime.
+  **Fix:** treat `${NAME}` as an immutable token and forbid every other `$`, backtick and backslash in both the draft and the checker; in Korean and in inflected languages, place a fixed noun after a variable slot (`${FILE1} 파일`, `${SYSTEM8} 항목`) so particles and declensions never depend on an unknown runtime value.
+  **How found:** reading the program's scripts beside a table of what fills each variable.
+- **Symptom:** a fragment ends with a full stop or drops its trailing comma, breaking the paragraph or list it introduces ("Whatever the systems installed on your disk,").
+  **Cause:** drafting from a flat key and value sheet hides how adjacent lines join in the source script.
+  **Fix:** open the source file around each key before drafting and match the trailing punctuation to the surrounding block; check whether a block is older web copy that must stay faithful as written.
+  **How found:** reading the translation scripts around the first sentences of the file.
+- **Symptom:** a draft quotes a translated program name that the program never shows, or quotes a GTK button with its mnemonic suffix (`应用(_A)`).
+  **Cause:** some program titles are untranslated in some languages, and GTK 3's stock button catalogues carry `_` mnemonics and `(_A)` access-key suffixes.
+  **Fix:** build a per-language table of the labels shown before drafting, strip the mnemonic markers to the visible text, keep an untranslated label in English, and list every such label in the doubts file.
+  **How found:** reading the table of shown labels across all nine languages before drafting.
+- **Symptom:** a language's catalogue has no quoted example at all, or carries a word that plainly means another thing.
+  **Cause:** a community catalogue built by many hands over a decade has uneven coverage.
+  **Fix:** follow the catalogue's sound majority terms, never copy a word that means another thing into a new string, fall back to the language's standard typographic quotes when the catalogue has no example, and write each such place into the doubts file.
+  **How found:** counting terms per English concept and reading every hit.
+- **Symptom:** a CJK ellipsis (`……`) sets off an end-punctuation warning against an English trailing `...`.
+  **Cause:** a form checker that tests the last character against `.?!:。？！：` takes ASCII `...` as ending in `.` and full-width `……` as not matching.
+  **Fix:** check the makers' own ellipsis style and align with it, or record the checker's disagreement in the doubts file rather than bend the prose.
+  **How found:** one sentence against the form check and the makers' file.
+
 ## Reading another partner's draft
 
 A second pass over sentences another partner drafted keeps each one byte for byte unless a fault can be named: of meaning, of grammar, of form, or a departure from the program's own file or the edition's fixed words. A close call is a doubt, never a rewrite for taste.
@@ -233,3 +361,82 @@ A second pass over sentences another partner drafted keeps each one byte for byt
   **Fix:** verify the declension and record the expected warning; never force an ungrammatical nominative to quiet a check.
 - **Symptom:** a "one wording" rule and a "while" sentence disagree about a verb's aspect.
   **Fix:** the rule says in advance whether aspect counts as wording; the readers are told.
+- **Symptom:** the two readers of a language come back with no proposal in common.
+  **Cause:** they read differently by design: the one who back-translates blind finds lost meaning, the one beside the English finds terms.
+  **Fix:** before the settling sheet is written, count each disputed word in the makers' own file and put the counts on the sheet; a word the file already uses for that thing stands, however common another word is elsewhere. The blind reader's back-translation is evidence too: where it lacks a clause the English has ("Are you sure"), the other reader's finding on that sentence is confirmed, whoever proposed the change.
+  **How found:** eight proposals in four languages, none shared; the counts settled six for the draft, and a back-translation without "really" settled one against it.
+- **Symptom:** a settling reader ends without the report file its order named.
+  **Cause:** a reader that may change nothing cannot write a file either.
+  **Fix:** the order asks a read-only reader to print its report as its last message; the reviewer saves it beside the other readers' reports and says so in the review.
+  **How found:** the third reader printed its verdicts and said why no file was written.
+
+### A wording pass over many packages at once
+
+One pass made each named thing carry one word across 41 sentence files of 39 packages in nine languages (697 lines changed; 692 stood after review). What it taught beyond the points above:
+
+- **Symptom:** unifying a button's name (`Repair`) would overwrite a running-text verb ("Repair that cause") or a colon label (`Repair: %1`) that the program's own catalogue writes as a noun.
+  **Cause:** one English word has three roles (the button's name, a label before a command, a verb in a sentence), and a language's catalogue can give the button an imperative and the label a noun (Polish `Napraw` and `Naprawa: %1`).
+  **Fix:** sort every hit of the English word into the three roles before changing anything; read both the button's `msgid` and the label's in the program's `.po` file; leave a running-text verb alone unless it names the button.
+  **How found:** comparing all 71 English lines with the window's catalogue in each language.
+- **Symptom:** "follow the program's own title" would turn dozens of translated sentences back into English.
+  **Cause:** the title key itself was left in English by an earlier translator while 38 of 64 sentences translate it.
+  **Fix:** inspect the title key before using it as the authority; when it is English, bring it into line with the translated majority and with the launcher's `Name[xx]`, and record the decision as a doubt for the reviewer.
+  **How found:** the Spanish title key against its own package's sentences and its `.desktop` file.
+- **Symptom:** a count of the form of address by pattern calls a formal catalogue informal.
+  **Cause:** in Spanish a third person about a program (`cambia`, `reinicia`, `usa`) is spelt like an informal imperative; in Korean the declaratives are uniform while the imperatives split between two polite forms.
+  **Fix:** count the form of address per package from real second-person imperatives and pronouns read in context; count declaratives and imperatives apart in Korean and Japanese. The reviewer then reads every such word in the lines as they would stand: 238 of them, all third person.
+  **How found:** per-package counts (25 formal, 5 informal, 5 mixed) and the reviewer's list.
+- **Symptom:** a swapped word leaves a broken article, pronoun or participle in the same sentence, or replaces a verb.
+  **Cause:** the new noun has another number or gender (French plural to singular, Polish masculine to feminine), and in Chinese one word is both the noun "driver" and the verb "drives".
+  **Fix:** read every changed sentence whole after the swap; before a Chinese replacement, tell the noun from the verb.
+  **How found:** the candidate edits in French, Polish and Simplified Chinese.
+- **Symptom:** a line tool misses terms inside a value that spans several lines.
+  **Cause:** some shell sentence files hold real line breaks inside one quoted value, and a parser of `KEY="..."` lines sees only the first.
+  **Fix:** search the raw files as well as the parsed keys; keep such values out of a one-line change file and list them, with file and key, for a pass of their own.
+  **How found:** the informal pronoun left in two Chinese files after the pass.
+- **Symptom:** the desktop's catalogue reverses a unanimous majority of our own files.
+  **Cause:** our sentences were written before anyone read the desktop's line ("metered", nine lines to none in two languages).
+  **Fix:** follow the order (the program's own label, the desktop's word, the majority), carry the reversal out and name it as a question; the reviewer decides by where the person meets the word (the network page's own label), and checks that the old word does not already name another state on the same desktop ("limited" connectivity).
+  **How found:** the pass flagged it; the review read the desktop's page.
+- **Symptom:** a changed line says something neither the English nor the old line says.
+  **Cause:** a clause moved in from a neighbouring entry while several similar lines were edited together.
+  **Fix:** after the form check passes, read each changed line alone beside its English; the form check cannot see this, and two readers given a sheet of English, old and new did.
+  **How found:** one Traditional Chinese line gained "its service is not enabled" from the two entries before it.
+- **Symptom:** the majority's word for "try again" replaces the word on the program's own Retry button, or contradicts "every few seconds".
+  **Cause:** the pass counted the phrase over all packages and not against the button shown beside the sentence.
+  **Fix:** a sentence that asks the person to press a button keeps that button's word; an attempt the program repeats by itself keeps the word for a repeated attempt; both are exceptions written into the term table, or the change comes back at the next pass.
+  **How found:** a reader opened the same package's button key.
+- **Symptom:** "restart it" keeps the old word after "restart the computer" changed everywhere.
+  **Cause:** the term list held the full phrase only.
+  **Fix:** when a term changes, search the pronoun sentences and short forms of the same act.
+  **How found:** a reader saw two words for the computer in one line.
+- **Symptom:** a System Monitor label is translated though the desktop's own page shows the English word there.
+  **Cause:** the majority of our lines was applied to a label that sits inside the desktop's program.
+  **Fix:** for a label shown inside a desktop program, read that program's own catalogue line and page title in the language before the majority.
+  **How found:** the installed sensor names and the page's own title.
+- **Symptom:** a guard that warns "less than half of the text is kept" fires on a Chinese line where two characters changed.
+  **Cause:** it splits on spaces, and such a line has two tokens.
+  **Fix:** read each warning against a character-level difference; never avoid a required change to quiet it.
+  **How found:** four warnings, each a short line.
+- **Symptom:** a sentence reads naturally and passes every form check, and still lacks an object, a condition or a whole second sentence ("for a swap file", "before retrying", a program's title), or names an option value the English dropped.
+  **Cause:** an earlier draft shortened the sentence, or one family of languages was translated from an older English.
+  **Fix:** break the English into its parts (each value it lists, each noun phrase, each act, the number of sentences) and check every language against that list in one table; restore a missing part with the smallest change. The readers get those sentences in every language, the ones the pass called whole included.
+  **How found:** seven suspect sentences gave 28 corrections over nine languages; two the pass had called whole were then found wanting by both readers, who had been given the list of keys and not only the changed lines.
+- **Symptom:** a reader corrects four languages because an amount is given to the wrong thing ("a file of the size of memory and another 20 GiB"), and another reader keeps them.
+  **Cause:** the English itself can be read both ways, and each translation settled it one way.
+  **Fix:** read in the program what the sentence means (the line that compares the free room) before a correction is applied. Where every reading asks the same act of the person, the lines stay, and the English is made exact first, in a later piece.
+  **How found:** the program's comparison showed the file's size plus the reserve; the amount to free was told right in all nine.
+- **Symptom:** one line of a help text that runs over several lines turns a subcommand's name into prose ("the context command" as two translated words), and the check for lost technical names passes.
+  **Cause:** the same name stands literally on the next line of the same value, so a check over the whole value finds it.
+  **Fix:** read such a value line by line beside its English; a command word stays literal, and the words in capitals that stand for what the person types stay as the file has them.
+  **How found:** reading the four long values line by line in one language.
+- **Symptom:** after a noun was unified over every sentence whose English has the word, the retired word still stands in the same package.
+  **Cause:** an earlier translator used it for a near synonym of the English ("machine" for "computer"), and the pass filtered on the English word.
+  **Fix:** after the change, search the language's files for the retired word, set the fixed compounds aside (the word for a laptop), and bring the bare uses along.
+  **How found:** a search of one language's files after the change: three lines.
+- **Symptom:** the pass stops on a word because the desktop's catalogue has two (a native compound in nine lines, the loanword in one that names another system's own thing).
+  **Cause:** the order's stop clause was right to fire: neither rule decides alone.
+  **Fix:** the reviewer decides by the page where a person manages that thing, and reads the minority lines for what they name; the pass quotes every line and every count so the decision takes a minute.
+  **How found:** the software centre's lines for removing and adding a repository.
+
+**Entering a reviewed set:** the reviewed lines are kept as key, the value in place and the new value; the entry script replaces a line whole only when the value in place equals the reviewed one, refuses the whole run otherwise, and is tried on a copy first (the files still parse, the number of differing lines equals the set, a second run refuses everything).

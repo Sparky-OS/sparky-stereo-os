@@ -4,6 +4,7 @@
 Written on 2026-12-23, after two batches made the same day: the Throw's 130 texts (a gettext table, queue row 1337) and 469 Android string resources of the phone app's Remote desktop and Flat Headset pages (row 1060).
 Each was drafted by one model, read by models that did not draft, and entered by script.
 No native speaker had read either when this was written.
+Extended on 2026-12-29 with six later batches: a term pass over an app's existing texts, reworded texts, a second app on another phone, a catalogue one language never had, sentences that give a cause or a wait, and a whole program's language file in two new languages (3,814 texts each).
 The wider recipes are [adding a required language](adding-a-required-language.md) and [bringing a translated page back in step](../../writing-front-pages/references/bringing-a-translated-page-back-in-step.md); this page is the batch itself.
 
 ## Recipe
@@ -104,3 +105,131 @@ A form check (presence, placeholders, names, white space) says nothing about how
   **Fix:** one apostrophe in the whole draft, the one the quoted control names carry, and the same one in the term check.
   **How found:** by counting both marks in the catalogue (French: 11 and 40).
 - **Number forms (Qt):** the draft holds a list in Qt's order for the language (Polish 3; German, Spanish, French, Brazilian Portuguese 2; Japanese, Korean, both Chinese 1), every text holds `%n`, and the readers' page says which order the check expects. In the catalogue it is one entry with `msgid_plural` and `msgstr[N]`.
+
+## One word for one thing across texts that already exist
+
+A catalogue translated over several rounds drifts into two words for one thing, mixed forms of address and mixed punctuation, which no single batch's review sees.
+A term pass corrects only real splits and faults of meaning and leaves every sound sentence byte for byte.
+
+1. **A whole glossary per language before any change:** the form of address with every key that departs from it, the punctuation habits (colon width, quotation marks, ellipses, how a button is quoted inside a sentence), and every recurring thing with each word used for it and the keys of each word.
+   Do it for the languages thought clean too: a count key by key finds what spot checks missed.
+2. **Decide each split by one order:** the word on the heading or button where a person first meets the thing; then the word most texts use; then the word of the companion program the person uses first, then the platform's own wording.
+   A split that is a real distinction (a web link and a protocol link; a picture beside the screen and a live desktop) is two entries, not one; what the order cannot settle stays unchanged and goes into the doubts file with both words and all keys.
+3. **A change file with only what changed** (key, text, reason), empty for a language that needs none; only the words the split asks for and the grammar that depends on them.
+4. **One language whole before the next,** each change read beside its English and its earlier text.
+
+- **Symptom:** an omission found in one language ("the phone's volume" shortened to "volume") is in six of nine.
+  **Cause:** an earlier batch shortened it and a later batch did not, in every language at once.
+  **Fix:** a fault found in one language is looked for in the same key and its whole family of keys in every other language.
+  **How found:** the family compared with the English across all nine after the first finding.
+- **Symptom:** a word list finds nothing, and a quoted button still differs from the button (`「H.264を使用」` against the label `H.264 を使用`; half-width and full-width colons in one page).
+  **Cause:** a list of words cannot see spacing and punctuation width.
+  **Fix:** every button or menu name quoted in a sentence is compared with its label character for character; punctuation habits are a section of the glossary.
+  **How found:** an audit of colons and quoted labels over one language's keys.
+- **Texts whose English is about to change are held:** out of the audit and out of the check, and named in the glossary so the next round applies the settled word.
+
+Inside a host app (our pages living in another program's Android app), the first step of the order is the host app's own word, counted by what its English says:
+
+- **Symptom:** the glossary reports the host app using a word it never uses (Korean `기기` "6 times", every one of them inside `숨기기`, "hide"; `電話` and `telefone` counted from "phone number" and "phone state").
+  **Cause:** a run of characters was counted, not the word; the root also lives inside other words and inside telephony phrases.
+  **Fix:** filter the host app's texts by the English concept and read every hit before a count decides a split; match the word with its particles, never any substring.
+  **How found:** the reader who recounted each claim beside the English.
+- **Symptom:** a split is corrected in one language and stands in the next ("video stream" unified in Japanese, two words in Korean; "detail", "default" never counted at all).
+  **Cause:** each language's glossary was built from that language's nouns.
+  **Fix:** every English term decided or checked in any language is run through all nine, the adjective-like ones too.
+  **How found:** two readers apart named the same Korean key.
+- **Symptom:** a raw count shows a split where there are two things (the physical viewer and the software view; "Direct Wi-Fi", our feature, and the Wi-Fi Direct standard; the radio link's status and the connection chosen for the stream).
+  **Fix:** name the thing each sentence means before choosing; one word per thing, a second word only for a second thing. Grouping a term's keys by resource file separates drift (an older file with an older word, a batch with an informal address) from a real distinction.
+- **Symptom:** nine languages disagree about one English word, each in its own way ("link" as network link, as web link, as "transmission format").
+  **Cause:** the English names one thing twice: the page says "picture size" and the overlay labels the same choice "Link:".
+  **Fix:** read the code that fills the label's field before deciding the split; report the English as the fault to its owner, and keep each language's hint on the word of the label the person sees.
+  **How found:** the settling reader could not tell what filled `%1$s`; the calling code did.
+- **Symptom:** a trade-off reads backwards (Korean "A 대신 B": "instead of reducing detail, it reduces the pixel count").
+  **Fix:** a sentence that gives something up names the price with a verb of cost; the back-translating reader is asked what is lost and what is gained.
+- **When the host app's word reverses a lopsided majority of our own texts** (one word in 27 texts, the host's in none of ours), the order is still followed, and the reversal goes to the readers as a named question. The sibling app on the other platform then differs: that is a follow-up piece for the sibling, written down the same day.
+- **A changed value keeps its file's form:** every `\'`, `\"`, written `\n`, `&amp;` and edge space as it stood, and the apostrophe and colon style of the sentence it sits in; a punctuation habit that follows the age of a file is recorded, not rewritten in a term pass.
+
+## Reworded texts
+
+Start from the reviewed translation and change only what moved in the English, with the agreements around it (gender, articles, Korean particles after a name that now ends in another sound).
+
+- **Symptom:** a rename of the phone's program also renames the computer's program in a neighbouring text.
+  **Cause:** every occurrence of the shared first words is treated as one program.
+  **Fix:** the context page says for each key which program it names; the check holds the list of keys per name.
+  **How found:** nine texts of which six name the phone's program and one the computer's.
+
+## A second app whose sibling is already translated
+
+Where the host app's own screens and the sibling app's glossary name a thing differently, the host app's screen wins, so that an instruction matches the label beside it; each differing pair is written into the glossary.
+
+- **Symptom:** an instruction names a control that is not on the screen.
+  **Cause:** the sibling's glossary was followed instead of the host app's shipped labels.
+  **Fix:** extract the host app's control labels before drafting and use them as written; the sibling's glossary is for things only our own feature names.
+- **Symptom:** a sentence whose only change is the program's name fails the name check.
+  **Cause:** the upstream catalogue left the name out, joined it (`KDEConnect`), hyphenated it, or holds an invisible zero-width space inside it.
+  **Fix:** read the raw earlier text before editing; write the name exactly, adjust only the grammar around it, and list upstream's own faults in the doubts file instead of rewriting its sentences.
+
+## A catalogue one language never had
+
+An older translation serves for structure and idiom only: every settled term, every agreement and every sentence added since is checked against the English of today and the companion catalogues before a line is kept.
+
+- **Symptom:** retired words come back, and sentences added later are missing.
+  **Cause:** the older file predates the settled glossary and the newer entries.
+  **Fix:** compare its keys with the wanted list and search it for every glossary term first.
+- **Symptom:** a feature's name and a technology's name are nearly the same words ("Direct Wi-Fi", "Wi-Fi Direct") and one leaks into the other.
+  **Fix:** list the keys of each apart and check both forms.
+- **Symptom:** the phone tells the person to open an entry by one name and the computer's menu shows another.
+  **Fix:** the entry's title is taken from the text that sends the person there; the check strips a first-contact gloss in parentheses and looks for the bare title in that text.
+
+## Sentences that give a cause or a wait
+
+- **Symptom:** a wait reads as a lasting fault, or a Polish "until" lacks its negation.
+  **Cause:** "because" and "until" blur when drafted together; Polish needs *dopóki ... nie* with a perfective verb, the Romance languages the subjunctive (*até que*, *hasta que*, *jusqu’à ce que*), Japanese, Korean and Chinese a frame of time (*まで*, *~할 때까지*, *在……之前*).
+  **Fix:** fix one form for a cause and one for a wait per language before drafting, and check that every wait carries only the wait's form.
+- **Symptom:** a sentence with a menu entry substituted into it clashes in case, gender or Korean particle with some of the entries.
+  **Fix:** frame the placeholder with a construction that does not change (*permanece em*, *bleibt auf*, *ustawiony na*), in the language's own quotation marks, and read every entry substituted in.
+- **Symptom:** a literal name or value inside a sentence (`about:config`, a preference's name, `true`) is translated or gets the wrong Korean particle.
+  **Fix:** identifiers stay byte for byte; the particle follows the spoken last sound (*about:config를*, *true로*).
+
+## A whole program's language file
+
+A program that keeps one file per language (here JSON, about 3,800 texts) gets a new language as that whole file, cut into chunks of about 200 keys in the file's order, each chunk with the English and the program's own neighbouring languages beside every key.
+
+1. **The check wraps the program's own completeness check** and adds the rules of form (both families of fields, `{name}` and `%s`; markup; line breaks; edge spaces); it runs per chunk, and an assembler writes the file only when every chunk passes. The program's own check then runs on a tree laid out as the program's.
+2. **A glossary kept from the first chunk** and read before each new one; a pass by pattern over the assembled file at the end for the other variant of the language (European Portuguese; mainland words in Traditional characters) and for one English term with two words.
+3. **The reader who can read the language** reads the edition's own sentences, the longest texts and a random sample beside the English, and counts each term's renderings by script, reading every exception.
+4. **A language nobody here reads:** one reader on the language alone (all of it, for what a person would stumble on), one beside the English (for meaning), then a settling reader who gets one block per text with both proposals and decides once per term across every text it touches. Each returns lines a script reads (`FIX`, `DOUBT`, `TERM`; then `FINAL`, `KEEP`).
+5. **Before applying,** a script checks every verdict: one per key, every block decided, every field, tag, edge space and ending equal to the present text's.
+
+- **Symptom:** a neighbouring language's choice comes through (a Spanish word in Portuguese, a mainland word in Traditional characters), or a key stays English because every neighbour left it so.
+  **Cause:** the neighbours were translated from, instead of consulted; keys added after upstream's last translation pass are English in all of them.
+  **Fix:** translate from the English; the neighbours settle only what stays in Latin letters and whether a terse label is a noun or a verb.
+  **How found:** the pattern pass over the assembled file.
+- **Symptom:** the form check refuses correct Traditional characters.
+  **Cause:** its list of Simplified characters held characters both scripts share; a self-test on Latin stand-ins never met them.
+  **Fix:** a script list is tested on real prose of the other script; a wrong check is reported, the right text stays.
+  **How found:** the drafter reported the check instead of changing the text.
+- **Symptom:** a state reads as a command, or the reverse ("Save 3 / 5", "View the copy", "Inherit").
+  **Cause:** a terse label translated without its key's path and siblings.
+  **Fix:** the settling reader decides the noun once (a saved version, a viewing copy) and writes every key that carries it.
+  **How found:** both readers marked the same labels, each with another wording.
+- **Symptom:** after the corrections are applied the check fails on a lost line break.
+  **Cause:** the reading sheets write a line break as the two characters `\n`, and a reader's corrected text carries them back.
+  **Fix:** the applying script turns the written form back before it compares and writes; the check runs again after applying, never only before.
+  **How found:** the check on the corrected chunks.
+- **Not proven by any of this:** fonts for a script the program loads by language code (a new code may need the program's list extended), widths, and what a fragment joined by the program reads like (a "The dropped" + "directory" notice).
+
+## Reading another partner's draft
+
+A second pass over sentences another partner drafted keeps each one byte for byte unless a fault can be named: of meaning, of grammar, of form, or a departure from the program's own file or the edition's fixed words. A close call is a doubt, never a rewrite for taste.
+
+1. **Count a key noun over the program's whole file,** by whole word and in context: a catalogue by many translators carries minority variants, and a substring hit can belong to another word.
+2. **Ask what the literal translation denotes.** A plain English noun can land on another thing ("picture" as a drawing; "desktop screen" as the desktop's wallpaper in Japanese, Korean and Chinese, where the hardware is a "monitor"). The program's file settles interface words; it cannot settle a term it never uses.
+3. **The program's own verb decides a register** ("is displayed" 14 times and never "is shown" in its German file): the drafted sentence follows it.
+4. **Two readers apart for a language nobody here reads,** one back-translating before seeing the English and one beside the English and the program's file; what both propose is applied; where they differ, a settling reader gets the texts and both positions without names, and what two of three hold is applied. Each applied text is checked by script to be a whole text a reader wrote.
+
+- **Symptom:** the fixed-word check warns that a menu name is missing from a sentence in an inflected language.
+  **Cause:** the grammar declines the name there (a genitive after a negation or a noun).
+  **Fix:** verify the declension and record the expected warning; never force an ungrammatical nominative to quiet a check.
+- **Symptom:** a "one wording" rule and a "while" sentence disagree about a verb's aspect.
+  **Fix:** the rule says in advance whether aspect counts as wording; the readers are told.

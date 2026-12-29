@@ -216,3 +216,78 @@ Each text sits next to existing controls with very little room, so a wrong part 
   **Cause:** the translator checks each language against the English; nobody had read the list as its own speaker does.
   **Fix:** two independent readers for Japanese, Korean and both Chinese variants, each given the notes and the disproof list and not the other's answer; apply only what both propose, record where they disagree and which wording was kept.
   **Found by:** comparing the two readers' tables side by side (queue row 1285, the Stereo Browser's view list).
+
+## Texts added to an app that already has its languages
+
+When an app already ships a reviewed catalogue in all target languages and a later round adds new strings or rewords a handful of existing ones, the work is extending an established voice rather than founding a new one.
+A new translator who works from English alone will drift from the shipped vocabulary, break agreement inside existing host sentences, or overwrite earlier reviewed phrasing that did not need to change.
+
+### Recipe
+
+1. **Build each language's glossary from the existing catalogue before translating a single key.**
+   Read all shipped and already-reviewed strings in that language first, and record the form of address, quotation marks, ellipsis style, colon spacing, number formatting, and the exact word already used for every recurring concept.
+   Add new terms only for concepts absent from the existing catalogue, noting why each new word avoids colliding with an existing term (for example distinguishing a protocol link from both a TCP connection and device pairing).
+2. **Diff reworded keys side by side before touching the earlier translation.**
+   For every key that carries an earlier English source and an earlier reviewed translation, compare `earlier_en` and `en_now` word by word.
+   Change only what the English changed, then re-read the entire updated sentence so grammatical gender, pronouns, particles and case endings still agree with the changed word.
+3. **Assemble every fragment inside every host sentence it enters.**
+   Run a script that substitutes each translated fragment (such as a failure reason) into every host template from the existing catalogue, and read each assembled sentence whole in the target language.
+   Do the same in reverse when an updated string is itself a host template that receives existing fragments.
+4. **Finish one language completely before starting the next.**
+   Write `GLOSSARY.md`, `texts.json` and `DOUBTS.md`, run the form checker, inspect every warning, and verify length budgets (such as on-screen display bands capped at 1.4 times the English length) before moving to the next language.
+   Log each finished language with its clock timestamp and exact checker verdict in `WORK.md` so completed languages stand intact if a session stops early.
+5. **Keep honest doubts instead of guessing platform wording or silencing valid warnings.**
+   When an OS control name or gesture wording (such as Settings, Local Network, or the Home Screen press-and-hold gesture) cannot be verified against live vendor documentation or a device, record the unverified terms in `DOUBTS.md`.
+   Never alter a correct translation to silence a false-positive checker warning.
+
+### Traps
+
+* **Symptom:** Following an English fragment note ("no capital, no full stop") produces an ungrammatical lowercase clause after a colon in German and breaks consistency with the app's existing reason strings.
+  **Cause:** German orthography capitalizes a full main clause after a colon, so the existing reviewed German reason fragments all begin with a capital letter while omitting the trailing full stop.
+  **Fix:** Inspect the existing fragments and host sentences in each target language before applying an English punctuation note; follow the target language's orthography and existing fragments, and note the divergence in `DOUBTS.md`.
+  **Found:** Reading all 135 existing German strings before drafting the German glossary.
+* **Symptom:** Updating one noun in a reworded sentence ("entries" to "profiles") leaves broken feminine pronouns or wrong accusative articles later in the sentence (`as criadas`, `las creadas`, `celles créées`, `Um einen zu ersetzen`).
+  **Cause:** The replacement noun (`perfis`, `perfiles`, `profils`, `Profile`) has a different grammatical gender from the earlier noun (`entradas`, `entrées`, `Einträge`).
+  **Fix:** After applying the noun change from `earlier_en` to `en_now`, re-read every pronoun, participle and article in the sentence and update all dependent agreements.
+  **Found:** Comparing `earlier_en` against `en_now` for `custom_full` across Portuguese, Spanish, French and German.
+* **Symptom:** A per-key context note asks for the first-contact parenthetical form (`Catch (receber)`), contradicting the edition's rule that post-action screens carry only the bare feature name (`Catch`).
+  **Cause:** Context notes copied from earlier rounds can lag behind a later naming rule recorded in the brief and already applied in the app's existing follow-up strings.
+  **Fix:** Follow the brief's governing naming rule and existing follow-up strings, keep the bare name, and log the conflict between the note and the rule in `DOUBTS.md`.
+  **Found:** Cross-checking the note on `stereopose_reconnect` against the brief's Design section and existing follow-up strings.
+* **Symptom:** The existing catalogue itself mixes two registers (`usted` and `tú` in Spanish) or two synonyms (`parear` and `emparelhar` in Portuguese, `ordenador` and `equipo` in Spanish).
+  **Cause:** Earlier batches were translated at different times without a single shared glossary.
+  **Fix:** Align new strings with the majority and with the most recently reviewed strings on the same screen, leave untouched existing strings alone, and document the existing split in `DOUBTS.md`.
+  **Found:** Auditing the 135 existing strings per language while writing each glossary.
+* **Symptom:** A Korean particle attached directly to `%@` (`%@를`, `%@와`) breaks for half of all runtime computer names or version digits, and a bare Polish `%@` after a preposition clashes with the required grammatical case.
+  **Cause:** Runtime names and version numbers have unpredictable final sounds and declensions.
+  **Fix:** Anchor `%@` with a fixed noun whose ending is known (`%@ 컴퓨터를`, `%@ 컴퓨터와의`, `%@ 버전과` in Korean; `komputera %@`, `komputerem %@` in Polish).
+  **Found:** Reviewing every `%@` slot against Korean particle rules and Polish case requirements while building each glossary.
+* **Symptom:** The form checker warns `equal to the English` on valid strings such as `Codec` (in Portuguese, French and German) and `Flat Headset %@ beta` (in all nine languages).
+  **Cause:** An equal-to-English heuristic flags any string with four consecutive lowercase ASCII letters unless the whole string is listed as an exception, even when the target language uses the same loanword or keeps product names and `beta` verbatim.
+  **Fix:** Leave the valid translation untouched and record the false-positive warning and its reason in `DOUBTS.md`.
+  **Found:** Running `python3 -I tools/check.py` after each completed language.
+* **Symptom:** The form checker warns that a short Polish status sentence (`link_ended`) is 46 characters against 21 in English.
+  **Cause:** Translating intransitive "ended" with a longer passive phrase (`zostało zakończone`) stretched the text and implied external termination.
+  **Fix:** Treat length warnings as real review leads: replacing the passive with the active intransitive verb (`zakończyło się`) made the Polish more faithful to the English and brought the string within the limit (42 characters).
+  **Found:** Inspecting the Polish checker output instead of dismissing the warning automatically.
+
+### Traps found at the review
+
+These were in a draft that passed its form check in all nine languages (65 of 342 texts were corrected).
+
+* **Symptom:** "within a quarter of the screen's width of that line" came back as "a quarter of the width of the screen of that line" in six languages.
+  **Cause:** the English "of that line" is a distance from the line; translated word for word it attaches to the screen.
+  **Fix:** say the distance with the language's own "from" (a partir de, desde, à une distance de, von … entfernt, 距); where an earlier reviewed text already said it, keep its words.
+  **Found by:** reading each reworded text beside its earlier reviewed translation.
+* **Symptom:** "the volume is too low for holding to go back here" came back as "too low to hold and come back here" in three languages.
+  **Cause:** "here" is the page the person is on, and "go back" leaves it; the English puts the two side by side.
+  **Fix:** the context note's "in other words" sentence is the meaning to translate ("holding cannot take you back from this page"); a reader checks each direction word (back, up, here, from) against the note.
+  **Found by:** reading the draft against the note, not against the English alone.
+* **Symptom:** "Presses of volume down clear this notice" became one short press in five languages; the person presses once, the notice stays, and the text seems wrong.
+  **Cause:** a plural without a number has no plain form in German, Japanese, Korean and Chinese.
+  **Fix:** write the repetition (mehrmals, 繰り返し, 여러 번, 反复); the context note says how many presses are meant, so the list of texts for a translator states it for every bare plural.
+  **Found by:** the second independent reader; the first let it stand, which is why there are two.
+* **Symptom:** the count of texts still owed was three times too high.
+  **Cause:** it was made by comparing the app's language files with the English; an earlier round's reviewed translations were waiting in its own folder and had not entered the app yet.
+  **Fix:** before the list is made, compare the keys with every earlier translation round's reviewed files; a key whose English is unchanged is taken from there, and a key whose English was reworded goes to the translator with the earlier English and its reviewed translation beside it.
+  **Found by:** searching the queue for the app's earlier translation rounds before the order was sent.

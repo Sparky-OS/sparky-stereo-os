@@ -80,6 +80,7 @@ Traps measured on the way:
   With Debian's rt value (`=y`) the platform keyring stays empty under Secure Boot, so modules signed by a key in the firmware's db or in shim's MOK list (NVIDIA's, every DKMS module) are refused.
 - **ZFS on a new kernel:** Debian's `zfs-dkms` 2.4.4 names Linux 7.2 as its newest kernel and does not build on 7.3, and its failed build stops the kernel's install script (2026-10-16).
   The edition builds `zfs-linux` 2.4.4-1+stereo3d1 from Debian's source with OpenZFS's own commits for 7.3 (Rob Norris's, and the supported-kernel maximum by ooonea), carried with their authors ([the recipe](https://github.com/Sparky-OS/sparky-stereo-os-build/tree/main/sparky-os/packages/zfs-linux)), and the ISO packer refuses an image without configured ZFS tools and module files for every kernel (`iso-build/zfs-check.py`).
+  For Linux 7.4 it is 2.4.5-1+stereo3d1 with OpenZFS master's own 7.4 changes ([the release day](references/kernel-next-rc-branch.md#the-release-day)).
 - **NVIDIA's older cards:** Debian's `nvidia-kernel-dkms` 550 does not build on 7.3 (`strncpy`, 2026-10-16).
   The edition's NVIDIA driver is the open kernel modules (615 with its patches), which run Turing and newer; the live image and Hardware Setup run nouveau on older NVIDIA cards, deciding from the open modules' list of devices.
 

@@ -390,6 +390,33 @@ Retain a target table derived from the audited controls and reject a check that 
 - **Fix:** restore the declared Origin/Label in the local index, seal the corrected index, and restart the actual proof from the untouched published baseline. Keep the invalid attempt separate and check exact selected versions before installing.
 - **How found:** the Inst lines had none of the expected successors; the before snapshot still held published versions, and the Release metadata explained the preference mismatch. The corrected simulation offered 250 Inst and all 164 installed selected replacement targets; negative checker fixtures refuse missing or wrong-version Inst lines.
 
+### A build record that says the tree was dirty
+
+- **Symptom:** the gates pass a package, its sums agree, and its `*.sparky-build.json` says `"recipeDirty": true`: nobody can tell which source made it.
+- **Cause:** the package was built while an edit was not committed yet. The gates read the package and its sums, not this field.
+- **Fix:** commit, build once more, and compare the two builds file by file: the `dpkg-deb -c` lists, then the sums of the unpacked files. Only the changelog and the seals over it may differ, or the difference has a name.
+- **How it was found:** by reading every record of the stage; the check is a dozen lines: for each `.dsc` a record beside it with the same source and version, `recipeDirty` false, a `recipeCommit`, and the SHA-256 of each `.deb` as it lies in the folder.
+- **How to apply:** run it on every stage before the hand-back and before the round, once on a stage with a planted dirty record; "nothing to read" is a failure of its own. Commit before the first build, notes and changelog included.
+
+### An upgrade shown only by plans, with DKMS autoinstall off
+
+- **Symptom:** every plan (`apt-get -s full-upgrade`) reaches the new kernel with no `Remv`, and nobody has seen the module of that machine built by the upgrade.
+- **Cause:** a plan runs no maintainer script. `/etc/dkms/no-autoinstall`, which makes an upgrade rig quick, also skips the one step that can fail on a new kernel.
+- **Fix:** upgrade a machine for real. In a fresh container: the published round as a local source, the published kernel with its headers, the lock, the module and the driver installed, and the module built and signed for the old kernel. Then change the source to a tree of the published round plus the stage and run `apt-get -y full-upgrade`, no `-s`, autoinstall on, with its output kept as the log of what the person is shown.
+- **What a pass is:** exit 0; no `Removing` or `Purging` line; nothing kept back; `dpkg --audit` empty; the new image and headers installed; and every module that was there before is there for **both** kernels, by `modinfo -F signer` and `modinfo -F vermagic` of each file, not by `dkms status` alone. The row fails when there was no module before the upgrade, or it would prove nothing.
+- **Trap, the kernel's name:** a container answers `uname -r` with the kernel of the computer it runs on, whose headers it does not have, so the packages' scripts choose kernels as they would on no real machine. Put a small `uname` in `/usr/local/bin` that answers `-r` with the published kernel's release and hands everything else to `/usr/bin/uname`.
+- **Trap, a base image older than the archive:** the plan carries the base image's own updates too. Read them once and keep them apart from the stage's lines.
+- **How it was found:** by looking for a module file at the end of an upgrade log and finding none.
+- **How to apply:** one row per module package on one flavour and one module on each other flavour; about 20 minutes a row for NVIDIA's modules at four threads. Plans stay useful beside it for the combinations.
+
+### A module published without the lock of its own revision
+
+- **Symptom:** Hardware Setup says that apt cannot install NVIDIA's driver with the edition's module, for the older cards and the current ones alike; the module's own page in the repository looks right.
+- **Cause:** the lock package pins the driver's packages and names the module at its own revision. With a new module and the published lock, apt reaches two conflicting assignments.
+- **Fix:** the module and its lock are one source and leave in one stage and one round.
+- **How it was found:** `sparky-stereo-hardware/tests/request-meets-the-repository.sh TREE` on a tree made of the published round and the stage: it asks apt exactly what Hardware Setup asks. Four of four requests pass with the locks and four of four fail without them.
+- **How to apply:** make that tree for every driver stage: link the published pool, add the stage's packages, and write new indexes in which the stage's packages replace those of the same name. The published round has a separate `binary-all` index: a tree made from `binary-amd64` alone has no `sparky-stereo-apt`, and the check answers "CANNOT JUDGE".
+
 ### A clean simulation does not run maintainer scripts
 
 After a required package's configuration fails, preserve the complete transaction, installed statuses and `dpkg --audit` before changing anything.

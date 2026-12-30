@@ -173,23 +173,26 @@ Debian Policy 4.7.4.1, section 3.9.1, reads: "they should ensure that the user w
 The shared engine of `sparky-stereo-apt` (`install-downloads/models/`) does it for every model profile from 20261229.1 on:
 
 1. **Record what was consented to, not that a version was.**
-   A SHA-256 over the licence bodies' own sums and, per file, its name, address, bytes and SHA-256; no package version, no title, no note of ours.
+   Compute one SHA-256 over the note in every supplied language, each licence's name, URL and text hash, and each model file's name, URL, byte count and SHA-256.
+   Sort the licence and file lists and the note's language keys. Changing the session language, package version, title or order of parts leaves the digest unchanged.
+   A digest from the earlier unpublished helper no longer matches.
    It is written when the person says yes, before the first byte is fetched, so an interrupted download does not ask again.
 2. **Ask only when something differs.**
 
    | At configure | Asked |
    | --- | --- |
    | debconf holds a yes and its acceptance record matches the profile, with no later refusal | no |
-   | a prepared yes names the current digest (helper 20261230.1 or later) | no, apt prints the digest used |
-   | the licence text or a file changed and no prepared yes names the new terms | yes, if someone can answer |
+   | a fresh answer is needed and a prepared yes names the current digest (helper 20261230.2 or later) | no, apt prints the digest used |
+   | the note, licence or a file changed and no prepared yes names the new terms | yes, if someone can answer |
    | a yes alone, with no matching acceptance or earlier receipt | once if someone can answer, otherwise refuse and explain |
    | no yes and no qualifying receipt | yes, if someone can answer |
    | a receipt of an earlier version, no record: it matches the profile it was installed from, and its files are there and right | no; the record is written now |
-   | `dpkg-reconfigure` | ask again in an interactive front end, even for a matching pair |
+   | interactive `dpkg-reconfigure` | ask again, even for a matching pair |
+   | unattended `dpkg-reconfigure` | use a matching pair, otherwise preserve an unchanged recorded choice or explain the refusal |
 
 3. **A no at an update leaves the earlier model.**
    When the earlier files are there and right, the package ends configured, and the person reads in the front end they came from that the new terms were not accepted, that the model stays as it is and how to be asked again (`dpkg-reconfigure PACKAGE`).
-   The refusal is recorded too, so the next update asks instead of taking the old yes for the new terms.
+   A refusal prevents a stored yes alone from counting. A new yes naming the current terms replaces that refusal.
    A first install that is declined still ends with an error, because there is nothing to keep.
 4. **Announce what is missing, not what the profile holds.**
    Nothing to fetch is said as such, and no metered warning stands over a transfer that will not happen.
@@ -216,10 +219,25 @@ printf '%s %s/consent boolean true\n%s %s/consent-terms string %s\n' \
 `debconf-set-selections` registers the string even before the model's first configure.
 A matching pair produces the same record as a yes at the keyboard, before any download.
 A yes without a matching digest that needs a fresh decision stays in debconf if nobody can answer. Apt says why it was unused and how to proceed.
-Correct just the string and run `dpkg --configure "$p"` for a half-configured first install or `apt-get install --reinstall "$p"` for a configured update.
+If the yes is still present, correct just the string. If the digest is there without a yes, supply the yes only after reviewing the terms.
+After setting both entries, use the command for the package's state as root. These two commands were copied from the installer output and run without a network.
+
+- Half-configured first installation. `dpkg --configure "$p"` recorded the answer before the transfer failed offline.
+- Configured update that kept the earlier model. `apt-get install --reinstall "$p"` recorded the answer and configured the package with the existing files.
+
+The reinstall command on the incomplete first installation failed with apt's “No file name” error.
 To answer in person, use `dpkg --configure "$p"` for the incomplete install or `dpkg-reconfigure "$p"` for an installed package.
 
 ### Traps when keeping an answer
+
+- **Symptom:** after a licence change, apt tells someone who never prepared an answer that their prepared yes was ignored.
+  **Cause:** a yes in debconf can come from a person at installation or reconfiguration, from the helper recognising a receipt, or from `debconf-set-selections` before or after the first installation. Only the last route supplies a terms entry.
+  **Fix:** check the record or receipt and the terms entry separately. When the terms changed and only an earlier yes remains, say that the terms changed and nobody could be asked. Give both ways forward on a skipped question, including when no answer was prepared.
+  **How found:** reading the skipped-question branch, then updating an installed model with changed terms, a yes and no terms entry. The unattended update kept the model but gave the wrong reason.
+- **Symptom:** an unattended reconfiguration ignores a matching answer.
+  **Cause:** the script skipped reading the digest on every reconfiguration.
+  **Fix:** let `db_input` decide. When it accepts the question, ask the person. When it returns 30, a matching pair counts.
+  **How found:** after the refused update, set the two entries and run `DEBIAN_FRONTEND=noninteractive dpkg-reconfigure "$p"`. Check the printed digest and that the new record no longer carries a refusal.
 
 - **Symptom:** an unattended update leaves every model package half configured (`iF` in `dpkg -l`), apt ends with 100, and the models are on the disk, whole.
   **Cause:** the maintainer script reset the answer and debconf's `seen` flag at every configure; with nobody to answer, the default No came back, and a No ended the script with an error.
@@ -255,7 +273,7 @@ To answer in person, use `dpkg --configure "$p"` for the incomplete install or `
   **How found:** tracing the no-record branch, then installing with no terminal. Test both entries together and a yes alone followed by just the digest.
 - **Symptom:** the window shows an old second page even though the new first page says "(1/2)".
   **Cause:** the part count stayed the same. Looking up part two in debconf found the previous package's note.
-  **Fix:** read `/var/lib/dpkg/info/PACKAGE.templates` as installed by dpkg. Validate the sequence and count there before queuing anything. A lone first note needs no count. Several parts require a positive count on the first title that matches the parts present.
+  **Fix:** read `/var/lib/dpkg/info/PACKAGE.templates` as installed by dpkg. Validate the sequence and count there before queuing anything. Split stanzas on one or more blank lines. Reject duplicate notes and carriage returns before loading debconf. A lone first note needs no count. Several parts require a positive count on the first title that matches the parts present.
   **How found:** install and decline a two-part licence, then remove only part two from a copy of the incoming package. The failure must name `licence-2` before any question. Also test a missing count, zero, letters and a count smaller than the list.
 - **Accept, proved on a real package with nothing fetched.**
   A container without a network; the app center's entry, Install, the licence window, Accept.

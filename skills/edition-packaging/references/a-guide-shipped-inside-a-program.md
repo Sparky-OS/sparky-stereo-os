@@ -298,6 +298,12 @@ The guide's text is somebody else's finished work; this page is about carrying i
   Fix: a tool of the program's source (`tools/copied_plain.py`) takes the remark out of each reviewed sentence and writes a header of its own; the build runs it with `--check`, so a later change of a sentence without its second form stops the build.
   It refuses a sentence that holds no remark, two of them, or one that is not right before the final full stop, and it changes nothing else. The full stop and the brackets have wide forms in Japanese and Chinese; a bracket that holds only a value, such as the error number in Korean, is no remark.
   How found: the three refusals planted, one test each, and every generated sentence compared with its source.
+- **A check of a generated header passes in the program's own tree and stops the package at the end of the build.**
+  Symptom: `--check` says the header is not what the catalogues give, on a tree where nobody changed a sentence; the same command passes in the fork.
+  Cause: the package build takes the comments out of the C headers before it configures, and the check compared the whole text, its "made by" comment included. It ran after the compile, so its answer came after hours.
+  Fix: compare what the compiler reads (no comments, no empty lines), with a test on a header without comments and one on a changed sentence; run the check first in `override_dh_auto_configure`.
+  A new check in `debian/rules` is run once on the source as the package build leaves it, before the long build.
+  How found: the two trees compared file by file, then the old and the new check run on the packaged tree, red and green.
 - **A new default never reaches the people who already use the program.**
   Symptom: "on by default" is right for a new account and stays off for everybody who had the program before.
   Cause: the program writes every key of its settings at every save, the one at exit included, and the untouched keys too, so one start and one close of the older version left the old default in the file, where it reads like a choice.

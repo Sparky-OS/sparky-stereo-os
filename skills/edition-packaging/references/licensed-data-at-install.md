@@ -179,12 +179,13 @@ The shared engine of `sparky-stereo-apt` (`install-downloads/models/`) does it f
 
    | At configure | Asked |
    | --- | --- |
-   | the recorded digest is the profile's | no |
-   | the licence text or a file changed | yes |
-   | no record, and debconf holds a yes nobody recorded (written there by hand, or left by a helper older than the record) | yes, once |
-   | no yes at all | yes |
+   | debconf holds a yes and its acceptance record matches the profile, with no later refusal | no |
+   | a prepared yes names the current digest (helper 20261230.1 or later) | no, apt prints the digest used |
+   | the licence text or a file changed and no prepared yes names the new terms | yes, if someone can answer |
+   | a yes alone, with no matching acceptance or earlier receipt | once if someone can answer, otherwise refuse and explain |
+   | no yes and no qualifying receipt | yes, if someone can answer |
    | a receipt of an earlier version, no record: it matches the profile it was installed from, and its files are there and right | no; the record is written now |
-   | `dpkg-reconfigure` | yes, always |
+   | `dpkg-reconfigure` | ask again in an interactive front end, even for a matching pair |
 
 3. **A no at an update leaves the earlier model.**
    When the earlier files are there and right, the package ends configured, and the person reads in the front end they came from that the new terms were not accepted, that the model stays as it is and how to be asked again (`dpkg-reconfigure PACKAGE`).
@@ -195,6 +196,30 @@ The shared engine of `sparky-stereo-apt` (`install-downloads/models/`) does it f
 5. **Prove it without a licence.**
    The accept branch runs in unit tests with a stand-in for the helper, and once on a real package without a network (below).
    The update itself runs in a container without a network that already holds the files, once with nobody to answer, once at a terminal and once through the app center's installer, with `dpkg -l`, the files' sums and apt's exit status before and after; a profile with one line of its licence changed is the row that must ask.
+
+### Preparing an unattended installation
+
+Use `sparky-install-models` from the new helper with the application package that supplies the model profiles.
+For example, unpack the incoming Spirula Studio deb with `dpkg-deb -x "$deb" "$dir"`.
+Set `p` to the full model package name and `data=$dir/usr/share/sparky-install-models`.
+Read `sparky-install-models terms "$p" --data-dir "$data"` and the file list in `$data/profiles/$p.json`.
+Run `sparky-install-models digest "$p" --data-dir "$data"`. Omit the data option if that application version is installed.
+
+Only if you accept, keep that exact digest as `accepted`. Deriving it again from each incoming package would silently accept future changes.
+Before installing the model, prepare these two debconf entries as root on the target.
+
+```sh
+printf '%s %s/consent boolean true\n%s %s/consent-terms string %s\n' \
+    "$p" "$p" "$p" "$p" "${accepted:?enter the reviewed digest}" | debconf-set-selections
+```
+
+`debconf-set-selections` registers the string even before the model's first configure.
+A matching pair produces the same record as a yes at the keyboard, before any download.
+A yes without a matching digest that needs a fresh decision stays in debconf if nobody can answer. Apt says why it was unused and how to proceed.
+Correct just the string and run `dpkg --configure "$p"` for a half-configured first install or `apt-get install --reinstall "$p"` for a configured update.
+To answer in person, use `dpkg --configure "$p"` for the incomplete install or `dpkg-reconfigure "$p"` for an installed package.
+
+### Traps when keeping an answer
 
 - **Symptom:** an unattended update leaves every model package half configured (`iF` in `dpkg -l`), apt ends with 100, and the models are on the disk, whole.
   **Cause:** the maintainer script reset the answer and debconf's `seen` flag at every configure; with nobody to answer, the default No came back, and a No ended the script with an error.
@@ -213,18 +238,25 @@ The shared engine of `sparky-stereo-apt` (`install-downloads/models/`) does it f
   The cause was settled by notes of 200, 7000, 8900, 12800 and 33000 bytes shown six times each through debconf: whole six times at 200 and at 7000, three times at 8900, four at 12800, three at 33000. Sizes between 7000 and 8900 were not run. Handed to the front end in one write, every length was whole; the terminal front ends showed 200 and 12800 bytes whole every time.
 - **Symptom:** a model package whose first licence note is missing from its templates still asks "Do you accept?", with nothing to read above it.
   **Cause:** the script asked notes in a loop that ended at the first one it did not find, and the question came after the loop whatever it had shown.
-  **Fix:** the first note's title ends in its count, "(1/3)"; every part is looked up by its own number before anything is asked, and a missing one ends the installation through the existing failure sentence, which names the part.
+  **Fix:** for a licence in several parts, the first title gives the count, for example "(1/3)". Check every part in the package's installed templates before asking. A missing part stops the installation and the message names it.
   The count comes from the note and not from a new key of the profile: an earlier installation's receipt is compared with the whole profile, and nobody who accepted should be asked again because of a guard.
   **How found:** the note taken out of a copy of a real package. The unit tests had only whole templates.
 - **Symptom:** a licence got shorter, and its window ends with the last pages of the older, longer text.
   **Cause:** debconf keeps a package's old templates (`licence-3`) until a purge, and a loop "while the next part exists" finds them.
-  **Fix:** the same count: parts 1 to M are asked, nothing beyond.
+  **Fix:** queue only the parts in the installed package, in number order.
   **How found:** an older version with two more parts installed first and declined, then the real one, with the real debconf; a stand-in for debconf that forgets old templates never shows it.
 - **Symptom:** a yes is used with nothing on the machine that says what it was given to.
   **Cause:** debconf's answer was taken as consent where our record was missing.
-  **Fix:** the licence is asked for once. A yes with its record is still not asked for again at an update, and purging only the program leaves both the yes and the record.
-  An unattended first installation that writes the yes into debconf beforehand is therefore not enough any more: the person is asked.
+  **Fix:** ask once when a person is there and the yes has no matching terms or record. Purging only the program leaves the yes and its record.
   **How found:** a row with `debconf-set-selections` before the first installation.
+- **Symptom:** every test with a person passes, yet an administrator can no longer prepare a first installation.
+  **Cause:** resetting an unrecorded yes to false before asking also erased it when debconf skipped the question.
+  **Fix:** accept the pair above. Reset the default only for a question the front end takes. On a skipped question keep the prepared yes, explain the missing or different digest and refuse without fetching.
+  **How found:** tracing the no-record branch, then installing with no terminal. Test both entries together and a yes alone followed by just the digest.
+- **Symptom:** the window shows an old second page even though the new first page says "(1/2)".
+  **Cause:** the part count stayed the same. Looking up part two in debconf found the previous package's note.
+  **Fix:** read `/var/lib/dpkg/info/PACKAGE.templates` as installed by dpkg. Validate the sequence and count there before queuing anything. A lone first note needs no count. Several parts require a positive count on the first title that matches the parts present.
+  **How found:** install and decline a two-part licence, then remove only part two from a copy of the incoming package. The failure must name `licence-2` before any question. Also test a missing count, zero, letters and a count smaller than the list.
 - **Accept, proved on a real package with nothing fetched.**
   A container without a network; the app center's entry, Install, the licence window, Accept.
   Wanted afterwards: debconf holds the yes, `/var/lib/sparky-install-models/consents/PACKAGE.json` exists, no receipt, no file under the model root, `dpkg-query` does not say `ii`, and the entry's page carries the installer's own sentence with the network's error.

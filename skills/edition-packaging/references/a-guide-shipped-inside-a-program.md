@@ -288,10 +288,15 @@ The guide's text is somebody else's finished work; this page is about carrying i
   The patch above cannot help, because no newer event exists; a key, a click, a new focus, or the pointer entering or leaving our window gives one.
   Fix: the copy stays refused, and the sentence follows its result. The program copies once, asks the compositor for an answer (`wl_display_sync`) after the copy, reads the clipboard back when that answer is here, and only then shows its window, with "(copied to the clipboard)" when the clipboard holds the path and with the same sentence without that remark when it does not.
   It never copies a second time, never writes the clipboard later, and never changes a window a person is reading.
-  Requests are handled in order, so the refusal arrives before the answer: 50 of 50 refusals were seen with it, in the next frame, about 70 ms after the copy on a rig that draws a frame that slowly. A number of milliseconds would have been a guess about the machine.
+  Requests are handled in order, so the refusal arrives before the answer. All 50 refusals were visible at the first check, 67.21 to 72.14 ms after the copy. The program draws 15 frames a second when idle (`kFpsIdle` in `GuiMain.cpp`), one frame every 66.7 ms. We measured when we first looked. The refusal could have arrived at any point before then.
   Read back in the frame of the copy, the toolkit still answers with the program's own text: 5 of 5 looked held, and all five were refused.
   The log line is written when the failure is known, before any copy: in front it promises nothing, behind another window it says that the path is copied when the window is next in front.
   How found: the row above with the other copy made after our window got the focus, judged by the words in the window, by the log and by `wl-paste`; a program that reads back at once is the red that shows the wait is needed.
+- **The edition passes every copy test and the default build fails.**
+  Symptom: compiling `GuiApp.cpp` with the edition option off leaves the plain licence and browser messages undeclared.
+  Cause: only `SS_EDITION_PACKAGE` brought in `CopiedPlain.h`. One use is unconditional and the other needs only Vulkan.
+  Fix: include the header for both builds, keeping the edition's include order. Compile the default GUI object and compare the edition's preprocessed source before and after with the package flags and `-E -P`.
+  How found: tracing the nested `#if` directives at the include and at both uses. Compiling the object with the default option reproduced both errors and proved the fix.
 - **A sentence loses a remark in every language, and nobody has to translate.**
   Symptom: a second form of a reviewed sentence is needed, without the remark in brackets, in fourteen languages.
   Cause: the remark claims an act that can fail, and new wording would need a translator and a reader for each language.

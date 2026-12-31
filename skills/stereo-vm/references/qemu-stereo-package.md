@@ -86,7 +86,11 @@ One fresh container per case (Stereo KWin `--virtual` 3840x2400, the installed Q
 - Upgrade from the published set: 5 `Inst` lines (`qemu-system-common`, `-data`, `-gui`, `-modules-opengl`, `-x86`), each `+stereo3d7` to `+stereo3d8`, no `Remv`.
 - A guest started with KVM reads the EDID before the GTK window reports its size: with `+stereo3d8` its first mode was 1280x800 (QEMU's default) where `+stereo3d7` gave the window's 640x506; under TCG both give 640x506. A race of the one-second test guest, not a change of the patches; say which accelerator a mode list came from.
 
-## Debian has moved
+## Rebased onto Debian's 11.1.4 (December 2026)
 
-On 2026-11-16 Debian testing and unstable carry `qemu 1:11.1.3+ds-1` (experimental `1:11.2.0~rc0+ds-1`); `+stereo3d8` stays on `1:11.1.2+ds-3`, as `+stereo3d7` is.
-A rebase onto 11.1.3 needs: the new orig tarball and Debian's `-1` `debian/` (signature checked with `gpgv --keyring /usr/share/keyrings/debian-keyring.gpg`), our 21 stereo patches (all apply at fuzz 0, `0004` and `0007` with line offsets), Debian's three patches that 11.1.3 carries upstream no longer in the series, `prepare-lean.py` run again (its five rules targets and both hooks are still found once each), and a new rebase script, since `rebase-debian.py` asserts `1:11.1.2+ds-3`.
+All 21 stereo patches applied unchanged (`patch --fuzz=0`) on Debian testing's `1:11.1.4+ds-1`; the package is `1:11.1.4+ds-1+stereo3d1`.
+The recipe folder now makes its source through the shared step (`debian-successor/make-source.sh`), so a later version needs a new `debian.dsc.sha256`, a changelog text and a run of the patches, and no rebase script of its own.
+
+- **Symptom:** the build dependencies cannot be met: `builddeps:./tree:amd64 Depends qemu-system-data (> 1:11.1.3+ds-2~)`. **Cause:** Debian builds that architecture-independent package apart and QEMU's tests read it from the archive; in the build container the edition's older published one is pinned. **Fix:** Debian's `qemu-system-data` of the new version as an installed sibling (`SPARKY_LC_SIBLINGS_DIR=DIR SPARKY_LC_INSTALL_SIBLINGS=qemu-system-data`); the link gate leaves it out and reads the one this build makes.
+- **A guest that needs no KVM and no image:** the edition's kernel with a one-program initramfs is enough. A static C `init` loads `virtio-gpu`, reads the connector's EDID and modes, sets the client capability for stereo, draws a red block in one framebuffer per layout and sets it; the host side captures the QEMU window through Stereo KWin and measures the block in each eye. Six layouts run in under a minute each with TCG.
+- The kernel tree's own virtio-gpu test (`stereo_sets_succeed`) fails on every build of QEMU with -28 for the layout L + depth + graphics + graphics-depth: its framebuffer is 2,250 lines high and that layout reads 4,455. It is the test's size, not the package; the other six checks pass.

@@ -81,9 +81,9 @@ ALSA/PipeWire device access remains owned by the existing desktop device policy.
 - Munt uses the person's MT-32 control and PCM ROMs selected in its own ROM settings.
   No ROM is included, acquired or downloaded.
   The Qt frontend forwards a missing-ROM failure to the translated problems engine.
-- libADLMIDI is built with embedded banks and its demo player disabled.
-  All supplied banks and generated bank databases are excluded before assembling the source package.
-  A compatible consumer must provide an authorized WOPL bank.
+- libADLMIDI is Debian's own package since 1.6.2.1+dfsg-2, with the four emulation cores and the resampler that Debian leaves out.
+  Its embedded banks are the ones Debian's review accepted (`Files-Excluded` in its `debian/copyright` names the refused ones); before that the edition's build had none.
+  A consumer can still load its own WOPL bank.
 - libOPNMIDI is a library for compatible consumers with their own WOPN bank.
   Supplied banks and Yamaha rhythm PCM ROM tables are excluded; GENS and Nuked OPN2 are enabled without OPNA rhythm emulation.
   The API does not make an unrelated emulator use this library automatically.
@@ -92,8 +92,8 @@ ALSA/PipeWire device access remains owned by the existing desktop device policy.
   Its MT-32 backend still needs personal ROMs and reports their absence through the problems engine.
   Its licensed guest DOS utilities, keyboard layouts and CPI fonts retain their terms and matching upstream source snapshots.
 
-Read Debian ITP 1123050 and the complete libADLMIDI issue 301 before revisiting bank distribution.
-The bank-free build avoids assuming that a bank called clean has independently verified redistribution terms.
+Read Debian ITP 1123050 (closed by the package) and the complete libADLMIDI issue 301 before revisiting bank distribution.
+The bank-free libOPNMIDI build avoids assuming that a bank called clean has independently verified redistribution terms.
 DOSBox Staging ITP 973822 includes older guest-binary/source concerns; bug 825604's October 2026 maintainer reply says the ITP stalled after dependency work.
 That is not a current blanket licence rejection.
 Munt and libOPNMIDI have no documented Debian exclusion reason found in this audit; absence is not a ban.

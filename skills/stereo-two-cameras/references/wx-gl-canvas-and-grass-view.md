@@ -3,6 +3,9 @@
 Learned on ORDER 50 step 3 (November 2026): KiCad 10.0.6 (Debian 10.0.6+dfsg-1) and GRASS GIS 8.5.0 (Debian 8.5.0-1), on Stereo KWin 6.7.4 +stereo3d59, Mesa 26.1.6 +stereo3d26, Xwayland 24.1.15 +stereo3d3 and libstereo-declare 1.12.1.
 Load it with [`stereo-two-cameras`](../SKILL.md) and [native-linux's depth limits page](../../native-linux/references/depth-limits-declare.md) when a wx (C++ or wxPython) program's OpenGL view should show a stereo pair.
 
+On KiCad 10.0.9 (Debian 10.0.9+dfsg-1, December 2026) the same series gives the same pair: the same separation (0.0763 in the perspective view), the same shifts and no vertical one, on both cards.
+Three patches changed only where the code around them moved; nng 2 came with Debian's own patch.
+
 ## The result first
 
 Both programs draw their 3D view twice, from two parallel cameras with an off-axis frustum meeting at the look-at point (KiCad) or the focus point (GRASS), into the left and right back buffers of a quad-buffer GLX visual.

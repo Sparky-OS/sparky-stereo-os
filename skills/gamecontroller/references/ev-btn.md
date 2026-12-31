@@ -60,7 +60,8 @@ Also checked: a 40-button device on the control kernel with the patched SDL prin
 
 ## Package the SDL3 patches and prove the package (milestone 3)
 
-Recipe (libsdl3 `3.4.18+ds-1+stereo3d4+lc1`, recipe `sparky-os/media/libsdl3/stereo3d4` and `sparky-os/packages/libsdl3/make-plain.sh` in the build tree):
+Since libsdl3 `3.4.22+ds2-1+stereo3d1+lc1` (December 2026) the whole recipe is `sparky-os/packages/libsdl3` in the build tree, built with `packages/debian-successor/make-source.sh` and `release/build-from-lc-dsc.sh`; the four patches apply as they were, SDL 3.4.22 has none of them, and `prepare.py` keeps the `Breaks` of step 5's gate trap.
+How the first package was made (libsdl3 `3.4.18+ds-1+stereo3d4+lc1`):
 1. Put the four patches (DEP-3 headers, the pull request's two commits unchanged) and the changelog entry in the recipe folder and commit it first: the source's date is the recipe's last commit (`reproducible.py epoch`), a dirty recipe stops the build.
 2. `make-plain.sh PUBLISHED.dsc WORK` unpacks the published `+lc1` source without patches, undoes Lean Code (`plain-from-lc.py --build-depends-at-end --drop-plan`, after unfolding the folded `Build-Depends` the tool cannot read and folding it back), adds the patches and the entry.
 3. `release/build-dh-lean.sh WORK libsdl3-3.4.18+ds 3.4.18+ds-1+stereo3d4+lc1 REPO` projects, builds, runs the link and start gate and `check-debs` (about 25 minutes on four CPUs). It needs `SPARKY_LC_ARCHIVE_DIR` (a folder with `sources.json` and its keyrings, mounted at `/archive`), `SPARKY_LC_PREVIOUS_DIR` for the earlier builds, and the edition's repository as `REPO`.

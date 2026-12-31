@@ -116,6 +116,7 @@ Install the running kernel's exact headers with its driver.
 Check whether BTF-enabled headers require `pahole`; do not suppress BTF to hide that dependency.
 
 Verify DKMS in an isolated source, state and install tree.
+Include the upgrade from the published package with several kernels' headers installed: maintainer scripts that read `dkms status` by field position, or through `grep -q` under `pipefail`, fail only there ([a package of ours that Debian now carries](../edition-packaging/references/many-sources-to-new-debian-versions.md#a-package-of-ours-that-debian-now-carries)).
 Check the module's name and vermagic, two kernel releases, autoinstall metadata, uninstall and complete source-registration removal.
 For a replacement, require byte-exact restoration of the matching kernel's stock module and an initramfs refresh.
 Build source packages alongside every binary and unpack them independently.

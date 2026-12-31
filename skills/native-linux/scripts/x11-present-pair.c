@@ -16,10 +16,16 @@
  *   SRC_W=N       one view of the pixmap is N wide, not W (a frame made for the size the window had before a resize)
  *   UNDECLARE_AT=N  before present N the declaration is deleted, and from then the pixmap holds the left view only, W wide
  *   COVER_PAINT_AT=N  before present N the cover child is painted again, yellow, through the X server
+ *   BUSY=N        N fills of another pixmap are queued before each picture is drawn, so the X server's drawing reaches the
+ *                 GPU's end late: a compositor that reads the presented pixmap without waiting for it shows an eye missing
+ *   WAIT_DRAWN=1  the control for BUSY: one pixel of the picture is read back before it is presented, so it is drawn
  *   HOLD_S=N      stay N seconds after the last present
+ *   MORE=N        after FRAMES pictures, N more, each only when the program gets SIGUSR1 (it prints "holding after K" while it
+ *                 waits): a reader captures the same picture twice, then after the next one, to see whether a fault stays
  *   EXPECT=flip|copy   exit 1 unless the last present completed that way
  * Build: cc -O1 -o x11-present-pair x11-present-pair.c -lxcb -lxcb-present -lxcb-composite
  * SPDX-License-Identifier: MIT */
+#include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -47,7 +53,11 @@ int main(void)
     int frames = getenv("FRAMES") ? atoi(getenv("FRAMES")) : 200, child = getenv("CHILD") != NULL;
     const char *expect = getenv("EXPECT"), *last = "none";
     int period = getenv("PERIOD_MS") ? atoi(getenv("PERIOD_MS")) * 1000 : 50000;
-    int flips = 0, copies = 0, others = 0;
+    int flips = 0, copies = 0, others = 0, more = getenv("MORE") ? atoi(getenv("MORE")) : 0;
+    sigset_t usr1;
+    sigemptyset(&usr1);
+    sigaddset(&usr1, SIGUSR1);
+    if (more) sigprocmask(SIG_BLOCK, &usr1, NULL);
     xcb_connection_t *c = xcb_connect(NULL, NULL);
     if (!c || xcb_connection_has_error(c)) { printf("x11-present-pair: NO-DISPLAY\n"); return 2; }
     xcb_screen_t *s = xcb_setup_roots_iterator(xcb_get_setup(c)).data;
@@ -100,7 +110,22 @@ int main(void)
     int xoff = getenv("X_OFF") ? atoi(getenv("X_OFF")) : 0, yoff = getenv("Y_OFF") ? atoi(getenv("Y_OFF")) : 0;
     int undeclare = getenv("UNDECLARE_AT") ? atoi(getenv("UNDECLARE_AT")) : -1, WW = W;
     if (getenv("SRC_W")) W = atoi(getenv("SRC_W"));
-    for (int i = 1; i <= frames; i++) {
+    int busy = getenv("BUSY") ? atoi(getenv("BUSY")) : 0;
+    xcb_pixmap_t work = XCB_PIXMAP_NONE;
+    xcb_rectangle_t *fills = NULL;
+    if (busy > 0) {
+        work = xcb_generate_id(c);
+        xcb_create_pixmap(c, s->root_depth, work, win, 2 * W, H);
+        fills = calloc(busy, sizeof *fills);
+        if (!fills) return 2;
+        for (int f = 0; f < busy; f++) fills[f] = (xcb_rectangle_t) { 0, 0, 2 * W, H };
+    }
+    for (int i = 1; i <= frames + more; i++) {
+        if (i > frames) {
+            int got;
+            printf("x11-present-pair: holding after %d\n", i - 1); fflush(stdout);
+            sigwait(&usr1, &got);
+        }
         xcb_pixmap_t p = xcb_generate_id(c);
         if (cover && getenv("COVER_PAINT_AT") && i == atoi(getenv("COVER_PAINT_AT"))) {   /* the cover paints itself again, yellow */
             uint32_t yellow[] = { 0xc0c000 };
@@ -113,6 +138,7 @@ int main(void)
             printf("x11-present-pair: present %d: declaration deleted\n", i);
         }
         xcb_create_pixmap(c, s->root_depth, p, win, undeclare > 0 && i >= undeclare ? W : 2 * W, H);
+        if (busy > 0) xcb_poly_fill_rectangle(c, work, gc, busy, fills);
         const uint32_t colour[] = { 0xff0000, 0x0000ff, 0x00ff00, 0xffffff };
         const int16_t mx = 20 + (i * 16) % (W - 80);
         const xcb_rectangle_t mark[] = { { mx, 20, 40, 40 }, { W + mx, 20, 40, 40 } };
@@ -122,6 +148,8 @@ int main(void)
         xcb_change_gc(c, gc, XCB_GC_FOREGROUND, &colour[1]); xcb_poly_fill_rectangle(c, p, gc, 1, &right);
         xcb_change_gc(c, gc, XCB_GC_FOREGROUND, &colour[2]); xcb_poly_fill_rectangle(c, p, gc, 2, mid);
         xcb_change_gc(c, gc, XCB_GC_FOREGROUND, &colour[3]); xcb_poly_fill_rectangle(c, p, gc, 2, mark);
+        if (getenv("WAIT_DRAWN"))
+            free(xcb_get_image_reply(c, xcb_get_image(c, XCB_IMAGE_FORMAT_Z_PIXMAP, p, 0, 0, 1, 1, ~0u), NULL));
         xcb_present_pixmap(c, win, p, i, 0, 0, xoff, yoff, 0, 0, 0, XCB_PRESENT_OPTION_NONE, 0, 0, 0, 0, NULL);
         xcb_free_pixmap(c, p);
         xcb_flush(c);
@@ -137,17 +165,17 @@ int main(void)
             if (cn->mode == XCB_PRESENT_COMPLETE_MODE_FLIP) flips++;
             else if (cn->mode == XCB_PRESENT_COMPLETE_MODE_COPY) copies++;
             else others++;
-            if (i <= 3 || i == frames || i == undeclare || i == undeclare + 1) { printf("x11-present-pair: present %d completed as %s\n", i, last); fflush(stdout); }
+            if (i <= 3 || i >= frames || i == undeclare || i == undeclare + 1) { printf("x11-present-pair: present %d completed as %s\n", i, last); fflush(stdout); }
             done = 1;
         }
         if (xcb_connection_has_error(c)) { printf("x11-present-pair: CONNECTION-LOST after %d presents\n", i); return 3; }
-        usleep(period);
+        if (i < frames) usleep(period);
     }
     printf("x11-present-pair: %d flips, %d copies, %d other so far\n", flips, copies, others); fflush(stdout);
     if (getenv("HOLD_S"))   /* keep the last picture on the screen (a capture of a still window) */
         sleep(atoi(getenv("HOLD_S")));
     printf("x11-present-pair: %d presents of a %dx%d pixmap to a %dx%d window: %d flips, %d copies, %d other; last %s\n",
-           frames, 2 * W, H, WW, H, flips, copies, others, last);
+           frames + more, 2 * W, H, WW, H, flips, copies, others, last);
     if (expect && strcmp(expect, last)) { printf("x11-present-pair: FAIL, the last present must complete as %s\n", expect); return 1; }
     return 0;
 }

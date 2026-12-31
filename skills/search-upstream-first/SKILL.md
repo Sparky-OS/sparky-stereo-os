@@ -58,6 +58,22 @@ Daniel, 2026-11-23, when a program's memory was found corrupted on one vendor's 
 5. **Read what each control really runs before concluding from it.** A row "works on the other card" is evidence only about the layers that run on both. Write the table: which kernel driver, which user-space driver, which of our patches each control loads. A program on another vendor's own libraries does not load ours at all, so that control clears neither the first vendor's driver nor our patches in it; a software-renderer run loads our patches without the hardware driver and without the kernel driver. The control that separates the two is the other vendor's card driven through the shared library (an NVIDIA card through Mesa's zink route): it loads our patches and the shared code, and none of the first vendor's driver or kernel driver. A fault there too is in the shared code or our patches; a clean run there leaves the first vendor's side.
 6. **Tell a user-space write from a kernel one.** A memory checker on the user-space libraries shows an invalid write with its stack. Memory found damaged with no such write points below: an ioctl that fills more than the buffer it was given. Then the same test on a newer kernel decides.
 
+## A crash both builds show: the stack before any count
+
+A crash that shows on the published build and on the new one, now and then on both, invites a count of runs. Take the stack first; one stack can end the question.
+
+1. Run the program under gdb with both packages' debug symbols, closed the way its row closes it, three times per build: `gdb -q -batch -ex run -ex bt -ex 'thread apply all bt' -ex 'info sharedlibrary' -ex 'info proc mappings' ./PROGRAM`.
+2. Read which thread died, not only where the main thread stood. A frame `?? ()` at an address in no library, with the main thread inside `exit()`, is code that was unloaded under a thread.
+3. Name that thread: take the page offset of the address (`pc & 0xfff`) and look in the unloaded library for a return address with it, right after a call that waits (`objdump -d LIB | grep -A1 'call.*poll@plt'`).
+4. Then search upstream for that function. If upstream has no such function, it is your own patch: `git log -S'FUNCTION'` over the series names it.
+5. Write the program that reaches the state on purpose, so it fails every time, and count only what is left undecided after that.
+
+- **Symptom:** a stereo GLX program shows the right picture and ends on SIGSEGV on one vendor's card, sometimes once in seven runs and sometimes in every one; one pair of counts looks like a difference between two builds and the next one does not.
+- **Cause:** a thread one of our own Mesa patches starts for a stereo window slept in `poll()` when libglvnd unloaded `libGLX_mesa` at exit. The vendor's driver takes long to close, so the thread woke in time to return into the hole. Both builds have the patch, so both crash, and how often says how long the driver closes, nothing about the build.
+- **Fix:** the thread is ended and joined from an exit handler of the library that owns it, as Mesa does for its own queues (`u_queue.c`).
+- **How found:** six stacks, three per build, all the same: one minute of card time, where the counts before it had decided nothing. A program that closes libGL and lives on 400 ms failed on the three tried: llvmpipe, NVIDIA through zink and an AMD card with radeonsi.
+- **How to apply:** a patch that starts a thread in a library somebody else loads says in its header who ends the thread, and its test unloads the library. The exit handler itself has two traps, a lock and a reply: [how a GL program ends](../native-linux/references/how-a-gl-program-ends.md).
+
 ## The header of a carried commit
 
 Debian's patch tagging guidelines, [DEP-3](https://dep-team.pages.debian.net/deps/dep3/), define the fields.

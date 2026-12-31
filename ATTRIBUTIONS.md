@@ -458,6 +458,7 @@ The engineer Daniel set out to follow, as his own profile says: "willing to take
 For open information and open standards.
 This edition's documents are licensed under Creative Commons, whose technical work he helped build, and written in Markdown, which he helped shape.
 The same fight goes on in display standards: in 2024 the HDMI Forum refused an open-source HDMI® 2.1 implementation for Linux.
+Two years later that link is in AMD's open driver: in the kernel since Linux 7.2, and [switched on by default in Linux 7.4](https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/drivers/gpu/drm/amd/amdgpu/amdgpu_drv.c?h=v7.4#n224), the kernel this edition ships.
 
 ### 1.9 Albert Einstein
 
@@ -550,6 +551,14 @@ Its search of upstream found Pierre-Eric Pelloux-Prayer's [amdgpu winsys import 
 Row 835 (November 2026) carries that commit in the edition's mpv with the one it is built on, Dudemanguy's [handling of all outputs disappearing](https://github.com/mpv-player/mpv/commit/3847a8157f6e), and gives libstereo-declare a connection of its own for the outputs, through libwayland's `wl_display_connect_to_fd` and its event queues, by the libwayland authors named above.
 The Kopper test series also carries Mike Blumenkrantz's [Present event-selection correction](https://gitlab.freedesktop.org/mesa/mesa/-/commit/b258e2a051761868734f09774295ee9cee5f7e8d), dated 6 October 2026; it remains outside the package recipe pending integration review.
 Row 607 (December 2026) moves the series onto Mesa 26.2.8 as Debian packages it (26.2.8-2), the work of the Debian X Strike Force: its uploaders Timo Aaltonen, Andreas Boll and Emilio Pozuelo Monfort, with the patches Debian carries by Daniel van Vugt and Khem Raj. Patch 0042 leaves because Silvio Vilerino's upstream commit c963b6c8 is in Mesa 26.2.8, and Pierre-Eric Pelloux-Prayer's winsys fix above is in the base. The row's branch on Mesa 26.3.1 (Debian's 26.3.1-1, never merged) drops patches 0020 and 0022 because Timur Kristóf's DRM format modifiers for GFX6 to 8 (merge request 41557) are in that release.
+The move to Mesa 26.3.2 on Debian's 26.3.2-2 (December 2026) extends that branch, its rig and its method.
+Its packaging is by Timo Aaltonen and the Debian X Strike Force; patches 0020 and 0022 leave for Timur Kristóf's merge request 41557.
+The fallback kept for GFX6 to GFX8 cards closes again what that work opened (ac/surface, radv and radeonsi, Timur Kristóf) and two later changes that rest on it: David Rosca's modifiers for radv's video images and Samuel Pitoiset's removal of an older import path.
+Its table also names a change on every chip that the edition takes as it is: Jack Boykin's removal of decode tier 3 from radv ([cc8531448615](https://gitlab.freedesktop.org/mesa/mesa/-/commit/cc85314486156ecd872c4934887ab686f6ceb5c9)), reviewed by David Rosca.
+On Debian's 26.3.3-1 the series carries Timur Kristóf's four commits of [merge request 47435](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/47435), reviewed by Pierre-Eric Pelloux-Prayer, which keep layouts with bit 31 set from Chromium and the programs built on it (patches 0050 to 0053); the page on layouts also reads **Thomas Anderson**'s own correction in Chromium, which is not carried.
+Its lists were compared on Mesa's DRM shim, which answers as a chip that is not there.
+Mesa's anti-lag layer, which gives `VK_AMD_anti_lag` to Vulkan drivers other than radv, is kept as the edition's patch 0049: Daniel Schürmann wrote it, with work by Hans-Kristian Arntzen, Thomas H.P. Andersen, Eric Engestrom and Cooper Morgan, as the history of `src/vulkan/anti-lag-layer` names them; its pacing carries the correction **sung** wrote for the same code in radv's frame pacer ([4fee582ed15a](https://gitlab.freedesktop.org/mesa/mesa/-/commit/4fee582ed15a46556d4fbe46b82e0df6b75843bd), "use the time any queue is busy as the frame time"); one loop of it follows Georg Lehmann's [strict aliasing change](https://gitlab.freedesktop.org/mesa/mesa/-/commit/5ecf1f763242).
+The reading of what other systems ship found Nicolas James's [low_latency_layer](https://github.com/Korthos-Software/low_latency_layer), which Kyle Gospodnetich packages for Bazzite; it is a different program and is not carried.
 
 ### 2.3 NVIDIA's open GPU kernel modules and egl-wayland
 
@@ -566,6 +575,7 @@ Since 24.1.13-1+stereo3d5 (ORDER 560) a stereo window's two eyes also reach the 
 The change of ORDER 560 stands on work the project's history names: **Michel Dänzer**'s Present support without glamor (commit abe3a082, 2024) and his script that tests Xwayland under a headless Weston (250db870, 2020), the Present code of **Roman Gilg** (2018), and the shared memory backend as **Olivier Fourdan** shaped it; the test runs under [Weston](https://gitlab.freedesktop.org/wayland/weston), by the Wayland developers.
 Since 24.1.15-1+stereo3d2 (ORDER 561) a stereo window keeps both eyes when its present cannot be flipped (a child window of its own over it, an offset, a frame of another size), and Mesa 26.1.6-1+stereo3d22 takes the declaration back, shows the left view and tells the person where an X server still copies the pair.
 That work stands on the Present extension and its DRI3 loader by **Keith Packard** (2013) and **Boyan Ding** (2015), the Xwayland Present code of **Roman Gilg** (2018) with **Michel Dänzer**'s later work on it, the window buffers of Xwayland (Red Hat, 2019), the software GLX path of **George Sapountzis** (2008, 2010), and **Mike Blumenkrantz**'s zink selection in GLX (Mesa merge request 25640, 2023).
+The move to Xwayland 26.1.0 (December 2026) is on Timo Aaltonen's Debian packaging of it (2:26.1.0-1); patch 0015 is **Thomas H.P. Andersen**'s merge request 2399, still open there.
 
 ### 2.5 KWin
 

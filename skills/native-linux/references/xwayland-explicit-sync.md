@@ -50,6 +50,40 @@ What does not: `xwl_window_update_surface_window()`, which every clip change of 
 On NVIDIA's own driver step 5 sets points from Xwayland's own timeline, so the same sequence stays whole.
 Without step 4 inside the same dispatch (the damage posted while T is the surface window), the main path destroys `surface_sync` first and nothing happens.
 
+## A flip with no fence: one eye missing on NVIDIA
+
+**Symptom:** on NVIDIA's own driver, a capture of a stereo X11 window now and then has a black left eye beside a whole right eye, in about one fresh session of a hundred; the present completed as a flip.
+**Cause:** `xwl_present_flip()` sets points only when the client gave sync objects.
+For a pixmap the X server itself drew (`PresentPixmap` with no fence), it attaches the buffer with none, also where the driver has no implicit sync; `xwl_window_handle_pixmap_sync()`, the other path, sets points or calls `glamor_finish()` there.
+The compositor draws the left eye first, so its pass can read the picture before the drawing has landed while the right eye's pass finds it whole.
+The attach without a fence is upstream's, in 24.1.15 and in 26.1.0 alike; 26.1.0 adds one condition to `xwl_present_flip()` (it declines while the window still waits for its first configure event).
+Two of the edition's patches stand beside it: 0005 lets a stereo window's double-width pair flip at all, so a pair can meet the fault, and 0011 damages both eyes of the flipped pair. Neither adds or takes away a fence.
+**Whether it stays depends on the load.** One late picture (`BUSY` fills queued before it), captured at once, two seconds later with no new picture, and after one more picture; KWin and Xwayland on the RTX 3060:
+
+| Fills before the picture | Set | Misses an eye at once | Two seconds later | After the next picture |
+| --- | --- | --- | --- | --- |
+| 20,000, 3 rounds of one session | published | 0 of 3 | 0 | 0 |
+| 200,000, 3 rounds of one session | published | 1 of 3 | 0 | 0 |
+| 200,000, 20 rounds of one session | published | 1 of 20 | 0 | 0 |
+| 200,000, 20 rounds of one session | new | 1 of 20 | 0 | 0 |
+| 200,000, 12 fresh sessions | published | 12 of 12 | 0 | 0 |
+| 200,000, 12 fresh sessions | new | 12 of 12 | 0 | 0 |
+| 480,000, 3 rounds of one session | published | 3 of 3, both eyes | 3 of 3 | 2 of 2 captured, the third showed no pair |
+
+("No pair" is how the last round of these three-round trials ended at 20,000 and 200,000 as well, so it says nothing about the load.)
+At 20,000 no eye was missing, so that row says nothing about whether one comes back. At 200,000 the first picture of a session was late and came by itself; the later pictures of the same session were in time. At 480,000 nothing came, and the driver logged a context switch timeout of Xwayland in that minute (Xid 109): the card had been given more than it could finish, and the captures say what a stopped channel looks like, not how the race ends.
+Do not repeat that load: the card in the rig also draws a person's desktop, and 20,000 fills are the most a row may queue there.
+**How found:** two failures read by their pixels, then one row that takes the suspected cause away and one that makes it worse, on [`x11-present-pair.c`](../scripts/x11-present-pair.c): `BUSY=N` queues N fills before each picture, `WAIT_DRAWN=1` reads one pixel back before the present.
+
+| KWin and Xwayland on the RTX 3060, `CHILD=1`, captures that miss an eye | Xwayland 24.1.15, Mesa 26.1.6 | 24.1.15, Mesa 26.3.2 | 26.1.0, Mesa 26.3.2 |
+| --- | --- | --- | --- |
+| `BUSY=300` | 3 of 40 | 5 of 40 | 3 of 40 |
+| `BUSY=1000` | 4 of 40 | 9 of 40 | 4 of 40 |
+| either, with `WAIT_DRAWN=1` | 0 of 80 | 0 of 80 | 0 of 80 |
+
+**Fix:** none is carried yet; a client avoids it by waiting for its drawing or by giving the present a fence.
+Whether AMD shows it was not measured (its driver has implicit sync).
+
 ## Recipe
 
 The rig scripts are in [`scripts/xwayland-death`](../../stereo-proof-rig/scripts/xwayland-death/) of the proof-rig skill:

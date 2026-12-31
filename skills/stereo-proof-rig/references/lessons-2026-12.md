@@ -38,3 +38,66 @@ The relay rig of skill 3d-to-vr ([the headset message's clock rows](../../3d-to-
   The [shared case runner](../../stereo-pictures/scripts/correction-save/case.sh) does it since row 1316: the same Gwenview row gave 3 aborts before (the activity manager twice, the file manager once) and 0 after.
 - **How found:** the review counted the abort lines of the rows' windows in the kernel log; the bus's own lines on the case's console name each service.
 - **How to apply:** count `received signal` in each row's console and expect 0; a crash of the program under test is hidden among aborts the rig makes itself.
+
+## A row, a judge and a load that say more than they know (Mesa 26.3)
+
+- **Symptom:** a row says PASS and the kernel log of its minute holds a segfault of the program it ran.
+  **Cause:** the row waited for the program and judged the capture alone; the exit status in the results was the picture checker's.
+  **Fix:** the row judges the program's exit beside its picture. `exit 0` and a right picture pass; an end by a signal is a FAIL with the signal's name; a program the row itself stops (it has no end of its own) passes on that signal and no other, and the row says so.
+  **How found:** a reader paired the crash lines of the kernel log with the rows' verdicts, then listed every `wait()` of the script whose result nobody read.
+  **How to apply:** `grep -n 'wait(\|poll()\|returncode'` over a proof script; each program has one line that reads its end.
+- **Symptom:** the film row of a kit for a tiling fault passes with the film's tiles exchanged, and with nearly half an eye black.
+  **Cause:** the film was one plain colour per eye and the judge asked for more than half the screen of it. A tile of red put elsewhere in a red picture is still red.
+  **Fix:** a film whose every pixel names its place, and a judge that counts the pixels in place (`sparky-os/packages/mesa/a10/film.h` and `shot.c` in the build repository). The picture is made of slopes: H.264 4:2:0 keeps one colour for four pixels and a half width is stretched, so hard steps never come back as they were.
+  **How found:** broken copies of a good capture, made one fault at a time, given to the judge.
+  **How to apply:** before a judge's green counts, give it the faults the row is there for, each inside one eye as well as in both.
+- **Symptom:** after a rig row on a card that also draws a desktop, the driver logs a context switch timeout, and the row's captures show nothing at all.
+  **Cause:** the row queued 480,000 fills before one picture to make a race certain; the card could not finish them in the time the driver allows.
+  **Fix:** a bound in the script itself, before the program starts: `if fills > 20000: print("NOT-RUN: more than a card that draws a desktop is given"); return`. A bound that is only a sentence in the notes is passed by the next person who types a bigger number.
+  **How found:** the kernel log of the row's minute.
+  **How to apply:** a load that makes a race certain is raised in steps, from one the card finishes in a frame or two, and a black capture of the whole screen ends the row and the work on that card.
+
+## A count of two builds, in turn (Mesa 26.3)
+
+For a fault that comes and goes and shows on both builds.
+First take its stack ([search-upstream-first](../../search-upstream-first/SKILL.md#a-crash-both-builds-show-the-stack-before-any-count)): a stack may end the question, and a program that reaches the state every time is a better proof than any count.
+Then count, to see the fix on the programs people run:
+
+1. Write the list of programs to a file, with what each draws with and which of them share one KWin and Xwayland, and commit it before the first run. A program added or dropped after a look at the results makes the count say what one hoped for.
+2. Two images on one base, which differ only in the packages under test.
+3. The turns go published, new, published, new, one program at a time, six of each at most. `/proc/loadavg` and `date -u` go into the log at each turn's start and end.
+4. A program counts by its own exit: 0, its error status, or the signal it ended on.
+5. The table has one line per program and one column per set, each run in its order, with every earlier kept set beside the turns. A set that did not record the program's own exit shows `?`, never 0.
+
+- **What may not be pooled:** sets that ran under another load, another base or another order; programs that share a session, as if each were an independent try. So no single percentage over all sets, and no probability.
+- **Symptom:** two runs of 24 programs, one build after the other, gave 15 crashes on the published build and 22 on the new one, which looked like a regression. **Cause:** both builds had the same fault, and how often it shows is not constant: the count rose with the load in the six turns below. **Fix:** the count in turn. **How found:** the kept sets of earlier weeks held 2 of 14 on the published build in one run and 9 of 14 in another.
+- **Measured on an RTX 3060 (driver 615.71.09), 24 programs, six turns of each:** 82 of 144 published programs ended on SIGSEGV and none of 144 with the corrected patch, while the machine's load average went from 7 to 22. The six programs that draw one picture, use EGL or never got a pair ended with 0 on both builds in every turn. A turn took 3 minutes and a half.
+- **How to apply:** the control is the published build in the turn beside it, and the programs the fault cannot touch are in the list too: they show that the rig itself ends nothing.
+
+## Every way a program ends is a row: the table (Mesa 26.3)
+
+A thread that a library starts has to be gone before the library is, in every way a program can end. A test of the plain `return` proves one of them.
+Each row is a process of its own, judged by its exit status and by the time between the moment its end is asked for and the moment it is gone (2 s is the limit here). Recipe: `sparky-os/packages/mesa/tests/glx-observer-exit.c`.
+
+| The program | What the row can catch |
+|---|---|
+| closes the library and lives on, with one window, two windows, two displays | code unloaded under a thread, certain in every run |
+| closes it and loads it again | a handler registered once and gone with the first load |
+| returns from `main()`; calls `exit()` from another thread | the same fault by chance; the handler run by another thread than the one that made the window |
+| destroyed the window first; closed one display of two; closed every display | a thread already ended, joined twice or never |
+| calls `exit()` in a signal handler: idle, while it draws, while a window is made, while the library declares or closes one, on the library's own thread, while the library's exit handler runs | a lock the interrupted thread holds; a thread that joins itself |
+| has a thread that is stuck for good | the bound of the wait, and the sentence that says it |
+| ends or closes its display while it holds the X server's grab itself, and while another process holds it | a wait for a reply that never comes; whose wait it is |
+| forked: the child ends, then the parent; the child closes a display it got, or draws on one of its own, while another thread held the library's lock | a child waiting for threads, or for a lock, that only the parent can give |
+| had a thread cancelled in the close of a display, then opens another; draws for the first time after the library's exit handler has run | a lock left by a thread that is gone; a service that is not given, and whether that is said |
+
+- **Force the moment, never wait for it.** The test defines the function that opens the window of time (`xcb_get_input_focus_reply`, `pthread_tryjoin_np`, `shutdown`, `dlclose`) and links with `-rdynamic`, so the library calls the test's own; there it raises the signal or holds the thread. Say NOT REACHED when the moment did not come: a pass without it proves nothing.
+- **A red for each row's own reason.** The published build ends with 0 in the grab row, since it joins nothing at its end; the red that shows the hang is the first build with the join, its `shutdown()` made empty. Taken on the build with a bound, the same red shows a thread left behind after 1.3 s, not a hang. A row no build has failed is called a control in the test's own text.
+- **Try the condition alone first.** Another client's grab held every request on Xvfb and none on Xwayland under KWin (round trips of 0 to 3 ms with the grab held), so on Xwayland the grab rows were green and empty.
+- **A case green on the build it was made for is not a case.** The row for a second `exit()` during the exit handler passed 3 of 3 on the build with the fault, because the moment is inside glibc's join and no stand-in reaches it. Forty unforced runs with gdb on each hang gave the stack; a lock of the test's own around both joins, in glibc's place, then made it certain: 3 of 3 red.
+- **A verdict that reads a sentence names a sentence only that path prints.** **Symptom:** "and that was said" stayed green after the sentence of the close was taken away. **Cause:** the judge looked for words that the exit's sentence has too, printed one second later by the same child. **Fix:** each path has its own sentence, the judge looks for the part only that one has, and the verdict quotes it. **How found:** a stand-in for `vfprintf()` that drops the one sentence (`QUIET=text` in `glx-observer-exit.c`): the row must turn red.
+- **A restore is proved by a build without it.** **Symptom:** 23 of 24 rows passed with a library that blocked every signal and never let them in again. **Cause:** no row looked at the thread's mask afterwards, nor at whether the signal's handler had run. **Fix:** after each path that blocks, the test compares the mask with the one it had before; a row about a signal also asks that the handler ran. **How found:** a stand-in for `pthread_sigmask()` that makes the library's restore empty (`KEEPMASK=1`), kept as a switch of the test.
+- **A row nothing judged is not a pass.** **Symptom:** a set is green although every run of one row said OUTSIDE (the wait is another library's) or NOT REACHED (the moment did not come). **Cause:** the summary counted only the FAIL lines. **Fix:** a row none of whose runs gave PASS or FAIL is "not judged", with its counts of OUTSIDE and NOT REACHED beside it, and the program's exit status is a third one, neither 0 nor the failure's. **How found:** by a reader who asked what the summary says when every run of the drawing row meets libglvnd's wait.
+- **A judge says OUTSIDE only by the library that waits, and has a stand-in that it must call FAIL.** **Symptom:** a row about a forked child said "WAITS in the driver, OUTSIDE" while the library under test was what waited. **Cause:** the judge knew that the child had not reached its picture, and took the driver for the only thing that can stop it there. **Fix:** ask the waiting child for its stack (a signal the library leaves open, `tgkill()` to its first thread, `backtrace()` in the handler) and take the innermost library that is neither the C library nor the test itself. Only the driver's libraries are OUTSIDE; on a card where the driver is known to work there, nothing is. The same for "HANGS": only a child the judge ended itself after the time, never one that ended by a signal of its own. **How found:** a reader made the tested library wait; the stand-in is kept as a switch (`HANGGLX=1` in `glx-observer-exit.c`) and must turn the row red.
+- **A row that turned red is counted in turn against the build before, also when it is known to be unsteady.** **Symptom:** one red row in the whole proof of a new build, and the sentence "it is known to be unsteady" beside figures of an older build. **Cause:** the row had not been repeated, so nothing told the change from the row's own noise. **Fix:** the same row on both builds in turn, ten times or more each, one program at a time, with the place of each failure. `glx-window-lifetime` on NVIDIA: 5 of 10 red on the build before, 7 of 10 on the new one, then 8 and 7 of 10 with the next build, the same figures in the verdict; `signal-drawing` on llvmpipe: 5 and 8 of 40 hung, all in one place outside the library. A count of that size shows a row unsteady on both; it does not show two rates equal.
+- **Unforced runs are read by their stacks.** A signal at a random moment of a program's end also meets the faults of every other library there. The verdict line cannot tell them apart; the frame that waits can.

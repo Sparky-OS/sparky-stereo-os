@@ -458,6 +458,7 @@ The engineer Daniel set out to follow, as his own profile says: "willing to take
 For open information and open standards.
 This edition's documents are licensed under Creative Commons, whose technical work he helped build, and written in Markdown, which he helped shape.
 The same fight goes on in display standards: in 2024 the HDMI Forum refused an open-source HDMI® 2.1 implementation for Linux.
+Two years later that link is in AMD's open driver: in the kernel since Linux 7.2, and [switched on by default in Linux 7.4](https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/drivers/gpu/drm/amd/amdgpu/amdgpu_drv.c?h=v7.4#n224), the kernel this edition ships.
 
 ### 1.9 Albert Einstein
 

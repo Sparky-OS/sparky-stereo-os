@@ -46,6 +46,10 @@ The general [`sparky-stereo`](../sparky-stereo/SKILL.md) skill comes first; for 
 
 Where mainline stands (October 2026): Intel's i915, nouveau and the Raspberry Pi's vc4 allow HDMI® stereo modes; stock amdgpu refuses them; the shared HDMI® bridge connector that many SoC display drivers build on still reads "[TODO: Handle doublescan_allowed and stereo_allowed](https://github.com/torvalds/linux/blob/master/drivers/gpu/drm/display/drm_bridge_connector.c)", so one fix there would open HDMI® 3D on every board built on it.
 
+The HDMI® 2.1 link on amdgpu (read at the kernel's tags, December 2026): the fixed-rate link is in the driver since Linux 7.2, where it is off unless the kernel line has `amdgpu.dc_feature_mask=0x400` ([`DC_FRL_MASK`, "disabled by default"](https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/drivers/gpu/drm/amd/include/amd_shared.h?h=v7.2#n290)); Linux 7.4 [turns it on by default](https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/drivers/gpu/drm/amd/amdgpu/amdgpu_drv.c?h=v7.4#n224).
+The 3D signalling did not change with it: the driver's [vendor InfoFrame builder](https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/drivers/gpu/drm/amd/display/modules/info_packet/info_packet.c?h=v7.4#n535) writes the HDMI® 1.4 identifier `0x000C03` and the 3D structure from the stream's stereo format and does not test which link carries the picture, so a 3D mode is signalled the same on the older link and the new one.
+Not run here: a 3D mode that fits only the faster link.
+
 ## The work so far, public
 
 - **amdgpu:** expose the HDMI® stereo modes and emit the InfoFrame; extend the display core's stream timing for frame packing. Patches in [sony-bravia-linux/docs/upstream](https://github.com/danielcamposramos/sony-bravia-linux/tree/main/docs/upstream). A Sony 3D television switched itself into 3D from System Settings on 2026-10-01.

@@ -38,6 +38,10 @@
 - Not being in Debian is not a blocker: Karton and PlasmaTube are packaged from upstream.
   Like every build of ours, such a package hands Stereo KWin full side by side only.
 
+## Many sources moved to Debian's new versions at once
+
+The order (what can no longer be installed first, then libraries with their users), the steps each source goes through, the proof of a library by its users, a source Debian testing lacks, a package of ours that Debian now carries, an install-time data package on a new version, the measured cost of each build and every trap met: [many-sources-to-new-debian-versions.md](many-sources-to-new-debian-versions.md).
+
 ## Versions and replacements
 
 - The version is the Debian or upstream version plus our suffix: `+stereo3dN` for stereo changes, `+aacN` for the AAC codec of PipeWire's Bluetooth plugin (`1.6.9-2+aac2`).

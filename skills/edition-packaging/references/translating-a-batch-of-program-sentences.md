@@ -439,4 +439,202 @@ One pass made each named thing carry one word across 41 sentence files of 39 pac
   **Fix:** the reviewer decides by the page where a person manages that thing, and reads the minority lines for what they name; the pass quotes every line and every count so the decision takes a minute.
   **How found:** the software centre's lines for removing and adding a repository.
 
+A later pass over single findings in four languages (the points one reader alone had raised) added these:
+
+- **Symptom:** a two-word split mixes a shell command with a fixed compound (Traditional Chinese `核心命令列` for "kernel command line"), a processor instruction (`非法指令` for "illegal instruction") and a hardware control signal (`待機或喚醒指令`), while a summary states that the desktop's catalogue favours one word although its lines split nearly evenly (20 to 18) and its terminal and command-runner components favour the other word (15 to 5).
+  **Cause:** raw substring counts merge fixed compounds and distinct technical senses into one bucket, and reading only the top of a multi-catalogue desktop extract hides a split across components.
+  **Fix:** classify every sentence by its English sense and compound structure before counting, and count the desktop's extracted lines per catalogue rather than as one impression.
+  Unify only sentences that name the same thing, and name every kept compound or distinct sense by key in the notes.
+  **How found:** classifying all 33 Traditional Chinese sentences of `命令` and `指令` beside their English and counting the extracted desktop catalogue lines per component (`kcm_powerdevilprofilesconfig` 9 to 0 and `kio6` 6 to 3 for `命令`, against `konsole` 13 to 5, `krunner` 1 to 0 and `plasma_runner_shell` 1 to 0 for `指令`).
+- **Symptom:** one key listed as carrying an outlier spelling (`ビデオメモリー`) already holds the majority spelling (`ビデオメモリ`), while the real remaining occurrence sits in an unlisted key, and quoting a window name in three listed Korean keys leaves an unlisted neighbour bare where the other languages quote it.
+  **Cause:** earlier edits can fix a listed key before a pass starts, and a reader's list records the keys noticed in review rather than every occurrence across all packages.
+  **Fix:** scan the whole language catalogue for each variant and fault pattern before editing.
+  Leave an already-correct listed key untouched with its reason in the notes, and record every out-of-scope occurrence in the doubts section without editing outside the pass's bounds.
+  **How found:** scanning all Japanese files for `メモリー` and all four languages for every mention of the Problems window and spaces before Korean particles.
+- **Symptom:** unifying a two-word pair (`本版本` and `本发行版` / `本發行版`) leaves a shortened third form (`本版`) and a modified form (`旧版本` / `舊版本`) in the same packages.
+  **Cause:** a pair search sees only its two strings and misses shorter or modified renderings of the same English noun.
+  **Fix:** filter on the English noun across the whole language catalogue alongside the two-word search so every third variant is found and recorded in the doubts section for a follow-up pass.
+  **How found:** listing every sentence whose English holds "edition" beside Simplified and Traditional Chinese after auditing the 29 paired sentences.
+- **Symptom:** a majority word ending in a state morpheme (`休止状態` in 17 Japanese sentences) clashes with action verbs (`休止状態を再試行`, retrying a state), forces extra transition phrases (`への移行`), and splits across four renderings (`休止状態`, `ハイバネーション`, `ハイバネート`, and clipped `休止`), while the desktop's own power menu and settings use one verbal noun (`ハイバネート`, nine of nine KDE lines, covering both `Hibernate` and `Switch to hibernation`).
+  **Cause:** earlier batches translated the English noun with a state compound or a second loanword without checking whether the desktop's menu word also serves as the noun in the desktop's settings (`ハイバネートに切り替え`).
+  **Fix:** read both verb and noun lines of the desktop's catalogue before splitting act and state into two words; when the desktop's word is a verbal noun that fits every slot, including fragments composed into a parent frame (`コンピューターは%sできませんでした`), unify all forms on it, drop the state-only transition wrappers (`への移行`, `にしてください` to `してください`), and record the majority reversal in the doubts list for native-speaker review.
+  **How found:** comparing all nine Japanese `powerdevil`, `kcm_powerdevilprofilesconfig`, and `lookandfeel` lines against all 27 edition hibernation sentences and checking fragment composition in `sparky-stereo-problems`.
+- **Symptom:** a Korean subject-particle split over a Latin acronym ends in an exact tie (`GRUB가` in four sentences against `GRUB이` in four), and the desktop's catalogue holds zero occurrences of the acronym.
+  **Cause:** different translators assigned different final sounds to the Latin acronym, and counting only the disputed subject particle hides how the rest of the catalogue treats the same name.
+  **Fix:** count every other consonant/vowel-sensitive particle attached to that acronym across all catalogues (`GRUB은` in two, `GRUB을` in one, zero `GRUB는` or `GRUB를`) to settle the coda consistently (`GRUB이`) before declaring an unresolvable tie.
+  **How found:** searching all `GRUB` occurrences across every Korean catalogue after `GRUB가` and `GRUB이` tied four to four.
+- **Symptom:** closing spaces between `%s` and Korean particles (`%s 은(는)` to `%s은(는)`) leaves a second spaced particle or copula in the same sentence (`%s 입니다`, `%s (으)로`), or risks gluing a particle onto a literal command or environment variable (`dpkg --audit 를`, `DISABLE_LAYER_MESA_STEREO 가`).
+  **Cause:** an audit list named only the four most frequent particles, while a single sentence can hold both runtime value placeholders and literal copy-pasteable commands or variable names where a space protects the token.
+  **Fix:** close the space on every particle and copula attached to a value placeholder `%s` (checking corpus-wide conventions for `%s입니다` and `%s(으)로`), keep the space after literal commands and environment variables, and search the whole catalogue for `%s` followed by a spaced suffix or particle so unlisted outliers (`%s 용`) are logged as doubts.
+  **How found:** grepping all Korean catalogues for `%s` followed by particles and `입니다`, which showed `dpkg-stereo/lang/LOCAL87` (`%s 입니다`) and `LOCAL92` (`%s (으)로`) as the sole outliers and surfaced `sparky-stereo-audio/lang/LOCAL14` (`%s 용`).
+- **Symptom:** a Chinese causal clause ending in `因…需要它而已被移除` (in both `zh_CN` and `zh_TW`) reads at first glance as `需要它而已` ("merely needed it") before the reader reaches `被移除`.
+  **Cause:** placing the conjunction `而` directly before `已被…` creates the high-frequency string `而已` ("only / that is all").
+  **Fix:** move the passive verb phrase ahead of the reason clause (`…已被移除，因为…` / `…已被移除，因為…`), and grep the whole catalogue for `而已被` to catch sibling sentences built from the same template and log unlisted ones in the doubts list.
+  **How found:** reading `sparky-stereo-kernel-settings/problems-lang/LOCAL25` in both Chinese scripts, then grepping `而已被` across all catalogues, which caught unlisted sibling `LOCAL7` in both scripts.
+- **Symptom:** after a state word was replaced by the desktop's act word, a possessive reads as "where the act is saved" (`ハイバネートの保存領域`) and an instrumental as "by doing the act" (`ハイバネートで … 有効にできませんでした`).
+  **Cause:** the particle fitted the state noun the sentence had before.
+  **Fix:** read every compound and particle of the replaced word, the sentences the pass called finished included; where the thing serves the act, use the purpose form the sibling sentences already have (`ハイバネート用の`).
+  **How found:** two readers apart, each finding one of the two; the English ("hibernation area", "its swap area") and two sibling sentences decided.
+
 **Entering a reviewed set:** the reviewed lines are kept as key, the value in place and the new value; the entry script replaces a line whole only when the value in place equals the reviewed one, refuses the whole run otherwise, and is tried on a copy first (the files still parse, the number of differing lines equals the set, a second run refuses everything).
+
+## New sentences beside texts in place
+
+When a small batch of new sentences joins a screen whose existing texts are already translated and reviewed across all nine languages, the goal is to blend into the texts in place without introducing a second word for anything already named.
+
+### Recipe
+
+1. **List the words in place for one language before drafting its first new sentence.**
+   Read the target app's own existing strings in full and record, with one source key each, the exact word already used for every recurring noun, key verb phrase, form of address, button mood, apostrophe style, and spacing around Latin technical names.
+   Where a concept is absent from the target app's texts (such as memory or decoding), check the sibling app next and record the chosen term and why.
+2. **Read each new key beside its screen place and referents.**
+   Before drafting a sentence, check both the sentence it follows on screen (for example a heading ending in a colon) and the neighbouring button it sits beside, together with what every noun and verb refers to.
+3. **Finish one language whole before opening the next.**
+   Write the language's notes, write its output file, run the form check, re-read every drafted sentence alone beside its English and its screen place, record every remaining doubt, and log the UTC timestamp and the check's last line before moving on.
+4. **Keep the right text when a form check disagrees.**
+   Fix every real form failure, inspect every warning, and report a faulty check with the reason in the notes rather than bending a sound translation to quiet it.
+
+### Traps
+
+- **Symptom:** a new Android sentence uses a word that differs from the surrounding Android screen (`telefone` beside `celular` in Brazilian Portuguese; `電話` beside `スマートフォン` in Japanese; `휴대전화` beside `휴대폰` in Korean; `计算机` beside `电脑` in Simplified Chinese; `影片` beside `視訊` in Traditional Chinese).
+  **Cause:** the sibling iPhone app carries its own reviewed wording for those concepts, and consulting the sibling before the target app's own texts brings the sibling's word onto the Android screen.
+  **Fix:** take every word that already appears in the target app from the target app's own file first, citing one source key per word, and use the sibling app only at a tie or for words the target app never names (such as `decoding`).
+  **How found:** comparing the Android app's own strings with the iPhone app's in all nine languages before drafting each language.
+- **Symptom:** an English video error using informal "read" ("received HEVC video it could not read") reads as a person reading text or as media playback (such as French `lire`).
+  **Cause:** English uses "read" for decoding arriving data, while many target languages reserve the literal verb for reading text or playing a file.
+  **Fix:** read the key's referent note before choosing the verb; when "read" means decode, use the decode verb attested in the app or its sibling (`decodificar`, `décoder`, `dekodieren`, `zdekodować`, `デコード`, `디코딩`, `解码`, `解碼`) and note the choice for reviewers.
+  **How found:** reading `headset_hevc_reason_data`'s referent note beside the decoding keys in the sibling app across all nine languages.
+- **Symptom:** a new button label (`Leave the headset`) either drifts away from an existing instruction for the same act (`headset_failure_back`) or uses the wrong grammatical mood beside neighbouring buttons.
+  **Cause:** drafting a button label from the English alone misses both how the existing instruction names leaving the headset view (every language renders it with a mode phrase, such as `sair do modo de visor` or `opuścić tryb gogli`) and the mood used by the button beside it (infinitive in `pt_BR`, `es`, `fr`, `de`; second-person singular imperative in `pl`; concise action phrase in `ja`, `ko`, `zh_CN`, `zh_TW`).
+  **Fix:** take the verb phrase from the existing instruction, put it into the exact mood of the neighbouring buttons (`headset_keep_h264`, `headset_use_h264`), verify its width against the neighbouring button, and note any shorter form as a doubt for review.
+  **How found:** comparing `headset_failure_back` and `headset_keep_h264` in every language before drafting `headset_leave`.
+- **Symptom:** a language's existing texts split one English noun across two senses on the same screen (in Japanese, `映像` for live H.264 playback in `headset_hevc_no_offer` against `画像` for picture format and picture size in `headset_panel_packing` and `headset_link_current`).
+  **Cause:** two distinct senses of English "picture" (moving stream versus pixel dimensions) naturally take different words in Japanese.
+  **Fix:** match the noun to the specific referent of the new key (`画像` for pixel size), and record the other in-file word in the notes so independent readers can verify the choice.
+  **How found:** checking every occurrence of "picture" in the app's Japanese strings while extracting the language's word list.
+
+## A new noun beside a verb in place
+
+When new fault or status texts introduce an agent noun that the existing catalogue never names (here "decoder", beside existing texts that name "decoding", "decode" and "encoder"), derive it from the catalogue's own word family and sibling agent nouns before drafting the first sentence.
+
+### Recipe
+
+1. **Extract the verb family and its opposite agent noun together.**
+   Read the existing keys for the act (`headset_hevc_reason_start` for decoding, `headset_hevc_reason_data` for decode) and also search the catalogue for any sibling agent noun built on the same stem (`headset_panel_encoder` for "video encoder").
+   Pairing the two settles both the lexical family and the target app's orthographic conventions in one step:
+   - `pt_BR`, `es`: `decodificação` / `decodificar` + `codificador` -> `decodificador`.
+   - `fr`: `décodage` / `décoder` + `encodeur` -> `décodeur`.
+   - `de`: `HEVC-Dekodierung` / `dekodieren` + `Video-Encoder` -> `HEVC-Decoder` (the encoder noun in place decides; note `c` versus `k` for the reviewer).
+   - `pl`: `dekodowanie` / `zdekodować` + `koder` -> `dekoder`.
+   - `ja`: `デコード` + `ビデオエンコーダー` -> `HEVC デコーダー` (keeping the target app's trailing prolonged sound mark `ー` and ASCII spaces around `HEVC`).
+   - `ko`: `디코딩` + `비디오 인코더` -> `HEVC 디코더`.
+   - `zh_CN`: `解码` + `视频编码器` -> `HEVC 解码器` (keeping ASCII spaces around `HEVC`).
+   - `zh_TW`: `解碼` + `視訊編碼器` -> `HEVC 解碼器` (keeping ASCII spaces around `HEVC`).
+2. **Pull supporting verbs and idioms from the rest of the catalogue before inventing them.**
+   Search the existing texts for every secondary verb ("reported" -> `headset_panel_screencast` settled `informou`, `informó`, `a signalé`, `meldete`/`gemeldet`, `zgłosił`, `報告`, `보고`, `报告`, `回報`) and check the sibling platform's catalogue only at a tie or absence (such as "in time" from `session_failed_timeout` on iPhone).
+3. **Match the grammatical role of nouns that appear in two forms.**
+   When an existing key translates an action phrase with a "mode" noun ("Leave the headset" -> `modo de visor`, `mode casque`, `Headset-Modus`, `tryb gogli`), check another key where the same thing is a grammatical subject (`headset_panel_caps`: "The headset offered no graphics format...") before placing it as the subject of a new clause.
+4. **Verify typography and spacing against the target app's own file.**
+   Keep the target app's apostrophe character (`’` throughout French), katakana long-vowel rule, and spaces around Latin tokens (`HEVC` in Japanese and both Chinese scripts).
+
+### Traps
+
+- **Symptom:** the German catalogue spells the act with `k` (`HEVC-Dekodierung`, `dekodieren`) while its sibling agent noun uses `c` (`Video-Encoder`), leaving `HEVC-Decoder` and `HEVC-Dekoder` in tension.
+  **Cause:** the act and the agent noun entered the catalogue with different spellings.
+  **Fix:** the encoder noun in place decides (`headset_panel_encoder`): use `HEVC-Decoder`, and record the other spelling in the notes so the reviewer decides with full context.
+  **How found:** comparing `headset_hevc_reason_start`, `headset_hevc_reason_data` and `headset_panel_encoder` in the app's German strings.
+- **Symptom:** the sibling iPhone catalogue writes katakana agent nouns without the trailing prolonged sound mark (`ビューア`, `コントローラ`), while the Android catalogue keeps it (`ビューアー`, `コンピューター`, `ビデオエンコーダー`).
+  **Cause:** Japanese loanword orthography permits both conventions, and the two platform catalogues settled on opposite ones.
+  **Fix:** follow the target app's own agent nouns (`ビデオエンコーダー` -> `HEVC デコーダー`) rather than copying the sibling platform's katakana ending.
+  **How found:** comparing `headset_panel_encoder` and `headset_scan_viewer` in the Android app's Japanese strings against the iPhone app's.
+- **Symptom:** taking the headset noun solely from `headset_leave` and `headset_failure_back` yields a "mode" phrase (`tryb gogli`, `Headset-Modus`, `modo de visor`) that reads unnaturally as the subject of "the headset cannot show".
+  **Cause:** those two keys express leaving a viewing mode, whereas `headset_panel_caps` uses the bare noun (`gogle`, `das Headset`, `o visor`, `el visor`, `le casque`, `ヘッドセット`, `헤드셋`, `头显`, `頭戴裝置`) when the headset is a grammatical subject.
+  **Fix:** check all existing keys where the referent occupies the same grammatical role, use the attested subject noun, and note any close call (such as Polish `gogle` versus `tryb gogli`) in the notes.
+  **How found:** comparing `headset_leave`, `headset_failure_back` and `headset_panel_caps` across all nine languages before drafting `headset_hevc_reason_output`.
+- **Symptom:** the iPhone sibling catalogue uses `이미지` (`ko`) and `图像`/`影像` (`zh_CN`/`zh_TW`) in `render_failed` ("could not display the picture"), whereas the Android catalogue uses `화면` (`ko`) and `画面`/`畫面` (`zh_CN`/`zh_TW`) across its picture keys.
+  **Cause:** the two phone apps were drafted in separate passes and differ on the noun for "picture" in `render_failed` versus `headset_*`.
+  **Fix:** keep the target app's existing 79 texts as the authority (`화면`, `画面`, `畫面`), and consult the sibling platform catalogue only where the target app has no attested wording or has a tie.
+  **How found:** checking all picture keys of the Android app in Korean and both Chinese scripts against the iPhone app's.
+- **Symptom:** "did not decode the video in time", drafted in Japanese as `時間内に … デコードしませんでした`, reads as a set time limit and as the phone choosing not to do it.
+  **Cause:** "in time" was translated as "within the time".
+  **Fix:** the form that says "not soon enough" (`デコードが間に合いませんでした`).
+  **How found:** two readers, apart, wrote the same sentence; the drafter had named it as its own doubt.
+
+## A sentence in place whose English changed
+
+When an existing translated catalogue has a small number of sentences whose English source was corrected, the update changes only what moved in the English while keeping the catalogue's settled words and every untouched sentence character for character.
+
+### Recipe
+
+1. **Extract the language's word list from all sentences in place before editing.**
+   Read the whole language file and record, with one source key each, the exact wording already used for every recurring noun, key verb phrase, punctuation after leading placeholders, and form of address.
+2. **Pinpoint the exact slice that changed in each key.**
+   Read `was` (the old English), `en` (the new English), the context note, and the sentence in place side by side.
+   Write one line per key stating which exact span of the in-place sentence expressed what `was` said and `en` no longer says.
+3. **Edit one language whole before opening the next.**
+   Replace only the span whose English changed, adjust grammar that depends on it, and copy untouched sentences (such as the second and third sentences of a multi-sentence notice) byte for byte from the text in place.
+4. **Run the form check, then re-read every changed word alone.**
+   Fix every form failure and inspect every warning.
+   Ask of every single word that differs from the text in place whether the English changed there or a fixed rule required it, and record every judgement call in the doubts notes.
+
+### Traps
+
+- **Symptom:** translating a coordinated subject with a shared modifier (`the licence terms or the files of the new version`) in English word order lets the modifier attach to one noun alone (`os arquivos da nova versão`, `die Dateien der neuen Version`, `pliki nowej wersji`, or `新しいバージョンのライセンス条項` without `ファイル`).
+  **Cause:** post-nominal modifiers in Romance, German and Slavic languages bind tightly to the nearest noun, especially when the first noun already carries a modifier of its own (`terms of the licence`), while pre-nominal modifiers in East Asian languages can bind only to the first noun.
+  **Fix:** front the shared frame (`Na nova versão,`, `En la nueva versión,`, `Dans la nouvelle version,`, `In der neuen Version`, `W nowej wersji`, `新しいバージョンでは、`, `새 버전에서는`, `在新版本中，`) so it scopes unambiguously over both coordinated nouns.
+  **How found:** checking attachment readings on `changed` while drafting `pt_BR` and verifying the same pattern across all nine languages.
+- **Symptom:** an in-place sentence already lacks a required relation word or punctuation habit outside the phrase that changed in English (five of nine in-place `retained` lines joined the halves with `e`, `y`, `et` or a bare comma instead of a word for `so`; Japanese `retained` used a full-width colon `：` where `plan` and `kept` used `: `).
+  **Cause:** an earlier translation batch flattened the consequence conjunction or mixed colon widths, so editing only the changed English noun phrase leaves those faults in the updated sentence.
+  **Fix:** read the whole in-place sentence against both `was` and `en` before editing, restore any required conjunction or leading punctuation from the file's own siblings (`因此` from `unnamed` and `different`, `: ` from `plan`), and log any matching fault in an untouched neighbour key (such as Japanese `unchanged`) in the notes without editing outside scope.
+  **How found:** checking each language's in-place `retained` line word for word against `was` and `plan`, together with the form check's self-test note.
+- **Symptom:** keeping the unchanged part of each edited key verbatim leaves two different words for the same concept inside the updated batch (German `retained` had `angenommen` while `accept`, `consent`, `declined`, `kept` and `kept_again` used `akzeptiert`; Brazilian Portuguese old `changed` had `pedir a confirmação de ninguém` while `unanswered` used `perguntar`).
+  **Cause:** an earlier pass drifted to a synonym in one key, so a mechanical span replacement carries that split into the new batch.
+  **Fix:** build the whole-file word table before drafting, align the edited keys to the file's settled word (`akzeptiert` in German `retained`, `perguntar` in Brazilian Portuguese `changed`), and record the alignment in the doubts section so reviewers see every departure from the in-place text.
+  **How found:** listing every recurring term across all 26 in-place sentences of `pt_BR` and `de` before drafting.
+- **Symptom:** a passive "the terms were not accepted" becomes "you did not agree" in the target language (Korean `동의하지 않았습니다`), which tells a person who was never asked that they refused.
+  **Cause:** the language has no neutral passive for the act, and the active form names a refusal.
+  **Fix:** the form "no agreement was received" (`동의를 받지 못해`); the refusal's wording stays in the one sentence where a person did decline.
+  **How found:** two readers, apart, wrote the same form as the one that cannot be read as a refusal.
+- **Symptom:** a shortened last clause loses its object (Japanese "they differ, but nobody could be asked" read as "they differ, but nobody could verify that").
+  **Cause:** the object was dropped as understood, and the verb then takes the clause before it as its object.
+  **Fix:** keep the object, in the words of the settled sibling sentence (`同意するかどうかを誰にも確認できませんでした`).
+  **How found:** a reader's paraphrase of the sentence back into English.
+
+## A placeholder a name fills in
+
+When a sentence inserts a runtime name (a package name, a model set, a file, a backend) into a placeholder, the surrounding grammar must stay right for every value the program can supply, not only for one example name.
+
+### Recipe
+
+1. **Read what values can fill every placeholder before editing.**
+   Check whether the slot can receive Latin letters, digits, hyphens, native syllables with or without a final consonant, or closing punctuation, and list concrete worst-case examples for each slot.
+2. **Make the frame invariant per language family.**
+   - **Korean (consonant/vowel-sensitive particles):** Never attach a bare alternating particle (`이/가`, `을/를`, `은/는`, `과/와`, `(으)로`) directly after an open placeholder.
+     Place a fixed head noun from the catalogue's own vocabulary after the placeholder (`{package} 패키지를`, `{profile} 프로필이`, `{backend} 백엔드가`) whenever the slot names a known entity type, so the fixed noun carries the particle naturally.
+     Use the paired form (`이(가)`, `을(를)`, `은(는)`, `(으)로`) only when no natural head noun fits or when the runtime string can already end in that noun, and use colon framing (`{profile}: ...`) only in terse status headings.
+     Invariant particles (`의`, `에`, `에서`, `도`) do not alternate by final sound and need no guard.
+     When a plain-text terminal sentence places a literal copy-pasteable command or configuration token directly before a particle (`true 를`, `string 에`), put the catalogue's own noun for such an entry after the token (`true 항목을`, `string 항목에`): the typed token stays apart, the spacing is correct, and no particle is fused onto a token that a person must type or select.
+   - **Romance languages (articles, gender, and elision):** Never leave a bare article or eliding preposition (`le`/`l'`, `de`/`d'`, `o`/`a`, `el`/`la`) directly before an open placeholder whose runtime value can start with a vowel or consonant or carry a different gender or number.
+     Insert a fixed head noun before the placeholder (`le paquet {package}`, `o perfil {profile}`, `el paquete {package}`) so articles, contractions, and adjective agreements attach to the fixed noun rather than to the unknown name.
+   - **Case-inflected languages (German, Polish):** Never place an open placeholder bare in an oblique case slot where the noun's gender or declension is unknown.
+     Anchor the placeholder with a fixed head noun that carries the article and case ending (`das Paket {package}`, `pakiet {package}`, `pakietu {package}`), leaving the substituted identifier uninflected.
+   - **Japanese and Chinese (non-alternating particles and regional nouns):** Particles and prepositions do not vary by the placeholder's final sound, so keep consistent spacing around Latin placeholders and check that the prose noun naming the slot does not collide with another concept in the same catalogue or rely on a character-for-character conversion between Simplified and Traditional Chinese.
+3. **Audit every remaining placeholder key in the same file.**
+   Read all keys of the catalogue, not only the flagged ones, so sibling keys share one strategy and invariant particles (such as Korean `{package}의`) are distinguished from alternating ones.
+4. **Substitute worst-case values and re-read each changed sentence aloud.**
+   Test each edited line with at least one vowel-final value, one consonant-final value, a digit, and a parenthesised name before running the form check.
+
+### Traps
+
+- **Symptom:** Korean sentences attach a single consonant-final particle directly to a placeholder (`{profile}이`, `{package}을`) even though a neighbouring clause in the same file already anchors its slot with a fixed noun (`{backend} 백엔드가`).
+  **Cause:** The particle was chosen for one imagined value (or for the spoken sound of the English placeholder name) instead of the full set of runtime strings (Latin letters, digits, vowel-final syllables, closing brackets).
+  **Fix:** Insert the catalogue's settled head noun after each placeholder (`{profile} 프로필이`, `{package} 패키지를`) across every affected key, and audit all remaining placeholder keys to verify that only invariant particles (such as `{package}의`) remain attached directly.
+  **How found:** Running the form check on the existing Korean catalogue flagged the three bare particles (`done`, `purge`, `backend`), and inspecting all 26 keys confirmed `{package}의` in `prepared` is invariant.
+- **Symptom:** In Simplified Chinese, a bare noun for "profile" (`此配置`, `重新安装配置`) collides with "configuration" in other keys of the same catalogue (`软件包配置`, `完成配置`); `配置方案` still names a set of settings, and Traditional Chinese `設定檔` reads as "configuration file".
+  **Cause:** the translators' page said what a profile is and not the fact that decides the word: here a profile is always exactly one package of model files.
+  **Fix:** name what the person reinstalls: `模型包` in Simplified Chinese and the corresponding `模型套件` in Traditional Chinese. Search the whole language file for every occurrence of a candidate noun before settling on it, and give the translators the deciding fact about each named thing.
+  **How found:** reading all 26 Simplified Chinese entries beside the Traditional Chinese ones, then two readers, apart, naming the same fault and writing the same sentence.
+- **Symptom:** Four Traditional Chinese sentences stating the same unchanged-model fact split two-to-two between `維持不變` (`kept`, `kept_again`) and `維持原狀` (`retained`, `unchanged`).
+  **Cause:** Both idioms are natural in Taiwan Traditional Chinese, so separate passes drifted between an abstract value idiom (`維持不變`) and an untouched-state idiom (`維持原狀`).
+  **Fix:** Compare all keys carrying the same status clause together and unify them on the idiom that best matches an existing installation left untouched (`維持原狀`).
+  **How found:** Checking all four keys of the unchanged-model family in Traditional Chinese and running the form check on the existing catalogue.

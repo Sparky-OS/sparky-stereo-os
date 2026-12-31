@@ -390,6 +390,33 @@ Retain a target table derived from the audited controls and reject a check that 
 - **Fix:** restore the declared Origin/Label in the local index, seal the corrected index, and restart the actual proof from the untouched published baseline. Keep the invalid attempt separate and check exact selected versions before installing.
 - **How found:** the Inst lines had none of the expected successors; the before snapshot still held published versions, and the Release metadata explained the preference mismatch. The corrected simulation offered 250 Inst and all 164 installed selected replacement targets; negative checker fixtures refuse missing or wrong-version Inst lines.
 
+### A build record that says the tree was dirty
+
+- **Symptom:** the gates pass a package, its sums agree, and its `*.sparky-build.json` says `"recipeDirty": true`: nobody can tell which source made it.
+- **Cause:** the package was built while an edit was not committed yet. The gates read the package and its sums, not this field.
+- **Fix:** commit, build once more, and compare the two builds file by file: the `dpkg-deb -c` lists, then the sums of the unpacked files. Only the changelog and the seals over it may differ, or the difference has a name.
+- **How it was found:** by reading every record of the stage; the check is a dozen lines: for each `.dsc` a record beside it with the same source and version, `recipeDirty` false, a `recipeCommit`, and the SHA-256 of each `.deb` as it lies in the folder.
+- **How to apply:** run it on every stage before the hand-back and before the round, once on a stage with a planted dirty record; "nothing to read" is a failure of its own. Commit before the first build, notes and changelog included.
+
+### An upgrade shown only by plans, with DKMS autoinstall off
+
+- **Symptom:** every plan (`apt-get -s full-upgrade`) reaches the new kernel with no `Remv`, and nobody has seen the module of that machine built by the upgrade.
+- **Cause:** a plan runs no maintainer script. `/etc/dkms/no-autoinstall`, which makes an upgrade rig quick, also skips the one step that can fail on a new kernel.
+- **Fix:** upgrade a machine for real. In a fresh container: the published round as a local source, the published kernel with its headers, the lock, the module and the driver installed, and the module built and signed for the old kernel. Then change the source to a tree of the published round plus the stage and run `apt-get -y full-upgrade`, no `-s`, autoinstall on, with its output kept as the log of what the person is shown.
+- **What a pass is:** exit 0; no `Removing` or `Purging` line; nothing kept back; `dpkg --audit` empty; the new image and headers installed; and every module that was there before is there for **both** kernels, by `modinfo -F signer` and `modinfo -F vermagic` of each file, not by `dkms status` alone. The row fails when there was no module before the upgrade, or it would prove nothing.
+- **Trap, the kernel's name:** a container answers `uname -r` with the kernel of the computer it runs on, whose headers it does not have, so the packages' scripts choose kernels as they would on no real machine. Put a small `uname` in `/usr/local/bin` that answers `-r` with the published kernel's release and hands everything else to `/usr/bin/uname`.
+- **Trap, a base image older than the archive:** the plan carries the base image's own updates too. Read them once and keep them apart from the stage's lines.
+- **How it was found:** by looking for a module file at the end of an upgrade log and finding none.
+- **How to apply:** one row per module package on one flavour and one module on each other flavour; about 20 minutes a row for NVIDIA's modules at four threads. Plans stay useful beside it for the combinations.
+
+### A module published without the lock of its own revision
+
+- **Symptom:** Hardware Setup says that apt cannot install NVIDIA's driver with the edition's module, for the older cards and the current ones alike; the module's own page in the repository looks right.
+- **Cause:** the lock package pins the driver's packages and names the module at its own revision. With a new module and the published lock, apt reaches two conflicting assignments.
+- **Fix:** the module and its lock are one source and leave in one stage and one round.
+- **How it was found:** `sparky-stereo-hardware/tests/request-meets-the-repository.sh TREE` on a tree made of the published round and the stage: it asks apt exactly what Hardware Setup asks. Four of four requests pass with the locks and four of four fail without them.
+- **How to apply:** make that tree for every driver stage: link the published pool, add the stage's packages, and write new indexes in which the stage's packages replace those of the same name. The published round has a separate `binary-all` index: a tree made from `binary-amd64` alone has no `sparky-stereo-apt`, and the check answers "CANNOT JUDGE".
+
 ### A clean simulation does not run maintainer scripts
 
 After a required package's configuration fails, preserve the complete transaction, installed statuses and `dpkg --audit` before changing anything.
@@ -1109,6 +1136,15 @@ When Debian replaces a shared-library package, read the first hard dependency th
 Check the successor's source and development package as well as the new runtime name.
 Rebuild the owning edition source with its existing patches and let the shlibs machinery emit the rebuilt binary's dependencies.
 Compare all output binaries with their predecessors, retain the whole source closure and Lean Code evidence, and repeat the exact install and live full upgrade before the round takes it.
+
+What the move of 28 December 2026 added (Debian testing replaced `libonnxruntime1.23` with `libonnxruntime1.32`; our PipeWire's `libspa-0.2-modules-extra` named the old one):
+
+- **One replaced library also holds back another archive's packages on installed machines.** deb-multimedia rebuilt `gstreamer1.0-plugins-bad` against the new library while ours still named the old one, and the two cannot both be satisfied. Read the upgrade with both solvers: the default one kept 7 packages back and removed nothing; `apt-get -s --solver internal dist-upgrade` removed `gstreamer1.0-plugins-bad`, `-apps`, `colmap`, `kdenlive`, `kamoso` and `vokoscreen-ng` instead. With the successor, both solvers upgraded all of them and removed only `libonnxruntime1.23`.
+- **Read each architecture's own relations.** The i386 `libspa-0.2-modules-extra` never depended on ONNX Runtime (`debian/control` has `libonnxruntime-dev [!i386 ...]`), so only the amd64 package changed.
+- **An installed machine from before the move, without a machine:** take Debian from `snapshot.debian.org` at a moment before the move, today's deb-multimedia with its new builds pinned away (`Pin-Priority: -1`), the older builds still in its pool as a flat repository, and the published tree; write the system into dpkg's status with `scripts/edition-system-plan.sh`, mark what was not asked for as automatically installed, then carry `status` and `extended_states` to a container with today's sources and simulate.
+- **A stage as a flat repository needs its own `Release` with its own `Origin` to be pinned alone.** `Pin: origin ""` matches every `file:` source, the published tree included.
+- **A debug package's folders are build-id prefixes.** Count its files, not its entries, when comparing two builds; counting folders showed differences that were not there.
+- **Loading the ONNX filter without downloading a model:** write a one-node model with `python3-onnx`, start `pipewire`, run `timeout 8 pipewire -c FILTER.conf`; green is exit 124 and `found 1 input and 1 output tensors` at `PIPEWIRE_DEBUG=3`. A model file that does not exist ends the client with a segmentation fault (exit 139) after the error line, the same on the published edition's build and on Debian's `1.6.12-1+b2`: not a fault of the rebuild.
 
 ### An architecture-independent data package overrides a native cohort
 

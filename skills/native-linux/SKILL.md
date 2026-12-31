@@ -129,10 +129,10 @@ The developer task (`task-sparky-stereo-developer`) installs all of them.
 
 | Library | Stereo in the edition |
 |---|---|
-| SDL 3 (3.4.18, ours) | `SDL_GL_STEREO` gives a two-view EGL window (`EGL_EXT_multiview_window`) on Wayland; on X11 SDL asks GLX for a stereo visual. SDL 2 programs get the same, because Debian's SDL 2 is sdl2-compat on SDL 3. |
+| SDL 3 (3.4.22, ours) | `SDL_GL_STEREO` gives a two-view EGL window (`EGL_EXT_multiview_window`) on Wayland; on X11 SDL asks GLX for a stereo visual. SDL 2 programs get the same, because Debian's SDL 2 is sdl2-compat on SDL 3. |
 | GLFW (3.5.1, ours) | `GLFW_STEREO` gives a two-view EGL window; on X11 the window size comes from the synthetic ConfigureNotify, one eye's size. |
 | freeglut (3.4.0, ours) | `GLUT_STEREO` asks GLX for a stereo visual; `glutGet` reports one eye's size. |
-| FLTK 1.4 (1.4.4, ours) | `FL_STEREO` gives a two-view EGL window on Wayland and a GLX stereo visual on X11. |
+| FLTK 1.4 (1.4.5, ours) | `FL_STEREO` gives a two-view EGL window on Wayland and a GLX stereo visual on X11. |
 | Qt 6 (ours) | A stereo `QOpenGLWidget` or `QWindow` ([`stereo-window-3d-area`](../stereo-window-3d-area/SKILL.md)). |
 
 **Engines and frameworks:**
@@ -180,6 +180,8 @@ A library that a program hands its `wl_display` (what it may bind there, why a `
 
 Xwayland closed by the compositor with `wp_linux_drm_syncobj_surface_v1#N: error 4: explicit sync is used, but no acquire point is set`, and every X11 program with it: which X11 programs present with explicit sync, the two paths that attach a window's buffer, the early returns that did not destroy the sync object (upstream merge request !2399, carried as Xwayland `+stereo3d4` patch 0015), the surface-window switch that reaches them on radeonsi, the client that turns it red in one run, a test switch for loops on a card where it cannot show, and nine traps: [xwayland-explicit-sync.md](references/xwayland-explicit-sync.md).
 
+Which tiled layouts (DRM format modifiers) a card names through Vulkan, through EGL and for the kernel's planes, printed by a small tool where `vulkaninfo` prints none, on a real card or on a simulated AMD chip, and what AMD cards older than GFX9 name with Mesa 26.1 and 26.3: [which-layouts-a-card-names.md](references/which-layouts-a-card-names.md), tool [`modifier-lists.c`](scripts/modifier-lists.c).
+
 A program that dies with `wl_display#1: error 0: invalid object N` (or another object's "no longer exists" error): read the client's `WAYLAND_DEBUG` trace back from the error to the object's creation and its `destroy`, and name the side from libwayland's rules (a request on an id the client itself destroyed is the client's fault).
 On Qt 5 a hidden window's `wl_surface` is destroyed, so a thread that draws on a Qt window's surface must draw on a surface of its own (VLC Stereo +stereo3d20, as VLC 4 does): [references/wayland-protocol-errors.md](references/wayland-protocol-errors.md), with the recipe, the forced trigger (`../stereo-proof-rig/scripts/qt5-hideshow.cpp`) and the traps.
 
@@ -192,6 +194,8 @@ The browser's camera hack or flat WebXR display shown squeezed side by side, the
 The browser's flat WebXR display (an inline-stereo session) gives half the separation in a window half as wide: the proof page with a tilted object, the two windows, the measurement, and why an immersive session cannot show it: [references/browser-webxr-flat-separation.md](references/browser-webxr-flat-separation.md).
 
 WebGPU in the Stereo Browser (`navigator.gpu` undefined, or `requestAdapter()` resolving `null` with "WebGPU is disabled by blocklist."): what `dom.webgpu.enabled` and `gfx.webgpu.ignore-blocklist` each do, what Gecko's Linux blocklist holds and why only a headless browser hits it on the edition's drivers, what a page and about:support say on each card and without one, the proof in a session with a window (a triangle read back, a compute pass, the limits, the upgrade and the person's own values) and eleven traps: [references/browser-webgpu.md](references/browser-webgpu.md), scripts in [`scripts/webgpu-rig`](scripts/webgpu-rig).
+
+A GL program that crashes or hangs when it ends or closes its display (a thread of the GL library, `exit()` in a signal handler, a server grab, a forked child, libglvnd's own hang), and how a library ends its own thread: [references/how-a-gl-program-ends.md](references/how-a-gl-program-ends.md).
 
 A closed program we cannot rebuild, with a quad buffer mode, shipped as an AppImage (what it bundles, which configuration it is offered, the program's fault told from the stack's with a small client, `GL_BACK` reaching one eye only, the FUSE 2 runtime, the settings file named after the start name, the 3D mouse boundary): [references/closed-program-quad-buffer-in-an-appimage.md](references/closed-program-quad-buffer-in-an-appimage.md).
 

@@ -129,10 +129,10 @@ The developer task (`task-sparky-stereo-developer`) installs all of them.
 
 | Library | Stereo in the edition |
 |---|---|
-| SDL 3 (3.4.18, ours) | `SDL_GL_STEREO` gives a two-view EGL window (`EGL_EXT_multiview_window`) on Wayland; on X11 SDL asks GLX for a stereo visual. SDL 2 programs get the same, because Debian's SDL 2 is sdl2-compat on SDL 3. |
+| SDL 3 (3.4.22, ours) | `SDL_GL_STEREO` gives a two-view EGL window (`EGL_EXT_multiview_window`) on Wayland; on X11 SDL asks GLX for a stereo visual. SDL 2 programs get the same, because Debian's SDL 2 is sdl2-compat on SDL 3. |
 | GLFW (3.5.1, ours) | `GLFW_STEREO` gives a two-view EGL window; on X11 the window size comes from the synthetic ConfigureNotify, one eye's size. |
 | freeglut (3.4.0, ours) | `GLUT_STEREO` asks GLX for a stereo visual; `glutGet` reports one eye's size. |
-| FLTK 1.4 (1.4.4, ours) | `FL_STEREO` gives a two-view EGL window on Wayland and a GLX stereo visual on X11. |
+| FLTK 1.4 (1.4.5, ours) | `FL_STEREO` gives a two-view EGL window on Wayland and a GLX stereo visual on X11. |
 | Qt 6 (ours) | A stereo `QOpenGLWidget` or `QWindow` ([`stereo-window-3d-area`](../stereo-window-3d-area/SKILL.md)). |
 
 **Engines and frameworks:**

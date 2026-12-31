@@ -188,10 +188,10 @@ The shared engine of `sparky-stereo-apt` (`install-downloads/models/`) does it f
    | no yes and no qualifying receipt | yes, if someone can answer |
    | a receipt of an earlier version, no record: it matches the profile it was installed from, and its files are there and right | no; the record is written now |
    | interactive `dpkg-reconfigure` | ask again, even for a matching pair |
-   | unattended `dpkg-reconfigure` | use a matching pair, otherwise preserve an unchanged recorded choice or explain the refusal |
+   | unattended `dpkg-reconfigure` | a matching pair counts. A recorded yes for the same terms goes on to the installation, which fetches missing or damaged files, and an entry that names other terms is told. A stored no for the same terms is left alone without a line if the model is whole and nothing was prepared. Everything else is refused with its reason (helper 20261231.1 or later) |
 
 3. **A no at an update leaves the earlier model.**
-   When the earlier files are there and right, the package ends configured, and the person reads in the front end they came from that the new terms were not accepted, that the model stays as it is and how to be asked again (`dpkg-reconfigure PACKAGE`).
+   When the earlier files are there and right, the package ends configured, and the person reads in the front end they came from that the licence terms of the new version were not accepted, that the model stays as it is and how to be asked again (`dpkg-reconfigure PACKAGE`).
    A refusal prevents a stored yes alone from counting. A new yes naming the current terms replaces that refusal.
    A first install that is declined still ends with an error, because there is nothing to keep.
 4. **Announce what is missing, not what the profile holds.**
@@ -224,6 +224,7 @@ After setting both entries, use the command for the package's state as root. The
 
 - Half-configured first installation. `dpkg --configure "$p"` recorded the answer before the transfer failed offline.
 - Configured update that kept the earlier model. `apt-get install --reinstall "$p"` recorded the answer and configured the package with the existing files.
+- Refused reconfiguration. `dpkg-reconfigure "$p"` with `DEBIAN_FRONTEND=noninteractive` recorded the answer. The package is still configured there, so `dpkg --configure` has nothing to do.
 
 The reinstall command on the incomplete first installation failed with apt's “No file name” error.
 To answer in person, use `dpkg --configure "$p"` for the incomplete install or `dpkg-reconfigure "$p"` for an installed package.
@@ -232,12 +233,24 @@ To answer in person, use `dpkg --configure "$p"` for the incomplete install or `
 
 - **Symptom:** after a licence change, apt tells someone who never prepared an answer that their prepared yes was ignored.
   **Cause:** a yes in debconf can come from a person at installation or reconfiguration, from the helper recognising a receipt, or from `debconf-set-selections` before or after the first installation. Only the last route supplies a terms entry.
-  **Fix:** check the record or receipt and the terms entry separately. When the terms changed and only an earlier yes remains, say that the terms changed and nobody could be asked. Give both ways forward on a skipped question, including when no answer was prepared.
+  **Fix:** check the record or receipt and the terms entry separately. When the terms changed and only an earlier yes remains, say that the terms or the files differ from what was accepted and nobody could be asked. Give both ways forward on a skipped question, including when no answer was prepared.
   **How found:** reading the skipped-question branch, then updating an installed model with changed terms, a yes and no terms entry. The unattended update kept the model but gave the wrong reason.
 - **Symptom:** an unattended reconfiguration ignores a matching answer.
   **Cause:** the script skipped reading the digest on every reconfiguration.
   **Fix:** let `db_input` decide. When it accepts the question, ask the person. When it returns 30, a matching pair counts.
   **How found:** after the refused update, set the two entries and run `DEBIAN_FRONTEND=noninteractive dpkg-reconfigure "$p"`. Check the printed digest and that the new record no longer carries a refusal.
+
+- **Symptom:** `apt-get purge` of the program, its data packages and their shared helper in one command ends with 100. The packages stay in the config-files state, and each postrm says that the helper's script does not exist.
+  **Cause:** apt removes every package of a command before it purges the first one. When the postrm runs with `purge`, the helper it calls is already gone. A dependency does not hold it: Debian Policy 4.7.4.1 says of relationships that "The postrm script must gracefully skip actions that require a dependency if that dependency isn't available."
+  **Fix:** test for the helper's file and for its interpreter. With both there, delete by the record as before. Without them delete nothing, purge the package's own debconf answers when debconf is there, say where the files stay and how to remove them later, and end with 0.
+  The sentence has to travel in the package, because the helper's catalogue is gone too: the build writes it into the script from that catalogue, in every language, with the helper's own rule for choosing one. Print it only where a receipt says that a model was installed.
+  Name a way that works. Installing the package again and purging it deletes the files by the receipt, which stays on the disk.
+  **How found:** one command that purges everything at once. Purging a model with its helper installed never shows it. Test five more states: the helper removed first, Python missing, debconf missing, another language, and the named way followed to its end.
+  In a container, keep the packages the helper takes along (the app center depends on it) in an archive apt can read, or the second installation fails for that reason alone.
+- **Symptom:** a file's checksum changes in an update, and apt says that the licence terms changed.
+  **Cause:** the stored acceptance was widened from the licence text to everything a yes covers: every language of the note, the addresses and the files. The sentence about "what changed" still named the first thing alone.
+  **Fix:** when a digest gains a part, read every sentence that describes a mismatch. Here one digest covers terms and files, so the sentence says that "the licence terms or the files of the new version differ from what was accepted".
+  **How found:** a second reader compared what the digest covers with the sentences. Two rows then settled it: a file's sum changed alone, and one language of a note changed alone, each with nobody to answer and each read for its lines.
 
 - **Symptom:** an unattended update leaves every model package half configured (`iF` in `dpkg -l`), apt ends with 100, and the models are on the disk, whole.
   **Cause:** the maintainer script reset the answer and debconf's `seen` flag at every configure; with nobody to answer, the default No came back, and a No ended the script with an error.
@@ -273,7 +286,7 @@ To answer in person, use `dpkg --configure "$p"` for the incomplete install or `
   **How found:** tracing the no-record branch, then installing with no terminal. Test both entries together and a yes alone followed by just the digest.
 - **Symptom:** the window shows an old second page even though the new first page says "(1/2)".
   **Cause:** the part count stayed the same. Looking up part two in debconf found the previous package's note.
-  **Fix:** read `/var/lib/dpkg/info/PACKAGE.templates` as installed by dpkg. Validate the sequence and count there before queuing anything. Split stanzas on one or more blank lines. Reject duplicate notes and carriage returns before loading debconf. A lone first note needs no count. Several parts require a positive count on the first title that matches the parts present.
+  **Fix:** read `/var/lib/dpkg/info/PACKAGE.templates` as installed by dpkg. Validate the sequence and count there before queuing anything. Read the file as debconf does, by the rules of `load` in `/usr/share/perl5/Debconf/Template.pm`. Two blank lines between stanzas are accepted, while three, or two at the end of the file, make debconf refuse the whole file. Field names have any case, the space after the colon is optional and `Template` need not come first. Reject duplicate notes and carriage returns before loading debconf. A lone first note needs no count. Several parts require a positive count on the first title that matches the parts present.
   **How found:** install and decline a two-part licence, then remove only part two from a copy of the incoming package. The failure must name `licence-2` before any question. Also test a missing count, zero, letters and a count smaller than the list.
 - **Accept, proved on a real package with nothing fetched.**
   A container without a network; the app center's entry, Install, the licence window, Accept.

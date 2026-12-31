@@ -91,6 +91,29 @@ For xpadneo, Debian's package has the maintained release and ours had one thing 
 
 - **A path or a dependency that left is asked of the published build too, before it is called a loss.** Blender 5.2 no longer ships the glTF Draco library that 5.0.1 bundled. A round trip (export with compression, read the file back) fails on both: 5.0.1 installed it as `libextern_draco.cpython-314-….so` and looked for `libextern_draco.so`. Four hours of rebuild were saved by one minute on the published image.
 
+## Traps of what a program imports
+
+- **Symptom:** every window row of a moved program says PASS, both eyes measured, and its own log holds `Traceback (most recent call last)` and `ModuleNotFoundError: No module named 'cattrs'`. **Cause:** Blender 5.2 loads its Extensions add-on through scripts that import `cattrs` and `requests`; no `Depends` names them, Blender catches the failure, prints it and starts without the add-on, and the row read the picture alone. **Fix:** the row reads the program's own log and fails on an exception in it: `! grep -aE 'Traceback \(most recent call last\)|Exception in module' blender.log`. **How found:** the package was installed in a new system with its own dependencies only, and the add-ons that are on by default were compared with the ones that had loaded. **How to apply:** the read goes in the driver that every row runs through, and the log of the faulty package is kept as its red.
+- **A page that opens is no proof that its add-on is whole.** With those modules missing, Preferences, Get Extensions still draws, because the add-on fails in the last part of its registration and what came before stays. The picture and the log are read together.
+- **Before a source moves, its open Debian reports are read, ours among them, and tried on the new version.** This fault was in Debian bug [1151174](https://bugs.debian.org/1151174) with a merge request that repairs it, before the move began. List the open reports of the source, take each that names a start, an import or a missing file, and run its steps on the new package in a new system.
+- **What a program written partly in Python imports is asked of the program itself.** `${python3:Depends}` fills only what the packaging tool knows of, and a build with everything installed shows nothing. In a new system with the program and nothing but its dependencies:
+
+  ```sh
+  blender -b --factory-startup --python-exit-code 9 --python scripts/blender-python-modules.py
+  ```
+
+  ([the script](../scripts/blender-python-modules.py)). Expect `SCAN 809 files, 233 modules named, 0 files not parsed` for 5.2.3 and one `MODULE` line for each module that is neither the standard library's nor Blender's own. The failing ones are of three kinds:
+
+  | Kind | How it is told | What follows |
+  | --- | --- | --- |
+  | Needed and unguarded | `UNGUARDED`, and a person can reach the line (`cattrs`, `requests`, `numpy`) | a `Depends`, by carrying Debian's own change where one exists |
+  | Guarded or another system's | `try` or `platform` (`enchant`, `winreg`) | listed, no dependency |
+  | Unguarded and out of reach | the caller asks first whether the build has the feature (`oslquery` with OSL off), or no file of the program calls it (`zstandard`) | listed with the line that says so |
+
+  Read the caller before a name goes into the third kind, and ask the build for the feature (`_cycles.with_osl`).
+- **An add-on can be on and fail only when it is used.** The glTF and FBX add-ons load without `numpy`; the export stops on it. A start without an error does not show that, so each add-on that is on by default gets one export and one import.
+- **A carried Debian change announces its own retirement.** The recipe's `prepare.py` reads the `Depends` of Debian's own package before it applies the change, and stops with one sentence naming the file that can go when Debian has it, and with another when Debian has only a part. A test plants both cases. It reads the Debian source the recipe is pinned to, so it speaks when the recipe moves to a newer revision, not on the day Debian uploads.
+
 ## Traps of the texts, the companions and the proofs
 
 - **Symptom:** a search of the recipes for words that do not belong in a public comment is clean, and a package still carries them. **Cause:** a comment that a patch *adds* stands in the recipe as `+// words` or `+    # words`, and a patch that adds a patch has `++`; a pattern that asks for the comment sign at the start of the line passes over all of them. File names, the `Description` and `Origin` lines of a patch header, changelog items and commit messages are not comments either. **Fix:** take the leading `+`, `-` and spaces off each line of a patch before the comment sign is looked for, and read names, headers, changelogs and commit messages apart. **How found:** the unpacked package was searched, not the recipe. **How to apply:** run the search over three things: the lines a branch adds with its commit messages, every recipe it touches, and every package of the stage unpacked, source and binary, with the human-readable companions expanded. Plant one line of each form (17 here) and a list of innocent lines (10) as the search's own test, and run that test first.

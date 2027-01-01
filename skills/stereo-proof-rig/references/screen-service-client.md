@@ -66,3 +66,4 @@ Traps of the rig:
 - **The preloaded library does nothing:** the packaged `kwin_wayland` carries a file capability, and the loader ignores `LD_PRELOAD` for such a program; run a copy of the file, which has none.
 - **`No such object path '/backend'`:** the launcher loads its backend on `requestBackend`; call that before `getConfig`.
 - **The colour intensity reads back 100%:** the virtual backend does not act on it; read `set_color_intensity` and `applied` from `WAYLAND_DEBUG=client`.
+- **`kscreen-testinprocess` fails now and then:** `testBackendCaching()` compares two start times (`t_cold > t_warm`, `testinprocess.cpp:169`) and failed 20 of 45 runs without the fix and 24 of 45 with it, two processors each; repeat it on both builds before calling it a regression.

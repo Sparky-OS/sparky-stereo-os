@@ -101,3 +101,26 @@ Each row is a process of its own, judged by its exit status and by the time betw
 - **A judge says OUTSIDE only by the library that waits, and has a stand-in that it must call FAIL.** **Symptom:** a row about a forked child said "WAITS in the driver, OUTSIDE" while the library under test was what waited. **Cause:** the judge knew that the child had not reached its picture, and took the driver for the only thing that can stop it there. **Fix:** ask the waiting child for its stack (a signal the library leaves open, `tgkill()` to its first thread, `backtrace()` in the handler) and take the innermost library that is neither the C library nor the test itself. Only the driver's libraries are OUTSIDE; on a card where the driver is known to work there, nothing is. The same for "HANGS": only a child the judge ended itself after the time, never one that ended by a signal of its own. **How found:** a reader made the tested library wait; the stand-in is kept as a switch (`HANGGLX=1` in `glx-observer-exit.c`) and must turn the row red.
 - **A row that turned red is counted in turn against the build before, also when it is known to be unsteady.** **Symptom:** one red row in the whole proof of a new build, and the sentence "it is known to be unsteady" beside figures of an older build. **Cause:** the row had not been repeated, so nothing told the change from the row's own noise. **Fix:** the same row on both builds in turn, ten times or more each, one program at a time, with the place of each failure. `glx-window-lifetime` on NVIDIA: 5 of 10 red on the build before, 7 of 10 on the new one, then 8 and 7 of 10 with the next build, the same figures in the verdict; `signal-drawing` on llvmpipe: 5 and 8 of 40 hung, all in one place outside the library. A count of that size shows a row unsteady on both; it does not show two rates equal.
 - **Unforced runs are read by their stacks.** A signal at a random moment of a program's end also meets the faults of every other library there. The verdict line cannot tell them apart; the frame that waits can.
+
+## A verdict's road to green
+
+Recipe, for every judge before its greens are believed:
+
+1. Write down each way the judge can print PASS without the thing being true. Ask of each row: did the act happen, did the fault it is about happen, is what it looks at still there, and was there anything to look at?
+2. Close each with a check of its own, and let each answer have its own words: PASS, FAIL, "not judged: REASON". "Not judged" is printed for the row and is not green: the whole run's exit status is not success while one stands.
+3. Plant a red for each closure: a copy of a green row's folder in which that one thing is not true, and nothing else. The judge has to print FAIL for the reason that was planted. A closure whose red stays green is not closed.
+4. Keep the planted reds as the judge's own test and run it after every change of the judge, before the rows are judged again.
+5. Judge every kept row again with the changed judge, and give the table of verdicts that changed, old and new.
+
+| The row says | The road to green that was open | What closes it |
+|---|---|---|
+| the scene is placed | the session had ended and the page's own 2D canvas was there | the bar's "Exit 3D" is read in the same capture |
+| no sentence was ever shown | the log held no line of a session | a line every session writes is required first |
+| a fault under its bound is survived | the preloaded library never failed the call | the library's own count of failed calls is read |
+| a bound is reached because something is withheld | it was not withheld | the log's line for the thing is absent, and the one that says it is withheld is there |
+| the scene is placed again after a change | a "not placed" stood in the log after the change | every placement line after the change is read, not the last one |
+| the start is fast | the log had no times | "not judged: no times" |
+| two pictures agree within a pixel | 11 to 16 blocks were compared | fewer than 20 compared blocks is "not judged", and the row compares a larger area |
+
+- **Symptom:** a judge prints the same PASS for a row's folder and for an empty one. **Cause:** it searches for what is wrong, and where nothing is, nothing is wrong. **Fix:** require what is right first. **How found:** a reader asked of each judge how it could answer yes without having looked; the planted folders then showed it for each.
+- **A planted red names the line that has to fail.** The self-test first wants the untouched copy to pass, then wants the changed copy to fail on that line: a red for another reason, such as a file the copy lacks, proves nothing about the closure.

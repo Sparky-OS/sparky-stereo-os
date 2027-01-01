@@ -14,7 +14,8 @@ A Wayland protocol is not a library.
 
 ## The relation
 
-`Breaks: kwin-wayland (<< VERSION~)`, where VERSION is the first published version that speaks the protocol as the program needs it.
+`Breaks: kwin-wayland (<< VERSION~)`, where VERSION is the first version of the desktop whose interface the program needs, published or not.
+A version that never reached the archive counts too: the relation orders versions, and the next published one sorts above it.
 
 | Relation | What it does | Why it is or is not the one |
 | --- | --- | --- |
@@ -26,7 +27,7 @@ The tilde at the end lets a build named `VERSION~something` (a test build, a bac
 Name the version that first says it, not the one built today: a later one satisfies it without a change.
 
 `Breaks` acts on packages, not on what runs.
-After the upgrade the session still runs the older KWin until the person logs in again, so read what the program says there: it must name what ends it.
+After the upgrade the session still runs the older KWin until the person logs in again, so the program reads the version its interface was bound at and names what ends the state ([a cause that names nothing to do](../../stereo-two-cameras/references/browser-immersive-session-on-a-3d-screen.md#traps-each-with-symptom-cause-fix-and-how-it-was-found)).
 
 ## Recipe: the upgrade row
 

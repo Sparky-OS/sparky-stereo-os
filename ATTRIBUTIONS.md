@@ -2433,6 +2433,12 @@ The first build of a tracked room that shows the desktop's own windows rests on 
 * [SFML](https://www.sfml-dev.org/), Laurent Gomila and the SFML team, for the window, input, clock and drawing interface. [Mesa](https://www.mesa3d.org/) and [X.Org](https://www.x.org/) for GLX and the X11 child window.
 * [Qt](https://www.qt.io/) and KDE's [KScreen](https://invent.kde.org/plasma/libkscreen) for the display mode, font support and settings dialog.
 
+## Luanti's own stereo pair, measured
+
+* [Luanti](https://github.com/luanti-org/luanti) (LGPL-2.1-or-later): Perttu Ahola (celeron55) and the Luanti contributors. Its stereo modes, from the files' history: Vitaliy Lobachevskiy (numzero) for the rendering engine and its stereo cores, Dmitry Kostenko (x2048) for the render pipeline, otdav33 for cross view, SmallJoker for the strength's limits, Gregor Parzefall (grorp) for the pipeline's depth textures and sfan5.
+* [Irrlicht](https://irrlicht.sourceforge.io/), Nikolaus Gebhardt and its contributors, whose engine Luanti carries.
+* The Debian Games Team, with Travis Wrightsman, Martin Quinson, Markus Koschany and Dominik George, for [the Debian package](https://tracker.debian.org/pkg/luanti) that was measured.
+
 ## KDE games through libkdegames
 
 The [stacked board study](#the-kde-stacked-board-study-order-444) supplies the KMahjongg board, renderer and theme credits.

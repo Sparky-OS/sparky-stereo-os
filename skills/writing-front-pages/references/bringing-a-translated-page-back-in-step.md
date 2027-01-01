@@ -519,6 +519,106 @@ Left in English, the names fail the person whose device is in their own language
   **Fix:** before a hint becomes a step, read where the program reuses the path; where it composes it, the code needs the path without the hint.
   **How it was found:** a reader followed each path into the code that composes it.
 
+## Carrying an English change into translations that are already finished
+
+When the English page is tightened after its translations shipped, the change travels as a table (`old` and `new` per language and change), never as nine rewritten files.
+
+1. **Put the nine existing sentences side by side before drafting.**
+   Copy whole lines, so apostrophes, ellipses, full-width punctuation and bold spans stay byte for byte; a language that split one English sentence over two lines keeps its split.
+2. **"No change" is an answer, with its reason** (`"new": null`, `"why"`), where the page already says what the English now adds.
+3. **Name controls as the page's own language shows them, and add the English label only where a picture needs it.**
+   A screenshot from an English session gets the localized name first and the visible English label once in parentheses in the caption; the alternative text stays in the reader's language without labels.
+4. **Captions and alternative texts change with their pictures, in every language, in the same round.**
+   A picture taken again changes numbers (points, memory, steps), words on the screen and sometimes what the picture proves; the ten captions are part of that change and not a later job.
+   Keep the control names each caption uses in a small file beside the texts, and let the page's check read them there as it reads the bold names of the text.
+5. **Apply the table to copies and run the page's checks there** (`check-bold.py`, each `old` found exactly once, lengths, nested parentheses, spacing beside full-width punctuation) before it is handed back.
+
+### Traps when carrying a change
+
+- **Symptom:** ten English edits become ninety, and some only shuffle words.
+  **Cause:** every translation is assumed to lack what the English lacked.
+  **Fix:** compare each change with each language's sentence first and record the "no change" answers.
+  **How it was found:** reading the ninety pairs of one guide; twelve already said it.
+- **Symptom:** parentheses inside parentheses, such as `Detalhe de cor (SH) (Color detail (SH))`.
+  **Cause:** the English label is appended by rule to a name that has parentheses of its own, or inside a sentence already in parentheses.
+  **Fix:** fold the label into the existing pair or turn the outer pair into a clause, and check for nested pairs, full-width ones included.
+  **How it was found:** a script over the captions of ten languages.
+- **Symptom:** every Chinese, Japanese and Korean alternative text passes a limit of 300 characters and 48 European ones fail it.
+  **Cause:** the English drafts were already near the limit, and French, Spanish, German and Portuguese run 10 to 25 percent longer.
+  **Fix:** keep the English at 190 to 250 characters and measure all languages.
+  **How it was found:** a length check over the whole caption file.
+
+- **Symptom:** the English caption tells of a finished training while nine captions still tell of a short run with numbers the picture no longer shows.
+  **Cause:** the picture was replaced, the English line was corrected beside it, and the check read only the bold names of the text.
+  **Fix:** one script that holds the ten languages of a caption side by side and refuses to write when an old text is not found exactly once; the check reads the names in captions and alternative texts too.
+  **How it was found:** the names check extended to the captions; it brought 21 more texts in nine languages in step with the program, beside the ones whose English had changed.
+- **Symptom:** one page calls the same screen by two names.
+  **Cause:** a new sentence was translated by itself ("in the Trainer") while the page already used the program's own word for that screen.
+  **Fix:** before writing a noun of the program, count how the page already says it (`grep -o`), and use that word.
+  **How it was found:** counting both words per page: six of nine pages had one line that differed.
+
+- **Symptom:** one English sentence has nine translations, and they do not say the same thing: in three languages people are masked out of one maker's captures only, in the others out of every one.
+  **Cause:** the English left it open what a clause belongs to, and each translator closed it in good faith; no single page looks wrong.
+  **Fix:** make the English clear first, from what the program does and not from what the sentence seems to mean, then change the nine languages.
+  Look for the same places in any source text: a step that is only implied ("which shows the size, then ..." where the person has to install and come back), a clause that could hang on either of two nouns, two acts folded into one sentence, a button named without the word "button", an English abbreviation left unexplained.
+  **How it was found:** the nine translations of one English sentence laid side by side do not say the same thing; eight places did not, and the English was the cause of each.
+
+## After the readers: the corrections pass
+
+When one or two independent readers have reviewed a partner's changed lines across several languages, apply their findings as a bounded corrections pass rather than a fresh rewrite.
+Work through one language whole before starting the next, ordering languages with certain meaning or register faults first.
+
+### Recipe
+
+1. **Read the full page beside the sheet before touching a line.**
+   Open the language's whole translated page alongside its changed-lines sheet, its `nouns` referent notes and the earlier partner's list of uncertainties.
+   Verify any entry marked "not changed" directly on the page when the sheet omitted its text.
+2. **Write the decisions table first, one row per finding.**
+   List every finding from every reader (guide lines and companion installer or message sentences) with its entry, reader, short summary, weight (`certain`, `likely`, `preference`) and verdict: `taken`, `taken in another way` (stating the exact change) or `not taken` (citing the English source, the `nouns` table or exact line numbers of the full page).
+   Apply these rules consistently:
+   - Take every `certain` finding unless the English source itself contradicts the reader.
+   - Take a `likely` finding when it agrees with the English and the `nouns` table; if you do not take it, record the disagreement in `DOUBTS.md` as well.
+   - Take a `preference` only when it also aligns the line with the page's own usage elsewhere, or when two independent readers proposed the same fix apart.
+   - Where two readers disagree, decide by evidence (the English wording, the `nouns` referents, whether an antecedent noun exists in the preceding sentence, and the page's own usage) and name the deciding evidence.
+   - Where both readers flagged the same fault independently, take it.
+3. **Leave untouched lines word for word and keep bold control names exact.**
+   Copy every entry that no accepted finding touches byte for byte from the earlier draft.
+   Never alter bold program control names even when a reader remarks on them; record the reader's observation in `DOUBTS.md` instead.
+   When a reader flags an older term that also appears outside the sheet, leave it unchanged in the sheet pass and log the exact count and line numbers from the full page in `DOUBTS.md`.
+4. **Update companion sentences when the English source moved after the reading.**
+   Apply accepted reader findings first, then adapt only the clause whose English changed, preserving placeholders and keeping any trailing shell command exact with nothing after it.
+   When a new log sentence joins an existing catalogue, reuse the exact nouns, verbs, apostrophe style, particle-invariant placeholder frames and language variety (for example Brazilian against European Portuguese) already present in its sibling entries.
+5. **Run the form check after each language, inspect warnings and reread in the target language.**
+   Fix every `FAIL`, inspect every `WARN` against the English before changing anything, and check CommonMark bold closing and stray mid-sentence dashes across all outputs before moving to the next language.
+   Reread every corrected line in its own language as a person sitting with the program open to confirm nothing of the English was dropped and nothing extra was added.
+
+### Traps in the corrections pass
+
+- **Symptom:** A reader's preference sounds smoother in isolation, yet applying it breaks the consistency of the whole translated page.
+  **Cause:** Readers given only the changed-lines sheet cannot see how the rest of the page handles headings, prepositions or active subjects (for example Brazilian Portuguese using gerund headings across six sections, Chinese using `对于` / `對於` across six clauses, or German using a preset as an active grammatical subject earlier on the page).
+  **Fix:** Grep or read the full translated page for the construction before accepting any `preference` or rewriting a term; cite the exact line numbers in `DECISIONS.md`.
+  **How it was found:** Checking reader suggestions against the full pages for `pt-BR`, `de`, `zh-CN`, `zh-TW`, `ja`, `ko` and `pl`, which also revealed existing page terms (`抽帧率`, `추출 속도`, `の下に`, `입력`) that resolved `likely` findings more faithfully than inventing fresh wording.
+
+- **Symptom:** Fixing a reader's finding in one language reveals the exact same defect sitting outside the sheet in another language or in a neighbouring caption or alternative text.
+  **Cause:** Sheets only carry lines changed in the preceding round, so an unchanged sibling line (such as a Simplified Chinese picture alternative text carrying the same "trained after ticking" order that was in the Traditional Chinese sheet, or a Japanese alternative text still using a moving-picture noun for a still image) never entered the sheet.
+  **Fix:** Keep edits strictly inside the sheet entries so diffs stay scoped, and record every out-of-sheet match with its exact file and line number in the hand-back, for the person who reviews the round.
+  **How it was found:** Reading the Simplified Chinese and the Japanese page beside the corrected caption entries during the page check.
+
+- **Symptom:** A Korean list mixes two politeness levels inside single entries (`하세요` and `합니다`), while the two readers disagree on whether to unify only the mixed entries or the whole list.
+  **Cause:** New sentences added in one round used polite imperatives (`클릭하세요`, `돌아오세요`) inside entries whose earlier sentences used declarative procedural endings (`합니다`).
+  **Fix:** Inspect the full page's procedural sections (`guide.ko.md` lines 74 to 83 use `합니다` throughout all ten steps) to pick one consistent level, record the page evidence in `DECISIONS.md`, and note any remaining out-of-sheet bullets in `DOUBTS.md`.
+  **How it was found:** Comparing the two readers' Korean reports against every step and bullet of `guide.ko.md`.
+
+- **Symptom:** Accepting a reader's cleaner Japanese phrasing triggers a form-checker `WARN` reporting that a digit (`2`) disappeared.
+  **Cause:** The earlier draft rendered English "the second entry" with a numeral (`2 つ目のページ`), and replacing it with a clearer verbal clause (`すると今度は…ページが開きます`) removed a digit that was never in the English source.
+  **Fix:** Verify every `WARN` against the English source; when the removed digit was only a localized ordinal rather than a source number, keep the improved translation and document the benign warning instead of re-inserting an awkward numeral.
+  **How it was found:** Running `tools/check.py ja` after applying the Japanese Masking correction.
+
+- **Symptom:** Two readers agree that a Chinese passive instruction ("To be asked again") reads backward, yet propose replacements with different nouns (`如需系统再次询问` against `如需重新显示此问题`).
+  **Cause:** One replacement introduces a demonstrative ("this question") that has no explicit antecedent noun in the preceding sentences of the notice.
+  **Fix:** Read the whole multi-sentence notice end to end before choosing between two valid reader proposals, and prefer the wording whose subject or referent requires no unstated antecedent.
+  **How it was found:** Comparing both readers' `zh_CN` and `zh_TW` licence corrections against the preceding sentences ("the new licence terms were not accepted. The model installed earlier stays as it is.").
+
 ## Credit
 
 First written by Gemini (gemini-4-neon-high through Antigravity) from the work itself, 2026-12-18; the anchor rule and the last three traps were added at review by Claude (claude-fable-5-2).
@@ -531,3 +631,5 @@ Steps 9 to 13 of the one-voice section and their traps were written by Gemini fr
 The section on naming another product's screen texts was written by Gemini from row 906d, the television menu names of TV Calibrator in Brazilian Portuguese, the same day; its steps 2, 3, 4 and 7 and its last two traps come from that row's review: a maker check by a Claude reader (claude-sonnet-5-5), the vendor's and two makers' pages read by Claude (claude-fable-5-2), and the question to the person from Daniel Campos Ramos.
 Steps 8 to 13 of the section on another product's screen texts and its last five traps come from rows 906e and 906f, the same names in eight more languages and the names found in the app's code: drafted by Gemini the same day, with the comma, verb, note and composed-path traps found at review by Claude readers (claude-opus-5-5, claude-sonnet-5-5) and merged by Claude (claude-fable-5-2).
 Step 4 of the section on a program that carries its own catalogue as it stands, that section's trap on the edition's own headers, the placeholder and sibling-message rules under step 5 of the section on adding sentences and that section's particle trap were written by Gemini from row 907d, the failure sentences of Spirula Studio's guide entry in thirteen languages, on 2026-12-19; three sentences were corrected at review by Claude (claude-fable-5-2) after two passes of a Claude reader (claude-opus-5-5).
+The section on carrying an English change into finished translations was drafted by Gemini (gemini-4-neon-xhigh, through Antigravity) from the drawings and captions of the Spirula Studio capture guide, and shortened and merged by Claude (claude-opus-5-6).
+The step on captions that change with their pictures and the last three traps were added by Claude (claude-opus-5-6); the disagreements behind the last one were found by a Claude reader (claude-sonnet-5-6).

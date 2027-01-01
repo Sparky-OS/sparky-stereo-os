@@ -302,6 +302,10 @@ The recipe, the coexistence rules with their specification clauses, the proof an
 
 [Our package over a maker's own .deb](references/our-package-over-a-makers-deb.md): what a maker's install scripts leave outside their package (OpenLinkHub's unit in `/etc`, its rules, its user), what apt and dpkg do when ours takes its place or its version is higher, telling the maker's file from the person's, the systemd guest in a container and its traps.
 
+## A guide shipped inside a program
+
+[A guide shipped inside a program](references/a-guide-shipped-inside-a-program.md): ten Markdown files, unchanged, with wordless drawings and pictures keyed by captions kept as data, become ten self-contained pages at build time (no script, font or outside address), a check that fails the build on a page missing, empty, loading anything, a picture or its caption missing, a credit link lost, a count that differs from its Markdown or any bold name the session language does not show, the program's entry in the language it runs in, one sentence per cause the program can prove (page missing, damaged, unreadable, no opener, opener failed with its status), a watched opener with a bound measured on the real `xdg-open`, a unit test the package build runs, rig rows that assert the failure window's rectangle and the clipboard and are run red on the faulty build's kept evidence, what `xdg-open` answers in a real Plasma session (a person's own cancel has the status of a failure), a clipboard proved with real input, the guide's own statements tried in the program, and the traps (a window that was a sliver, a synthetic click, a pointer that leaves the seat, a root-run permission row, a floor of your own).
+
 ## Lessons from the lanes, October to November 2026
 
 [Adding a required language to the whole edition](references/adding-a-required-language.md): the audit, where language lists hide, the generator and test traps.

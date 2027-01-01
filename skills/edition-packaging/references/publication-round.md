@@ -2188,3 +2188,14 @@ A round made only of stages accepted on different days: nineteen sources on Debi
 - **Trap: a program that no longer installs fresh has to be on the base.** KiCad and OpenSCAD need libraries Debian dropped weeks ago: a second, earlier snapshot source for those libraries, taken away before the base is committed.
 - **Trap: a snapshot's timestamp must be exact.** A rounded one is redirected for the indexes and answers 404 for some files; apt then exits 100 and ignores all the new indexes, and the next upgrade looks healthy against old ones. Take the timestamp from snapshot.debian.org's own list and read the update's exit before the upgrade.
 - **Trap: `libxnvctrl0` has no candidate on a machine without an NVIDIA driver lock**, so VTK's Python module and everything else that reaches OpenMPI's `libhwloc-plugins` cannot be installed there. The installability report does not show it, because its profiles install the lock. The rig allows the library while the base is built and takes the allowance away; on a person's machine it is a fault of the edition's preferences.
+
+### A newer build of a source is accepted while the long checks run
+- **Symptom:** the link gate and the installability report are hours into the cohort when a successor of one source is accepted, with a second package it depends on.
+- **Fix:** the running checks are left alone. The successor gets its own copy of the closure, a second pool and candidate tree that differ only in it, and a second pair of lists beside the first, sorted the same way (`LC_ALL=C sort`), so that a plain `diff` shows the swapped files and nothing else. Then only what the long checks would have said of those packages is run: the link gate on them with the siblings swapped too, their install requests in every profile, and the upgrade plan of the same machine, read beside the first plan line by line.
+- **Trap: the second plan differs by more than the swap.** Debian's index moved between the two plans and five AppStream packages came in. Read each line's origin before blaming the swap.
+- **What it cost:** five packages took 27 minutes in the gate and nine in the report, against almost six hours for the whole gate.
+
+### The image of the pre-round checks is set by one script only
+- **Symptom:** the first part passes the pre-round checks, and the step that adds a package later stops with `pre-round-checks: image ... is missing`.
+- **Cause:** the round's own start script exports `PRE_ROUND_IMAGE`; the add and resume scripts call the checks without it and get the default, an image that is gone.
+- **Fix:** export `PRE_ROUND_IMAGE` by hand before the add or resume script, name the image in the round's README, and keep it until the first part has run.

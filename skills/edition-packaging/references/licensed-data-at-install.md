@@ -188,7 +188,7 @@ The shared engine of `sparky-stereo-apt` (`install-downloads/models/`) does it f
    | no yes and no qualifying receipt | yes, if someone can answer |
    | a receipt of an earlier version, no record: it matches the profile it was installed from, and its files are there and right | no; the record is written now |
    | interactive `dpkg-reconfigure` | ask again, even for a matching pair |
-   | unattended `dpkg-reconfigure` | a matching pair counts. A recorded yes for the same terms goes on to the installation, which fetches missing or damaged files, and an entry that names other terms is told. A stored no for the same terms is left alone without a line if the model is whole and nothing was prepared. Everything else is refused with its reason (helper 20261231.1 or later) |
+   | unattended `dpkg-reconfigure` | a matching pair counts. A recorded yes for the same terms goes on to the installation, which fetches missing or damaged files, and an entry that names other terms is told. A stored no for the same terms is left alone without a line if the model is whole and nothing was prepared. A receipt of an earlier version that has no record counts as that earlier yes. Everything else is refused with its reason (helper 20261231.1 or later) |
 
 3. **A no at an update leaves the earlier model.**
    When the earlier files are there and right, the package ends configured, and the person reads in the front end they came from that the licence terms of the new version were not accepted, that the model stays as it is and how to be asked again (`dpkg-reconfigure PACKAGE`).
@@ -220,7 +220,7 @@ printf '%s %s/consent boolean true\n%s %s/consent-terms string %s\n' \
 A matching pair produces the same record as a yes at the keyboard, before any download.
 A yes without a matching digest that needs a fresh decision stays in debconf if nobody can answer. Apt says why it was unused and how to proceed.
 If the yes is still present, correct just the string. If the digest is there without a yes, supply the yes only after reviewing the terms.
-After setting both entries, use the command for the package's state as root. These two commands were copied from the installer output and run without a network.
+After setting both entries, use the command for the package's state as root. These three commands were copied from the installer output and run without a network.
 
 - Half-configured first installation. `dpkg --configure "$p"` recorded the answer before the transfer failed offline.
 - Configured update that kept the earlier model. `apt-get install --reinstall "$p"` recorded the answer and configured the package with the existing files.
@@ -245,6 +245,7 @@ To answer in person, use `dpkg --configure "$p"` for the incomplete install or `
   **Fix:** test for the helper's file and for its interpreter. With both there, delete by the record as before. Without them delete nothing, purge the package's own debconf answers when debconf is there, say where the files stay and how to remove them later, and end with 0.
   The sentence has to travel in the package, because the helper's catalogue is gone too: the build writes it into the script from that catalogue, in every language, with the helper's own rule for choosing one. Print it only where a receipt says that a model was installed.
   Name a way that works. Installing the package again and purging it deletes the files by the receipt, which stays on the disk.
+  A file that another model's receipt also names stays until that model is purged the same way, also when that other package is already gone (helper 20261231.1). Where models share files, follow the line of every model that shares them.
   **How found:** one command that purges everything at once. Purging a model with its helper installed never shows it. Test five more states: the helper removed first, Python missing, debconf missing, another language, and the named way followed to its end.
   In a container, keep the packages the helper takes along (the app center depends on it) in an archive apt can read, or the second installation fails for that reason alone.
 - **Symptom:** a file's checksum changes in an update, and apt says that the licence terms changed.

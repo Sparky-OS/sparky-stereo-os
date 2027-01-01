@@ -3,13 +3,13 @@ name: writing-front-pages
 description: >-
   Write the first text a stranger meets: README openings, profiles, calls for testers, list and page openings, About
   lines within 350 characters, a document's bold lead, README translations, a one-page quick start for a Windows
-  reader, a glossary entry, a new term checked against other projects' names before it is used: person first, show
-  before telling, short, no jargon up front, honest status, one next step, doors per reader, offer and never ask,
-  value with evidence, every stereo display, move never drop, keep every link and anchor that points in, the
-  cold-reader test. Load it when a newcomer cannot tell what the project is for, a long README must shrink without
-  losing a fact, a tester lost Windows to a BitLocker recovery prompt, a term needs its number or a name may already
-  be another project's, a status line confuses, a translated heading's anchor no longer resolves, a check says a
-  link was split, the front pages must name a planned capability, or an organisation page shows several products as
+  reader, a glossary entry, a new term checked against other projects' names: person first, show before telling,
+  short, no jargon first, honest status, one next step, doors per reader, offer and never ask, value with evidence,
+  every stereo display, move never drop, keep every link and anchor that points in, the cold-reader test. Load it when
+  a newcomer cannot tell what the project is for, a long README must shrink losing no fact, a tester lost Windows to a
+  BitLocker recovery prompt, a term needs its number or a name may already be another project's, a status line
+  confuses, a translated heading's anchor no longer resolves, a check says a link was split, a rewrite lost its
+  author's words, the front pages must name a planned capability, or an organisation page shows several products as
   cards.
 ---
 
@@ -111,6 +111,10 @@ When the English page has moved on and its translations have not: [Bringing a tr
 When one GitHub organisation page presents several products, some of them another maker's, give each a card: an SVG per product, language and theme, generated from one strings table with its words drawn as glyph outlines, shown through `<picture>` with `prefers-color-scheme` and with `<a>` alone on the line before it.
 The language files come from the same generator with the English anchors kept, the proofs go through GitHub's markdown API, and another maker's mark is used unmodified, on its own ground, linked to its home, with a courtesy list for its maker.
 The recipe, the checks and the traps: [An organisation's front page for several products](references/an-organisation-front-page-for-several-products.md).
+
+## Putting a rewritten page back on its author's words
+
+When a rewrite lost the author's voice, the paragraphs come back by script from the author's own documents, each copied line proved equal to its source, and the author reads a map first: [Putting a rewritten document back on its author's words](references/back-on-the-authors-words.md), with the separate checker, its planted faults and nine traps.
 
 ## Keep every link that points in
 

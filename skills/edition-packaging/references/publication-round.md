@@ -2177,6 +2177,7 @@ A round made only of stages accepted on different days: nineteen sources on Debi
 - **Symptom:** the same machine, the same candidate: apt's default solver plans 189 `Inst` and two `Remv` (`libclc-21`, `libclc-21-dev`), the classic one 179 `Inst`, no `Remv` and `mesa-opencl-icd` kept back.
 - **Cause:** the new Mesa moves from LLVM 21 to 22, and Debian's `libclc-22` cannot stand beside `libclc-21`. The default solver lets the old one go with its only user's upgrade; the classic one will not remove a package for it. On another set of installed packages the classic solver removed `mesa-opencl-icd` instead: its answer depends on the machine.
 - **How the plan is read:** the default, the classic (`-o APT::Solver=internal`) and the plain `upgrade`, each with its `Inst`, `Remv` and kept-back lines. Each `Remv` is measured on the machine before the upgrade: its files, who depends on it, which ELF file outside it needs its libraries, whether a person asked for it. A package one solver keeps back gets the command that carries it (`apt-get -o APT::Solver=internal full-upgrade mesa-opencl-icd`), simulated too.
+- **The classic solver's answer also depends on Debian's index of the hour:** the same machine and the same candidate kept `mesa-opencl-icd` back on the index of 14:09 and removed it, with `libclc-21`, on the index of 20:23, where no package of Mesa or LLVM had moved. Plan with the earlier lists in the same hour before a new `Remv` is laid on the packages that joined.
 - **"0 to remove" alone hides it:** the classic plan says 0 to remove, and it is the plan that leaves a package behind.
 - **How it was found:** the two plans of one machine side by side; the earlier record for the same package, from another machine, said "removed".
 
@@ -2195,6 +2196,49 @@ A round made only of stages accepted on different days: nineteen sources on Debi
 - **Fix:** the running checks are left alone. The successor gets its own copy of the closure, a second pool and candidate tree that differ only in it, and a second pair of lists beside the first, sorted the same way (`LC_ALL=C sort`), so that a plain `diff` shows the swapped files and nothing else. Then only what the long checks would have said of those packages is run: the link gate on them with the siblings swapped too, their install requests in every profile, and the upgrade plan of the same machine, read beside the first plan line by line.
 - **Trap: the second plan differs by more than the swap.** Debian's index moved between the two plans and five AppStream packages came in. Read each line's origin before blaming the swap.
 - **What it cost:** five packages took 27 minutes in the gate and nine in the report, against almost six hours for the whole gate.
+
+### A stage joins the prepared round after its long checks ran
+A browser with its compositor and its shared library, 35 packages of three sources, came in when the link gate (six hours) and the installability report (seven) had ended.
+
+- **Recipe, in this order:** the closures, the successions and the file comparison as for any stage; a third pool and candidate tree from the last pair's own take list plus the new closures; the generated list and the metapackages asked again; a third pair of lists; the gate and the install rows for what has to be judged now; the plans of one machine with the last pair and with the new one in the same hour; the real upgrade and one real start with the final lists. The long checks are not started again.
+- **Which verdicts are carried is decided by bytes and by links, not by judgement.** Each input of the official list falls in one of four groups: the same bytes an earlier gate read and no tie to the added set (carried: here 165 of 252); added now; tied to the added set; made again for it (the metapackages). A tie is an ELF `NEEDED` on a library the set provides, or a relation field that names one of its packages: read both from the packages themselves. Here one cohort package linked against the library (`qemu-system-gui`) and three named the compositor in `Breaks`; all four were judged again.
+- **Packages of the published tree that link against the set are no input of the gate.** Nobody judges them unless it is asked: compare the exported symbols of each library, old and new, and look for every symbol that left among the undefined ones of its users. Here one C++ function of the compositor's library changed its arguments, and its one outside user, a KWin plug-in, does not call it. Ask for the install rows of all those users too, on both trees.
+- **Metapackages change although the list does not.** The list of the edition's own builds holds names, so a set with no new name leaves it byte for byte the same. The metapackages hold floors: two of them named the published compositor and library. They are made again under the next version, never under the version already handed back.
+- **Keep every pair of lists.** The pair in use is a copy of the newest named folder; the older folders stay untouched, with the metapackages they name, so going back is a copy and a seal.
+
+#### Trap: a pool script with a default takes the old list
+- **Symptom:** the generated list, the metapackages and the comparison all came out equal with and without the added set, which was the hoped answer.
+- **Cause:** the script that makes the pool read the first pair's take list by default; the new pair's own list was never opened. Every later result was a comparison of the old pool with itself.
+- **Fix:** the take list follows the pair's folder, and the script is told a few packages with their versions it must find in the finished index, and stops without them. Plant one unknown name in a copy of the index too: the generator has to answer with another list.
+- **How it was found:** the new metapackages' floors still named the old compositor. A result that is equal because nothing was compared looks exactly like a good one.
+
+#### Trap: the rehearsed machine does not have the program
+- **Symptom:** the plan with the browser set is clean and has no `Inst` line for the browser.
+- **Cause:** the machine was built without recommended packages, and the browser, the image viewer and the players are recommended ones.
+- **Fix:** before any plan, install the published generation of every added package and of every program tied to the set (here 39 names, 470 packages with what they need), then plan without the round, with the last pair and with the new one. Look for the `Inst` line of each added package before reading the totals.
+- **How it was found:** the line-by-line difference of the two plans, read for the one name the work was about.
+
+#### The real upgrade is repeated with the final lists, and one program is really started
+- **Recipe:** the same completed machine; the browser started before the upgrade (the published generation, as the control) and after it; each time a virtual compositor as an ordinary user, the browser on a local page, the container off every network. The page itself answers a small server on the container's loopback after two animation frames, with its visibility, its size and one pixel it drew, and the compositor's own window list must hold the window with the page's title. A process that is alive proves neither.
+- **The exit code is read from apt, not from the chain.** The step that runs the upgrade also collects evidence and ends with 0; the chain has to look for apt's own code before it calls the run good.
+- **What this cannot show:** a graphics card, two eyes on a screen, the browser's sandbox with user namespaces, sound. Say so beside the result.
+
+#### Trap: Debian publishes while the added set is being judged
+- **Symptom:** the second plan of one machine has six more lines than the first, none of them the set's.
+- **Fix:** read the `Date` of testing's `InRelease` beside every plan, list what moved by name over the candidate tree, run the index checks on the new lists, make the archive view again at the snapshot whose `InRelease` has the live one's sum, and repeat the short gate and the install rows of the set on it. They are short because only the set and its ties are in them.
+- **How it was found:** `chrony` and ICU in the difference of two plans that should have been equal.
+
+#### Trap: the host's crash list stays empty for a container
+- **Symptom:** the crash list read after the start holds nothing, as hoped.
+- **Cause:** the rig's containers run with a core limit of 1, which makes the kernel drop the dump before any handler sees it. A process killed on purpose inside the container did not appear in the list either.
+- **Fix:** run the whole session under `strace -f --seccomp-bpf -qq -e trace=exit_group -e signal=SIGSEGV,SIGABRT,SIGBUS,SIGILL,SIGFPE,SIGTRAP`, end one process inside the same session with SIGSEGV, and demand exactly that one in the log. strace is unpacked beside the system, so no package of the machine changes. The browser's own crash records in its profile are read too.
+- **How it was found:** the planted crash. An empty list without one is not evidence.
+
+#### Trap: an upgrade ends with 100 on a download that has nothing to do with the round's packages
+- **Symptom:** every package stands at its new version, the second plans are empty, and apt ended with 100: two packages are left unconfigured.
+- **Cause:** `flightgear-data-installer` fetches 1.75 GiB from SourceForge while it is configured, and one connection timed out. It said so and kept the part it had.
+- **Fix:** `dpkg --configure -a` continued the download and ended with 0. Keep both facts, and run the whole upgrade once more for a clean exit code: a repaired 100 is not a 0.
+- **How it was found:** `dpkg --audit` names the two packages, and the log above them holds the installer's own sentence.
 
 ### The image of the pre-round checks is set by one script only
 - **Symptom:** the first part passes the pre-round checks, and the step that adds a package later stops with `pre-round-checks: image ... is missing`.

@@ -2181,6 +2181,20 @@ A round made only of stages accepted on different days: nineteen sources on Debi
 - **"0 to remove" alone hides it:** the classic plan says 0 to remove, and it is the plan that leaves a package behind.
 - **How it was found:** the two plans of one machine side by side; the earlier record for the same package, from another machine, said "removed".
 
+#### The update through the default front end is a row of its own
+Discover updates through PackageKit, and nothing in apt's own plans says which answer its back end gives.
+- **Recipe:** in the rehearsed machine, on the round's final lists: `dbus-daemon --system --fork`, then `/usr/libexec/packagekitd` in the background, then `pkgcli list-updates` and `pkgcli update` answered with "n".
+  The plan stands under "The following packages have to be installed", "have to be removed" and "have to be updated", and the run ends with "user declined simulation" and exit 5.
+- **What it showed here:** the back end gave the default solver's answer: `libclc-22` and `libclc-22-dev` installed, `libclc-21` and `libclc-21-dev` removed, `mesa-opencl-icd` updated.
+  The classic solver's plan, which leaves or removes `mesa-opencl-icd`, is then one a person reaches only by asking for that solver.
+- **Whose answer it is:** read the relations of the archive's own build of the same version beside ours (`apt-cache show`).
+  Debian's `mesa-opencl-icd` 26.3.3-1 has the same `Depends`, so the classic solver's answer comes from Debian's `libclc` packages and not from the rebuild.
+- **Trap: the client has another name.**
+  PackageKit 1.4 ships `pkgcli`; `pkcon` is gone.
+  A script that still calls `pkcon` ends every call with 127 and leaves empty result files, and a row that only looks for removal lines in them passes.
+  Print and read the exit of each call.
+- **How it was found:** the first run of the row printed three times `rc=127`.
+
 ### A repair is shown red on the published tree first, on the machine it is for
 - **A new system:** a bare container with the edition's sources and pins is asked for each program with both solvers on the published tree (exit 100, the missing library named), then on the candidate, then the program is really installed and started for its version.
 - **A joint removal:** the published packages are installed and purged together (apt's exit 100), then the same machine is upgraded to the candidate and purged (exit 0). Read the exit of the purge itself: packages that stop at their own question in a container (a licence nobody answers) already make the installation end with 100, and that is another fault than the one under test.
@@ -2244,3 +2258,4 @@ A browser with its compositor and its shared library, 35 packages of three sourc
 - **Symptom:** the first part passes the pre-round checks, and the step that adds a package later stops with `pre-round-checks: image ... is missing`.
 - **Cause:** the round's own start script exports `PRE_ROUND_IMAGE`; the add and resume scripts call the checks without it and get the default, an image that is gone.
 - **Fix:** export `PRE_ROUND_IMAGE` by hand before the add or resume script, name the image in the round's README, and keep it until the first part has run.
+- **How it was found:** each script that calls the checks was read for the variable; only the start script sets it.

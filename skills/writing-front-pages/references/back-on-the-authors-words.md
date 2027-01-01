@@ -87,3 +87,7 @@ Search HTML files as well as Markdown: one of the two pages that used the old an
   **Fix:** keep the text of the body only, and search it for `@` before you save it.
 - **Symptom:** the order says both "use the author's list" and "no claim without a source returns", and the list holds such claims.
   **Fix:** link the page that has the list, say so in the map, and let the author choose; it is not yours to settle.
+  Here the author chose the list itself, in the page: information kept apart from the page that discusses it is of no use to its reader.
+- **Symptom:** the author reads the map and says a copied sentence is wrong.
+  **Cause:** it was one of the newer lines of step 3, and the author's later public statements say it differently.
+  **Fix:** the author's latest own statement wins over every earlier wording; build the line from those words, show the author the changed lines, and publish them as a second small change.

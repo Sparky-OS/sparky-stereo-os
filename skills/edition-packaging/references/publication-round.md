@@ -2146,3 +2146,45 @@ A change to a rule of the gate gets that reading before it merges, and the rehea
 ### The archive view is made again when the round starts again
 Debian testing published a new index while the first part ran.
 The second start uses a view at the newer snapshot, and the difference between the two indexes is read by name first: which sources moved, which names left, and whether any of them is one the edition publishes or one the cohort was rebuilt against.
+
+## Lessons from the preparation after r1231a (1 January 2027)
+
+A round made only of stages accepted on different days: nineteen sources on Debian's new versions, a Mesa series, a program with its model packages and one helper package. None of them had met the others, and each had been built against another day's Debian index.
+
+### Each stage is qualified again, against live Debian and against the others
+- **Recipe, in this order:** the published tree's installability report and its index checks (`gone-names.py`, `versioned-unmet.py`, `debian-users-unmet.py`, `check-exact-pins.py`) before anything of the round is touched, so every later red has a known start; each stage copied by reading and checked as a source closure; one pool of all of them with the metapackages and the regenerated pins; the same checks on the candidate tree; the link gate on the one official input list; one upgrade that installs all of it in a single transaction.
+- **What the comparison must show:** the candidate's list is the published list without the rows the round repairs, and nothing new. Here nine relation groups nothing could meet became seven, and the two that went are the two repairs.
+- **A succession the changelog cannot show:** a source that follows Debian's new revision starts from Debian's changelog, so a check that looks for our last entry in it fails for a healthy successor. The proof is then another one: the version sorts above, the recipe folder at the recorded commit equals main's (the commits were merged squashed), and every patch that left has its fate in the stage's own review.
+- **How it was found:** the changelog method was green for six sources of twenty-three and red for seventeen that were all sound.
+
+### A library that changes its name keeps the old package while another archive needs it
+- **Symptom:** `libabsl20260817` enters, nothing of ours depends on `libabsl20260526` any more, and the list of names that leave looks ready.
+- **Cause:** a package of another archive the edition carries in its sources (SparkyLinux) still depends on the old library, and Debian no longer has it.
+- **Fix:** before a name is retired, every index a person's machine reads is asked who depends on it, not only the edition's own. Here the old library stays and no name leaves.
+- **How it was found:** a script that lists each published binary of a taken source with no successor, then every reader of it in all the indexes.
+
+### A helper package that one stage carries and the round builds again
+- **Symptom:** a stage holds its own build of `sparky-stereo-apt`, and the round needs one with the pins of the whole cohort. Two builds of one package, each with something the other lacks.
+- **Fix:** the round builds it from the committed tree at a version above the stage's, and the stage's build stays out of the pool. What proves that nothing was lost is the comparison with the stage's build, member by member, maintainer scripts included: here only the generated list, its sums and the version differ. Then the repair the stage was accepted for is run again with the round's own build.
+- **A committed list can lag the published tree:** the last rounds published names (a kernel build, a module) that the committed list did not hold yet. Regenerate it over the published tree plus the cohort, never by adding the cohort's names to the committed file.
+
+### A version number with a queue number in it loses to the next round
+- **Symptom:** round versions written `DATE.ROW` sort by the row's number on one day, and the next preparation of the same day starts under it.
+- **Fix:** `DATE.1`, then `.2`. Check it with `dpkg --compare-versions` against the published one and every staged one.
+
+### A package only one solver removes, or only one keeps back
+- **Symptom:** the same machine, the same candidate: apt's default solver plans 189 `Inst` and two `Remv` (`libclc-21`, `libclc-21-dev`), the classic one 179 `Inst`, no `Remv` and `mesa-opencl-icd` kept back.
+- **Cause:** the new Mesa moves from LLVM 21 to 22, and Debian's `libclc-22` cannot stand beside `libclc-21`. The default solver lets the old one go with its only user's upgrade; the classic one will not remove a package for it. On another set of installed packages the classic solver removed `mesa-opencl-icd` instead: its answer depends on the machine.
+- **How the plan is read:** the default, the classic (`-o APT::Solver=internal`) and the plain `upgrade`, each with its `Inst`, `Remv` and kept-back lines. Each `Remv` is measured on the machine before the upgrade: its files, who depends on it, which ELF file outside it needs its libraries, whether a person asked for it. A package one solver keeps back gets the command that carries it (`apt-get -o APT::Solver=internal full-upgrade mesa-opencl-icd`), simulated too.
+- **"0 to remove" alone hides it:** the classic plan says 0 to remove, and it is the plan that leaves a package behind.
+- **How it was found:** the two plans of one machine side by side; the earlier record for the same package, from another machine, said "removed".
+
+### A repair is shown red on the published tree first, on the machine it is for
+- **A new system:** a bare container with the edition's sources and pins is asked for each program with both solvers on the published tree (exit 100, the missing library named), then on the candidate, then the program is really installed and started for its version.
+- **A joint removal:** the published packages are installed and purged together (apt's exit 100), then the same machine is upgraded to the candidate and purged (exit 0). Read the exit of the purge itself: packages that stop at their own question in a container (a licence nobody answers) already make the installation end with 100, and that is another fault than the one under test.
+
+### The published machine for the rig is moved, not built again
+- **Recipe:** the last preparation's committed base, moved by a full upgrade to the last published round on the Debian snapshot of the day before it, then the packages of the cohort it does not hold, installed from the published tree. That is the road a person's machine took, and it takes half an hour instead of several.
+- **Trap: a program that no longer installs fresh has to be on the base.** KiCad and OpenSCAD need libraries Debian dropped weeks ago: a second, earlier snapshot source for those libraries, taken away before the base is committed.
+- **Trap: a snapshot's timestamp must be exact.** A rounded one is redirected for the indexes and answers 404 for some files; apt then exits 100 and ignores all the new indexes, and the next upgrade looks healthy against old ones. Take the timestamp from snapshot.debian.org's own list and read the update's exit before the upgrade.
+- **Trap: `libxnvctrl0` has no candidate on a machine without an NVIDIA driver lock**, so VTK's Python module and everything else that reaches OpenMPI's `libhwloc-plugins` cannot be installed there. The installability report does not show it, because its profiles install the lock. The rig allows the library while the base is built and takes the allowance away; on a person's machine it is a fault of the edition's preferences.

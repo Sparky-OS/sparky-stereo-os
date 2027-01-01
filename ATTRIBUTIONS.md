@@ -1678,6 +1678,10 @@ The sixteen source pictures, camera poses, seed geometry and the newly trained e
 Omar Cornut, Marcus Geelnard, Camilla Löwy, Duane Merrill, NVIDIA, Rich Geldreich, RAD Game Tools, Valve Software, Tenacious Software, Sean Barrett, Leon Merten Lohse, The Regents of the University of Michigan, Adobe and Google.
 Meta, IDEA Research, ZhengPeng, Zhao Xiaoming, Johan Edstedt, Computer Vision and Geometry Lab, Wei Yin, Mu Hu, Microsoft, HUAWEI Bayer Lab, Qwen, Richard Zhang, Phillip Isola, Alexei A. Efros, Eli Shechtman, Oliver Wang and Soumith Chintala.
 
+The scanning guide the package carries: the method is **Andrey Lebrov**'s, adapted in our own words, his video linked in every page's Credits; the program's own steps were checked against the three-part Spirula Studio tutorial by **Olli Huttunen**, also linked there (names read from the videos' own pages).
+The Markdown is turned into pages at build time with **markdown-it-py** (MIT) by **Chris Sewell** and the ExecutableBookProject, a port of **markdown-it** by **Vitaly Puzrin** and **Alex Kocharin**, packaged for Debian by **Emmanuel Arias**; its `_punycode.py` is by **Mathias Bynens** (2014) and **Taneli Hukkinen** (2021) (names from Debian's copyright file of python3-markdown-it 4.2.0-4).
+The guide's ten drawings, their captions and alternative texts in ten languages, the captions of its captured screens and ten clarity changes of its wording are by **Gemini** (gemini-4-neon-xhigh, through Antigravity); the pages, their check and the program's entry were built by **Claude** (claude-sonnet-5-5, then claude-opus-5-6).
+
 ## Console emulators and their stereo modes (ORDER 39)
 
 | Project | Licence | What we used | Authors and maintainers |

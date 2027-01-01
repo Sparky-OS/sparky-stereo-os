@@ -166,6 +166,144 @@ Check frontend startup before apt, fail visibly if it disappears, and keep refus
   **Fix:** a test-only registration job supplies those values for an already copied disposable target; use the installed font shellprocess config byte for byte, start at the exec phase, and assert that the following marker job runs. Never supply an EULA answer. The isolated -c application directory also needs the installed qml and branding directories.
   **Found by:** the real Calamares log, upstream CommandList.cpp / locale/Global.cpp, and a successful actual font-job run ending with target Arial and completion: succeeded.
 
+## A consent that outlives the update
+
+A licence accepted once is not asked again while it is the same licence for the same files.
+Debian Policy 4.7.4.1, section 3.9.1, reads: "they should ensure that the user will only ever be asked each question once", and "an upgrade should not ask the same questions again, unless the user has used `dpkg --purge` to remove the package's configuration."
+The shared engine of `sparky-stereo-apt` (`install-downloads/models/`) does it for every model profile from 20261229.1 on:
+
+1. **Record what was consented to, not that a version was.**
+   Compute one SHA-256 over the note in every supplied language, each licence's name, URL and text hash, and each model file's name, URL, byte count and SHA-256.
+   Sort the licence and file lists and the note's language keys. Changing the session language, package version, title or order of parts leaves the digest unchanged.
+   A digest from the earlier unpublished helper no longer matches.
+   It is written when the person says yes, before the first byte is fetched, so an interrupted download does not ask again.
+2. **Ask only when something differs.**
+
+   | At configure | Asked |
+   | --- | --- |
+   | debconf holds a yes and its acceptance record matches the profile, with no later refusal | no |
+   | a fresh answer is needed and a prepared yes names the current digest (helper 20261230.2 or later) | no, apt prints the digest used |
+   | the note, licence or a file changed and no prepared yes names the new terms | yes, if someone can answer |
+   | a yes alone, with no matching acceptance or earlier receipt | once if someone can answer, otherwise refuse and explain |
+   | no yes and no qualifying receipt | yes, if someone can answer |
+   | a receipt of an earlier version, no record: it matches the profile it was installed from, and its files are there and right | no; the record is written now |
+   | interactive `dpkg-reconfigure` | ask again, even for a matching pair |
+   | unattended `dpkg-reconfigure` | a matching pair counts. A recorded yes for the same terms goes on to the installation, which fetches missing or damaged files, and an entry that names other terms is told. A stored no for the same terms is left alone without a line if the model is whole and nothing was prepared. A receipt of an earlier version that has no record counts as that earlier yes. Everything else is refused with its reason (helper 20261231.1 or later) |
+
+3. **A no at an update leaves the earlier model.**
+   When the earlier files are there and right, the package ends configured, and the person reads in the front end they came from that the licence terms of the new version were not accepted, that the model stays as it is and how to be asked again (`dpkg-reconfigure PACKAGE`).
+   A refusal prevents a stored yes alone from counting. A new yes naming the current terms replaces that refusal.
+   A first install that is declined still ends with an error, because there is nothing to keep.
+4. **Announce what is missing, not what the profile holds.**
+   Nothing to fetch is said as such, and no metered warning stands over a transfer that will not happen.
+5. **Prove it without a licence.**
+   The accept branch runs in unit tests with a stand-in for the helper, and once on a real package without a network (below).
+   The update itself runs in a container without a network that already holds the files, once with nobody to answer, once at a terminal and once through the app center's installer, with `dpkg -l`, the files' sums and apt's exit status before and after; a profile with one line of its licence changed is the row that must ask.
+
+### Preparing an unattended installation
+
+Use `sparky-install-models` from the new helper with the application package that supplies the model profiles.
+For example, unpack the incoming Spirula Studio deb with `dpkg-deb -x "$deb" "$dir"`.
+Set `p` to the full model package name and `data=$dir/usr/share/sparky-install-models`.
+Read `sparky-install-models terms "$p" --data-dir "$data"` and the file list in `$data/profiles/$p.json`.
+Run `sparky-install-models digest "$p" --data-dir "$data"`. Omit the data option if that application version is installed.
+
+Only if you accept, keep that exact digest as `accepted`. Deriving it again from each incoming package would silently accept future changes.
+Before installing the model, prepare these two debconf entries as root on the target.
+
+```sh
+printf '%s %s/consent boolean true\n%s %s/consent-terms string %s\n' \
+    "$p" "$p" "$p" "$p" "${accepted:?enter the reviewed digest}" | debconf-set-selections
+```
+
+`debconf-set-selections` registers the string even before the model's first configure.
+A matching pair produces the same record as a yes at the keyboard, before any download.
+A yes without a matching digest that needs a fresh decision stays in debconf if nobody can answer. Apt says why it was unused and how to proceed.
+If the yes is still present, correct just the string. If the digest is there without a yes, supply the yes only after reviewing the terms.
+After setting both entries, use the command for the package's state as root. These three commands were copied from the installer output and run without a network.
+
+- Half-configured first installation. `dpkg --configure "$p"` recorded the answer before the transfer failed offline.
+- Configured update that kept the earlier model. `apt-get install --reinstall "$p"` recorded the answer and configured the package with the existing files.
+- Refused reconfiguration. `dpkg-reconfigure "$p"` with `DEBIAN_FRONTEND=noninteractive` recorded the answer. The package is still configured there, so `dpkg --configure` has nothing to do.
+
+The reinstall command on the incomplete first installation failed with apt's “No file name” error.
+To answer in person, use `dpkg --configure "$p"` for the incomplete install or `dpkg-reconfigure "$p"` for an installed package.
+
+### Traps when keeping an answer
+
+- **Symptom:** after a licence change, apt tells someone who never prepared an answer that their prepared yes was ignored.
+  **Cause:** a yes in debconf can come from a person at installation or reconfiguration, from the helper recognising a receipt, or from `debconf-set-selections` before or after the first installation. Only the last route supplies a terms entry.
+  **Fix:** check the record or receipt and the terms entry separately. When the terms changed and only an earlier yes remains, say that the terms or the files differ from what was accepted and nobody could be asked. Give both ways forward on a skipped question, including when no answer was prepared.
+  **How found:** reading the skipped-question branch, then updating an installed model with changed terms, a yes and no terms entry. The unattended update kept the model but gave the wrong reason.
+- **Symptom:** an unattended reconfiguration ignores a matching answer.
+  **Cause:** the script skipped reading the digest on every reconfiguration.
+  **Fix:** let `db_input` decide. When it accepts the question, ask the person. When it returns 30, a matching pair counts.
+  **How found:** after the refused update, set the two entries and run `DEBIAN_FRONTEND=noninteractive dpkg-reconfigure "$p"`. Check the printed digest and that the new record no longer carries a refusal.
+
+- **Symptom:** `apt-get purge` of the program, its data packages and their shared helper in one command ends with 100. The packages stay in the config-files state, and each postrm says that the helper's script does not exist.
+  **Cause:** apt removes every package of a command before it purges the first one. When the postrm runs with `purge`, the helper it calls is already gone. A dependency does not hold it: Debian Policy 4.7.4.1 says of relationships that "The postrm script must gracefully skip actions that require a dependency if that dependency isn't available."
+  **Fix:** test for the helper's file and for its interpreter. With both there, delete by the record as before. Without them delete nothing, purge the package's own debconf answers when debconf is there, say where the files stay and how to remove them later, and end with 0.
+  The sentence has to travel in the package, because the helper's catalogue is gone too: the build writes it into the script from that catalogue, in every language, with the helper's own rule for choosing one. Print it only where a receipt says that a model was installed.
+  Name a way that works. Installing the package again and purging it deletes the files by the receipt, which stays on the disk.
+  A file that another model's receipt also names stays until that model is purged the same way, also when that other package is already gone (helper 20261231.1). Where models share files, follow the line of every model that shares them.
+  **How found:** one command that purges everything at once. Purging a model with its helper installed never shows it. Test five more states: the helper removed first, Python missing, debconf missing, another language, and the named way followed to its end.
+  In a container, keep the packages the helper takes along (the app center depends on it) in an archive apt can read, or the second installation fails for that reason alone.
+- **Symptom:** a file's checksum changes in an update, and apt says that the licence terms changed.
+  **Cause:** the stored acceptance was widened from the licence text to everything a yes covers: every language of the note, the addresses and the files. The sentence about "what changed" still named the first thing alone.
+  **Fix:** when a digest gains a part, read every sentence that describes a mismatch. Here one digest covers terms and files, so the sentence says that "the licence terms or the files of the new version differ from what was accepted".
+  **How found:** a second reader compared what the digest covers with the sentences. Two rows then settled it: a file's sum changed alone, and one language of a note changed alone, each with nobody to answer and each read for its lines.
+
+- **Symptom:** an unattended update leaves every model package half configured (`iF` in `dpkg -l`), apt ends with 100, and the models are on the disk, whole.
+  **Cause:** the maintainer script reset the answer and debconf's `seen` flag at every configure; with nobody to answer, the default No came back, and a No ended the script with an error.
+  **Fix:** the record and the table above; `db_fset ... seen false` only where the table says "asked".
+  **How found:** the packages of one version updated to the next in a container that held the models, with `DEBIAN_FRONTEND=noninteractive`; every earlier row had installed them once, from nothing.
+- **Symptom:** the maintainer script is corrected, and the person who updates one model in the app center is still asked.
+  **Cause:** the rule lives in the shared package, and the model package asks only for an old version of it (`Depends: sparky-stereo-apt (>= ...)`), so apt upgrades the model and leaves the old script in place.
+  A whole-system update brings both and hides this.
+  **Fix:** a corrected helper reaches a person only when its users ask for that version. Every profile package of Spirula Studio from +stereo3d14 on, and the program itself from +stereo3d15 on, depends on the version of `sparky-stereo-apt` that has the rule as it is then, and the two go into the same publication round; name the version that is published, not the one of a proof build.
+  **How found:** the same update through the app center's installer, once with the new shared package already there (no window) and once without (the licence window stood until the row closed it).
+- **Symptom:** the KDE window asks "Do you accept?" above an empty box, or with a licence that stops in the middle of a line, and Accept can be pressed; now and then the window ends instead of opening. The same package shows the whole licence the next time.
+  **Cause:** the licence was longer than 8192 bytes. debconf sends a note's text to its KDE front end as one line, and Perl writes a line longer than its 8192-byte buffer in two or more pieces; the front end (`DebconfFrontend::process()` in libdebconf-kde) reads one line each time data arrives and takes a piece for a line. Which piece it meets is a race, so one good run proves nothing.
+  **Fix:** no note is longer than 7900 bytes. The licence is cut between lines into as many notes as it needs (`licence`, `licence-2`, ..., titled 1/2, 2/2), and all of them are asked with the question in one `db_go`; a test of the recipe (`tests/test-profile-templates.py`, run by hand: no build step runs it) joins the parts and compares every line, in every language, with the licence file.
+  With several notes the window scrolls, and the question can stand below the visible part while the buttons are always there: the licence's beginning is in front of the person, the question may need a scroll.
+  **How found:** a check that takes from the licence file words standing in no other text of the window, waits until the window is drawn and requires those words, and that also compares every licence line with what the front end was given. An older check looked for "accept" and the licence's short name, which stand in the question and the file's name, and passed over an empty box.
+  The cause was settled by notes of 200, 7000, 8900, 12800 and 33000 bytes shown six times each through debconf: whole six times at 200 and at 7000, three times at 8900, four at 12800, three at 33000. Sizes between 7000 and 8900 were not run. Handed to the front end in one write, every length was whole; the terminal front ends showed 200 and 12800 bytes whole every time.
+- **Symptom:** a model package whose first licence note is missing from its templates still asks "Do you accept?", with nothing to read above it.
+  **Cause:** the script asked notes in a loop that ended at the first one it did not find, and the question came after the loop whatever it had shown.
+  **Fix:** for a licence in several parts, the first title gives the count, for example "(1/3)". Check every part in the package's installed templates before asking. A missing part stops the installation and the message names it.
+  The count comes from the note and not from a new key of the profile: an earlier installation's receipt is compared with the whole profile, and nobody who accepted should be asked again because of a guard.
+  **How found:** the note taken out of a copy of a real package. The unit tests had only whole templates.
+- **Symptom:** a licence got shorter, and its window ends with the last pages of the older, longer text.
+  **Cause:** debconf keeps a package's old templates (`licence-3`) until a purge, and a loop "while the next part exists" finds them.
+  **Fix:** queue only the parts in the installed package, in number order.
+  **How found:** an older version with two more parts installed first and declined, then the real one, with the real debconf; a stand-in for debconf that forgets old templates never shows it.
+- **Symptom:** a yes is used with nothing on the machine that says what it was given to.
+  **Cause:** debconf's answer was taken as consent where our record was missing.
+  **Fix:** ask once when a person is there and the yes has no matching terms or record. Purging only the program leaves the yes and its record.
+  **How found:** a row with `debconf-set-selections` before the first installation.
+- **Symptom:** every test with a person passes, yet an administrator can no longer prepare a first installation.
+  **Cause:** resetting an unrecorded yes to false before asking also erased it when debconf skipped the question.
+  **Fix:** accept the pair above. Reset the default only for a question the front end takes. On a skipped question keep the prepared yes, explain the missing or different digest and refuse without fetching.
+  **How found:** tracing the no-record branch, then installing with no terminal. Test both entries together and a yes alone followed by just the digest.
+- **Symptom:** the window shows an old second page even though the new first page says "(1/2)".
+  **Cause:** the part count stayed the same. Looking up part two in debconf found the previous package's note.
+  **Fix:** read `/var/lib/dpkg/info/PACKAGE.templates` as installed by dpkg. Validate the sequence and count there before queuing anything. Read the file as debconf does, by the rules of `load` in `/usr/share/perl5/Debconf/Template.pm`. Two blank lines between stanzas are accepted, while three, or two at the end of the file, make debconf refuse the whole file. Field names have any case, the space after the colon is optional and `Template` need not come first. Reject duplicate notes and carriage returns before loading debconf. A lone first note needs no count. Several parts require a positive count on the first title that matches the parts present.
+  **How found:** install and decline a two-part licence, then remove only part two from a copy of the incoming package. The failure must name `licence-2` before any question. Also test a missing count, zero, letters and a count smaller than the list.
+- **Accept, proved on a real package with nothing fetched.**
+  A container without a network; the app center's entry, Install, the licence window, Accept.
+  Wanted afterwards: debconf holds the yes, `/var/lib/sparky-install-models/consents/PACKAGE.json` exists, no receipt, no file under the model root, `dpkg-query` does not say `ii`, and the entry's page carries the installer's own sentence with the network's error.
+  Then the same entry again: the installer runs and ends without a window, because the yes is on record.
+  Only for a model whose licence the machine's owner has accepted; every other package is declined.
+  Two traps of the rig: the page shows Reinstall where Install stood, because the package is known to dpkg although it is not configured; and the installer ends its window with SIGTERM, so a wrapper that keeps the window's log has to pass the signal on and write the exit status afterwards, or the row waits for an end that is never written.
+- **Symptom:** after a refusal at a terminal the same sentence stands twice in apt's output.
+  **Cause:** the script showed it as a debconf note and printed it to standard error as well, for the case in which no note can be shown.
+  **Fix:** print it only when the note was not shown (`db_input` or `db_go` answers with an error, as with a noninteractive front end).
+  **How found:** the sentence counted in the terminal's log of a declined update.
+- **Symptom:** a container kept because it holds the downloaded files is a wrong place to start the update from.
+  **Cause:** its packages are the ones the failed update left half configured, with debconf's answers reset, so a row would start from the fault it is meant to show.
+  **Fix:** read `dpkg -l` and `debconf-show PACKAGE` first, give back what the first, accepted installation had left (state `installed`, the answer yes and seen) and say so beside the row; the files are not touched.
+  **How found:** `dpkg -l` before the first row.
+
 ## Scene data and processing profiles
 
 - **Symptom.** Searching for `spirula` returns dozens of packages named `spirula-studio-model-*`.

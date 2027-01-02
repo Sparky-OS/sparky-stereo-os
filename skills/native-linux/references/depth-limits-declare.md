@@ -33,6 +33,7 @@ The full table of returns is in the library's API.md ("The person's depth limits
 - **The numbers.** `sunk` and `popped` are magnitudes in pixels of a view 1920 wide (24.8 fixed point on the wire), the same as the protocol's `depth_limits` and the X11 property; they are tailored to the screen, never to the element: on the screen a limit is `limit * output width / 1920` pixels, whatever the size of the window, the 3D area, the picture, the thumbnail or the icon, and whatever the render resolution. There is one separation setting, in one place (the desktop's 3D Depth settings). A program never rescales the limits by its own width; an earlier version of this line said to, and that made small views nearly flat. Defaults 10 and 4 at the person's default settings, times the display's factor.
 - **Never zeros.** `-ENOTSUP` is "the compositor does not offer them" (protocol under 5, support under 10, or the loaded library older than 1.10.0); `-ENODATA` is "offered, not delivered yet". The structure is untouched in both. A program then shows 2D, or says it has no limits (as Amoebius's `StereoOutput.Status` does), and never invents numbers.
 - **One object per surface.** `get_limits` and `watch_limits` follow the surface's depth with the same `kde_stereo_depth_v1` that `stereo_depth_wayland_watch()` makes; the first call creates it, so `get` answers `-ENODATA` until the event is dispatched. The listener is not called for limits already received: read them with `get` right after watching.
+- **The kind of display, since version 8** (`display_kind`, the first event of the group that `depth_limits` ends): framed 0, anaglyph 1, headset 2, or `unknown`. A program reads it for one thing, how far apart the two cameras of a real 3D scene stand, and hands it to `stereo_policy_scene_eye_distance()` ([the recipe](../../stereo-two-cameras/references/browser-immersive-session-on-a-3d-screen.md#the-eyes-distance-by-the-kind-of-display-the-recipe-for-any-two-camera-program)); the limits are already built on it. From Stereo KWin 6.7.4-3+stereo3d4, the first published version that says it, it is what the screen is (3D glasses and split-eye panels are worn, everything else is framed), never the 3D format it is driven in. A client that binds version 7 or older gets the limits and no kind.
 - **Live.** A change of the person's limits reaches the listener (Wayland) or the property event (X11) about 0.3 s after `qdbus6 org.kde.KWin /KWin reconfigure`; the same happens when the output's mode or kind changes or the window moves to another output.
 - **A queue of your own.** `stereo_declare_wayland_init(display, queue)` puts every object the library makes on that queue, the `wl_output` objects it binds for their widths included. Call `stereo_declare_wayland_finish()` before `wl_event_queue_destroy(queue)`, and use a library that destroys its outputs there: 1.11.1 or 1.12.1 and later. 1.11.0 and 1.12.0 abort such a program at its next output event (the trap below).
 
@@ -71,6 +72,35 @@ The library stores the width on the independent depth follower for that surface.
 Check standard APIs before adding an event. Wayland main's `wl_surface.enter` reports intersections, possibly several; `preferred_buffer_scale` reports an integer scale, not a pixel width. Both use the toolkit's surface listener, and `wl_proxy_add_listener` refuses a second implementation. Fractional-scale-v1 supplies a scale numerator and permits one object per surface; the toolkit may already own it. Experimental fractional-scale-v2 changes coordinate spaces, without associating this selected output width with depth limits. Wayland issue 576's preferred_outputs was still an open proposal when checked on 2026-11-19. Read KWin master, Wayland main, the protocols main, their merge requests and issues again before relying on that status.
 
 All three shipped XML copies must agree. Append the new since=6 event after older requests in the XML so the scanner's monotonic-since check passes; event and request opcodes are separate, so moving the since=5 event after requests preserves its event opcode 1 and gives output_width opcode 2. The protocols package's own contract test must check version 6 rather than freezing the former version 3.
+
+### Version 9: the group names its output
+
+A client that also needs a fact the group does not carry (the screen's millimetres, its scale, its name) has to know which output the group is about, and before version 9 nothing says it: `wl_surface.enter` names every output the window touches, and the group follows the output KWin selected.
+No rule on the client's side is right: "the output entered last" fails while a window lies across two, "the output not told about yet" fails when the limits of one output change meanwhile or with three screens, "the output of that width" fails with two screens of one width.
+So Stereo KWin says it: `selected_output(object wl_output)`, `since="9"`, first in every group.
+
+The recipe for one event in a new version, and the old wire unchanged:
+
+1. Add the event after the last request and event of the interface in the XML with its `since`, and raise the version of the manager's interface and the object's together: an object made by a manager's request takes the manager's bound version, so a client chooses by the version it binds the manager at.
+2. Guard the send by the version of the receiving resource, never by the compositor's own (`resource->version() >= KDE_STEREO_DEPTH_V1_SELECTED_OUTPUT_SINCE_VERSION`).
+3. An event that names a `wl_output` is sent once for each `wl_output` object the client has bound for that output, as `wl_surface.enter` is: a program can hold several (the toolkit's, its own), and it can only match its own object. With none bound yet nothing is sent, and the group is sent again when the client binds that output later (`OutputInterface::bound`).
+4. Say the group again when the selected output changes, also when every number in it is equal.
+5. Client side: bind `min(version offered, 9)`, keep the older way for a compositor that offers less, and treat a group with an unknown output as "not told", not as the last one.
+6. Prove the old wire: run one client that binds each old version (`min` lowered by an argument) through every act (limits, mode, laid across, moved, three outputs, two outputs of one width) on the compositor before and after the change, write every depth event with its raw bytes, and compare the files; then the published program under `WAYLAND_DEBUG=client` on both. Object ids are made equal first (`wl_output#N` numbers differ between runs), nothing else.
+
+Traps:
+
+- A test that asks for "the last event" passes when the group is sent twice, so count the groups; and an autotest for the event is run red on a sender that names nothing.
+- **The group sent again for an output bound late does not name the object just bound.**
+  Symptom: a client binds a second `wl_output` for the same output; the group comes again and names the first object only, and a client whose only object was bound late is never told.
+  Cause: the signal comes from inside the bind, before the wrapper adds the new resource to the list `OutputInterface::clientResources()` reads.
+  Fix: take the resource from the signal's own argument (`bound(client, resource)`) and send the event for it too when the list does not hold it.
+  How it was found: the autotest binds a second object and compares the order of the events, "ookewl" expected and "okewl" received.
+- **The package builds, and its new autotest does not even compile.**
+  Symptom: a green package build; `invalid application of 'sizeof' to incomplete type 'KWayland::Client::Output'` when the test target is built days later (a missing `#include <KWayland/Client/output.h>`).
+  Cause: Debian's build of KWin compiles no autotests, so nothing reads that code.
+  Fix: before the package is staged, configure a copy of its built source with `-DBUILD_TESTING=ON`, build the one test target, run it, and run it again on a sender without the change.
+  The same run is the check of a patch carried to a new version of KWin: a hunk lost in the autotests changes no package either, and only the failing rows show it.
 
 ### Two-output wire rig
 
@@ -169,3 +199,10 @@ Library 1.12.0 aborted Dolphin at every start (ORDER 767); 1.12.1 carries the ou
 
 - **Symptom:** Lean Code refuses resumed output filenames as already existing. **Cause:** an earlier incomplete run left unpublished binary archives in its output directory. **Fix:** preserve those exact lane-owned files with a hash manifest in a separate scratch directory, then rerun packaging with the overwrite guard unchanged. **How found:** the resumed +60 build refused the 13 incomplete files; preserving them allowed all 13 packages to finish the archive gate and completed build record.
 - **Symptom:** a fixed-size scene remains at the old screen's separation after a move although the wire has the new width. **Cause:** the application treats equal raw limit numbers as an unchanged render state and discards its callback. **Correction:** track the existing limits notification generation, invalidate the rendered pair through its existing epoch and reread the library's conversion, including when raw values compare equal. **How found:** measured both-eye arrays with an unchanged 640×600 frame on each output; resizing had hidden the cache fault in earlier max/half rows.
+
+### What a program may say while it waits, by the version it bound
+
+"The desktop has not said it yet" is true only while an answer can still come.
+At version 9 the kind comes with the output's name, so a wait can end; at version 8 a group that fits two outputs never says which, and at 7 no kind is ever sent.
+Keep the bound version beside the state and choose the sentence from both: "not yet" for a version that sends the event, "does not say" for one that cannot.
+The rows that show it, and the trap as it was met, are in [the browser's immersive session](../../stereo-two-cameras/references/browser-immersive-session-on-a-3d-screen.md#traps-each-with-symptom-cause-fix-and-how-it-was-found).

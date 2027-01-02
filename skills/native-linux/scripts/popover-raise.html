@@ -1,0 +1,29 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>A popover raised in one task</title>
+<!-- Two popovers over each other. Six seconds after the load the first is closed and shown again in one task, which puts it on top of the
+     top layer (HTML, "show popover", "add an element to the top layer"): its green must then cover the red. Take a picture before six
+     seconds and one after, both from the compositor: a WebDriver screenshot paints the page anew and hides a missing paint.
+     ?paint=1 makes the page paint something else half a second later, which brings the right picture on a browser with the fault. -->
+<style>
+  body { margin: 0; background: #fff; }
+  [popover] { position: fixed; inset: auto; border: 0; padding: 0; margin: 0; width: 400px; height: 400px; }
+  #first { left: 100px; top: 100px; background: #00c000; }
+  #second { left: 300px; top: 300px; background: #c00000; }
+  #other { width: 40px; height: 40px; background: #0000c0; }
+</style>
+<div id="other"></div>
+<div id="first" popover="manual"></div>
+<div id="second" popover="manual"></div>
+<script>
+  first.showPopover();
+  second.showPopover();
+  setTimeout(() => {
+    first.hidePopover();
+    first.showPopover();
+    document.documentElement.dataset.raised = document.elementFromPoint(400, 400).id;
+    if (new URLSearchParams(location.search).get("paint")) {
+      setTimeout(() => { other.style.background = "#00c0c0"; }, 500);
+    }
+  }, 6000);
+</script>

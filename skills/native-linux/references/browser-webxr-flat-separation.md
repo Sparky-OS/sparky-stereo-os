@@ -5,7 +5,7 @@ The person's depth limits are one setting, for the screen, in pixels of a view a
 A window's, canvas's or buffer's width is only a unit conversion: limit x output width / 1920 x buffer width / shown width.
 
 For the later inline test use `?mode=inline&near=0.4`, then repeat with `&nodepth=1`.
-[The inline session](../../stereo-two-cameras/references/browser-immersive-session-on-a-3d-screen.md#inline-stereo) covers the fit, both hidden geometry overrides and the CSS use counter generator.
+[The inline session](../../stereo-two-cameras/references/browser-immersive-session-on-a-3d-screen.md#inline-stereo) covers the fit, both hidden geometry overrides and the CSS use counter generator; since +stereo3d26 the eye cameras of an immersive or inline-stereo session are placed there by [the screen's distance and the human eyes](../../stereo-two-cameras/references/browser-immersive-session-on-a-3d-screen.md#the-placement-the-human-eyes-and-the-screens-distance), not by the person's limits.
 
 ## What the code did (Waterfox 6.7.5, browser +stereo3d15)
 

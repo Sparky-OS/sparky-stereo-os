@@ -8,7 +8,10 @@ description: >-
   state restoration, eye-private effects, infinity, 2D items over the scene, and the closed-form prediction a capture is
   measured against. Load it when a globe, plot, molecule, CAD model or game scene shows vertical disparity, the wrong
   sign, a flat second eye, a swapped eye, a separation of zero although the depth limits arrived (Marble's Qt Quick
-  globe in a Plasma widget), or when the disparity must be predicted and measured or fitted to the person's limits.
+  globe in a Plasma widget), or when the disparity must be predicted and measured or fitted to the person's limits,
+  or a WebXR inline-stereo page will not start (no device supporting the required XRSession configuration, a user gesture
+  is required), shows a narrow view or ignores the mouse, keys and gamepad, its interface without depth sinks past the
+  limit, or a cross-origin frame without the xr-spatial-tracking policy still gets local.
 ---
 
 # One world, two cameras
@@ -33,7 +36,7 @@ Use [the toolkit/depth guidance](../stereo-window-3d-area/references/qt-kde-dept
 Wrappers that inject stereo into programs follow the same rule and move the camera at the API.
 
 - **Parallel axes, never toe-in.** Turning the two cameras inward makes keystone distortion and vertical disparity, which the eyes cannot fuse. The cameras stay parallel and the projection is shifted (off-axis) instead.
-- **Choose the zero-parallax plane.** Points on it sit at screen depth in both eyes; nearer points come out of the screen (crossed disparity), farther ones go in. Put it where the scene's centre of interest is.
+- **Choose the zero-parallax plane.** Points on it sit at screen depth in both eyes; nearer points come out of the screen (crossed disparity), farther ones go in. Put it where the scene's centre of interest is. The browser's immersive sessions on a flat 3D screen place it otherwise, because a web page names no centre of interest: at the distance the screen is watched from, brought forward to twice the nearest thing when that is nearer than half of it ([where each number comes from](references/browser-immersive-session-on-a-3d-screen.md#where-each-number-comes-from)).
 - **Vertical disparity is zero.** Any vertical difference between the eyes is a bug.
 - **Things at infinity** (stars, sky, a far horizon) take the parallax of infinity, not the scene's.
 - **2D items over the scene** (a compass, labels, a legend, the cursor) are drawn once and are identical in both eyes. Picking (what the mouse points at) uses one eye, the left.
@@ -49,6 +52,7 @@ Wrappers that inject stereo into programs follow the same rule and move the came
 | **VTK programs** | VTK's own projection shear for stereo, set by the program itself when its render passes never set the camera's stereo flag | F3D (in the edition) |
 
 In the edition, derive the cameras from the person's limits delivered by Stereo KWin through `libstereo-declare`, and expose no separation setting, including through generic option editors, command lines or saved configurations.
+The browser's immersive sessions differ: the eye cameras are a fixed distance apart, by the kind of display, so neither the scene nor the person's desktop limits set them. A program with two cameras of its own asks for that number and keeps none: the compositor says the kind of display (`kde_stereo_depth_v1` version 8; from Stereo KWin 6.7.4-3+stereo3d4 it is what the screen is, worn or looked at, never the 3D format it is driven in) and libstereo-policy 1.27 turns it into millimetres ([the recipe](references/browser-immersive-session-on-a-3d-screen.md#the-eyes-distance-by-the-kind-of-display-the-recipe-for-any-two-camera-program)).
 When the limits are not offered or not delivered, draw identical eyes and tell the person why.
 An upstream offer is a separate branch and follows that project's interface rules.
 Marble's earlier 0.5 to 10 degree controls are historical evidence, superseded for the edition by Daniel's 2026-11-10 rule.
@@ -102,7 +106,8 @@ Eight engines (three.js, A-Frame, Babylon.js, PlayCanvas, react-three-fiber, mod
 
 A finished page you did not write (a three.js screensaver with a cube-map sky and bloom): freeze it with its own frame cap, read its camera, predict through the hack and the post pass, find a sky that stands in front of the screen with a dense disparity map, and the 23 line fix on the page: [references/web3d-engines-in-the-browser.md](references/web3d-engines-in-the-browser.md), section on a finished page.
 
-An immersive WebXR session shown on a flat 3D screen: the browser makes its two views, so they are fitted each frame to the person's limits from every pixel of the frame's depth with the screen plane free (the depth decoded with the projection the views carry, the limits the window's from the compositor), a page without depth shown flat and said, a headset's own eyes untouched (Gecko's puppet device as the control), the rig rows and the traps: [references/browser-immersive-session-on-a-3d-screen.md](references/browser-immersive-session-on-a-3d-screen.md).
+An immersive WebXR session shown on a flat 3D screen: the browser makes its two views, the two eyes a fixed distance apart by the kind of display, with the screen plane at the screen's viewing distance, brought forward to twice the nearest pixel of the frame's depth when that is nearer and eased ([where each number comes from](references/browser-immersive-session-on-a-3d-screen.md#where-each-number-comes-from)), how any program asks the stereo layer for the eyes' distance, what reading that pixel every frame costs in frame rate, a page without depth shown flat and said, a headset's own eyes untouched (Gecko's puppet device as the control), the rig rows and the traps: [references/browser-immersive-session-on-a-3d-screen.md](references/browser-immersive-session-on-a-3d-screen.md).
+The same page holds the Immersive Web group's inline-stereo sample as a test ("A user gesture is required", "A device supporting the required XRSession configuration could not be found"), `local` on a screen without head tracking moved by the mouse, the keys, the wheel, a gamepad and a television remote, the inline view angle from `inlineVerticalFieldOfView`, the immersive view angle measured at 21.6, 45, 64 and 90 degrees on the group's sample, a ramp and The Key, a page's 3D interface drawn without depth that sinks past the sunk limit, three.js's camera behind the eyes, the corrections after the first build (the permissions policy check, the letters' `keypress`, the wheel's passive listener, the gamepad only with the window's focus, the input released when the canvas or the document goes, a key held while the focus moves kept whole, Escape with the selector's list open, the arrows after a mouse choice) with the rows made able to fail, the rig's screen given a size by an EDID, and the traps of those rows: [the group's sample and the inline view angle](references/browser-immersive-session-on-a-3d-screen.md#the-groups-inline-stereo-sample-local-by-other-controls-and-the-inline-view-angle).
 
 One WebGL or WebXR control proven in a container with a GPU through both routes, the image built from the published repository, what the browser declares, and the case where it cannot (a software compositor: two views painted flat and squeezed, nothing said), with the fix that tells the person and how a script-only change is proved without compiling the browser: [references/webgl-control-on-a-gpu-and-without.md](references/webgl-control-on-a-gpu-and-without.md).
 

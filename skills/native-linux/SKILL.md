@@ -154,7 +154,7 @@ The developer task (`task-sparky-stereo-developer`) installs all of them.
 | pygame 2.6.1 | Exposes `GL_STEREO` for `gl_set_attribute`, passed to SDL | Quad buffer through SDL and Mesa, for PyOpenGL programs. |
 | pyglet 2.1.14 | `Config(stereo=True)` asks GLX for a stereo visual | Quad buffer, through Mesa. |
 | moderngl 5.12, PyOpenGL 3.1 | No window of their own: they draw in the window of the library above | The window library's route. |
-| Luanti 5.15.2 | `3d_mode`: anaglyph, top and bottom, side by side, cross view, each eye at half size in one picture | Its own output modes go in the edition's build; it hands over full side by side, declared. |
+| Luanti 5.15.2 | `3d_mode`: anaglyph, top and bottom, side by side, cross view, each eye at half size in one picture, the two cameras toed in to a point 10 nodes ahead (measured 2027-01-01) | Its own output modes go in the edition's build; it hands over full side by side, declared. |
 | ioquake3 1.36 | `r_stereoEnabled` asks SDL for stereo and draws to `GL_BACK_LEFT` and `GL_BACK_RIGHT` (`code/sdl/sdl_glimp.c`, `code/renderergl1/tr_cmds.c`); `r_anaglyphMode` is its own output | Quad buffer through SDL and Mesa; the anaglyph mode goes. |
 | DarkPlaces | `vid_stereobuffer` (quad buffer) beside its own side by side and anaglyph modes | Quad buffer, through Mesa. |
 | dhewm3 1.5.5 | Would ask SDL for stereo, but the renderer always sets `parms.stereo` false | Missing. |

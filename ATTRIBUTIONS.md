@@ -2436,6 +2436,12 @@ The first build of a tracked room that shows the desktop's own windows rests on 
 * [SFML](https://www.sfml-dev.org/), Laurent Gomila and the SFML team, for the window, input, clock and drawing interface. [Mesa](https://www.mesa3d.org/) and [X.Org](https://www.x.org/) for GLX and the X11 child window.
 * [Qt](https://www.qt.io/) and KDE's [KScreen](https://invent.kde.org/plasma/libkscreen) for the display mode, font support and settings dialog.
 
+## Luanti's own stereo pair, measured
+
+* [Luanti](https://github.com/luanti-org/luanti) (LGPL-2.1-or-later): Perttu Ahola (celeron55) and the Luanti contributors. Its stereo modes, from the files' history: Vitaliy Lobachevskiy (numzero) for the rendering engine and its stereo cores, Dmitry Kostenko (x2048) for the render pipeline, otdav33 for cross view, SmallJoker for the strength's limits, Gregor Parzefall (grorp) for the pipeline's depth textures and sfan5.
+* [Irrlicht](https://irrlicht.sourceforge.io/), Nikolaus Gebhardt and its contributors, whose engine Luanti carries.
+* The Debian Games Team, with Travis Wrightsman, Martin Quinson, Markus Koschany and Dominik George, for [the Debian package](https://tracker.debian.org/pkg/luanti) that was measured.
+
 ## KDE games through libkdegames
 
 The [stacked board study](#the-kde-stacked-board-study-order-444) supplies the KMahjongg board, renderer and theme credits.
@@ -2526,3 +2532,7 @@ Names come from each source's `debian/control`, `debian/changelog` and `debian/c
 - **shine**, the fixed-point MP3 encoder: Gabriel Bouvigne, Pete Everett, Patrick Roberts, Zeng Zhaoxiu, **Romain Beauxis** and Jean-Georges Fritsch (C-Cube Microsystems), as its copyright file names them; packaged in Debian by Romain Beauxis and **Sebastian Ramacher** (Debian Multimedia Maintainers), whose 4.0.1-1 the two programs are rebuilt on. Romain Beauxis's commits to FFmpeg's master for shine's encoder delay and its 4.0 names were read; FFmpeg 9.1 needs neither to build and encode.
 - **VLC's shine encoder module** in the 3.0 branch, last changed by **François Cartegnie**, builds on shine 4 as it is.
 - The retired helper `sparky-stereo-ffmpeg-fdk` names **Paweł "pavroo" Pijanowski** (SparkyLinux) with Daniel Ramos in its script's header and its copyright; both stand in the successor's.
+
+## The screen service's brightness, read again (2027-01-01)
+
+- **libkscreen** ([invent.kde.org/plasma/libkscreen](https://invent.kde.org/plasma/libkscreen), LGPL-2.1-or-later): the edition's read of `brightness` is written in the technique of **Harald Sitter**'s "repair config deserialization" (41073652489861dc2b9a2f3975c42b9c524aad74), which added three missing keys after the same fault; the writer's settings are **Xaver Hugl**'s, the serializer and the backend launcher **Daniel Vrátil**'s.

@@ -201,7 +201,7 @@ def stream_port(after, name=RENDERER_NAME):
 
 
 def screens():
-    rc, out, _ = run('kscreen-doctor', '-j')
+    rc, out, _ = run('kscreen-doctor', '-j', timeout=20)
     try:
         return {o['name']: o for o in json.loads(out).get('outputs', [])}
     except json.JSONDecodeError:
@@ -211,16 +211,18 @@ def screens():
 def set_stereo(name, value):
     """The network screen's format as a person sets it in Display Settings: the other 3D formats offered, then the twin of
     its mode with that stereo3D value (kscreen-doctor of our libkscreen: 0 2D, 1 side by side half, 2 top and bottom half)."""
-    run('kscreen-doctor', f'output.{name}.otherStereoFormats.enable')
+    rc, _, e = run('kscreen-doctor', f'output.{name}.otherStereoFormats.enable', timeout=20)
+    if rc:
+        log(f'kscreen-doctor {name} otherStereoFormats: rc {rc} {e.strip()[-160:]}')
     time.sleep(1)
     cur = screens().get(name, {})
     size = next((m.get('size') for m in cur.get('modes', []) if str(m.get('id')) == str(cur.get('currentModeId'))), None)
     twins = {m.get('stereo3D'): m['id'] for m in cur.get('modes', []) if m.get('size') == size}
     target = twins.get(value)
     t_before = time.time()
-    rc, o, e = run('kscreen-doctor', f'output.{name}.mode.{target}')
+    rc, o, e = run('kscreen-doctor', f'output.{name}.mode.{target}', timeout=20)
     t_after = time.time()
-    log(f'kscreen-doctor {name} mode {target} (stereo3D {value}): rc {rc} {e.strip()[:160]}; issued {t_before:.3f}, returned {t_after:.3f}')
+    log(f'kscreen-doctor {name} mode {target} (stereo3D {value}): rc {rc} {e.strip()[-160:]}; issued {t_before:.3f}, returned {t_after:.3f}')
     return target is not None and rc == 0, t_before, t_after
 
 
@@ -1579,7 +1581,7 @@ def rotate_row():
     for value in ('left', 'none'):
         t = time.time()
         rc, o, e = run('kscreen-doctor', f'output.{name}.rotation.{value}')
-        log(f'kscreen-doctor {name} rotation {value}: rc {rc} {e.strip()[:160]}; issued {t:.3f}')
+        log(f'kscreen-doctor {name} rotation {value}: rc {rc} {e.strip()[-160:]}; issued {t:.3f}')
         time.sleep(8)
         turns.append([value, rc, status(RENDERER_ID).get('state'), memory()[0] > 0])
     client.close()
@@ -1611,7 +1613,7 @@ def rotatefail_row():
     ctl('fail-next-video-open')
     t = time.time()
     rc, o, e = run('kscreen-doctor', f'output.{name}.rotation.left')
-    log(f'kscreen-doctor {name} rotation left: rc {rc} {e.strip()[:160]}; issued {t:.3f}')
+    log(f'kscreen-doctor {name} rotation left: rc {rc} {e.strip()[-160:]}; issued {t:.3f}')
     ended = wait_for(lambda: status(RENDERER_ID).get('state') in ('failed', 'stopped') and time.time(), 45, 1)
     client.close()
     st = status(RENDERER_ID)

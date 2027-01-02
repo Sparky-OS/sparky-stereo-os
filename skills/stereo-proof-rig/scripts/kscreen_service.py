@@ -4,14 +4,14 @@
 """A stand-in for KScreen's screen service, org.kde.KScreen: one output, plus the keys you name.
 
 Usage, inside a session bus of its own (dbus-run-session), before the client starts:
-    kscreen_service.py [--ready FILE] [KEY=JSON ...]
+    kscreen_service.py [options] [KEY=JSON ...]
     kscreen_service.py brightness=0.35 iccProfilePath='""'
 
-It answers requestBackend, getConfig and getEdid as kscreen_backend_launcher does, and refuses setConfig,
-so a client's reading of one key is tested without a screen that reports it.
+It answers requestBackend, getConfig and getEdid as kscreen_backend_launcher does, so a client's reading of one key is
+tested without a screen that reports it, and refuses setConfig unless told otherwise. Each call is a line on stdout.
 """
+import argparse
 import json
-import sys
 
 import dbus
 import dbus.mainloop.glib
@@ -34,65 +34,101 @@ def variant(value):
     return dbus.String(value, variant_level=1)
 
 
-def config(extra):
+def config(extra, outputs, carries):
     size = {"width": 1280, "height": 800}
-    output = {
-        "id": 1, "name": "HDMI-A-1", "type": 6, "icon": "", "pos": {"x": 0, "y": 0}, "scale": 1, "size": size,
-        "rotation": 1, "currentModeId": "1", "preferredModes": ["1"], "connected": True,
-        "followPreferredMode": False, "enabled": True, "priority": 1, "clones": [], "sizeMM": size,
-        "replicationSource": 0,
-        "modes": [{"id": "1", "name": "1280x800@60", "size": size, "refreshRate": 60}],
-    }
-    output.update(extra)
-    screen = {"id": 0, "currentSize": size, "maxSize": size, "minSize": size, "maxActiveOutputsCount": 1}
-    return {"features": 255, "outputs": [output], "screen": screen,
-            "tabletModeAvailable": False, "tabletModeEngaged": False}
+    listed = []
+    for number in range(1, outputs + 1):
+        output = {
+            "id": number, "name": f"HDMI-A-{number}", "type": 6, "icon": "", "pos": {"x": 1280 * (number - 1), "y": 0},
+            "scale": 1, "size": size, "rotation": 1, "currentModeId": "1", "preferredModes": ["1"], "connected": True,
+            "followPreferredMode": False, "enabled": True, "priority": number, "clones": [], "sizeMM": size,
+            "replicationSource": 0,
+            "modes": [{"id": "1", "name": "1280x800@60", "size": size, "refreshRate": 60}],
+        }
+        output.update(extra)
+        listed.append(output)
+    whole = {"width": 1280 * outputs, "height": 800}
+    screen = {"id": 0, "currentSize": whole, "maxSize": whole, "minSize": size, "maxActiveOutputsCount": outputs}
+    answer = {"features": 255, "outputs": listed, "screen": screen, "tabletModeAvailable": False, "tabletModeEngaged": False}
+    if carries:
+        answer["outputSettings"] = {str(output["id"]): {} for output in listed}
+    return answer
+
+
+class Service:
+    """What both objects share: how a method ends."""
+
+    def __init__(self, options):
+        self.silent = options.silent
+        self.delay = options.delay
+
+    def end(self, method, answer, reply, error):
+        print(method, flush=True)
+        if method == self.silent:
+            return
+        call, value = (error, answer) if isinstance(answer, Exception) else (reply, answer)
+        GLib.timeout_add(int(self.delay * 1000), lambda: call(value))
+
+
+ASYNC = {"async_callbacks": ("reply", "error")}
 
 
 class Loader(dbus.service.Object):
-    @dbus.service.method("org.kde.KScreen", in_signature="sa{sv}", out_signature="b")
-    def requestBackend(self, backend, arguments):
-        return True
+    def __init__(self, bus, path, service):
+        super().__init__(bus, path)
+        self.service = service
+
+    @dbus.service.method("org.kde.KScreen", in_signature="sa{sv}", out_signature="b", **ASYNC)
+    def requestBackend(self, backend, arguments, reply, error):
+        self.service.end("requestBackend", True, reply, error)
 
 
 class Backend(dbus.service.Object):
-    def __init__(self, bus, path, answer):
+    def __init__(self, bus, path, service, answer, accepts):
         super().__init__(bus, path)
-        self.answer = answer
+        self.service, self.answer, self.accepts = service, answer, accepts
 
-    @dbus.service.method("org.kde.kscreen.Backend", out_signature="a{sv}")
-    def getConfig(self):
-        return self.answer
+    @dbus.service.method("org.kde.kscreen.Backend", out_signature="a{sv}", **ASYNC)
+    def getConfig(self, reply, error):
+        self.service.end("getConfig", self.answer, reply, error)
 
-    @dbus.service.method("org.kde.kscreen.Backend", in_signature="i", out_signature="ay")
-    def getEdid(self, output):
-        return dbus.ByteArray(b"")
+    @dbus.service.method("org.kde.kscreen.Backend", in_signature="i", out_signature="ay", **ASYNC)
+    def getEdid(self, output, reply, error):
+        self.service.end("getEdid", dbus.ByteArray(b""), reply, error)
 
-    @dbus.service.method("org.kde.kscreen.Backend", in_signature="a{sv}", out_signature="a{sv}")
-    def setConfig(self, wanted):
-        raise dbus.DBusException("this stand-in only answers", name="org.kde.KScreen.StandIn")
+    @dbus.service.method("org.kde.kscreen.Backend", in_signature="a{sv}", out_signature="a{sv}", **ASYNC)
+    def setConfig(self, wanted, reply, error):
+        refusal = dbus.DBusException("this stand-in only answers", name="org.kde.KScreen.StandIn")
+        self.service.end("setConfig", wanted if self.accepts else refusal, reply, error)
 
 
-def main(arguments):
-    ready = None
-    if arguments[:1] == ["--ready"]:
-        ready, arguments = arguments[1], arguments[2:]
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--ready", help="a file made when the service has its name")
+    parser.add_argument("--outputs", type=int, default=1)
+    parser.add_argument("--carries", action="store_true", help="the answer holds outputSettings, as from libkscreen +stereo3d16 on")
+    parser.add_argument("--accept", action="store_true", help="setConfig answers with the configuration it was given")
+    parser.add_argument("--silent", metavar="METHOD", help="never answer this method")
+    parser.add_argument("--delay", type=float, default=0, metavar="SECONDS", help="before each answer")
+    parser.add_argument("keys", nargs="*", metavar="KEY=JSON")
+    options = parser.parse_args()
     extra = {}
-    for argument in arguments:
+    for argument in options.keys:
         key, separator, value = argument.partition("=")
         if not separator:
-            sys.exit(__doc__)
+            parser.error(f"{argument}: KEY=JSON")
         extra[key] = json.loads(value)
     dbus.mainloop.glib.DBusGMainLoop(set_as_default=True)
     bus = dbus.SessionBus()
-    Loader(bus, "/")
-    Backend(bus, "/backend", variant(config(extra)))
+    service = Service(options)
+    Loader(bus, "/", service)
+    Backend(bus, "/backend", service, variant(config(extra, options.outputs, options.carries)), options.accept)
     name = dbus.service.BusName("org.kde.KScreen", bus, do_not_queue=True)
-    if ready:
-        open(ready, "w").close()
+    if options.ready:
+        open(options.ready, "w").close()
     GLib.MainLoop().run()
     return name
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    main()

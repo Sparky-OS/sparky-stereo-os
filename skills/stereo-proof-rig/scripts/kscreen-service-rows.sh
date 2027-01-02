@@ -10,7 +10,9 @@ out=$1; expect=$2; mkdir -p $out; export HOME=$out/home XDG_RUNTIME_DIR=/tmp/r N
 export QT_QPA_PLATFORM=offscreen KSCREEN_BACKEND_INPROCESS=0
 dpkg-query -W libkscreen-bin libkf6screen8; date -u; fails=0
 DOCTOR=${DOCTOR:-kscreen-doctor}
+rows=0
 row(){ # NAME WANT-EXIT WANT-STDOUT(yes|no) OPTION KEYS...
+  rows=$((rows+1))
   n=$1 we=$2 wo=$3 opt=$4; shift 4; rm -f /tmp/ready
   python3 "$here/kscreen_service.py" --ready /tmp/ready "$@" 2>$out/$n.service & p=$!
   for i in $(seq 100); do [ -e /tmp/ready ] && break; sleep .1; done; [ -e /tmp/ready ] || { echo "$n: the stand-in did not start"; cat $out/$n.service; fails=$((fails+1)); return; }
@@ -35,4 +37,4 @@ row unknown-j $bad no -j nobodyKnowsThisKey=1
 if [ "$3" = six ]; then w=0 o=yes; else w=$bad o=no; fi
 for k in autoRotatePolicy=1 ddcCiAllowed=true edrPolicy=1 iccProfilePath='""' maxBpc=10; do row ${k%%=*}-o $w $o -o $k; done
 row drm-screen-o $w $o -o brightness=0.35 iccProfilePath='""' ddcCiAllowed=true maxBpc=0 edrPolicy=1
-echo "RESULT: $([ $fails = 0 ] && echo passed || echo "FAILED, $fails rows"), expected state: $expect $3; details in $out"; [ $fails = 0 ]
+[ $rows = 12 ] || fails=$((fails+1)); echo "RESULT: $([ $fails = 0 ] && echo passed || echo "FAILED, $fails"), $rows rows run of 12, expected state: $expect $3; details in $out"; [ $fails = 0 ]
